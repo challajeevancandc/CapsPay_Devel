@@ -5,6 +5,8 @@ import java.util.Date;
 
 public class OnboardingDirectDepositDetailsDto {
 	
+	private String childPackageTrackingId;
+	private String documentPageNumbers;
 	private Integer eorEmployeePaymentId;
 	private Integer eorEmployeeId;
 	private String bankName;
@@ -15,11 +17,8 @@ public class OnboardingDirectDepositDetailsDto {
 	private Integer sequence;
 	private Integer deleted = 0;
 	private Integer updateCount;
-	private Date updateDatetime;
-	private Date createDatetime;		
 	private Integer isPaperlessCheckStub;		
 	private Integer isDirectDeposit = 0;
-	private String message;
 	private String splitBy;
 	private Integer percentAmount;		
 	private int isFMSRequest = 0;		
@@ -27,7 +26,21 @@ public class OnboardingDirectDepositDetailsDto {
 	private String effectiveDate;
 	private String terminationDate;
 	private String comments;
-	private String employeeSignature;
+	private String employeeSignature;	
+	
+	
+	public String getChildPackageTrackingId() {
+		return childPackageTrackingId;
+	}
+	public void setChildPackageTrackingId(String childPackageTrackingId) {
+		this.childPackageTrackingId = childPackageTrackingId;
+	}
+	public String getDocumentPageNumbers() {
+		return documentPageNumbers;
+	}
+	public void setDocumentPageNumbers(String documentPageNumbers) {
+		this.documentPageNumbers = documentPageNumbers;
+	}
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
 	}
@@ -88,18 +101,6 @@ public class OnboardingDirectDepositDetailsDto {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-	public Date getCreateDatetime() {
-		return createDatetime;
-	}
-	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
-	}
 	public Integer getIsPaperlessCheckStub() {
 		return isPaperlessCheckStub;
 	}
@@ -111,12 +112,6 @@ public class OnboardingDirectDepositDetailsDto {
 	}
 	public void setIsDirectDeposit(Integer isDirectDeposit) {
 		this.isDirectDeposit = isDirectDeposit;
-	}
-	public String getMessage() {
-		return message;
-	}
-	public void setMessage(String message) {
-		this.message = message;
 	}
 	public String getSplitBy() {
 		return splitBy;
