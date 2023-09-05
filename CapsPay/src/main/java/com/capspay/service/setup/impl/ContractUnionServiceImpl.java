@@ -17,6 +17,7 @@ import com.capspay.model.setup.ContractUnion;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 
 /**
  * 
@@ -140,5 +141,16 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 
 	public void setContractUnionDao(ContractUnionDao contractUnionDao) {
 		this.contractUnionDao = contractUnionDao;
+	}
+
+	@Override
+	public void checkContractInUse(Integer contractUnionId) throws Exception {
+		logger.info("ContractUnionServiceImpl -> checkContractInUse contractUnionId : "+contractUnionId);
+		Integer checkContractInUse = contractUnionDao.checkContractInUse(contractUnionId);
+		if(CommonUtil.nullCheck(checkContractInUse) == 0) {
+			throw new Exception ("Contract Union mapping can not be deleted, it is in Use");
+		}
+	    
+	    
 	}
 }

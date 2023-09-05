@@ -73,5 +73,18 @@
             WHERE Union_Contract_Id = #{cu.contractUnionId}
         </foreach>
     </update>
+        <select id="checkContractInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    	SELECT 1 AS inUse 
+    	FROM CapsPay.Hg_Union_Contract huc WITH (NOLOCK)
+    	WHERE huc.Union_Contract_Id = #{contractUnionId} 
+    	AND huc.Is_Deleted = 0 
+    	AND EXISTS 
+    	( 
+    	SELECT 1 
+    	FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK) 
+    	WHERE huc.Contract_Id = tcg.Contract_Id 
+    	AND huc.Union_Local_Id = tcg.Union_Local_Id 
+    	AND tcg.Is_Deleted = 0 );
+    </select>
 </mapper>
 

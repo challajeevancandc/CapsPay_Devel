@@ -29,6 +29,9 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	 private SqlSessionTemplate rptSessionTemplate;
 
 	@Override
 	public List<ContractUnionDto> getContractUnionList(final Integer contractId) {
@@ -125,6 +128,12 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public Integer checkContractInUse(Integer contractUnionId) throws Exception {
+    Integer checkContractInUse = rptSessionTemplate.selectOne("contractUnionComboSqlMap.checkContractInUse",contractUnionId);
+		return checkContractInUse;
 	}
 
 }

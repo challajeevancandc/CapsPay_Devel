@@ -18,4 +18,6 @@ public interface ContractUnionService {
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId) throws Exception;
 
 	String deleteContractUnion(List<ContractUnionDto> contractUnionDto);
+
+	void checkContractInUse(Integer contractUnionId) throws Exception;
 }
