@@ -52,6 +52,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
@@ -463,6 +464,20 @@ public class TimecardController extends ErrorHandlingController {
 		List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
 		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 		boolean isErrored = false;
+		//htg log in compute Batch starts here
+		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(batchId);
+		logHtg.setFirstName("");
+		logHtg.setHeaderId(null);
+		logHtg.setLast4Ssn(null);
+		logHtg.setLastName(lastName);
+		logHtg.setMessage("HTG-ComputeBatch starts");
+		logHtg.setCreatedBy(Long.valueOf(userId+""));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
+		
 		try {
 			lastName = escapeHtml(lastName);
 			sortColumn = escapeHtml(sortColumn);
@@ -503,7 +518,7 @@ public class TimecardController extends ErrorHandlingController {
 										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 										resultCrewTimecardDto=oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
 									} else {
-										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto,htgLog);
 									}
 								}
 							} else {
@@ -513,7 +528,7 @@ public class TimecardController extends ErrorHandlingController {
 									resultCrewTimecardDto=oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
 									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 								} else {
-									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto,htgLog);
 								}
 							}
 							

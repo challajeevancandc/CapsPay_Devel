@@ -112,6 +112,7 @@ import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -3354,6 +3355,20 @@ try {
 			boolean isFringeError = false;
 			int isMinWageError = 0;
 			Map<String, Object> params = new HashMap<String, Object>();
+			//htg log in FMS starts here
+			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+			TcHtgLog logHtg=new TcHtgLog();
+			logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
+			logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+			logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			logHtg.setMessage("HTG-FMS starts");
+			logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+			logHtg.setStep(methodName);
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(),logHtg);
+			
 			try {
 				crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 				if (crewTimecardHeaderDto.getTimecardHeaderId() == null	|| crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
@@ -3365,7 +3380,8 @@ try {
 					params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
 					hourTimecardService.deleteTimecardMessages(params);
 				}
-				crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+				
+				crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 				commonDao.saveAPILog(methodName, source, crewTimecardHeaderDto.getMessageList().get(0).getMessage(),
 						updateUser);
 				if (!crewTimecardHeaderDto.getMessageList().isEmpty()) {
