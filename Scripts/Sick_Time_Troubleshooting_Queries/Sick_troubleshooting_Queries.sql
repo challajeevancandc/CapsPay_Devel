@@ -144,7 +144,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
@@ -164,7 +164,7 @@ FROM #test_sick_data t
            BETWEEN zip.zip_from AND zip.zip_to
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
-           AND tcg.Work_End_Date >= zip.effective_date
+           --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
@@ -317,7 +317,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
