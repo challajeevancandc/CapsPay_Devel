@@ -2085,6 +2085,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						},
 						valueField : 'sickOrVacation',
 						displayField : 'description',
+						reference : 'sickOrVacationCombo',
 						queryMode : 'local'
 					},
 					width : 100
