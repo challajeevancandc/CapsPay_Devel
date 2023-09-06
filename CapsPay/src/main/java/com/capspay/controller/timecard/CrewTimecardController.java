@@ -1,9 +1,11 @@
 package com.capspay.controller.timecard;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.json.simple.JSONObject;
@@ -30,6 +32,7 @@ import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -37,6 +40,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.CommonUtil;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -98,7 +102,20 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@RequestMapping(value = "/crewTimecardController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
-		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		//htg log starts here
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+		logHtg.setMessage("HTG starts");
+		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
@@ -116,7 +133,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
 				hourTimecardService.deleteTimecardMessages(params);	
 			}
-			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 			if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
 				if(crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
 					return crewTimecardHeaderDto;
@@ -174,11 +191,59 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
-			
+			TcHtgLog logHtgEnd=new TcHtgLog();
+			logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
+			logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+			logHtgEnd.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			logHtgEnd.setMessage("HTG Ends");
+			logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+			logHtgEnd.setStep(methodName);
+			logHtgEnd.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(),logHtgEnd);
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				this.crewTimecardDao.saveHtgLog(log);
+			}
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
+			if(methodName.equalsIgnoreCase(e.getStackTrace()[0].getMethodName())) {
+				TcHtgLog logs=new TcHtgLog();
+				logs.setBatchId(crewTimecardHeaderDto.getBatchId());
+				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+				logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+				logs.setStep(e.getStackTrace()[0].getMethodName());
+				logs.setCreatedOn(new Date());
+				htgLog.put(logs.getStep(),logs);
+			}
+			
+			Long headerId=null;
+			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				headerId=log.getHeaderId();
+				if(CommonUtil.nullCheck(headerId)!=0)
+					break;
+				else
+					continue;
+			}
+			}
+			else {
+				headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
+			}		
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
+					this.crewTimecardDao.saveHtgLog(log);
+				}
+			
 			throw e;
 		}
 	}
