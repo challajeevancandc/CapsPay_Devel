@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -3458,6 +3459,10 @@ try {
 				return crewTimecardHeaderDto;
 			} catch (Exception e) {
 				commonDao.saveAPILog(methodName, source, "Exception : " + e.getStackTrace()[1],updateUser);
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					this.crewTimecardDao.saveHtgLog(log);
+				}
 				throw e;
 			}
 		}

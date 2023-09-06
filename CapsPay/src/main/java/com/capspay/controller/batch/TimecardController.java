@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletResponse;
@@ -641,6 +642,10 @@ public class TimecardController extends ErrorHandlingController {
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				this.crewTimecardDao.saveHtgLog(log);
+			}
 			throw e;
 		}
 		if (isErrored) {
