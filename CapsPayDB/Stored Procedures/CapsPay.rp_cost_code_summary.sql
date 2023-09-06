@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON;
+GO
+SET ANSI_NULLS ON;
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
@@ -2072,7 +2076,7 @@ AS
 		 AND @P_Is_Gtn=1
 		 AND ig.Is_Deleted=0;
 
-	  IF(@V_Is_Finalize=0)
+	  IF(@V_Is_Finalize=0 AND @P_Is_Gtn =1)
 	  BEGIN
       
 	  BEGIN TRY 

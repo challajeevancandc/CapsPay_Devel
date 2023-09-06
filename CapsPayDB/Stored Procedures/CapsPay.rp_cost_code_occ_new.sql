@@ -5506,7 +5506,7 @@ SET
                                                                                              END))
 
 			
-		    IF(@V_Is_Finalize=0)
+		    IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		    BEGIN
  
 			BEGIN TRY
@@ -5935,7 +5935,7 @@ SET
               pc_phone;
 
 			  
-		 IF(@V_Is_Finalize=0)
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		 BEGIN
 			  BEGIN TRY
               BEGIN TRANSACTION Sub_IGT_cost_code_occ_new;

@@ -31,6 +31,8 @@ AS
       DECLARE @Sql NVARCHAR(Max);
 
 	  SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process,0)
+	  SET @P_Is_Gtn=ISNULL(@P_Is_Gtn,0)
+
 
       -- --------------------------------------------------------------------------------
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from iReports/CR, not Application
@@ -556,7 +558,7 @@ AS
 		 AND @P_Is_Gtn=1
 		 AND ig.Is_Deleted=0;
 
-		 IF(@V_Is_Finalize=0)
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		 BEGIN
          
          BEGIN TRY

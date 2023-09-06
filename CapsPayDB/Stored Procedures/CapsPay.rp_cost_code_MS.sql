@@ -4208,7 +4208,7 @@ concat((CASE
 		 AND @P_Is_Gtn=1
 		 AND ig.Is_Deleted=0;
 
-		 IF(@V_Is_Finalize=0)
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		 BEGIN
 	    BEGIN TRY 
 		BEGIN TRANSACTION IGT_cost_code_MS;

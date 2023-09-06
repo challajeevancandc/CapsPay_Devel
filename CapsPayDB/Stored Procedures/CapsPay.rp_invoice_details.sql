@@ -21,6 +21,9 @@ AS
       IF OBJECT_ID('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
 
+		IF @P_ReportId IS NULL
+        SET @P_ReportId = '0'
+
       CREATE TABLE #tmptx
         (
            idinvoice          BIGINT,
@@ -770,7 +773,7 @@ AS
               0
           END;
 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
 		Begin
 		BEGIN TRY 
 		BEGIN TRANSACTION IGT_Invoice_Details;
@@ -957,7 +960,7 @@ AS
                     HAVING
                       SUM(isnull(amount, 0)) != 0) sub1;
 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
 		Begin
 		BEGIN TRY 
 		BEGIN TRANSACTION sub_IGT_Invoice_Details;
@@ -1099,7 +1102,7 @@ AS
           actual_rate,
           rate_type;
 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
 		Begin
 		BEGIN TRY 
 		BEGIN TRANSACTION fee_IGT_Invoice_Details;
