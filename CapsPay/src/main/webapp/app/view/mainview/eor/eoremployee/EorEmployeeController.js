@@ -2984,6 +2984,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
 		me.lookupReference('txtAlternateID').enable();
+		me.lookupReference('calculateByCmb').disable();
+		me.lookupReference('calculateOnCmb').disable();
+		me.lookupReference('capYtdCatchupAmount1').disable();
 		me.lookupReference('tfClientEmployeeAlternateID').disable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
@@ -3613,7 +3616,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				calculateByCmb.setDisabled(true);
 			}
 			else {
-				calculateByCmb.setDisabled(false);
+				calculateByCmb.setDisabled(true);
 			}
 		}
 	},
@@ -3642,7 +3645,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				calculateByCmb.setDisabled(true);
 			}
 			else {
-				calculateByCmb.setDisabled(false);
+				calculateByCmb.setDisabled(true);
 			}
 			
 //			if (calculateOnCmb.getValue() == 'F') {
@@ -3653,6 +3656,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 //				calculateByCmb.setValue(deductionType.get('calculateBy'));
 //			}
 			// calculateByCmb.setValue(deductionType.get('calculateBy'));
+			if(deductionType.get('capYtdAmount')>0){
+				me.lookupReference('nfCapYtdAmount').disable();
+			}else{
+				me.lookupReference('nfCapYtdAmount').enable();
+			}
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
 			me.lookupReference('nfCapYtdAmount').setValue(deductionType.get('capYtdAmount'));
@@ -3873,7 +3881,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.isBillableDeduction = me.isBillableDeduction ? 1 : 0;
-		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();
+		formFieldValues.calculateOn=me.lookupReference('calculateOnCmb').getValue();
+		formFieldValues.calculateBy=me.lookupReference('calculateByCmb').getValue();
+		formFieldValues.capYtdCatchupAmount = me.lookupReference('capYtdCatchupAmount1').getValue();
+		formFieldValues.capYtdAmount = me.lookupReference('nfCapYtdAmount').getValue();
+		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();	
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
 		if (deductionTypeCombo.getSelectedRecord()) {
 			formFieldValues.deductionType = deductionTypeCombo.getSelectedRecord().get('deductionType');
@@ -3902,7 +3914,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDeductionGrid').getStore().clearFilter();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('deleteEorEmployeeDeduction').disable();
-		me.lookupReference('calculateByCmb').enable();
+		me.lookupReference('calculateByCmb').disable();
 		me.clientSearch = false;
 		me.lookupReference('clientCombo').reset();
 		me.refreshClientList();
