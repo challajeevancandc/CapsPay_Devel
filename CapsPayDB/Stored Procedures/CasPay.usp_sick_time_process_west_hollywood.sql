@@ -542,7 +542,7 @@ AS
                      tch.eor_employee_id,
                      cl.eor_id,
                      0 AS IsCalculated,
-                     0 AS SickTimeHours,
+                     CONVERT(DECIMAL(9,2),0) AS SickTimeHours,
                      pt.is_sicktime_accrual,
                      isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
                      tch.timecard_header_adjusted_from_id
