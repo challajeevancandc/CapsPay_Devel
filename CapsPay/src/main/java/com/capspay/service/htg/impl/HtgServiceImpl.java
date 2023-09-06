@@ -1259,7 +1259,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// sick/ Vacation
-		if (timecardDay.getSickOrVacationHours().compareTo(BigDecimal.ZERO) > 0) {
+		if (!"SB".equalsIgnoreCase(timecardDay.getSickOrVacation()) && timecardDay.getSickOrVacationHours().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setMultiplier(new BigDecimal(100));
@@ -3229,7 +3229,11 @@ public class HtgServiceImpl implements HtgService
 		// Iterate each time card punch and apply OT rule. 
 		for (int j = 0; j < punchList.size(); j++) {
 			HtgDayPunchData htgDayPunchData = punchList.get(j);
-			
+			if(tcd.getSickOrVacation()!=null && tcd.getSickOrVacation().equalsIgnoreCase("SB") && tcd.getSickOrVacationHours()!=null) {
+				BigDecimal punchTime = htgDayPunchData.getEndTime().subtract(htgDayPunchData.getStartTime());
+				//htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().add(tcd.getSickOrVacationHours()));
+				htgDayPunchData.setPunchTime(punchTime.add(tcd.getSickOrVacationHours()));
+			}
 			// Always load OT current gird
 			otRuleMultiplier = otRuleDetailMultipliers.get(i);
 			
