@@ -891,7 +891,7 @@ AS
 		 AND @P_Is_Gtn=1
 		 AND ig.Is_Deleted=0;
 		 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		Begin
 		BEGIN TRY
         BEGIN TRANSACTION IGT_inv_fee_summary_bmp;

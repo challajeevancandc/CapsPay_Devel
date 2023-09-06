@@ -1538,6 +1538,8 @@ BEGIN
           AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
           AND pb.Batch_Id = @P_Batch_Id;
 
+	
+
     DROP TABLE IF EXISTS #effectivedate_address;
     SELECT DISTINCT
 			   emp.Eor_Employee_Id,

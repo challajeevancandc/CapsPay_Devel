@@ -43,6 +43,9 @@ AS
 	  IF @P_Is_Gtn_Process IS NULL
 		SET @P_Is_Gtn_Process = 0 
 
+		IF @P_Is_GTN IS NULL
+		SET @P_Is_GTN = 0 
+
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
@@ -4966,7 +4969,7 @@ AS
                                                                                              END))
  
 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_GTN = 1)
 		Begin
 			BEGIN TRY
             BEGIN TRANSACTION IGT_cost_code;
@@ -5388,7 +5391,7 @@ AS
               pc_phone
 			 
 
-			 IF(@V_Is_Finalize=0)
+			 IF(@V_Is_Finalize=0 AND @P_Is_GTN = 1)
 			 Begin
 			 BEGIN TRY
             BEGIN TRANSACTION sub_IGT_cost_code;

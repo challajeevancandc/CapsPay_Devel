@@ -8216,7 +8216,7 @@ AS
                                                                                            '|' + tk10_val
                                                                                        END)
 
-			IF(@V_Is_Finalize=0)
+			IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		 BEGIN
 			BEGIN TRY
             BEGIN TRANSACTION IGT_cost_code_gnet;
@@ -8242,7 +8242,6 @@ AS
 			NULL AS Sub_Report_Id
 	         FROM #tresult
 	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
 	         COMMIT TRANSACTION IGT_cost_code_gnet;
@@ -8643,7 +8642,7 @@ AS
               pc_country,
               pc_phone;
 
-		IF(@V_Is_Finalize=0)
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
 		 BEGIN
 			  BEGIN TRY
             BEGIN TRANSACTION Sub_IGT_cost_code_gnet;
@@ -8669,7 +8668,6 @@ AS
 			NULL AS Sub_Report_Id
 	         FROM #tresult
 	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
 	         COMMIT TRANSACTION Sub_IGT_cost_code_gnet;
