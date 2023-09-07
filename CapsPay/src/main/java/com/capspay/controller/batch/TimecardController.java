@@ -295,7 +295,7 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
+	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
