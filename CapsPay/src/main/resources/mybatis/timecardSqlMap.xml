@@ -380,6 +380,7 @@
 		        AND  cp.is_active = 1 
 		ORDER BY pb.batch_id DESC
 		END ;   
+
      </select>
      
      <update id="changeLocationForTimecardHeader" parameterType = "java.util.Map">
