@@ -142,6 +142,8 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id ON 
 GO
 CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted ON CapsPay.Tc_Timecard_Gross ( Timecard_Header_Id ASC  , Timecard_Day_Id ASC  , Is_Deleted ASC )   ON [PRIMARY] 
 GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Is_Deleted_Contract_Id_Union_Local_Id] ON [CapsPay.Tc_Timecard_Gross] ( [Is_Deleted] ASC  , [Contract_Id] ASC  , [Union_Local_Id] ASC )   ON [PRIMARY] 
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Gross_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
