@@ -84,7 +84,7 @@ public class AutomateDDService {
 							if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
 								commonDao.saveScheduleJobLog(param, jobType, "Data dd generation  found " + directDepositAutomationList.size());
 								this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
-						//	} else {
+							} else {
 								commonDao.saveScheduleJobLog(param, jobType,"Data dd generation not found " + directDepositAutomationList.size());
 
 							}
