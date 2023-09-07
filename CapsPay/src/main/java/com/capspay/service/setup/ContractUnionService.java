@@ -1,6 +1,7 @@
 package com.capspay.service.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
@@ -19,5 +20,5 @@ public interface ContractUnionService {
 
 	String deleteContractUnion(List<ContractUnionDto> contractUnionDto);
 
-	void checkContractInUse(Integer contractUnionId) throws Exception;
+	void checkContractUnionInUse(List<ContractUnionDto> contractUnionDto) throws Exception;
 }

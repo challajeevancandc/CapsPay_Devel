@@ -1,7 +1,9 @@
 package com.capspay.service.setup.impl;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -144,13 +146,20 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	@Override
-	public void checkContractInUse(Integer contractUnionId) throws Exception {
-		logger.info("ContractUnionServiceImpl -> checkContractInUse contractUnionId : "+contractUnionId);
-		Integer checkContractInUse = contractUnionDao.checkContractInUse(contractUnionId);
-		if(CommonUtil.nullCheck(checkContractInUse) == 0) {
-			throw new Exception ("Contract Union mapping can not be deleted, it is in Use");
+	 public void checkContractUnionInUse(List<ContractUnionDto> contractUnionDto) throws Exception {
+		Integer  contractUnionId =0;
+		String errorMessageList = ""; 
+		Map<String,String> errorList = new HashMap<String,String>();
+		for(ContractUnionDto i: contractUnionDto) {
+			contractUnionId  = i.getContractUnionId();
+			errorList = contractUnionDao.checkContractUnionInUse(contractUnionId);
+			if(errorList != null) {
+				String errorMessage=" Contract Name : " +CommonUtil.nullCheck(errorList.get("contractName"))+" UnionId : "+CommonUtil.nullCheck(errorList.get("unionId"));
+				errorMessageList= errorMessageList + ("".equals(errorMessageList) ? errorMessage : "\n"+errorMessage+"\n");
+			}     	
 		}
-	    
-	    
+		if(!"".equals(errorMessageList)) {
+			throw new Exception (errorMessageList+"Are in use, can not be deleted");
+		}
 	}
 }
