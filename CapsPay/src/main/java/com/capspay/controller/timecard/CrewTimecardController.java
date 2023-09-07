@@ -113,10 +113,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-		logHtg.setStep(methodName);
+		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		
+
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
@@ -199,7 +199,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtgEnd.setMessage("HTG Ends");
 			logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtgEnd.setStep(methodName);
+			logHtgEnd.setStep(methodName+"-ends");
 			logHtgEnd.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtgEnd);
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
