@@ -2294,7 +2294,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (selectedIds != null && selectedIds != "") {
 				moveTimecardViewController.timecardHeaderIds = selectedIds;
 			}
-			var lockedClientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 			var selectedCardMsg = 'You Have selected ' + count + ' cards to move to another batch';
 			var batchTypeMsg = 'The drop-down list shows open batches in this project with batch-type = ' + batchType;
 			moveTimecardViewController.lookupReference('dspNoOfSelectedTimecard').setText(selectedCardMsg);

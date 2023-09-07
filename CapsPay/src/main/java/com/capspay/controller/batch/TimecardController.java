@@ -896,20 +896,8 @@ public class TimecardController extends ErrorHandlingController {
 		String responce = "";
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			
-			responce = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
-			if(!"".equals(responce)) {
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("timecardHeaderIds",timecardHeaderIds);
-				input.put("action","Update");
-				
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception patRollException) {
-				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
-			}
-			}
-			return responce;
+
+			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
