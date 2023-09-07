@@ -6992,6 +6992,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8) {
 							errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
+						}else if (record.get('sickOrVacation') == 'SB' && me.getFloatValue(record.get('sickOrVacationHours')) > 0
+								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal)) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
+										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 24) {
+							errorList.push("Sum Of hours cannot be greater than 24 if it has stand by " + dayOfWeek + " " + gridDate);
+							isTimecardDayValid = false;
 						}
 					}
 					// For BEREAVEMENT
