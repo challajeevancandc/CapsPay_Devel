@@ -360,9 +360,7 @@
 		        AND pb.batch_status IN ( 'Open', 'submitted' )
 		        AND pb.batch_type = #{batchType}
 		        AND pb.Batch_Id != #{batchId}
-		        AND ( cp.Client_Id = #{lockedClientId} OR 0 = #{lockedClientId})
-		        AND ( cp.is_active = 1 OR 0 = #{lockedClientId})
-		        AND ( pb.is_internal_use = 0 OR 0 = #{lockedClientId} )
+		        AND  cp.is_active = 1 
 		ORDER BY pb.batch_id DESC;    
      
      </select>
