@@ -183,16 +183,16 @@ BEGIN
     )
     SELECT DISTINCT
            Timecard_Header_Id,
-           UPPER(tch_tk1_Value),
-           UPPER(tch_tk2_Value),
-           UPPER(tch_tk3_Value),
-           UPPER(tch_tk4_Value),
-           UPPER(tch_tk5_Value),
-           UPPER(tch_tk6_Value),
-           UPPER(tch_tk7_Value),
-           UPPER(tch_tk8_Value),
-           UPPER(tch_tk9_Value),
-           UPPER(tch_tk10_Value),
+           tch_tk1_Value,
+           tch_tk2_Value,
+           tch_tk3_Value,
+           tch_tk4_Value,
+           tch_tk5_Value,
+           tch_tk6_Value,
+           tch_tk7_Value,
+           tch_tk8_Value,
+           tch_tk9_Value,
+           tch_tk10_Value,
            @userId
     FROM
         OPENJSON(@timecard_current_tk_json)
@@ -227,16 +227,16 @@ BEGIN
     )
     SELECT DISTINCT
            Timecard_Day_Id,
-           UPPER(tcd_tk1_Value),
-           UPPER(tcd_tk2_Value),
-           UPPER(tcd_tk3_Value),
-           UPPER(tcd_tk4_Value),
-           UPPER(tcd_tk5_Value),
-           UPPER(tcd_tk6_Value),
-           UPPER(tcd_tk7_Value),
-           UPPER(tcd_tk8_Value),
-           UPPER(tcd_tk9_Value),
-           UPPER(tcd_tk10_Value),
+           tcd_tk1_Value,
+           tcd_tk2_Value,
+           tcd_tk3_Value,
+           tcd_tk4_Value,
+           tcd_tk5_Value,
+           tcd_tk6_Value,
+           tcd_tk7_Value,
+           tcd_tk8_Value,
+           tcd_tk9_Value,
+           tcd_tk10_Value,
            @userId
     FROM
         OPENJSON(@timecard_current_tk_json)
@@ -278,16 +278,16 @@ BEGIN
     )
     SELECT DISTINCT
            Timecard_Expense_Id,
-           UPPER(tce_tk1_Value),
-           UPPER(tce_tk2_Value),
-           UPPER(tce_tk3_Value),
-           UPPER(tce_tk4_Value),
-           UPPER(tce_tk5_Value),
-           UPPER(tce_tk6_Value),
-           UPPER(tce_tk7_Value),
-           UPPER(tce_tk8_Value),
-           UPPER(tce_tk9_Value),
-           UPPER(tce_tk10_Value),
+           tce_tk1_Value,
+           tce_tk2_Value,
+           tce_tk3_Value,
+           tce_tk4_Value,
+           tce_tk5_Value,
+           tce_tk6_Value,
+           tce_tk7_Value,
+           tce_tk8_Value,
+           tce_tk9_Value,
+           tce_tk10_Value,
            @expenseuserId
     FROM
         OPENJSON(@expense_current_tk_json)
@@ -324,16 +324,16 @@ BEGIN
     )
     SELECT DISTINCT
            Timecard_Deduction_Id,
-           UPPER(tcded_tk1_Value),
-           UPPER(tcded_tk2_Value),
-           UPPER(tcded_tk3_Value),
-           UPPER(tcded_tk4_Value),
-           UPPER(tcded_tk5_Value),
-           UPPER(tcded_tk6_Value),
-           UPPER(tcded_tk7_Value),
-           UPPER(tcded_tk8_Value),
-           UPPER(tcded_tk9_Value),
-           UPPER(tcded_tk10_Value),
+           tcded_tk1_Value,
+           tcded_tk2_Value,
+           tcded_tk3_Value,
+           tcded_tk4_Value,
+           tcded_tk5_Value,
+           tcded_tk6_Value,
+           tcded_tk7_Value,
+           tcded_tk8_Value,
+           tcded_tk9_Value,
+           tcded_tk10_Value,
            @deductionuserId
     FROM
         OPENJSON(@deduction_current_tk_json)
@@ -371,16 +371,16 @@ BEGIN
     SELECT DISTINCT
            Timecard_Header_Id,
            Timecard_Gross_Id,
-           UPPER(htc_tk1_Value),
-           UPPER(htc_tk2_Value),
-           UPPER(htc_tk3_Value),
-           UPPER(htc_tk4_Value),
-           UPPER(htc_tk5_Value),
-           UPPER(htc_tk6_Value),
-           UPPER(htc_tk7_Value),
-           UPPER(htc_tk8_Value),
-           UPPER(htc_tk9_Value),
-           UPPER(htc_tk10_Value),
+           htc_tk1_Value,
+           htc_tk2_Value,
+           htc_tk3_Value,
+           htc_tk4_Value,
+           htc_tk5_Value,
+           htc_tk6_Value,
+           htc_tk7_Value,
+           htc_tk8_Value,
+           htc_tk9_Value,
+           htc_tk10_Value,
            @hourTCuserId
     FROM
         OPENJSON(@hourTc_current_tk_json)

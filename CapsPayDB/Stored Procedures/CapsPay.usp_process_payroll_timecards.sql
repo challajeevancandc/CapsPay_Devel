@@ -2468,7 +2468,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
     SELECT DISTINCT  
         tch.Timecard_Header_Id AS Timecard_Header_Id,  
         gridIndex AS G_Grid_Index,  
-        UPPER(AICPCode) AS Tk1_Val,  
+        AICPCode AS Tk1_Val,  
         NULL AS Tk2_Val,  
         NULL AS Tk3_Val,  
         NULL AS Tk4_Val,  
@@ -2746,7 +2746,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
     SELECT a.expenseDefinitionId Expense_Definition_Id,  
         a.timecardHeaderId AS Timecard_Header_Id,  
         NULL AS Client_Prod_Job_Num_Id,  
-        UPPER(a.tk1Val) Tk1_Val,  
+        a.tk1Val Tk1_Val,  
         NULL AS Tk2_Val,  
         NULL AS Tk3_Val,  
         NULL AS Tk4_Val,  
