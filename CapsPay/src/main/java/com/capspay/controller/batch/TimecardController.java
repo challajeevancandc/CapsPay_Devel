@@ -400,7 +400,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
+			return timecardService.getTargetBatchList(projectId, batchType, batchId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

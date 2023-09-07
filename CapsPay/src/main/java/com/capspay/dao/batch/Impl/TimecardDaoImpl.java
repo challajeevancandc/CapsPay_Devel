@@ -258,11 +258,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) {
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) {
 		logger.info("TimecardDaoImpl -> getTargetBatchList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
-		params.put("lockedClientId", lockedClientId);
 		params.put("batchType", batchType);
 		params.put("batchId", batchId);
 		return sessionTemplate.selectList("timecardSqlMap.getTargetBatchList", params);
