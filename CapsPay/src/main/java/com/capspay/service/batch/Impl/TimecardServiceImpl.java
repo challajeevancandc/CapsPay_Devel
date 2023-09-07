@@ -680,10 +680,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
 
 
-
-			}else {
-				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
 			}
+				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			
 			return message;
 		} catch (Exception e) {
