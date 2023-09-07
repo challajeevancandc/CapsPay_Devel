@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -131,9 +133,10 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	}
 
 	@Override
-	public Integer checkContractInUse(Integer contractUnionId) throws Exception {
-    Integer checkContractInUse = rptSessionTemplate.selectOne("contractUnionComboSqlMap.checkContractInUse",contractUnionId);
-		return checkContractInUse;
+	public Map<String,String> checkContractUnionInUse(Integer contractUnionId) throws Exception {
+		Map<String, String> errorList = new HashMap<String, String>();
+		errorList = rptSessionTemplate.selectOne("contractUnionComboSqlMap.checkContractInUse",contractUnionId);
+		return errorList;
 	}
 
 }
