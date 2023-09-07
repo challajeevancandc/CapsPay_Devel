@@ -674,13 +674,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			sagType = timecardDao.checkHavingSagTimecards(targetBatchId, sourceBatchId);
 
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
-
 				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
 				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
 				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
-			}else {
-				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
 			}
+				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+			
 			return message;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -689,9 +689,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getTargetBatchList");
-		return timecardDao.getTargetBatchList(isClientUser,projectId, batchType, batchId);
+		return timecardDao.getTargetBatchList(projectId, batchType, batchId);
 	}
 
 	@Override

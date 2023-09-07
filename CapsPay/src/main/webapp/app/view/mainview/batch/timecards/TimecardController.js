@@ -2306,7 +2306,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				'projectId' : Helper.getProjectId(),
 				'batchId' : batchId,
 				'batchType' : batchType,
-				'lockedClientId' : lockedClientId
 			});
 			targetBatchStore.load();
 
