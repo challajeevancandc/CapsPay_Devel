@@ -234,7 +234,6 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		return results;
 	}
-
 	@RequestMapping(value = "/timecardController/changeLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody void changeLocation(String timecardHeaderIds, Integer targetLocationId,
 			Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
@@ -903,6 +902,7 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+
 
 	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
 	@ResponseBody
