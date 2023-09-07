@@ -363,24 +363,10 @@
 		        AND pb.batch_type = #{batchType}
 		        AND pb.Batch_Id != #{batchId}
 		        AND  cp.is_active = 1 
-		ORDER BY pb.batch_id DESC
-		END 
-		ELSE 
-		BEGIN 
-				SELECT  pb.batch_id AS batchId,
-		        CONCAT(pb.batch_id, ' - ', FORMAT(pb.work_start_date, 'MM/dd'), ' - ', LEFT(pb.batch_description, 10)) AS batchDescription
-		FROM    Capspay.Pa_Batch pb WITH (NOLOCK) 
-		        INNER JOIN Capspay.Cl_Project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
-		WHERE   pb.is_deleted = 0
-		       	AND pb.project_id = #{projectId}
-		        AND pb.batch_status IN ( 'Open', 'submitted' )
-		        AND pb.batch_type = #{batchType}
-		        AND pb.Batch_Id != #{batchId}
-				and pb.is_internal_use=0
-		        AND  cp.is_active = 1 
-		ORDER BY pb.batch_id DESC
-		END ;   
 
+
+		ORDER BY pb.batch_id DESC;    
+     
      </select>
      
      <update id="changeLocationForTimecardHeader" parameterType = "java.util.Map">
