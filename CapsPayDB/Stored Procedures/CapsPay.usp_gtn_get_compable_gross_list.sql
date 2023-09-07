@@ -430,7 +430,7 @@ AS
 	         tcg.actual_work_hours= #tmp.exemptHours
       FROM   #tmp_gross_lines tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
-      WHERE  tcg.work_state IN ('WA','OR')
+      WHERE  tcg.work_state='WA'
 
 				DROP TABLE IF EXISTS #tmp_compable_gross_list_details
           SELECT          ig.client_id AS clientId,
