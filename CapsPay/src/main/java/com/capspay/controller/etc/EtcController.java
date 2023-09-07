@@ -13,10 +13,12 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -46,6 +48,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
@@ -55,6 +58,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.ResponseVO;
@@ -129,6 +133,10 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	PayrollInputDao payrollInputDao;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
+	
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -517,6 +525,21 @@ public class EtcController extends ErrorHandlingController {
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
+		//htg log in FMS starts here
+		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+		logHtg.setMessage("HTG-ETC starts");
+		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
+		
 		try {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
@@ -531,7 +554,7 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
-			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
@@ -581,6 +604,10 @@ public class EtcController extends ErrorHandlingController {
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				this.crewTimecardDao.saveHtgLog(log);
+			}
 			throw e;
 		}
 	}

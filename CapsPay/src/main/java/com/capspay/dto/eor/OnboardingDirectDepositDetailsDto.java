@@ -3,11 +3,17 @@ package com.capspay.dto.eor;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.gson.annotations.Expose;
+
 public class OnboardingDirectDepositDetailsDto {
 	
 	private String childPackageTrackingId;
 	private String documentPageNumbers;
+	@JsonIgnore
 	private Integer eorEmployeePaymentId;
+	@JsonIgnore
 	private Integer eorEmployeeId;
 	private String bankName;
 	private String bankRoute;
@@ -15,13 +21,12 @@ public class OnboardingDirectDepositDetailsDto {
 	private String bankAccount;
 	private BigDecimal limitAmount;
 	private Integer sequence;
-	private Integer deleted = 0;
-	private Integer updateCount;
-	private Integer isPaperlessCheckStub;		
-	private Integer isDirectDeposit = 0;
+	private Integer isPaperlessCheckStub;
 	private String splitBy;
-	private Integer percentAmount;		
-	private int isFMSRequest = 0;		
+	private Integer percentAmount;
+	@JsonIgnore
+	private int isFMSRequest = 0;
+	@JsonIgnore
 	private Long lastPayrollInputId;
 	private String effectiveDate;
 	private String terminationDate;
@@ -89,29 +94,11 @@ public class OnboardingDirectDepositDetailsDto {
 	public void setSequence(Integer sequence) {
 		this.sequence = sequence;
 	}
-	public Integer getDeleted() {
-		return deleted;
-	}
-	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
-	}
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
-	}
 	public Integer getIsPaperlessCheckStub() {
 		return isPaperlessCheckStub;
 	}
 	public void setIsPaperlessCheckStub(Integer isPaperlessCheckStub) {
 		this.isPaperlessCheckStub = isPaperlessCheckStub;
-	}
-	public Integer getIsDirectDeposit() {
-		return isDirectDeposit;
-	}
-	public void setIsDirectDeposit(Integer isDirectDeposit) {
-		this.isDirectDeposit = isDirectDeposit;
 	}
 	public String getSplitBy() {
 		return splitBy;

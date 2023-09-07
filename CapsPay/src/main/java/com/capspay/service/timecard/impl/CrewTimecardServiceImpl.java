@@ -477,12 +477,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	@Transactional(propagation = Propagation.SUPPORTS)
-	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
-		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
+	 	
 		crewTimecardDto.setIsSucces(1);
 		HomeStateDto homeStateDto = new HomeStateDto();
 		try {
@@ -555,10 +554,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Insert Or Update ClientEmployee - Assign clientEmployeeId
 			if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0 || crewTimecardDto.getIsCEDraft() == 1) {
 				// First time card for this client - create client employee, project employee and occupation
-				timecardIoService.saveClientAndProjectEmployee(crewTimecardDto);				
+				timecardIoService.saveClientAndProjectEmployee(crewTimecardDto,htgLog);				
 			} else {
 				// Client employee is already exists. Verify project employee for this contract, union and schedule occupation
-				timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto);
+				timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto,htgLog);
 			}
 			
 			// Delete existing Gross lines and TK values		
@@ -694,25 +693,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}catch(Exception e) {
-		Long headerId=null;
-		if(CommonUtil.nullCheck(crewTimecardDto.getTimecardHeaderId())==0) {
-		for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-			TcHtgLog log=entry.getValue();
-			headerId=log.getHeaderId();
-			if(CommonUtil.nullCheck(headerId)!=0)
-				break;
-			else
-				continue;
+		if(methodName.equalsIgnoreCase(e.getStackTrace()[0].getMethodName())) {
+			TcHtgLog logsHtg=new TcHtgLog();
+			logsHtg.setBatchId(crewTimecardDto.getBatchId());
+			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+			logsHtg.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+			logsHtg.setStep(e.getStackTrace()[0].getMethodName());
+			logsHtg.setCreatedOn(new Date());
+			htgLog.put(logsHtg.getStep(),logsHtg);
 		}
-		}
-		else {
-			headerId=crewTimecardDto.getTimecardHeaderId();	
-		}		
-			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-				TcHtgLog log=entry.getValue();
-				log.setHeaderId(headerId);
-				this.crewTimecardDao.saveHtgLog(log);
-			}
 		
 		throw e;
 	}
@@ -1579,7 +1572,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TcHtgLog logs=new TcHtgLog();
 		logs.setBatchId(tch.getBatchId());
 		logs.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-				logs.setHeaderId(tch.getTimecardHeaderId());
+		logs.setHeaderId(tch.getTimecardHeaderId());
 		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());

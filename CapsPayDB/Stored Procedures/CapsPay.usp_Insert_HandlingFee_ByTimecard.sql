@@ -112,8 +112,9 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	--SELECT * FROM #HandlingFees
 
 	DROP TABLE IF EXISTS #GrossLocationid
-	SELECT tch.Timecard_Header_Id , tcg.Work_State ,HF.Work_Date, tcg.Location_Id,pls.Tax_Type_Id ,pls.Tax_Rate,SUM(tcg.G_Gross) AS LocationTotalGross , HF.Amount AS HandlingFee
+	SELECT tch.Timecard_Header_Id , tcg.Work_State ,HF.Work_Date, tcg.Location_Id,pls.Tax_Type_Id ,pls.Tax_Rate,SUM(tcg.G_Gross)/COUNT( tch.Timecard_Header_Id) AS LocationTotalGross , HF.Amount AS HandlingFee
 	INTO #GrossLocationid
+			   
 	FROM CapsPay.Pr_Invoice_Group ig
     INNER JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -134,18 +135,34 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 			AND pls.Is_Calc_On_HF = 1
 	GROUP BY tch.Timecard_Header_Id , tcg.Work_State , tcg.Location_Id , HF.Amount,pls.Tax_Type_Id,pls.Tax_Rate,HF.Work_Date
 	   
+								  
 
 	--SELECT * FROM #handling_fee_Keys
 	
+
+										  
+
 	DROP TABLE IF EXISTS #TCGGRoss
 	SELECT GL.Timecard_Header_Id ,GL.Work_Date,SUM(GL.LocationTotalGross) AS TotalGross 
 	INTO #TCGGRoss
 	FROM #GrossLocationid GL
 	GROUP BY GL.Timecard_Header_Id , GL.Work_Date
 
+																					 
+						 
+											  
+
 
 	DROP TABLE IF EXISTS #FinalGross
-	SELECT GL.*,TCG.TotalGross , 
+	SELECT 	DISTINCT GL.Timecard_Header_Id,
+                    GL.Work_State,
+                    --GL.Work_Date,
+                    GL.Location_Id,
+                    GL.Tax_Type_Id,
+                    GL.Tax_Rate,
+                    GL.LocationTotalGross,
+                    GL.HandlingFee,
+					TCG.TotalGross , 
 		--CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross ) AS Rate,
 		--(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee AS Amount_billed_on,
 		--(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee * (GL.Tax_Rate/100) AS Amount
@@ -155,6 +172,26 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	FROM #GrossLocationid GL
 	INNER JOIN #TCGGRoss TCG ON TCG.Timecard_Header_Id = GL.Timecard_Header_Id
 								AND TCG.Work_Date = GL.Work_Date
+
+
+
+										 
+									
+									 
+									 
+									 
+								  
+											
+													  
+																																					
+																														
+																																  
+																						
+																																				
+						   
+																			 
+										  
+
 
 
 	/*
@@ -267,6 +304,7 @@ FROM #handling_fee_Keys hfk
 							AND TCG.Work_State = hfk.Work_State
 							AND tcg.Tax_Type_Id = hfk.Tax_Type_Id
 							--AND hfk.Work_Date = TCG.Work_Date
+
 
 	  	END TRY
 

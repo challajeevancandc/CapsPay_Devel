@@ -442,7 +442,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						displayField : 'calcOnDescription',
 						queryMode : 'local',
 						forceSelection : true,
-						allowBlank : false,
 						anchor : '30%',
 						width : 300,
 						// margin : '0 0 0 20',
@@ -646,7 +645,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						margin : '5 0 0 10',
 						anchor : '25%',
 						width : 250,
-						name : 'capYtdCatchupAmount'
+						name : 'capYtdCatchupAmount',
+						reference : 'capYtdCatchupAmount1',
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Cap Work Period Amount',
