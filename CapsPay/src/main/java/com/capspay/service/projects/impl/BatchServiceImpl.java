@@ -541,6 +541,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
 		String message = ApplicationConstants.EMPTY_STRING;
+		if(CommonUtil.nullCheck(batchDto.getBatchId())!=0){
+			Batch batch =commonDao.getEntityById(Batch.class, batchDto.getBatchId());
+			if(batch==null) {
+				message += message.length()>0 ? " |  'Batch Id' is invalid" : "'Batch Id' is invalid" ;
+				return message;
+				
+			}
+		}
 		
 		Integer locationId=expenseDao.getLocationId(batchDto.getProjectLocationId());
 		
