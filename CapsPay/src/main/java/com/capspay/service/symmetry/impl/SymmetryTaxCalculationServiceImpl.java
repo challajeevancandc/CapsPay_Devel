@@ -2785,7 +2785,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	// Load SUTA Taxes
 	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay) throws STEException {
 		
-		if (isSupplementalPay) {
+		if(isSupplementalPay && "36".equals(stateGrossDto.getStateCode()) && (gtnData.getResLocationCode().substring(7, 13).equals("975772") || gtnData.getResLocationCode().substring(7, 13).equals("971828"))) {
+			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.COMBINED);
+		}else if (isSupplementalPay) {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		} else {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
