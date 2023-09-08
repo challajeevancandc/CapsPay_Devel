@@ -10,8 +10,7 @@ CREATE TABLE CapsPay.Tc_Htg_Log
     [Creation_On] [DATETIME] NOT NULL
         DEFAULT GETDATE(),
     [Created_By] INT,
-	[Step] VARCHAR(50),
-	[Exception_Message] VARCHAR(MAX)
+	[Step] VARCHAR(50)
 	);
   -- Constraints and Indexes
 
