@@ -621,8 +621,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				}
 			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeHoliday() == 0 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0 && CommonUtil.nullCheck(deductionDto.getIsCalculatedOnPresumedSalary())==0) {
 				BigDecimal actualHolidayAmount = deductionDto.getPeriodScaleGross().multiply(deductionDto.getPeriodHol().divide(actualGross, 6, BigDecimal.ROUND_HALF_UP)).setScale(2, BigDecimal.ROUND_HALF_UP);
-				if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
-					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().add(actualHolidayAmount));
+				if (deductionDto.getPeriodHol().compareTo(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn())) <= 0) {
+					deductionDto.setAmountCalculatedOn(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn().add(actualHolidayAmount)));
 				} else {
 					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 				}
@@ -636,11 +636,11 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					deductionDto.setCalculatedDeduction(deductionDto.getCalculateRate());
 				} else {
 					//Flat Amount per Hour or Day
-					deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
+					deductionDto.setCalculatedDeduction(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn()).multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
 				}
 			} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 				// Percent
-				deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+				deductionDto.setCalculatedDeduction(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn()).multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 			}
 		}
 	}
