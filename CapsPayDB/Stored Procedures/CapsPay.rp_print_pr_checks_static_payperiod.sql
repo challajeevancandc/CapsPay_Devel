@@ -49,6 +49,10 @@ IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 IF @P_Show_Dd_Details IS NULL
  SET @P_Show_Dd_Details = 0;
 
+
+		IF @P_Invoice_Group_Id_From IS NULL 
+		SET @P_Is_GTN=0;
+
 CREATE TABLE #tworking_pp
         (
            id BIGINT IDENTITY(1,1) PRIMARY KEY,
