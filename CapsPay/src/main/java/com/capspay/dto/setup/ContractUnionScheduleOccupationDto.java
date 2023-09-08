@@ -206,7 +206,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setExpiryDate(String expiryDate) {
 		this.expiryDate = expiryDate;
-
+	}
 	public Integer getIsFringeable() {
 		return isFringeable;
 	}

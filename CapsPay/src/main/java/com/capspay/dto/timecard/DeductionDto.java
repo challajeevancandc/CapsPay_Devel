@@ -951,30 +951,6 @@ public class DeductionDto implements Serializable {
 
 	public void setIsCalculatedOnPresumedSalary(Integer isCalculatedOnPresumedSalary) {
 		this.isCalculatedOnPresumedSalary = isCalculatedOnPresumedSalary;
-
-	public Integer getContractUnionScheduleOccupationId() {
-		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
-		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
-	}
-
-	public String getPayType() {
-		return payType;
-	}
-
-	public void setPayType(String payType) {
-		this.payType = payType;
-	}
-
-	public Integer getIsFringeable() {
-		return isFringeable;
-	}
-
-	public void setIsFringeable(Integer isFringeable) {
-		this.isFringeable = isFringeable;
-
-	}
-	
 }
