@@ -46,6 +46,9 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
+		IF @P_Invoice_Group_Id_From IS NULL 
+		SET @P_Is_GTN=0;
+
       --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
       --  SET @P_Print_Check = 0
       --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
