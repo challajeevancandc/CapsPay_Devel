@@ -61,8 +61,6 @@ public interface CrewTimecardDao {
 
 	String getMainCoordinator(Long batchId);
 
-	Integer updateTrackingKeys(Long timecardHeaderId);
-
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 
 	
