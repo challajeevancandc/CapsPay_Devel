@@ -282,7 +282,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				Long bytes = sourceFileName.length();
 				directDepositAutomation.setSize(bytes);
 				directDepositAutomation.setGeneratedFileName(uniqueFileName);
-				
 				if (isSuccess) {
 					directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 					directDepositAutomation.setGeneratedFileName(uniqueFileName);
@@ -299,7 +298,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 
 	@Override
 	public int updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception {
-		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank checkNumbers : "+ checkNumbers);
+		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank ");
 		return directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
 	}
 
