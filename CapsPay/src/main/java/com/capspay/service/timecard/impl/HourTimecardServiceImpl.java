@@ -903,6 +903,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" to "+crewTimecardHeaderDto.getWorkEndDate()+" is expired. Please select another job title";
 			   }
 				hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+				message = hourTimecardDto.getFirstName()+" "+hourTimecardDto.getLastName()+" - "+message;
+				TimecardMessage timecardMessage = new TimecardMessage();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(message);
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("W");
+				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardMessage.setProcessType("HTG");
+				
+				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 				}
 			}
 			timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
