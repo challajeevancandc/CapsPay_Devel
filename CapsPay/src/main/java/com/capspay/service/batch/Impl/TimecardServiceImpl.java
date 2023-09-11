@@ -654,10 +654,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
 				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
 				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
-				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
-			}
+			}else {
 				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
-			
+			}
 			return message;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
