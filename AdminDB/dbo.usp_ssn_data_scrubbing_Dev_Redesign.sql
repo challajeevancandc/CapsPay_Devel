@@ -7,7 +7,7 @@ AS
 BEGIN  
 
 
-    SET NOCOUNT ON;
+ SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     /**********************************************Queries*************************************************************/
     --SELECT DISTINCT FLOOR(RAND()*(999999999-RAND())+empm.SSN),RIGHT(empm.SSN,4),empm.SSN--,emp.Eor_Employee_Id  
@@ -29,7 +29,6 @@ BEGIN
     BEGIN TRY
 
         --BEGIN TRAN  
-
 
         DROP TABLE IF EXISTS #EmployeeDetails;
         CREATE TABLE #EmployeeDetails
@@ -892,15 +891,34 @@ BEGIN
                [Random_SSN],
                [Random_First_Name],
                [Random_Last_Name],
-               [Created_On]
+               getdate() as [Created_On]
         FROM #EmployeeDetails2;
 
         -----------------------------------------------------------------------------------------------------------------------  
         UPDATE tmp
-        SET tmp.Random_SSN = COALESCE(CONVERT(varchar(10),CONVERT(bigint,RAND()*(899999999-CONVERT(BIGINT,IIF(ISNUMERIC(tmp.ssn)=0,'123456789',tmp.SSN)))+CONVERT(BIGINT,IIF(ISNUMERIC(tmp.ssn)=0,'123456789',tmp.SSN)))), ''),
+        SET tmp.Random_SSN = COALESCE(CONVERT(varchar(20),CONVERT(bigint,RAND()*(899999999-CONVERT(BIGINT,tmp.SSN)))), ''),
             tmp.Random_First_Name = COALESCE(dbo.ufn_rand_string(LEN(First_Name)), ''),
             tmp.Random_Last_Name = COALESCE(dbo.ufn_rand_string(LEN(Last_Name)), '')
-        FROM #EmployeeDetails tmp;
+        FROM #EmployeeDetails tmp
+		where ISNUMERIC(tmp.ssn)=1
+		and TRY_PARSE(tmp.ssn as bigint) is not null;
+
+        UPDATE tmp
+        SET tmp.Random_SSN = '',
+            tmp.Random_First_Name = COALESCE(dbo.ufn_rand_string(LEN(First_Name)), ''),
+            tmp.Random_Last_Name = COALESCE(dbo.ufn_rand_string(LEN(Last_Name)), '')
+        FROM #EmployeeDetails tmp
+		where ISNUMERIC(tmp.ssn)=1
+		and TRY_PARSE(tmp.ssn as bigint) is null;
+
+        UPDATE tmp
+        SET tmp.Random_SSN = '',
+            tmp.Random_First_Name = COALESCE(dbo.ufn_rand_string(LEN(First_Name)), ''),
+            tmp.Random_Last_Name = COALESCE(dbo.ufn_rand_string(LEN(Last_Name)), '')
+        FROM #EmployeeDetails tmp
+		where ISNUMERIC(tmp.ssn)=0;
+		
+
 
 		UPDATE empm
 		SET empm.Fed_Id='999999999'
@@ -923,27 +941,34 @@ BEGIN
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.Fed_Id;
 
+
+declare @sql nvarchar(max);
+
         --Eo_Eor_Employee_Master_History
-        BEGIN
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);
+   --     BEGIN
+   --         set @sql='ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);'
+			--exec sp_executesql @sql;
 
-            UPDATE ps
-            SET ps.SSN = CONVERT(VARCHAR(10), empm.Random_SSN),
-                ps.First_Name = empm.Random_First_Name,
-                ps.Last_Name = empm.Random_Last_Name
-            FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps
-                JOIN #EmployeeDetails empm
-                    ON empm.SSN = ps.SSN;
+   --         UPDATE ps
+   --         SET ps.SSN = CONVERT(VARCHAR(10), empm.Random_SSN),
+   --             ps.First_Name = empm.Random_First_Name,
+   --             ps.Last_Name = empm.Random_Last_Name
+   --         FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps
+   --             JOIN #EmployeeDetails empm
+   --                 ON empm.SSN = ps.SSN;
 
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));
-        END;
+   --         set @sql='ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));'
+			--exec sp_executesql @sql;
+   --         --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));
+   --     END;
 
-
+   
         --Ps_Pay_Sheet  
         UPDATE ps
         SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
             ps.First_Name = empm.Random_First_Name,
-            ps.Last_Name = empm.Random_Last_Name
+            ps.Last_Name = empm.Random_Last_Name,
+			ps.Payee=empm.Random_First_Name
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.Ssn;
@@ -967,20 +992,20 @@ BEGIN
                 ON empm.SSN = ps.Ssn;
 
         --Em_Employee_Temporal_History
-        IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee') IS NOT NULL
-        BEGIN
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = OFF);
+        --IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee') IS NOT NULL
+        --BEGIN
+        --    ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = OFF);
 
-            UPDATE ps
-            SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
-                ps.First_Name = empm.Random_First_Name,
-                ps.Last_Name = empm.Random_Last_Name
-            FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee ps
-                JOIN #EmployeeDetails empm
-                    ON empm.SSN = ps.Ssn;
+        --    UPDATE ps
+        --    SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
+        --        ps.First_Name = empm.Random_First_Name,
+        --        ps.Last_Name = empm.Random_Last_Name
+        --    FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee ps
+        --        JOIN #EmployeeDetails empm
+        --            ON empm.SSN = ps.Ssn;
 
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Em_Employee, DATA_CONSISTENCY_CHECK=ON));
-        END;
+        --    ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Em_Employee, DATA_CONSISTENCY_CHECK=ON));
+        --END;
 
         --Vi_Interface_Timecard  
         UPDATE ps
