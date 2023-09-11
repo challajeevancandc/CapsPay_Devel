@@ -1,7 +1,7 @@
 USE ADMINDB
 GO
 CREATE PROCEDURE [dbo].[usp_ssn_data_scrubbing_Dev_Redesign]  
-with recompile  
+WITH RECOMPILE  
 AS  
   
 BEGIN  
@@ -29,6 +29,28 @@ BEGIN
     BEGIN TRY
 
         --BEGIN TRAN  
+
+
+   SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    /**********************************************Queries*************************************************************/
+    --SELECT DISTINCT FLOOR(RAND()*(999999999-RAND())+empm.SSN),RIGHT(empm.SSN,4),empm.SSN--,emp.Eor_Employee_Id  
+    --FROM CapsPay.Eo_Eor_Employee_Master empm  
+    --JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0  
+    --WHERE empm.Is_Deleted=0  
+    --AND RIGHT(empm.SSN,4) IN ('6515','6510','6547','6569','6500','6111','6888')  
+    --AND empm.Last_Name IN ('TESTONE','TESTONEPAI','TESTTHREE','TESTFOUR','TESTFIVE','TESTSIX','TESTSEVEN')  
+
+    --SELECT SCHEMA_NAME(t.schema_id),t.name,c.name  
+    --FROM sys.tables t  
+    --JOIN sys.columns c ON c.object_id = t.object_id  
+    --WHERE c.name='SSN'  
+    --ORDER BY 1  
+
+    /**********************************************Queries*************************************************************/
+
+
+
 
 
         DROP TABLE IF EXISTS #EmployeeDetails;
@@ -79,7 +101,6 @@ BEGIN
         (
             SELECT 1 FROM #EmployeeDetails empd WHERE empm.SSN = empd.SSN
         )
-              AND ISNULL(empm.SSN, '') NOT IN ( '987654321', '123121234' )
               AND ISNULL(empm.Last_Name, '') != 'test';
         INSERT INTO #EmployeeDetails
         (
@@ -278,6 +299,27 @@ BEGIN
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Acaquery empm
         WHERE ISNUMERIC(empm.Ssn) = 1;
         --AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+
+        INSERT INTO #EmployeeDetails
+        (
+            [SSN],
+            [First_Name],
+            [Last_Name],
+            [Random_SSN],
+            [Random_First_Name],
+            [Random_Last_Name],
+            [Created_On]
+        )
+        SELECT DISTINCT
+               empm.Fed_Id,
+               empm.Corp_Name AS First_Name,
+               '' AS Last_Name,
+               '' AS RandomSSN,
+               '' AS Random_First_Name,
+               '' AS Random_Last_Name,
+               GETDATE()
+        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Loan_Out_Corp empm
+        WHERE ISNUMERIC(empm.Fed_Id) = 1;
 
         INSERT INTO #EmployeeDetails
         (
@@ -497,6 +539,27 @@ BEGIN
                GETDATE()
         FROM ETC.dbo.IndemnificationLetter empm
         WHERE ISNUMERIC(empm.SSN) = 1;
+
+        INSERT INTO #EmployeeDetails
+        (
+            [SSN],
+            [First_Name],
+            [Last_Name],
+            [Random_SSN],
+            [Random_First_Name],
+            [Random_Last_Name],
+            [Created_On]
+        )
+        SELECT DISTINCT
+               empm.TIN,
+               empm.Name,
+               'ETC' AS LastName,
+               '' AS RandomSSN,
+               '' AS Random_First_Name,
+               '' AS Random_Last_Name,
+               GETDATE()
+        FROM ETC.dbo.IndemnificationLetter empm
+        WHERE ISNUMERIC(empm.TIN) = 1;
         --AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
 
         INSERT INTO #EmployeeDetails
@@ -805,7 +868,26 @@ BEGIN
                GETDATE()
         FROM ETC.dbo.EmployeeLouisianaW4 empm
         WHERE ISNUMERIC(empm.SSN) = 1;
-        --AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+
+        INSERT INTO #EmployeeDetails
+        (
+            [SSN],
+            [First_Name],
+            [Last_Name],
+            [Random_SSN],
+            [Random_First_Name],
+            [Random_Last_Name],
+            [Created_On]
+        )
+        SELECT DISTINCT
+               '' AS SSN,
+               empm.FirstName,
+               empm.LastName,
+               '' AS RandomSSN,
+               '' AS Random_First_Name,
+               '' AS Random_Last_Name,
+               GETDATE()
+        FROM ETC.dbo.Employee empm
 
         DROP TABLE IF EXISTS #EmployeeDetails2;
 
@@ -842,6 +924,11 @@ BEGIN
             tmp.Random_Last_Name = COALESCE(dbo.ufn_rand_string(LEN(Last_Name)), '')
         FROM #EmployeeDetails tmp;
 
+		UPDATE empm
+		SET empm.Fed_Id='999999999'
+        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Loan_Out_Corp empm
+        WHERE ISNUMERIC(empm.Fed_Id) = 0;
+
         --Eo_Eor_Employee_Master  
         UPDATE ps
         SET ps.SSN = CONVERT(VARCHAR(10), empm.Random_SSN),
@@ -851,9 +938,16 @@ BEGIN
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.SSN;
 
+        UPDATE ps
+        SET ps.Fed_Id = CONVERT(VARCHAR(10), empm.Random_SSN),
+		ps.Corp_Name=Random_First_Name
+        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Loan_Out_Corp ps
+            JOIN #EmployeeDetails empm
+                ON empm.SSN = ps.Fed_Id;
+
         --Eo_Eor_Employee_Master_History
         BEGIN
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);
+            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);
 
             UPDATE ps
             SET ps.SSN = CONVERT(VARCHAR(10), empm.Random_SSN),
@@ -863,7 +957,7 @@ BEGIN
                 JOIN #EmployeeDetails empm
                     ON empm.SSN = ps.SSN;
 
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));
+            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));
         END;
 
 
@@ -895,9 +989,9 @@ BEGIN
                 ON empm.SSN = ps.Ssn;
 
         --Em_Employee_Temporal_History
-        IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employe') IS NOT NULL
+        IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee') IS NOT NULL
         BEGIN
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee SET (SYSTEM_VERSIONING = OFF);
+            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = OFF);
 
             UPDATE ps
             SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
@@ -907,7 +1001,7 @@ BEGIN
                 JOIN #EmployeeDetails empm
                     ON empm.SSN = ps.Ssn;
 
-            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Em_Employee, DATA_CONSISTENCY_CHECK=ON));
+            ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Em_Employee, DATA_CONSISTENCY_CHECK=ON));
         END;
 
         --Vi_Interface_Timecard  
@@ -1176,11 +1270,24 @@ BEGIN
         FROM ETC.dbo.EmployeeLouisianaW4 ps
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.SSN;
+
+        UPDATE ps
+        SET ps.FirstName = ISNULL(empm.Random_First_Name, '')
+        FROM ETC.dbo.Employee ps
+            JOIN #EmployeeDetails empm
+                ON empm.First_Name = ps.FirstName;
+
+        UPDATE ps
+        SET ps.LastName = ISNULL(empm.Random_Last_Name, '')
+        FROM ETC.dbo.Employee ps
+            JOIN #EmployeeDetails empm
+                ON empm.Last_Name = ps.LastName;
         ----------------------------------------------------------------------------------------------------  
         -------------------------------------ETC Tables-----------------------------------------------------  
         ----------------------------------------------------------------------------------------------------  
         TRUNCATE TABLE #EmployeeDetails;
         DROP TABLE IF EXISTS #EmployeeDetails;
+
     --COMMIT TRAN;  
 
     END TRY
