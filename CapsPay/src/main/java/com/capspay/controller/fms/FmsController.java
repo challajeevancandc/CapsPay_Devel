@@ -3364,7 +3364,7 @@ try {
 			logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtg.setMessage("HTG-FMS Starts");
 			logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtg.setStep(methodName+"-Start");
+			logHtg.setStep("FMS-"+methodName+"-Start");
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
 			
@@ -3461,7 +3461,7 @@ try {
 				logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 				logHtgEnd.setMessage("HTG-FMS Ends");
 				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtgEnd.setStep(methodName+"-ends");
+				logHtgEnd.setStep("FMS-"+methodName+"-End");
 				logHtgEnd.setCreatedOn(new Date());
 				htgLog.put(logHtg.getStep(),logHtgEnd);
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
@@ -3480,7 +3480,7 @@ try {
 				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 				logHtgE.setMessage("HTG-FMS Ends With EXception");
 				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtg.setStep(methodName+"-End");
+				logHtg.setStep("FMS-"+methodName+"-End");
 				logHtgE.setCreatedOn(new Date());
 				htgLog.put(logHtg.getStep(),logHtgE);
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
