@@ -942,25 +942,13 @@ BEGIN
                 ON empm.SSN = ps.Fed_Id;
 
 
-declare @sql nvarchar(max);
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.em_employee SET(SYSTEM_VERSIONING=OFF);
+TRUNCATE TABLE hist.em_employee
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.em_employee SET(SYSTEM_VERSIONING=ON);
 
-        --Eo_Eor_Employee_Master_History
-   --     BEGIN
-   --         set @sql='ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);'
-			--exec sp_executesql @sql;
-
-   --         UPDATE ps
-   --         SET ps.SSN = CONVERT(VARCHAR(10), empm.Random_SSN),
-   --             ps.First_Name = empm.Random_First_Name,
-   --             ps.Last_Name = empm.Random_Last_Name
-   --         FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps
-   --             JOIN #EmployeeDetails empm
-   --                 ON empm.SSN = ps.SSN;
-
-   --         set @sql='ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));'
-			--exec sp_executesql @sql;
-   --         --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE=HIST.Eo_Eor_Employee_Master, DATA_CONSISTENCY_CHECK=ON));
-   --     END;
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=OFF);
+TRUNCATE TABLE hist.Eo_Eor_Employee_Master
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=ON);
 
    
         --Ps_Pay_Sheet  
