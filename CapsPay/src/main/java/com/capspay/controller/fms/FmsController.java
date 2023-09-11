@@ -3480,7 +3480,7 @@ try {
 				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 				logHtgE.setMessage("HTG-FMS Ends With EXception");
 				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtg.setStep("FMS-"+methodName+"-End");
+				logHtg.setStep("FMS-"+new Throwable().getStackTrace()[0].getMethodName()+"-End");
 				logHtgE.setCreatedOn(new Date());
 				htgLog.put(logHtg.getStep(),logHtgE);
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

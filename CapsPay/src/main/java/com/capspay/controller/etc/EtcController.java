@@ -632,7 +632,7 @@ public class EtcController extends ErrorHandlingController {
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtgE.setMessage("HTG-ETC Ends with Exception");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtg.setStep("ETC-"+methodName+"-End");
+			logHtg.setStep("ETC-"+new Throwable().getStackTrace()[0].getMethodName()+"-End");
 			logHtgE.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtgE);
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
