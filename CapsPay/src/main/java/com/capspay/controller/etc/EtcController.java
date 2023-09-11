@@ -579,8 +579,8 @@ public class EtcController extends ErrorHandlingController {
 			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
-			//payrollInput.setException(e.getMessage());
-			 //payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
+			payrollInput.setException(e.getMessage());
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			throw e;

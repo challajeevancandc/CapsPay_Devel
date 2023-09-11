@@ -60,6 +60,9 @@ public class PayrollInput implements Serializable {
 	@Column(name = "Child_Package_Tracking_Id")
 	private String childPackageTrackingId;
 	
+	@Column(name = "Exception")
+	private String exception;
+	
 	public Long getPayrollInputId() {
 		return payrollInputId;
 	}
@@ -170,6 +173,14 @@ public class PayrollInput implements Serializable {
 
 	public void setChildPackageTrackingId(String childPackageTrackingId) {
 		this.childPackageTrackingId = childPackageTrackingId;
+	}
+
+	public String getException() {
+		return exception;
+	}
+
+	public void setException(String exception) {
+		this.exception = exception;
 	}
 
 }
