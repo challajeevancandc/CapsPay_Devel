@@ -210,8 +210,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
-			if(methodName.equalsIgnoreCase(e.getStackTrace()[0].getMethodName())) {
 				TcHtgLog logs=new TcHtgLog();
+				TcHtgLog logsE=new TcHtgLog();
 				logs.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
@@ -222,8 +222,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				logs.setStep(e.getStackTrace()[0].getMethodName());
 				logs.setCreatedOn(new Date());
 				htgLog.put(logs.getStep(),logs);
-			}
-			
+				BeanUtils.copyProperties(logs, logsE);
+				logsE.setStep(methodName+"-ends");
+				logsE.setMessage("HTG Ends");
+				htgLog.put(logs.getStep(),logsE);
 			Long headerId=null;
 			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

@@ -3362,9 +3362,9 @@ try {
 			logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtg.setMessage("HTG-FMS starts");
+			logHtg.setMessage("HTG-FMS Starts");
 			logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtg.setStep(methodName);
+			logHtg.setStep(methodName+"-Start");
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
 			
@@ -3453,10 +3453,36 @@ try {
 					}
 				}
 				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
+				TcHtgLog logHtgEnd=new TcHtgLog();
+				logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
+				logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+				logHtgEnd.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+				logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+				logHtgEnd.setMessage("HTG-FMS Ends");
+				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+				logHtgEnd.setStep(methodName+"-ends");
+				logHtgEnd.setCreatedOn(new Date());
+				htgLog.put(logHtg.getStep(),logHtgEnd);
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					this.crewTimecardDao.saveHtgLog(log);
+				}
 
 				return crewTimecardHeaderDto;
 			} catch (Exception e) {
 				commonDao.saveAPILog(methodName, source, "Exception : " + e.getStackTrace()[1],updateUser);
+				TcHtgLog logHtgE=new TcHtgLog();
+				logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
+				logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+				logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+				logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+				logHtgE.setMessage("HTG-FMS Ends With EXception");
+				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+				logHtg.setStep(methodName+"-End");
+				logHtgE.setCreatedOn(new Date());
+				htgLog.put(logHtg.getStep(),logHtgE);
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
 					this.crewTimecardDao.saveHtgLog(log);
