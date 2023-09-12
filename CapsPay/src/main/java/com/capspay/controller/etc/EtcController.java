@@ -612,7 +612,7 @@ public class EtcController extends ErrorHandlingController {
 				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 				logHtgEnd.setStep("ETC-"+methodName+"-END");
 				logHtgEnd.setCreatedOn(new Date());
-				htgLog.put(logHtg.getStep(),logHtgEnd);
+				htgLog.put(logHtgEnd.getStep(),logHtgEnd);
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
 					this.crewTimecardDao.saveHtgLog(log);
@@ -630,11 +630,11 @@ public class EtcController extends ErrorHandlingController {
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtgE.setMessage("HTG-ETC Ends with Exception");
+			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage());
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtg.setStep("ETC-"+new Throwable().getStackTrace()[0].getMethodName()+"-End");
+			logHtg.setStep("ETC-"+methodName+"-End");
 			logHtgE.setCreatedOn(new Date());
-			htgLog.put(logHtg.getStep(),logHtgE);
+			htgLog.put(logHtgE.getStep(),logHtgE);
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
 				this.crewTimecardDao.saveHtgLog(log);

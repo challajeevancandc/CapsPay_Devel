@@ -201,7 +201,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtgEnd.setStep(methodName+"-ends");
 			logHtgEnd.setCreatedOn(new Date());
-			htgLog.put(logHtg.getStep(),logHtgEnd);
+			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
 				this.crewTimecardDao.saveHtgLog(log);
@@ -225,7 +225,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				BeanUtils.copyProperties(logs, logsE);
 				logsE.setStep(methodName+"-ends");
 				logsE.setMessage("HTG Ends");
-				htgLog.put(logs.getStep(),logsE);
+				htgLog.put(logsE.getStep(),logsE);
 			Long headerId=null;
 			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

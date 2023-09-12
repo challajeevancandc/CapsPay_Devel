@@ -608,9 +608,9 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 					logHtgEnd.setMessage("HTG-ComputeBatch Ends");
 					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
-					logHtgEnd.setStep(methodName+"-ends");
+					logHtgEnd.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-ends");
 					logHtgEnd.setCreatedOn(new Date());
-					htgLog.put(logHtg.getStep(),logHtgEnd);
+					htgLog.put(logHtgEnd.getStep(),logHtgEnd);
 				}
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
@@ -667,7 +667,7 @@ public class TimecardController extends ErrorHandlingController {
 			logHtgE.setCreatedBy(Long.valueOf(userId+""));
 			logHtgE.setStep(methodName+"- End");
 			logHtgE.setCreatedOn(new Date());
-			htgLog.put(logHtg.getStep(),logHtgE);
+			htgLog.put(logHtgE.getStep(),logHtgE);
 			
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
