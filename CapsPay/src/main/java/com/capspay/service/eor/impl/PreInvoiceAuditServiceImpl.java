@@ -721,7 +721,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						 result.setStatus(ERRORED);				 
 					  
 					  }					
-								
+					 Integer returnValue = 0;
+						returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+						if(returnValue == 1) {
+							gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
+						}else {
+							postGtnDto.setErrorMessage("Error while updating invoice total");
+							throw new Exception(postGtnDto.getErrorMessage());	
+						}			
 				}else {
 					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));

@@ -104,6 +104,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}, {
 				"batchType" : "Reissue-Checks",
 				"batchTypeName" : "Reissue-Checks"
+			}, {
+				"batchType" : "PensionOnly",
+				"batchTypeName" : "PensionOnly"
 			}]
 		},
 		checkPrinterList : {
