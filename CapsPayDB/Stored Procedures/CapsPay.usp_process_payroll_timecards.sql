@@ -2608,6 +2608,1183 @@ WHERE tc.lastName IS NULL AND tc.isfirstlastname=0
 
     UPDATE tc
 SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1)
+FROM #timecard_details tc 
+WHERE tc.firstName IS NULL AND tc.isfirstlastname=0  
+
+   INSERT INTO CapsPay.Em_Employee  
+   (  
+       Client_Id,  
+       Last_Name,  
+       First_Name,  
+       Ssn,  
+       Wcomp_Type_Code,  
+       Am_Employee_Num,  
+       Email,  
+       Suta_State,  
+       Is_Corp_Ind,  
+       Is_Deleted,  
+       Update_Count,  
+       Updated_On,  
+       Updated_By,  
+       Eor_Employee_Id,  
+       Source,  
+       Is_Draft  
+   )  
+   SELECT DISTINCT  
+   @clientId AS Client_Id,  
+       tc.lastName AS Last_Name,  
+       tc.firstName AS First_Name,  
+       tc.ssn AS Ssn,  
+       'Crew'AS Wcomp_Type_Code,  
+       tc.ssn AS Am_Employee_Num,  
+       NULL AS Email,  
+       NULL AS Suta_State,  
+       IIF(tc.loanOutCorporation IS NOT NULL,1,0) as Is_Corp_Ind,  
+       0 AS Is_Deleted,  
+       0 AS Update_Count,  
+       GETDATE() AS Updated_On,  
+       @P_User_Id AS Updated_By,  
+       NULL  AS Eor_Employee_Id,  
+       'Automation_Ingestion' AS Source,  
+       1 AS Is_Draft  
+   FROM #timecard_details tc  
+   WHERE tc.employeeId IS NULL   
+  
+   UPDATE tc  
+   SET tc.employeeId=cl_emp.Employee_Id  
+   FROM #timecard_details tc  
+   JOIN CapsPay.Em_Employee cl_emp  
+   ON cl_emp.Ssn = tc.ssn   
+   AND cl_emp.Is_Draft=1  
+   AND cl_emp.Is_Deleted=0  
+  
+   INSERT INTO CapsPay.Em_Project_Employee  
+   (  
+       Project_Id,  
+       Employee_Id,  
+       Contract_Id,  
+       Union_Contract_Id,  
+       Schedule_Id,  
+       Hire_Location_Id,  
+       Wcomp_Type_Code,  
+       Is_On_Producer_Week,  
+       Is_Overtime_Exempt,  
+       Is_Restrict_To_8_Per_Day,  
+       Is_Allow_Pay_Below_Scale,  
+       Accrual_Paid_Unworked_Hol,  
+       Card_Number,  
+       Is_Active,  
+       Is_Pay_Expense_Sep_Check,  
+       Is_Deleted,  
+       Update_Count,  
+       Updated_On,  
+       Updated_By,  
+       Department_Id,  
+       Source,  
+       Notes,  
+       Agent_Id,  
+       Is_Pay_To_Agent,  
+       Agent_Num,  
+       Is_Draft  
+   )  
+   SELECT DISTINCT  
+   @projectId AS Project_Id,  
+       tc.employeeId  AS Employee_Id,  
+       tc.contractId as Contract_Id,  
+       null as Union_Contract_Id,  
+       null as Schedule_Id,  
+       tc.hireLocationId as Hire_Location_Id,  
+       'Crew' as Wcomp_Type_Code,  
+       0 as Is_On_Producer_Week,  
+       0 as Is_Overtime_Exempt,  
+       0 as Is_Restrict_To_8_Per_Day,  
+       0 as Is_Allow_Pay_Below_Scale,  
+       Null as Accrual_Paid_Unworked_Hol,  
+       null as Card_Number,  
+       1 as Is_Active,  
+       0 as Is_Pay_Expense_Sep_Check,  
+       0 as Is_Deleted,  
+       0 as Update_Count,  
+       GETDATE() as Updated_On,  
+       @P_User_Id as Updated_By,  
+       Null as Department_Id,  
+       'Automation_Ingestion' as Source,  
+       Null as Notes,  
+       Null as Agent_Id,  
+       0 as Is_Pay_To_Agent,  
+       Null as Agent_Num,  
+       1 AS Is_Draft  
+   FROM   
+   #timecard_details tc   
+   WHERE tc.projectEmployeeId IS NULL   
+  
+   UPDATE tc  
+   SET tc.projectEmployeeId=proj_emp.Project_Employee_Id  
+   FROM #timecard_details tc   
+   JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId  
+   AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
+   WHERE proj_emp.Is_Draft=1  
+   AND tc.projectEmployeeId IS NULL  
+  
+   INSERT INTO CapsPay.Em_Occupation  
+   (  
+       Project_Employee_Id,  
+       Schedule_Occupation_Id,  
+       Effective_Date,  
+       Pay_Rate,  
+       Distant_Pay_Rate,  
+       Rate_Units,  
+       Hourly_Pay_Rate,  
+       Distant_Hourly_Pay_Rate,  
+       Is_Pay_Premium_Ot,  
+       Ot_Premium_Based_On,  
+       Distant_Ot_Premium_Based_On,  
+       Hourly_Ot_Rate,  
+       Distant_Hourly_Ot_Rate,  
+       Min_Call_Hrs,  
+       Guarantee_Hours,  
+       Distant_Guarantee_Hours,  
+       Guarantee_Days,  
+       Distant_Guarantee_Days,  
+       Prod_Fee,  
+       Distant_Prod_Fee,  
+       Prod_Fee_Cap,  
+       Distant_Prod_Fee_Cap,  
+       Prod_Fee_Units,  
+       Tk1_Default,  
+       Tk2_Default,  
+       Tk3_Default,  
+       Tk4_Default,  
+       Tk5_Default,  
+       Tk6_Default,  
+       Tk7_Default,  
+       Tk8_Default,  
+       Tk9_Default,  
+       Tk10_Default,  
+       Distant_Tk1_Default,  
+       Distant_Tk2_Default,  
+       Distant_Tk3_Default,  
+       Distant_Tk4_Default,  
+       Distant_Tk5_Default,  
+       Distant_Tk6_Default,  
+       Distant_Tk7_Default,  
+       Distant_Tk8_Default,  
+       Distant_Tk9_Default,  
+       Distant_Tk10_Default,  
+       Is_Deleted,  
+       Update_Count,  
+       Updated_On,  
+       Updated_By  
+   )  
+   SELECT DISTINCT  
+    tc.projectEmployeeId AS Project_Employee_Id,  
+       tc.contractUnionScheduleOccupationId AS Schedule_Occupation_Id,  
+       GETDATE() AS Effective_Date,  
+       tc.negotiationRate AS Pay_Rate,  
+       0 AS Distant_Pay_Rate,  
+       tc.rateUnit AS Rate_Units,  
+       tc.hourlyPayRate AS Hourly_Pay_Rate,  
+       0 AS Distant_Hourly_Pay_Rate,  
+       NULL AS Is_Pay_Premium_Ot,  
+       0 AS Ot_Premium_Based_On,  
+       0 AS Distant_Ot_Premium_Based_On,  
+       tc.hourlyOTRate AS Hourly_Ot_Rate,  
+       0 as Distant_Hourly_Ot_Rate,  
+       0 as Min_Call_Hrs,  
+       0 as Guarantee_Hours,  
+       0 as Distant_Guarantee_Hours,  
+       0 as Guarantee_Days,  
+       0 as Distant_Guarantee_Days,  
+       0 as Prod_Fee,  
+       0 as Distant_Prod_Fee,  
+       0 as Prod_Fee_Cap,  
+       0 as Distant_Prod_Fee_Cap,  
+       0 as Prod_Fee_Units,  
+       null as Tk1_Default,  
+       null as Tk2_Default,  
+       null as Tk3_Default,  
+       null as Tk4_Default,  
+       null as Tk5_Default,  
+       null as Tk6_Default,  
+       null as Tk7_Default,  
+       null as Tk8_Default,  
+       null as Tk9_Default,  
+       null as Tk10_Default,  
+       null as Distant_Tk1_Default,  
+       null as Distant_Tk2_Default,  
+       null as Distant_Tk3_Default,  
+       null as Distant_Tk4_Default,  
+       null as Distant_Tk5_Default,  
+       null as Distant_Tk6_Default,  
+       null as Distant_Tk7_Default,  
+       null as Distant_Tk8_Default,  
+       null as Distant_Tk9_Default,  
+       null as Distant_Tk10_Default,  
+       0 AS Is_Deleted,  
+       0 AS Update_Count,  
+       GETDATE()  AS Updated_On,  
+       @P_User_Id AS Updated_By  
+   FROM #timecard_details tc   
+   JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId  
+   AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
+   WHERE proj_emp.Is_Draft=1  
+   AND tc.projectEmployeeId IS NOT NULL   
+   AND tc.contractUnionScheduleOccupationId IS NOT NULL  
+  
+   UPDATE tc SET tc.occupationId=OCC.Occupation_Id  
+   FROM #timecard_details tc  
+   JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
+   AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
+   AND OCC.Is_Deleted=0  
+  
+   BEGIN TRY  
+    BEGIN TRANSACTION timecard;  
+  
+    INSERT INTO CapsPay.Tc_Timecard_Header  
+    (  
+     Location_Id,  
+     Project_Location_Id,  
+     Client_Prod_Job_Num_Id,  
+     Created_By,  
+     Start_Of_Week,  
+     Contract_Id,  
+     Is_No_Pension,  
+     Occupation_Id,  
+     Pay_Rate,  
+     Rate_Units,  
+     Hourly_Pay_Rate,  
+     Is_Pay_Premium_Ot,  
+     Ot_Premium_Based_On,  
+     Hourly_Ot_Rate,  
+     Prior_Period_Work_Days,  
+     Is_Override_Consec_Days,  
+     Guarantee_Hours,  
+     Guarantee_Days,  
+     Min_Call_Hrs,  
+     Is_Payout_Holiday,  
+     Is_Payout_Vacation,  
+     Is_Payout_Ot_Only,  
+     Is_Payout_St_Only,  
+     Total_Gross,  
+     Total_Expenses,  
+     Total_Otherpay,  
+     Estimated_Gross,  
+     Pay_Freq,  
+     Voucher_Number,  
+     Is_New_Commercial,  
+     Hire_Location_Id,  
+     Is_Allow_Partial_Work_Week,  
+     Pay_Sheet_Id,  
+     Is_Deductions_Calced,  
+     Is_Fringes_Calced,  
+     Temp_Id,  
+     Is_Deleted,  
+     Update_Count,  
+     Updated_On,  
+     Updated_By,  
+     Batch_Id,  
+     Project_Employee_Id,  
+     Eor_Employee_Id,  
+     Timecard_Header_Adjusted_From_Id,  
+     Is_Reduce_Fwt_To_Avoid_Recoup,  
+     Is_Reduce_Swt_To_Avoid_Recoup,  
+     Resident_Geocode,  
+     Work_Period_D,  
+     Work_Period_W,  
+     Work_Period_Bw,  
+     Work_Period_Sm,  
+     Work_Period_M,  
+     Work_Period_Q,  
+     Work_Period_Sa,  
+     Work_Period_A,  
+     Check_Memo,  
+     Is_Flagged,  
+     Is_Cfwt_Exempt,  
+     Is_Sick_Time_Accrual,  
+     Union_Local_Id,  
+     Timecard_Type_Id,  
+     Prev_Timecard_Type_Id,  
+     Is_Calc_Error,  
+     Timecard_Header_Overriden_From_Id,  
+     Is_Sick_Time_Processed,  
+     Created_On,  
+     Is_Auto,  
+     Tc_Automation_Tracking_Id,  
+     Tc_Doc_Page_Num  
+    )  
+    SELECT MAX(locationId) AS Location_Id,  
+        MAX(projectLocationID) AS Project_Location_Id,  
+        NULL AS Client_Prod_Job_Num_Id,  
+        MAX(updatedBy) AS Created_By,  
+        startOfWeek AS Start_Of_Week,  
+        NULL AS Contract_Id,  
+        0 AS Is_No_Pension,  
+        MAX(occupationId) AS Occupation_Id,  
+        MAX(negotiationRate) AS Pay_Rate,  
+        MAX(tc.rateUnit) AS Rate_Units,  
+        MAX(hourlyPayRate) AS Hourly_Pay_Rate,  
+        MAX(CONVERT(INT, isPayPremiumOt)) AS Is_Pay_Premium_Ot,  
+        0 AS Ot_Premium_Based_On,  
+        0 AS Hourly_Ot_Rate,  
+        NULL AS Prior_Period_Work_Days,  
+        0 AS Is_Override_Consec_Days,  
+        MAX(guaranteeHours) AS Guarantee_Hours,  
+        MAX(guaranteeDays) AS Guarantee_Days,  
+        MAX(minimumCallHours) AS Min_Call_Hrs,  
+        0 AS Is_Payout_Holiday,  
+        0 AS Is_Payout_Vacation,  
+        0 AS Is_Payout_Ot_Only,  
+        0 AS Is_Payout_St_Only,  
+        MAX(totalGross) AS Total_Gross,  
+        0 AS Total_Expenses,  
+        0 AS Total_Otherpay,  
+        MAX(estimatedGross) AS Estimated_Gross,  
+        NULL AS Pay_Freq,  
+        NULL AS Voucher_Number,  
+        0 AS Is_New_Commercial,  
+        MAX(hireLocationId) AS Hire_Location_Id,  
+        MAX(CONVERT(INT, isAllowPartialWorkWeek)) AS Is_Allow_Partial_Work_Week,  
+        NULL AS Pay_Sheet_Id,  
+        MAX(CONVERT(INT, isDeductionCalculated)) AS Is_Deductions_Calced,  
+        0 AS Is_Fringes_Calced,  
+        NULL AS Temp_Id,  
+        MAX(CONVERT(INT, isdeleted)) AS Is_Deleted,  
+        MAX(updateCount) AS Update_Count,  
+        MAX(updatedOn) AS Updated_On,  
+        MAX(updatedBy) AS Updated_By,  
+        batchId AS Batch_Id,  
+        MAX(projectEmployeeId) AS Project_Employee_Id,  
+        MAX(eorEmployeeId) AS Eor_Employee_Id,  
+        NULL AS Timecard_Header_Adjusted_From_Id,  
+        0 AS Is_Reduce_Fwt_To_Avoid_Recoup,  
+        0 AS Is_Reduce_Swt_To_Avoid_Recoup,  
+        NULL AS Resident_Geocode,  
+        NULL AS Work_Period_D,  
+        NULL AS Work_Period_W,  
+        NULL AS Work_Period_Bw,  
+        NULL AS Work_Period_Sm,  
+        NULL AS Work_Period_M,  
+        NULL AS Work_Period_Q,  
+        NULL AS Work_Period_Sa,  
+        NULL AS Work_Period_A,  
+        NULL AS Check_Memo,  
+        0 AS Is_Flagged,  
+        0 AS Is_Cfwt_Exempt,  
+        0 AS Is_Sick_Time_Accrual,  
+        MAX(unionLocalId) AS Union_Local_Id,  
+        timecardTypeId AS Timecard_Type_Id,  
+        NULL AS Prev_Timecard_Type_Id,  
+        MAX(CONVERT(INT, isErrored)) AS Is_Calc_Error,  
+        NULL AS Timecard_Header_Overriden_From_Id,  
+        0 AS Is_Sick_Time_Processed,  
+        MAX(updatedOn) AS Created_On,  
+        0 AS Is_Auto,  
+        timecardTrackingId AS Tc_Automation_Tracking_Id,  
+        MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num  
+    FROM #timecard_details tc  
+   LEFT JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
+   AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
+   AND OCC.Is_Deleted=0  
+    GROUP BY startOfWeek,  
+       batchId,  
+       timecardTypeId,  
+       timecardTrackingId  
+    ORDER BY Eor_Employee_Id,  
+       Project_Employee_Id,  
+       Start_Of_Week,  
+       Tc_Automation_Tracking_Id;  
+  
+    INSERT INTO CapsPay.Tc_Timecard_Day  
+    (  
+     Timecard_Header_Id,  
+     G_Grid_Index,  
+     Tk1_Val,  
+     Tk2_Val,  
+     Tk3_Val,  
+     Tk4_Val,  
+     Tk5_Val,  
+     Tk6_Val,  
+     Tk7_Val,  
+     Tk8_Val,  
+     Tk9_Val,  
+     Tk10_Val,  
+     Location_Id,  
+     Project_Location_Id,  
+     Client_Prod_Job_Num_Id,  
+     Occupation_Id,  
+     Schedule_Occupation_Id,  
+     G_Date,  
+     G_Day_Of_Week,  
+     G_Work_Day_Num,  
+     Work_Status,  
+     Pay_Rate,  
+     Hourly_Pay_Rate,  
+     Ot_Premium_Based_On,  
+     Hourly_Ot_Rate,  
+     G_Guarantee_Hours,  
+     G_Is_Waive_Mp1,  
+     G_Is_Waive_Mp2,  
+     G_Is_Apply_Grace_Period_1,  
+     G_Is_Apply_Grace_Period_2,  
+     G_Is_Apply_Wrap_Period,  
+     G_Is_Work,  
+     G_Is_On_Prod,  
+     G_Is_Idle,  
+     G_Is_Holiday,  
+     G_Is_Travel,  
+     G_Work_Zone,  
+     Travel_To_Leave,  
+     Travel_To_Arrive,  
+     G_Unpaid_Travel_Hours_To,  
+     Sag_Makeup_Ward_To_In,  
+     Sag_Makeup_Ward_To_Out,  
+     G_Time_In,  
+     G_Is_Ndb,  
+     G_Is_Half_Day,  
+     G_Time_Ndb_In,  
+     G_Time_Ndb_Out,  
+     G_Time_M1_Out,  
+     G_Time_M1_In,  
+     G_Is_Walking_M1,  
+     G_Time_M2_Out,  
+     G_Time_M2_In,  
+     G_Is_Walking_M2,  
+     G_Time_Set_Dismissal,  
+     G_Time_Out,  
+     G_Travel_Hours,  
+     G_Unpaid_Travel_Hours_From,  
+     Sag_Makeup_Ward_From_In,  
+     Sag_Makeup_Ward_From_Out,  
+     Travel_From_Leave,  
+     Travel_From_Arrive,  
+     Sag_Wardrobe,  
+     Sag_Stunt_Adj,  
+     Sag_Smoke_Pay,  
+     Sag_Wet_Pay,  
+     Sag_Nude_Pay,  
+     OT_rule_name,  
+     MP_rule_name,  
+     CD_rule_name,  
+     RV_rule_name,  
+     COD_rule_name,  
+     Rv_Hours,  
+     Rv_Hours_Override,  
+     NP_rule_name,  
+     G_Is_Wet,  
+     G_Is_Smoke,  
+     G_Is_Dust,  
+     G_Is_Snow,  
+     G_Is_Wig,  
+     G_Is_Makeup,  
+     G_Is_Additional_Spot,  
+     G_Is_Photodouble,  
+     G_Is_Integration,  
+     G_Is_Foreign_Use,  
+     G_Bump,  
+     G_Allowance,  
+     G_Other_Adjustment,  
+     G_Stunt_Adjustment,  
+     Is_Day_Ended_In_Gold,  
+     G_Pension_Hours,  
+     Actual_Unpaid_Travel_Hours,  
+     G_Is_Calc_Prod_Fee,  
+     Unworked_Paid_Hrs,  
+     Is_Wk_Tot_Include_Travel,  
+     Venue_High_Hours,  
+     Venue_High_Maint,  
+     Venue_Construct_Hours,  
+     Venue_Construct_Maint,  
+     Venue_Rigging_Hours,  
+     Venue_Rigging_Maint,  
+     Venue_Loading_100,  
+     Venue_Loading_150,  
+     Venue_Loading_200,  
+     Is_Truck_Loading_Bump,  
+     Job_100,  
+     Job_150,  
+     Job_200,  
+     G_Punch_Time_In,  
+     G_Punch_Time_M1_Out,  
+     G_Punch_Time_M1_In,  
+     G_Punch_Time_Out,  
+     Is_Venue_Meal_Paid,  
+     Venue_Base_Maint_100,  
+     Venue_Base_Maint_150,  
+     Venue_Base_Maint_200,  
+     Worked_1X_Hours,  
+     Worked_All_Hours,  
+     Paid_1X_Hours,  
+     Paid_All_Hours,  
+     Is_Hourcard_Day,  
+     Is_Deleted,  
+     Update_Count,  
+     Updated_On,  
+     Updated_By,  
+     Temp_Id,  
+     Sick_Or_Vacation,  
+     Sick_Or_Vacation_Hrs,  
+     Ot_Rule_Id,  
+     Meal_Penalty_Id,  
+     Hg_Consec_Day_Rule_Id,  
+     Hg_Change_Of_Day_Rule_Id,  
+     Hg_Rest_Violation_Rule_Id,  
+     Night_Premium_Id,  
+     G_Pension_Gross,  
+     G_Pension_Units,  
+     Is_Disallow_InOut_Times,  
+     Spread_Of_Hours_Rule_Id,  
+     SOH_Rule_Name  
+    )  
+    SELECT DISTINCT  
+        tch.Timecard_Header_Id AS Timecard_Header_Id,  
+        gridIndex AS G_Grid_Index,  
+        AICPCode AS Tk1_Val,  
+        NULL AS Tk2_Val,  
+        NULL AS Tk3_Val,  
+        NULL AS Tk4_Val,  
+        NULL AS Tk5_Val,  
+        NULL AS Tk6_Val,  
+        NULL AS Tk7_Val,  
+        NULL AS Tk8_Val,  
+        NULL AS Tk9_Val,  
+        NULL AS Tk10_Val,  
+        tc.locationId AS Location_Id,  
+        tc.projectLocationID AS Project_Location_Id,  
+        NULL AS Client_Prod_Job_Num_Id,  
+        Occupation_Id AS Occupation_Id,  
+        NULL AS Schedule_Occupation_Id,  
+        gridDate AS G_Date,  
+        tc.gridIndex AS G_Day_Of_Week,  
+        NULL AS G_Work_Day_Num,  
+        'Work' AS Work_Status,  
+        Dayrate AS Pay_Rate,  
+        hourlyPayRate AS Hourly_Pay_Rate,  
+        NULL AS Ot_Premium_Based_On,  
+        hourlyOTRate AS Hourly_Ot_Rate,  
+        guaranteeHours AS G_Guarantee_Hours,  
+        0 AS G_Is_Waive_Mp1,  
+        0 AS G_Is_Waive_Mp2,  
+        0 AS G_Is_Apply_Grace_Period_1,  
+        0 AS G_Is_Apply_Grace_Period_2,  
+        0 AS G_Is_Apply_Wrap_Period,  
+        1 AS G_Is_Work,  
+        0 AS G_Is_On_Prod,  
+        0 AS G_Is_Idle,  
+        0 AS G_Is_Holiday,  
+        0 AS G_Is_Travel,  
+        NULL AS G_Work_Zone,  
+        NULL AS Travel_To_Leave,  
+        NULL AS Travel_To_Arrive,  
+        NULL AS G_Unpaid_Travel_Hours_To,  
+        NULL AS Sag_Makeup_Ward_To_In,  
+        NULL AS Sag_Makeup_Ward_To_Out,  
+        tc.mTimeIn AS G_Time_In,  
+        isNdb AS G_Is_Ndb,  
+        NULL AS G_Is_Half_Day,  
+        tc.mNDBTimeIn AS G_Time_Ndb_In,  
+        tc.mNDBTimeOut AS G_Time_Ndb_Out,  
+        tc.mMeal1TimeOut AS G_Time_M1_Out,  
+        tc.mMeal1TimeIn AS G_Time_M1_In,  
+        NULL AS G_Is_Walking_M1,  
+        tc.mMeal2TimeOut AS G_Time_M2_Out,  
+        tc.mMeal2TimeIn AS G_Time_M2_In,  
+        0 AS G_Is_Walking_M2,  
+        NULL AS G_Time_Set_Dismissal,  
+        tc.mTimeOut AS G_Time_Out,  
+        NULL AS G_Travel_Hours,  
+        NULL AS G_Unpaid_Travel_Hours_From,  
+        NULL AS Sag_Makeup_Ward_From_In,  
+        NULL AS Sag_Makeup_Ward_From_Out,  
+        NULL AS Travel_From_Leave,  
+        NULL AS Travel_From_Arrive,  
+        NULL AS Sag_Wardrobe,  
+        NULL AS Sag_Stunt_Adj,  
+        NULL AS Sag_Smoke_Pay,  
+        NULL AS Sag_Wet_Pay,  
+        NULL AS Sag_Nude_Pay,  
+        NULL AS OT_rule_name,  
+        NULL AS MP_rule_name,  
+        NULL AS CD_rule_name,  
+        NULL AS RV_rule_name,  
+        NULL AS COD_rule_name,  
+        NULL AS Rv_Hours,  
+        NULL AS Rv_Hours_Override,  
+        NULL AS NP_rule_name,  
+        0 AS G_Is_Wet,  
+        0 AS G_Is_Smoke,  
+        0 AS G_Is_Dust,  
+        0 AS G_Is_Snow,  
+        0 AS G_Is_Wig,  
+        0 AS G_Is_Makeup,  
+        0 AS G_Is_Additional_Spot,  
+        0 AS G_Is_Photodouble,  
+        0 AS G_Is_Integration,  
+        0 AS G_Is_Foreign_Use,  
+        0 AS G_Bump,  
+        0 AS G_Allowance,  
+        0 AS G_Other_Adjustment,  
+        0 AS G_Stunt_Adjustment,  
+        0 AS Is_Day_Ended_In_Gold,  
+        0 AS G_Pension_Hours,  
+        0 AS Actual_Unpaid_Travel_Hours,  
+        0 AS G_Is_Calc_Prod_Fee,  
+        0 AS Unworked_Paid_Hrs,  
+        0 AS Is_Wk_Tot_Include_Travel,  
+        0 AS Venue_High_Hours,  
+        0 AS Venue_High_Maint,  
+        0 AS Venue_Construct_Hours,  
+        0 AS Venue_Construct_Maint,  
+        0 AS Venue_Rigging_Hours,  
+        0 AS Venue_Rigging_Maint,  
+        0 AS Venue_Loading_100,  
+        0 AS Venue_Loading_150,  
+        0 AS Venue_Loading_200,  
+        0 AS Is_Truck_Loading_Bump,  
+        0 AS Job_100,  
+        0 AS Job_150,  
+        0 AS Job_200,  
+        0 AS G_Punch_Time_In,  
+        0 AS G_Punch_Time_M1_Out,  
+        0 AS G_Punch_Time_M1_In,  
+        0 AS G_Punch_Time_Out,  
+        0 AS Is_Venue_Meal_Paid,  
+        0 AS Venue_Base_Maint_100,  
+        0 AS Venue_Base_Maint_150,  
+        0 AS Venue_Base_Maint_200,  
+        0 AS Worked_1X_Hours,  
+        0 AS Worked_All_Hours,  
+        0 AS Paid_1X_Hours,  
+        0 AS Paid_All_Hours,  
+        0 AS Is_Hourcard_Day,  
+        0 AS Is_Deleted,  
+        updateCount AS Update_Count,  
+        updatedOn AS Updated_On,  
+        updatedBy AS Updated_By,  
+        NULL AS Temp_Id,  
+        NULL AS Sick_Or_Vacation,  
+        0 AS Sick_Or_Vacation_Hrs,  
+        NULL AS Ot_Rule_Id,  
+        NULL AS Meal_Penalty_Id,  
+        NULL AS Hg_Consec_Day_Rule_Id,  
+        NULL AS Hg_Change_Of_Day_Rule_Id,  
+        NULL AS Hg_Rest_Violation_Rule_Id,  
+        NULL AS Night_Premium_Id,  
+        0 AS G_Pension_Gross,  
+        0 AS G_Pension_Units,  
+        0 AS Is_Disallow_InOut_Times,  
+        NULL AS Spread_Of_Hours_Rule_Id,  
+        NULL AS SOH_Rule_Name  
+    FROM #timecard_details tc  
+     JOIN CapsPay.Tc_Timecard_Header tch  
+      ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id  
+         AND tch.Is_Deleted = 0  
+         AND tch.Batch_Id = @P_Batch_Id  
+         AND tc.gridDate IS NOT NULL;  
+    COMMIT TRANSACTION timecard;  
+  
+   END TRY  
+   BEGIN CATCH  
+    ROLLBACK TRANSACTION timecard;  
+    THROW;  
+   END CATCH;  
+  
+   UPDATE tc  
+   SET tc.timecardHeaderId = tch.Timecard_Header_Id  
+   FROM #timecard_details tc  
+    JOIN CapsPay.Tc_Timecard_Header tch  
+     ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id  
+        AND tch.Is_Deleted = 0  
+   WHERE tch.Batch_Id = @P_Batch_Id;  
+  
+   UPDATE tc  
+   SET tc.timecardDayId = tcd.Timecard_Day_Id  
+   FROM #timecard_details tc  
+    JOIN CapsPay.Tc_Timecard_Day tcd  
+     ON tc.timecardHeaderId = tcd.Timecard_Header_Id  
+        AND tc.gridDate = tcd.G_Date  
+        AND tcd.Is_Deleted = 0;  
+  
+   DROP TABLE IF EXISTS #maxdatebytc;  
+  
+   SELECT timecardHeaderId,  
+       MAX(gridDate) AS gridDate,  
+       MAX(projectLocationID) AS projectLocationID,  
+       MAX(locationId) AS locationId  
+   INTO #maxdatebytc  
+   FROM #timecard_details  
+   GROUP BY timecardHeaderId;  
+   DROP TABLE IF EXISTS #earnings;  
+   SELECT DISTINCT  
+       tc.timecardHeaderId,  
+       mtc.gridDate AS expenseDate,  
+       AcctBoxRentalAICP,  
+       PayRateBoxRental,  
+       AcctPerdiemNonTaxAICP,  
+       PayRatePerdiemNonTax,  
+       AcctPerdiemTaxAICP,  
+       PayRatePerdiemTax,  
+       AcctMileageNonTaxAICP,  
+       PayRateMileageNonTax,  
+       AcctMileageTaxAICP,  
+       PayRateMileageTax,  
+       AcctKitRentalAICP,  
+       PayRateKitRental,  
+       AcctHazardAICP,  
+       PayRateHazard,  
+       AcctCarAllowanceAICP,  
+       PayRateCarAllowance,  
+       AcctMultiCamAICP,  
+       PayRateMultiCam,  
+       AcctPerdiemAdvAICP,  
+       PayRatePerdiemAdv,  
+       AcctMileageAdvAICP,  
+       PayRateMileageAdv,  
+       AcctMealAllowanceAICP,  
+       PayRateMealAllowance,  
+       AcctSalAdvAICP,  
+       PayRateSalAdv,  
+       AcctLodgingNonTaxAICP,  
+       PayRateLodgingNonTax,  
+       AcctLodgingTaxAICP,  
+       PayRateLodgingTax,  
+       AcctOtherAICP,  
+       PayRateOther,  
+       mtc.projectLocationID,  
+       mtc.locationId  
+   INTO #earnings  
+   FROM #maxdatebytc mtc  
+    JOIN #timecard_details tc  
+     ON tc.timecardHeaderId = mtc.timecardHeaderId;  
+  
+   BEGIN TRY  
+  
+    BEGIN TRANSACTION expenses;  
+  
+    INSERT INTO CapsPay.tc_expense  
+    (  
+     Expense_Definition_Id,  
+     Timecard_Header_Id,  
+     Client_Prod_Job_Num_Id,  
+     Tk1_Val,  
+     Tk2_Val,  
+     Tk3_Val,  
+     Tk4_Val,  
+     Tk5_Val,  
+     Tk6_Val,  
+     Tk7_Val,  
+     Tk8_Val,  
+     Tk9_Val,  
+     Tk10_Val,  
+     Expense_Date,  
+     Expense_Rate,  
+     Location_Id,  
+     Expense_Quantity,  
+     Expense_Amount,  
+     Is_Deleted,  
+     Update_Count,  
+     Updated_On,  
+     Updated_By,  
+     Temp_Id,  
+     Expense_Location,  
+     Project_Location_Id,  
+     Is_Split,  
+     Schedule_Occupation_Id,  
+     Work_State,  
+     Sort_Order,  
+     Is_Multiple,  
+     Is_Usage,  
+     Is_Session,  
+     Scale,  
+     Is_Vacation,  
+     Is_Holiday,  
+     Is_Misc,  
+     Is_Expense,  
+     Is_Taxable,  
+     Is_Compable,  
+     Is_Fringeable,  
+     Is_Commissionable,  
+     Is_Feesable,  
+     Rev_Mask,  
+     Exp_Mask,  
+     Rev_Mask_Corp,  
+     Exp_Mask_Corp,  
+     Is_Supplemental_Pay,  
+     Pay_Type_Id,  
+     is_worked_hours,  
+     project_employee_expense_id  
+    )  
+    SELECT a.expenseDefinitionId Expense_Definition_Id,  
+        a.timecardHeaderId AS Timecard_Header_Id,  
+        NULL AS Client_Prod_Job_Num_Id,  
+        a.tk1Val Tk1_Val,  
+        NULL AS Tk2_Val,  
+        NULL AS Tk3_Val,  
+        NULL AS Tk4_Val,  
+        NULL AS Tk5_Val,  
+        NULL AS Tk6_Val,  
+        NULL AS Tk7_Val,  
+        NULL AS Tk8_Val,  
+        NULL AS Tk9_Val,  
+        NULL AS Tk10_Val,  
+        a.expenseDate AS Expense_Date,  
+        a.expenseRate Expense_Rate,  
+        a.locationId AS Location_Id,  
+        1 AS Expense_Quantity,  
+        a.expenseRate Expense_Amount,  
+        0 AS Is_Deleted,  
+        1 AS Update_Count,  
+        GETDATE() AS Updated_On,  
+        @P_User_Id AS Updated_By,  
+        NULL AS Temp_Id,  
+        NULL AS Expense_Location,  
+        a.projectLocationID AS Project_Location_Id,  
+        NULL AS Is_Split,  
+        NULL AS Schedule_Occupation_Id,  
+        NULL AS Work_State,  
+        NULL AS Sort_Order,  
+        NULL AS Is_Multiple,  
+        NULL AS Is_Usage,  
+        NULL AS Is_Session,  
+        NULL AS Scale,  
+        NULL AS Is_Vacation,  
+        NULL AS Is_Holiday,  
+        NULL AS Is_Misc,  
+        NULL AS Is_Expense,  
+        NULL AS Is_Taxable,  
+        NULL AS Is_Compable,  
+       NULL AS Is_Fringeable,  
+        NULL AS Is_Commissionable,  
+        NULL AS Is_Feesable,  
+        NULL AS Rev_Mask,  
+        NULL AS Exp_Mask,  
+        NULL AS Rev_Mask_Corp,  
+        NULL AS Exp_Mask_Corp,  
+        NULL AS Is_Supplemental_Pay,  
+        NULL AS Pay_Type_Id,  
+        0 AS is_worked_hours,  
+        NULL AS project_employee_expense_id  
+    FROM  
+    (  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctPerdiemNonTaxAICP tk1Val,  
+         e.PayRatePerdiemNonTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'PDN'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRatePerdiemNonTax, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctPerdiemTaxAICP tk1Val,  
+         e.PayRatePerdiemTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'PD'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRatePerdiemTax, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctMileageNonTaxAICP tk1Val,  
+         e.PayRateMileageNonTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'MILN'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateMileageNonTax, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctMileageTaxAICP tk1Val,  
+         e.PayRateMileageTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'MIL'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateMileageTax, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctKitRentalAICP tk1Val,  
+         e.PayRateKitRental expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'KIT'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateKitRental, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctHazardAICP tk1Val,  
+         e.PayRateHazard expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'HAZ'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateHazard, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctCarAllowanceAICP tk1Val,  
+         e.PayRateCarAllowance expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'CAR'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateCarAllowance, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctMultiCamAICP tk1Val,  
+         e.PayRateMultiCam expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'MC'  
+          AND expdef.Expense_Name = 'Multi-Camera Fee'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateMultiCam, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctPerdiemAdvAICP tk1Val,  
+         e.PayRatePerdiemAdv expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'PerdiemAdv'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRatePerdiemAdv, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctMileageAdvAICP tk1Val,  
+         e.PayRateMileageAdv expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'MileageAdv'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateMileageAdv, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctMealAllowanceAICP tk1Val,  
+         e.PayRateMealAllowance expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'MEAL'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateMealAllowance, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctSalAdvAICP tk1Val,  
+         e.PayRateSalAdv expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'SalAdv'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateSalAdv, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctLodgingNonTaxAICP tk1Val,  
+         e.PayRateLodgingNonTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'LOD'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateLodgingNonTax, 0) != 0  
+     UNION ALL  
+     SELECT e.timecardHeaderId,  
+         e.expenseDate,  
+         e.AcctLodgingTaxAICP tk1Val,  
+         e.PayRateLodgingTax expenseRate,  
+         expdef.Expense_Definition_Id AS expenseDefinitionId,  
+         e.projectLocationID,  
+         e.locationId  
+     FROM #earnings e  
+      JOIN CapsPay.As_Expense_Definition expdef  
+       ON expdef.Expense_Code = 'LODT'  
+     WHERE expdef.Is_Active = 1  
+        AND ISNULL(e.PayRateLodgingTax, 0) != 0  
+    ) AS a;  
+  
+  
+  
+    COMMIT TRANSACTION expenses;  
+   END TRY  
+   BEGIN CATCH  
+    ROLLBACK TRANSACTION expenses;  
+    THROW;  
+   END CATCH;  
+  
+   BEGIN TRY  
+    BEGIN TRANSACTION defaultmessages;  
+  
+    UPDATE tc  
+    SET tc.isexpense = 1,  
+     tc.defaultMsgs = CONCAT(defaultMsgs, '  EXPENSES -- ' + 'Review expenses and recalculate the timecard;')  
+    FROM #earnings e  
+     JOIN #timecard_details tc  
+      ON tc.timecardHeaderId = e.timecardHeaderId  
+    WHERE (  
+        e.PayRatePerdiemNonTax != 0  
+        OR e.PayRatePerdiemTax != 0  
+        OR e.PayRateMileageNonTax != 0  
+        OR e.PayRateKitRental != 0  
+        OR e.PayRateMileageTax != 0  
+        OR e.PayRateHazard != 0  
+        OR e.PayRateCarAllowance != 0  
+        OR e.PayRateMultiCam != 0  
+        OR e.PayRateMealAllowance != 0  
+        OR e.PayRateLodgingNonTax != 0  
+        OR e.PayRateLodgingTax != 0  
+       --OR e.PayRateOther != 0  
+       --OR e.PayRateBoxRental!=0  
+       --OR e.PayRateMileageAdv != 0  
+       --or e.PayRatePerdiemAdv != 0  
+       --or e.PayRateSalAdv != 0          
+       );  
+  
+    UPDATE tc  
+    SET tc.isexpense = 1,  
+     tc.defaultMsgs = CONCAT(  
+              defaultMsgs,  
+              ' '  
+              + IIF(e.PayRateOther != 0,  
+              'Timecard automation not added Other expenses;',  
+              '')  
+              + IIF(e.PayRatePerdiemAdv != 0,  
+              'Timecard automation not added perdiem advance expenses;',  
+              '')  
+              + IIF(e.PayRateSalAdv != 0,  
+              'Timecard automation not added salary advance;',  
+              '')  
+              + IIF(e.PayRateMileageAdv != 0,  
+              'Timecard automation not added mileage advance;',  
+              '')  
+             )  
+    FROM #earnings e  
+     JOIN #timecard_details tc  
+      ON tc.timecardHeaderId = e.timecardHeaderId  
+    WHERE (  
+        e.PayRateOther != 0  
+        OR e.PayRatePerdiemAdv != 0  
+        OR e.PayRateSalAdv != 0  
+        OR e.PayRateMileageAdv != 0  
+       );  
+  
+    INSERT INTO CapsPay.Tc_Timecard_Msgs  
+    (  
+     Batch_Id,  
+     Timecard_Header_Id,  
+     SSN,  
+     Created_On,  
+     Process_Type,  
+     Severity,  
+     Compute_Msg,  
+     Is_Deleted,  
+     Updated_By  
+    )  
+    SELECT DISTINCT  
+        tc.batchId,  
+        tc.timecardHeaderId Timecard_Header_Id,  
+        tc.ssn SSN,  
+        GETDATE() AS Created_On,  
+        'AutoImportDefaults' AS Process_Type,  
+        'E' AS Severity,  
+        CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,  
+        0 AS Is_Deleted,  
+        @P_User_Id AS Updated_By  
+    FROM #timecard_details tc  
+    WHERE isErrored = 1  
+       OR isexpense = 1;  
+  
+  
+    INSERT INTO CapsPay.Su_Text  
+    (  
+     Parent_Table,  
+     Parent_Key,  
+     Updated_On,  
+     Comment,  
+     Is_Show_On_Invoice,  
+     Is_Deleted,  
+     Update_Count,  
+     Updated_By  
+    )  
+    SELECT DISTINCT  
+        'TCH',  
+        tc.timecardHeaderId,  
+        GETDATE(),  
+        'Timecard page number ' + tc.tcDocumentPageNumbers + ' in payroll file',  
+        0,  
+        0,  
+        0,  
+        @P_User_Id  
+    FROM #timecard_details tc  
+    WHERE isErrored = 1;  
+  
+    COMMIT TRANSACTION defaultmessages;  
+   END TRY  
+   BEGIN CATCH  
+    ROLLBACK TRANSACTION defaultmessages;  
+    THROW;  
+   END CATCH;  
+   
+   
+	   BEGIN TRY
+	    BEGIN TRANSACTION worklistcheckbox;
+	    UPDATE CapsPay.Pa_Batch
+	    SET Is_Checked_Keyed = 1,
+	        Checked_Keyed_Updated_By = 40299,
+	        Checked_Keyed_Updated_On = GETDATE()
+	    WHERE Payroll_Input_Id = @P_Payroll_Input_Id;
+	    COMMIT TRANSACTION worklistcheckbox;
+	END TRY
+	BEGIN CATCH
+	    ROLLBACK TRANSACTION worklistcheckbox;
+	    THROW;
+	END CATCH;
 
 
 FROM #timecard_details tc
