@@ -939,16 +939,6 @@ BEGIN
         FROM Caps_Pay_Payroll_Stage.CapsPay.Eo_Eor_Loan_Out_Corp ps
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.Fed_Id;
-
-
-ALTER TABLE Caps_Pay_Payroll_Stage.CapsPay.em_employee SET(SYSTEM_VERSIONING=OFF);
-TRUNCATE TABLE hist.em_employee
-ALTER TABLE Caps_Pay_Payroll_Stage.CapsPay.em_employee SET(SYSTEM_VERSIONING=ON);
-
-ALTER TABLE Caps_Pay_Payroll_Stage.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=OFF);
-TRUNCATE TABLE hist.Eo_Eor_Employee_Master
-ALTER TABLE Caps_Pay_Payroll_Stage.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=ON);
-
    
         --Ps_Pay_Sheet  
         UPDATE ps
