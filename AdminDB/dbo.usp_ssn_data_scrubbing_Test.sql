@@ -942,9 +942,6 @@ BEGIN
                 ON empm.SSN = ps.Fed_Id;
 
 
-ALTER TABLE Caps_Pay_Payroll_Test.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=OFF);
-TRUNCATE TABLE hist.Eo_Eor_Employee_Master
-ALTER TABLE Caps_Pay_Payroll_Test.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERSIONING=ON);
 
    
         --Ps_Pay_Sheet  
@@ -975,10 +972,7 @@ ALTER TABLE Caps_Pay_Payroll_Test.CapsPay.Eo_Eor_Employee_Master SET(SYSTEM_VERS
             JOIN #EmployeeDetails empm
                 ON empm.SSN = ps.Ssn;
 
-        --Em_Employee_Temporal_History
-ALTER TABLE Caps_Pay_Payroll_Test.CapsPay.em_employee SET(SYSTEM_VERSIONING=OFF);
-TRUNCATE TABLE hist.em_employee
-ALTER TABLE Caps_Pay_Payroll_Test.CapsPay.em_employee SET(SYSTEM_VERSIONING=ON);
+
 
         --Vi_Interface_Timecard  
         UPDATE ps
