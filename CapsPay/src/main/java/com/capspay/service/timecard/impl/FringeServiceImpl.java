@@ -36,11 +36,13 @@ import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.TimecardFringe;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.timecard.Fringe;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.utils.CommonUtil;
 
 @Service(value = "fringeService")
 @Transactional
@@ -129,7 +131,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
+	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog) {
 
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
@@ -212,6 +214,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//timecardMessage.setComputeMessage(e.toString());
 			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = -1;
+			
+			if(htgLog==null) {
+				htgLog=new HashMap<>();
+			}
+			TcHtgLog logHtgEnd=new TcHtgLog();			
+			logHtgEnd.setBatchId(htgLog.get(0).getBatchId());
+			logHtgEnd.setFirstName(CommonUtil.nullCheck(htgLog.get(0).getFirstName()));
+			logHtgEnd.setHeaderId(timecardHeaderId);
+			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(0).getLast4Ssn()));
+			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(0).getLastName()));
+			logHtgEnd.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(0).getCreatedBy()));
+			logHtgEnd.setStep(new Throwable().getStackTrace()[0].getMethodName()+"-ends");
+			logHtgEnd.setCreatedOn(new Date());
+			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
 		}
 		return result;
 	}

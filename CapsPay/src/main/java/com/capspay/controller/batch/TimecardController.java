@@ -606,7 +606,7 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 					logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-					logHtgEnd.setMessage("HTG-ETC Ends");
+					logHtgEnd.setMessage("HTG-ComputeBatch Ends");
 					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 					logHtgEnd.setStep(methodName+"-ends");
 					logHtgEnd.setCreatedOn(new Date());
@@ -623,12 +623,12 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
 								if (result < 0) {
 									isErrored = true;
 								}

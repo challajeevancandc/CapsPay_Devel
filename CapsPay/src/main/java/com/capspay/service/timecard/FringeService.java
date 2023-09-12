@@ -1,9 +1,11 @@
 package com.capspay.service.timecard;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.FringeDto;
+import com.capspay.model.common.TcHtgLog;
 
 public interface FringeService {
 	
@@ -11,7 +13,7 @@ public interface FringeService {
 	
 	public List<FringeDto> saveOrUpdateFringes(List<FringeDto> fringeList)  throws Exception;
 
-	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals);
+	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals,Map<String,TcHtgLog> htgLog);
 	
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 	

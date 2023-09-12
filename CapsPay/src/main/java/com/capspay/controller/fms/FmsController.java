@@ -3400,13 +3400,13 @@ try {
 					commonDao.saveAPILog(methodName, source,"Calculating Fringes for Batch type" + crewTimecardHeaderDto.getBatchType(), updateUser);
 					if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
-								crewTimecardHeaderDto.getUpdateUser(), true, false);
+								crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
 						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
-								crewTimecardHeaderDto.getUpdateUser(), true, true);
+								crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog);
 						if (result < 0) {
 							isFringeError = true;
 						}
