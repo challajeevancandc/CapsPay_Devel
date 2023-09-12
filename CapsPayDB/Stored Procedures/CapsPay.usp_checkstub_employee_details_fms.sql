@@ -291,7 +291,7 @@ AS
 			UPDATE CapsPay.Ps_Pay_Sheet
 			SET FMS_Upload_Initiated_On=NULL
 			WHERE DATEDIFF(HOUR,FMS_Upload_Initiated_On,GETDATE())>=2
-			AND File_Reference_Id IS NULL;
+			AND (File_Reference_Id IS NULL OR Is_Override=1);
 
 			UPDATE ps SET FMS_Upload_Initiated_On=GETDATE()
 			FROM #tmp_results t
