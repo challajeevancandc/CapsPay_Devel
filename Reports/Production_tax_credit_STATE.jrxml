@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1188" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1152" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
-	<property name="ireport.zoom" value="1.996500000000016"/>
-	<property name="ireport.x" value="1061"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.zoom" value="6.265872254123531"/>
+	<property name="ireport.x" value="3418"/>
+	<property name="ireport.y" value="318"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -406,45 +406,87 @@
 				</textField>
 				<line>
 					<reportElement uuid="e44a7eaf-7b10-484f-94d8-de994a7cb242" x="530" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="6f8ce571-ccb6-445f-8b57-8702fbb6d30e" x="579" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="4605ef9e-0abe-4b6e-aff4-bc5380d2fd4e" x="635" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="bf5fd6cd-741d-4f10-b54f-04a2b6a15312" x="682" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="e2f61254-7089-4e89-8114-95206b848ca9" x="728" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="6d29202a-d0b3-40eb-899e-e640ee6265c9" x="774" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="c69d96fb-f9e4-4e8b-97ad-ebc8cf3a954c" x="820" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="82a72218-b971-4dba-842d-8f186ccd7f6f" x="867" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="ea3da272-e84d-4aef-bc4a-067796156176" x="914" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="09793c6c-d0a3-426c-90a0-541ae4e580b2" x="962" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="08cf68f2-5e49-4e0c-817b-498faa4081b1" x="1008" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="fd5a9f71-eea8-49b5-90f6-f9d7e59050c4" x="1108" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="ad68e3d0-cff6-41fd-bdfe-78aa340954ee" x="1051" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="b2347240-9aeb-45de-b33e-eb1b16a2c7ea" x="1152" y="71" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 			</band>
 		</groupHeader>
@@ -557,45 +599,87 @@
 				</textField>
 				<line>
 					<reportElement uuid="56c109a2-4933-41f7-ba51-eea810d6d1fa" x="1152" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="881077df-d9f6-447d-9dfb-e7ec6a5a5cb2" x="1008" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="6d157133-5206-4d4c-bcd6-72578b7016d6" x="1108" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="b621be26-d779-4128-b02a-c1d48e7b65ed" x="962" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="118d8773-4084-4388-b817-693fad55d276" x="1051" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="623ae0e8-d396-4c89-94df-def16286b06a" x="914" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="ae848ae6-32eb-43b1-9b17-83866dc96fa3" x="867" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="4f5cbfc5-ee9d-4d97-9439-e69ba411101b" x="774" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="5b651b37-f1f5-425e-bfbb-cc2bbdb420fc" x="635" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="ae01c648-dd68-4cb3-a7bb-ada78f0e69d8" x="820" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="ba3cff44-a8a7-4eb4-8f0c-a875bbbbdb67" x="682" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="0b49ef46-08e1-41b0-93d6-b575261c84bb" x="728" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="d13ae33a-af50-49ac-aea9-abe98324c975" x="530" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 				<line>
 					<reportElement uuid="33ad73ac-149e-4e9a-afb4-32b4adc5006f" x="579" y="1" width="1" height="12"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
 				</line>
 			</band>
 		</groupFooter>
@@ -776,45 +860,87 @@
 			</textField>
 			<line>
 				<reportElement uuid="fd1bc8c5-6d2b-4ca8-a886-16761d6eb0a8" x="530" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="59340bd8-3f20-466c-bf80-3bb66377a3c9" x="579" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="4ed9d1c3-86c9-46b0-b7d0-92b9d63073a5" x="635" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="546b006a-0999-4d82-b0b7-2b36c268a99c" x="682" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="688a75bb-2928-43d8-a89c-3dcb5c23f15f" x="728" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="09b324be-14af-41d6-9bbf-ae9d0af2139e" x="774" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="0f9382af-17a3-430f-9a8d-5126e28e3367" x="820" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="cf896043-5b12-4a0b-b171-5f4df9fdcf85" x="867" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="7385c63a-99b2-4418-b62b-c780e8a16a61" x="914" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="92f8c70d-1c06-4af8-897a-8f65d645664c" x="962" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="75653a87-0a60-4efc-b204-114082c8d1d1" x="1008" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="9ea11916-4771-49f4-a335-99b7e33988bc" x="1051" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="9b358bc0-ce4c-4c62-b4c6-912884ebde16" x="1108" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 			<line>
 				<reportElement uuid="8a8e55a0-ac0b-4e34-9058-df608010ad5b" x="1152" y="0" width="1" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
 			</line>
 		</band>
 		<band height="14">
