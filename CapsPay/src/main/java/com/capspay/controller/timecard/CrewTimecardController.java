@@ -224,7 +224,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				htgLog.put(logs.getStep(),logs);
 				BeanUtils.copyProperties(logs, logsE);
 				logsE.setStep(methodName+"-ends");
-				logsE.setMessage("HTG Ends");
+				logsE.setMessage("HTG Ends with Exception : "+e.getMessage());
 				htgLog.put(logsE.getStep(),logsE);
 			Long headerId=null;
 			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {

@@ -663,7 +663,7 @@ public class TimecardController extends ErrorHandlingController {
 			logHtgE.setHeaderId(null);
 			logHtgE.setLast4Ssn(null);
 			logHtgE.setLastName(lastName);
-			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception");
+			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+e.getMessage());
 			logHtgE.setCreatedBy(Long.valueOf(userId+""));
 			logHtgE.setStep(methodName+"- End");
 			logHtgE.setCreatedOn(new Date());
