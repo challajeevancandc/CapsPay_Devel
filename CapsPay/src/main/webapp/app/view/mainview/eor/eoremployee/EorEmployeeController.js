@@ -1722,6 +1722,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.lastName = me.lookupReference('txtLastName').getValue();
 			currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 			currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
+			currentForm.ssn = me.lookupReference('txtEmployeeDataSSN').getValue();
 			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
