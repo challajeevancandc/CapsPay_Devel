@@ -1823,28 +1823,6 @@ BEGIN
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
            'Employee Permanant Address' AS TableName,
-           'Address Geocode' AS modifiedFieldName,
-           CONVERT(VARCHAR, ISNULL(cemp.Addr_Geocode, hemp.Addr_Geocode)) AS CurrentfieldValue,
-           CONVERT(VARCHAR, hemp.Addr_Geocode) AS PreviousfieldValue
-    FROM #previousEffectiveDate_address p
-        JOIN CapsPay.Eo_Eor_Employee_Address hemp
-            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
-               AND hemp.Updated_On = p.Updated_On
-        JOIN #effectivedate_address e
-            ON e.Eor_Employee_Id = p.Eor_Employee_Id
-        JOIN CapsPay.Eo_Eor_Employee_Address cemp
-            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
-               AND e.Updated_On = cemp.Updated_On
-    WHERE (ISNULL(hemp.Addr_Geocode, '') != COALESCE(cemp.Addr_Geocode, hemp.Addr_Geocode, ''))
-    UNION ALL
-    SELECT 
-			   p.SSN,
-		       p.Last_Name,
-			   p.First_Name,
-			   p.Eor_Employee_Id AS eorEmployeeId,
-           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
-           p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Permanant Address' AS TableName,
            'Municipality Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Municipality_Code, hemp.Municipality_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Municipality_Code) AS PreviousfieldValue
@@ -2152,28 +2130,6 @@ BEGIN
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
            'Employee Mailing Address' AS TableName,
-           'Address Geocode' AS modifiedFieldName,
-           CONVERT(VARCHAR, ISNULL(cemp.Addr_Geocode, hemp.Addr_Geocode)) AS CurrentfieldValue,
-           CONVERT(VARCHAR, hemp.Addr_Geocode) AS PreviousfieldValue
-    FROM #previousEffectiveDate_address_mailing p
-        JOIN CapsPay.Eo_Eor_Employee_Address hemp
-            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
-               AND hemp.Updated_On = p.Updated_On
-        JOIN #effectivedate_address_mailing e
-            ON e.Eor_Employee_Id = p.Eor_Employee_Id
-        JOIN CapsPay.Eo_Eor_Employee_Address cemp
-            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
-               AND e.Updated_On = cemp.Updated_On
-    WHERE (ISNULL(hemp.Addr_Geocode, '') != COALESCE(cemp.Addr_Geocode, hemp.Addr_Geocode, ''))
-    UNION ALL
-    SELECT 
-			   p.SSN,
-		       p.Last_Name,
-			   p.First_Name,
-			   p.Eor_Employee_Id AS eorEmployeeId,
-           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
-           p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Mailing Address' AS TableName,
            'Municipality Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Municipality_Code, hemp.Municipality_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Municipality_Code) AS PreviousfieldValue
@@ -2372,17 +2328,54 @@ BEGIN
         PreviousfieldValue
     )
 
-	SELECT 
-	           p.SSN,
-		       p.Last_Name,
-			   p.First_Name,
-			   p.Eor_Employee_Id AS eorEmployeeId,
+  SELECT p.SSN,
+           p.Last_Name,
+           p.First_Name,
+           p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
            'Employee W4Fed' AS TableName,
            'Filing Status' AS modifiedFieldName,
-           CONVERT(VARCHAR, ISNULL(cemp.Filing_Status, hemp.Filing_Status)) AS CurrentfieldValue,
-           CONVERT(VARCHAR, hemp.Filing_Status) AS PreviousfieldValue
+           CONVERT(   VARCHAR(500),
+                      CASE
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 1 THEN
+                              'Single'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 2 THEN
+                              'Married'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 3 THEN
+                              'Married Use Single Rate'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 4 THEN
+                              'Non-resident Alien'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 5 THEN
+                              'Single or Married filing separately'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 6 THEN
+                              'Married filing jointly or Qualifying widow(er)'
+                          WHEN ISNULL(cemp.Filing_Status, hemp.Filing_Status) = 7 THEN
+                              'Head of household'
+                          ELSE
+                              ' '
+                      END
+                  ) AS CurrentfieldValue,
+           CONVERT(   VARCHAR(500),
+                      CASE
+                          WHEN hemp.Filing_Status = 1 THEN
+                              'Single'
+                          WHEN hemp.Filing_Status = 2 THEN
+                              'Married'
+                          WHEN hemp.Filing_Status = 3 THEN
+                              'Married Use Single Rate'
+                          WHEN hemp.Filing_Status = 4 THEN
+                              'Non-resident Alien'
+                          WHEN hemp.Filing_Status = 5 THEN
+                              'Single or Married filing separately'
+                          WHEN hemp.Filing_Status = 6 THEN
+                              'Married filing jointly or Qualifying widow(er)'
+                          WHEN hemp.Filing_Status = 7 THEN
+                              'Head of household'
+                          ELSE
+                              ' '
+                      END
+                  ) AS PreviousfieldValue
     FROM #previousEffectiveDate_w4fed p
         JOIN CapsPay.Eo_Eor_Employee_W4_Fed hemp
             ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
