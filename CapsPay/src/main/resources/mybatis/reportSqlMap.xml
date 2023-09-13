@@ -321,4 +321,17 @@ SELECT
 
 </select>
 
+	<select id="getBatchesForBatchCoverSheetByInvoiceGroupId" parameterType="java.util.Map"  resultType="java.util.Map">
+		SELECT pb.batch_id as batchId,
+			proj.Project_Id AS projectId,
+			cl.Client_Id AS clientId,
+			Proj.Proj_Name AS projectName
+		FROM CapsPay.pr_invoice_group ig
+		JOIN capsPay.pr_invoice inv on ig.invoice_group_id = inv.Invoice_Group_Id and inv.Is_Deleted=0
+		JOIN CapsPay.Pa_Batch pb on inv.invoice_id = pb.invoice_id and pb.is_deleted=0
+		JOIN CapsPay.Cl_Project proj on proj.Project_Id = pb.Project_Id and proj.Is_Deleted=0
+		JOIN CapsPay.Cl_Client cl on cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
+		WHERE ig.invoice_group_id = #{invoiceGroupId};
+	</select>
+
 </mapper>

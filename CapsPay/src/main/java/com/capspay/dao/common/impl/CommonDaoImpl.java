@@ -31,6 +31,8 @@ import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
 
+import com.capspay.model.common.UploadReportsFileReference;
+
 @Repository
 @SuppressWarnings("unchecked")
 public class CommonDaoImpl<K, E> implements CommonDao {
@@ -165,7 +167,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		params.put("referenceId", referenceId);
 		sessionTemplate.update("invoiceSqlMap.updateFileReference",params);
 	}
-	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveAPILog(String methodName,String step, String msg, String createdBy) {
@@ -197,6 +198,23 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		List<String> fileTypeComboList = new ArrayList<String>();
 		fileTypeComboList = sessionTemplate.selectList("batchSqlMap.getFileFormatTypeList",category);
 		return fileTypeComboList;
-	}
+	}	
+	
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId) {
+		UploadReportsFileReference upload = new UploadReportsFileReference();
+		upload.setInvoiceGroupId(invoiceGrpId);
+		upload.setFileReferenceId(referenceId);
+		upload.setReportFileName(reportFileName);
+		upload.setReportId(reportId);
+		upload.setDeleted(0);
+		upload.setCreatedBy(userId);
+		upload.setCreatedOn(new Date());
+		upload=entityManager.merge(upload);
+		
+		
+		
+	}
 }

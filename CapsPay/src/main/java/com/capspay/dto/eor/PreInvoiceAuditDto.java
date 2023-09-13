@@ -108,6 +108,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private boolean isAutomated;
 	private int processState;
 	private boolean isPensionAdjustment;
+
+	private String costCodeRpFormat;
 	private String invoiceRptName;
 	private String clientBatchEntryRptName;
 	private String batchEntryRptName;
@@ -127,7 +129,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchListType;
 	private Integer isNetCalcError=0;
 	private Integer isInvoiceTotalMismatch=0;
-	
+	private String rpName;
+	private Long reportId;
 	public String getBatchListType() {
 		return batchListType;
 	}
@@ -915,4 +918,27 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.isInvoiceTotalMismatch = isInvoiceTotalMismatch;
 	}
 	
+	public String getCostCodeRpFormat() {
+		return costCodeRpFormat;
+	}
+
+	public void setCostCodeRpFormat(String costCodeRpFormat) {
+		this.costCodeRpFormat = costCodeRpFormat;
+	}
+
+	public String getRpName() {
+		return rpName;
+	}
+
+	public void setRpName(String rpName) {
+		this.rpName = rpName;
+	}
+	public Long getReportId() {
+		return reportId;
+	}
+
+	public void setReportId(Long reportId) {
+		this.reportId = reportId;
+	}
+
 }

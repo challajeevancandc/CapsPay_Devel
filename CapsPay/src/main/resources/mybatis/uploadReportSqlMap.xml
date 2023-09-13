@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="uploadReportSqlMap">
+
+	<select id="getUploadReportList" resultType="com.capspay.dto.reports.UploadReportDto">
+		SELECT 	ur.Upload_Reports_Id AS uploadReportsId,
+				ur.Report_Id AS reportId,
+				rr.Report_Name AS reportName,
+				ur.Is_Upload_To_FMS AS isUploadToFMS,
+				ISNULL(ur.Updated_By,ur.Created_By)AS userId,
+				ISNULL(ur.Updated_On,ur.Created_On) AS updateDatetime,
+				ur.Created_By AS createdBy,
+				IIF(rr.Report_Name LIKE '%Invoice Packet%',9999, ROW_NUMBER() OVER(ORDER BY rr.Report_Name)) AS uploadOrder,
+				IIF(CHARINDEX(',',rr.Report_Formats,1)>0,SUBSTRING(rr.Report_Formats,1,CHARINDEX(',',rr.Report_Formats,1)-1),rr.Report_Formats) AS fileFormat
+		FROM CapsPay.Upload_Reports ur
+		JOIN CapsPay.Rp_report rr ON rr.Report_id = ur.Report_Id AND
+		rr.Is_Deleted=0 
+		WHERE ur.Is_Deleted=0 order by uploadOrder
+	</select>
+	 <select id="getReportsComboList" resultType="com.capspay.dto.combo.ReportsComboDto">
+		SELECT  t1.report_id AS reportId,
+		        t1.report_name AS reportName,
+		        t1.report_code AS reportCode,
+		        t1.is_kodak_report AS isKodakReport,
+		        t1.is_usercol AS isUsercol,
+		        t1.is_exportpdf AS isExportpdf,
+		        COALESCE(t1.export_dir, '') AS exportDir,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser
+		FROM    capspay.rp_param p
+		        INNER JOIN capspay.rp_report_param rp ON p.param_id = rp.param_id
+		                                                 AND rp.is_deleted = 0
+		        INNER JOIN capspay.rp_report t1 ON t1.report_id = rp.report_id
+		                                           AND t1.is_deleted = 0
+		WHERE   p.param_name in ('pInvoiceGroup','pInvoice_Group')
+		        AND p.is_deleted = 0
+		        AND t1.sproc is null
+		        AND ISNULL(t1.Is_Crystal,0)=0 
+ 				AND t1.Report_Name NOT LIKE 'Batch Entry Audit%' 
+				AND t1.Report_Code !='TJ_INVPACKET'
+		ORDER BY t1.report_name; 
+	 </select>
+
+</mapper>
+

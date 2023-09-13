@@ -48,6 +48,17 @@
         <property name="durability" value="true" />
     </bean>
     
+    <bean name="invoiceUploadReportsJobDetails"   class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleJobForInvoiceUploadReportsAutomation" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateInvoiceUploadReportsService" value-ref="automateInvoiceUploadReportsService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+    
+    
     <!-- Schedule Job For Funds Received -->
     <bean name="fundsReceiveJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleFundsReceivedInvoicesAutomation" />
@@ -175,6 +186,12 @@
         <property name="jobDetail" ref="invoicePacketJobDetails" />
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
+    
+    <bean id="cronTriggerInvoiceUploadReports"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="invoiceUploadReportsJobDetails" />
+        <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
+    </bean>
+    
 		<!-- Run the job every 30 Minutes -->
     <bean id="cronTriggerFundsReceived"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="fundsReceiveJobDetails" />
@@ -229,10 +246,9 @@
                  <ref bean="AutoTimeCardCreationJobDetails"/>
                  <ref bean="AutoSendInvoicePacketEmail"/>
                  <ref bean="ReviewFilesUploadJobDetails"/>
-
                  <ref bean="AutoSendEmailToCODClient"/> 
+                 <!-- <ref bean="invoiceUploadReportsJobDetails" /> -->
                  <ref bean="printedChecksUploadService"/>
-                 
             </list>
         </property>
  
@@ -245,13 +261,14 @@
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
-                <ref bean="cronTriggerInvoiceUpload" />
+              	<ref bean="cronTriggerInvoiceUpload" />
                 <ref bean="cronTriggerFundsReceived" /> 
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 				<ref bean="cronTriggerReviewFilesUpload"/>
-				<ref bean="cronTriggerAutoSendCODClientEmail"/>
+				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
+				<!-- <ref bean="cronTriggerInvoiceUploadReports" /> -->
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
             </list>
         </property>

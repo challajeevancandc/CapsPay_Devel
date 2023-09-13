@@ -66,4 +66,6 @@ public interface SubmitReportDao {
 	void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups);
 
 	Map<String, String> fetchFileReferenceIdByCheckNum(String checkNumber);
+	
+	List<Map<String, String>> getBatchesForBatchCoverSheetByInvoiceGroupId(Long invoiceGroupId);
 }

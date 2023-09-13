@@ -4,6 +4,7 @@ public class FMSDataVO {
 	private String token;
 	private MetadataResponseVO metadataResponseVO;
 	private boolean isUploadedtoFMS;
+	private String fileRefId;
 
 	public String getToken() {
 		return token;
@@ -27,5 +28,13 @@ public class FMSDataVO {
 	
 	public void setUploadedtoFMS(boolean isUploadedtoFMS) {
 		this.isUploadedtoFMS = isUploadedtoFMS;
+	}
+
+	public String getFileRefId() {
+		return fileRefId;
+	}
+
+	public void setFileRefId(String fileRefId) {
+		this.fileRefId = fileRefId;
 	}
 }

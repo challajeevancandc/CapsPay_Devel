@@ -202,6 +202,7 @@
 		<mapper resource="mybatis/userPreferencePageViewSqlMap.xml"/>
 		<mapper resource="mybatis/contractUnionBenefitSqlMap.xml"/>
 		<mapper resource="mybatis/uploadAPISqlMap.xml"/>
+		<mapper resource="mybatis/uploadReportSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

@@ -224,6 +224,7 @@ Ext.define('CapsPay.Application', {
 			   /*Reports views*/
               'CapsPay.view.adminview.reports.reportgroup.ReportGroup',
               'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
+              'CapsPay.view.adminview.reports.uploadreport.UploadReport',
 			 /* Main App - Client*/
               'CapsPay.view.mainview.client.clientemployee.ClientEmployee',
               'CapsPay.view.mainview.client.accruedfringes.AccruedFringes',

@@ -3,7 +3,9 @@
  */
 package com.capspay.quartz.schedule;
 
+
 import java.io.File;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -17,13 +19,11 @@ import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
 import org.apache.http.entity.StringEntity;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.CommonDao;	
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -33,14 +33,11 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jcraft.jsch.ChannelSftp;
-import com.jcraft.jsch.Session;
 
 /**
  * @author vyella
@@ -166,7 +163,7 @@ public class AutomateInvoicePacketsService {
 			//logger.info("environmentName : " + environmentName);
 			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
-					"Schedule job failed due to Error : " + e.getLocalizedMessage());
+					"Schedule job failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
 		}
 		return null;
 	}
