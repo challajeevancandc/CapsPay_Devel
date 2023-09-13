@@ -14,7 +14,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
                                        sr.Rule_Id,
                                        YEAR(ps.Pay_Date)
-                          ORDER BY tcg.Work_End_Date
+                          ORDER BY ps.Pay_Date,
+						  tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
        cl.Client_Id,
@@ -42,7 +43,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
@@ -112,6 +112,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        0 AS rehire,
        CONVERT(DATE, NULL) AS rehireDate,
        CONVERT(BIT, 0) AS isDeleted,
+	   ps.Pay_Date,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
 INTO #tempsickhourdetails
 FROM #test_sick_data t
@@ -197,8 +198,9 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id,
-                                                           ps.Pay_Date
-                                              ORDER BY tcg.Work_End_Date
+                                                           YEAR(ps.Pay_Date)
+                                              ORDER BY ps.Pay_Date,
+											  tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
              ) AS Previous_Work_End_Date,
@@ -209,14 +211,13 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id,
-                                                                       ps.Pay_Date
+                                                                       YEAR(ps.Pay_Date)
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
