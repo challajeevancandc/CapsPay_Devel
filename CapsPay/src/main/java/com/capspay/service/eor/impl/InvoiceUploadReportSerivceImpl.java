@@ -317,11 +317,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 				if (projectInfoVO.getClientOrgId() != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType,"Update Client Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),preInvoiceAuditDto.getInvoiceGroupId());
 				}
 				if (projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),preInvoiceAuditDto.getInvoiceGroupId());
 				}
 
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
