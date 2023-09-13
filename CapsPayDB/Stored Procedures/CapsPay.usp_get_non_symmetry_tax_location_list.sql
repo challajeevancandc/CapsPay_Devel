@@ -12,7 +12,7 @@ BEGIN
            t1.Tax_Non_Symmetry_Id AS nonSymmetryTaxId,
            t1.Location_Id AS locationId,
            t1.Location_Level AS locationLevel,
-           prtt.Description AS taxTypeDescription,
+           IIF(ISNULL(eor.Corp_Code, '') = '', prtt.Description, CONCAT(prtt.Description, ' - ', eor.Corp_Code)) AS taxTypeDescription,
            sul.Loc_Code AS locationCode,
            sul.Loc_Name AS locationName,
            sul.Loc_State AS locationState,
@@ -33,9 +33,13 @@ BEGIN
         INNER JOIN CapsPay.Su_Location sul
             ON sul.Location_Id = t1.Location_Id
                AND sul.Is_Deleted = 0
+        LEFT JOIN CapsPay.Aa_Eor eor
+            ON eor.Eor_Id = prtns.Eor_Id
+               AND eor.Is_Deleted = 0
     WHERE t1.Is_Deleted = 0
     ORDER BY sul.Loc_State,
              sul.Loc_Name;
 
 END;
 GO
+
