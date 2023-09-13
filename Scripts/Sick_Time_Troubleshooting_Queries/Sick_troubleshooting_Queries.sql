@@ -112,7 +112,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        0 AS rehire,
        CONVERT(DATE, NULL) AS rehireDate,
        CONVERT(BIT, 0) AS isDeleted,
-	   ps.Pay_Date,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
 INTO #tempsickhourdetails
 FROM #test_sick_data t
