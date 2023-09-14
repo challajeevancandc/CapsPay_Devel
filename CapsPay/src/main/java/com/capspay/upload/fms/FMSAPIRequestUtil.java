@@ -72,7 +72,7 @@ public class FMSAPIRequestUtil {
 		fileDataVO.setFileName(file.getName());
 		
 		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()))) {
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "invp", ApplicationConstants.ProjectORGID_Null);
 			return fMSUploadUtilVO;
 		}
 		
