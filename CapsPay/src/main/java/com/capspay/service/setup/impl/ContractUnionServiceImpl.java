@@ -159,7 +159,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			}     	
 		}
 		if(!"".equals(errorMessageList)) {
-			throw new Exception (errorMessageList+"Are in use, can not be deleted");
+			throw new Exception (errorMessageList+" are in use and can not be deleted");
 		}
 	}
 }
