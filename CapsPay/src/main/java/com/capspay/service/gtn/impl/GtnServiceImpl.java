@@ -560,7 +560,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> updatePaySheetNet");
 		gtnCalculationDao.updatePaySheet(paySheetId, netAmount, updateUser);
