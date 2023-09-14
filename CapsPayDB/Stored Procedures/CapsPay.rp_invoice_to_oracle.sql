@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle]
                                                    @P_Invoice_State         SMALLINT,    
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
-                                                   @P_User_Id               INT=707
+                                                   @P_User_Id               INT=38491
 ) 
 AS
 BEGIN
@@ -104,12 +104,12 @@ DECLARE @P_Proj_Name_From varchar(100)
 DECLARE @P_Proj_Name_To varchar(100)
 DECLARE @P_Invoice_Group_Id_From int
 DECLARE @P_Invoice_Group_Id_To int
-DECLARE @P_Invoice_Number_From bigint=1001151197
-DECLARE @P_Invoice_Number_To bigint=1001151197
+DECLARE @P_Invoice_Number_From bigint
+DECLARE @P_Invoice_Number_To bigint
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date
-DECLARE @P_Invoice_Date_To date
+DECLARE @P_Invoice_Date_From date='08/25/2023'
+DECLARE @P_Invoice_Date_To date='08/25/2023'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -5109,74 +5109,188 @@ GO
 	  JOIN [CapsPay].Aa_Tca_Hierarchy tca
 	  ON #tmpTxOut.cc_prodco = tca.cc_prodco;
 
-      SELECT idclient,
-             am_customer_num,
-             REPLACE(REPLACE(client_name, '''', ''), '"', '') AS client_name,
-             client_type,
-             REPLACE(REPLACE(proj_name, '''', ''), '"', '') AS Proj_Name,
-             job_number,
-             idproject,
-             cpcustno,
-             REPLACE(REPLACE(ccompany2, '''', ''), '"', '') AS ccompany2,
-             ccurrcode,
-             cc_prodco,
-             cc_project,
-             REPLACE(REPLACE(addr_line_1, '''', ''), '"', '') AS addr_line_1,
-             REPLACE(REPLACE(addr_line_2, '''', ''), '"', '') AS addr_line_2,
-             REPLACE(REPLACE(addr_city, '''', ''), '"', '') AS addr_city,
-             addr_state,
-             addr_zip,
-             addr_country,
-             phone,
-             fax,
-             email,
-             REPLACE(REPLACE(remit_process_center_name, '''', ''), '"', '') AS remit_process_center_name,
-             REPLACE(REPLACE(billto_addr_line_1, '''', ''), '"', '') AS billto_addr_line_1,
-             REPLACE(REPLACE(billto_addr_line_2, '''', ''), '"', '') AS billto_addr_line_2,
-             REPLACE(REPLACE(billto_addr_city, '''', ''), '"', '') AS billto_addr_city,
-             billto_addr_state,
-             billto_addr_zip,
-             REPLACE(REPLACE(billto_addr_country, '''', ''), '"', '') AS billto_addr_country,
-             REPLACE(REPLACE(billto_contact, '''', ''), '"', '') AS billTo_contact,
-             credit_terms,
-             pr_num,
-             pr_name,
-             mj_num,
-             mj_name,
-             ms_num,
-             ms_name,
-             ideor,
-             accountmate_db,
-             pay_date,
-             invoice_num,
-             min_work_date,
-             max_work_date,
-             idproduct_line,
-             acct_mask,
-             due_date,
-             idinvoice_group,
-             idinvoice,
-             item_type,
-             REPLACE(REPLACE(item_description, '''', ''), '"', '') AS item_description,
-             item_amount,
-             CASE
-               WHEN LEFT(gl_account, 1) = '4' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '5' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '6' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '8' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 2) = '99' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+
+	  /*
+	  --Final output (formatted)
+	  DROP TABLE IF EXISTS #tOut
+
+	  CREATE TABLE #tOut (id BIGINT IDENTITY, data VARCHAR(MAX));
+
+	  INSERT INTO #tOut (data) 
+	  SELECT '"idclient","am_customer_num","client_name","client_type","Proj_Name","job_number","idproject","cpcustno","ccompany2","ccurrcode","cc_prodco","cc_project","addr_line_1","addr_line_2","addr_city","addr_state","addr_zip","addr_country","phone","fax","email","remit_process_center_name","billto_addr_line_1","billto_addr_line_2","billto_addr_city","billto_addr_state","billto_addr_zip","billto_addr_country","billTo_contact","credit_terms","pr_num","pr_name","mj_num","mj_name","ms_num","ms_name","ideor","accountmate_db","pay_date","invoice_num","min_work_date","max_work_date","idproduct_line","acct_mask","due_date","idinvoice_group","idinvoice","item_type","item_description","item_amount","GL_Account","Pay_Code","Type"'
+	  
+	  INSERT INTO #tOut (data) 
+      SELECT '"' + ISNULL(rtrim(A.idclient), '') + '",' +
+             '"' + ISNULL(rtrim(A.am_customer_num), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.client_name, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.client_type), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.proj_name, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.job_number), '') + '",' +
+             '"' + ISNULL(rtrim(A.idproject), '') + '",' +
+             '"' + ISNULL(rtrim(A.cpcustno), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.ccompany2, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.ccurrcode), '') + '",' +
+             '"' + ISNULL(rtrim(A.cc_prodco), '') + '",' +
+             '"' + ISNULL(rtrim(A.cc_project), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.addr_line_1, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.addr_line_2, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.addr_city, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.addr_state), '') + '",' +
+             '"' + ISNULL(rtrim(A.addr_zip), '') + '",' +
+             '"' + ISNULL(rtrim(A.addr_country), '') + '",' +
+             '"' + ISNULL(rtrim(A.phone), '') + '",' +
+             '"' + ISNULL(rtrim(A.fax), '') + '",' +
+             '"' + ISNULL(rtrim(A.email), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.remit_process_center_name, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.billto_addr_line_1, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.billto_addr_line_2, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.billto_addr_city, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.billto_addr_state), '') + '",' +
+             '"' + ISNULL(rtrim(A.billto_addr_zip), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.billto_addr_country, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.billto_contact, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.credit_terms), '') + '",' +
+             '"' + ISNULL(rtrim(A.pr_num), '') + '",' +
+             '"' + ISNULL(rtrim(A.pr_name), '') + '",' +
+             '"' + ISNULL(rtrim(A.mj_num), '') + '",' +
+             '"' + ISNULL(rtrim(A.mj_name), '') + '",' +
+             '"' + ISNULL(rtrim(A.ms_num), '') + '",' +
+             '"' + ISNULL(rtrim(A.ms_name), '') + '",' +
+             '"' + ISNULL(rtrim(A.ideor), '') + '",' +
+             '"' + ISNULL(rtrim(A.accountmate_db), '') + '",' +
+             '"' + ISNULL(rtrim(CONVERT(varchar, A.pay_date, 23)), '') + '",' +  --to yyyy-mm-dd format
+             '"' + ISNULL(rtrim(A.invoice_num), '') + '",' +
+             '"' + ISNULL(rtrim(CONVERT(varchar, A.min_work_date, 23)), '') + '",' +  --to yyyy-mm-dd format
+             '"' + ISNULL(rtrim(CONVERT(varchar, A.max_work_date, 23)), '') + '",' +  --to yyyy-mm-dd format
+             '"' + ISNULL(rtrim(A.idproduct_line), '') + '",' +
+             '"' + ISNULL(rtrim(CASE
+									WHEN A.client_type = 'EXTRAS' THEN
+										CASE 
+											WHEN B.Extras_Project_Type_Id = 1 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '01')  -- commercial
+											WHEN B.Extras_Project_Type_Id = 2 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '05')	-- feature
+											WHEN B.Extras_Project_Type_Id = 3 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '07')  -- OTT
+											WHEN B.Extras_Project_Type_Id = 4 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '06')	-- TV
+											WHEN B.Extras_Project_Type_Id = 5 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '01')	-- Promo, same as commerical
+											WHEN B.Extras_Project_Type_Id = 6 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '99')	-- Other
+											ELSE A.acct_mask 
+										END
+									ELSE A.acct_mask
+								 END), '') + '",' +
+             '"' + ISNULL(rtrim(CONVERT(varchar, A.due_date, 23)), '') + '",' +  --to yyyy-mm-dd format
+             '"' + ISNULL(rtrim(A.idinvoice_group), '') + '",' +
+             '"' + ISNULL(rtrim(A.idinvoice), '') + '",' +
+             '"' + ISNULL(rtrim(A.item_type), '') + '",' +
+             '"' + ISNULL(rtrim(REPLACE(REPLACE(A.item_description, '''', ''), '"', '')), '') + '",' +
+             '"' + ISNULL(rtrim(A.item_amount), '') + '",' +
+             '"' + ISNULL(rtrim(CASE
+               WHEN LEFT(A.gl_account, 1) = '4' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '5' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '6' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '8' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 2) = '99' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
                ELSE
-                 gl_account
+                 A.gl_account
+             END), '') + '",' +
+			 '"' + ISNULL(rtrim(A.Pay_Code), '') + '",' +
+			 '"' + ISNULL(rtrim(A.Type), '') + '"'
+      FROM   #tmpTxOut A (NOLOCK) 
+	  INNER JOIN Capspay.Cl_Project B (NOLOCK) ON B.Project_Id = A.idProject
+	  ORDER BY A.ideor, A.idinvoice_group, A.invoice_num, A.item_type, A.item_description, A.gl_account;
+
+	  INSERT INTO #tOut (data) SELECT ''
+
+	  SELECT data FROM #tOut ORDER BY id;
+	  */
+	 
+	  --Final output
+      SELECT A.idclient,
+             A.am_customer_num,
+             REPLACE(REPLACE(A.client_name, '''', ''), '"', '') AS client_name,
+             A.client_type,
+             REPLACE(REPLACE(A.proj_name, '''', ''), '"', '') AS Proj_Name,
+             A.job_number,
+             A.idproject,
+             A.cpcustno,
+             REPLACE(REPLACE(A.ccompany2, '''', ''), '"', '') AS ccompany2,
+             A.ccurrcode,
+             A.cc_prodco,
+             A.cc_project,
+             REPLACE(REPLACE(A.addr_line_1, '''', ''), '"', '') AS addr_line_1,
+             REPLACE(REPLACE(A.addr_line_2, '''', ''), '"', '') AS addr_line_2,
+             REPLACE(REPLACE(A.addr_city, '''', ''), '"', '') AS addr_city,
+             A.addr_state,
+             A.addr_zip,
+             A.addr_country,
+             A.phone,
+             A.fax,
+             A.email,
+             REPLACE(REPLACE(A.remit_process_center_name, '''', ''), '"', '') AS remit_process_center_name,
+             REPLACE(REPLACE(A.billto_addr_line_1, '''', ''), '"', '') AS billto_addr_line_1,
+             REPLACE(REPLACE(A.billto_addr_line_2, '''', ''), '"', '') AS billto_addr_line_2,
+             REPLACE(REPLACE(A.billto_addr_city, '''', ''), '"', '') AS billto_addr_city,
+             A.billto_addr_state,
+             A.billto_addr_zip,
+             REPLACE(REPLACE(A.billto_addr_country, '''', ''), '"', '') AS billto_addr_country,
+             REPLACE(REPLACE(A.billto_contact, '''', ''), '"', '') AS billTo_contact,
+             A.credit_terms,
+             A.pr_num,
+             A.pr_name,
+             A.mj_num,
+             A.mj_name,
+             A.ms_num,
+             A.ms_name,
+             A.ideor,
+             A.accountmate_db,
+             A.pay_date,
+             A.invoice_num,
+             A.min_work_date,
+             A.max_work_date,
+             A.idproduct_line,
+			 --13190: if client is Extras replace last 2-digit acct_mask with Extra Project Type coding
+             --acct_mask,
+			 CASE
+				WHEN A.client_type = 'EXTRAS' THEN
+					CASE 
+						WHEN B.Extras_Project_Type_Id = 1 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '01')	-- commercial
+						WHEN B.Extras_Project_Type_Id = 2 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '05')	-- feature
+						WHEN B.Extras_Project_Type_Id = 3 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '07')	-- OTT
+						WHEN B.Extras_Project_Type_Id = 4 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '06')	-- TV
+						WHEN B.Extras_Project_Type_Id = 5 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '01')	-- Promo, same as commerical
+						WHEN B.Extras_Project_Type_Id = 6 THEN concat(SUBSTRING(A.acct_mask, 1, 8), '99')	-- Other
+						ELSE A.acct_mask 
+					END
+				ELSE A.acct_mask
+			 END as acct_mask,
+             A.due_date,
+             A.idinvoice_group,
+             A.idinvoice,
+             A.item_type,
+             REPLACE(REPLACE(A.item_description, '''', ''), '"', '') AS item_description,
+             A.item_amount,
+             CASE
+               WHEN LEFT(A.gl_account, 1) = '4' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '5' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '6' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 1) = '8' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               WHEN LEFT(A.gl_account, 2) = '99' THEN
+                 concat(SUBSTRING(A.gl_account, 1, 8), SUBSTRING(A.acct_mask, 9, 2))
+               ELSE
+                 A.gl_account
              END AS GL_Account,
-			  Pay_Code,
-			  Type
-      FROM   #tmpTxOut (NOLOCK) 
-	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
+			 A.Pay_Code,
+			 A.Type
+      FROM   #tmpTxOut A (NOLOCK) 
+	  INNER JOIN Capspay.Cl_Project B (NOLOCK) ON B.Project_Id = A.idProject
+	  ORDER BY A.ideor, A.idinvoice_group, A.invoice_num, A.item_type, A.item_description, A.gl_account;
 
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
