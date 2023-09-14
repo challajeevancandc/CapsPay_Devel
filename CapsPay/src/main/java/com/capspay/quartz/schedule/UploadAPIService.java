@@ -603,7 +603,7 @@ public class UploadAPIService {
 				fileDataVO.setTemplateId(environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
 				if("".equals(CommonUtil.nullCheck(invOrgID))) {
-					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", jobType, ApplicationConstants.ProjectORGID_Null);
 					return null;
 				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
