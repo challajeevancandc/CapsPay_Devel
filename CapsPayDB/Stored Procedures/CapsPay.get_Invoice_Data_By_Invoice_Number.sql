@@ -16,6 +16,11 @@ BEGIN
         Invoice_group BIGINT
     );
 
+	IF ISNULL(@P_Invoice_Groups,'')=''
+	BEGIN
+	RETURN;
+	END;
+
     SET @V_Sql = N'INSERT INTO #tmp_Invoice_group Select ' + REPLACE(@P_Invoice_Groups, ',', ' UNION ALL Select ');
 
     EXEC sp_executesql @V_Sql;
@@ -93,11 +98,8 @@ BEGIN
            ig.is_net_calc_error AS isNetCalcError,
            0 AS errors
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    WHERE ig.Invoice_Group_Id IN
-          (
-              SELECT #tmp_Invoice_group.Invoice_group FROM #tmp_Invoice_group
-          )
-          AND ig.Is_Deleted = 0
+	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
+    WHERE ig.Is_Deleted = 0
     GROUP BY IIF(ig.Status = 'Processed',
                  IIF(ig.Is_Sent_To_Accounting = 1,
                      'SENT TO GL',
