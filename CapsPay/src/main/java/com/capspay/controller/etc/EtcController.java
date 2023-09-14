@@ -505,9 +505,17 @@ public class EtcController extends ErrorHandlingController {
 	@RequestMapping(value = "/etcController/computeTimeCard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
-
+		Integer updateUser;
 		//logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
-		
+		try {
+			updateUser = crewTimecardHeaderDto.getUpdateUser() == 0
+					? CommonUtil.nullCheck(Integer.parseInt(crewTimecardHeaderDto.getUserId())) == 0 ? null
+							: Integer.parseInt(crewTimecardHeaderDto.getUserId())
+					: crewTimecardHeaderDto.getUpdateUser();
+		} catch (Exception e) {
+			updateUser = null;
+		}
+
 		PayrollInput payrollInput = new PayrollInput();
 		//logger.info("Printing crewTimecardHeaderDto obeject values");
 		ObjectMapper objectMapper = new ObjectMapper(); 
@@ -519,7 +527,8 @@ public class EtcController extends ErrorHandlingController {
 		 payrollInput.setPayrollInputType("EtcComputeTC");
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
-		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
+		 payrollInput.setPayrollInputSource((4==CommonUtil.nullCheck(updateUser) ? "ETC" : null));
+		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 	
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
@@ -601,7 +610,7 @@ public class EtcController extends ErrorHandlingController {
 				}
 			}
 			payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(crewTimecardHeaderDto));
-			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
+			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				TcHtgLog logHtgEnd=new TcHtgLog();
 				logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
@@ -621,7 +630,7 @@ public class EtcController extends ErrorHandlingController {
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			payrollInput.setException(e.getMessage()==null ? "Exception in class :"+e.getStackTrace()[0].getClassName() + " in line -> "+e.getStackTrace()[0].getLineNumber() : e.getMessage());
-			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
+			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			TcHtgLog logHtgE=new TcHtgLog();
