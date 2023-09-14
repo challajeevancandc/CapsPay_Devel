@@ -30,22 +30,22 @@ BEGIN
     DROP TABLE IF EXISTS #invoicegroupdetails;
     CREATE TABLE #invoicegroupdetails
     (
-        invoiceGroupId BIGINT,
-        status VARCHAR(15),
-        ddEffectiveDate DATETIME,
-        processState DATETIME,
-        bankNo VARCHAR(10),
-        fromCheckNum BIGINT,
-        toCheckNum INT,
-        invoiceRptName VARCHAR(300),
-        batchEntryRptName VARCHAR(300),
-        clientBatchEntryRptName VARCHAR(300),
-        Office_Id TINYINT,
-        Client_Id INT,
-        invoiceTotal DECIMAL(13, 2),
-        isInvoiceTotalMismatch BIT,
-        IsNetCalcError BIT,
-        errors TINYINT
+        invoiceGroupId BIGINT null,
+        status VARCHAR(15) null,
+        ddEffectiveDate DATETIME null,
+        processState INT null,
+        bankNo VARCHAR(10) null,
+        fromCheckNum BIGINT null,
+        toCheckNum BIGINT null,
+        invoiceRptName VARCHAR(300) null,
+        batchEntryRptName VARCHAR(300) null,
+        clientBatchEntryRptName VARCHAR(300) null,
+        Office_Id TINYINT null,
+        Client_Id INT null,
+        invoiceTotal DECIMAL(18, 2),
+        isInvoiceTotalMismatch BIT null,
+        IsNetCalcError BIT null,
+        errors TINYINT null
     );
 
     INSERT INTO #invoicegroupdetails
