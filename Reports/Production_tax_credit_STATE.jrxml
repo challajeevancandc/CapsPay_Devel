@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1188" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1152" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
-	<property name="ireport.zoom" value="3.0"/>
-	<property name="ireport.x" value="2492"/>
-	<property name="ireport.y" value="27"/>
+	<property name="ireport.zoom" value="6.265872254123566"/>
+	<property name="ireport.x" value="3688"/>
+	<property name="ireport.y" value="631"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -187,258 +187,343 @@
 	<group name="project" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{Proj_Name}]]></groupExpression>
 		<groupHeader>
-			<band height="112">
+			<band height="104">
 				<textField>
-					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="260" y="6" width="676" height="19"/>
+					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="153" y="6" width="809" height="19"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="16" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA["Production Tax Credit Report: " + $F{work_state}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="ea5723bd-28c2-4908-8344-88eb87612ad8" x="0" y="45" width="166" height="13"/>
+					<reportElement uuid="ea5723bd-28c2-4908-8344-88eb87612ad8" x="0" y="45" width="153" height="13"/>
 					<textElement>
 						<font fontName="Arial" size="10" isBold="true"/>
 					</textElement>
 					<text><![CDATA[PROJECT TITLE:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="2a8263e0-d7a2-4f53-869a-39a4bb21bc2a" x="0" y="58" width="166" height="13"/>
+					<reportElement uuid="2a8263e0-d7a2-4f53-869a-39a4bb21bc2a" x="0" y="58" width="153" height="13"/>
 					<textElement>
 						<font fontName="Arial" size="10" isBold="true"/>
 					</textElement>
 					<text><![CDATA[NUMBER OF EMPLOYEES:]]></text>
 				</staticText>
-				<textField evaluationTime="Group" evaluationGroup="project" isBlankWhenNull="true">
-					<reportElement uuid="7e6590a9-be43-4f2b-bc7a-bbb5eb67623b" x="166" y="58" width="295" height="13"/>
-					<textElement>
-						<font fontName="Arial"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{projEmpCount}]]></textFieldExpression>
-				</textField>
-				<textField isBlankWhenNull="true">
-					<reportElement uuid="3e05d5ab-fca2-40bf-a22a-b559861a437f" x="166" y="45" width="295" height="13"/>
-					<textElement>
-						<font fontName="Arial"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
-				</textField>
-				<line>
-					<reportElement uuid="76c5afc5-7b21-4b06-b98f-063180fec047" x="0" y="72" width="1152" height="1"/>
-				</line>
-				<line>
-					<reportElement uuid="1071e9e2-89e9-48fc-aab3-dcf4c3c5aa68" x="0" y="110" width="1152" height="1"/>
-				</line>
 				<staticText>
-					<reportElement uuid="ccbccbbb-eb22-446e-b82d-3f26158c612c" x="0" y="73" width="100" height="37"/>
+					<reportElement uuid="49421ea1-193b-449b-97cb-72a85780a833" x="120" y="72" width="110" height="31"/>
 					<textElement>
-						<font fontName="Arial" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Employee Name]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="49421ea1-193b-449b-97cb-72a85780a833" x="132" y="73" width="128" height="37"/>
-					<textElement>
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Employee Address]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="144340d1-38cf-472c-b2f6-834208771ae0" x="403" y="73" width="58" height="37"/>
+					<reportElement uuid="144340d1-38cf-472c-b2f6-834208771ae0" x="346" y="72" width="52" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Residency Verified? Y/N]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="ddf63ce4-3a04-428f-b62e-67113a839d77" x="649" y="73" width="47" height="37"/>
+					<reportElement uuid="ddf63ce4-3a04-428f-b62e-67113a839d77" x="580" y="72" width="55" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Gross Wages]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="a3fb2fac-f405-4684-be9e-3c4682f2d2b2" x="696" y="73" width="40" height="37"/>
+					<reportElement uuid="a3fb2fac-f405-4684-be9e-3c4682f2d2b2" x="636" y="72" width="46" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[FICA]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0474eaa5-338b-48af-bfc3-a200d9cb3dde" x="736" y="73" width="40" height="37"/>
+					<reportElement uuid="0474eaa5-338b-48af-bfc3-a200d9cb3dde" x="683" y="72" width="45" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[MEDI]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7dd60d4d-04a4-4434-bde9-f6681a6639c1" x="776" y="73" width="40" height="37"/>
+					<reportElement uuid="7dd60d4d-04a4-4434-bde9-f6681a6639c1" x="729" y="72" width="45" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[FUI]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="5cdb625c-1766-4c7a-aee9-b4f06d37da1f" x="816" y="73" width="40" height="37"/>
+					<reportElement uuid="5cdb625c-1766-4c7a-aee9-b4f06d37da1f" x="775" y="72" width="45" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[SUI]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b76a42e3-6d4b-46a8-9e05-3544eb995a0b" x="856" y="73" width="40" height="37"/>
+					<reportElement uuid="b76a42e3-6d4b-46a8-9e05-3544eb995a0b" x="821" y="72" width="46" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[W/C]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="53ba18cf-40f9-4ec7-ba33-e5fbd1ddd8d3" x="896" y="73" width="40" height="37"/>
+					<reportElement uuid="53ba18cf-40f9-4ec7-ba33-e5fbd1ddd8d3" x="868" y="72" width="46" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[PH&W]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7ef67cbf-08c1-4fef-9c09-b858bd7819c0" x="936" y="73" width="38" height="37"/>
+					<reportElement uuid="7ef67cbf-08c1-4fef-9c09-b858bd7819c0" x="915" y="72" width="47" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[V&H]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="82d43599-0402-4787-91d6-50f3259e3cbb" x="974" y="73" width="40" height="37"/>
+					<reportElement uuid="82d43599-0402-4787-91d6-50f3259e3cbb" x="963" y="72" width="45" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Other Taxes]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="92c8f9ff-e03c-4c48-bb0a-8b04516126ec" x="1014" y="73" width="50" height="37"/>
-					<textElement textAlignment="Justified" verticalAlignment="Top">
-						<font fontName="Arial" isBold="true"/>
+					<reportElement uuid="92c8f9ff-e03c-4c48-bb0a-8b04516126ec" x="1009" y="72" width="42" height="31"/>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Handling Fees]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="12578b13-f621-439f-b018-8d3492560528" x="1064" y="73" width="47" height="37"/>
+					<reportElement uuid="12578b13-f621-439f-b018-8d3492560528" x="1052" y="72" width="56" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Total]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0cc765b1-0192-4842-aa5e-8ae71ea06b9d" x="100" y="73" width="32" height="37"/>
+					<reportElement uuid="0cc765b1-0192-4842-aa5e-8ae71ea06b9d" x="82" y="72" width="38" height="31"/>
 					<textElement>
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[SSN]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="72985730-32f8-47bf-8658-c368032c4d70" x="607" y="73" width="42" height="37"/>
-					<textElement textAlignment="Right">
-						<font fontName="Arial" isBold="true"/>
+					<reportElement uuid="72985730-32f8-47bf-8658-c368032c4d70" x="531" y="72" width="48" height="31"/>
+					<textElement textAlignment="Right" verticalAlignment="Top">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph rightIndent="2"/>
 					</textElement>
 					<text><![CDATA[Pay Units]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="cdb3083e-7427-430b-b5cd-1e0e1de6292b" x="529" y="73" width="78" height="37"/>
+					<reportElement uuid="cdb3083e-7427-430b-b5cd-1e0e1de6292b" x="462" y="72" width="68" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Work Dates]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="394633b1-76b6-4ab9-b65c-e48b03e495d0" x="166" y="32" width="295" height="13"/>
+					<reportElement uuid="394633b1-76b6-4ab9-b65c-e48b03e495d0" x="153" y="32" width="309" height="13"/>
 					<textElement>
 						<font fontName="Arial"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{client_name}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="6b81727e-2460-459f-8806-79fa0d8efc01" x="0" y="32" width="166" height="13"/>
+					<reportElement uuid="6b81727e-2460-459f-8806-79fa0d8efc01" x="0" y="32" width="153" height="13"/>
 					<textElement>
 						<font fontName="Arial" size="10" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Client:]]></text>
 				</staticText>
 				<image onErrorType="Blank">
-					<reportElement uuid="b060ed38-aacb-4a25-8539-946a6c3e52e1" x="936" y="0" width="214" height="71">
+					<reportElement uuid="b060ed38-aacb-4a25-8539-946a6c3e52e1" x="962" y="1" width="190" height="70">
 						<printWhenExpression><![CDATA[$F{logo_path} != null && !$F{logo_path}.isEmpty()]]></printWhenExpression>
 					</reportElement>
 					<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 				</image>
 				<staticText>
-					<reportElement uuid="57fc25e2-4aee-47bb-a075-fe942b717bf0" x="260" y="73" width="61" height="37"/>
+					<reportElement uuid="57fc25e2-4aee-47bb-a075-fe942b717bf0" x="230" y="72" width="50" height="31"/>
 					<textElement>
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[City]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="47d6e818-46bd-4d1a-b9bd-e9c36c32cecf" x="353" y="73" width="50" height="37"/>
+					<reportElement uuid="47d6e818-46bd-4d1a-b9bd-e9c36c32cecf" x="310" y="72" width="36" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Zip Code]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="276ef325-fe05-44f6-9c64-9ed8b9d13167" x="461" y="73" width="68" height="37"/>
+					<reportElement uuid="276ef325-fe05-44f6-9c64-9ed8b9d13167" x="398" y="72" width="64" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Title/ Job Description]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="e276f06b-af51-47c3-8660-a6d4772d3d3e" x="321" y="73" width="32" height="37"/>
+					<reportElement uuid="e276f06b-af51-47c3-8660-a6d4772d3d3e" x="280" y="72" width="30" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[State]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="400d0949-e719-4855-9e76-ca7498e22bed" x="1111" y="73" width="40" height="37"/>
+					<reportElement uuid="400d0949-e719-4855-9e76-ca7498e22bed" x="1109" y="72" width="43" height="31"/>
 					<textElement textAlignment="Center">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[State Tax]]></text>
 				</staticText>
+				<line>
+					<reportElement uuid="76c5afc5-7b21-4b06-b98f-063180fec047" x="0" y="71" width="1152" height="1"/>
+				</line>
+				<line>
+					<reportElement uuid="1071e9e2-89e9-48fc-aab3-dcf4c3c5aa68" x="0" y="102" width="1152" height="1"/>
+				</line>
+				<staticText>
+					<reportElement uuid="ccbccbbb-eb22-446e-b82d-3f26158c612c" x="0" y="72" width="82" height="32"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Employee Name]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="3e05d5ab-fca2-40bf-a22a-b559861a437f" x="153" y="45" width="309" height="13"/>
+					<textElement>
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Group" evaluationGroup="project" isBlankWhenNull="true">
+					<reportElement uuid="7e6590a9-be43-4f2b-bc7a-bbb5eb67623b" x="153" y="58" width="309" height="13"/>
+					<textElement>
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{projEmpCount}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="e44a7eaf-7b10-484f-94d8-de994a7cb242" x="530" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="6f8ce571-ccb6-445f-8b57-8702fbb6d30e" x="579" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="4605ef9e-0abe-4b6e-aff4-bc5380d2fd4e" x="635" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="bf5fd6cd-741d-4f10-b54f-04a2b6a15312" x="682" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="e2f61254-7089-4e89-8114-95206b848ca9" x="728" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="6d29202a-d0b3-40eb-899e-e640ee6265c9" x="774" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="c69d96fb-f9e4-4e8b-97ad-ebc8cf3a954c" x="820" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="82a72218-b971-4dba-842d-8f186ccd7f6f" x="867" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ea3da272-e84d-4aef-bc4a-067796156176" x="914" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="09793c6c-d0a3-426c-90a0-541ae4e580b2" x="962" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="08cf68f2-5e49-4e0c-817b-498faa4081b1" x="1008" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="fd5a9f71-eea8-49b5-90f6-f9d7e59050c4" x="1108" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ad68e3d0-cff6-41fd-bdfe-78aa340954ee" x="1051" y="72" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="b2347240-9aeb-45de-b33e-eb1b16a2c7ea" x="1152" y="71" width="1" height="32"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="13">
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="816" y="0" width="40" height="13"/>
+			<band height="14">
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="775" y="1" width="45" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumSUI}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="f90fc514-a25a-4b61-bc54-098ba9b7493a" x="696" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="f90fc514-a25a-4b61-bc54-098ba9b7493a" x="636" y="1" width="46" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumFICA}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="9c307e88-f104-481e-87c3-347b422bbc96" x="896" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="9c307e88-f104-481e-87c3-347b422bbc96" x="868" y="1" width="46" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumPHW}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="b0607f26-a90e-459d-b7f2-0991ceb968f7" x="856" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="b0607f26-a90e-459d-b7f2-0991ceb968f7" x="821" y="1" width="46" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumWC}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="dd16f29e-64b4-49b5-b438-f9e36a0d18d9" x="1064" y="0" width="47" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="dd16f29e-64b4-49b5-b438-f9e36a0d18d9" x="1052" y="1" width="56" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumTotal}]]></textFieldExpression>
 				</textField>
@@ -446,69 +531,156 @@
 					<reportElement uuid="3452fc07-9619-4529-8965-2e5ad20dde40" x="0" y="0" width="1152" height="1"/>
 				</line>
 				<staticText>
-					<reportElement uuid="de516a7d-6b80-4553-8300-6a8afd87e0b2" x="529" y="0" width="78" height="13"/>
+					<reportElement uuid="de516a7d-6b80-4553-8300-6a8afd87e0b2" x="462" y="2" width="68" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Totals:]]></text>
 				</staticText>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="748c5b02-c4ef-42fe-bcd0-406c25fc4bb2" x="649" y="0" width="47" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="748c5b02-c4ef-42fe-bcd0-406c25fc4bb2" x="580" y="1" width="55" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
+						<paragraph rightIndent="1"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumGrossWages}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="5147d9e4-93c4-449f-b8fb-45bee6733614" x="607" y="0" width="42" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="5147d9e4-93c4-449f-b8fb-45bee6733614" x="531" y="1" width="48" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
-						<paragraph lineSpacing="Single" tabStopWidth="40"/>
+						<font fontName="Arial" size="6" isBold="true"/>
+						<paragraph lineSpacing="Single" rightIndent="1" tabStopWidth="40"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumPayUnits}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="a3d6c08a-48bd-4a0b-9877-d9384e373f81" x="1111" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="7de11952-ce0a-422a-acae-f997413fcab5" x="683" y="1" width="45" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{sumStateTax}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="7de11952-ce0a-422a-acae-f997413fcab5" x="736" y="0" width="40" height="13"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumMEDI}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="16681944-c54b-47d4-bfae-78d663c14dac" x="776" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="16681944-c54b-47d4-bfae-78d663c14dac" x="729" y="1" width="45" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumFUI}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="ed21759e-d36a-4e53-9857-60d4a6a48164" x="936" y="0" width="38" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="ed21759e-d36a-4e53-9857-60d4a6a48164" x="915" y="1" width="47" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumVac}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="5f641242-2152-4bdc-8d18-d9f82954fbfb" x="974" y="0" width="40" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="5f641242-2152-4bdc-8d18-d9f82954fbfb" x="963" y="1" width="45" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumOtherTaxable}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="75e50f79-3b23-4ad9-a44f-5cdd77a9e40a" x="1014" y="0" width="50" height="13"/>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="a3d6c08a-48bd-4a0b-9877-d9384e373f81" x="1109" y="1" width="43" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
+						<font fontName="Arial" size="6" isBold="true"/>
+						<paragraph rightIndent="1"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumStateTax}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="75e50f79-3b23-4ad9-a44f-5cdd77a9e40a" x="1009" y="1" width="42" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="6" isBold="true"/>
+						<paragraph rightIndent="1"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumHandling}]]></textFieldExpression>
 				</textField>
+				<line>
+					<reportElement uuid="56c109a2-4933-41f7-ba51-eea810d6d1fa" x="1152" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="881077df-d9f6-447d-9dfb-e7ec6a5a5cb2" x="1008" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="6d157133-5206-4d4c-bcd6-72578b7016d6" x="1108" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="b621be26-d779-4128-b02a-c1d48e7b65ed" x="962" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="118d8773-4084-4388-b817-693fad55d276" x="1051" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="623ae0e8-d396-4c89-94df-def16286b06a" x="914" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ae848ae6-32eb-43b1-9b17-83866dc96fa3" x="867" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="4f5cbfc5-ee9d-4d97-9439-e69ba411101b" x="774" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="5b651b37-f1f5-425e-bfbb-cc2bbdb420fc" x="635" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ae01c648-dd68-4cb3-a7bb-ada78f0e69d8" x="820" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ba3cff44-a8a7-4eb4-8f0c-a875bbbbdb67" x="682" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="0b49ef46-08e1-41b0-93d6-b575261c84bb" x="728" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="d13ae33a-af50-49ac-aea9-abe98324c975" x="530" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="33ad73ac-149e-4e9a-afb4-32b4adc5006f" x="579" y="1" width="1" height="13"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupFooter>
 	</group>
@@ -516,170 +688,260 @@
 		<band splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="14" splitType="Prevent">
+		<band height="12" splitType="Prevent">
 			<rectangle>
-				<reportElement uuid="17537814-c3f4-47cf-974d-6a6d2d2d46d5" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="1152" height="14" isPrintWhenDetailOverflows="true" forecolor="#FFFFFF" backcolor="#F5F2F2">
+				<reportElement uuid="17537814-c3f4-47cf-974d-6a6d2d2d46d5" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="1152" height="12" isPrintWhenDetailOverflows="true" forecolor="#FFFFFF" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 			</rectangle>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8125c0a5-bc9f-486e-99a9-62095f8efa8d" mode="Transparent" x="0" y="0" width="100" height="13" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="8125c0a5-bc9f-486e-99a9-62095f8efa8d" mode="Transparent" x="0" y="0" width="82" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payee}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="ef600330-f14d-42d2-93eb-a21ede46794c" mode="Transparent" x="132" y="1" width="128" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="ef600330-f14d-42d2-93eb-a21ede46794c" mode="Transparent" x="120" y="0" width="110" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{Addr_Line_1} != null && !$F{Addr_Line_1}.equals(" ") ? $F{Addr_Line_1} : "") +
 
 ($F{Addr_Line_2} != null && !$F{Addr_Line_2}.trim().isEmpty() ? ", " + $F{Addr_Line_2} : "")]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="1eb562ad-b8e9-44b0-80a4-318b81342511" mode="Transparent" x="529" y="1" width="78" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="1eb562ad-b8e9-44b0-80a4-318b81342511" mode="Transparent" x="462" y="0" width="68" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yy")).format($F{work_start_date}) +
 " - " +
 (new SimpleDateFormat("MM/dd/yy")).format($F{work_end_date})]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="8899a15f-2224-4a8e-8f3b-de7cb7de42f2" mode="Transparent" x="696" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="8899a15f-2224-4a8e-8f3b-de7cb7de42f2" mode="Transparent" x="636" y="0" width="46" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tax_FICA}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="8fd3220f-496d-4c57-9210-855cf48b3375" mode="Transparent" x="736" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="8fd3220f-496d-4c57-9210-855cf48b3375" mode="Transparent" x="683" y="0" width="45" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tax_MEDI}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="6f05afd7-0889-4b65-bdfb-6c1911620308" mode="Transparent" x="776" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="6f05afd7-0889-4b65-bdfb-6c1911620308" mode="Transparent" x="729" y="0" width="45" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tax_FUI}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="efd13ad1-b834-4ddd-be2f-488be3d1836c" mode="Transparent" x="816" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="efd13ad1-b834-4ddd-be2f-488be3d1836c" mode="Transparent" x="775" y="0" width="45" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tax_SUI}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="21b8126d-c6e6-4106-a1c5-21b36caf11a6" mode="Transparent" x="856" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="21b8126d-c6e6-4106-a1c5-21b36caf11a6" mode="Transparent" x="821" y="0" width="46" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fee_wcomp}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="4d01dccb-853b-4aed-aeb5-161b7123d245" mode="Transparent" x="896" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="4d01dccb-853b-4aed-aeb5-161b7123d245" mode="Transparent" x="868" y="0" width="46" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fee_phw}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="a1febec4-952e-40db-9385-b6f4182dbf43" mode="Transparent" x="936" y="1" width="38" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="a1febec4-952e-40db-9385-b6f4182dbf43" mode="Transparent" x="915" y="0" width="47" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fee_vac}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="2a80cf03-32db-45e5-aae9-64d60387f4e2" mode="Transparent" x="1064" y="1" width="47" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="2a80cf03-32db-45e5-aae9-64d60387f4e2" mode="Transparent" x="1052" y="0" width="56" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_handling}.add($F{OtherTaxes}))))))))))]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="d5165f32-5f0d-4988-a8a7-be440dcbdd83" mode="Transparent" x="100" y="1" width="32" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="d5165f32-5f0d-4988-a8a7-be440dcbdd83" mode="Transparent" x="82" y="0" width="38" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA["X-" + $F{ssn}.substring( ($F{ssn}.length() - 4), $F{ssn}.length())]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="b4546b0d-898b-4a0c-80cb-0a2da70b6e57" mode="Transparent" x="607" y="1" width="42" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="b4546b0d-898b-4a0c-80cb-0a2da70b6e57" mode="Transparent" x="531" y="0" width="48" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_units}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="f9820b94-8d58-49be-81e4-9e4d40935ac9" mode="Transparent" x="260" y="1" width="61" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="f9820b94-8d58-49be-81e4-9e4d40935ac9" mode="Transparent" x="230" y="0" width="50" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{Addr_City} != null && !$F{Addr_City}.isEmpty() ? $F{Addr_City} : "")]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="962ed175-aded-4026-9983-76f87930ee36" mode="Transparent" x="461" y="1" width="68" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="962ed175-aded-4026-9983-76f87930ee36" mode="Transparent" x="398" y="0" width="64" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{job_desc}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="1c06e065-3bf4-4330-a887-6cb2ad6e6d41" x="321" y="1" width="32" height="12"/>
+				<reportElement uuid="1c06e065-3bf4-4330-a887-6cb2ad6e6d41" x="280" y="0" width="30" height="12"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8" isBold="false"/>
+					<font fontName="Arial" size="6" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Addr_State}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="e97d2c8c-29d8-4e8e-a101-0dadab93efb1" x="649" y="1" width="47" height="12"/>
+				<reportElement uuid="e97d2c8c-29d8-4e8e-a101-0dadab93efb1" x="580" y="0" width="55" height="12"/>
 				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{total_gross}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="4e927ad3-66c0-488a-aa0e-0ae20859c747" mode="Transparent" x="403" y="1" width="58" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="4e927ad3-66c0-488a-aa0e-0ae20859c747" mode="Transparent" x="346" y="0" width="52" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Addr_Verified} ? "Y" : "N"]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="3c580b36-ce2c-4d7d-ab0f-9ae74ddf7ef8" mode="Transparent" x="1014" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{fee_handling}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="cae7c9eb-bdf3-450e-8fe3-ad867c9a6679" x="1111" y="1" width="40" height="12"/>
-				<textElement textAlignment="Right" verticalAlignment="Top">
-					<font fontName="Arial" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
-			</textField>
 			<textField>
-				<reportElement uuid="fcca1aaf-3c9e-4b67-b432-09f1f0cb223c" x="974" y="1" width="40" height="12"/>
+				<reportElement uuid="fcca1aaf-3c9e-4b67-b432-09f1f0cb223c" x="963" y="0" width="45" height="12"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{OtherTaxes}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="d82faa3a-d292-4a9a-9d40-1e3e7229983f" mode="Transparent" x="353" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="d82faa3a-d292-4a9a-9d40-1e3e7229983f" mode="Transparent" x="310" y="0" width="36" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{Addr_Zip} != null && !$F{Addr_Zip}.isEmpty() ? $F{Addr_Zip} : "")]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{Addr_Zip} != null && !$F{Addr_Zip}.isEmpty() ? $F{Addr_Zip}.substring( 0, 5 ) : "")]]></textFieldExpression>
 			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="3c580b36-ce2c-4d7d-ab0f-9ae74ddf7ef8" mode="Transparent" x="1009" y="0" width="42" height="12" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fee_handling}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="cae7c9eb-bdf3-450e-8fe3-ad867c9a6679" x="1109" y="0" width="43" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="fd1bc8c5-6d2b-4ca8-a886-16761d6eb0a8" x="530" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="59340bd8-3f20-466c-bf80-3bb66377a3c9" x="579" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="4ed9d1c3-86c9-46b0-b7d0-92b9d63073a5" x="635" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="546b006a-0999-4d82-b0b7-2b36c268a99c" x="682" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="688a75bb-2928-43d8-a89c-3dcb5c23f15f" x="728" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="09b324be-14af-41d6-9bbf-ae9d0af2139e" x="774" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="0f9382af-17a3-430f-9a8d-5126e28e3367" x="820" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="cf896043-5b12-4a0b-b171-5f4df9fdcf85" x="867" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="7385c63a-99b2-4418-b62b-c780e8a16a61" x="914" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="92f8c70d-1c06-4af8-897a-8f65d645664c" x="962" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="75653a87-0a60-4efc-b204-114082c8d1d1" x="1008" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="9ea11916-4771-49f4-a335-99b7e33988bc" x="1051" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="9b358bc0-ce4c-4c62-b4c6-912884ebde16" x="1108" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="8a8e55a0-ac0b-4e34-9058-df608010ad5b" x="1152" y="0" width="1" height="12"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
 		</band>
 		<band height="14">
 			<printWhenExpression><![CDATA[$F{corp_name} != null]]></printWhenExpression>
@@ -689,16 +951,16 @@
 				</reportElement>
 			</rectangle>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="a460893c-afe0-44f3-84af-ff2498a656e5" mode="Transparent" x="0" y="1" width="100" height="13" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="a460893c-afe0-44f3-84af-ff2498a656e5" mode="Transparent" x="0" y="1" width="82" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{corp_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="80da7817-8499-48ac-8c31-48160ef21499" mode="Transparent" x="132" y="1" width="128" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="80da7817-8499-48ac-8c31-48160ef21499" mode="Transparent" x="120" y="1" width="110" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{corp_number}]]></textFieldExpression>
 			</textField>

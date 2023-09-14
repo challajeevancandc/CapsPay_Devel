@@ -38,6 +38,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.Expense;
@@ -81,9 +82,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek) throws Exception {
-
-		logger.info("TimecardIoServiceImpl -> saveTimecard");
+	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek,Map<String,TcHtgLog> htgLog) throws Exception {
+		try {
+		//logger.info("TimecardIoServiceImpl -> saveTimecard");
 		TimecardHeader timecardHeader = new TimecardHeader();
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());
@@ -858,6 +859,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		crewTimecardDto.setTotalGross(timecardHeader.getTotalGross());
 		crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
+	}catch(Exception e) {
+		TcHtgLog logs=new TcHtgLog();
+		logs.setBatchId(crewTimecardDto.getBatchId());
+		logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));		
+		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and cause"+e.getCause());
+		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setCreatedOn(new Date());
+		htgLog.put(logs.getStep(),logs);
+		throw e;
+		
+	}
 	}
 
 	@Override
@@ -884,8 +900,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+	public void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		ClientEmployee clientEmployee = new ClientEmployee();
+		try{
 		if(crewTimecardDto.getIsCEDraft() == 1) {
 			clientEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 			crewTimecardDto.setIsCEDraft(0);
@@ -984,11 +1001,28 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
+	
+		}catch(Exception e) {
+			
+				TcHtgLog logs=new TcHtgLog();
+				logs.setBatchId(crewTimecardDto.getBatchId());
+				logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+				logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+				logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+				logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+				logs.setStep(e.getStackTrace()[0].getMethodName());
+				logs.setCreatedOn(new Date());
+				htgLog.put(logs.getStep(),logs);
+			throw e;
+			
+		}
 	}
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+	public void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto ,Map<String,TcHtgLog> htgLog) throws Exception {
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 
 		ProjectEmployee projectEmployee = new ProjectEmployee();
@@ -997,7 +1031,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(crewTimecardDto.getEmployeeId(), crewTimecardDto.getContractId(), crewTimecardDto.getContractUnionId(), crewTimecardDto.getScheduleId(), crewTimecardDto.getProjectId());
 
 		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
-		
+		try {
 		if (projectEmployeeForTimecardDto == null || crewTimecardDto.getIsPEDraft() == 1) {
 
 			// No project employee for this project, contract and schedule. Then
@@ -1126,6 +1160,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
+	}catch(Exception e) {
+		TcHtgLog logs=new TcHtgLog();
+		logs.setBatchId(crewTimecardDto.getBatchId());
+		logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setCreatedOn(new Date());
+		htgLog.put(logs.getStep(),logs);
+	throw e;
+	
+	}
 	}
 	
 	@Override

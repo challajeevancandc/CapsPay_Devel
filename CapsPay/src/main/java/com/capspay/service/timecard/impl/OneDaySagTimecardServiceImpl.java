@@ -58,6 +58,7 @@ import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardOtherPayDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -199,7 +200,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
+	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto,Map<String,TcHtgLog> logs) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser = oneDaySagHeaderDto.getUpdateUser()+"";
@@ -306,7 +307,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
 		
-		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
+		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto,logs);
 		if (htgResultDetails != null) {
 			
 			messageList = crewTimecardDto.getMessageList();
@@ -1420,7 +1421,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 	
 	@Override
-	public CrewTimecardHeaderDto saveOrUpdateOneDaySagTc(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+	public CrewTimecardHeaderDto saveOrUpdateOneDaySagTc(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> logs) throws Exception {
 		logger.info("OneDaySagTimecardServiceImpl -> saveOrUpdateOneDaySagTc");
 		// For Computing Batch
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
@@ -1510,7 +1511,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setTaxFrequency(crewTimecardDto.getTaxFrequency());
 		
 		oneDaySagHeaderDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
-		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto,logs);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		if (oneDaySagHeaderDto.getMessageList() == null || oneDaySagHeaderDto.getMessageList().isEmpty()) {

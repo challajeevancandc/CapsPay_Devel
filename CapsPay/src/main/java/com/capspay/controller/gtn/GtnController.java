@@ -50,6 +50,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -112,6 +113,10 @@ public class GtnController  extends ErrorHandlingController {
 	InvoiceDao invoiceDao;
 	
 	@Autowired
+	GtnCalculationDao 	gtnCalculationDao;
+
+
+	@Autowired
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
@@ -149,7 +154,11 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		preInvoiceAuditDao.updateNetCalcError(invoiceGroupDto.getInvoiceGroupId(), 0);
+		//preInvoiceAuditDao.updateNetCalcError(invoiceGroupDto.getInvoiceGroupId(), 0);
+		
+		//Delete invoiceGroupDetails Total
+		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId());
+
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
@@ -304,6 +313,9 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		
+		//Delete invoiceGroupDetails Total
+		gtnCalculationDao.deleteInvoiceGroupDetails(preInvoiceAudit.getInvoiceGroupId());
 		if (queueStatus != null && queueStatus.equals("true")) {
 			Integer userId = preInvoiceAudit.getUserId() != null?Integer.parseInt(preInvoiceAudit.getUserId()) : null;
 			submitReportService.updateInvoiceStatusAsRunning(preInvoiceAudit.getInvoiceGroupId(), false, userId, ProcessTypeEnum.RPT);
@@ -1182,13 +1194,12 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			}	
-		if(calcErrorLst.size()>0) {
-			String msg="";
-			for(PreInvoiceAuditDto obj : calcErrorLst) {
-				msg=msg.concat("Batch "+obj.getBatchList()+" has net calc error(s) and cannot be finalized."+"\n");
-			}
-			throw new Exception(msg);
-		}
+			/*
+			 * if(calcErrorLst.size()>0) { String msg=""; for(PreInvoiceAuditDto obj :
+			 * calcErrorLst) { msg=msg.concat("Batch "+obj.getBatchList()
+			 * +" has net calc error(s) and cannot be finalized."+"\n"); } throw new
+			 * Exception(msg); }
+			 */
 		
 		return "Success";
 	}

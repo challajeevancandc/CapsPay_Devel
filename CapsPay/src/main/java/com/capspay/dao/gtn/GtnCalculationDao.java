@@ -94,9 +94,9 @@ public interface GtnCalculationDao {
 
 	List<GtnTaxTypeDto> getEorTaxList();
 
-	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
-	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
@@ -223,7 +223,12 @@ public interface GtnCalculationDao {
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds);
 	
-	void getHandlingFeeByTimecard(Long invoiceGroupId);
+	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 
 	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
+	
+	void deleteInvoiceGroupDetails(Long invoiceGroupId);
+	
+	Integer checkFinalizeStatus(Long invoiceGroupId);
+	
 }

@@ -970,7 +970,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress2", params);
     }
 	@Override
-	public List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId){
+	public List<Integer> getEorEmployeesIdByTypeId(Integer masterId, Integer eorEmplyeeTypeId){
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("masterId", masterId);
 		params.put("eorEmplyeeTypeId", eorEmplyeeTypeId);

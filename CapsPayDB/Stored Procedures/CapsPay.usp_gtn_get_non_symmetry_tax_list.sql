@@ -7,8 +7,7 @@ SET ANSI_NULLS ON
 GO
   
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_tax_list] @P_Invoice_Group_Id BIGINT,
-                                                               @P_Pay_Date         DATE,
-															   @P_Calc_On_HF     bit
+                                                               @P_Pay_Date         DATE
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -121,7 +120,7 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = non_sym_cl.client_id
                                                   AND cl.is_deleted = 0
           WHERE           tax.is_eor_tax = 1
-						  AND ISNULL(tax.Is_Calc_On_HF, 0) = @P_Calc_On_HF
+						  --AND ISNULL(tax.Is_Calc_On_HF, 0) = @P_Calc_On_HF
 						  AND tax_type.tax_type NOT IN ('36-000-0000-FLI-000', '53-000-0000-ER_FLI-000', '53-000-0000-FLI-000')  
                           AND (tax.eor_id IS NULL
                                 OR tax.eor_id = ig.eor_id)

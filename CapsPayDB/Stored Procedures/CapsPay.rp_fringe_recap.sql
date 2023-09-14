@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap]  @P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -885,7 +885,7 @@ AS
               FROM       #tmpkeys
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
-              INNER JOIN CapsPay.vw_tc_expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
+              left JOIN CapsPay.vw_tc_expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
                                                    AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tce.client_prod_job_num_id, 0)
                                                    --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
                                                    AND tce.is_deleted = 0
@@ -923,7 +923,7 @@ AS
               FROM       #tmpkeys
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
-              INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
+              left JOIN CapsPay.vw_Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
                                                      AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tched.client_prod_job_num_id, 0)
                                                      --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
                                                      AND tco.is_deleted = 0
@@ -2049,8 +2049,19 @@ AS
           ELSE
             eor.logo_path
         END;
+
+		DECLARE @V_Is_Finalize BIT=0;
+		SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0
+
+        
+		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		Begin
 		BEGIN TRY
-	    BEGIN TRANSACTION Invoice_Group_Totals;
+	    BEGIN TRANSACTION IGT_fringe_recap;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 	  (
 	      Invoice_Group_Id,
@@ -2063,24 +2074,25 @@ AS
 		  Sub_Report_Id
 	  )
 	  SELECT 
-	  idinvoice_group AS Invoice_Group_Id,
+	  #tresult.idinvoice_group AS Invoice_Group_Id,
 	  IIF(@P_Report_id=1,974,763) AS  Report_Id,
 	  'CapsPay.rp_fringe_recap' AS SP_Name,
-	  (total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
+	  sum(total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
 	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #tresult
-	  WHERE @P_Is_Gtn=1;
+	  GROUP BY #tresult.idinvoice_group;
 
-	  COMMIT TRANSACTION Invoice_Group_Totals;
+	  COMMIT TRANSACTION IGT_fringe_recap;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_fringe_recap;
         THROW;
     END CATCH;
-
+	END ;
+	
 
       SELECT aggregate_by,
              aggregate_by_value,

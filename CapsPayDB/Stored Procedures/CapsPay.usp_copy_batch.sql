@@ -1420,7 +1420,10 @@ AS
                        location_id,
 					   G_Pension_Gross,
 					   G_Pension_Units,
-					   is_cfwt_exempt)
+					   is_cfwt_exempt,
+					   Created_On,
+					   Is_Sick_Pay,
+					   Is_Meal_Penalty)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1513,7 +1516,10 @@ AS
                           Tcg.location_id,
 						  Tcg.G_pension_gross,
 						  Tcg.G_Pension_Units,
-						  tcg.is_cfwt_exempt AS is_cfwt_exempt
+						  tcg.is_cfwt_exempt AS is_cfwt_exempt,
+						  Tcg.Created_On,
+						  Tcg.Is_Sick_Pay,
+						  Tcg.Is_Meal_Penalty
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5

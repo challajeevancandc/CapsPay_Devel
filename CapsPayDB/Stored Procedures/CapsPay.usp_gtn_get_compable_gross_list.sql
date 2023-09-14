@@ -64,7 +64,7 @@ AS
 			   employeeType varchar(5) null
             )
 
-
+			DROP TABLE IF EXISTS #tmp
 			   SELECT     tch.timecard_header_id,
                  tcg.timecard_gross_id,
                  tcg.g_hours,
@@ -83,7 +83,7 @@ AS
                  tch.eor_employee_id,
                  cl.eor_id,
                  0 AS IsCalculated,
-                 0 AS exemptHours,
+                 CONVERT(DECIMAL(9,2),0) AS exemptHours,
                  pt.is_sicktime_accrual
       INTO       #tmp
       FROM       CapsPay.Pa_Batch pb
@@ -108,6 +108,7 @@ AS
       WHERE     isnull(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
                 AND inv.Invoice_Group_Id=@V_Invoice_Group_Id 
+				DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       SELECT eor_employee_id,
              work_start_date
       INTO   #tmp_emp_greater_1_pay
@@ -357,6 +358,7 @@ AS
 		CREATE NONCLUSTERED COLUMNSTORE INDEX [#tmp_gross_lines_all] ON #tmp_gross_lines
 					(Work_state, Work_start_date,project_location_id, Geocode, Pay_type, Pay_rate, Multiplier, Schedule_occupation_id, Client_prod_job_num_id, Actual_work_hours, Pay_units, Pay_amount, Hourly_pay_rate,Scale,Is_expense, Tk1_val, Tk2_val, Tk3_val, Tk4_val, Tk5_val, Tk6_val, Tk7_val, Tk8_val, Tk9_val, Tk10_val, Location_id)
 				
+				DROP TABLE IF EXISTS #wcStateDetails
 		  Select          distinct 
 		                  wcstate.[state] AS statewc,
                           wcstate.wc_state_id,
@@ -428,8 +430,9 @@ AS
 	         tcg.actual_work_hours= #tmp.exemptHours
       FROM   #tmp_gross_lines tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
-      WHERE  tcg.work_state IN ('WA','OR')
+      WHERE  tcg.work_state='WA'
 
+				DROP TABLE IF EXISTS #tmp_compable_gross_list_details
           SELECT          ig.client_id AS clientId,
                           COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) AS payFrequency,
                           wcstate.statewc,

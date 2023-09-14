@@ -2,6 +2,7 @@ package com.capspay.service.timecard;
 
 import java.text.ParseException;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -11,12 +12,13 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.model.common.TcHtgLog;
 
 public interface CrewTimecardService {
 
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception;
 	
-	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
+	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> logs) throws Exception;
 	
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, boolean isFirstCompute) throws Exception;
 	
@@ -36,7 +38,7 @@ public interface CrewTimecardService {
 	
 	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception;
 	
-	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception;
+	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> logs) throws Exception;
 	
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId);
 	

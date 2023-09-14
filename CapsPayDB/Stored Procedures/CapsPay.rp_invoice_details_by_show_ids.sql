@@ -653,8 +653,18 @@ AS
       ORDER      BY
         t1.tk2_val
 
+		DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		 BEGIN
 		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
+        BEGIN TRANSACTION IGT_invoice_details_by_show_ids;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 	  (
 	      Invoice_Group_Id,
@@ -667,24 +677,25 @@ AS
 		  Sub_Report_Id
 	  )
 	  SELECT 
-	  idinvoicegroup AS Invoice_Group_Id,
+	  #tempresult.idinvoicegroup AS Invoice_Group_Id,
 	  1011 AS Report_Id,
 	  'CapsPay.rp_invoice_details_by_show_ids' AS SP_Name,
-	  SUM(ISNULL(pay_amount,0)) AS Invoice_Total,
+	  SUM(ISNULL(#tempresult.pay_amount,0)) AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
 	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	   FROM #tempresult
-	   WHERE @P_Is_Gtn=1
-	   GROUP BY idinvoicegroup
+	   GROUP BY #tempresult.idinvoicegroup
 
-	   COMMIT TRANSACTION Invoice_Group_Totals;
+	   COMMIT TRANSACTION IGT_invoice_details_by_show_ids;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_invoice_details_by_show_ids;
         THROW;
     END CATCH;
+	END;
+
 	   SELECT invoiceNum,
 	   tk2_val,
 	   showName,

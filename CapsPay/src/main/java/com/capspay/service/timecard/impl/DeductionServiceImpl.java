@@ -17,6 +17,7 @@ import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDeductionTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
@@ -168,7 +169,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		try {
 			TimecardDeductionTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardDeductionTrackingKeysDto.class);
 			Long timecardHeaderId = timecardTrackingKeys.getTimecardHeaderId();
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardHeaderId,"Deduction");
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardHeaderId,"Deduction");
 			if(trackingKeys != null) {
 				previousTkJson = gson.toJson(trackingKeys);
 			}

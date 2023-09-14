@@ -194,7 +194,7 @@ public class UploadFileToS3Service {
 		File file =  null;
 		FMSUploadUtilVO fMSUploadUtilVO;
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		String fileExt = fileDataVO.getFileExtn();
 		//Step 1 : Getting PreSigned URL from FMS 
 		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());

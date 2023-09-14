@@ -37,6 +37,8 @@ public class InvoiceDataVO {
 	
 	private Integer isNetCalcError=0;
 	
+	private int errors;
+	
 	private Integer isInvoiceTotalMismatch=0;
 	
 	public Long getInvoiceGroupId() {
@@ -149,6 +151,14 @@ public class InvoiceDataVO {
 
 	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
 		this.isInvoiceTotalMismatch = isInvoiceTotalMismatch;
+	}
+
+	public int getErrors() {
+		return errors;
+	}
+
+	public void setErrors(int errors) {
+		this.errors = errors;
 	}
 	
 }

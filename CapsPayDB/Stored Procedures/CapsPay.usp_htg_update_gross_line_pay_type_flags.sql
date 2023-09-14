@@ -154,7 +154,8 @@ AS
                                                                           AND tch.is_sick_time_accrual = 1, tcgross.sick_time_hours, 0)),
                  is_pay_type_sick_time_accrual = pt.is_sicktime_accrual,
                  scale = IIF(tcgross.g_mult BETWEEN 100 AND 8000, ROUND(tcgross.g_mult / 100, 4), pt.scale),
-				 Is_Sick_Pay=pt.Is_Sick_Pay
+				 Is_Sick_Pay=pt.Is_Sick_Pay,
+				 Is_Meal_Penalty = pt.Is_Meal_Penalty
           FROM   CapsPay.Tc_Timecard_Gross tcgross
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcgross.timecard_header_id
                                                               AND tch.is_deleted = 0

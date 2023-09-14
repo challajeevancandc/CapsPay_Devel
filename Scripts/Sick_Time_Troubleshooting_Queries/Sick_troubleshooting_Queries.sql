@@ -14,7 +14,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
                                        sr.Rule_Id,
                                        YEAR(ps.Pay_Date)
-                          ORDER BY tcg.Work_End_Date
+                          ORDER BY ps.Pay_Date,
+						  tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
        cl.Client_Id,
@@ -42,7 +43,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
@@ -144,7 +144,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
@@ -164,7 +164,7 @@ FROM #test_sick_data t
            BETWEEN zip.zip_from AND zip.zip_to
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
-           AND tcg.Work_End_Date >= zip.effective_date
+           --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
@@ -197,8 +197,9 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id,
-                                                           ps.Pay_Date
-                                              ORDER BY tcg.Work_End_Date
+                                                           YEAR(ps.Pay_Date)
+                                              ORDER BY ps.Pay_Date,
+											  tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
              ) AS Previous_Work_End_Date,
@@ -209,14 +210,13 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id,
-                                                                       ps.Pay_Date
+                                                                       YEAR(ps.Pay_Date)
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
@@ -317,7 +317,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id

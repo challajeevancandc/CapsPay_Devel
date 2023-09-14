@@ -750,13 +750,16 @@ onSaveAutoClick : function() {
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
 	        	var isInvoiceTotalMismatch = selectedRecord[i].get('isInvoiceTotalMismatch');
-	        	var isNetCalcError = selectedRecord[i].get('isNetCalcError');	        	
+	        	var isNetCalcError = selectedRecord[i].get('isNetCalcError');
+	        	var errors = selectedRecord[i].get('errors');
+	        	if(errors > 0){	        	
 	        	if(isInvoiceTotalMismatch == 1){
 		             message.push("Batch "+ selectedRecord[i].get('batchList')+" has Invoice Total Mismatch error and cannot be finalized.");
 	             }
 	             if(isNetCalcError == 1){
 		             message.push("Batch "+ selectedRecord[i].get('batchList') +" has net calc error(s) and cannot be finalized.");
-	             }	        	
+	             }	 
+	            }    	
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
@@ -1636,6 +1639,7 @@ onSaveAutoClick : function() {
 					var invoiceTotal = data[j].invoiceTotal;
 					var isNetCalcError = data[j].isNetCalcError;
 					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+					var errors = data[j].errors;
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
@@ -1645,6 +1649,7 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('invoiceTotal', invoiceTotal);
 						store.getAt(index).set('isNetCalcError', isNetCalcError);
 						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+						store.getAt(index).set('errors', errors);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {

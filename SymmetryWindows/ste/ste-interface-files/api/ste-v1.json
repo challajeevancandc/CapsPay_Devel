@@ -1190,6 +1190,9 @@
 				"act32TaxDistribution": {
 					"type": "boolean"
 				},
+				"allowPre2023R5YtdWageLimiting": {
+					"type": "boolean"
+				},
 				"autoAdjust": {
 					"type": "boolean"
 				},
@@ -1967,7 +1970,8 @@
 				"CanadaGroupBenefits",
 				"CanadaHealthServiceFund",
 				"Overtime",
-				"CanadaQPIP_Bonus"
+				"CanadaQPIP_Bonus",
+				"CanadaQuebecLabourStandards"
 			],
 			"type": "string"
 		}

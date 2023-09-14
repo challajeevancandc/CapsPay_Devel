@@ -6,9 +6,14 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -247,13 +252,56 @@ public class CommonUtil {
 		fis.close();
 	}
 	
-	public static Boolean dateCheck (String dateCheck) {
+	public static Boolean dateCheck (String date) {
 		boolean valid = true;        
 		try {
-			LocalDate.parse(dateCheck);
+			LocalDate.parse(date);
 		}catch (Exception e) {
             valid = false;
         }        
         return valid;        
-	}	
+	}
+	
+	public static Boolean birthDateCheckForHundredYears (String birthDate) {
+		boolean invalidBirthDate = false;        
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		Date dob;
+		try {
+			dob = sdf.parse(birthDate);
+			String dtOfBirth=sdf.format(dob);			
+			String currentDate = sdf.format(new Date());
+			LocalDate todayDate = LocalDate.parse(currentDate);
+			LocalDate birthday = LocalDate.parse(dtOfBirth);
+			Period p = Period.between(birthday, todayDate);
+			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
+				invalidBirthDate = true; 
+			} else if(birthday.isAfter(todayDate)) {
+				invalidBirthDate = true; 
+			} 
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			invalidBirthDate = true;
+		}		  
+        return invalidBirthDate;        
+	}
+	
+	public static String checkSSNIsValidOrNot (String ssn) {
+		String errorSSNText = ApplicationConstants.EMPTY_STRING;		
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+			errorSSNText+= "'SSN' is a required field";		
+		}else {
+			if ((ssn.length()!=9 || !Pattern.matches("\\d{9}", ssn))
+					|| ssn.equals("123-45-6789")  || ssn.equals("123456789")) {
+				errorSSNText += errorSSNText.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
+			}else if (ssn.substring(0, 3).equals("000") || ssn.substring(0, 3).equals("666")) {
+				errorSSNText += errorSSNText.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
+			}else if (ssn.substring(3, 5).equals("00")) {
+				errorSSNText += errorSSNText.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
+			}else if (ssn.substring(5, 9).equals("0000")){
+				errorSSNText += errorSSNText.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
+			}
+		}
+		return errorSSNText;
+	}
+	
 }

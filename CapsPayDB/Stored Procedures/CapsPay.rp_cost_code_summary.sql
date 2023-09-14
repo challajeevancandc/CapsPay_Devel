@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON;
+GO
+SET ANSI_NULLS ON;
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
@@ -2063,8 +2067,20 @@ AS
       --  --------------------------
       --  final aggregated, sorted output
       --  --------------------------
+
+	  DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+	  IF(@V_Is_Finalize=0 AND @P_Is_Gtn =1)
+	  BEGIN
+      
 	  BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
+		BEGIN TRANSACTION IGT_cost_code_summary;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -2080,20 +2096,21 @@ AS
 		idinvoice_group AS Invoice_Group_Id,
 		878 AS Report_Id,
 		'capspay.rp_cost_code_summary' AS SP_Name,
-		SUM(line_total) AS Invoice_Total,
+		SUM(t.line_total) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
-		 FROM #tmp_result
-		 WHERE @P_Is_Gtn=1
+		 FROM #tmp_result t
 		 GROUP BY idinvoice_group
-		 COMMIT TRANSACTION Invoice_Group_Totals;
+		 COMMIT TRANSACTION IGT_cost_code_summary;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_cost_code_summary;
         THROW;
     END CATCH;
+	END;
+
 
       SELECT MAX(idclient) AS idClient,
              MAX(am_customer_num) AS am_customer_num,

@@ -3223,7 +3223,16 @@ SET
             ON proj.aggregate_by_value = wt.aggregateby
                AND  proj.idclient      = wt.idclient
 			   --AND invoice_number=invoice_number
-         JOIN #projectcount projc ON projc.aggregateby = wt.aggregateby
+         JOIN #projectcount projc ON projc.aggregateby = wt.aggregateby;
+
+		 DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
 
       IF @V_Report_Id = 1
         BEGIN
@@ -5495,9 +5504,13 @@ SET
                                                                                                ELSE
                                                                                                  concat('|', tk10_val)
                                                                                              END))
+
+			
+		    IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		    BEGIN
  
 			BEGIN TRY
-            BEGIN TRANSACTION rpInvoice_Group_Totals;
+            BEGIN TRANSACTION IGT_cost_code_occ_new;
 	    	INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -5513,22 +5526,23 @@ SET
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
 	        1095 AS Report_Id,
 	        'CapsPay.rp_cost_code_occ_new' AS SP_Name,
-	        SUM(ISNULL(linetotal,0)) AS Invoice_Total,
+	        SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 	        0 AS Is_Deleted,
 	        GETDATE() AS Created_On,
 	        @P_User_Id AS Created_By,
 			NULL AS Sub_Report_Id
 	         FROM #tresult
 	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
-	         COMMIT TRANSACTION rpInvoice_Group_Totals;
+	         COMMIT TRANSACTION IGT_cost_code_occ_new;
              END TRY
              BEGIN CATCH
-                 ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                 ROLLBACK TRANSACTION IGT_cost_code_occ_new;
                  THROW;
              END CATCH;
+			 END;
+
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -5920,8 +5934,11 @@ SET
               pc_country,
               pc_phone;
 
+			  
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		 BEGIN
 			  BEGIN TRY
-              BEGIN TRANSACTION rp1Invoice_Group_Totals;
+              BEGIN TRANSACTION Sub_IGT_cost_code_occ_new;
 		      INSERT INTO CapsPay.Invoice_Group_Totals
 	           (
 	               Invoice_Group_Id,
@@ -5937,22 +5954,23 @@ SET
 	           inv.Invoice_Group_Id AS Invoice_Group_Id,
 	           1095 AS Report_Id,
 	           'CapsPay.rp_cost_code_occ_new' AS SP_Name,
-	           SUM(ISNULL(linetotal,0)) AS Invoice_Total,
+	           SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 	           0 AS Is_Deleted,
 	           GETDATE() AS Created_On,
 	           @P_User_Id AS Created_By,
 			   NULL AS Sub_Report_Id
 	           FROM #tresult
 	           JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	           WHERE @P_Is_Gtn=1
 	           GROUP BY inv.Invoice_Group_Id
 	           
-	           COMMIT TRANSACTION rp1Invoice_Group_Totals;
+	           COMMIT TRANSACTION Sub_IGT_cost_code_occ_new;
                END TRY
                BEGIN CATCH
-                   ROLLBACK TRANSACTION rp1Invoice_Group_Totals;
+                   ROLLBACK TRANSACTION Sub_IGT_cost_code_occ_new;
                    THROW;
                END CATCH;
+			END;
+
 
 
             IF @V_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)

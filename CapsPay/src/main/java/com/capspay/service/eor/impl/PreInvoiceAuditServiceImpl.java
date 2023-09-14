@@ -302,6 +302,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (batchInfo.getBatchStatus().equalsIgnoreCase("Approved")) {
 			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
+			//Delete invoiceGroupDetails Total
+			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
+
 			
 			final String payDate = DateUtil.getCurrentDate();		
 			
@@ -718,7 +721,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						 result.setStatus(ERRORED);				 
 					  
 					  }					
-								
+					 Integer returnValue = 0;
+						returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+						if(returnValue == 1) {
+							gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
+						}else {
+							postGtnDto.setErrorMessage("Error while updating invoice total");
+							throw new Exception(postGtnDto.getErrorMessage());	
+						}			
 				}else {
 					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
@@ -853,7 +863,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (returnCode < 0 ) {
 				throw new Exception("PRE GTN Error");
 			}
-
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
 			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser, invGrpDetails);			//sp
 			
@@ -877,13 +886,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 						
 			// Calculate EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0, invGrpDetails)) { // only preTax deductions
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
-			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0, invGrpDetails)) {
+			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) {
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
@@ -918,12 +927,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 			
-			//Calling Handling Fee SP getHandlingFeeByTimecard
-			gtnService.getHandlingFeeByTimecard(invoiceGroupId);
-			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 			
+			//Calling Handling Fee SP getHandlingFeeByTimecard
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
+
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 

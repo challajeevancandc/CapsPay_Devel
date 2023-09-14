@@ -77,7 +77,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
-			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception {
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser = updateUser+"";
 		logger.info("processEmployees - Started");
@@ -124,7 +124,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				Map<String, BigDecimal> eorSutaRates = gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, payDate);
 				commonDao.saveAPILog(methodName, "EORTax", eorSutaRates.size()+" State Unemployment rates loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				// Load EOR non symmetry taxes
-				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR, isCalcOnHF);
+				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR);
 				commonDao.saveAPILog(methodName, "EORTax", eorNonSymmetryTaxList.size()+" EOR non symmetry taxes loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				
 				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
@@ -179,12 +179,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData = new GtnGrossData();
 					
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
-					if(isCalcOnHF == 0) {
-						gtnData.setApplicableTaxList(eorTaxList);
-					}else {
-						gtnData.setApplicableTaxList(null);
-					}
 					
+					gtnData.setApplicableTaxList(eorTaxList);
+										
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
 					gtnData.setHandlingFee(grossRow.getHfAmount());					
 					grossRow.setEorId(eorId);
@@ -237,12 +234,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 			    	// Load deductions
 			    	  
-			    	  if(isCalcOnHF == 0) {
-			    		  gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
-						}else {
-							gtnData.setDeductionList(null);
-						}
-			    	  List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
+			    	  
+			    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
+					
+			    	List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
 			    	  
 					List<CanadaTaxsDto> deductioList = new ArrayList<CanadaTaxsDto>();
 					BigDecimal canadafitded = BigDecimal.ZERO;
@@ -500,10 +495,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							// update state and federal wages
 							updateFederalandStateWages(gtnData);
 							// START STE Process
-							if (isCalcOnHF == 0) {
-								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
-							}
-							if (gtnData.getIsFLIwages() == 1 && isCalcOnHF == 0) {
+							
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
+							
+							if (gtnData.getIsFLIwages() == 1) {
 								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateFLITaxes(ste, gtnData));
 							}
 

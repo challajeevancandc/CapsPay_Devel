@@ -250,7 +250,7 @@ public interface EorEmployeeDao {
 
 	void updateEorEmployeeAddress(String eorEmployeeId, String addressType,Integer updatedUserId);
 	
-	List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId);
+	List<Integer> getEorEmployeesIdByTypeId(Integer masterId, Integer eorEmplyeeTypeId);
 	
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 	

@@ -4200,8 +4200,18 @@ concat((CASE
              --#tmpcragg.tx_sort        
 			 ;  
 
+		 DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		 BEGIN
 	    BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
+		BEGIN TRANSACTION IGT_cost_code_MS;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -4214,23 +4224,24 @@ concat((CASE
 			Sub_Report_Id
 		)
 		SELECT 
-		Invoice_Group_Id AS Invoice_Group_Id,
+		#pre_result.Invoice_Group_Id AS Invoice_Group_Id,
 		1092 AS Report_Id,
 		'CapsPay.rp_cost_code_MS' AS SP_Name,
-		SUM(pay+fringe_pay+misc_pay+Vac_Hol_Pay) AS Invoice_Total,
+		SUM(ISNULL(#pre_result.pay,0)+ISNULL(#pre_result.fringe_pay,0)+ISNULL(#pre_result.misc_pay,0)+ISNULL(#pre_result.Vac_Hol_Pay,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
-		 FROM #pre_result
-		 WHERE @P_Is_Gtn=1
-		 GROUP BY Invoice_Group_Id
-		 COMMIT TRANSACTION Invoice_Group_Totals;
+		 FROM #pre_result 
+		 GROUP BY #pre_result.Invoice_Group_Id
+		 COMMIT TRANSACTION IGT_cost_code_MS;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_cost_code_MS;
         THROW;
     END CATCH;
+	END;
+
 			 SELECT 
 			 Process_Center_Name,  
              Addr_Line_1 ,  

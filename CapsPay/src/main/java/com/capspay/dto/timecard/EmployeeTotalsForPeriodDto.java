@@ -11,6 +11,7 @@ public class EmployeeTotalsForPeriodDto implements Serializable {
 	private Integer workPeriod;
 	private String wageType;
 	private BigDecimal payAmount;
+	private Integer isCalculatedOnPresumedSalary;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -42,5 +43,13 @@ public class EmployeeTotalsForPeriodDto implements Serializable {
 
 	public void setPayAmount(BigDecimal payAmount) {
 		this.payAmount = payAmount;
+	}
+
+	public Integer getIsCalculatedOnPresumedSalary() {
+		return isCalculatedOnPresumedSalary;
+	}
+
+	public void setIsCalculatedOnPresumedSalary(Integer isCalculatedOnPresumedSalary) {
+		this.isCalculatedOnPresumedSalary = isCalculatedOnPresumedSalary;
 	}
 }

@@ -175,8 +175,22 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 
 		});
 	},
-	
-	
+	onDeleteBtnClick : function(btn) {
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
+		var selectedRecord = this.currentForm.form._record.data;		
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		
+	},			
+	deleteFormDetails : function(currentGrid, currentForm, formFieldValues) {
+		if (!currentForm.isValid()) {
+			return;
+		}
+		formFieldValues.deleted = 1;
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, true);
+
+	},	
 	save : function(controller) {
 		var me = controller;
 		if (me.currentForm.isValid()) {

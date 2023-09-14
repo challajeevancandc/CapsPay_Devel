@@ -2,6 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg] @P_Invoice_Group_Id BIGINT,
                                                                @P_User_Id          INT
 AS
@@ -67,7 +68,7 @@ AS
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_wc
@@ -88,25 +89,11 @@ AS
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_deduction
         ON #tmp_timecard_billing_deductions(timecard_billing_deduction_id);
-
-		BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
-		 UPDATE invt
-			SET    is_deleted = 1 , Updated_On=GETDATE()
-	   FROM   Capspay.Invoice_Group_Totals invt
-       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
-		  AND Is_Deleted=0
-		   COMMIT TRANSACTION Invoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
-        THROW;
-    END CATCH;
 
       --Delete the billing taxes and fees
       UPDATE Capspay.Tc_Timecard_Billing_Fee

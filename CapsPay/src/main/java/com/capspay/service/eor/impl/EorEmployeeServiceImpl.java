@@ -245,7 +245,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 			
-			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -1660,7 +1660,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 			
-			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -2234,7 +2234,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		   Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 		   Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 		
-		   List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+		   List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 		
 		   EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 		   EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -2868,20 +2868,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMsg = "";
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -2997,16 +2984,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}else {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
-			String dOfBirth=sdf.format(dob);			
-			String currentDate = sdf.format(new Date());
-			LocalDate today=LocalDate.parse(currentDate);
-			LocalDate birthday = LocalDate.parse(dOfBirth);
-			Period p = Period.between(birthday, today);
-			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
-				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
-			} else if(birthday.isAfter(today)) {
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate){
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		}		
@@ -3524,20 +3503,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
 		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -3690,16 +3657,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
 		}else if(dobCheck) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
-			String dOfBirth=sdf.format(dob);			
-			String currentDate = sdf.format(new Date());
-			LocalDate today=LocalDate.parse(currentDate);
-			LocalDate birthday = LocalDate.parse(dOfBirth);
-			Period p = Period.between(birthday, today);
-			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
-				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
-			} else if(birthday.isAfter(today)) {
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate) {
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		} 		 
@@ -3731,20 +3690,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> w4EmployeeValidation");
 		String errorMsg = "";
 		 
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
+		
 		if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()))) {
 			if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;

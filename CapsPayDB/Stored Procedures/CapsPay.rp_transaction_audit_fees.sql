@@ -31,6 +31,8 @@ AS
       DECLARE @Sql NVARCHAR(Max);
 
 	  SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process,0)
+	  SET @P_Is_Gtn=ISNULL(@P_Is_Gtn,0)
+
 
       -- --------------------------------------------------------------------------------
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from iReports/CR, not Application
@@ -547,8 +549,20 @@ AS
         calc_rate
 		--,
   --      rate_type
+
+		 DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		 BEGIN
+         
          BEGIN TRY
-         BEGIN TRANSACTION Invoice_Group_Totals;
+         BEGIN TRANSACTION IGT_transaction_audit_fees;
          INSERT INTO CapsPay.Invoice_Group_Totals
          (
             Invoice_Group_Id,
@@ -561,7 +575,7 @@ AS
 			Sub_Report_Id
          )
          SELECT 
-            Invoice_group_id AS Invoice_Group_Id,
+            #bea2tx.Invoice_group_id AS Invoice_Group_Id,
             CASE when @P_ReportId=391 THEN 391
 				WHEN @P_ReportId=1069 THEN 1069
 		        when @P_ReportId=984 THEN 984
@@ -571,20 +585,20 @@ AS
 		   ELSE  985
 		   END AS Report_Id,
             'CapsPay.rp_transaction_audit_fees' AS SP_Name,
-            SUM(ISNULL(bill_amount,0)) AS Invoice_Total,
+            SUM(ISNULL(#bea2tx.bill_amount,0)) AS Invoice_Total,
             0 AS Is_Deleted,
             GETDATE() AS Created_On,
             @P_User_Id AS Created_By,
 			2 AS Sub_Report_Id
          FROM #bea2tx
-         WHERE @P_Is_Gtn=1
-         GROUP BY Invoice_group_id;
-         COMMIT TRANSACTION Invoice_Group_Totals;
+         GROUP BY #bea2tx.Invoice_group_id;
+         COMMIT TRANSACTION IGT_transaction_audit_fees;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_transaction_audit_fees;
              THROW;
          END CATCH;
+		 END;
 
       --  final resultset
       SELECT *

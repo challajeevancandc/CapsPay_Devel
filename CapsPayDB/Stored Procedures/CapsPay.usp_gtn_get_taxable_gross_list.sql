@@ -229,7 +229,9 @@ GROUP BY ps.Eor_Employee_Id;
                                  AND COALESCE(Corp_st.state, '') != 'GA'
                                  AND COALESCE(Corp_st.state, '') != 'MA'
 								 AND COALESCE(Corp_st.state, '') != 'MT'
-								 AND COALESCE(Corp_st.state, '') != 'NJ' THEN
+								 AND COALESCE(Corp_st.state, '') != 'NJ' 
+								 AND COALESCE(Corp_st.state, '') != 'LA' 
+								 AND COALESCE(Corp_st.state, '') != 'KY' THEN
                               1
                             ELSE
                               0
@@ -424,7 +426,9 @@ GROUP BY ps.Eor_Employee_Id;
                    AND COALESCE(Corp_st.state, '') != 'GA'
                    AND COALESCE(Corp_st.state, '') != 'MA'
 				   AND COALESCE(Corp_st.state, '') != 'MT'
-				   AND COALESCE(Corp_st.state, '') != 'NJ' THEN
+				   AND COALESCE(Corp_st.state, '') != 'NJ' 
+				   AND COALESCE(Corp_st.state, '') != 'LA' 
+				   AND COALESCE(Corp_st.state, '') != 'KY' THEN
                 1
               ELSE
                 0

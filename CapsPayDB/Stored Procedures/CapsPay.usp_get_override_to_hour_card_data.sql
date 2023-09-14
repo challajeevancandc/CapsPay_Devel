@@ -105,7 +105,13 @@ AS
                   Location_Id ,
                   Is_Split ,
                   Is_Pay_Type_Sick_Time_Accrual ,
-                  is_worked_hours
+                  is_worked_hours,
+				  G_Pension_Gross,
+				  G_Pension_Units,
+				  Is_Cfwt_Exempt,
+				  Created_On,
+				  Is_Sick_Pay,
+				  Is_Meal_Penalty
                 )
                 SELECT  tcd.Timecard_Header_Id ,
                         tcd.Timecard_Day_Id ,
@@ -194,7 +200,13 @@ AS
                         tcd.Location_Id ,
                         0 ,
                         0 ,
-                        tcd.G_Is_Work
+                        tcd.G_Is_Work,
+						tcg.G_Pension_Gross,
+						tcg.G_Pension_Units,
+						tcg.Is_Cfwt_Exempt,
+						tcg.Created_On,
+						tcg.Is_Sick_Pay,
+						tcg.Is_Meal_Penalty
                 FROM    CapsPay.Tc_Timecard_Day tcd
                         LEFT JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                               AND tcg.Is_Deleted = 0

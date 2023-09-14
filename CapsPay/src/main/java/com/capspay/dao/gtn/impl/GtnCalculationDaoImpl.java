@@ -155,22 +155,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getEorNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getBillingNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
 	}
 	
@@ -923,15 +921,30 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public void getHandlingFeeByTimecard(Long invoiceGroupId) {
-		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) {
+		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
 	}
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
 		params.put("updateUser",updateUser);
 		sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
+	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRED)
+	public void deleteInvoiceGroupDetails(Long invoiceGroupId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		sessionTemplate.selectOne("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
+	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRED)
+	public Integer checkFinalizeStatus(Long invoiceGroupId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.checkFinalizeStatus", params);
+		
 	}
 }

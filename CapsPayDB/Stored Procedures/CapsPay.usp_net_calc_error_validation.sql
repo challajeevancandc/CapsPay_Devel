@@ -1,10 +1,10 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-	 @P_Invoice_Group_Id BIGINT,
+ @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -12,10 +12,25 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
-    --	Development
-    SET NOCOUNT ON;
 
-    --  Variables/Temp tables 
+	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Netcalcvalidation -Start', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+	    NULL, -- Check_Print_Date - date
+	    NULL  -- Approval_Status - tinyint
+	    )
+
     -- Temp tables
     DROP TABLE IF EXISTS #tmp_scr;
     DROP TABLE IF EXISTS #tmp_scr_keys;
@@ -271,7 +286,7 @@ BEGIN
                   END
               ) AS Max_work_date,
            SUM(   CASE
-                      WHEN emp_type.Employee_Type_Id != 2
+                      WHEN ISNULL(emp_type.Employee_Type_Id,0) != 2
                            AND ISNULL(tcg.Is_Taxable, 1) = 1 THEN
                           tcg.Pay_amount
                       ELSE
@@ -483,8 +498,8 @@ BEGIN
            Check_number,
            Payment_status AS Payment_status,
            Payment_type AS Payment_type,
-           SUM(Check_amount) AS Check_amount,
-           SUM(Deposit_amount) AS Deposit_amount,
+           SUM(ISNULL(Check_amount,0)) AS Check_amount,
+           SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
            Void_type AS Void_type
     INTO #tmp_scr_chk_dep
     FROM #tmp_scr_chk
@@ -574,8 +589,8 @@ BEGIN
                    Payment_status AS Payment_status,
                    Payment_number,
                    Check_number AS Check_number,
-                   SUM(Check_amount) AS Check_amount,
-                   SUM(Deposit_amount) AS Deposit_amount,
+                   SUM(ISNULL(Check_amount,0)) AS Check_amount,
+                   SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
                    Payment_type AS Payment_type
             FROM #tmp_scr_chk_dep
             GROUP BY pay_sheet_id,
@@ -667,7 +682,7 @@ BEGIN
                AND ps.Is_Deleted = 0
     WHERE (ISNULL(#tmp_scr_gross.Total_gross, 0) + CASE
                                                        WHEN chk.Is_negative = #tmp_scr_keys.is_negative THEN
-        (chk.Check_amount + chk.Deposit_amount)
+        (ISNULL(chk.Check_amount,0) + ISNULL(chk.Deposit_amount,0))
                                                        ELSE
                                                            0
                                                    END != 0
@@ -766,22 +781,41 @@ BEGIN
            Ssn_masked,
            Payee,
            paymentType,
-           SUM(checkAmount) AS checkAmount,
-           SUM(depositAmount) AS depositAmount,
-           SUM(deductions) AS deductions,
-           SUM(netCheck) AS netCheck,
-           SUM(netPsCalc) AS netPsCalc
+           SUM(isnull(checkAmount,0)) AS checkAmount,
+           SUM(isnull(depositAmount,0)) AS depositAmount,
+           SUM(isnull(deductions,0)) AS deductions,
+           SUM(isnull(netCheck,0)) AS netCheck,
+           SUM(isnull(netPsCalc,0)) AS netPsCalc
 		   INTO #tmpResults
     FROM #tmp_calc_net
     GROUP BY invoiceGroupId,
              paymentType,
              Ssn_masked,
              Payee
-			 HAVING SUM(netCheck)!=0
-			 AND SUM(netPsCalc)!=0
-	
+			 HAVING SUM(ISNULL(netCheck,0))!=0
+			 AND SUM(ISNULL(netPsCalc,0))!=0
+
 	BEGIN TRY
-        BEGIN TRANSACTION Net_calc_Error;
+	BEGIN TRANSACTION preDelete;
+
+	UPDATE invm
+	SET invm.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invm
+	WHERE invm.Message LIKE '%HAS A NET CALC ERROR%' 
+	AND invm.Is_Deleted=0
+	AND invm.Invoice_Group_Id=@P_Invoice_Group_Id;
+
+	UPDATE invmg
+	SET invmg.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invmg
+	WHERE  invmg.Message LIKE '%REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT%'
+	AND invmg.Is_Deleted=0
+	AND invmg.Invoice_Group_Id=@P_Invoice_Group_Id;
+
+	COMMIT TRANSACTION preDelete;
+
+
+    BEGIN TRANSACTION Net_calc_Error;
     INSERT INTO CapsPay.Pr_Invoice_Messages
     (
         Invoice_Id,
@@ -794,7 +828,7 @@ BEGIN
         Invoice_Group_Id,
         Severity
     )
-    SELECT DISTINCT
+	SELECT DISTINCT
            NULL AS Invoice_Id,
            NULL AS Invoice_Sheet_Id,
            'GTN' AS Message_Type,
@@ -804,7 +838,47 @@ BEGIN
            @P_User_Id AS Created_By,
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
-    FROM #tmpResults;
+    FROM #tmpResults t
+	where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Invoice_Group_Id= t.invoiceGroupId
+		AND invt.Message LIKE '%HAS A NET CALC ERROR%'
+		AND invt.Is_Deleted=0
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )
+		 INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type,
+        Message,
+        Is_Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+		SELECT  DISTINCT NULL AS  Invoice_Id ,
+               NULL AS Invoice_Sheet_Id,
+               'GTN' as Message_Type ,
+              'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT' AS Message,
+               0 AS  Is_Deleted ,
+               GETDATE() AS   Created_On ,
+               @P_User_Id  AS  Created_By ,
+               @P_Invoice_Group_Id AS  Invoice_Group_Id,
+               'E' AS  Severity 
+			   FROM #tmpResults t1
+	where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT'
+		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=t1.invoiceGroupId
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )
+
 
 
 	UPDATE ig
@@ -817,15 +891,46 @@ BEGIN
         FROM #tmpResults t1
 		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
 		  )
+
+	UPDATE ig
+	SET ig.is_net_calc_error=0
+	FROM CapsPay.Pr_Invoice_Group ig
+	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
+	AND NOT EXISTS
+		  (
+		  SELECT 1
+        FROM #tmpResults t1
+		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
+		  )
 	COMMIT TRANSACTION Net_calc_Error;
+	
          END TRY
          BEGIN CATCH
+			 ROLLBACK TRANSACTION preDelete;
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;
 
+	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Netcalcvalidation -End', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+		NULL, -- Check_Print_Date - date
+		NULL  -- Approval_Status - tinyint
+    )
 
-    -- Temp tables
+	
+    ---- Temp tables
 
     DROP TABLE IF EXISTS #tmp_scr;
     DROP TABLE IF EXISTS #tmp_scr_keys;
@@ -836,10 +941,8 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_scr_chk_dep;
     DROP TABLE IF EXISTS #tmp_scr_chk_seq;
     DROP TABLE IF EXISTS #tmp_wd;
-    DROP TABLE IF EXISTS #tmp_min_max_work_dates;
+    DROP TABLE IF EXISTS #tmp_min_max_work_dates
+	
 END;
 
 GO
-
-
-

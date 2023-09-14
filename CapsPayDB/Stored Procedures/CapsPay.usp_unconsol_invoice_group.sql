@@ -26,7 +26,7 @@ AS
       DECLARE @V_P_Iduser INT
       DECLARE @V_Tot_Rows INT
 	  DECLARE @V_Is_Finalized BIT
-	  DECLARE @V_inv_total INT
+	  --DECLARE @V_inv_total INT = 0
 	  DECLARE @V_Pay_Date DATE = (SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id)
 
       BEGIN TRY
@@ -225,13 +225,13 @@ AS
           SET @V_Ing_Rows = @@ROWCOUNT
 
 
-		  UPDATE invt
-       SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals invt
-       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
-		  AND Is_Deleted=0
+		  --UPDATE unconso_igt
+    --   SET    is_deleted = 1
+	   --FROM   Capspay.Invoice_Group_Totals unconso_igt
+    --   WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  --AND Is_Deleted=0
 
-		  SET @V_inv_total =@@ROWCOUNT
+		  --SET @V_inv_total =@@ROWCOUNT
           --
           UPDATE Capspay.Rp_Report_Audit
           SET    remove_datetime = GETDATE(),
@@ -385,7 +385,8 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
 
           SET @V_Tot_Rows = @V_Msg_Rows + @V_Ing_Rows + @V_Inv_Rows
                             + @V_Ps_Rows + @V_Ins_Rows + @V_Bat_Rows
-                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows+ @V_inv_total
+                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows
+							--+ @V_inv_total
           SET @P_Row_Count_Op = @V_Tot_Rows
 
           --EXECUTE Capspay.usp_gtn_delete_1_time_deductions

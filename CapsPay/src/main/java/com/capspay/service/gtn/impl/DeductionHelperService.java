@@ -26,6 +26,7 @@ import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.impl.HtgDeductionServiceImpl;
+import com.capspay.utils.CommonUtil;
 
 
 public class DeductionHelperService extends ConcurrencyControllServiceUtility {
@@ -98,6 +99,9 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				} else if (employeeTotalsForPeriodDto.getWageType().equals("Hol")) {
 					deductionDto.setPeriodHol(employeeTotalsForPeriodDto.getPayAmount());
 				}
+				if(CommonUtil.nullCheck(employeeTotalsForPeriodDto.getIsCalculatedOnPresumedSalary())!=0) {
+                	deductionDto.setIsCalculatedOnPresumedSalary(employeeTotalsForPeriodDto.getIsCalculatedOnPresumedSalary());
+                }
 			}
 		} 
 	}

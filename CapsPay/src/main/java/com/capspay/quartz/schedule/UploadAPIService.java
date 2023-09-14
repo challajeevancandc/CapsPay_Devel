@@ -431,7 +431,7 @@ public class UploadAPIService {
 			fileDataVO.setMetadata(meta);
 			
 			// Upload Batch Cover Sheet
-			if(fileDataVO.getFileName().contains("Batch Cover Sheet")){
+			if(fileDataVO.getFileName().startsWith("Batch Cover Sheet")){
 				String batchCoverSheetRefId = null;
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Started");
 				batchCoverSheetRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
@@ -592,7 +592,7 @@ public class UploadAPIService {
 				fileDataVO.setTemplateId(environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
 				if("".equals(CommonUtil.nullCheck(invOrgID))) {
-					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", jobType, ApplicationConstants.ProjectORGID_Null);
 					return null;
 				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
