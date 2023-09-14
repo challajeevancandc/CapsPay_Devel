@@ -266,7 +266,7 @@ GO
                                                        AND office.is_deleted = 0
               LEFT JOIN  [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                              AND tch.is_deleted = 0
-              LEFT JOIN  [CapsPay].Tc_Timecard_Gross tcg  (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
+              LEFT JOIN  [CapsPay].vw_Tc_Timecard_Gross tcg  (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                             AND tcg.is_deleted = 0
               WHERE      (@P_Eor_Id IS NULL
                            OR inv_grp.eor_id = @P_Eor_Id)
@@ -599,7 +599,7 @@ GO
                                                                      AND tch.is_deleted = 0
                                                                      AND ba.batch_id = tch.batch_id
                                                                      AND ba.is_deleted = 0
-              LEFT JOIN [CapsPay].Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+              LEFT JOIN [CapsPay].vw_Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                     AND tcg.is_deleted = 0
               LEFT JOIN [CapsPay].Pr_Pay_Type pt (Nolock) ON tcg.pay_type_id = pt.pay_type_id
                                                              AND pt.is_deleted = 0
@@ -958,7 +958,7 @@ GO
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
                                                              AND ba.batch_id = tch.batch_id
-      JOIN      [CapsPay].Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
+      JOIN      [CapsPay].vw_Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                      AND tcb.is_deleted = 0
       LEFT JOIN [CapsPay].As_Expense_Definition et (Nolock) ON tcb.expense_definition_id = et.expense_definition_id
                                                                AND et.is_deleted = 0
@@ -1054,7 +1054,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1149,7 +1149,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1244,7 +1244,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1340,7 +1340,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1435,7 +1435,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1530,7 +1530,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -1625,7 +1625,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
 		AND payType.is_Deleted = 0
@@ -1714,7 +1714,7 @@ GO
                                                     AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
-      INNER JOIN [CapsPay].Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
+      INNER JOIN [CapsPay].vw_Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
                                                         AND other.is_deleted = 0
       INNER JOIN [CapsPay].As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
 			AND other_pay.is_deleted = 0
@@ -2303,7 +2303,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -2331,7 +2331,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -2557,7 +2557,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -3682,7 +3682,7 @@ GO
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
                                                              AND ba.batch_id = tch.batch_id
-      JOIN      [CapsPay].Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
+      JOIN      [CapsPay].vw_Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                      AND tcb.is_deleted = 0
       LEFT JOIN [CapsPay].As_Expense_Definition et (Nolock) ON tcb.expense_definition_id = et.expense_definition_id
                                                                AND et.is_deleted = 0
@@ -3777,7 +3777,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -3878,7 +3878,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -3973,7 +3973,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -4068,7 +4068,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -4164,7 +4164,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -4260,7 +4260,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -4356,7 +4356,7 @@ GO
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
-      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN [Capspay].vw_Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
@@ -4444,7 +4444,7 @@ GO
                                                     AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
-      INNER JOIN [CapsPay].Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
+      INNER JOIN [CapsPay].vw_Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
                                                         AND other.is_deleted = 0
       INNER JOIN [CapsPay].As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON other.schedule_occupation_id = hgSchOcc.schedule_occupation_id
