@@ -14,7 +14,7 @@ public interface URLConstants {
 	
 	String UPLOAD_INVOICE_URL = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayInvoice"+"?fileSource=1"; 
 	
-	String CREATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrganizationUnit";
+	String CREATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrUpdateOrganizationUnit";
 	
 	String ADD_USER_TO_ORG = "/api/services/app/OrganizationUnit/AddUsersToOrganizationUnit";
 	
