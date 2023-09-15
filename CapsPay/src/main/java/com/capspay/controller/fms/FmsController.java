@@ -64,6 +64,9 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
+import com.capspay.dto.common.CalculateTimecardDto;
+import com.capspay.dto.common.CalculateTimecardResponseDto;
+import com.capspay.dto.common.ComputeTimecardDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.MoveTimecardResponseDto;
 import com.capspay.dto.common.NoteDto;
@@ -4127,5 +4130,46 @@ try {
 			}
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,updateUser);
 			return moveTimecardResponseDto;
+		}
+		
+		@RequestMapping(value = "/fmsController/calculateTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		CalculateTimecardResponseDto calculateTimecards(CalculateTimecardDto calculateTimecardDto) throws Exception {
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			CalculateTimecardResponseDto calculateTimecardResponse = new CalculateTimecardResponseDto();
+			try {
+				calculateTimecardDto = encodeClass(CalculateTimecardDto.class, calculateTimecardDto);
+				if ("".equals(CommonUtil.nullCheck(calculateTimecardDto.getSource()))
+						|| CommonUtil.nullCheck(calculateTimecardDto.getUpdateUser()) == 0
+						|| CommonUtil.nullCheck(calculateTimecardDto.getBatchId()) == 0
+						|| calculateTimecardDto.getComputeTimecards() == null
+						|| calculateTimecardDto.getComputeTimecards().size()==0) {
+					throw new Exception("batchId, source, updateUser and computeTimecards are required fields.");		
+				}
+				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
+					if(CommonUtil.nullCheck(computeTc.getTimecardHeaderId())==0 || CommonUtil.nullCheck(computeTc.getIsCompute())==0) {
+						throw new Exception("computeTimeCards require timecardHeaderId and isCompute flag.");
+					}
+				}
+				payrollInput.setPayrollInput(mapper.writeValueAsString(calculateTimecardDto));
+				payrollInput.setPayrollInputSource(calculateTimecardDto.getSource());
+				payrollInput.setPayrollInputType("ComputeTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
+				
+				//Write Compute Logic here onwards
+				
+				calculateTimecardResponse.setIsSuccess(1);
+				calculateTimecardResponse.setMessage("Timecard Computed successfully");
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
+			}catch (Exception e) {
+				calculateTimecardResponse.setIsSuccess(0);
+				calculateTimecardResponse.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+			}
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
+			return calculateTimecardResponse;
 		}
 } 
