@@ -435,4 +435,12 @@ public class BatchDaoImpl implements BatchDao {
 		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getDDPayrollInputDataByBatchId", batchId);
 		return employeeFormDDData;
 	}
+	
+	@Override
+	public Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("fileReferenceId", fileReferenceId);
+		return sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", params);
+	}
 }

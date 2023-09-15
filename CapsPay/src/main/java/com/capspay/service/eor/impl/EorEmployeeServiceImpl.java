@@ -3173,7 +3173,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(Pattern.matches("4|5|9", ddSortDto.getBankRoute().substring(0, 1))) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
 					}
-					if(ddSortDto.getBankRoute().length() < 9) {
+					if(!CommonUtil.validateBankRoutingNumber(ddSortDto.getBankRoute())) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
 					}
 					sum=0;

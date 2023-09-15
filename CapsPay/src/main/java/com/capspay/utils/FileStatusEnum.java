@@ -20,7 +20,8 @@ public enum FileStatusEnum {
 	DD_Started("Direct Deposit Started"),
 	Inactivating_DD("Inactivating Direct Deposit"),
 	DD_Completed("Direct Deposit Completed"),
-	DD_Errored("Direct Deposit Errored");
+	DD_Errored("Direct Deposit Errored"),
+	DD_Skipped("Direct Deposit Skipped/ReviewRequired");;
 	
 	private String status;
 	

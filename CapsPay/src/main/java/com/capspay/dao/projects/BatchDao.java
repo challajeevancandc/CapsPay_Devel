@@ -91,4 +91,6 @@ public interface BatchDao {
 	List<Integer> getStudioFileInputIds(Long batchId);
 	
 	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
+	
+	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
 }

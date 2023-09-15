@@ -10,6 +10,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -302,6 +303,21 @@ public class CommonUtil {
 			}
 		}
 		return errorSSNText;
+	}
+	
+	public static boolean beforeAndAfterDateCheck (String givenDate, Integer after, Integer before) throws ParseException{
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		Date givenDt = sdf.parse(givenDate);
+		Calendar cal = Calendar.getInstance();								
+		cal.add(Calendar.DATE, after);
+        Date afterDate = cal.getTime();						        
+        cal.add(Calendar.DATE, -before);
+        Date beforeDate = cal.getTime();        
+		if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
+			return false;
+		}else {
+			return true;
+		}
 	}
 	
 }

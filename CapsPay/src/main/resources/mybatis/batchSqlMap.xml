@@ -368,4 +368,13 @@
 	   WHERE pb.Batch_Id=#{batchId} 
 	   AND cpinp.Payroll_Input_Type='DD_BY_FORM' 
 	</select>
+	
+	<select id="getFileInputIdByFileReferenceId" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT fi.File_Input_Id
+		FROM CapsPay.File_Input fi
+		WHERE fi.File_Reference_Id = #{fileReferenceId}
+		AND fi.Batch_Id=#{batchId}
+		AND fi.Is_Deleted=0
+		ORDER BY 1
+    </select>
 </mapper>
