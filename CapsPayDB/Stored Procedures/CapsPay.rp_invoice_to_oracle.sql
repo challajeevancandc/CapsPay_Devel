@@ -104,12 +104,12 @@ DECLARE @P_Proj_Name_From varchar(100)
 DECLARE @P_Proj_Name_To varchar(100)
 DECLARE @P_Invoice_Group_Id_From int
 DECLARE @P_Invoice_Group_Id_To int
-DECLARE @P_Invoice_Number_From bigint
-DECLARE @P_Invoice_Number_To bigint
+DECLARE @P_Invoice_Number_From bigint = 1001208841 
+DECLARE @P_Invoice_Number_To bigint = 1001208841 
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date='08/25/2023'
-DECLARE @P_Invoice_Date_To date='08/25/2023'
+DECLARE @P_Invoice_Date_From date--='08/25/2023'
+DECLARE @P_Invoice_Date_To date--='08/25/2023'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -266,7 +266,7 @@ GO
                                                        AND office.is_deleted = 0
               LEFT JOIN  [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                              AND tch.is_deleted = 0
-              LEFT JOIN  [CapsPay].vw_Tc_Timecard_Gross tcg  (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
+              LEFT JOIN  [CapsPay].vw_Tc_Timecard_Gross tcg  (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id  --#16976: replace table with view
                                                             AND tcg.is_deleted = 0
               WHERE      (@P_Eor_Id IS NULL
                            OR inv_grp.eor_id = @P_Eor_Id)
@@ -5108,6 +5108,12 @@ GO
 	  FROM #tmpTxOut
 	  JOIN [CapsPay].Aa_Tca_Hierarchy tca
 	  ON #tmpTxOut.cc_prodco = tca.cc_prodco;
+
+
+	  --#16976: delete the "Total of all Payroll Checks" record if pension only invoice
+	  DELETE A FROM #tmpTxOut A
+	  join CapsPay.Pa_Batch C on C.Invoice_Id = A.invoice_id
+	  WHERE C.Batch_Type = 'PensionOnly' and A.item_type = 'GL' and A.item_description = 'Total of all Payroll Checks'
 
 
 	  /*
