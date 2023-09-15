@@ -475,7 +475,7 @@ public class TimecardController extends ErrorHandlingController {
 		logHtg.setLastName(lastName);
 		logHtg.setMessage("HTG-ComputeBatch starts");
 		logHtg.setCreatedBy(Long.valueOf(userId+""));
-		logHtg.setStep(methodName+"-Start");
+		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
@@ -491,6 +491,17 @@ public class TimecardController extends ErrorHandlingController {
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				Long timecardHeaderId = null;
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+					TcHtgLog logHtgStart=new TcHtgLog();
+					logHtgStart.setBatchId(crewTimecardDto.getBatchId());
+					logHtgStart.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+					logHtgStart.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+					logHtgStart.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+					logHtgStart.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+					logHtgStart.setMessage("HTG-ComputeBatch Starts");
+					logHtgStart.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+					logHtgStart.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-starts");
+					logHtgStart.setCreatedOn(new Date());
+					htgLog.put(logHtgStart.getStep(),logHtgStart);
 					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
 					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 						if (crewTimecardDto.getIsHomeState() == 1) {
@@ -611,6 +622,10 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-ends");
 					logHtgEnd.setCreatedOn(new Date());
 					htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+					for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+						TcHtgLog log=entry.getValue();
+						this.crewTimecardDao.saveHtgLog(log);
+					}
 				}
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
@@ -643,7 +658,7 @@ public class TimecardController extends ErrorHandlingController {
 							BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+							htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 						}
 					} 
 				}
@@ -663,12 +678,11 @@ public class TimecardController extends ErrorHandlingController {
 			logHtgE.setHeaderId(null);
 			logHtgE.setLast4Ssn(null);
 			logHtgE.setLastName(lastName);
-			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+e.getMessage());
+			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logHtgE.setCreatedBy(Long.valueOf(userId+""));
-			logHtgE.setStep(methodName+"- End");
+			logHtgE.setStep(methodName+"-ends");
 			logHtgE.setCreatedOn(new Date());
-			htgLog.put(logHtgE.getStep(),logHtgE);
-			
+			htgLog.put(logHtgE.getStep(),logHtgE);			
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
 				this.crewTimecardDao.saveHtgLog(log);

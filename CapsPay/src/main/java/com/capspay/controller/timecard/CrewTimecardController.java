@@ -187,7 +187,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
@@ -211,21 +211,17 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 				TcHtgLog logs=new TcHtgLog();
-				TcHtgLog logsE=new TcHtgLog();
 				logs.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+				logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logs.setStep(e.getStackTrace()[0].getMethodName());
+				logs.setStep(methodName+"-ends");
 				logs.setCreatedOn(new Date());
 				htgLog.put(logs.getStep(),logs);
-				BeanUtils.copyProperties(logs, logsE);
-				logsE.setStep(methodName+"-ends");
-				logsE.setMessage("HTG Ends with Exception : "+e.getMessage());
-				htgLog.put(logsE.getStep(),logsE);
+				
 			Long headerId=null;
 			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

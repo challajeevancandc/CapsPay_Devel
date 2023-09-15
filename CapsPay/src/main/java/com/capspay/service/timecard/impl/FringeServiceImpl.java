@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +25,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.amazonaws.services.mediastore.model.MethodName;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -58,7 +61,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
-
+	
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
+	
 	private TimecardMessage timecardMessage = new TimecardMessage();
 
 	private BigDecimal employeeTotal = BigDecimal.ZERO;
@@ -132,7 +138,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog) {
-
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
@@ -215,20 +221,25 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = -1;
 			
-			if(htgLog==null) {
-				htgLog=new HashMap<>();
-			}
+			if(htgLog!=null) {
+			
 			TcHtgLog logHtgEnd=new TcHtgLog();			
 			logHtgEnd.setBatchId(htgLog.get(0).getBatchId());
 			logHtgEnd.setFirstName(CommonUtil.nullCheck(htgLog.get(0).getFirstName()));
 			logHtgEnd.setHeaderId(timecardHeaderId);
 			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(0).getLast4Ssn()));
 			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(0).getLastName()));
-			logHtgEnd.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logHtgEnd.setMessage("HTG Fringes Ends With Exception - "+e.getLocalizedMessage()+" in  "+e.getStackTrace()[0].getMethodName());
 			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(0).getCreatedBy()));
-			logHtgEnd.setStep(new Throwable().getStackTrace()[0].getMethodName()+"-ends");
+			logHtgEnd.setStep(methodName+"-ends");
 			logHtgEnd.setCreatedOn(new Date());
 			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				this.crewTimecardDao.saveHtgLog(log);
+			}
+
+		}	
 		}
 		return result;
 	}

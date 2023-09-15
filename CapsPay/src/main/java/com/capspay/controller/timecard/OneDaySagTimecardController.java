@@ -209,7 +209,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					// Calculate Deductions
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
@@ -240,15 +240,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			logs.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
-			logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logs.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
-			logs.setStep(e.getStackTrace()[0].getMethodName());
+			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
-			BeanUtils.copyProperties(logs, logsE);
-			logsE.setStep(methodName+"-ends");
-			logsE.setMessage("HTG Ends");
-			htgLog.put(logsE.getStep(),logsE);
+			
 		Long headerId=null;
 		if(CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId())==0) {
 		for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

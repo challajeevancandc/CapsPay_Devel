@@ -7,6 +7,7 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.common.TcHtgLog;
 
 public interface HourTimecardService {
 
@@ -14,7 +15,7 @@ public interface HourTimecardService {
 	
 //	public TimecardHeaderDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception;
 	
-	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception;
+	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception;
 	
 	public TimecardHeaderDto getHourTimecardHeaderDetail(Long timecardHeaderId, boolean isOverride) throws Exception;
 	

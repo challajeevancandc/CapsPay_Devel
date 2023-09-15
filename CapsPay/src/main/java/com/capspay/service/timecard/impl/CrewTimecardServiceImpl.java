@@ -693,7 +693,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}catch(Exception e) {
-		if(methodName.equalsIgnoreCase(e.getStackTrace()[0].getMethodName())) {
+
 			TcHtgLog logsHtg=new TcHtgLog();
 			logsHtg.setBatchId(crewTimecardDto.getBatchId());
 			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
@@ -702,10 +702,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 			logsHtg.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
-			logsHtg.setStep(e.getStackTrace()[0].getMethodName());
+			logsHtg.setStep(methodName+" End With Exception ");
 			logsHtg.setCreatedOn(new Date());
 			htgLog.put(logsHtg.getStep(),logsHtg);
-		}
 		
 		throw e;
 	}

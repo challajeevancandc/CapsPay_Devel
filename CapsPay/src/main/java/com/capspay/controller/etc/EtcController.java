@@ -606,7 +606,7 @@ public class EtcController extends ErrorHandlingController {
 					// Re-Calculate Deductions  
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
 			}
 			payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(crewTimecardHeaderDto));
@@ -639,7 +639,7 @@ public class EtcController extends ErrorHandlingController {
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage());
+			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtg.setStep("ETC-"+methodName+"-End");
 			logHtgE.setCreatedOn(new Date());

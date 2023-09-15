@@ -349,7 +349,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}
 			logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+" Batch Id : "+hourTimecardDto.getBatchId());
-			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
