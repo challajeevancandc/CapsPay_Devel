@@ -3518,7 +3518,7 @@ try {
 						hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 						hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 						hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
-						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+						htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 					}
 				}
 				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
@@ -3547,7 +3547,7 @@ try {
 				logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 				logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgE.setMessage("HTG-FMS Ends With EXception-"+e.getMessage());
+				logHtgE.setMessage("HTG-FMS Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 				logHtg.setStep("FMS-"+methodName+"-End");
 				logHtgE.setCreatedOn(new Date());
