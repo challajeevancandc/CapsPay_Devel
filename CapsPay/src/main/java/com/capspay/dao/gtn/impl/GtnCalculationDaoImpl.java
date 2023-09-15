@@ -390,6 +390,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updatePaySheet(final Long paySheetId, BigDecimal netAmount, int updateUser) {
 		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
 		Map<String, Object> params = new HashMap<String, Object>();
