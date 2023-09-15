@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.ResourceBundle;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
@@ -71,6 +70,8 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.common.TimecardResponseDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
@@ -128,7 +129,6 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnCalculationService;
-import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
@@ -4002,4 +4002,40 @@ try {
 			 throw e;
 		 }
 	 }
+	 
+	 @RequestMapping(value = "/fmsController/createTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public TimecardResponseDto createTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
+			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
+			if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
+					|| "".equals(CommonUtil.nullCheck(timecardCreationDto.getPayrollInputStr()))
+					|| CommonUtil.nullCheck(timecardCreationDto.getBatchId())== 0
+					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) ==0 ) {
+				throw new Exception("Source, Batch Id and Payroll Input are required fields");
+			}
+			
+			PayrollInput payrollInput = new PayrollInput();
+			TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
+			
+			try {
+				payrollInput.setPayrollInput(timecardCreationDto.getPayrollInputStr());
+				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+				payrollInput.setPayrollInputType("SaveTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+				
+				timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.getPayrollInputId()) != 0 ? 1 : 0 ); 
+			
+			}catch (Exception e) {
+				timecardResponseDto.setIsSuccess(0);
+				timecardResponseDto.setMessage(e.getMessage());
+			}
+			
+			timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard Saved Successfully"
+					: timecardResponseDto.getMessage());
+			timecardResponseDto.setPayrollInputId(CommonUtil.nullCheck(payrollInput.getPayrollInputId()));
+			
+			return timecardResponseDto;
+		}
 } 
