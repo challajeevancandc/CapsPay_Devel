@@ -871,7 +871,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void deleteInvoiceGroupDetails(Long invoiceGroupId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
-		sessionTemplate.selectOne("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
+		sessionTemplate.update("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
 	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED)
