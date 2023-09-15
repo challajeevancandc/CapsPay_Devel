@@ -65,6 +65,7 @@ import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.MoveTimecardResponseDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -4080,5 +4081,51 @@ try {
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
 			return timecardResponseDto;
+		}
+		
+		@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		MoveTimecardResponseDto moveTimecards(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser, String source) throws Exception {
+			if ("".equals(CommonUtil.nullCheck(timecardHeaderIds)) || "".equals(CommonUtil.nullCheck(source))
+					|| CommonUtil.nullCheck(sourceBatchId) == 0 || CommonUtil.nullCheck(targetBatchId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0) {
+				throw new Exception("timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");			
+			}
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
+			String message = null;
+			try {
+				
+				timecardHeaderIds = escapeHtml(timecardHeaderIds);
+				
+				msg.append("timecardHeaderIds :").append(timecardHeaderIds);						
+				msg.append("\nsourceBatchId : ").append(sourceBatchId);
+				msg.append("\ntargetBatchId : ").append(targetBatchId);
+				msg.append("\nsource : ").append(source);
+				msg.append("\nupdateUser : ").append(updateUser);
+				
+				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("MoveTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,updateUser);
+				
+				message = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+				moveTimecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(message)) ? 1 :0 );
+				moveTimecardResponseDto.setMessage(message);
+				
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
+				
+			} catch (Exception e) {
+				moveTimecardResponseDto.setIsSuccess(0);
+				moveTimecardResponseDto.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+				
+			}
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,updateUser);
+			return moveTimecardResponseDto;
 		}
 } 
