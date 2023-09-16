@@ -845,9 +845,9 @@
   		  AND Invoice_Group_Id in (${invoiceGroupIds});
     </select>
 
-	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
+<!-- 	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
 		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
-	</select>
+	</select> -->
 	 <select id="getInvoiceTotalCompare" parameterType="java.util.Map">
 		EXEC CapsPay.usp_invoice_total_compare #{invoiceGroupId},#{updateUser};
 	 </select>
