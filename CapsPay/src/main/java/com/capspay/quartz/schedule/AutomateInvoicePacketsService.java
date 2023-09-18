@@ -95,7 +95,7 @@ public class AutomateInvoicePacketsService {
 			}
 			commonDao.saveScheduleJobLog("", "invp", "Job is enabled for - "+interval);
 			//Dao call to re-initiate interrupted invoice.
-			invoiceDao.updateFmsFlagForInterruptedInvoice();
+//			invoiceDao.updateFmsFlagForInterruptedInvoice();
 			commonDao.saveScheduleJobLog("", "invp", "updating FMS flag for Intrupted invoice"+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();

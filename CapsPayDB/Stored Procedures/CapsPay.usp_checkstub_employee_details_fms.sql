@@ -161,7 +161,7 @@ AS
                        AND pp.is_deleted = 0
 					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
-					   and ps.FMS_Upload_Initiated_On is null
+					   and (ps.FMS_Upload_Initiated_On is null or DATEDIFF(HOUR,ps.FMS_Upload_Initiated_On,GETDATE())>=2)
 					   AND ISNULL(pp.payment_status,'''')!=''V''
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
@@ -220,7 +220,7 @@ AS
                        AND pp.is_deleted = 0
 					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
-					   and ps.FMS_Upload_Initiated_On is null
+					   and (ps.FMS_Upload_Initiated_On is null or DATEDIFF(HOUR,ps.FMS_Upload_Initiated_On,GETDATE())>=2)
 					   AND ISNULL(pp.payment_status,'''')!=''V''
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
@@ -288,10 +288,10 @@ AS
 		BEGIN TRY
 			BEGIN TRAN updatepaysheet
 
-			UPDATE CapsPay.Ps_Pay_Sheet
-			SET FMS_Upload_Initiated_On=NULL
-			WHERE DATEDIFF(HOUR,FMS_Upload_Initiated_On,GETDATE())>=2
-			AND (File_Reference_Id IS NULL OR Is_Override=1);
+			--UPDATE CapsPay.Ps_Pay_Sheet
+			--SET FMS_Upload_Initiated_On=NULL
+			--WHERE DATEDIFF(HOUR,FMS_Upload_Initiated_On,GETDATE())>=2
+			--AND (File_Reference_Id IS NULL OR Is_Override=1);
 
 			UPDATE ps SET FMS_Upload_Initiated_On=GETDATE()
 			FROM #tmp_results t

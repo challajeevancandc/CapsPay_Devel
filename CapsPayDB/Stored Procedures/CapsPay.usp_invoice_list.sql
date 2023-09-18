@@ -137,9 +137,27 @@ AS
 		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
 
-		   UPDATE ing SET ing.Is_Ready_To_Push_Fms=0
-		   FROM CapsPay.Pr_Invoice_Group ing JOIN #tmp_ig_list_all tmp ON tmp.Invoice_group_id = ing.Invoice_Group_Id
-					AND ing.Is_Deleted=0
+		INSERT  INTO  #tmp_ig_list_all
+		  SELECT  Ig.Invoice_group_id,
+		  NULL AS Invoice_Num,
+		  NULL AS Batch_Id,
+		  NULL AS Client_Name,
+		  NULL AS Am_Customer_Num,
+		  NULL AS Proj_Name,
+		  NULL AS Credit_Terms,
+		  ISNULL(proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+		  NULL AS Batch_Type
+		FROM CapsPay.Pr_Invoice_Group  Ig 
+		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
+		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
+		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=0  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
+		  AND DATEDIFF(HOUR,Ig.Hold_Release_On,GETDATE())>=2
+		  AND DATEDIFF(DAY,Ig.Hold_Release_On,GETDATE())<=2
+		  ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
+
+		   --UPDATE ing SET ing.Is_Ready_To_Push_Fms=0
+		   --FROM CapsPay.Pr_Invoice_Group ing JOIN #tmp_ig_list_all tmp ON tmp.Invoice_group_id = ing.Invoice_Group_Id
+					--AND ing.Is_Deleted=0
             END;
 		END;
 	ELSE
