@@ -7,9 +7,11 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 
 public interface PreInvoiceAuditDao {
 
@@ -81,4 +83,8 @@ public interface PreInvoiceAuditDao {
 	void updateInvoiceTotalMismatch(Long invoiceGrpId, int flag);
 
 	void netCalcErrorValidation(Long invoiceGroupId, Integer userId);
+	
+	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser);
+	
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception;
 }

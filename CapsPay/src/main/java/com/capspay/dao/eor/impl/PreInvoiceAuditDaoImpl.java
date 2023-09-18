@@ -2,6 +2,7 @@ package com.capspay.dao.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -12,11 +13,13 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
 import org.apache.commons.lang.StringUtils;
+import org.apache.ibatis.session.TransactionIsolationLevel;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +28,11 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 
 
 @Repository
@@ -409,5 +414,25 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("userId", userId);
 		sessionTemplate.selectOne("preInvoiceAuditSqlMap.netCalcErrorValidation", parameters);
+	}
+	
+	@Override
+	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) {
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("updateUser", updateUser);
+		invoiceGroupTotals = rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
+		return invoiceGroupTotals;
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception{
+		
+		invoiceGroupTotalsList = entityManager.merge(invoiceGroupTotalsList);
+		
+		return invoiceGroupTotalsList;
+		
 	}
 }

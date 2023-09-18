@@ -59,9 +59,11 @@ import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.quartz.schedule.AutomateInvoicePacketsService;
@@ -73,6 +75,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.gtn.GtnService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -85,6 +88,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.util.BeanUtil;
 import com.google.gson.Gson;
 import com.capspay.service.projects.BatchService;
 
@@ -149,6 +153,9 @@ public class FmsController extends ErrorHandlingController {
 		
 	@Autowired
 	ProjectDao projectDao;
+	
+	@Autowired
+	GtnService gtnService;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2284,4 +2291,37 @@ public class FmsController extends ErrorHandlingController {
 			return projectDtoList;
 		}
 
+	 @RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {
+		 
+		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		 
+		 invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId, userId);	
+		 
+		 List<InvoiceGroupTotals> igTotals = new ArrayList<InvoiceGroupTotals>();		 
+		 
+		 
+		 for(int i=0; i<invoiceGroupTotals.size(); i++) {
+//			 invoiceGroupTotals.get(i).setCreatedOn(new Date().toString());
+			 invoiceGroupTotals.get(i).setIsDeleted(0);
+		 }
+		 
+		 return invoiceGroupTotals;
+	 }
+	 
+	 @RequestMapping(value = "/fmsController/saveInvoiceGroupTotals", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<InvoiceGroupTotals> saveInvoiceGroupTotals (@RequestBody List<Map<String,String>> igList) throws Exception {
+		 
+		 List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
+		 
+		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		 
+		 BeanUtils.copyProperties(igList, invoiceGroupTotalsList);
+		 
+		 results = gtnService.saveInvoiceGroupTotalsservice(invoiceGroupTotalsList);
+		 		 
+		 return results;	 
+	 }
 } 

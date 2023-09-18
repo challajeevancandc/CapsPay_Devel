@@ -33,6 +33,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
@@ -40,11 +41,13 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.projects.Batch;
@@ -58,6 +61,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.fasterxml.jackson.databind.util.BeanUtil;
 
 @Service
 @Transactional
@@ -1088,5 +1092,32 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}catch(Exception e) {
 			throw new Exception("Error occured while updating Invoice total in GTN service" + e.getClass()+e.getMessage());
 		}
+	}
+	
+	@Override
+	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) throws Exception{
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		
+		invoiceGroupTotals = preInvoiceAuditDao.getInvoiceGroupTotalsByReport(invoiceGroupId,updateUser);
+		
+		return invoiceGroupTotals;
+		
+	}
+	
+	@Override
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsservice(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception{
+		
+		List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
+		
+		BeanUtils.copyProperties(invoiceGroupTotalsList, results);
+		
+//		for(int i=0;i<results.size(); i++) {
+//			results.set(i, 0);
+//			
+//		}
+		
+		results = preInvoiceAuditDao.saveInvoiceGroupTotals(results);
+		
+		return results;
 	}
 }
