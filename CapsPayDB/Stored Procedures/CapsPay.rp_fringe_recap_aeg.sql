@@ -1494,50 +1494,34 @@ AS
       SET    cinvno = ''
       WHERE  cinvno = 0
 
-	  DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+	DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('temodb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-	  IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+
+	  IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 	  Begin
-	  BEGIN TRY
-      BEGIN TRANSACTION IGT_fringe_recap_aeg;
-	  INSERT INTO CapsPay.Invoice_Group_Totals
-	  (
-	      Invoice_Group_Id,
-	      Report_Id,
-	      SP_Name,
-	      Invoice_Total,
-	      Is_Deleted,
-	      Created_On,
-	      Created_By,
-		  Sub_Report_Id
-	  )
 	  SELECT 
 	  #treport.cidinvoicegroup AS Invoice_Group_Id,
 	  764 AS Report_Id,
 	  'CapsPay.rp_fringe_recap_aeg' AS SP_Name,
 	  (ISNULL(#treport.np001paid,0)+ISNULL(#treport.np005paid,0)+ISNULL(#treport.np010paid,0)+ISNULL(#treport.nf001amt,0)+ISNULL(#treport.nf005amt,0)+ISNULL(#treport.nf010amt,0)+ISNULL(#treport.nf015amt,0)+ISNULL(#treport.nf020amt,0)+ISNULL(#treport.nf030amt,0)+ISNULL(#treport.nf035amt,0)+ISNULL(#treport.nf045amt,0)+ISNULL(#treport.nf060amt,0)) AS Invoice_Total,
-	  0 AS Is_Deleted,
-	  GETDATE() AS Created_On,
-	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #treport
-	  COMMIT TRANSACTION IGT_fringe_recap_aeg;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION IGT_fringe_recap_aeg;
-             THROW;
-         END CATCH;
+
 		 END;
 
       --  --------------------------
       --  final, sorted resultset
       --  --------------------------
+	  ELSE
+      BEGIN
+      
       SELECT *,
              @P_Aggregate_By AS aggregate_by
       FROM   #treport
@@ -1550,7 +1534,7 @@ AS
         sequence,
         cempname,
         cssn;
-		
+		END;
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys;
 

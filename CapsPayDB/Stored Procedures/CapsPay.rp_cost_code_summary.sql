@@ -2068,50 +2068,28 @@ AS
       --  final aggregated, sorted output
       --  --------------------------
 
-	  DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
-
-	  IF(@V_Is_Finalize=0 AND @P_Is_Gtn =1)
+DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('temodb..#getInvoiceGroupTotalsByReport') IS NOT NULL
 	  BEGIN
-      
-	  BEGIN TRY 
-		BEGIN TRANSACTION IGT_cost_code_summary;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+	  IF(@ig_totals_sp_call=1 AND @P_Is_Gtn =1)
+	  BEGIN
 		SELECT 
 		idinvoice_group AS Invoice_Group_Id,
 		878 AS Report_Id,
 		'capspay.rp_cost_code_summary' AS SP_Name,
 		SUM(t.line_total) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
 		 FROM #tmp_result t
 		 GROUP BY idinvoice_group
-		 COMMIT TRANSACTION IGT_cost_code_summary;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION IGT_cost_code_summary;
-        THROW;
-    END CATCH;
 	END;
-
-
+	ELSE 
+	BEGIN
       SELECT MAX(idclient) AS idClient,
              MAX(am_customer_num) AS am_customer_num,
              REPLACE(client_name, '&amp;', '&') AS client_name,
@@ -2223,7 +2201,7 @@ AS
         cost_code,
         occ_code,
         occupation
-
+		END;
       IF OBJECT_ID('tempdb..#tmp_CR_Keys') IS NOT NULL
         DROP TABLE #tmp_cr_keys
 
