@@ -2544,9 +2544,9 @@ public class FmsController extends ErrorHandlingController {
 								for(OnboardingDirectDepositDetailsDto onboardingDtoList : fmsEorEmployeeDirectDepositList) {
 									EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto = new EorEmployeeDirectDepositDto();
 									onboardingDtoList.setEorEmployeeId(empId.getEorEmployeeId());
-									if(!CommonUtil.nullCheck(empId.getComments()).isEmpty()) {
-										batchDao.saveFileReviewLog(fileInputId, "Comments: "+empId.getComments(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-										//this.insertingMessageIntoNotes(empId.getEorEmployeeId().longValue(), "EORPY", effectiveDate, onBoardingDirectDepositDto.getUpdateUser(), empId.getComments());
+									if(!CommonUtil.nullCheck(onboardingDtoList.getComments()).isEmpty()) {
+										batchDao.saveFileReviewLog(fileInputId, "Comments: "+onboardingDtoList.getComments(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+										//this.insertingMessageIntoNotes(empId.getEorEmployeeId().longValue(), "EORPY", effectiveDate, onBoardingDirectDepositDto.getUpdateUser(), onboardingDtoList.getComments());
 									}							
 									BeanUtils.copyProperties(onboardingDtoList, eorEmployeeDirectDepositDto);
 									eorEmployeeDirectDepositList.add(eorEmployeeDirectDepositDto);
