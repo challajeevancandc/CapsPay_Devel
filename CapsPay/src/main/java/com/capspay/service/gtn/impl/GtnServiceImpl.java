@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -1105,17 +1106,23 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsservice(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception{
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception{
 		
 		List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
-		
-		BeanUtils.copyProperties(invoiceGroupTotalsList, results);
-		
-//		for(int i=0;i<results.size(); i++) {
-//			results.set(i, 0);
-//			
-//		}
-		
+		for(GtnInvoiceGroupTotalsDto gtnInvoiceGroupTotalsDto :invoiceGroupTotalsList) {
+			InvoiceGroupTotals invoiceGroupTotals = new InvoiceGroupTotals();
+			invoiceGroupTotals.setSpName(gtnInvoiceGroupTotalsDto.getSpName());
+			invoiceGroupTotals.setInvoiceTotal(gtnInvoiceGroupTotalsDto.getInvoiceTotal());
+			invoiceGroupTotals.setIsDeleted(gtnInvoiceGroupTotalsDto.getIsDeleted());
+			invoiceGroupTotals.setReportId(gtnInvoiceGroupTotalsDto.getReportId());
+			invoiceGroupTotals.setSubReportId(gtnInvoiceGroupTotalsDto.getSubReportId());
+			invoiceGroupTotals.setInvoiceGroupId(gtnInvoiceGroupTotalsDto.getInvoiceGroupId());
+			invoiceGroupTotals.setCreatedBy(gtnInvoiceGroupTotalsDto.getCreatedBy());		
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+			Date createdDate = dateFormat.parse(gtnInvoiceGroupTotalsDto.getCreatedOn());
+			invoiceGroupTotals.setCreatedOn(createdDate);		
+			results.add(invoiceGroupTotals);
+		}
 		results = preInvoiceAuditDao.saveInvoiceGroupTotals(results);
 		
 		return results;

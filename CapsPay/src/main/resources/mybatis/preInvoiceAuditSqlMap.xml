@@ -252,7 +252,7 @@
 	</select>
 	
 	<select id="getInvoiceGroupTotalsByReport" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto">
-		EXEC Capspay.getInvoiceGroupTotalsByReport #{invoiceGroupId}, #{updateUser}
+		EXEC Capspay.get_Invoice_Group_Totals_By_Report #{invoiceGroupId}, #{updateUser}
 	</select>
 
 </mapper>

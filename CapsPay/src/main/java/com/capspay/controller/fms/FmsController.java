@@ -2293,35 +2293,19 @@ public class FmsController extends ErrorHandlingController {
 
 	 @RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {
-		 
+		List<InvoiceGroupTotals> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {	
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
-		 
-		 invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId, userId);	
-		 
-		 List<InvoiceGroupTotals> igTotals = new ArrayList<InvoiceGroupTotals>();		 
-		 
-		 
-		 for(int i=0; i<invoiceGroupTotals.size(); i++) {
-//			 invoiceGroupTotals.get(i).setCreatedOn(new Date().toString());
-			 invoiceGroupTotals.get(i).setIsDeleted(0);
-		 }
-		 
-		 return invoiceGroupTotals;
-	 }
-	 
-	 @RequestMapping(value = "/fmsController/saveInvoiceGroupTotals", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<InvoiceGroupTotals> saveInvoiceGroupTotals (@RequestBody List<Map<String,String>> igList) throws Exception {
-		 
-		 List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
-		 
-		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList = new ArrayList<GtnInvoiceGroupTotalsDto>();
-		 
-		 BeanUtils.copyProperties(igList, invoiceGroupTotalsList);
-		 
-		 results = gtnService.saveInvoiceGroupTotalsservice(invoiceGroupTotalsList);
-		 		 
-		 return results;	 
-	 }
+			List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+			invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId,userId);			 
+			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+				 if(results!=null && !results.isEmpty()) {
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+				 }
+			 }else {
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }		
+		 return results;
+	 }	 
 } 

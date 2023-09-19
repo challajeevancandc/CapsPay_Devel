@@ -1,8 +1,7 @@
 package com.capspay.model.gtn;
 
 import java.io.Serializable;
-import java.sql.Date;
-
+import java.util.Date;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -52,4 +51,86 @@ public class InvoiceGroupTotals implements Serializable {
 	
 	@Column(name = "Updated_On")
 	private Date updatedOn;
+
+	public Long getInvoiceGroupTotalsId() {
+		return invoiceGroupTotalsId;
+	}
+
+	public void setInvoiceGroupTotalsId(Long invoiceGroupTotalsId) {
+		this.invoiceGroupTotalsId = invoiceGroupTotalsId;
+	}
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
+
+	public Integer getReportId() {
+		return reportId;
+	}
+
+	public void setReportId(Integer reportId) {
+		this.reportId = reportId;
+	}
+
+	public String getSpName() {
+		return spName;
+	}
+
+	public void setSpName(String spName) {
+		this.spName = spName;
+	}
+
+	public BigDecimal getInvoiceTotal() {
+		return invoiceTotal;
+	}
+
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
+		this.invoiceTotal = invoiceTotal;
+	}
+
+	public Integer getIsDeleted() {
+		return isDeleted;
+	}
+
+	public void setIsDeleted(Integer isDeleted) {
+		this.isDeleted = isDeleted;
+	}
+
+	public Date getCreatedOn() {
+		return createdOn;
+	}
+
+	public void setCreatedOn(Date dateTime) {
+		this.createdOn = dateTime;
+	}
+
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public Integer getSubReportId() {
+		return subReportId;
+	}
+
+	public void setSubReportId(Integer subReportId) {
+		this.subReportId = subReportId;
+	}
+
+	public Date getUpdatedOn() {
+		return updatedOn;
+	}
+
+	public void setUpdatedOn(Date date) {
+		this.updatedOn = date;
+	}
+	
+	
 }

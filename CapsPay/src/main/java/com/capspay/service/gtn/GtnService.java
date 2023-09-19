@@ -133,5 +133,6 @@ public interface GtnService {
 	
 	List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
-	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsservice(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
+
 }

@@ -1,6 +1,7 @@
 package com.capspay.dto.gtn;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.sql.Date;
 
 public class GtnInvoiceGroupTotalsDto implements Serializable{
@@ -10,8 +11,8 @@ public class GtnInvoiceGroupTotalsDto implements Serializable{
 	private Long invoiceGroupId;
 	private Integer reportId;
 	private String spName;
-	private Double invoiceTotal;
-	private String CreatedOn;
+	private BigDecimal invoiceTotal;
+	private String createdOn;
 	private Integer createdBy;
 	private Integer subReportId;
 	private Integer isDeleted;
@@ -36,10 +37,10 @@ public class GtnInvoiceGroupTotalsDto implements Serializable{
 	}
 
 	public String getCreatedOn() {
-		return CreatedOn;
+		return createdOn;
 	}
 	public void setCreatedOn(String createdOn) {
-		CreatedOn = createdOn;
+		this.createdOn = createdOn;
 	}
 	
 	public Integer getCreatedBy() {
@@ -54,10 +55,10 @@ public class GtnInvoiceGroupTotalsDto implements Serializable{
 	public void setSubReportId(Integer subReportId) {
 		this.subReportId = subReportId;
 	}
-	public Double getInvoiceTotal() {
+	public BigDecimal getInvoiceTotal() {
 		return invoiceTotal;
 	}
-	public void setInvoiceTotal(Double invoiceTotal) {
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
 		this.invoiceTotal = invoiceTotal;
 	}
 	public Integer getIsDeleted() {
