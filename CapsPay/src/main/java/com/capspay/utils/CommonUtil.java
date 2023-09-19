@@ -305,19 +305,26 @@ public class CommonUtil {
 		return errorSSNText;
 	}
 	
-	public static boolean beforeAndAfterDateCheck (String givenDate, Integer after, Integer before) throws ParseException{
+	public static boolean beforeAndAfterDateCheck (String givenDate, Integer after, Integer before){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		Date givenDt = sdf.parse(givenDate);
-		Calendar cal = Calendar.getInstance();								
-		cal.add(Calendar.DATE, after);
-        Date afterDate = cal.getTime();						        
-        cal.add(Calendar.DATE, -before);
-        Date beforeDate = cal.getTime();        
-		if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
+		Date givenDt = null;
+		try {
+			givenDt = sdf.parse(givenDate);
+			Calendar cal = Calendar.getInstance();								
+			cal.add(Calendar.DATE, after);
+	        Date afterDate = cal.getTime();	
+	        Calendar cal1 = Calendar.getInstance();
+	        cal1.add(Calendar.DATE, -before);
+	        Date beforeDate = cal1.getTime();        
+			if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
+				return false;
+			}else {
+				return true;
+			}
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
 			return false;
-		}else {
-			return true;
-		}
+		}		
 	}
 	
 }
