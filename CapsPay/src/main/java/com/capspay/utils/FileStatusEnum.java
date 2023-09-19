@@ -16,7 +16,12 @@ public enum FileStatusEnum {
 	Completed_Auth("Auth"),
 	Prepared_METADATA("MetaData"),
 	File_uploaded_To_FMS("File upload to FMS"),
-	Created_org("Org Created");
+	Created_org("Org Created"),
+	DD_Started("DD Started"),
+	Inactivating_DD("Inactivating DD"),
+	DD_Completed("DD Completed"),
+	DD_Errored("DD Errored"),
+	DD_Skipped("DD Skipped/ReviewRequired");
 	
 	private String status;
 	

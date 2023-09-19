@@ -356,5 +356,24 @@
 		ORDER BY 1
     </select>
     
+    <select id="getDDPayrollInputDataByBatchId" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
+	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
+	   cpinp.Payroll_Input AS payrollInput 
+	   FROM CapsPay.Pa_Batch pb 
+	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
+	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
+	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
+	   WHERE pb.Batch_Id=#{batchId} 
+	   AND cpinp.Payroll_Input_Type='DD_BY_FORM' 
+	</select>
+	
+	<select id="getFileInputIdByFileReferenceId" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT fi.File_Input_Id
+		FROM CapsPay.File_Input fi
+		WHERE fi.File_Reference_Id = #{fileReferenceId}
+		AND fi.Batch_Id=#{batchId}
+		AND fi.Is_Deleted=0
+		ORDER BY 1
+    </select>
 </mapper>
 

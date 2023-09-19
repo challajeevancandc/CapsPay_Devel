@@ -52,6 +52,8 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
+import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
@@ -2223,10 +2225,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+	public void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> deleteEorEmployeeDirectDepositData");
 		try {
-			eorEmployeeDao.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+			eorEmployeeDao.deleteEorEmployeeDirectDepositData(ssn, employeeTypeId, updateUser, isDirectDeposit);
 		} catch (Exception e) {
 			throw e;
 		}
@@ -2297,20 +2299,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMsg = "";
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -2924,20 +2913,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
 		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -3122,21 +3099,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String w4EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> w4EmployeeValidation");
 		String errorMsg = "";
-		 
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
+		
 		if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()))) {
 			if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
@@ -3350,5 +3315,140 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalOtherIncome(eorEmployeeDataDto.getCurrentW4FederalOtherIncome());
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalDeductions(eorEmployeeDataDto.getCurrentW4FederalDeductions());		
 		eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
+	}
+	
+	@Override
+	public String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId) {
+		String ssn = this.eorEmployeeDao.getEmployeeSSNByDetails(last4SSN, firstName, lastName, employeeTypeId);
+		return ssn;
+	}
+	
+	public String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception {
+		String errorMessage = "";
+		int sum=0;
+		char[] bankRoute;
+		int bankRouting2Digit;
+		List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = null;
+		String ssn = null;
+		if(onBoardingDirectDepositDto.getDirectDeposits().isEmpty()|| onBoardingDirectDepositDto.getDirectDeposits().size() == 0) {
+			errorMessage="At Least one order of payment must be added to save Direct Deposit ";
+			return errorMessage;
+		}		
+		if (onBoardingDirectDepositDto.getDirectDeposits().size() > 3) {
+			errorMessage = ApplicationConstants.DD_ORDER_OF_PAYMENTS;
+			return errorMessage;
+		}
+		ssn = onBoardingDirectDepositDto.getSsn();
+		eorEmployeeDDDetails  = this.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());		
+		
+		String splitBy = onBoardingDirectDepositDto.getDirectDeposits().get(0).getSplitBy();
+		String bankName = onBoardingDirectDepositDto.getDirectDeposits().get(0).getBankName();
+		String bankRouteNum = onBoardingDirectDepositDto.getDirectDeposits().get(0).getBankRoute();
+		String bankAccount = onBoardingDirectDepositDto.getDirectDeposits().get(0).getBankAccount();
+		Integer totalPercent = 0;
+		if (!eorEmployeeDDDetails.isEmpty()) {
+			for (OnboardingDirectDepositDetailsDto ddSortDto : onBoardingDirectDepositDto.getDirectDeposits()) {
+				String sscn = this.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), onBoardingDirectDepositDto.getSsn());
+				if (!StringUtils.isEmpty(sscn)) {
+					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 51), "XXX-XX-");
+					return errorMessage;
+				}
+				if(!(splitBy.equalsIgnoreCase(ddSortDto.getSplitBy()))) {
+					errorMessage = "Only one method can be used to divide payments. Please select all Flat or all Percentage splits";
+					return errorMessage;
+				}
+				if (onBoardingDirectDepositDto.getDirectDeposits().size() == 1 && ddSortDto.getSplitBy().equals("P") && ddSortDto.getPercentAmount() == 0) {
+					ddSortDto.setPercentAmount(100);
+				}
+				if (ddSortDto.getSplitBy().equals("P")) {
+					totalPercent = totalPercent + ddSortDto.getPercentAmount();
+					ddSortDto.setLimitAmount(BigDecimal.ZERO);
+				}
+				ddSortDto.setIsFMSRequest(1);
+				if(StringUtils.isBlank(ddSortDto.getBankName())) {
+					errorMessage = "'Bank Name' is a required field";
+				}else if(ddSortDto.getBankName().length() > 78) {
+					errorMessage = ApplicationConstants.DD_BANK_NAME_RANGE;
+				}
+				
+				if(StringUtils.isBlank(ddSortDto.getBankAccount())) {
+					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
+				}
+				else if(ddSortDto.getBankAccount().length() > 17) {
+					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' should not exceed 17 digits " : "'Bank Account' should not exceed 17 digits";					
+				}
+				else if(!ddSortDto.getBankAccount().matches("[0-9]+")){
+					errorMessage += errorMessage.length() > 0 ? " | "+ ApplicationConstants.Invalid_Bank_Account_Number : ApplicationConstants.Invalid_Bank_Account_Number;
+				}
+				
+				if(StringUtils.isBlank(ddSortDto.getBankRoute())) {
+					errorMessage += errorMessage.length() > 0 ? " | 'Bank Route' is a required field" : " 'Bank Route' is a required field" ;
+				}else {
+					if(Pattern.matches("4|5|9", ddSortDto.getBankRoute().substring(0, 1))) {
+						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
+					}
+					if(ddSortDto.getBankRoute().length() < 9) {
+						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
+					}
+					sum=0;
+					bankRoute=ddSortDto.getBankRoute().toCharArray();
+					for(int i=0 ; i<bankRoute.length; i++) {
+						sum+=Integer.parseInt(bankRoute[i]+"");
+					}
+					bankRouting2Digit = Integer.parseInt(ddSortDto.getBankRoute().substring(0, 2));
+					if(sum%10 != 0 && !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) || (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) 
+							|| (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) || bankRouting2Digit == 80)) {
+						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number":"Invalid bank routing number";
+					}
+				}
+				if(StringUtils.isBlank(ddSortDto.getSplitBy())) {
+					errorMessage += errorMessage.length() > 0 ? " | splitBy is a required field": "splitBy is a required field";
+				}else {
+					if(ddSortDto.getSplitBy().equals("P") && (!(isValidNumber(ddSortDto.getPercentAmount(), false))
+							|| ddSortDto.getPercentAmount()==0)) {
+						errorMessage += errorMessage.length() > 0 ? " | Percentage Amount should be greater than 0":"Percentage Amount should be greater than 0";
+					}
+				}
+				if(!errorMessage.isEmpty()) {
+					return errorMessage;
+				}
+			}
+			// Checking percent amount
+			if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && totalPercent > 100) {
+				onBoardingDirectDepositDto.getDirectDeposits().get(2).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount()));
+			}else if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && totalPercent > 100) {
+				onBoardingDirectDepositDto.getDirectDeposits().get(1).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()));
+			}
+//			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
+//				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
+//				return errorMessage;
+//			}
+			if((onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankAccount())))
+				||(onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankAccount())))){
+				errorMessage = "Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated";
+				return errorMessage;
+			}
+			if(splitBy.equals("F")) {
+				if ((onBoardingDirectDepositDto.getDirectDeposits().size() == 1 && onBoardingDirectDepositDto.getDirectDeposits().get(0).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
+						||(onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && onBoardingDirectDepositDto.getDirectDeposits().get(1).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
+						||(onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && onBoardingDirectDepositDto.getDirectDeposits().get(2).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)) {
+					errorMessage = "Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.";
+					return errorMessage;
+				}
+			}
+		} else {
+			throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
+		}
+		return errorMessage;
+	}
+	
+	@Override
+	public List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId) throws Exception {
+		try {
+			List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = eorEmployeeDao.getOnboardingEmployeeDDDetailsBySSN(ssn, employeeTypeId);
+			return onboardingEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			throw e;
+		}		
 	}
 }

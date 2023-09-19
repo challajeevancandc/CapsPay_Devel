@@ -1377,4 +1377,28 @@
 		       AND addr_type = #{addressType};
 		      
     </update>
+    <select id="getEmployeeSSNByDetails" parameterType="java.util.Map" resultType="java.lang.String" >
+	    SELECT DISTINCT empm.ssn
+		FROM CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK)
+		JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
+		WHERE empm.Is_Deleted=0
+		AND RIGHT(empm.SSN,4)=#{last4SSN}
+		AND empm.First_Name=#{firstName}
+		AND empm.Last_Name=#{lastName}
+		AND emp.Employee_Type_Id=#{employeeTypeId}
+    </select>
+	
+	<select id="getOnboardingEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.OnboardingDirectDepositDetailsDto">
+    	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
+		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
+		FROM   CapsPay.Eo_Eor_Employee_Master empm
+		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		                                           AND emp.Is_Deleted = 0
+		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		                                                            AND emp_pay.Is_Deleted = 0
+		WHERE  empm.Is_Deleted = 0
+		       AND emp.Status IN ('A','D','P')
+		       AND empm.SSN = #{ssn}
+		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
+    </select>
 </mapper>

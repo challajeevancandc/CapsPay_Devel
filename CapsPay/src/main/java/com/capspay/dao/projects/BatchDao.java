@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
@@ -89,4 +90,7 @@ public interface BatchDao {
 	
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 
+	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
+	
+	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
 }
