@@ -737,11 +737,14 @@ AS
           WHEN @P_Order_By = 'Invoice' THEN
             inv.invoice_num
         END
+ DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-	  DECLARE @ig_totals_sp_call BIT=0;
 	  SELECT @ig_totals_sp_call=1
 	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
 
+	  END;
 
 		--DECLARE @V_Is_Finalize BIT=0;
 		--SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
