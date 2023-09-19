@@ -1350,7 +1350,7 @@ public class FmsController extends ErrorHandlingController {
 											String terminationDate = CommonUtil.nullCheck(ddDetailsList.getTerminationDate());
 											if(CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
 												onBoardingDDDataDto3.setIsDirectDepositActive(1);								
-											}else if(!CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+											}else if(effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
 												batchDao.saveFileReviewLog(fileInputId, "Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												testSSN.add(onBoardingDDDataDto3.getSsn());
 											}
