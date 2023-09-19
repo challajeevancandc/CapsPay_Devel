@@ -4200,48 +4200,28 @@ concat((CASE
              --#tmpcragg.tx_sort        
 			 ;  
 
-		 DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+	DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('temodb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		 BEGIN
-	    BEGIN TRY 
-		BEGIN TRANSACTION IGT_cost_code_MS;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
 		SELECT 
 		#pre_result.Invoice_Group_Id AS Invoice_Group_Id,
 		1092 AS Report_Id,
 		'CapsPay.rp_cost_code_MS' AS SP_Name,
 		SUM(ISNULL(#pre_result.pay,0)+ISNULL(#pre_result.fringe_pay,0)+ISNULL(#pre_result.misc_pay,0)+ISNULL(#pre_result.Vac_Hol_Pay,0)) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
 		 FROM #pre_result 
 		 GROUP BY #pre_result.Invoice_Group_Id
-		 COMMIT TRANSACTION IGT_cost_code_MS;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION IGT_cost_code_MS;
-        THROW;
-    END CATCH;
+		 
 	END;
-
+	ELSE
+	BEGIN 
 			 SELECT 
 			 Process_Center_Name,  
              Addr_Line_1 ,  
@@ -4309,6 +4289,7 @@ concat((CASE
 			 work_days,
 			 sortorder
 			 FROM #pre_result
+			 END;
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
   
