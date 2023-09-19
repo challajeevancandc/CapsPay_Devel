@@ -1537,12 +1537,13 @@ public class FmsController extends ErrorHandlingController {
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 	 	 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+	 	 OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
 	 	 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	 	 PayrollInput payrollInput = new PayrollInput();	 	 
 	 	 NoteDto noteDto = new NoteDto();
-	 	 
-	 	 String source = "", ssn = "";
+	 	 ObjectMapper mapper = new ObjectMapper();
+	 	 String source = "", ssn = "", payrollInputType = "";
 		 Integer user = 0, eorId = 0, employeeTypeId = 0, eorEmployeeId =0;
 		 if(i9FormData != null || w4FormData!=null) {
 			 source= i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
@@ -1551,6 +1552,7 @@ public class FmsController extends ErrorHandlingController {
 			 user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
 			 employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();	
 			 eorEmployeeId = i9FormData != null ? i9FormData.getEorEmployeeId() : w4FormData.getEorEmployeeId();
+			 payrollInputType = "UPDATE_EMPLOYEE";
 		 }else if(w9FormData != null){
 			 source= w9FormData.getSource();
 			 ssn= w9FormData.getSsn();
@@ -1558,6 +1560,10 @@ public class FmsController extends ErrorHandlingController {
 			 user = w9FormData.getUpdateUser();
 			 employeeTypeId = w9FormData.getEmployeeTypeId();
 			 eorEmployeeId = w9FormData.getEorEmployeeId();
+		 }else if(ddFormDto != null) {
+			 source = ddFormDto.getUserId(); 
+			 user = ddFormDto.getUpdateUser();
+			 payrollInputType = "DD_BY_FORM";
 		 }
 		 eorEmployeeDataDto.setUpdateUser(user);
 		 String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;	
@@ -1565,16 +1571,31 @@ public class FmsController extends ErrorHandlingController {
 		 String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
 		 Gson gson = new Gson();
 	 	 // convert your data to json
-		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
+		 //String employeeFormDataList = gson.toJson(employeeFormDataDto);
+		 String employeeFormDataList = mapper.writeValueAsString(employeeFormDataDto);
 		 payrollInput.setPayrollInput(employeeFormDataList);								
 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
 		 payrollInput.setPayrollInputSource(source);
-		 payrollInput.setPayrollInputType("UPDATE_EMPLOYEE");
+		 payrollInput.setPayrollInputType(payrollInputType);
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
 		 // Saving to Payroll_Input Table
-		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+		 if(payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+			 return eorEmpMappingDto;
+		 }else {
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+		 }
+//		 try {
+//				if(ddFormDto != null) {
+//					String message = this.saveOrUpdateDDByForm(ddFormDto, payrollInput);
+//					eorEmpMappingDto.setExceptionMessage(message);
+//					return eorEmpMappingDto;
+//				}
+//		 } catch (Exception e) {
+//			// TODO: handle exception
+//		 }
 		 		 
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
