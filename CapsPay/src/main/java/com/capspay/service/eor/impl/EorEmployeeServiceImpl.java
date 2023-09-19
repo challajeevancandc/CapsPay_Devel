@@ -3954,6 +3954,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				if (ddSortDto.getSplitBy().equals("P")) {
 					totalPercent = totalPercent + ddSortDto.getPercentAmount();
+					ddSortDto.setLimitAmount(BigDecimal.ZERO);
 				}
 				ddSortDto.setIsFMSRequest(1);
 				if(StringUtils.isBlank(ddSortDto.getBankName())) {
@@ -4004,10 +4005,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					return errorMessage;
 				}
 			}
-			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
-				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
-				return errorMessage;
+			// Checking percent amount
+			if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && totalPercent > 100) {
+				onBoardingDirectDepositDto.getDirectDeposits().get(2).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount()));
+			}else if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && totalPercent > 100) {
+				onBoardingDirectDepositDto.getDirectDeposits().get(1).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()));
 			}
+//			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
+//				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
+//				return errorMessage;
+//			}
 			if((onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankAccount())))
 				||(onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankAccount())))){
 				errorMessage = "Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated";
