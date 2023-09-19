@@ -828,7 +828,7 @@ GROUP      BY
         #tmpinvcr.invoice_id
 
 		DECLARE @ig_totals_sp_call BIT=0;
-	   IF OBJECT_ID('temodb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
 	  BEGIN
 
 	  SELECT @ig_totals_sp_call=1

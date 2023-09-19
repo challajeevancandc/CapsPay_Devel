@@ -31,7 +31,7 @@ BEGIN
 	 FROM CapsPay.Pr_Invoice inv
 	 WHERE inv.Invoice_Group_Id=@P_Invoice_Group_Id
 	)
-	SELECT @invoice_Id
+	
 
     DROP TABLE IF EXISTS #invoice_group_totals;
     CREATE TABLE #invoice_group_totals
@@ -337,7 +337,7 @@ BEGIN
 		                                   @P_Is_Bmp = 0,       -- smallint
 		                                   @P_Is_Gtn = 1,    -- bit
 		                                   @P_ReportId = 716      -- int
-										   SELECT * FROM #getInvoiceGroupTotalsByReport
+										  
    END;
 
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1011)
@@ -397,8 +397,15 @@ BEGIN
 		                                           @P_Order_By = NULL,                    -- varchar(50)
 		                                           @P_Eor_Id = @eor_id,                       -- tinyint
 		                                           @P_User_Id = @P_User_Id,                      -- int
-		                                           @P_Is_Gtn = NULL                     -- bit
-
+		                                           @P_Is_Gtn = 1                     -- bit
+	INSERT INTO #invoice_group_totals
+        (
+            Invoice_Group_Id,
+            Report_Id,
+            SP_Name,
+            Invoice_Total,
+            Sub_Report_Id
+        )
 	EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id,   -- bigint
 		                                   @P_Is_Feedetail = 1, -- smallint
 		                                   @P_Is_Bmp = 1,       -- smallint
