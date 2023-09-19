@@ -151,6 +151,7 @@ AS
 		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
 		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
 		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=0  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
+		AND ig.File_Reference_Id IS NULL
 		  AND DATEDIFF(HOUR,Ig.Hold_Release_On,GETDATE())>=2
 		  AND DATEDIFF(DAY,Ig.Hold_Release_On,GETDATE())<=2
 		  ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
