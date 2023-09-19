@@ -549,31 +549,17 @@ AS
         calc_rate
 		--,
   --      rate_type
+  DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('temodb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		 DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
 
-		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  END;
+
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		 BEGIN
-         
-         BEGIN TRY
-         BEGIN TRANSACTION IGT_transaction_audit_fees;
-         INSERT INTO CapsPay.Invoice_Group_Totals
-         (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Is_Deleted,
-            Created_On,
-            Created_By,
-			Sub_Report_Id
-         )
          SELECT 
             #bea2tx.Invoice_group_id AS Invoice_Group_Id,
             CASE when @P_ReportId=391 THEN 391
@@ -586,19 +572,12 @@ AS
 		   END AS Report_Id,
             'CapsPay.rp_transaction_audit_fees' AS SP_Name,
             SUM(ISNULL(#bea2tx.bill_amount,0)) AS Invoice_Total,
-            0 AS Is_Deleted,
-            GETDATE() AS Created_On,
-            @P_User_Id AS Created_By,
-			2 AS Sub_Report_Id
+            2 AS Sub_Report_Id
          FROM #bea2tx
          GROUP BY #bea2tx.Invoice_group_id;
-         COMMIT TRANSACTION IGT_transaction_audit_fees;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION IGT_transaction_audit_fees;
-             THROW;
-         END CATCH;
 		 END;
+		 ELSE
+         BEGIN
 
       --  final resultset
       SELECT *
@@ -611,7 +590,7 @@ AS
         state,
         calc_rate
         --rate_type
-
+		END;
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#BEA2Tx') IS NOT NULL
