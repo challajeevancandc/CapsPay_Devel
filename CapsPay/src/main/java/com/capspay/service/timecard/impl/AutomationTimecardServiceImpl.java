@@ -531,6 +531,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	@Override
 	public Long updateReviewedPayload(AutomationInput input ) throws Exception{
 		logger.info("AutomationTimercardService -> updateReviewedPayload");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();        
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
@@ -597,10 +598,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				}
 				
 			}else {
-				logger.error(batchId+" - Duplicate Invocation");
+				//logger.error(batchId+" - Duplicate Invocation");
+				commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "PayrollInput information is empty", input.getIpcpUser().toString());
 			}
 			
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			for(FileInputDto fileInputDto : fileInputIds) {
 				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
 						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
@@ -609,7 +612,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-			logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		

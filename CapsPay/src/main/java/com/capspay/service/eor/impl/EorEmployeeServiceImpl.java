@@ -3357,7 +3357,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					errorMessage = "Only one method can be used to divide payments. Please select all Flat or all Percentage splits";
 					return errorMessage;
 				}
-				if (onBoardingDirectDepositDto.getDirectDeposits().size() == 1 && ddSortDto.getSplitBy().equals("P") && ddSortDto.getPercentAmount() == 0) {
+				if (onBoardingDirectDepositDto.getDirectDeposits().size() == 1 && ddSortDto.getSplitBy().equals("P") && ddSortDto.getPercentAmount() < 100) {
 					ddSortDto.setPercentAmount(100);
 				}
 				if (ddSortDto.getSplitBy().equals("P")) {
@@ -3414,15 +3414,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 			// Checking percent amount
-			if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && totalPercent > 100) {
-				onBoardingDirectDepositDto.getDirectDeposits().get(2).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount()));
-			}else if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && totalPercent > 100) {
-				onBoardingDirectDepositDto.getDirectDeposits().get(1).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()));
-			}
-//			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
-//				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
-//				return errorMessage;
+//			if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && totalPercent > 100) {
+//				onBoardingDirectDepositDto.getDirectDeposits().get(2).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount()));
+//			}else if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && totalPercent > 100) {
+//				onBoardingDirectDepositDto.getDirectDeposits().get(1).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()));
 //			}
+			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
+				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
+				return errorMessage;
+			}
 			if((onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(1).getBankAccount())))
 				||(onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && (bankName.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankName()) && bankRouteNum.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankRoute()) && bankAccount.equalsIgnoreCase(onBoardingDirectDepositDto.getDirectDeposits().get(2).getBankAccount())))){
 				errorMessage = "Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated";
@@ -3437,7 +3437,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 		} else {
-			throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
+			errorMessage = "Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found";
 		}
 		return errorMessage;
 	}
