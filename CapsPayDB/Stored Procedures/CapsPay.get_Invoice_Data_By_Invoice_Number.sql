@@ -45,7 +45,8 @@ BEGIN
         invoiceTotal DECIMAL(18, 2),
         isInvoiceTotalMismatch BIT null,
         IsNetCalcError BIT null,
-        errors TINYINT null
+        errors TINYINT NULL,
+		userId VARCHAR(20)
     );
 
     INSERT INTO #invoicegroupdetails
@@ -65,7 +66,8 @@ BEGIN
         invoiceTotal,
         isInvoiceTotalMismatch,
         IsNetCalcError,
-        errors
+        errors,
+		userId 
     )
     SELECT ig.Invoice_Group_Id AS invoiceGroupId,
            IIF(ig.Status = 'Processed',
@@ -96,10 +98,12 @@ BEGIN
            ig.Invoice_Amount AS invoiceTotal,
            ig.Is_Invoice_Total_Mismatch AS isInvoiceTotalMismatch,
            ig.is_net_calc_error AS isNetCalcError,
-           0 AS errors
+           0 AS errors,
+		   sysuser.User_Id AS userId
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
-    WHERE ig.Is_Deleted = 0
+	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
+            WHERE ig.Is_Deleted = 0	
     GROUP BY IIF(ig.Status = 'Processed',
                  IIF(ig.Is_Sent_To_Accounting = 1,
                      'SENT TO GL',
@@ -125,7 +129,8 @@ BEGIN
              ig.Client_Id,
              ig.Invoice_Amount,
              ig.Is_Invoice_Total_Mismatch,
-             ig.is_net_calc_error;
+             ig.is_net_calc_error,
+			 sysuser.User_Id;
 
 
     UPDATE tmp
@@ -186,7 +191,8 @@ BEGIN
            IIF(status = 'Running', 0, ISNULL(invoiceTotal, 0)) AS invoiceTotal,
            ISNULL(isInvoiceTotalMismatch, 0) AS isInvoiceTotalMismatch,
            ISNULL(IsNetCalcError, 0) AS isNetCalcError,
-           ISNULL(errors, 0) AS errors
+           ISNULL(errors, 0) AS errors,
+		   ISNULL(UserId,'') AS userId		   
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId
