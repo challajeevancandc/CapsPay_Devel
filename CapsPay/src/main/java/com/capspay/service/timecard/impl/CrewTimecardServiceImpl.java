@@ -683,13 +683,27 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		/*expiry date warning*/
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
+		String message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title";
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
-		    crewTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
-			timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+		    crewTimecardDto.getMessageList().add(new MessageDto(1, message));			
+		}		
+		message = crewTimecardDto.getFirstName()+" "+crewTimecardDto.getLastName()+" - "+message;
+		TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+		timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+		timecardMessage.setComputeMessage(message);
+		timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+		timecardMessage.setSeverity("E");
+		timecardMessage.setUpdateUser(crewTimecardDto.getUpdateUser());
+		timecardMessage.setDeleted(0);
+		timecardMessage.setCreatedOn(DateUtil.getFullDate());
+		timecardMessage.setProcessType("HTG");
+		timecardMessageList.add(timecardMessage);		
 		}
-		}
+		timecardService.insertHtgMessages(timecardMessageList);
+		timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
 		}
 		
 	}catch(Exception e) {

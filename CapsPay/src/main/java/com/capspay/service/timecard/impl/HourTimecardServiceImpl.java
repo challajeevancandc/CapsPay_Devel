@@ -908,7 +908,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
 				timecardMessage.setComputeMessage(message);
 				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-				timecardMessage.setSeverity("W");
+				timecardMessage.setSeverity("E");
 				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
 				timecardMessage.setIsDeleted(0);
 				timecardMessage.setCreatedOn(DateUtil.getFullDate());
