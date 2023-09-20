@@ -40,6 +40,7 @@ public class InvoiceDataVO {
 	private int errors;
 	
 	private Long batchId;
+	private String userId;
 	
 	private Integer isInvoiceTotalMismatch=0;
 	
@@ -171,4 +172,13 @@ public class InvoiceDataVO {
 		this.batchId = batchId;
 	}
 	
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+		
 }
