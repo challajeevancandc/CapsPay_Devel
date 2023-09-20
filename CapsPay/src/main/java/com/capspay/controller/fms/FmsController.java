@@ -4081,22 +4081,24 @@ try {
 		
 		@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
-		MoveTimecardResponseDto moveTimecards(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser, String source) throws Exception {
-			if ("".equals(CommonUtil.nullCheck(timecardHeaderIds)) || "".equals(CommonUtil.nullCheck(source))
+		MoveTimecardResponseDto moveTimecards(List<Long> timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser, String source) throws Exception {
+			if ((timecardHeaderIds != null & timecardHeaderIds.size()>0) || "".equals(CommonUtil.nullCheck(source))
 					|| CommonUtil.nullCheck(sourceBatchId) == 0 || CommonUtil.nullCheck(targetBatchId) == 0
 					|| CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");			
 			}
+			StringBuilder timecards = new StringBuilder();
 			StringBuilder msg = new StringBuilder();
 			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
 			MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
 			String message = null;
 			try {
-				
-				timecardHeaderIds = escapeHtml(timecardHeaderIds);
-				
-				msg.append("timecardHeaderIds :").append(timecardHeaderIds);						
+				for(int i = 0; i<timecardHeaderIds.size(); i++) {
+					timecards.append(i==0 ? timecardHeaderIds.get(i) : ", "+timecardHeaderIds.get(i));
+				}
+							
+				msg.append("timecardHeaderIds :").append(timecards.toString());						
 				msg.append("\nsourceBatchId : ").append(sourceBatchId);
 				msg.append("\ntargetBatchId : ").append(targetBatchId);
 				msg.append("\nsource : ").append(source);
@@ -4109,7 +4111,7 @@ try {
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,updateUser);
 				
-				message = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+				message = timecardService.moveTimecardsToOtherBatch(timecards.toString(), sourceBatchId, targetBatchId, updateUser);
 				moveTimecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(message)) ? 1 :0 );
 				moveTimecardResponseDto.setMessage(message);
 				
