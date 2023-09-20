@@ -1641,6 +1641,9 @@ onSaveAutoClick : function() {
 					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
 					var errors = data[j].errors;
 					var userId = data[j].userId;
+					var payDate = data[j].payDate;
+					var creditTerms = data[j].creditTerms;
+					var warnings = data[j].warnings;
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
@@ -1652,6 +1655,9 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 						store.getAt(index).set('errors', errors);
 						store.getAt(index).set('userId', userId);
+						store.getAt(index).set('payDate', payDate);
+						store.getAt(index).set('creditTerms', creditTerms);
+						store.getAt(index).set('warnings', warnings);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {
