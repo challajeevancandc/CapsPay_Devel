@@ -183,7 +183,7 @@
      	EXEC capspay.usp_copy_locations #{projectId}, #{updateUser};
      </insert>
      
-     <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+     <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.LocationComboDto">
      	SELECT  DISTINCT
 		        loc.loc_name AS locationName,
 		        loc.loc_code AS locationCode,
