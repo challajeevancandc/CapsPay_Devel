@@ -2355,7 +2355,7 @@ public class FmsController extends ErrorHandlingController {
 				throw e;
 			}
 			return getContractTypeComboList;
-
+	 }
 	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source,Integer projectLocationId) throws Exception {
