@@ -44,6 +44,12 @@ public class InvoiceDataVO {
 	
 	private Integer isInvoiceTotalMismatch=0;
 	
+	private String payDate;
+	
+	private String creditTerms;
+	
+	private int warnings;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -178,6 +184,30 @@ public class InvoiceDataVO {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getPayDate() {
+		return payDate;
+	}
+
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
+	}
+
+	public String getCreditTerms() {
+		return creditTerms;
+	}
+
+	public void setCreditTerms(String creditTerms) {
+		this.creditTerms = creditTerms;
+	}
+
+	public int getWarnings() {
+		return warnings;
+	}
+
+	public void setWarnings(int warnings) {
+		this.warnings = warnings;
 	}
 
 		
