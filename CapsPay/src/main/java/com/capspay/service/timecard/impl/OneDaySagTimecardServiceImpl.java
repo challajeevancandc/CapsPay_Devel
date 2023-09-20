@@ -1233,10 +1233,23 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
-			oneDaySagHeaderDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
-			timecardsDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+			String message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title";
+			oneDaySagHeaderDto.getMessageList().add(new MessageDto(1, message));
+			message = oneDaySagHeaderDto.getFirstName()+" "+oneDaySagHeaderDto.getLastName()+" - "+message;
+			TimecardMessage timecardMessage = new TimecardMessage();
+			timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
+			timecardMessage.setComputeMessage(message);
+			timecardMessage.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+			timecardMessage.setSeverity("E");
+			timecardMessage.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+			timecardMessage.setIsDeleted(0);
+			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+			timecardMessage.setProcessType("HTG");
+			
+			timecardMsgeDao.insertTimecardMessageData(timecardMessage);			
 		}
 		}
+		timecardsDao.updateIsCalcError(oneDaySagHeaderDto.getTimecardHeaderId());
 		}
 		return oneDaySagHeaderDto;
 	}

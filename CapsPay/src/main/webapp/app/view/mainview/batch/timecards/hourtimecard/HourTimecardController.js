@@ -1620,11 +1620,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							fringeErrorStore.load(function(records, operation, success) {
                                 if (success) {
                                     if (fringeErrorStore.getCount() > 0) {
-                                        for (var i=0; i<fringeErrorStore.getCount(); i++) {
+                                        for (var i=0; i<fringeErrorStore.data.length; i++) {
                                             if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
                                                 fringeErrorStore.splice(i,1);
-                                            }
-                                        }
+                                            }                                             
+			                                 if (fringeErrorStore.data.items[i].get('computeMessage').indexOf('is expired. Please select another job title') > 0) {
+		                                        fringeErrorStore.data.splice(i,1);
+		                                        i--;
+			                                 }                                          
+                                        }                                         
                                     }
                                 }
                             });

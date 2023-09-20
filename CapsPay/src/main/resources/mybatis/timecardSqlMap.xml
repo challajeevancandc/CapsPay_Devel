@@ -811,7 +811,22 @@
     <select id="updatingIsCalcError" parameterType = "java.util.Map">
     	EXEC CapsPay.usp_update_onboarding_review_flags #{ssn}, #{batchId}, #{updateUser};
     </select>
-      <select id="checkJobTitleExpiry" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
+      <select id="checkJobTitleExpiryForHourCard" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
+    	SELECT  DISTINCT 
+    	tcg.Timecard_Header_Id AS timecardHeaderId,
+    	iif(occ.Expiry_Date BETWEEN tcg.Work_Start_Date AND tcg.Work_End_Date,Dateadd(dd,1 , occ.Expiry_Date),tcg.Work_Start_Date) AS workStartDate,
+		tcg.Work_End_Date AS workEndDate,
+    	occ.Description AS jobTitle
+        FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK) 
+        JOIN CapsPay.Hg_Schedule_Occupation occ WITH (NOLOCK)  ON occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+        WHERE tcg.Timecard_Header_Id=#{timecardHeaderId}
+         AND tcg.Is_Deleted=0
+		 AND occ.Is_Deleted=0
+        AND tcg.Pay_Type_Code NOT LIKE 'FR%'
+        AND occ.Expiry_Date <![CDATA[<]]> tcg.Work_End_Date		
+	    AND isnull(occ.Expiry_Date, '') != tcg.Work_End_Date; 
+    </select>
+    <select id="checkJobTitleExpiry" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
     	SELECT  DISTINCT 
     	tcg.Timecard_Header_Id AS timecardHeaderId,
     	tcg.Work_Start_Date AS workStartDate,
