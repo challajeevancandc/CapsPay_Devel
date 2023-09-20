@@ -102,6 +102,7 @@ import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.TestConsumerInputDto;
 import com.capspay.dto.htgmediaweb.BankDTO;
 import com.capspay.dto.projects.BatchDto;
@@ -120,6 +121,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.TcHtgLog;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -4167,4 +4169,22 @@ try {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
 			return calculateTimecardResponse;
 		}
+		
+		@RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<InvoiceGroupTotals> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {	
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+			List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+			invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId,userId);			 
+			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+				 if(results!=null && !results.isEmpty()) {
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+				 }
+			 }else {
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }		
+		 return results;
+	 }
 } 
