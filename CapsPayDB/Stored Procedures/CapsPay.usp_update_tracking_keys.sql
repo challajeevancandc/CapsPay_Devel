@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_update_tracking_keys
+CREATE PROCEDURE CapsPay.usp_update_tracking_keys 
 (@P_Timecard_Header_Id BIGINT)
 AS
 BEGIN
@@ -572,6 +572,198 @@ BEGIN
         INNER JOIN #timecard_deduction_tracking_keys tk
             ON tk.Timecard_Deduction_Id = tcded.Timecard_Deduction_Id
                AND tcded.Is_Deleted = 0;
+
+			    ---Updating Timecard billing Tables  
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tdtk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tdtk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tdtk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tdtk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+			    ---Updating Fringe Tables  
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tdtk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Fringe tcbt
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+               AND tcbt.Is_Deleted = 0;
+
+
+    UPDATE tcbt
+    SET tcbt.Tk1_Val = COALESCE(tk.tcd_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tk.tcd_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tk.tcd_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tk.tcd_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tk.tcd_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tk.tcd_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tk.tcd_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tk.tcd_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tk.tcd_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = COALESCE(tk.tcd_tk10_Value, tcbt.Tk10_Val),
+        tcbt.Updated_By = tk.Created_by,
+        tcbt.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Fringe tcbt
+        INNER JOIN #timecard_day_tracking_keys tk
+            ON tk.Timecard_Day_Id = tcbt.Timecard_Day_Id
+               AND tcbt.Is_Deleted = 0;
 
     DROP TABLE IF EXISTS #timecard_header_tracking_keys;
     DROP TABLE IF EXISTS #timecard_day_tracking_keys;
