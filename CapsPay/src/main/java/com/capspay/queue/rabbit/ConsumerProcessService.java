@@ -245,12 +245,7 @@ public class ConsumerProcessService {
 		try {
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
-				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
-				
-				//Delete invoiceGroupDetails Total
-				//gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
-
-				//logger.debug("Invoice Group Id in the GTN Process " + invoiceGroupId);
+				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();				
 				commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id in the GTN Process"+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				//logger.debug("Completed Update Invoice Process Status :" + invoiceGroupId);
@@ -260,7 +255,18 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "GTN", "Invoice group with pension adjustment flag"+isPensionAdjustment , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());
+				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());	
+				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());					
+				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+					 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+					 if(results!=null && !results.isEmpty()) {
+						 commonDao.saveAPILog(methodName, "GTN", "Invoice Total results saved successfully "+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
+					 }
+				 }else {
+					 commonDao.saveAPILog(methodName, "GTN", "Invoice Total results are empty "+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
+				 }			
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
@@ -269,19 +275,13 @@ public class ConsumerProcessService {
 				//logger.debug("Invoice Group Id in the Invoice Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "INVOICE", "Invoice Group Id in the Invoice Process "+invoiceGroupId,  preInvoiceAuditDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
-				//preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceAuditDto.getUpdateUser());
-				//gtnCalculationDao.getInvoiceTotalCompare(preInvoiceAuditDto.getInvoiceGroupId(),preInvoiceAuditDto.getUpdateUser());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
 				invoiceGroupId = preInvoice.getInvoiceGroupId();
 				//logger.debug("Invoice Group Id in the Report Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				//new dao call
-				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);
-				/*
-				 * if(CommonUtil.nullCheck(isfinalized)==0) { //Delete invoiceGroupDetails Total
-				 * gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId); }
-				 */
+				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);				
 				if(preInvoice.getProcessState() == 1) {
 					gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				} else {
@@ -291,6 +291,17 @@ public class ConsumerProcessService {
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 				if(CommonUtil.nullCheck(isfinalized)==0) {
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoice.getUpdateUser());
+				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),preInvoice.getUpdateUser());
+				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+					results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+					 if(results!=null && !results.isEmpty()) {
+						 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results saved successfully "+invoiceGroupId ,preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+					 }
+				 }else {
+					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+				 }
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),preInvoice.getUpdateUser());
 				}
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
@@ -301,14 +312,22 @@ public class ConsumerProcessService {
 				this.printChecks(printJobs);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
-				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
-				//Delete invoiceGroupDetails Total
-				//gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
-				//logger.debug("Invoice Group Id in the Rerun Process " + invoiceGroupId);
+				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();				
 				commonDao.saveAPILog(methodName, "RERUNGTN", "Invoice Group Id in the Rerun Process " + invoiceGroupId,  invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, invoiceGroupDto.getUpdateUser());
+				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser());
+				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+					 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+					 if(results!=null && !results.isEmpty()) {
+						 commonDao.saveAPILog(methodName, "RERUN", "Invoice Total results saved successfully "+invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+					 }
+				 }else {
+					 commonDao.saveAPILog(methodName, "RERUN", "Invoice Total results are empty "+invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+				 }
 				gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				if(StringUtils.isNotEmpty(messageData)) {

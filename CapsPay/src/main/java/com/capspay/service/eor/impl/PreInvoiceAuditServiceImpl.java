@@ -502,6 +502,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
+		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
+		if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+			invoiceTotalsresult = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+		 }			
 		gtnCalculationDao.getInvoiceTotalCompare(batchInfo.getInvoiceGroupId(),updateUser);
 		return result;
 	}
