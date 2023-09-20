@@ -852,16 +852,7 @@
 		EXEC CapsPay.usp_invoice_total_compare #{invoiceGroupId},#{updateUser};
 	 </select>
 	  <update id="deleteInvoiceGroupDetails" parameterType="java.util.Map">
-	  ;WITH IGT_ID
-       AS (SELECT igt.Invoice_Group_Totals_Id
-       FROM CapsPay.Invoice_Group_Totals igt WITH (NOLOCK)
-       WHERE igt.Invoice_Group_Id = #{invoiceGroupId}
-       AND igt.Is_Deleted = 0)
-       UPDATE IGT
-       SET IGT.Is_Deleted = 1
-       FROM CapsPay.Invoice_Group_Totals IGT
-       JOIN IGT_ID ig
-       ON ig.Invoice_Group_Totals_Id = IGT.Invoice_Group_Totals_Id;
+	  EXEC CapsPay.usp_delete_invoice_group_totals #{invoiceGroupId};
 	</update>
 	<select id="checkFinalizeStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT ISNULL(Is_Finalized, 0) AS iSFinalized FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
