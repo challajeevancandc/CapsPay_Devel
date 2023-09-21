@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_summary]  @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
                                                   @P_Invoice_Group_From VARCHAR(50),
@@ -2068,7 +2068,7 @@ AS
       --  final aggregated, sorted output
       --  --------------------------
 
-DECLARE @ig_totals_sp_call BIT=0;
+DECLARE @ig_totals_sp_call BIT=1;
 	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
 	  BEGIN
 
@@ -2079,14 +2079,30 @@ DECLARE @ig_totals_sp_call BIT=0;
 
 	  IF(@ig_totals_sp_call=1 AND @P_Is_Gtn =1)
 	  BEGIN
+	  INSERT INTO CapsPay.Invoice_Group_Totals
+	  (
+	      Invoice_Group_Id,
+	      Report_Id,
+	      SP_Name,
+	      Invoice_Total,
+	      Is_Deleted,
+	      Created_On,
+	      Created_By,
+	      Sub_Report_Id,
+	      Updated_On
+	  )
 		SELECT 
-		idinvoice_group AS Invoice_Group_Id,
+		t.idinvoice_group AS Invoice_Group_Id,
 		878 AS Report_Id,
 		'capspay.rp_cost_code_summary' AS SP_Name,
-		SUM(t.line_total) AS Invoice_Total,
-		NULL AS Sub_Report_Id
+		SUM(ISNULL(t.line_total,0)) AS Invoice_Total,
+	     0 AS  Is_Deleted,
+	     GETDATE() AS  Created_On,
+	     @P_User_Id AS  Created_By,
+		NULL AS Sub_Report_Id,
+		NULL AS Updated_On
 		 FROM #tmp_result t
-		 GROUP BY idinvoice_group
+		 GROUP BY t.idinvoice_group
 	END;
 	ELSE 
 	BEGIN
