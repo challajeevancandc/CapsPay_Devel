@@ -1114,95 +1114,104 @@ public class FmsController extends ErrorHandlingController {
 					 try 
 					 {
 						 if(batchStatus.equalsIgnoreCase("Completed-ING")) {
-								ObjectMapper mapper = new ObjectMapper();
-								List<PayrollInputDataDto> employeeFormDDData = batchDao.getDDPayrollInputDataByBatchId(batchId);
-								if(!employeeFormDDData.isEmpty() && employeeFormDDData.size() > 0 ) {
-									 Map<String, List<OnboardingDirectDepositDetailsDto>> eorEmployeePayrollMap = new HashMap<String, List<OnboardingDirectDepositDetailsDto>>();
-									 Map<String, OnboardingEmployeeDirectDepositFormDto> ddFormDtoMap = new HashMap<String, OnboardingEmployeeDirectDepositFormDto>();
-									 Map<String, List<OnboardingEmployeeDirectDepositFormDto>> ddFormDtoMap2 = new HashMap<String, List<OnboardingEmployeeDirectDepositFormDto>>();
-									 List<OnboardingDirectDepositDetailsDto> detailsDtoList = new ArrayList<OnboardingDirectDepositDetailsDto>();
-									 PayrollInput payrollInput = null;
-									 Set<String> testSSN = new HashSet<String>();
-									 for(PayrollInputDataDto ddList2 : employeeFormDDData) {					 
-										EmployeeFormDataDto onBoardingEmployeeDataDto2 = null;
-										onBoardingEmployeeDataDto2 = mapper.readValue(ddList2.getPayrollInput(), EmployeeFormDataDto.class);
-										OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto3 = null;
-										PackageTrackingDetailsDto packageTrackingDetailsDto = null;
-										packageTrackingDetailsDto = onBoardingEmployeeDataDto2.getPackageTrackingDetailsDto();
-										onBoardingDDDataDto3 = onBoardingEmployeeDataDto2.getDdFormDto();
-										onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
-										onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
-										Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
-										if(CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn()).isEmpty()) {
-											if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
-												 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
-												 onBoardingDDDtoList.add(onBoardingDDDataDto3);
-												 ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn(), onBoardingDDDtoList);
-										    }else {
-										    	List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
-										    	onBoardingDDDtoList.add(onBoardingDDDataDto3);
-										    	ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()).addAll(onBoardingDDDtoList);
-									        }
-											for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
-												String effectiveDate = ddDetailsList.getEffectiveDate();
-												String terminationDate = ddDetailsList.getTerminationDate();
-												if(effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
-													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
-												}else if(effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
-													testSSN.add(onBoardingDDDataDto3.getSsn());
-												}
-												if(effectiveDate == null && terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
-													onBoardingDDDataDto3.setIsDirectDepositActive(0);								
-												}else if(effectiveDate == null && terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "Invalid Termination Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
-													testSSN.add(onBoardingDDDataDto3.getSsn());
-												}
+						 	ObjectMapper mapper = new ObjectMapper();
+							List<PayrollInputDataDto> employeeFormDDData = batchDao.getDDPayrollInputDataByBatchId(batchId);
+							if(!employeeFormDDData.isEmpty() && employeeFormDDData.size() > 0 ) {
+								 Map<String, List<OnboardingDirectDepositDetailsDto>> eorEmployeePayrollMap = new HashMap<String, List<OnboardingDirectDepositDetailsDto>>();
+								 Map<String, OnboardingEmployeeDirectDepositFormDto> ddFormDtoMap = new HashMap<String, OnboardingEmployeeDirectDepositFormDto>();
+								 Map<String, List<OnboardingEmployeeDirectDepositFormDto>> ddFormDtoMap2 = new HashMap<String, List<OnboardingEmployeeDirectDepositFormDto>>();
+								 List<OnboardingDirectDepositDetailsDto> detailsDtoList = new ArrayList<OnboardingDirectDepositDetailsDto>();
+								 PayrollInput payrollInput = null;
+								 Set<String> testSSN = new HashSet<String>();
+								 for(PayrollInputDataDto ddList2 : employeeFormDDData) {					 
+									EmployeeFormDataDto onBoardingEmployeeDataDto2 = null;
+									onBoardingEmployeeDataDto2 = mapper.readValue(ddList2.getPayrollInput(), EmployeeFormDataDto.class);
+									OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto3 = null;
+									PackageTrackingDetailsDto packageTrackingDetailsDto = null;
+									packageTrackingDetailsDto = onBoardingEmployeeDataDto2.getPackageTrackingDetailsDto();
+									onBoardingDDDataDto3 = onBoardingEmployeeDataDto2.getDdFormDto();
+									onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
+									onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+									Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
+									if(CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn()).isEmpty()) {
+										if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
+											 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
+											 onBoardingDDDtoList.add(onBoardingDDDataDto3);
+											 ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn(), onBoardingDDDtoList);
+									    }else {
+									    	List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
+									    	onBoardingDDDtoList.add(onBoardingDDDataDto3);
+									    	ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()).addAll(onBoardingDDDtoList);
+								        }
+										for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
+											if(!ddDetailsList.getComments().isEmpty()){
+												batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 											}
-											if (onBoardingDDDataDto3.getIsDDReviewRequired() == 1 || onBoardingDDDataDto3.getIsDDSkipped() == 1){
+											String effectiveDate = ddDetailsList.getEffectiveDate();
+											String terminationDate = ddDetailsList.getTerminationDate();
+											if(effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+												onBoardingDDDataDto3.setIsDirectDepositActive(1);								
+											}else if(effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+												batchDao.saveFileReviewLog(fileInputId, "Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												testSSN.add(onBoardingDDDataDto3.getSsn());
-												batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
-												
-											}						
-										}else {
-											batchDao.saveFileReviewLog(fileInputId, "Invalid SSN From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
-										}						
-									 }
-									 for(String s : testSSN) {
-										 ddFormDtoMap2.remove(s);
-									 }
-									
-									 for(Entry<String,List<OnboardingEmployeeDirectDepositFormDto>> ddNewPayload : ddFormDtoMap2.entrySet()) {						
-										List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDataDto = ddNewPayload.getValue();					
-										for(OnboardingEmployeeDirectDepositFormDto dd : onBoardingDDDataDto) {
-											OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto2 = new OnboardingEmployeeDirectDepositFormDto();	
-											BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
-											onBoardingDDDataDto2.setDirectDeposits(null);					
-											detailsDtoList = dd.getDirectDeposits();
-											ddFormDtoMap.put(dd.getSsn(), onBoardingDDDataDto2);						
-											if (!eorEmployeePayrollMap.containsKey(dd.getSsn())) {
-												List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
-												detailsDtoList2.addAll(detailsDtoList);
-												eorEmployeePayrollMap.put(dd.getSsn(), detailsDtoList2);
-									        }else {
-									        	List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
-												detailsDtoList2.addAll(detailsDtoList);
-									        	eorEmployeePayrollMap.get(dd.getSsn()).addAll(detailsDtoList2);
-									        }
-										}					
-									 }
-									 
-									 for (Entry<String, OnboardingEmployeeDirectDepositFormDto> entry : ddFormDtoMap.entrySet()) {					 
-										 for (Entry<String, List<OnboardingDirectDepositDetailsDto>> entry1 : eorEmployeePayrollMap.entrySet()) {
-											 	if(entry1.getKey().equals(entry.getKey())){
-											 		entry.getValue().setDirectDeposits(entry1.getValue());
-										 			payrollInput = commonDao.getEntityById(PayrollInput.class, entry.getValue().getPayrollInputId());
-											 		this.saveOrUpdateDDByForm(entry.getValue(), payrollInput);										 								 		
-											 	}						 
 											}
-										 }
-								     }							
-							 	}
+											if(effectiveDate == null && terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+												onBoardingDDDataDto3.setIsDirectDepositActive(0);								
+											}else if(effectiveDate == null && terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+												batchDao.saveFileReviewLog(fileInputId, "Invalid Termination Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												testSSN.add(onBoardingDDDataDto3.getSsn());
+											}
+										}
+										if (onBoardingDDDataDto3.getIsDDSkipped() == 1){
+											testSSN.add(onBoardingDDDataDto3.getSsn());
+											batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+										}else if(onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
+											batchDao.saveFileReviewLog(fileInputId, "DD Review Required"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+										}						
+									}else {
+										batchDao.saveFileReviewLog(fileInputId, "Invalid SSN From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+										for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
+											if(!ddDetailsList.getComments().isEmpty()){
+												batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											}
+										}
+									}						
+								 }
+								 for(String s : testSSN) {
+									 ddFormDtoMap2.remove(s);
+								 }
+								
+								 for(Entry<String,List<OnboardingEmployeeDirectDepositFormDto>> ddNewPayload : ddFormDtoMap2.entrySet()) {						
+									List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDataDto = ddNewPayload.getValue();					
+									for(OnboardingEmployeeDirectDepositFormDto dd : onBoardingDDDataDto) {
+										OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto2 = new OnboardingEmployeeDirectDepositFormDto();	
+										BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
+										onBoardingDDDataDto2.setDirectDeposits(null);					
+										detailsDtoList = dd.getDirectDeposits();
+										ddFormDtoMap.put(dd.getSsn(), onBoardingDDDataDto2);						
+										if (!eorEmployeePayrollMap.containsKey(dd.getSsn())) {
+											List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+											detailsDtoList2.addAll(detailsDtoList);
+											eorEmployeePayrollMap.put(dd.getSsn(), detailsDtoList2);
+								        }else {
+								        	List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+											detailsDtoList2.addAll(detailsDtoList);
+								        	eorEmployeePayrollMap.get(dd.getSsn()).addAll(detailsDtoList2);
+								        }
+									}					
+								 }
+								 
+								 for (Entry<String, OnboardingEmployeeDirectDepositFormDto> entry : ddFormDtoMap.entrySet()) {					 
+									 for (Entry<String, List<OnboardingDirectDepositDetailsDto>> entry1 : eorEmployeePayrollMap.entrySet()) {
+										 	if(entry1.getKey().equals(entry.getKey())){
+										 		entry.getValue().setDirectDeposits(entry1.getValue());
+									 			payrollInput = commonDao.getEntityById(PayrollInput.class, entry.getValue().getPayrollInputId());
+										 		this.saveOrUpdateDDByForm(entry.getValue(), payrollInput);										 								 		
+										 	}						 
+										}
+									 }
+							     }							
+						 	}
 						commonDao.saveAPILog(methodName,"Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId); 
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
 						String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
@@ -2524,7 +2533,7 @@ public class FmsController extends ErrorHandlingController {
 				payrollInput.setPayrollInputSent(employeeDDDataList);
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Errored.getStatus()+" due to validation, failed", batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Errored.getStatus()+" for this SSN : "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | due to validation errors : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage;
 			}else {
 				List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
