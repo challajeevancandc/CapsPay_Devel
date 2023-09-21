@@ -2068,7 +2068,7 @@ AS
       --  final aggregated, sorted output
       --  --------------------------
 
-DECLARE @ig_totals_sp_call BIT=1;
+DECLARE @ig_totals_sp_call BIT=0;
 	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
 	  BEGIN
 
