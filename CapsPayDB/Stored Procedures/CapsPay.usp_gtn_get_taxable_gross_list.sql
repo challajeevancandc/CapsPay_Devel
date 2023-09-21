@@ -45,7 +45,8 @@ AS
 				 isCfwtExempt,
 				 isFicaAndMedExempt,
 				 isSDIExempt,
-				 Work_State
+				 Work_State,
+				 Timecard_Gross_Id
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -64,7 +65,8 @@ AS
 							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
-							 tcg.Work_State
+							 tcg.Work_State,
+		                     tcg.Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -107,7 +109,8 @@ AS
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
-							 loc.loc_state AS Work_state
+							 loc.loc_state AS Work_state,
+		                     NULL AS Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -156,7 +159,8 @@ AS
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
-							loc.loc_state AS Work_state
+							loc.loc_state AS Work_state,
+							NULL AS Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -207,7 +211,7 @@ DROP TABLE IF EXISTS #tmp
                  tch.eor_employee_id,
                  cl.eor_id,
                  0 AS IsCalculated,
-                 0 AS SickTimeHours,
+                 CONVERT(DECIMAL(9,2),0) AS SickTimeHours,
                  pt.is_sicktime_accrual
       INTO       #tmp
       FROM       CapsPay.Pa_Batch pb
@@ -278,7 +282,7 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       SET    tcg.pay_units = #tmp.sick_time_hours,
 	         tcg.actual_work_hours= #tmp.sick_time_hours
       FROM   #tmp_gross_lines tcg
-             JOIN #tmp ON #tmp.Timecard_Header_Id = tcg.Timecard_Header_Id
+             JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
       WHERE  tcg.Work_State ='OR'
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
