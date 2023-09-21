@@ -295,7 +295,7 @@ public class ConsumerProcessService {
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoice.getUpdateUser());
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
-				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),preInvoice.getUpdateUser());
+				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 					results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
 					 if(results!=null && !results.isEmpty()) {
@@ -304,7 +304,7 @@ public class ConsumerProcessService {
 				 }else {
 					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				 }
-				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),preInvoice.getUpdateUser());
+				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				}
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
