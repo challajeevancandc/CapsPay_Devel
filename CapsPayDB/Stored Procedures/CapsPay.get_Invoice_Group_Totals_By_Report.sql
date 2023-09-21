@@ -20,6 +20,12 @@ BEGIN
                 WHERE Invoice_Group_Id = @P_Invoice_Group_Id
             );
 
+			IF ISNULL(@P_User_Id,0)=0
+        SET @P_User_Id = (SELECT Updated_By
+		FROM CapsPay.Pr_Invoice_Group 
+		WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		)
+
     DROP TABLE IF EXISTS #getInvoiceGroupTotalsByReport;
 
     SELECT 1 AS gatherTotals
@@ -181,7 +187,7 @@ BEGIN
 			                                      @P_Ssn_To = NULL,                      -- varchar(10)
 			                                      @P_Invoice_Date_From = NULL, -- date
 			                                      @P_Invoice_Date_To = NULL,   -- date
-			                                      @P_Aggregate_By = NULL,                -- varchar(50)
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
 			                                      @P_Eor_Id = @eor_id,                       -- tinyint
 			                                      @P_User_Id = @P_User_Id,                      -- int
 			                                      @P_Is_Gtn_Process = NULL,            -- bit
@@ -241,7 +247,7 @@ BEGIN
 			                                      @P_Ssn_To = NULL,                      -- varchar(10)
 			                                      @P_Invoice_Date_From = NULL, -- date
 			                                      @P_Invoice_Date_To = NULL,   -- date
-			                                      @P_Aggregate_By = NULL,                -- varchar(50)
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
 			                                      @P_Eor_Id = @eor_id,                       -- tinyint
 			                                      @P_User_Id = @P_User_Id,                      -- int
 			                                      @P_Is_Gtn_Process = NULL,            -- bit
@@ -393,7 +399,7 @@ BEGIN
 		                                           @P_Invoice_Date_To = NULL,           -- date
 		                                           @P_Work_Date_From = NULL,            -- date
 		                                           @P_Work_Date_To = NULL,              -- date
-		                                           @P_Aggregate_By = NULL,                -- varchar(50)
+		                                           @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                           @P_Order_By = NULL,                    -- varchar(50)
 		                                           @P_Eor_Id = @eor_id,                       -- tinyint
 		                                           @P_User_Id = @P_User_Id,                      -- int
@@ -436,7 +442,7 @@ BEGIN
 		                                       @P_Invoice_Date_To = NULL,   -- date
 		                                       @P_Work_Date_From = NULL,    -- date
 		                                       @P_Work_Date_To = NULL,      -- date
-		                                       @P_Aggregate_By = NULL,                -- varchar(50)
+		                                       @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                       @P_Order_By = NULL,                    -- varchar(50)
 		                                       @P_Eor = @eor_id,                          -- tinyint
 		                                       @P_User_Id = @P_User_Id,                      -- int
@@ -484,7 +490,7 @@ BEGIN
 		                                @P_Ssn_To = NULL,                 -- varchar(50)
 		                                @P_Work_State = NULL,             -- varchar(50)
 		                                @P_Res_State = NULL,              -- varchar(50)
-		                                @P_Aggregate_By = NULL,           -- varchar(50)
+		                                @P_Aggregate_By = 'Invoice',           -- varchar(50)
 		                                @P_Eor = @eor_id,                     -- bigint
 		                                @P_User_Id = @P_User_Id,                 -- bigint
 		                                @P_Report_id = 0,               -- int
@@ -517,7 +523,7 @@ BEGIN
 		                                    @P_Work_Date_To = NULL,       -- varchar(50)
 		                                    @P_Ssn_From = NULL,           -- varchar(50)
 		                                    @P_Ssn_To = NULL,             -- varchar(50)
-		                                    @P_Aggregate_By = NULL,       -- varchar(50)
+		                                    @P_Aggregate_By = 'Invoice',       -- varchar(50)
 		                                    @P_Print_Params = NULL,        -- smallint
 		                                    @P_Eor = @eor_id,                 -- bigint
 		                                    @P_User_Id = @P_User_Id,             -- bigint
@@ -552,7 +558,7 @@ BEGIN
 		                                @P_Ssn_To = NULL,                 -- varchar(50)
 		                                @P_Work_State = NULL,             -- varchar(50)
 		                                @P_Res_State = NULL,              -- varchar(50)
-		                                @P_Aggregate_By = NULL,           -- varchar(50)
+		                                @P_Aggregate_By = 'Invoice',           -- varchar(50)
 		                                @P_Eor = @eor_id,                     -- bigint
 		                                @P_User_Id = @P_User_Id,                 -- bigint
 		                                @P_Report_id = 1,               -- int
@@ -585,7 +591,7 @@ BEGIN
 		                                 @P_Invoice_Date_To = NULL,   -- date
 		                                 @P_Work_Date_From = NULL,    -- date
 		                                 @P_Work_Date_To = NULL,      -- date
-		                                 @P_Aggregate_By = NULL,                -- varchar(50)
+		                                 @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                 @P_Print_Params = NULL,                -- varchar(1)
 		                                 @P_Eor_Id = @eor_id,                       -- tinyint
 		                                 @P_User_Id = @P_User_Id,                      -- int
@@ -620,7 +626,7 @@ BEGIN
 		                                     @P_Invoice_Date_To = NULL,   -- date
 		                                     @P_Work_Date_From = NULL,    -- date
 		                                     @P_Work_Date_To = NULL,      -- date
-		                                     @P_Aggregate_By = NULL,                -- varchar(50)
+		                                     @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                     @P_Print_Params = NULL,                -- varchar(1)
 		                                     @P_Eor_Id = @eor_id,                       -- tinyint
 		                                     @P_User_Id = @P_User_Id,                      -- int
@@ -655,7 +661,7 @@ BEGIN
 		                             @P_Invoice_Date_To = NULL,   -- date
 		                             @P_Work_Date_From = NULL,    -- date
 		                             @P_Work_Date_To = NULL,      -- date
-		                             @P_Aggregate_By = NULL,                -- varchar(50)
+		                             @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                             @P_Print_Params = NULL,                -- varchar(1)
 		                             @P_Eor_Id = @eor_id,                       -- tinyint
 		                             @P_User_Id = @P_User_Id,                      -- int
@@ -690,7 +696,7 @@ BEGIN
 		                                 @P_Invoice_Date_To = NULL,   -- date
 		                                 @P_Work_Date_From = NULL,    -- date
 		                                 @P_Work_Date_To = NULL,      -- date
-		                                 @P_Aggregate_By = NULL,                -- varchar(50)
+		                                 @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                 @P_Print_Params = NULL,              -- bit
 		                                 @P_Eor_Id = @eor_id,                       -- tinyint
 		                                 @P_User_Id = @P_User_Id,                      -- int
@@ -725,7 +731,7 @@ BEGIN
 		                                  @P_Invoice_Date_To = NULL,   -- date
 		                                  @P_Work_Date_From = NULL,    -- date
 		                                  @P_Work_Date_To = NULL,      -- date
-		                                  @P_Aggregate_By = NULL,                -- varchar(50)
+		                                  @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                  @P_Print_Params = NULL,              -- bit
 		                                  @P_Eor_Id = @eor_id,                       -- tinyint
 		                                  @P_User_Id = @P_User_Id,                      -- int
@@ -760,7 +766,7 @@ BEGIN
 		                                @P_Invoice_Date_To = NULL,   -- date
 		                                @P_Work_Date_From = NULL,    -- date
 		                                @P_Work_Date_To = NULL,      -- date
-		                                @P_Aggregate_By = NULL,                -- varchar(50)
+		                                @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                @P_Print_Params = NULL,                -- varchar(1)
 		                                @P_Eor_Id = @eor_id,                       -- tinyint
 		                                @P_User_Id = @P_User_Id,                      -- int
@@ -795,7 +801,7 @@ BEGIN
 		                                  @P_Invoice_Date_To = NULL,   -- date
 		                                  @P_Work_Date_From =NULL,    -- date
 		                                  @P_Work_Date_To = NULL,      -- date
-		                                  @P_Aggregate_By = NULL,                -- varchar(50)
+		                                  @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                  @P_Print_Params = NULL,                -- varchar(1)
 		                                  @P_Eor_Id = @eor_id,                       -- tinyint
 		                                  @P_User_Id = @P_User_Id,                      -- int
@@ -803,7 +809,7 @@ BEGIN
 		                                  @P_Is_Gtn_Process = 1,               -- tinyint
 		                                  @P_Is_Gtn = 1                     -- bit
 		END;
-
+		/*
 		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 878)
     BEGIN
         INSERT INTO #invoice_group_totals
@@ -828,13 +834,13 @@ BEGIN
 		                                     @P_Invoice_Date_To = NULL,    -- varchar(50)
 		                                     @P_Work_Date_From = NULL,     -- varchar(50)
 		                                     @P_Work_Date_To = NULL,       -- varchar(50)
-		                                     @P_Aggregate_By = NULL,       -- varchar(50)
+		                                     @P_Aggregate_By = 'Invoice',       -- varchar(50)
 		                                     @P_Print_Params = NULL,       -- varchar(1)
 		                                     @P_Eor = @eor_id,                 -- bigint
 		                                     @P_User_Id = @P_User_Id,             -- bigint
 		                                     @P_Is_Gtn = 1            -- bit
 		END;
-
+		*/
 		 IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1069)
     BEGIN
         INSERT INTO #invoice_group_totals
@@ -919,7 +925,7 @@ BEGIN
 			                                      @P_Ssn_To = NULL,                      -- varchar(10)
 			                                      @P_Invoice_Date_From = NULL, -- date
 			                                      @P_Invoice_Date_To = NULL,   -- date
-			                                      @P_Aggregate_By = NULL,                -- varchar(50)
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
 			                                      @P_Eor_Id = @eor_id,                       -- tinyint
 			                                      @P_User_Id = @P_User_Id,                      -- int
 			                                      @P_Is_Gtn_Process = NULL,            -- bit
@@ -979,7 +985,7 @@ BEGIN
 			                                      @P_Ssn_To = NULL,                      -- varchar(10)
 			                                      @P_Invoice_Date_From = NULL, -- date
 			                                      @P_Invoice_Date_To = NULL,   -- date
-			                                      @P_Aggregate_By = NULL,                -- varchar(50)
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
 			                                      @P_Eor_Id = @eor_id,                       -- tinyint
 			                                      @P_User_Id = @P_User_Id,                      -- int
 			                                      @P_Is_Gtn_Process = NULL,            -- bit
@@ -1038,7 +1044,7 @@ BEGIN
 			                                      @P_Ssn_To = NULL,                      -- varchar(10)
 			                                      @P_Invoice_Date_From = NULL, -- date
 			                                      @P_Invoice_Date_To = NULL,   -- date
-			                                      @P_Aggregate_By = NULL,                -- varchar(50)
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
 			                                      @P_Eor_Id = @eor_id,                       -- tinyint
 			                                      @P_User_Id = @P_User_Id,                      -- int
 			                                      @P_Is_Gtn_Process = NULL,            -- bit
@@ -1068,12 +1074,15 @@ BEGIN
 		                                            @P_Ssn_From = NULL,                    -- varchar(10)
 		                                            @P_Ssn_To = NULL,                      -- varchar(10)
 		                                            @P_Invoice_Date_From = NULL, -- date
-		                                            @P_Invoice_Date_To=NULL,                -- varchar(50)
+		                                            @P_Invoice_Date_To = NULL,   -- date
+		                                            @P_Aggregate_By = 'Invoice',                -- varchar(50)
 		                                            @P_Eor_Id = @eor_id,                       -- tinyint
 		                                            @P_User_Id = @P_User_Id,                      -- int
 		                                            @P_Report_Id = 0,                    -- tinyint
 		                                            @P_Is_Gtn_Process = 1,            -- bit
 		                                            @P_Is_Gtn = 1                     -- bit
+	
+		
 		END;
 
 		
