@@ -2553,6 +2553,7 @@ public class FmsController extends ErrorHandlingController {
 							EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto = new EorEmployeeDirectDepositDto();
 							onboardingDtoList.setEorEmployeeId(empId.getEorEmployeeId());							
 							BeanUtils.copyProperties(onboardingDtoList, eorEmployeeDirectDepositDto);
+							eorEmployeeDirectDepositDto.setUpdateUser(onBoardingDirectDepositDto.getUpdateUser());
 							eorEmployeeDirectDepositList.add(eorEmployeeDirectDepositDto);
 						}
 					}
