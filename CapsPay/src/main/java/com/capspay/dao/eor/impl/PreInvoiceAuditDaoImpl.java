@@ -469,10 +469,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception{
-		
-		invoiceGroupTotalsList = entityManager.merge(invoiceGroupTotalsList);
-		
-		return invoiceGroupTotalsList;
-		
+		List<InvoiceGroupTotals> invoiceGroupTotal = new ArrayList<InvoiceGroupTotals>();
+		for(InvoiceGroupTotals invoiceGroupTotals : invoiceGroupTotalsList) {			
+			InvoiceGroupTotals invoiceGrpTotal = new InvoiceGroupTotals();
+			invoiceGrpTotal = entityManager.merge(invoiceGroupTotals);	
+			invoiceGroupTotal.add(invoiceGrpTotal);
+		}		
+		return invoiceGroupTotal;
 	}
 }

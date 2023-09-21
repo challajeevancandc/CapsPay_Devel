@@ -48,6 +48,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
@@ -277,6 +278,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     BatchDao batchDao;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -4180,11 +4184,13 @@ try {
 			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
 				 if(results!=null && !results.isEmpty()) {
-					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results saved successfully "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
 				 }
 			 }else {
-				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
-			 }		
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results are empty "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }	
+			gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,userId);
+			
 		 return results;
 	 }
 } 
