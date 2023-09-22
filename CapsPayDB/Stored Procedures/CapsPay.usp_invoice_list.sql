@@ -543,18 +543,22 @@ AS
 					 ig.Invoice_Rpt_Name as invoiceRptName,
 					 ig.Batch_Entry_Rpt_Name as BatchEntryRpName,
 					 ig.Cl_Batch_Entry_Rpt_Name as ClientBatchEntryRpName,
-					 case when ig.Approval_Status=1
+					 IIF(ig.is_Approved=1,'Approved',
+					 CASE
+					 WHEN ig.Approval_Status=1
 						Then 'Client Approved'
 						when ig.Approval_Status=2
 						Then 'No Approval Required'
 						when ig.Approval_Status=3
 						Then 'Invoice Only'
-						Else '' END as approvalStatus,
+						Else '' END ) AS approvalStatus,
 					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
 					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
 					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName,
 					 ig.Batch_Entry_File_Reference_Id AS batchEntryFileRefId,
-					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId
+					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId,
+					 ausr.User_Id AS Approved_By,
+					 ig.Approved_on
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
@@ -595,6 +599,7 @@ AS
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_CheckDate checkDate ON checkDate.Invoice_group_id = ig.Invoice_group_id
+					LEFT OUTER JOIN CapsPay.Sys_Security_User ausr ON ig.Approved_By=ausr.Security_user_id
 
 		  WHERE Ig.Is_deleted = 0 
             ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,
