@@ -843,9 +843,12 @@ GROUP      BY
 		#tmpresult.idinvoice_group AS Invoice_Group_Id,
 		995 AS Report_Id,
 		'CapsPay.rp_invoice_bmp' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday+amount) AS Invoice_Total,
+		(ISNULL(#tmpresult.taxable_gross,0)+ISNULL(#tmpresult.taxable_vacation,0)+ISNULL(#tmpresult.taxable_holiday,0)
+		+ISNULL(#tmpresult.corporate_gross,0)+ISNULL(#tmpresult.corporate_vacation,0)+ISNULL(#tmpresult.corporate_holiday,0)
+		+ISNULL(#tmpinvcramt.amount,0)) AS Invoice_Total,
 		1 AS Sub_Report_Id
-		 FROM #tmpresult
+		 FROM #tmpresult 
+		 LEFT JOIN #tmpinvcramt ON #tmpresult.idinvoice = #tmpinvcramt.invoice_id
 		 END;
 		 ELSE
          BEGIN

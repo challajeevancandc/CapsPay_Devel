@@ -432,8 +432,8 @@ BEGIN
 		EXECUTE CapsPay.rp_invoice_fee_summary @P_Office = 0,                       -- tinyint
 		                                       @P_Client_Id = NULL,                   -- varchar(max)
 		                                       @P_Project_Id = NULL,                  -- varchar(max)
-		                                       @P_Invoice_Group_From = NULL,           -- bigint
-		                                       @P_Invoice_Group_To = NULL,             -- bigint
+		                                       @P_Invoice_Group_From = @P_Invoice_Group_Id,           -- bigint
+		                                       @P_Invoice_Group_To = @P_Invoice_Group_Id,             -- bigint
 		                                       @P_Invoice_Num_From = NULL,             -- bigint
 		                                       @P_Invoice_Num_To = NULL,               -- bigint
 		                                       @P_Batch_From = NULL,                   -- bigint
@@ -648,8 +648,8 @@ BEGIN
 		EXECUTE CapsPay.rp_cost_code @P_Office_Id = NULL,                    -- int
 		                             @P_Client_Id = NULL,                   -- varchar(max)
 		                             @P_Project_Id = NULL,                  -- varchar(max)
-		                             @P_Invoice_Group_Id_From = NULL,        -- int
-		                             @P_Invoice_Group_Id_To = NULL,          -- int
+		                             @P_Invoice_Group_Id_From = @P_Invoice_Group_Id,        -- int
+		                             @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,          -- int
 		                             @P_Invoice_Number_From = NULL,          -- bigint
 		                             @P_Invoice_Number_To = NULL,            -- bigint
 		                             @P_Client_Prod_Job_Num_Id = NULL,      -- varchar(max)
@@ -871,7 +871,35 @@ BEGIN
                                           @P_Is_Gtn_Process = 1,                          -- bit
                                           @P_Is_Gtn = 1,                                  -- bit
                                           @P_ReportId = 1069;                              -- int								  
-    END;
+     INSERT INTO #invoice_group_totals
+        (
+            Invoice_Group_Id,
+            Report_Id,
+            SP_Name,
+            Invoice_Total,
+            Sub_Report_Id
+        )
+		EXECUTE CapsPay.rp_transaction_audit_fees @P_Client_Id = NULL,                   -- varchar(max)
+			                                      @P_Project_Id = NULL,                  -- varchar(max)
+			                                      @P_Client_Prod_Job_Num_Id = NULL,      -- varchar(max)
+			                                      @P_Invoice_Group_Id_From = @P_Invoice_Group_Id,        -- bigint
+			                                      @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,          -- bigint
+			                                      @P_Invoice_Num_From = NULL,             -- bigint
+			                                      @P_Invoice_Num_To = NULL,               -- bigint
+			                                      @P_Batch_Id_From = NULL,                -- bigint
+			                                      @P_Batch_Id_To = NULL,                  -- bigint
+			                                      @P_Ssn_From = NULL,                    -- varchar(10)
+			                                      @P_Ssn_To = NULL,                      -- varchar(10)
+			                                      @P_Invoice_Date_From = NULL, -- date
+			                                      @P_Invoice_Date_To = NULL,   -- date
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
+			                                      @P_Eor_Id = @eor_id,                       -- tinyint
+			                                      @P_User_Id = @P_User_Id,                      -- int
+			                                      @P_Is_Gtn_Process = NULL,            -- bit
+			                                      @P_Is_Gtn = 1,                    -- bit
+			                                      @P_ReportId = 1069						--INT 
+	
+	END;
 
 	 IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 984)
     BEGIN
@@ -1082,7 +1110,33 @@ BEGIN
 		                                            @P_Is_Gtn_Process = 1,            -- bit
 		                                            @P_Is_Gtn = 1                     -- bit
 	
-		
+		INSERT INTO #invoice_group_totals
+        (
+            Invoice_Group_Id,
+            Report_Id,
+            SP_Name,
+            Invoice_Total,
+            Sub_Report_Id
+        )
+	 EXECUTE CapsPay.rp_transaction_audit_fees @P_Client_Id = NULL,                   -- varchar(max)
+			                                      @P_Project_Id = NULL,                  -- varchar(max)
+			                                      @P_Client_Prod_Job_Num_Id = NULL,      -- varchar(max)
+			                                      @P_Invoice_Group_Id_From = @P_Invoice_Group_Id,        -- bigint
+			                                      @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,          -- bigint
+			                                      @P_Invoice_Num_From = NULL,             -- bigint
+			                                      @P_Invoice_Num_To = NULL,               -- bigint
+			                                      @P_Batch_Id_From = NULL,                -- bigint
+			                                      @P_Batch_Id_To = NULL,                  -- bigint
+			                                      @P_Ssn_From = NULL,                    -- varchar(10)
+			                                      @P_Ssn_To = NULL,                      -- varchar(10)
+			                                      @P_Invoice_Date_From = NULL, -- date
+			                                      @P_Invoice_Date_To = NULL,   -- date
+			                                      @P_Aggregate_By = 'Invoice',                -- varchar(50)
+			                                      @P_Eor_Id = @eor_id,                       -- tinyint
+			                                      @P_User_Id = @P_User_Id,                      -- int
+			                                      @P_Is_Gtn_Process = NULL,            -- bit
+			                                      @P_Is_Gtn = 1,                    -- bit
+			                                      @P_ReportId = 670					--INT 
 		END;
 
 		
