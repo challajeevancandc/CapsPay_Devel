@@ -1133,7 +1133,8 @@ public class FmsController extends ErrorHandlingController {
 									onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
 									onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
 									Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
-									if(CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn()).isEmpty()) {
+									String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
+									if(ssnErrorMsg.isEmpty()) {
 										if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
 											 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
 											 onBoardingDDDtoList.add(onBoardingDDDataDto3);
@@ -1170,7 +1171,7 @@ public class FmsController extends ErrorHandlingController {
 										}																
 									}else {
 										String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()) : onBoardingDDDataDto3.getSsn().substring(5, 9);
-										batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid SSN From DD"+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+										batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+ssnErrorMsg+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 										for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
 											if(!ddDetailsList.getComments().isEmpty()){
 												batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
