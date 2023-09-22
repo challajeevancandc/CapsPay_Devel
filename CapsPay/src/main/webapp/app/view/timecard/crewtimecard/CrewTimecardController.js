@@ -7718,8 +7718,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}else if(ctx.column.dataIndex == "sickOrVacationHours"){
-            var sickOrVacationComboValue = me.lookupReference('sickOrVacationCombo').getRawValue();
-            if(sickOrVacationComboValue == "Stand By"){
+			var comboValue = record.get('sickOrVacation');
+			if(comboValue == "SB"){
                 ctx.column.getEditor().setMaxValue(24);
             }else{
                 ctx.column.getEditor().setMaxValue(8);
