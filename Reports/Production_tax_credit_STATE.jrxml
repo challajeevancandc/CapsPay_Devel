@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1188" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1152" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
-	<property name="ireport.zoom" value="4.707642565081568"/>
-	<property name="ireport.x" value="2166"/>
-	<property name="ireport.y" value="377"/>
+	<property name="ireport.zoom" value="1.9965000000000284"/>
+	<property name="ireport.x" value="443"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -827,7 +827,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Addr_State}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField pattern="#,##0.00">
 				<reportElement uuid="e97d2c8c-29d8-4e8e-a101-0dadab93efb1" x="580" y="0" width="55" height="12"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="6"/>
@@ -842,7 +842,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Addr_Verified} ? "Y" : "N"]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField pattern="#,##0.00">
 				<reportElement uuid="fcca1aaf-3c9e-4b67-b432-09f1f0cb223c" x="963" y="0" width="45" height="12"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="6"/>
@@ -865,7 +865,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fee_handling}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="cae7c9eb-bdf3-450e-8fe3-ad867c9a6679" x="1109" y="0" width="43" height="12"/>
 				<textElement textAlignment="Right" verticalAlignment="Top">
 					<font fontName="Arial" size="6"/>
@@ -874,85 +874,85 @@
 				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="fd1bc8c5-6d2b-4ca8-a886-16761d6eb0a8" x="530" y="0" width="1" height="12"/>
+				<reportElement uuid="fd1bc8c5-6d2b-4ca8-a886-16761d6eb0a8" stretchType="RelativeToBandHeight" x="530" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="59340bd8-3f20-466c-bf80-3bb66377a3c9" x="579" y="0" width="1" height="12"/>
+				<reportElement uuid="59340bd8-3f20-466c-bf80-3bb66377a3c9" stretchType="RelativeToBandHeight" x="579" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="4ed9d1c3-86c9-46b0-b7d0-92b9d63073a5" x="635" y="0" width="1" height="12"/>
+				<reportElement uuid="4ed9d1c3-86c9-46b0-b7d0-92b9d63073a5" stretchType="RelativeToBandHeight" x="635" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="546b006a-0999-4d82-b0b7-2b36c268a99c" x="682" y="0" width="1" height="12"/>
+				<reportElement uuid="546b006a-0999-4d82-b0b7-2b36c268a99c" stretchType="RelativeToBandHeight" x="682" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="688a75bb-2928-43d8-a89c-3dcb5c23f15f" x="728" y="0" width="1" height="12"/>
+				<reportElement uuid="688a75bb-2928-43d8-a89c-3dcb5c23f15f" stretchType="RelativeToBandHeight" x="728" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="09b324be-14af-41d6-9bbf-ae9d0af2139e" x="774" y="0" width="1" height="12"/>
+				<reportElement uuid="09b324be-14af-41d6-9bbf-ae9d0af2139e" stretchType="RelativeToBandHeight" x="774" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="0f9382af-17a3-430f-9a8d-5126e28e3367" x="820" y="0" width="1" height="12"/>
+				<reportElement uuid="0f9382af-17a3-430f-9a8d-5126e28e3367" stretchType="RelativeToBandHeight" x="820" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="cf896043-5b12-4a0b-b171-5f4df9fdcf85" x="867" y="0" width="1" height="12"/>
+				<reportElement uuid="cf896043-5b12-4a0b-b171-5f4df9fdcf85" stretchType="RelativeToBandHeight" x="867" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="7385c63a-99b2-4418-b62b-c780e8a16a61" x="914" y="0" width="1" height="12"/>
+				<reportElement uuid="7385c63a-99b2-4418-b62b-c780e8a16a61" stretchType="RelativeToBandHeight" x="914" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="92f8c70d-1c06-4af8-897a-8f65d645664c" x="962" y="0" width="1" height="12"/>
+				<reportElement uuid="92f8c70d-1c06-4af8-897a-8f65d645664c" stretchType="RelativeToBandHeight" x="962" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="75653a87-0a60-4efc-b204-114082c8d1d1" x="1008" y="0" width="1" height="12"/>
+				<reportElement uuid="75653a87-0a60-4efc-b204-114082c8d1d1" stretchType="RelativeToBandHeight" x="1008" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="9ea11916-4771-49f4-a335-99b7e33988bc" x="1051" y="0" width="1" height="12"/>
+				<reportElement uuid="9ea11916-4771-49f4-a335-99b7e33988bc" stretchType="RelativeToBandHeight" x="1051" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="9b358bc0-ce4c-4c62-b4c6-912884ebde16" x="1108" y="0" width="1" height="12"/>
+				<reportElement uuid="9b358bc0-ce4c-4c62-b4c6-912884ebde16" stretchType="RelativeToBandHeight" x="1108" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="8a8e55a0-ac0b-4e34-9058-df608010ad5b" x="1152" y="0" width="1" height="12"/>
+				<reportElement uuid="8a8e55a0-ac0b-4e34-9058-df608010ad5b" stretchType="RelativeToBandHeight" x="1152" y="0" width="1" height="12"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
