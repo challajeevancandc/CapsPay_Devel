@@ -67,6 +67,7 @@ import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.CalculateTimecardDto;
 import com.capspay.dto.common.CalculateTimecardResponseDto;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.ComputeTimecardDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.MoveTimecardResponseDto;
@@ -4028,10 +4029,13 @@ try {
 			try {
 				payrollInput.setPayrollInput(timecardCreationDto.getPayrollInputStr());
 				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
 				payrollInput.setPayrollInputType("SaveTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+				
+				crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
 				
 				timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.getPayrollInputId()) != 0 ? 1 : 0 ); 
 				timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard created successfully"
@@ -4069,11 +4073,14 @@ try {
 				payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());
 				payrollInput.setPayrollInput(timecardCreationDto.getPayrollInputStr());
 				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
 				payrollInput.setPayrollInputType("UpdateTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
 						timecardCreationDto.getUpdateUser());
+				
+				crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
 
 				timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.getPayrollInputId()) != 0 ? 1 : 0);
 				timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard updated successfully"
@@ -4166,6 +4173,15 @@ try {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
 				
 				//Write Compute Logic here onwards
+				
+				List<ComputeTimecardDetailsDto> computedTc = new ArrayList<ComputeTimecardDetailsDto>();
+				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
+					if(computeTc.getIsCompute()==1) {
+						ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
+						computeTimecardDetails = crewTimecardService.calculateTimecards(calculateTimecardDto.getBatchId(), computeTc.getTimecardHeaderId(), calculateTimecardDto.getUpdateUser());
+						computedTc.add(computeTimecardDetails);
+					}
+				}
 				
 				calculateTimecardResponse.setIsSuccess(1);
 				calculateTimecardResponse.setMessage("Timecard Computed successfully");

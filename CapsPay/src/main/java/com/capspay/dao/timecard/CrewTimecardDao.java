@@ -1,9 +1,9 @@
 package com.capspay.dao.timecard;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
@@ -15,7 +15,6 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.TcHtgLog;
 
 public interface CrewTimecardDao {
@@ -82,5 +81,7 @@ public interface CrewTimecardDao {
 
 	String getMainCoordinator(Long batchId);
 	void saveHtgLog(TcHtgLog tcHtgLog);
+
+	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
 	
 }

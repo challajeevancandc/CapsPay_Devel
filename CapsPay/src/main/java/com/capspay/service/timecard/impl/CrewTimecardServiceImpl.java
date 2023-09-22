@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -40,6 +39,7 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -62,7 +62,6 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.common.TcHtgLog;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardHeader;
@@ -2745,5 +2744,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 	
-	
+	@Override
+	public ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser) {
+		ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
+		computeTimecardDetails = crewTimecardDao.getComputeTimecardDetails(batchId, timecardHeaderId, updatedUser);
+		return computeTimecardDetails;
+	}
 }

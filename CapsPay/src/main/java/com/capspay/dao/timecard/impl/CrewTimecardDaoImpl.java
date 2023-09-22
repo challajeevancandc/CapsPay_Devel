@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
@@ -323,9 +324,21 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		commonDao.saveAPILog("getMainCoordinator", "Client COI Warning"," For BatchId - " +batchId, null);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
 	}
+	
 	@Override
 	@Transactional
 	public void saveHtgLog(TcHtgLog tcHtgLog) {
 		 entityManager.merge(tcHtgLog);
+	}
+	
+	@Override
+	public ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser){
+		ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("batchId",batchId);
+		params.put("updatedUser",updatedUser);
+		computeTimecardDetails = sessionTemplate.selectOne("crewTimecardSqlMap.getComputeTimecardDetails", params);
+		return computeTimecardDetails;
 	}
 }
