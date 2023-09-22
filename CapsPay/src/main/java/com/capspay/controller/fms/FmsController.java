@@ -1145,7 +1145,7 @@ public class FmsController extends ErrorHandlingController {
 								        }
 										for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
 											if(!ddDetailsList.getComments().isEmpty()){
-												batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 											}
 											String effectiveDate = ddDetailsList.getEffectiveDate();
 											String terminationDate = ddDetailsList.getTerminationDate();
@@ -1164,9 +1164,9 @@ public class FmsController extends ErrorHandlingController {
 										}
 										if (onBoardingDDDataDto3.getIsDDSkipped() == 1){
 											testSSN.add(onBoardingDDDataDto3.getSsn());
-											batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 										}else if(onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
-											batchDao.saveFileReviewLog(fileInputId, "DD Review Required"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(0, 5)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											batchDao.saveFileReviewLog(fileInputId, "DD Review Required"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 										}						
 									}else {
 										batchDao.saveFileReviewLog(fileInputId, "Invalid SSN From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
