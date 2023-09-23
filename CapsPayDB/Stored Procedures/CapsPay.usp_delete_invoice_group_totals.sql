@@ -19,7 +19,8 @@ INTO #tmp_Invoice_Group_Totals_Id
           AND igt.Is_Deleted = 0
 
 UPDATE IGT
-SET IGT.Is_Deleted = 1
+SET IGT.Is_Deleted = 1,
+IGT.Updated_On=GETDATE()
 FROM CapsPay.Invoice_Group_Totals IGT
     JOIN #tmp_Invoice_Group_Totals_Id ig
         ON ig.Invoice_Group_Totals_Id = IGT.Invoice_Group_Totals_Id
