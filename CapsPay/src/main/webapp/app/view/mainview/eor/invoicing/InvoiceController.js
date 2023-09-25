@@ -18,8 +18,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			} else {
 				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 			}
-			//	var approvebtn = me.lookupRefrence('approvebtn');
-                
+			                
 			if (count == 1) {
 				// to enable buttons on record selection
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
