@@ -650,7 +650,7 @@
 	 
 	 <update id="setChecksPrinted" parameterType="java.lang.Long">
 	 	UPDATE CapsPay.Pr_Invoice_Group
-		SET Is_Ready_To_Print = 1
+		SET Is_Checks_Printed  = 1
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
 	 
@@ -898,5 +898,10 @@
 		SELECT ISNULL(Is_Finalized, 0) AS iSFinalized FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
 		WHERE Invoice_Group_Id =#{invoiceGroupId} AND Is_Deleted = 0;
 	 </select>
+	 <update id="setIsReadyToPrint" parameterType="java.lang.Long">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Is_Ready_To_Print = 1
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	</update>
     </mapper>
 
