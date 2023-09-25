@@ -576,16 +576,16 @@ BEGIN
 			    ---Updating Timecard billing Tables  
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
@@ -595,16 +595,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
@@ -613,16 +613,16 @@ BEGIN
                AND tcbt.Is_Deleted = 0;
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
@@ -632,16 +632,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
@@ -650,16 +650,16 @@ BEGIN
                AND tcbt.Is_Deleted = 0;
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
@@ -669,16 +669,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
@@ -690,16 +690,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
@@ -709,16 +709,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
@@ -729,16 +729,16 @@ BEGIN
 
 			    ---Updating Fringe Tables  
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Fringe tcbt
@@ -748,16 +748,16 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = COALESCE(tk.tcd_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = COALESCE(tk.tcd_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = COALESCE(tk.tcd_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = COALESCE(tk.tcd_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = COALESCE(tk.tcd_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = COALESCE(tk.tcd_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = COALESCE(tk.tcd_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = COALESCE(tk.tcd_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = COALESCE(tk.tcd_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = COALESCE(tk.tcd_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val = ISNULL(tk.tcd_tk1_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tk.tcd_tk2_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tk.tcd_tk3_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tk.tcd_tk4_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tk.tcd_tk5_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tk.tcd_tk6_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tk.tcd_tk7_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tk.tcd_tk8_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tk.tcd_tk9_Value, tcbt.Tk9_Val),
+        tcbt.Tk10_Val = ISNULL(tk.tcd_tk10_Value, tcbt.Tk10_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Fringe tcbt
