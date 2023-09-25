@@ -277,7 +277,7 @@ public class ConsumerProcessService {
 				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
 				invoiceGroupId = preInvoice.getInvoiceGroupId();
 				//logger.debug("Invoice Group Id in the Report Process " + invoiceGroupId);
-				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUserId());
 				//new dao call
 				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);				
 				if(preInvoice.getProcessState() == 1) {
@@ -288,17 +288,17 @@ public class ConsumerProcessService {
 				submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 				if(CommonUtil.nullCheck(isfinalized)==0) {
-				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoice.getUpdateUser());
+				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, Integer.parseInt(preInvoice.getUserId()));
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 					results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
 					 if(results!=null && !results.isEmpty()) {
-						 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results saved successfully "+invoiceGroupId ,preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+						 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results saved successfully "+invoiceGroupId ,preInvoice.getUserId());
 					 }
 				 }else {
-					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUserId());
 				 }
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				}
