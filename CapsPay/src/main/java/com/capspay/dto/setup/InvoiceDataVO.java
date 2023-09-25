@@ -39,6 +39,8 @@ public class InvoiceDataVO {
 	
 	private int errors;
 	
+	private Long batchId;
+	
 	private Integer isInvoiceTotalMismatch=0;
 	
 	public Long getInvoiceGroupId() {
@@ -159,6 +161,14 @@ public class InvoiceDataVO {
 
 	public void setErrors(int errors) {
 		this.errors = errors;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 	
 }

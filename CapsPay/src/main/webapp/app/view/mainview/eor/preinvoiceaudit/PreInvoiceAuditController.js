@@ -682,7 +682,11 @@ onSelectAutoMode : function() {
 onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-        var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+        var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;        
+        var result = me.getInvoicedataByParams();
+        if(result == 0){
+	       return;
+        }
         var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
 		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
@@ -749,7 +753,7 @@ onSaveAutoClick : function() {
 	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
-	        	var isInvoiceTotalMismatch = selectedRecord[i].get('isInvoiceTotalMismatch');
+	        /*	var isInvoiceTotalMismatch = selectedRecord[i].get('isInvoiceTotalMismatch');
 	        	var isNetCalcError = selectedRecord[i].get('isNetCalcError');
 	        	var errors = selectedRecord[i].get('errors');
 	        	if(errors > 0){	        	
@@ -760,7 +764,7 @@ onSaveAutoClick : function() {
 		           if(isNetCalcError == 1){
 			          message.push("Batch "+ selectedRecord[i].get('batchList') +" has net calc error(s) and cannot be finalized.");
 		           } 
-	            }
+	            }*/
 
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
@@ -1316,13 +1320,18 @@ onSaveAutoClick : function() {
 		var me = this;
 		var msg=[];
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var result = me.getInvoicedataByParams();
+        if(result == 0){
+	       return;
+        }
 		if (selectedRecord.invoiceGroupId != null) {
 			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED'
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('QUEUE')
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('RUNNING')) {
 				Helper.showMessage('', 'Invoice Group status is ' + selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
 				return;
-			} else if (selectedRecord.errors > 0) {
+			} 
+			/*else if (selectedRecord.errors > 0) {
 				if (selectedRecord.isNetCalcError == 1) {
 						msg.push("Batch has net calc error(s) and cannot be finalized.");								
 				}if (selectedRecord.isInvoiceTotalMismatch == 1) {								
@@ -1337,7 +1346,8 @@ onSaveAutoClick : function() {
 	         	Ext.Msg.alert('Error',  conslodatedMsg);
 				return;
 	         }
-			}else if (selectedRecord.warnings > 0) {
+			}*/
+			else if (selectedRecord.warnings > 0) {
 				// Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
 					title: 'Confirm',
@@ -1818,9 +1828,92 @@ onSaveAutoClick : function() {
 		
 	},
 			
-			onDateAfterRender: function(field, eOpts){
-				var today = new Date();
-				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
-				field.setMaxValue(lastDayOfMonth);
-			}
+	onDateAfterRender: function(field, eOpts){
+		var today = new Date();
+		var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+		field.setMaxValue(lastDayOfMonth);
+	},
+	getInvoicedataByParams: function(){
+		var me = this;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+		var message=[];
+		var invoiceGroupList = [];
+		
+			var preInvoiceAuditList ="";
+			var batchList ="";
+				for (var i = 0; i < selectedRecord.length; i++ ) {
+					
+						if(preInvoiceAuditList == ""){
+							preInvoiceAuditList = preInvoiceAuditList+ selectedRecord[i].get('invoiceGroupId');
+							batchList = preInvoiceAuditList+ selectedRecord[i].get('batchList');
+						} else {
+							preInvoiceAuditList = preInvoiceAuditList + ","+ selectedRecord[i].get('invoiceGroupId');
+							batchList = preInvoiceAuditList+ selectedRecord[i].get('batchList');
+						}
+				}		
+			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
+				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+				var store = me.getStore('preInvoiceGroupList');
+				for(var j=0; j < data.length; j++) {
+					var invoiceStatus = data[j].status;
+					var invoiceGrpId = data[j].invoiceGroupId;
+					var invoiceRptName = data[j].invoiceRptName;
+					var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
+					var batchEntryRptName = data[j].batchEntryRptName;
+					var index = store.findExact('invoiceGroupId', invoiceGrpId);
+					var invoiceTotal = data[j].invoiceTotal;
+					var isNetCalcError = data[j].isNetCalcError;
+					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+					var errors = data[j].errors;
+					var batchId = data[j].batchId;
+					if(invoiceGrpId == preInvoiceAuditList[j]){
+						batchId = batchList[j];
+					}
+					if(index >= 0) {
+						//var selectRecord = store.getAt(index);
+						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						store.getAt(index).set('invoiceRptName', invoiceRptName);
+						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
+						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
+						store.getAt(index).set('invoiceTotal', invoiceTotal);
+						store.getAt(index).set('isNetCalcError', isNetCalcError);
+						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+						store.getAt(index).set('errors', errors);
+						store.getAt(index).commit();
+						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+								invoiceStatus.toUpperCase() == 'ERRORED' ) {
+							me.enableButtonsAfterTriggerFinish();
+							if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
+								me.onRefreshBtnClick();
+							}
+						}
+					}
+					
+	        	if(errors > 0){       	
+
+		           if(isInvoiceTotalMismatch == 1){
+			          message.push("Batch "+batchId+" has Invoice Total Mismatch error and cannot be finalized.");
+		           }
+		           if(isNetCalcError == 1){
+			          message.push("Batch "+batchId+"  has net calc error(s) and cannot be finalized.");
+		           } 
+	            }
+				}	
+				}
+				
+				 if(message.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < message.length; i++ ) {
+	         		conslodatedMsg += message[i]+'</br>';
+	         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+	         		if(index > 0){
+	         			invoiceGroupList.splice(index, 1);
+	         		}         		
+	         	}
+	         	Ext.Msg.alert('Error',  conslodatedMsg);
+				return 0;
+	         }
+		
+	}
 });
