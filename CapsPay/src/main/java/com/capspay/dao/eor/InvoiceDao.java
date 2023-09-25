@@ -108,4 +108,8 @@ public interface InvoiceDao {
 	void updateFrFollowUp(Long invoiceGroupId);
 	
 	void updateFmsFlagForInterruptedInvoice();
+
+	public void saveApproved (InvoiceGroup invoiceGroup);
+	
+	public <T>  T getEntityById(Class<T> entityName, final Long id)throws Exception;
 }

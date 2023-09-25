@@ -18,6 +18,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			} else {
 				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 			}
+			//	var approvebtn = me.lookupRefrence('approvebtn');
+                
 			if (count == 1) {
 				// to enable buttons on record selection
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
@@ -82,7 +84,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
 				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
 				var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
-				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 
+								if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 
 						&& invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' 
 							&& invoiceGroupStatus != 'Sent to GL') {
 					achDebitBtn.enable();
@@ -136,8 +138,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
 				}
+				me.lookupReference('approvebtn').enable();
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
+				me.lookupReference('approvebtn').disable();
 			} else {
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
 				me.lookupReference('uploadFileRef').disable();
@@ -146,6 +150,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
 				}
+				me.lookupReference('approvebtn').enable();
 				me.lookupReference('btnRegenerateReports').enable();
 				if (isRemapFringeAuth) {
 					me.lookupReference('btnRemapFringes').enable();
@@ -258,7 +263,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('cmbBankName').enable();
 					}	
 			}
-			
 		}
 	},
 
@@ -579,7 +583,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if (!Permission.isUserAuthorized("SaveAutoChksPrint", null)) {
 			me.lookupReference('btnInvSaveAuto').hide();
-		} 
+			
+		} if (Permission.isUserAuthorized("InvoiceApprove", null)) {
+			me.lookupReference('approvebtn').show();
+			me.lookupReference('approvebtn').disable();
+		}else{
+			me.lookupReference('approvebtn').hide();
+		}
 	},
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view after view render
@@ -677,6 +687,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('btnInvSaveAuto').disable();
+			
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
@@ -2086,7 +2097,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var counter = 0;
 				var countProcessedInvoiceGroups = 0;
 				var invoiceGroupsArray = [];
-				for(var j=0; j < data.length; j++) {
+				for(var j=0; j < data.length; j++) {r
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
@@ -2584,6 +2595,38 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			onDateAfterRender: function(field, eOpts){
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
-				field.setMaxValue(lastDayOfMonth);
-			}		
+				field.setMaxValue(lastDayOfMonth); 
+			},
+			onApproveBtnClick: function (){
+				    var me = this;
+				    var invGrpIdList = [{}];
+				    invGrpIdList.length = 0;
+                    var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+				for(var i = 0; i < selectedRecord.length; i++){
+					if(selectedRecord[i].data.invoiceGroupStatus != 'Processed-cp(H)' && selectedRecord[i].data.invoiceGroupStatus != 'Processed' ){
+						Ext.Msg.alert('Error', "Can not approve batch in "+ selectedRecord[i].data.invoiceGroupStatus + " status");	
+					}else if(selectedRecord[i].data.isAutoMode == 'Y'){
+						Ext.Msg.alert('Error', "Can not approve auto check print batch");
+					}else if(selectedRecord[i].data.isCheckReIssue == 1){
+						Ext.Msg.alert('Error', "Can not approve Re-issue batch");
+					}else if(selectedRecord[i].data.approvalStatus == 'Approved'){
+						Ext.Msg.alert('Error', "Can not approve batch that is already approved");
+					}else{//selectedRecord[i].data.isApproved
+						invGrpIdList[i] = selectedRecord[i].id
+					}
+				}if(invGrpIdList.length == selectedRecord.length){
+					var getApproveStore = me.getStore('saveApproved');
+				    getApproveStore.getProxy().setExtraParams({
+					updateBy : Helper.getLoginUserId(),
+					invoiceGroupIdList : invGrpIdList
+				    });
+				    getApproveStore.load(function(records, operation, success) {
+						if (success) {
+							me.onRefreshBtnClick();
+						}
+				    });
+				
+				    }
+			  }
+			  		
 });

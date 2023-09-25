@@ -572,5 +572,19 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateFmsFlagForInterruptedInvoice() {
 		sessionTemplate.update("invoiceSqlMap.updateFmsFlagForInterruptedInvoice");
-	}	
+	}
+
+	@Override                                          
+	public void saveApproved(InvoiceGroup invoiceGroup) {
+		
+		entityManager.merge(invoiceGroup);
+	}
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public <T>  T getEntityById(Class<T> entityName, final Long id) throws Exception {        
+        return entityManager.find(entityName, id);        
+    }
+	
 }

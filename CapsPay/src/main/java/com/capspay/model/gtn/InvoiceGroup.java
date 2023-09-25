@@ -119,6 +119,15 @@ public class InvoiceGroup implements Serializable {
 	@Column(name="is_ach_debit")
 	private Integer isAchDebit = 0;
 	
+	@Column(name="is_Approved")
+	private Integer isApproved;
+	
+	@Column(name="Approved_By")
+	private Integer updateUser;
+	
+	@Column(name = "Approved_On")
+	private Date approvedOn;
+	
 	@Column(name = "Invoice_Rpt_Name")
 	private String invoiceRpName = ApplicationConstants.EMPTY_STRING;
 	
@@ -415,4 +424,29 @@ public class InvoiceGroup implements Serializable {
 	public void setBatchEntryRpName(String batchEntryRpName) {
 		this.batchEntryRpName = batchEntryRpName;
 	}
+
+	public Integer getIsApproved() {
+		return isApproved;
+	}
+
+	public void setIsApproved(Integer isApproved) {
+		this.isApproved = isApproved;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Date getApprovedOn() {
+		return approvedOn;
+	}
+
+	public void setApprovedOn(Date approvedOn) {
+		this.approvedOn = approvedOn;
+	}
+	
 }
