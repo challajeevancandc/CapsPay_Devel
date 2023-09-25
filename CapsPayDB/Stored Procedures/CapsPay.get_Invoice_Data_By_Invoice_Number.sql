@@ -186,7 +186,8 @@ BEGIN
            IIF(status = 'Running', 0, ISNULL(invoiceTotal, 0)) AS invoiceTotal,
            ISNULL(isInvoiceTotalMismatch, 0) AS isInvoiceTotalMismatch,
            ISNULL(IsNetCalcError, 0) AS isNetCalcError,
-           ISNULL(errors, 0) AS errors
+           ISNULL(errors, 0) AS errors,
+		   pb.Batch_Id AS batchId
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId
