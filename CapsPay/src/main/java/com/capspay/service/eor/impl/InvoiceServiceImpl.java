@@ -12,6 +12,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javax.persistence.EntityManager;
+
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +33,8 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
+import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -372,5 +376,18 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 		logger.info(invoiceMessage.getMessage());
 		
+	}
+	@Override
+	public void saveApproved(List<String> invoiceGroupIds,Integer updateUser)throws Exception  {
+		
+		InvoiceGroup invoiceGroup = new InvoiceGroup();
+		for(String invGrpId : invoiceGroupIds) {
+			if(invGrpId != null && !"".equals(invGrpId)) {
+			invoiceGroup = invoiceDao.getEntityById(InvoiceGroup.class, Integer.valueOf(invGrpId).longValue());
+			invoiceGroup.setIsApproved(1);
+			invoiceGroup.setUpdateUser(updateUser);
+			invoiceDao.saveApproved(invoiceGroup);
+				}
+		}
 	}
 }

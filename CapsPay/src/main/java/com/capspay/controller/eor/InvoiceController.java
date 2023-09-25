@@ -246,5 +246,10 @@ public class InvoiceController extends ErrorHandlingController {
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
 	}
-
+	@RequestMapping(value = "/invoiceController/saveApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public void saveOrupdateApproveStatus(@RequestParam List<String> invoiceGroupIdList, @RequestParam  Integer updateBy) throws Exception {
+	invoiceService.saveApproved(invoiceGroupIdList,updateBy);
+	
+	}
 }

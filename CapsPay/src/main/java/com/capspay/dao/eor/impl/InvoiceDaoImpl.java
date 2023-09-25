@@ -586,4 +586,17 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 	}
 
+	@Override                                          
+	public void saveApproved(InvoiceGroup invoiceGroup) {
+		
+		entityManager.merge(invoiceGroup);
+	}
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public <T>  T getEntityById(Class<T> entityName, final Long id) throws Exception {        
+        return entityManager.find(entityName, id);        
+    }
+	
 }

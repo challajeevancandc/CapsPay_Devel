@@ -115,4 +115,7 @@ public interface InvoiceDao {
 	public List<PreInvoiceAuditDto> getInvoicePacketUploadDetails(Integer limit);
 
 	
+	public void saveApproved (InvoiceGroup invoiceGroup);
+	
+	public <T>  T getEntityById(Class<T> entityName, final Long id)throws Exception;
 }
