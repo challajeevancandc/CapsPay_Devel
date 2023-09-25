@@ -877,4 +877,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.checkFinalizeStatus", params);
 		
 	}
+	
+	@Override
+	public int setIsReadyToPrint(Long invoiceGroupId) {
+		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", invoiceGroupId);
+	}
 }

@@ -229,5 +229,7 @@ public interface GtnCalculationDao {
 	void deleteInvoiceGroupDetails(Long invoiceGroupId, Integer updateUser);
 	
 	Integer checkFinalizeStatus(Long invoiceGroupId);
+
+	int setIsReadyToPrint(Long invoiceGroupId);
 	
 }
