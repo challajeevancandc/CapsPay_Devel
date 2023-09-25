@@ -207,7 +207,8 @@ BEGIN
 		   ISNULL(UserId,'') AS userId,
 		   ISNULL(ig.payDate,'') AS payDate,
 		   ISNULL(inv.Credit_Terms,'') AS creditTerms,
-		   ISNULL(ig.warnings ,0) AS warnings
+		   ISNULL(ig.warnings ,0) AS warnings,
+		   pb.Batch_Id AS batchId
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId
