@@ -40,6 +40,8 @@ public class InvoiceDataVO {
 	private int errors;
 	
 	private String userId;
+
+	private Long batchId;
 	
 	private Integer isInvoiceTotalMismatch=0;
 	
@@ -201,5 +203,12 @@ public class InvoiceDataVO {
 		this.warnings = warnings;
 	}
 
-		
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+	
 }
