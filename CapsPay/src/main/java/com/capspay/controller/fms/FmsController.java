@@ -42,6 +42,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -66,6 +67,7 @@ import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.PayrollInputDataDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
@@ -85,6 +87,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
@@ -168,7 +171,6 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectLocationService projectLocationService;
-
 		
 	@Autowired
 	ProjectDao projectDao;
@@ -184,6 +186,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     BatchDao batchDao;
+	
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
 
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2607,4 +2612,52 @@ public class FmsController extends ErrorHandlingController {
 			return errorMessage = "Direct Deposit information is unsuccessful";
 		}
 	}
+		
+		@RequestMapping(value = "/fmsController/performGTNForNewBatches", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public List<PreInvoiceAuditDto> performGTNForNewBatches(@RequestBody List<PreInvoiceAuditDto> preInvoiceAudit) throws Exception {
+			//logger.info("TimecardController -> approveOrPreinvoice");
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			List<PreInvoiceAuditDto> result = new ArrayList<PreInvoiceAuditDto>();
+			for(PreInvoiceAuditDto preGTNProcess : preInvoiceAudit){
+				long batchId = preGTNProcess.getBatchId();
+				Integer updateUser = preGTNProcess.getUpdateUser();
+				String batchStatus = timecardService.getBatchStatus(batchId);
+				List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+				List<String> returnErrorList = new ArrayList<String>();
+				
+//				String batchType = timecardService.getBatchTypeByBatchId(batchId);
+				
+				if(CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
+					errorList = timecardService.approveBatch(batchId, updateUser);
+				}
+				PreInvoiceAuditDto preInvoice = null;
+				Integer errorCount =0;
+				String errorMessage;
+				preInvoice = new PreInvoiceAuditDto();
+				
+				for(ApproveBatchDto errors : errorList) {
+					if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
+						errorCount =1;		
+					}	
+					errorMessage = errors.getError_message();
+					returnErrorList.add(errorMessage);
+				}
+				
+				if(errorList == null || errorList.isEmpty() || errorCount == 0) {
+					int isPensionAdjustment = 0;
+					try {
+						 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
+						 preInvoice.setErrorList(returnErrorList);
+					} catch(Exception e) {
+						 commonDao.saveAPILog(methodName, "GTNFORNEW", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), updateUser.toString());
+					}					
+				}else {
+					//preInvoice = new PreInvoiceAuditDto();
+					preInvoice.setErrorList(returnErrorList);
+				}
+				result.add(preInvoice);				
+			}
+			return result;
+		}
 } 
