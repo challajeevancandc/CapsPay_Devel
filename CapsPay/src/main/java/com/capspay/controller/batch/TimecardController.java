@@ -337,7 +337,7 @@ public class TimecardController extends ErrorHandlingController {
 										htgDto.setSeverity("W");
 									}
 									if(htgMessage.getMessage().contains("is expired. Please select another job title")) {
-										htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " - " + htgMessage.getMessage());
+										continue;
 									}else {
 									  htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
 									}
