@@ -1,10 +1,10 @@
 CREATE TABLE CapsPay.Tc_Tax_Override
 (
-    Tc_Tax_Override_id BIGINT NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+    Tc_Tax_Override_Id BIGINT NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
     Timecard_Header_Id BIGINT NOT NULL,
     Tax_Type_Id INT NOT NULL,
     Tax_Override_Amount DECIMAL(18, 2),
-    Is_Deleted BIT NOT NULL
+    Is_Deleted BIT NOT NULL CONSTRAINT [DF_Tc_Tax_Override_Is_Deleted]
         DEFAULT ((0)),
     Created_By INT,
     [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
