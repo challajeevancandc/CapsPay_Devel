@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_update_tracking_keys 
+CREATE PROCEDURE CapsPay.usp_update_tracking_keys
 (@P_Timecard_Header_Id BIGINT)
 AS
 BEGIN
@@ -102,6 +102,7 @@ BEGIN
     DROP TABLE IF EXISTS #timecard_day_tracking_keys;
     CREATE TABLE #timecard_day_tracking_keys
     (
+        Timecard_Header_Id BIGINT,
         Timecard_Day_Id BIGINT,
         tcd_tk1_Value VARCHAR(20),
         tcd_tk2_Value VARCHAR(20),
@@ -212,6 +213,7 @@ BEGIN
         );
     INSERT INTO #timecard_day_tracking_keys
     (
+        Timecard_Header_Id,
         Timecard_Day_Id,
         tcd_tk1_Value,
         tcd_tk2_Value,
@@ -226,6 +228,7 @@ BEGIN
         Created_by
     )
     SELECT DISTINCT
+           Timecard_Header_Id,
            Timecard_Day_Id,
            tcd_tk1_Value,
            tcd_tk2_Value,
@@ -242,6 +245,7 @@ BEGIN
         OPENJSON(@timecard_current_tk_json)
         WITH
         (
+            Timecard_Header_Id BIGINT '$.timecardHeaderId',
             timecardDayTrackingKeysList NVARCHAR(MAX) '$.timecardDayTrackingKeysList' AS JSON
         )
         CROSS APPLY
@@ -506,9 +510,9 @@ BEGIN
     FROM CapsPay.Tc_Timecard_Gross tcg
         INNER JOIN #timecard_day_tracking_keys tdtk
             ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
-               AND tcg.Is_Deleted = 0
         LEFT JOIN #timecard_header_tracking_keys tk
-            ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id;
+            ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id
+			WHERE tcg.Is_Deleted = 0;
 
     --Updating Gross Table for hour card--
 
@@ -549,9 +553,9 @@ BEGIN
     FROM CapsPay.Tc_Other_Pay tco
         INNER JOIN #timecard_day_tracking_keys tdtk
             ON tdtk.Timecard_Day_Id = tco.Timecard_Day_Id
-               AND tco.Is_Deleted = 0
         LEFT JOIN #timecard_header_tracking_keys tk
-            ON tk.Timecard_Header_Id = tco.Timecard_Header_Id;
+            ON tk.Timecard_Header_Id = tco.Timecard_Header_Id
+			WHERE tco.Is_Deleted = 0;
 
     ---Updating Timecard Deduction Table  
 
@@ -573,19 +577,19 @@ BEGIN
             ON tk.Timecard_Deduction_Id = tcded.Timecard_Deduction_Id
                AND tcded.Is_Deleted = 0;
 
-			    ---Updating Timecard billing Tables  
+    ---Updating Timecard billing Tables  
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
@@ -595,34 +599,36 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = COALESCE(tdk.tcd_tk1_Value, tk.tch_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = COALESCE(tdk.tcd_tk2_Value, tk.tch_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdk.tcd_tk3_Value, tk.tch_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdk.tcd_tk4_Value, tk.tch_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdk.tcd_tk5_Value, tk.tch_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdk.tcd_tk6_Value, tk.tch_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdk.tcd_tk7_Value, tk.tch_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdk.tcd_tk8_Value, tk.tch_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdk.tcd_tk9_Value, tk.tch_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdk.tcd_tk10_Value, tk.tch_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
         INNER JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-               AND tcbt.Is_Deleted = 0;
+        INNER JOIN #timecard_day_tracking_keys tdk
+            ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+    WHERE tcbt.Is_Deleted = 0;
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
@@ -632,34 +638,36 @@ BEGIN
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = COALESCE(tdk.tcd_tk1_Value, tk.tch_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = COALESCE(tdk.tcd_tk2_Value, tk.tch_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdk.tcd_tk3_Value, tk.tch_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdk.tcd_tk4_Value, tk.tch_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdk.tcd_tk5_Value, tk.tch_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdk.tcd_tk6_Value, tk.tch_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdk.tcd_tk7_Value, tk.tch_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdk.tcd_tk8_Value, tk.tch_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdk.tcd_tk9_Value, tk.tch_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdk.tcd_tk10_Value, tk.tch_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
         INNER JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-               AND tcbt.Is_Deleted = 0;
+        INNER JOIN #timecard_day_tracking_keys tdk
+            ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+    WHERE tcbt.Is_Deleted = 0;
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
@@ -667,39 +675,40 @@ BEGIN
             ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
                AND tcbt.Is_Deleted = 0;
 
-
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = COALESCE(tdk.tcd_tk1_Value, tk.tch_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = COALESCE(tdk.tcd_tk2_Value, tk.tch_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdk.tcd_tk3_Value, tk.tch_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdk.tcd_tk4_Value, tk.tch_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdk.tcd_tk5_Value, tk.tch_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdk.tcd_tk6_Value, tk.tch_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdk.tcd_tk7_Value, tk.tch_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdk.tcd_tk8_Value, tk.tch_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdk.tcd_tk9_Value, tk.tch_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdk.tcd_tk10_Value, tk.tch_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Fee tcbt
         INNER JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-               AND tcbt.Is_Deleted = 0;
+        INNER JOIN #timecard_day_tracking_keys tdk
+            ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+    WHERE tcbt.Is_Deleted = 0;
 
 
 
 
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
@@ -708,37 +717,41 @@ BEGIN
                AND tcbt.Is_Deleted = 0;
 
 
+
+
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tk.tch_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tk.tch_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tk.tch_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tk.tch_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tk.tch_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tk.tch_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tk.tch_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tk.tch_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tk.tch_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tk.tch_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = COALESCE(tdk.tcd_tk1_Value, tk.tch_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = COALESCE(tdk.tcd_tk2_Value, tk.tch_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdk.tcd_tk3_Value, tk.tch_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdk.tcd_tk4_Value, tk.tch_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdk.tcd_tk5_Value, tk.tch_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdk.tcd_tk6_Value, tk.tch_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdk.tcd_tk7_Value, tk.tch_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdk.tcd_tk8_Value, tk.tch_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdk.tcd_tk9_Value, tk.tch_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdk.tcd_tk10_Value, tk.tch_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Billing_Workers_Comp tcbt
         INNER JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-               AND tcbt.Is_Deleted = 0;
+        INNER JOIN #timecard_day_tracking_keys tdk
+            ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+    WHERE tcbt.Is_Deleted = 0;
 
 
-			    ---Updating Fringe Tables  
+    ---Updating Fringe Tables  
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = ISNULL(tdtk.htc_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = ISNULL(tdtk.htc_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = ISNULL(tdtk.htc_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = ISNULL(tdtk.htc_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = ISNULL(tdtk.htc_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = ISNULL(tdtk.htc_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = ISNULL(tdtk.htc_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = ISNULL(tdtk.htc_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = ISNULL(tdtk.htc_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = ISNULL(tdtk.htc_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tdtk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Fringe tcbt
@@ -747,23 +760,27 @@ BEGIN
                AND tcbt.Is_Deleted = 0;
 
 
+
     UPDATE tcbt
-    SET tcbt.Tk1_Val = ISNULL(tk.tcd_tk1_Value, tcbt.Tk1_Val),
-        tcbt.Tk2_Val = ISNULL(tk.tcd_tk2_Value, tcbt.Tk2_Val),
-        tcbt.Tk3_Val = ISNULL(tk.tcd_tk3_Value, tcbt.Tk3_Val),
-        tcbt.Tk4_Val = ISNULL(tk.tcd_tk4_Value, tcbt.Tk4_Val),
-        tcbt.Tk5_Val = ISNULL(tk.tcd_tk5_Value, tcbt.Tk5_Val),
-        tcbt.Tk6_Val = ISNULL(tk.tcd_tk6_Value, tcbt.Tk6_Val),
-        tcbt.Tk7_Val = ISNULL(tk.tcd_tk7_Value, tcbt.Tk7_Val),
-        tcbt.Tk8_Val = ISNULL(tk.tcd_tk8_Value, tcbt.Tk8_Val),
-        tcbt.Tk9_Val = ISNULL(tk.tcd_tk9_Value, tcbt.Tk9_Val),
-        tcbt.Tk10_Val = ISNULL(tk.tcd_tk10_Value, tcbt.Tk10_Val),
+    SET tcbt.Tk1_Val_Fringe = COALESCE(tdk.tcd_tk1_Value, tk.tch_tk1_Value, tcbt.Tk1_Val_Fringe),
+        tcbt.Tk1_Val = COALESCE(tdk.tcd_tk2_Value, tk.tch_tk2_Value, tcbt.Tk1_Val),
+        tcbt.Tk2_Val = COALESCE(tdk.tcd_tk3_Value, tk.tch_tk3_Value, tcbt.Tk2_Val),
+        tcbt.Tk3_Val = COALESCE(tdk.tcd_tk4_Value, tk.tch_tk4_Value, tcbt.Tk3_Val),
+        tcbt.Tk4_Val = COALESCE(tdk.tcd_tk5_Value, tk.tch_tk5_Value, tcbt.Tk4_Val),
+        tcbt.Tk5_Val = COALESCE(tdk.tcd_tk6_Value, tk.tch_tk6_Value, tcbt.Tk5_Val),
+        tcbt.Tk6_Val = COALESCE(tdk.tcd_tk7_Value, tk.tch_tk7_Value, tcbt.Tk6_Val),
+        tcbt.Tk7_Val = COALESCE(tdk.tcd_tk8_Value, tk.tch_tk8_Value, tcbt.Tk7_Val),
+        tcbt.Tk8_Val = COALESCE(tdk.tcd_tk9_Value, tk.tch_tk9_Value, tcbt.Tk8_Val),
+        tcbt.Tk9_Val = COALESCE(tdk.tcd_tk10_Value, tk.tch_tk10_Value, tcbt.Tk9_Val),
         tcbt.Updated_By = tk.Created_by,
         tcbt.Updated_On = GETDATE()
     FROM CapsPay.Tc_Fringe tcbt
-        INNER JOIN #timecard_day_tracking_keys tk
-            ON tk.Timecard_Day_Id = tcbt.Timecard_Day_Id
-               AND tcbt.Is_Deleted = 0;
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+        INNER JOIN #timecard_day_tracking_keys tdk
+            ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
+    WHERE tcbt.Is_Deleted = 0;
+
 
     DROP TABLE IF EXISTS #timecard_header_tracking_keys;
     DROP TABLE IF EXISTS #timecard_day_tracking_keys;
