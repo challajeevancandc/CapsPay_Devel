@@ -12,6 +12,11 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
+IF ISNULL(@P_User_Id,0)=0
+        SET @P_User_Id = (SELECT Updated_By
+		FROM CapsPay.Pr_Invoice_Group 
+		WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		)
 
 	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
 	(
