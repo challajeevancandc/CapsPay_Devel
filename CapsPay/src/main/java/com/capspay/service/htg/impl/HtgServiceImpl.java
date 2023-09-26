@@ -88,6 +88,7 @@ import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @Transactional
@@ -1739,7 +1740,7 @@ public class HtgServiceImpl implements HtgService
 		int startOfWeekIndex=0;
 		for(int i=0; i<tch.getTimecardDayList().size(); i++) {
 			HtgTimecardDayDto dto = tch.getTimecardDayList().get(i);
-			if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0 
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(dto.getWorkStatus())) && CommonUtil.nullCheck(dto.getWorkStatus()).length()>0 
 					&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
 				startOfWeekIndex=i;
 				break;
