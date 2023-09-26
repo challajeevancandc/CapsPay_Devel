@@ -852,7 +852,7 @@
 		EXEC CapsPay.usp_invoice_total_compare #{invoiceGroupId},#{updateUser};
 	 </select>
 	  <update id="deleteInvoiceGroupDetails" parameterType="java.util.Map">
-	  EXEC CapsPay.usp_delete_invoice_group_totals #{invoiceGroupId};
+	  EXEC CapsPay.usp_delete_invoice_group_totals #{invoiceGroupId}, #{updateUser};
 	</update>
 	<select id="checkFinalizeStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT ISNULL(Is_Finalized, 0) AS iSFinalized FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 

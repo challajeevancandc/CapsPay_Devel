@@ -302,7 +302,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 			//Delete invoiceGroupDetails Total
-			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
+			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId, updateUser);
 
 			
 			final String payDate = DateUtil.getCurrentDate();		
