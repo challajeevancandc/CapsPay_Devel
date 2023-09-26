@@ -99,6 +99,7 @@ import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.PayrollInputDataDto;
+import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
@@ -4231,13 +4232,13 @@ try {
 		
 		@RequestMapping(value = "/fmsController/performGTNForNewBatches", method = RequestMethod.POST, headers = "Accept=application/json")
 		@ResponseBody
-		public List<PreInvoiceAuditDto> performGTNForNewBatches(@RequestBody List<PreInvoiceAuditDto> preInvoiceAudit) throws Exception {
+		public List<PreInvoiceAuditDto> performGTNForNewBatches(@RequestBody PerformGtnNewBatchDto gtnInputData) throws Exception {
 			//logger.info("TimecardController -> approveOrPreinvoice");
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			List<Long> batchList = gtnInputData.getBatchList();
 			List<PreInvoiceAuditDto> result = new ArrayList<PreInvoiceAuditDto>();
-			for(PreInvoiceAuditDto preGTNProcess : preInvoiceAudit){
-				long batchId = preGTNProcess.getBatchId();
-				Integer updateUser = preGTNProcess.getUpdateUser();
+			for(long batchId : batchList){				
+				Integer updateUser = gtnInputData.getUpdateUser();
 				String batchStatus = timecardService.getBatchStatus(batchId);
 				List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 				List<String> returnErrorList = new ArrayList<String>();
