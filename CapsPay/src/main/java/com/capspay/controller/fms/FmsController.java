@@ -76,6 +76,7 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.common.TimecardResponseDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
@@ -4029,12 +4030,14 @@ try {
 					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) ==0 ) {
 				throw new Exception("Source, Batch Id and Payroll Input are required fields");
 			}
-			
+			TcPayrollInputDto tcPayrollInputDto = null;
 			PayrollInput payrollInput = new PayrollInput();
 			TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
-				payrollInput.setPayrollInput(timecardCreationDto.getPayrollInputStr());
+				tcPayrollInputDto = mapper.readValue(timecardCreationDto.getPayrollInputStr(), TcPayrollInputDto.class);
+				
+				payrollInput.setPayrollInput(mapper.writeValueAsString(tcPayrollInputDto));
 				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
 				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
 				payrollInput.setPayrollInputType("SaveTimecard");
@@ -4072,13 +4075,16 @@ try {
 					|| CommonUtil.nullCheck(timecardCreationDto.getPayrollInputId()) == 0) {
 				throw new Exception("Source, Batch Id and Payroll Input are required fields");
 			}
-
+			
+			TcPayrollInputDto tcPayrollInputDto = null;
 			PayrollInput payrollInput = new PayrollInput();
 			TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
-				payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());
-				payrollInput.setPayrollInput(timecardCreationDto.getPayrollInputStr());
+				tcPayrollInputDto = mapper.readValue(timecardCreationDto.getPayrollInputStr(), TcPayrollInputDto.class);
+
+				payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());	
+				payrollInput.setPayrollInput(mapper.writeValueAsString(tcPayrollInputDto));
 				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
 				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
 				payrollInput.setPayrollInputType("UpdateTimecard");
