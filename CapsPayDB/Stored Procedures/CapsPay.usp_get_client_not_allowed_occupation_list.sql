@@ -43,7 +43,7 @@ BEGIN
     UNION ALL
 SELECT DISTINCT
        0 AS clientNotAllowedTitleId,
-      ISNULL(cl_con.Client_Id,cl.Client_Id) AS clientId,
+      ISNULL(cl.Client_Id,0) AS clientId,
        unc.Union_Contract_Id AS clientUnionContractId,
        sched.Schedule_Id AS clientScheduleId,
        sched_occ.Schedule_Occupation_Id AS clientScheduleOccupationId,
@@ -63,20 +63,20 @@ FROM CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
     JOIN CapsPay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK)
         ON sched_occ.Schedule_Id = sched.Schedule_Id
            AND sched_occ.Is_Deleted = 0
-    LEFT JOIN CapsPay.Cl_Client_Contract cl_con WITH (NOLOCK)
-        ON cl_con.Contract_Id = unc.Contract_Id
-           AND cl_con.Is_Deleted = 0
-    LEFT JOIN CapsPay.Cl_Project_Contract proj_cont WITH (NOLOCK)
-        ON proj_cont.Contract_Id = unc.Contract_Id
-           AND proj_cont.Is_Deleted = 0
-    LEFT JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
-        ON proj.Project_Id = proj_cont.Project_Id
-           AND proj.Is_Deleted = 0
-    LEFT JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-        ON cl.Client_Id = ISNULL(proj.Client_Id, cl_con.Client_Id)
-           AND cl.Is_Deleted = 0
+    --LEFT JOIN CapsPay.Cl_Client_Contract cl_con WITH (NOLOCK)
+    --    ON cl_con.Contract_Id = unc.Contract_Id
+    --       AND cl_con.Is_Deleted = 0
+    --LEFT JOIN CapsPay.Cl_Project_Contract proj_cont WITH (NOLOCK)
+    --    ON proj_cont.Contract_Id = unc.Contract_Id
+    --       AND proj_cont.Is_Deleted = 0
+    --LEFT JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+    --    ON proj.Project_Id = proj_cont.Project_Id
+    --       AND proj.Is_Deleted = 0
+    --LEFT JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+    --    ON cl.Client_Id = ISNULL(proj.Client_Id, cl_con.Client_Id)
+    --       AND cl.Is_Deleted = 0
 WHERE sched_occ.Schedule_Id=@P_Schedule_Id
- AND ISNULL(cl_con.Client_Id,cl.Client_Id) = @P_Client_Id
+ AND ISNULL(cl.Client_Id,0) = @P_Client_Id
  AND sched_occ.Is_Active=1
       AND NOT EXISTS
 (
@@ -85,7 +85,7 @@ WHERE sched_occ.Schedule_Id=@P_Schedule_Id
     WHERE clt.Union_Contract_Id = unc.Union_Contract_Id
           AND clt.Schedule_Id = sched.Schedule_Id
           AND clt.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
-          AND clt.Client_Id =  ISNULL(cl_con.Client_Id,cl.Client_Id)
+          AND clt.Client_Id =  ISNULL(cl.Client_Id,0)
           AND clt.Is_Deleted = 0
 );
 END;
