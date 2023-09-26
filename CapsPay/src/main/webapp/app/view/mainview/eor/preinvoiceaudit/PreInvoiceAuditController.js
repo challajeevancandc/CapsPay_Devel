@@ -1846,16 +1846,13 @@ onSaveAutoClick : function() {
 		var message=[];
 		var invoiceGroupList = [];
 		
-			var preInvoiceAuditList ="";
-			var batchList ="";
+			var preInvoiceAuditList ="";			
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					
 						if(preInvoiceAuditList == ""){
-							preInvoiceAuditList = preInvoiceAuditList+ selectedRecord[i].get('invoiceGroupId');
-							batchList = preInvoiceAuditList+ selectedRecord[i].get('batchList');
+							preInvoiceAuditList = preInvoiceAuditList+ selectedRecord[i].get('invoiceGroupId');							
 						} else {
-							preInvoiceAuditList = preInvoiceAuditList + ","+ selectedRecord[i].get('invoiceGroupId');
-							batchList = preInvoiceAuditList+ selectedRecord[i].get('batchList');
+							preInvoiceAuditList = preInvoiceAuditList + ","+ selectedRecord[i].get('invoiceGroupId');							
 						}
 				}		
 			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
@@ -1873,9 +1870,6 @@ onSaveAutoClick : function() {
 					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
 					var errors = data[j].errors;
 					var batchId = data[j].batchId;
-					if(invoiceGrpId == preInvoiceAuditList[j]){
-						batchId = batchList[j];
-					}
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
