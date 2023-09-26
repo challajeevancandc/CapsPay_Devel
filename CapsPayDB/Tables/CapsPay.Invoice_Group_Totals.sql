@@ -8,7 +8,8 @@ CREATE TABLE [CapsPay].[Invoice_Group_Totals]
 [Created_On] DATETIME NOT NULL DEFAULT GETDATE(),
 [Created_By] INT NULL,
 [Sub_Report_Id] INT,
-[Updated_On] DATETIME)
+[Updated_On] DATETIME,
+[Updated_By] INT NULL)
  ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Invoice_Group_Totals] ADD CONSTRAINT [PK_Invoice_Group_Totals] PRIMARY KEY CLUSTERED  ([Invoice_Group_Totals_Id]) ON [PRIMARY]
