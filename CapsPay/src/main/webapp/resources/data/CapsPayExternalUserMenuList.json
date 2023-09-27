@@ -126,6 +126,7 @@
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype',isEorHeaderDependent : true,securableName : "CcCatType", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenance',isEorHeaderDependent : true,securableName : "AaSignatory", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson',securableName : "AxSalesperson", categoryName : 'setup-category', isHelpFile : false},
+	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincall',securableName : "HgStateMinCall", categoryName : 'setup-category', isHelpFile : true}
 	
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptable',securableName : "SuLookup", categoryName : 'system-category', isHelpFile : false},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeyset',securableName : "SuTrackingKeySet", categoryName : 'system-category', isHelpFile : true},
