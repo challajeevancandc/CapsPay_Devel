@@ -105,7 +105,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logsHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 		logsHtg.setMessage("HTG-HC starts");
 		logsHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-		logsHtg.setStep(methodName+" HTG-starts");
+		logsHtg.setStep(methodName+"-HTG-HC starts");
 		logsHtg.setCreatedOn(new Date());
 		htgLog.put(logsHtg.getStep(),logsHtg);
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
@@ -211,6 +211,17 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
+			TcHtgLog logsHtgE=new TcHtgLog();
+			logsHtgE.setBatchId(hourTimecardDto.getBatchId());
+			logsHtgE.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+			logsHtgE.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+			logsHtgE.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+			logsHtgE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+			logsHtgE.setMessage("HTG-HC ends");
+			logsHtgE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+			logsHtgE.setStep(methodName+"-HTG-HC ends");
+			logsHtgE.setCreatedOn(new Date());
+			htgLog.put(logsHtgE.getStep(),logsHtgE);
 			Long headerId=null;
 			headerId=hourTimecardDto.getTimecardHeaderId();
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
@@ -230,7 +241,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			logsE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 			logsE.setMessage("HTG-HC Ends with Exception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logsE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-			logsE.setStep(methodName+" HTG-ends");
+			logsE.setStep(methodName+" HTG-HC ends");
 			logsE.setCreatedOn(new Date());
 			htgLog.put(logsE.getStep(),logsE);
 			

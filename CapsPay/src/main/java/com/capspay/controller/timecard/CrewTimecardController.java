@@ -114,7 +114,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-		logHtg.setStep(methodName+"HTG-starts");
+		logHtg.setStep(methodName+"-HTG-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
@@ -191,7 +191,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
 			}
-			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
+			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
+
+			TcHtgLog logHtgE=new TcHtgLog();
+			logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
+			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			logHtgE.setMessage("HTG ends");
+			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+			logHtgE.setStep(methodName+"-HTG-ends");
+			logHtgE.setCreatedOn(new Date());
+			htgLog.put(logHtgE.getStep(),logHtgE);
 			Long headerId=null;
 			headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
 			

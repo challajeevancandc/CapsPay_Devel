@@ -184,9 +184,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logs.setMessage("HTG HC "+methodName+" starts" );
+			logs.setMessage(methodName+" starts" );
 			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-			logs.setStep(methodName+"-starts");
+			logs.setStep(methodName);
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
 			}
@@ -949,7 +949,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 				logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-				logs.setMessage("HTG HC "+methodName+" Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+				logs.setMessage(methodName+" Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 				logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 				logs.setStep(methodName+"-ends");
 				logs.setCreatedOn(new Date());
