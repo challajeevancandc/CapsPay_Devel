@@ -80,9 +80,9 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Auto_Invoice_Report_Sent_On] DATETIME NULL ,
 [Is_Net_Calc_Error] BIT NULL,
 [Is_Invoice_Total_Mismatch] BIT NULL,
-[Is_Approved] BIT NOT NULL DEFAULT((0)),
+[Is_Approved] BIT NULL DEFAULT((0)),
 [Approved_By] INT ,
-[Approved_on] DATETIME  NOT NULL DEFAULT((GETDATE()))
+[Approved_on] DATETIME  NULL DEFAULT((GETDATE()))
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
