@@ -36,6 +36,17 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCallForm', {
 	},
 	/* end */
 	{
+		xtype : 'fieldcontainer',
+		layout : {
+			type : 'hbox',
+			align : 'stretch',
+			pack : 'start'
+		},
+		defaults : {
+			maxWidth : 300,
+			width : '50%'
+		},
+	items : [{
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'State',
@@ -48,7 +59,18 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCallForm', {
 		maxWidth : 210,
 		allowBlank : false,
 		name : 'stateCode'
-	}, {
+	}, 
+	{
+			xtype : 'checkbox',
+			fieldLabel : 'Active',
+			inputValue : 1,
+			uncheckedValue : 0,
+			labelWidth : 50,
+			margin : '0 0 0 10',
+			name : 'isActive'
+		}]
+		}, 
+		{
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Location',

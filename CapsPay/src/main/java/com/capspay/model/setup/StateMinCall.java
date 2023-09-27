@@ -49,6 +49,9 @@ public class StateMinCall implements Serializable {
 	@Column(name = "Min_Call", precision = 9, scale = 2) 
 	private BigDecimal minCall;
 	
+	@Column(name = "Is_Active")
+	private Integer isActive;
+	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -111,6 +114,14 @@ public class StateMinCall implements Serializable {
 
 	public void setMinCall(BigDecimal minCall) {
 		this.minCall = minCall;
+	}
+	
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 	public Integer getDeleted() {
