@@ -20,6 +20,9 @@ Ext.define('CapsPay.model.setup.StateMinCall', {
 		name : 'stateCode',
 		type : 'string'
 	}, {
+		name : 'isActive',
+		type : 'int'
+	}, {
 		name : 'locationId',
 		type : 'int'
 	}, {

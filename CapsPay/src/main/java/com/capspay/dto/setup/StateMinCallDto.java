@@ -18,6 +18,7 @@ public class StateMinCallDto implements Serializable {
 	private Integer unionLocalId;
 	private String unionId;
 	private String stateCode;
+	private Integer isActive;
 	private Integer locationId;
 	private String effectiveDate;
 	private BigDecimal minCall;
@@ -58,6 +59,14 @@ public class StateMinCallDto implements Serializable {
 
 	public void setStateCode(String stateCode) {
 		this.stateCode = stateCode;
+	}
+	
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 	public Integer getLocationId() {

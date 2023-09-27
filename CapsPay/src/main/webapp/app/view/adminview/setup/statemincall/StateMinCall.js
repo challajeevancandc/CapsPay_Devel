@@ -82,6 +82,11 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCall', {
 			flex : 1,
 			filterField : true
 		}, {
+			text : 'Active',
+			dataIndex : 'isActive',
+			minWidth : 80,
+			hidden : true
+		}, {
 			text : 'Loc Code',
 			dataIndex : 'locationCode',
 			minWidth : 100,
