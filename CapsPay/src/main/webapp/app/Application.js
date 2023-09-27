@@ -193,6 +193,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails',
               'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance',
               'CapsPay.view.adminview.setup.salesperson.Salesperson',
+              'CapsPay.view.adminview.setup.statemincall.StateMinCall',
 			    /* Security Views*/
               'CapsPay.view.adminview.security.roles.Roles',
               'CapsPay.view.adminview.security.users.Users',

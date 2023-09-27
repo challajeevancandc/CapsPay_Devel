@@ -81,7 +81,8 @@
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroupdetail'},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytypedetail'},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenancedetail'},
-	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'}
+	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'},
+	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincalldetail'}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,
