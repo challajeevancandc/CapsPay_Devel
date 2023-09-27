@@ -106,5 +106,8 @@ Ext.define('CapsPay.model.timecard.PayType', {
 	}, {
 		name : 'isSickTimeAccrual',
 		type : 'int'
+	}, {
+		name : 'isMealPenalty',
+		type : 'int'
 	}]
 });
