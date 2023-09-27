@@ -10,39 +10,65 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 public class PayrollInputCrewTimecardDto {
 
 	private String timecardTrackingId;
-	private String timecardVendorTrackingId;
 	private String tcDocumentPageNumbers;
 	private String payrollCompany;
 	private String weekEndingDate;
 	private String productionCompany;
 	private String project;
-	private String schedule;
-	private String payRate;
 	private String notes;
 	private Integer isCfwtExempt = 0;
 	private int isPayPremiumOt = 0;
 	private Integer projectLocationId;
+	private Integer hireLocationId;
+	private String rateUnit;
+	private Integer guaranteeDays = 0;
 
 	private EmployeeDto employee;
 	private OccupationDto occupation;
-	private ContractDto contract;
-	private DealMemoDto dealMemo;
+	private UnionDto union;
+	private DealMemoDto dealMemo; 
 	private List<TimecardDetailsDto> timecardDetails;
-	private ReimbursementDto reimbursement;
+	private List<ReimbursementDto> reimbursements;
 
 	public PayrollInputCrewTimecardDto() {}
 
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
 	private static class EmployeeDto {
+		private Integer employeeTypeId;
+		private String empType;
+		private Integer employeeId;
 		private String ssn;
-		private String name;
+		private String fullName;
 		private String firstName;
 		private String lastName;
 		private String middleName;
-		private Integer taxId;
+		private String loanOutName;
 		private Integer loanOutId;
 
-		public EmployeeDto() {
+		public EmployeeDto() {}
+
+		public Integer getEmployeeTypeId() {
+			return employeeTypeId;
+		}
+
+		public void setEmployeeTypeId(Integer employeeTypeId) {
+			this.employeeTypeId = employeeTypeId;
+		}
+
+		public String getEmpType() {
+			return empType;
+		}
+
+		public void setEmpType(String empType) {
+			this.empType = empType;
+		}
+
+		public Integer getEmployeeId() {
+			return employeeId;
+		}
+
+		public void setEmployeeId(Integer employeeId) {
+			this.employeeId = employeeId;
 		}
 
 		public String getSsn() {
@@ -53,12 +79,12 @@ public class PayrollInputCrewTimecardDto {
 			this.ssn = ssn;
 		}
 
-		public String getName() {
-			return name;
+		public String getFullName() {
+			return fullName;
 		}
 
-		public void setName(String name) {
-			this.name = name;
+		public void setFullName(String fullName) {
+			this.fullName = fullName;
 		}
 
 		public String getFirstName() {
@@ -85,12 +111,12 @@ public class PayrollInputCrewTimecardDto {
 			this.middleName = middleName;
 		}
 
-		public Integer getTaxId() {
-			return taxId;
+		public String getLoanOutName() {
+			return loanOutName;
 		}
 
-		public void setTaxId(Integer taxId) {
-			this.taxId = taxId;
+		public void setLoanOutName(String loanOutName) {
+			this.loanOutName = loanOutName;
 		}
 
 		public Integer getLoanOutId() {
@@ -100,39 +126,41 @@ public class PayrollInputCrewTimecardDto {
 		public void setLoanOutId(Integer loanOutId) {
 			this.loanOutId = loanOutId;
 		}
+
 	}
 
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
 	private static class OccupationDto {
-		String occupationCode;
-		String occupationDescription;
+		String occCode;
+		String occDesc;
 
 		public OccupationDto() {
 		}
 
-		public String getOccupationCode() {
-			return occupationCode;
+		public String getOccCode() {
+			return occCode;
 		}
 
-		public void setOccupationCode(String occupationCode) {
-			this.occupationCode = occupationCode;
+		public void setOccCode(String occCode) {
+			this.occCode = occCode;
 		}
 
-		public String getOccupationDescription() {
-			return occupationDescription;
+		public String getOccDesc() {
+			return occDesc;
 		}
 
-		public void setOccupationDescription(String occupationDescription) {
-			this.occupationDescription = occupationDescription;
+		public void setOccDesc(String occDesc) {
+			this.occDesc = occDesc;
 		}
+		
 	}
 
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class ContractDto {
+	private static class UnionDto {
 		private Integer unionLocalId;
 		private String unionId;
 
-		public ContractDto() {
+		public UnionDto() {
 		}
 
 		public Integer getUnionLocalId() {
@@ -151,13 +179,12 @@ public class PayrollInputCrewTimecardDto {
 			this.unionId = unionId;
 		}
 	}
-
+	
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
 	private static class DealMemoDto {
+		
 		private BigDecimal negotiationRate = BigDecimal.ZERO;
 		private BigDecimal guaranteeHours = BigDecimal.ZERO;
-		private Integer guaranteeDays = 0;
-		private String taxFrequency;
 
 		public DealMemoDto() {
 		}
@@ -178,21 +205,6 @@ public class PayrollInputCrewTimecardDto {
 			this.guaranteeHours = guaranteeHours;
 		}
 
-		public Integer getGuaranteeDays() {
-			return guaranteeDays;
-		}
-
-		public void setGuaranteeDays(Integer guaranteeDays) {
-			this.guaranteeDays = guaranteeDays;
-		}
-
-		public String getTaxFrequency() {
-			return taxFrequency;
-		}
-
-		public void setTaxFrequency(String taxFrequency) {
-			this.taxFrequency = taxFrequency;
-		}
 	}
 
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
@@ -206,7 +218,6 @@ public class PayrollInputCrewTimecardDto {
 		private BigDecimal meal2TimeOut = BigDecimal.ZERO;
 		private BigDecimal meal2TimeIn = BigDecimal.ZERO;
 		private BigDecimal timeOut = BigDecimal.ZERO;
-		private BigDecimal payRate = BigDecimal.ZERO;
 		private String tk1Value;
 		private String tk2Value;
 		private String tk3Value;
@@ -217,17 +228,15 @@ public class PayrollInputCrewTimecardDto {
 		private String tk8Value;
 		private String tk9Value;
 		private String tk10Value;
-		private Integer projectLocationId = 0;
-		private String workStatusDescription;
+		private Integer projectLocationId;
+		private String workStatus;
 		private String workZone;
-		private String geocode;
 		private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO; // Hotel to Set
 		private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO; // Set to Hotel
 		private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
-		String occupationCode;
-		String occupationDescription;
-		private BigDecimal guaranteeHours = BigDecimal.ZERO;
-		private Integer StandardTime;
+		private OccupationDto occupation;
+		private DealMemoDto dealMemo;
+		private Integer standardTime;
 		private int isApplyGracePeriod1 = 0; //Meal 1 Grace
 		private int isApplyGracePeriod2 = 0; //Meal 2 Grace
 		private int isApplyWrapPeriod = 0; //Wrap Grace
@@ -305,14 +314,6 @@ public class PayrollInputCrewTimecardDto {
 
 		public void setTimeOut(BigDecimal timeOut) {
 			this.timeOut = timeOut;
-		}
-
-		public BigDecimal getPayRate() {
-			return payRate;
-		}
-
-		public void setPayRate(BigDecimal payRate) {
-			this.payRate = payRate;
 		}
 
 		public String getTk1Value() {
@@ -403,12 +404,12 @@ public class PayrollInputCrewTimecardDto {
 			this.projectLocationId = projectLocationId;
 		}
 
-		public String getWorkStatusDescription() {
-			return workStatusDescription;
+		public String getWorkStatus() {
+			return workStatus;
 		}
 
-		public void setWorkStatusDescription(String workStatusDescription) {
-			this.workStatusDescription = workStatusDescription;
+		public void setWorkStatus(String workStatus) {
+			this.workStatus = workStatus;
 		}
 
 		public String getWorkZone() {
@@ -417,14 +418,6 @@ public class PayrollInputCrewTimecardDto {
 
 		public void setWorkZone(String workZone) {
 			this.workZone = workZone;
-		}
-
-		public String getGeocode() {
-			return geocode;
-		}
-
-		public void setGeocode(String geocode) {
-			this.geocode = geocode;
 		}
 
 		public BigDecimal getUnPaidTravelHoursTo() {
@@ -451,36 +444,28 @@ public class PayrollInputCrewTimecardDto {
 			this.travelHours = travelHours;
 		}
 
-		public String getOccupationCode() {
-			return occupationCode;
+		public OccupationDto getOccupation() {
+			return occupation;
 		}
 
-		public void setOccupationCode(String occupationCode) {
-			this.occupationCode = occupationCode;
+		public void setOccupation(OccupationDto occupation) {
+			this.occupation = occupation;
 		}
 
-		public String getOccupationDescription() {
-			return occupationDescription;
+		public DealMemoDto getDealMemo() {
+			return dealMemo;
 		}
 
-		public void setOccupationDescription(String occupationDescription) {
-			this.occupationDescription = occupationDescription;
-		}
-
-		public BigDecimal getGuaranteeHours() {
-			return guaranteeHours;
-		}
-
-		public void setGuaranteeHours(BigDecimal guaranteeHours) {
-			this.guaranteeHours = guaranteeHours;
+		public void setDealMemo(DealMemoDto dealMemo) {
+			this.dealMemo = dealMemo;
 		}
 
 		public Integer getStandardTime() {
-			return StandardTime;
+			return standardTime;
 		}
 
 		public void setStandardTime(Integer standardTime) {
-			StandardTime = standardTime;
+			standardTime = standardTime;
 		}
 
 		public int getIsApplyGracePeriod1() {
@@ -519,278 +504,53 @@ public class PayrollInputCrewTimecardDto {
 
 	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
 	private static class ReimbursementDto {
-		private String acctPerdiemNonTax;
-		private String payRatePerdiemNonTax;
-		private String acctPerdiemTax;
-		private String payRatePerdiemTax;
-		private String acctMileageNonTax;
-		private String payRateMileageNonTax;
-		private String acctMileageTax;
-		private String payRateMileageTax;
-		private String acctKitRental;
-		private String payRateKitRental;
-		private String acctHazard;
-		private String payRateHazard;
-		private String acctCarAllowance;
-		private String payRateCarAllowance;
-		private String acctMultiCam;
-		private String payRateMultiCam;
-		private String acctPerdiemAdv;
-		private String payRatePerdiemAdv;
-		private String acctMileageAdv;
-		private String payRateMileageAdv;
-		private String acctMealAllowance;
-		private String payRateMealAllowance;
-		private String acctSalAdv;
-		private String payRateSalAdv;
-		private String acctLodgingNonTax;
-		private String payRateLodgingNonTax;
-		private String acctLodgingTax;
-		private String payRateLodgingTax;
-		private String acctOther;
-		private String payRateOther;
+		private String expenseName;
+		private Integer expenseId;
+		private BigDecimal expenseRate;
+		private String expenseDate;
+		private String expenseAcct;
 
 		public ReimbursementDto() {
 		}
 
-		public String getAcctPerdiemNonTax() {
-			return acctPerdiemNonTax;
+		public String getExpenseName() {
+			return expenseName;
 		}
 
-		public void setAcctPerdiemNonTax(String acctPerdiemNonTax) {
-			this.acctPerdiemNonTax = acctPerdiemNonTax;
+		public void setExpenseName(String expenseName) {
+			this.expenseName = expenseName;
 		}
 
-		public String getPayRatePerdiemNonTax() {
-			return payRatePerdiemNonTax;
+		public Integer getExpenseId() {
+			return expenseId;
 		}
 
-		public void setPayRatePerdiemNonTax(String payRatePerdiemNonTax) {
-			this.payRatePerdiemNonTax = payRatePerdiemNonTax;
+		public void setExpenseId(Integer expenseId) {
+			this.expenseId = expenseId;
 		}
 
-		public String getAcctPerdiemTax() {
-			return acctPerdiemTax;
+		public BigDecimal getExpenseRate() {
+			return expenseRate;
 		}
 
-		public void setAcctPerdiemTax(String acctPerdiemTax) {
-			this.acctPerdiemTax = acctPerdiemTax;
+		public void setExpenseRate(BigDecimal expenseRate) {
+			this.expenseRate = expenseRate;
 		}
 
-		public String getPayRatePerdiemTax() {
-			return payRatePerdiemTax;
+		public String getExpenseDate() {
+			return expenseDate;
 		}
 
-		public void setPayRatePerdiemTax(String payRatePerdiemTax) {
-			this.payRatePerdiemTax = payRatePerdiemTax;
+		public void setExpenseDate(String expenseDate) {
+			this.expenseDate = expenseDate;
 		}
 
-		public String getAcctMileageNonTax() {
-			return acctMileageNonTax;
+		public String getExpenseAcct() {
+			return expenseAcct;
 		}
 
-		public void setAcctMileageNonTax(String acctMileageNonTax) {
-			this.acctMileageNonTax = acctMileageNonTax;
-		}
-
-		public String getPayRateMileageNonTax() {
-			return payRateMileageNonTax;
-		}
-
-		public void setPayRateMileageNonTax(String payRateMileageNonTax) {
-			this.payRateMileageNonTax = payRateMileageNonTax;
-		}
-
-		public String getAcctMileageTax() {
-			return acctMileageTax;
-		}
-
-		public void setAcctMileageTax(String acctMileageTax) {
-			this.acctMileageTax = acctMileageTax;
-		}
-
-		public String getPayRateMileageTax() {
-			return payRateMileageTax;
-		}
-
-		public void setPayRateMileageTax(String payRateMileageTax) {
-			this.payRateMileageTax = payRateMileageTax;
-		}
-
-		public String getAcctKitRental() {
-			return acctKitRental;
-		}
-
-		public void setAcctKitRental(String acctKitRental) {
-			this.acctKitRental = acctKitRental;
-		}
-
-		public String getPayRateKitRental() {
-			return payRateKitRental;
-		}
-
-		public void setPayRateKitRental(String payRateKitRental) {
-			this.payRateKitRental = payRateKitRental;
-		}
-
-		public String getAcctHazard() {
-			return acctHazard;
-		}
-
-		public void setAcctHazard(String acctHazard) {
-			this.acctHazard = acctHazard;
-		}
-
-		public String getPayRateHazard() {
-			return payRateHazard;
-		}
-
-		public void setPayRateHazard(String payRateHazard) {
-			this.payRateHazard = payRateHazard;
-		}
-
-		public String getAcctCarAllowance() {
-			return acctCarAllowance;
-		}
-
-		public void setAcctCarAllowance(String acctCarAllowance) {
-			this.acctCarAllowance = acctCarAllowance;
-		}
-
-		public String getPayRateCarAllowance() {
-			return payRateCarAllowance;
-		}
-
-		public void setPayRateCarAllowance(String payRateCarAllowance) {
-			this.payRateCarAllowance = payRateCarAllowance;
-		}
-
-		public String getAcctMultiCam() {
-			return acctMultiCam;
-		}
-
-		public void setAcctMultiCam(String acctMultiCam) {
-			this.acctMultiCam = acctMultiCam;
-		}
-
-		public String getPayRateMultiCam() {
-			return payRateMultiCam;
-		}
-
-		public void setPayRateMultiCam(String payRateMultiCam) {
-			this.payRateMultiCam = payRateMultiCam;
-		}
-
-		public String getAcctPerdiemAdv() {
-			return acctPerdiemAdv;
-		}
-
-		public void setAcctPerdiemAdv(String acctPerdiemAdv) {
-			this.acctPerdiemAdv = acctPerdiemAdv;
-		}
-
-		public String getPayRatePerdiemAdv() {
-			return payRatePerdiemAdv;
-		}
-
-		public void setPayRatePerdiemAdv(String payRatePerdiemAdv) {
-			this.payRatePerdiemAdv = payRatePerdiemAdv;
-		}
-
-		public String getAcctMileageAdv() {
-			return acctMileageAdv;
-		}
-
-		public void setAcctMileageAdv(String acctMileageAdv) {
-			this.acctMileageAdv = acctMileageAdv;
-		}
-
-		public String getPayRateMileageAdv() {
-			return payRateMileageAdv;
-		}
-
-		public void setPayRateMileageAdv(String payRateMileageAdv) {
-			this.payRateMileageAdv = payRateMileageAdv;
-		}
-
-		public String getAcctMealAllowance() {
-			return acctMealAllowance;
-		}
-
-		public void setAcctMealAllowance(String acctMealAllowance) {
-			this.acctMealAllowance = acctMealAllowance;
-		}
-
-		public String getPayRateMealAllowance() {
-			return payRateMealAllowance;
-		}
-
-		public void setPayRateMealAllowance(String payRateMealAllowance) {
-			this.payRateMealAllowance = payRateMealAllowance;
-		}
-
-		public String getAcctSalAdv() {
-			return acctSalAdv;
-		}
-
-		public void setAcctSalAdv(String acctSalAdv) {
-			this.acctSalAdv = acctSalAdv;
-		}
-
-		public String getPayRateSalAdv() {
-			return payRateSalAdv;
-		}
-
-		public void setPayRateSalAdv(String payRateSalAdv) {
-			this.payRateSalAdv = payRateSalAdv;
-		}
-
-		public String getAcctLodgingNonTax() {
-			return acctLodgingNonTax;
-		}
-
-		public void setAcctLodgingNonTax(String acctLodgingNonTax) {
-			this.acctLodgingNonTax = acctLodgingNonTax;
-		}
-
-		public String getPayRateLodgingNonTax() {
-			return payRateLodgingNonTax;
-		}
-
-		public void setPayRateLodgingNonTax(String payRateLodgingNonTax) {
-			this.payRateLodgingNonTax = payRateLodgingNonTax;
-		}
-
-		public String getAcctLodgingTax() {
-			return acctLodgingTax;
-		}
-
-		public void setAcctLodgingTax(String acctLodgingTax) {
-			this.acctLodgingTax = acctLodgingTax;
-		}
-
-		public String getPayRateLodgingTax() {
-			return payRateLodgingTax;
-		}
-
-		public void setPayRateLodgingTax(String payRateLodgingTax) {
-			this.payRateLodgingTax = payRateLodgingTax;
-		}
-
-		public String getAcctOther() {
-			return acctOther;
-		}
-
-		public void setAcctOther(String acctOther) {
-			this.acctOther = acctOther;
-		}
-
-		public String getPayRateOther() {
-			return payRateOther;
-		}
-
-		public void setPayRateOther(String payRateOther) {
-			this.payRateOther = payRateOther;
+		public void setExpenseAcct(String expenseAcct) {
+			this.expenseAcct = expenseAcct;
 		}
 
 	}
@@ -801,14 +561,6 @@ public class PayrollInputCrewTimecardDto {
 
 	public void setTimecardTrackingId(String timecardTrackingId) {
 		this.timecardTrackingId = timecardTrackingId;
-	}
-
-	public String getTimecardVendorTrackingId() {
-		return timecardVendorTrackingId;
-	}
-
-	public void setTimecardVendorTrackingId(String timecardVendorTrackingId) {
-		this.timecardVendorTrackingId = timecardVendorTrackingId;
 	}
 
 	public String getTcDocumentPageNumbers() {
@@ -851,22 +603,6 @@ public class PayrollInputCrewTimecardDto {
 		this.project = project;
 	}
 
-	public String getSchedule() {
-		return schedule;
-	}
-
-	public void setSchedule(String schedule) {
-		this.schedule = schedule;
-	}
-
-	public String getPayRate() {
-		return payRate;
-	}
-
-	public void setPayRate(String payRate) {
-		this.payRate = payRate;
-	}
-
 	public String getNotes() {
 		return notes;
 	}
@@ -898,6 +634,30 @@ public class PayrollInputCrewTimecardDto {
 	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
+	
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+	
+	public String getRateUnit() {
+		return rateUnit;
+	}
+
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
 
 	public EmployeeDto getEmployee() {
 		return employee;
@@ -915,14 +675,14 @@ public class PayrollInputCrewTimecardDto {
 		this.occupation = occupation;
 	}
 
-	public ContractDto getContract() {
-		return contract;
+	public UnionDto getUnion() {
+		return union;
 	}
 
-	public void setContract(ContractDto contract) {
-		this.contract = contract;
+	public void setUnion(UnionDto union) {
+		this.union = union;
 	}
-
+		
 	public DealMemoDto getDealMemo() {
 		return dealMemo;
 	}
@@ -939,12 +699,12 @@ public class PayrollInputCrewTimecardDto {
 		this.timecardDetails = timecardDetails;
 	}
 
-	public ReimbursementDto getReimbursement() {
-		return reimbursement;
+	public List<ReimbursementDto> getReimbursements() {
+		return reimbursements;
 	}
 
-	public void setReimbursement(ReimbursementDto reimbursement) {
-		this.reimbursement = reimbursement;
+	public void setReimbursements(List<ReimbursementDto> reimbursements) {
+		this.reimbursements = reimbursements;
 	}
 
 }
