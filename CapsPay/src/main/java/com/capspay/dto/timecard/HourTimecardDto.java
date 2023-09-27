@@ -169,6 +169,8 @@ public class HourTimecardDto implements Serializable {
 	private String homeStateWorkLocation;
 	private String locationCode;
 	private BigDecimal roundedGross = BigDecimal.ZERO;
+	private Integer mp1Units;
+	private Integer mp2Units;
 	
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1287,5 +1289,21 @@ public class HourTimecardDto implements Serializable {
 
 	public void setMessageList(List<MessageDto> messageList) {
 		this.messageList = messageList;
+	}
+
+	public Integer getMp1Units() {
+		return mp1Units;
+	}
+
+	public void setMp1Units(Integer mp1Units) {
+		this.mp1Units = mp1Units;
+	}
+
+	public Integer getMp2Units() {
+		return mp2Units;
+	}
+
+	public void setMp2Units(Integer mp2Units) {
+		this.mp2Units = mp2Units;
 	}
 }

@@ -80,7 +80,14 @@
 			        t1.updated_by AS updateUser ,
 			        t2.user_id AS updateUserid ,
 			        t1.is_show_location AS isShowLocation ,
-			        t1.is_sicktime_accrual AS isSickTimeAccrual
+			        t1.is_sicktime_accrual AS isSickTimeAccrual,
+			        t1.is_worked_hours AS isWorkedHours,
+			        t1.Is_Pt_Worked_Hours AS isPtWorkedHours,
+			        t1.Is_Pt_Non_Worked_Hours AS isPtNonWorkedHours,
+			        t1.Is_Fica_And_Med_Exempt AS isFicaAndMedExempt,
+			        t1.Is_SDI_Exempt AS isSDIExempt,
+			        t1.Is_Sick_Pay AS isSickPay,
+			        t1.Is_Meal_Penalty AS isMealPenalty
 			FROM    capspay.pr_pay_type t1
 			        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 			WHERE   t1.is_deleted = 0
