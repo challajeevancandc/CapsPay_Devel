@@ -333,7 +333,7 @@ AS
            cempname       VARCHAR(150),
            cgender        VARCHAR(1),
            cemail         VARCHAR(150),
-           cphoneno       VARCHAR(12),
+           cphoneno       VARCHAR(20),  --#17045: match phone number field to table
            caddr1         VARCHAR(150),
            caddr2         VARCHAR(150),
            ccity          VARCHAR(150),
