@@ -115,6 +115,12 @@ AS
                         @V_isBatchDefault as isBatchDefault,
 			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours,
 					  tcg.Is_Meal_Penalty AS isMealPenalty
+					  tcg.G_Mp1units AS mp1Units,
+					  tcg.G_Mp2units AS mp2Units,
+					   CASE
+                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,' / ',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
