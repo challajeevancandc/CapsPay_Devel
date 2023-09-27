@@ -1137,6 +1137,62 @@ onSaveAutoClick : function() {
 	onBatchEntryAuditReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var invGroupId =  selectedRecord.invoiceGroupId;
+		var message=[];
+		var invoiceGroupList = [];	
+		var data =Helper.getInvoicesStatus(invGroupId);
+				var store = me.getStore('preInvoiceGroupList');
+				for(var j=0; j < data.length; j++) {
+					var invoiceStatus = data[j].status;
+					var invoiceGrpId = data[j].invoiceGroupId;
+					var invoiceRptName = data[j].invoiceRptName;
+					var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
+					var batchEntryRptName = data[j].batchEntryRptName;
+					var index = store.findExact('invoiceGroupId', invoiceGrpId);
+					var invoiceTotal = data[j].invoiceTotal;
+					var isNetCalcError = data[j].isNetCalcError;
+					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+					var errors = data[j].errors;
+					var batchId = data[j].batchId;
+					if(index >= 0) {
+						//var selectRecord = store.getAt(index);
+						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						store.getAt(index).set('invoiceRptName', invoiceRptName);
+						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
+						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
+						store.getAt(index).set('invoiceTotal', invoiceTotal);
+						store.getAt(index).set('isNetCalcError', isNetCalcError);
+						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+						store.getAt(index).set('errors', errors);
+						store.getAt(index).commit();
+						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+								invoiceStatus.toUpperCase() == 'ERRORED' ) {
+							me.enableButtonsAfterTriggerFinish();
+							if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
+								me.onRefreshBtnClick();
+							}
+						}
+					}
+					
+	        	if(errors > 0){       	
+
+		           if(isInvoiceTotalMismatch == 1){
+			          message.push("Batch "+batchId+" has Invoice Total Mismatch error. Please check.");
+		           }		           
+	            }
+				}
+				 if(message.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < message.length; i++ ) {
+	         		conslodatedMsg += message[i]+'</br>';
+	         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+	         		if(index > 0){
+	         			invoiceGroupList.splice(index, 1);
+	         		}         		
+	         	}
+	         	Ext.Msg.alert('Warning',  conslodatedMsg);				
+	         }
 		var reportNameValue = "";
 		if(btn.text == "Batch Entry Audit" && selectedRecord.batchEntryRptName != null){
 			reportNameValue = selectedRecord.batchEntryRptName;
@@ -1200,7 +1256,63 @@ onSaveAutoClick : function() {
 		// write code here to display report
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		
+		var invGroupId =  selectedRecord.invoiceGroupId;
+		var message=[];
+		var invoiceGroupList = [];	
+		var data =Helper.getInvoicesStatus(invGroupId);
+				var store = me.getStore('preInvoiceGroupList');
+				for(var j=0; j < data.length; j++) {
+					var invoiceStatus = data[j].status;
+					var invoiceGrpId = data[j].invoiceGroupId;
+					var invoiceRptName = data[j].invoiceRptName;
+					var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
+					var batchEntryRptName = data[j].batchEntryRptName;
+					var index = store.findExact('invoiceGroupId', invoiceGrpId);
+					var invoiceTotal = data[j].invoiceTotal;
+					var isNetCalcError = data[j].isNetCalcError;
+					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+					var errors = data[j].errors;
+					var batchId = data[j].batchId;
+					if(index >= 0) {
+						//var selectRecord = store.getAt(index);
+						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						store.getAt(index).set('invoiceRptName', invoiceRptName);
+						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
+						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
+						store.getAt(index).set('invoiceTotal', invoiceTotal);
+						store.getAt(index).set('isNetCalcError', isNetCalcError);
+						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+						store.getAt(index).set('errors', errors);
+						store.getAt(index).commit();
+						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+								invoiceStatus.toUpperCase() == 'ERRORED' ) {
+							me.enableButtonsAfterTriggerFinish();
+							if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
+								me.onRefreshBtnClick();
+							}
+						}
+					}
+					
+	        	if(errors > 0){       	
+
+		           if(isInvoiceTotalMismatch == 1){
+			          message.push("Batch "+batchId+" has Invoice Total Mismatch error. Please check.");
+		           }		           
+	            }
+				}
+				 if(message.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < message.length; i++ ) {
+	         		conslodatedMsg += message[i]+'</br>';
+	         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+	         		if(index > 0){
+	         			invoiceGroupList.splice(index, 1);
+	         		}         		
+	         	}
+	         	Ext.Msg.alert('Warning',  conslodatedMsg);				
+	         }
+				
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
 			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
 			return;
