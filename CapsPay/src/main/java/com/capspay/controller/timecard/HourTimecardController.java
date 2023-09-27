@@ -5,6 +5,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -94,7 +95,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/hourTimecardController/saveOrUpdateHourTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
-		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logsHtg=new TcHtgLog();
 		logsHtg.setBatchId(hourTimecardDto.getBatchId());
@@ -104,7 +105,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logsHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 		logsHtg.setMessage("HTG-HC starts");
 		logsHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-		logsHtg.setStep(methodName+"-starts");
+		logsHtg.setStep(methodName+" HTG-starts");
 		logsHtg.setCreatedOn(new Date());
 		htgLog.put(logsHtg.getStep(),logsHtg);
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
@@ -210,19 +211,11 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
-			TcHtgLog logsS=new TcHtgLog();
-			logsS.setBatchId(hourTimecardDto.getBatchId());
-			logsS.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
-			logsS.setHeaderId(hourTimecardDto.getTimecardHeaderId());
-			logsS.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
-			logsS.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logsS.setMessage("HTG-HC Ends");
-			logsS.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-			logsS.setStep(methodName+"-ends");
-			logsS.setCreatedOn(new Date());
-			htgLog.put(logsS.getStep(),logsS);
+			Long headerId=null;
+			headerId=hourTimecardDto.getTimecardHeaderId();
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
+				log.setHeaderId(headerId);
 				this.crewTimecardDao.saveHtgLog(log);
 			}
 
@@ -237,7 +230,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			logsE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 			logsE.setMessage("HTG-HC Ends with Exception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logsE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-			logsE.setStep(methodName+"-ends");
+			logsE.setStep(methodName+" HTG-ends");
 			logsE.setCreatedOn(new Date());
 			htgLog.put(logsE.getStep(),logsE);
 			

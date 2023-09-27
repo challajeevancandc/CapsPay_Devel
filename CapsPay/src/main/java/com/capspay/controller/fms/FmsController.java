@@ -3455,7 +3455,7 @@ try {
 			boolean isFirstCompute = false;
 			boolean isFringeError = false;
 			int isMinWageError = 0;
-			Map<String, Object> params = new HashMap<String, Object>();
+			Map<String, Object> params = new LinkedHashMap<String, Object>();
 			//htg log in FMS starts here
 			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 			TcHtgLog logHtg=new TcHtgLog();
@@ -3555,19 +3555,11 @@ try {
 					}
 				}
 				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
-				TcHtgLog logHtgEnd=new TcHtgLog();
-				logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
-				logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
-				logHtgEnd.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-				logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgEnd.setMessage("HTG-FMS Ends");
-				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtgEnd.setStep("FMS-"+methodName+"-End");
-				logHtgEnd.setCreatedOn(new Date());
-				htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+				Long headerId=null;
+				hourTimecardDto.getTimecardHeaderId();
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
 					this.crewTimecardDao.saveHtgLog(log);
 				}
 
@@ -3585,10 +3577,25 @@ try {
 				logHtg.setStep("FMS-"+methodName+"-End");
 				logHtgE.setCreatedOn(new Date());
 				htgLog.put(logHtgE.getStep(),logHtgE);
+				Long headerId=null;
+				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
-					this.crewTimecardDao.saveHtgLog(log);
+					headerId=log.getHeaderId();
+					if(CommonUtil.nullCheck(headerId)!=0)
+						break;
+					else
+						continue;
 				}
+				}
+				else {
+					headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
+				}		
+					for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+						TcHtgLog log=entry.getValue();
+						log.setHeaderId(headerId);
+						this.crewTimecardDao.saveHtgLog(log);
+					}
 				throw e;
 			}
 		}

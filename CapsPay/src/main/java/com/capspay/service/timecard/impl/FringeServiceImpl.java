@@ -142,6 +142,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
+		if(htgLog!=null) {
+			TcHtgLog logHtg=new TcHtgLog();
+			logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+			logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
+			logHtg.setHeaderId(timecardHeaderId);
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
+			logHtg.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
+			logHtg.setMessage("Fringes starts");
+			logHtg.setCreatedBy(Long.valueOf(userId+""));
+			logHtg.setStep(methodName);
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(),logHtg);
+		}
 		try {
 		
 			Map<String, Object> params = new HashMap<String, Object>();
@@ -205,6 +218,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				} 
 			    fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
 			}
+			
 		} catch (Exception e) {
 			logger.debug(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -222,24 +236,18 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			result = -1;
 			
 			if(htgLog!=null) {
-			
 			TcHtgLog logHtgEnd=new TcHtgLog();			
-			logHtgEnd.setBatchId(htgLog.get(0).getBatchId());
-			logHtgEnd.setFirstName(CommonUtil.nullCheck(htgLog.get(0).getFirstName()));
+			logHtgEnd.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+			logHtgEnd.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 			logHtgEnd.setHeaderId(timecardHeaderId);
-			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(0).getLast4Ssn()));
-			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(0).getLastName()));
-			logHtgEnd.setMessage("HTG Fringes Ends With Exception - "+e.getLocalizedMessage()+" in  "+e.getStackTrace()[0].getMethodName());
-			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(0).getCreatedBy()));
+			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
+			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
+			logHtgEnd.setMessage("Fringes Ends With Exception - "+e.getLocalizedMessage()+" in  "+e.getStackTrace()[1].getMethodName());
+			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 			logHtgEnd.setStep(methodName+"-ends");
 			logHtgEnd.setCreatedOn(new Date());
 			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
-			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-				TcHtgLog log=entry.getValue();
-				this.crewTimecardDao.saveHtgLog(log);
-			}
-
-		}	
+			}	
 		}
 		return result;
 	}

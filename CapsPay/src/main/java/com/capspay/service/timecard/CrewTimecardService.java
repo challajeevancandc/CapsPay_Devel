@@ -37,7 +37,7 @@ public interface CrewTimecardService {
 
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 	
-	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception;
+	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch,Map<String,TcHtgLog> logs) throws Exception;
 	
 	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> logs) throws Exception;
 	

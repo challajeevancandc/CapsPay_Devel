@@ -51,6 +51,17 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		DeductionDto deductionDataDto = new DeductionDto();
 		Batch batch = new Batch();
 		String message = EMPTY_STRING; 
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(hourTimecardDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+		logHtg.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+		logHtg.setMessage("Dedudctions starts");
+		logHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		try {
 			
 			if (hourTimecardDto.getDueDate() == null) {
@@ -153,7 +164,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 							}
 							deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());							
 							deductionDto.setDeductionDate(hourTimecardDto.getDueDate());														
-							calculateDeductions(deductionDto, hourTimecardDto);			
+							calculateDeductions(deductionDto, hourTimecardDto,htgLog);			
 							
 							if (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0 && htgDeductionDto.getIsActive() == 1) {
 								
@@ -219,7 +230,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logs.setMessage("HTG Deductions Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logs.setMessage("Deductions Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
@@ -235,7 +246,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logs.setMessage("HTG Deductions Ends With Exception - "+ex.getLocalizedMessage()+" in "+ex.getStackTrace()[0].getMethodName());
+			logs.setMessage("Deductions Ends With Exception - "+ex.getLocalizedMessage()+" in "+ex.getStackTrace()[0].getMethodName());
 			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
@@ -389,9 +400,21 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 	}
 
-	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto) {
-		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
-		
+	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		 
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(hourTimecardDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+		logHtg.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+		logHtg.setMessage("Calculate Dedudctions starts");
+		logHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
+		try {
 		if (deductionDto.getIsActive() != 1) {
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			deductionDto.setCalculateRate(BigDecimal.ZERO);
@@ -471,5 +494,21 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			// set Post tax deductions
 			deductionDto.postTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 		}
+	
+	}catch(Exception e) {
+		
+		TcHtgLog logHtgE=new TcHtgLog();
+		logHtgE.setBatchId(hourTimecardDto.getBatchId());
+		logHtgE.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+		logHtgE.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+		logHtgE.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+		logHtgE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+		logHtgE.setMessage("Calculate Dedudctions ends with exception in "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logHtgE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+		logHtgE.setStep(methodName+"-ends");
+		logHtgE.setCreatedOn(new Date());
+		htgLog.put(logHtgE.getStep(),logHtgE);
+		throw e;
+	}
 	}
 }

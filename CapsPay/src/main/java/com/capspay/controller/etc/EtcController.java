@@ -535,7 +535,7 @@ public class EtcController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		//htg log in FMS starts here
-		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
@@ -611,19 +611,11 @@ public class EtcController extends ErrorHandlingController {
 			}
 			payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(crewTimecardHeaderDto));
 			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-				TcHtgLog logHtgEnd=new TcHtgLog();
-				logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
-				logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
-				logHtgEnd.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-				logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgEnd.setMessage("HTG-ETC Ends");
-				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtgEnd.setStep("ETC-"+methodName+"-END");
-				logHtgEnd.setCreatedOn(new Date());
-				htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+				Long headerId=null;
+				headerId=crewTimecardHeaderDto.getTimecardHeaderId();
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
 					this.crewTimecardDao.saveHtgLog(log);
 				}
 
@@ -639,15 +631,30 @@ public class EtcController extends ErrorHandlingController {
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtg.setStep("ETC-"+methodName+"-End");
 			logHtgE.setCreatedOn(new Date());
 			htgLog.put(logHtgE.getStep(),logHtgE);
+			Long headerId=null;
+			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
-				this.crewTimecardDao.saveHtgLog(log);
+				headerId=log.getHeaderId();
+				if(CommonUtil.nullCheck(headerId)!=0)
+					break;
+				else
+					continue;
 			}
+			}
+			else {
+				headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
+			}		
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
+					this.crewTimecardDao.saveHtgLog(log);
+				}
 			throw e;
 		}
 	}
