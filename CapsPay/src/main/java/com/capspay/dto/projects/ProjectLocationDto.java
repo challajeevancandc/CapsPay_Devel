@@ -23,7 +23,7 @@ public class ProjectLocationDto implements Serializable {
 	private String transitDistrictCode;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date updateDatetime;
+	private String updateDatetime;
 	private Integer updateUser;
 
 	private String locationCode;
@@ -167,14 +167,6 @@ public class ProjectLocationDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
 	public Integer getUpdateUser() {
 		return updateUser;
 	}
@@ -256,5 +248,13 @@ public class ProjectLocationDto implements Serializable {
 
 	public void setIsFMSRequest(Integer isFMSRequest) {
 		this.isFMSRequest = isFMSRequest;
+	}
+
+	public String getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(String updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 }
