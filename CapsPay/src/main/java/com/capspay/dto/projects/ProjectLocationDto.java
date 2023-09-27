@@ -21,7 +21,7 @@ public class ProjectLocationDto implements Serializable {
 	private String transitDistrictCode;
 	private Integer deleted;
 	private Integer updateCount;
-	private String updateDatetime;
+	private Date updateDatetime;
 	private Integer updateUser;
 
 	private String locationCode;
@@ -161,11 +161,11 @@ public class ProjectLocationDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public String getUpdateDatetime() {
+	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(String updateDatetime) {
+	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
