@@ -1954,14 +1954,7 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('isNetCalcError', isNetCalcError);
 						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 						store.getAt(index).set('errors', errors);
-						store.getAt(index).commit();
-						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-								invoiceStatus.toUpperCase() == 'ERRORED' ) {
-							me.enableButtonsAfterTriggerFinish();
-							if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
-								me.onRefreshBtnClick();
-							}
-						}
+						store.getAt(index).commit();						
 					}
 					
 	        	if(errors > 0){       	
