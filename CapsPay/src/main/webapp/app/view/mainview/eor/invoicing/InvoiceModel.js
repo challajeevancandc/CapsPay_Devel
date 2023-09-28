@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				}
 			}
 		},saveApproved : {
-			model : 'CapsPay.model.system.SystemPrinter',
+			model : 'CapsPay.model.eor.Invoice',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
