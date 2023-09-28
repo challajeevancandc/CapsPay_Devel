@@ -1891,7 +1891,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 			EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
 			
-			if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getName().isEmpty())) {
+			if (eorEmployeeEmergecyContactInfo != null && !"".equals(CommonUtil.nullCheck(eorEmployeeEmergecyContactInfo.getName()))) {
 				
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
@@ -1923,7 +1923,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if(eorEmployeeEmergencyContactDto !=null)
 						{
 							eorEmployeeEmergencyContact2.setEorEmployeeEmergencyContactId(eorEmployeeEmergencyContactDto.getEorEmployeeEmergencyContactId());
-							eorEmployeeEmergencyContact2.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);	
+							eorEmployeeEmergencyContact2.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContactDto.getUpdateCount())+1);	
 						}
 						else {
 							eorEmployeeEmergencyContact2.setEorEmployeeEmergencyContactId(0L);
@@ -1942,7 +1942,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				{	BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);			
 					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
+					eorEmployeeEmergencyContact.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContactDto.getUpdateCount())+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());	
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 					eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
