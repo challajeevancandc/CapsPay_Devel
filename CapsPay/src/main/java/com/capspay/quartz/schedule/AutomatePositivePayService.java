@@ -24,6 +24,7 @@ import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import org.springframework.core.env.Environment;
 
@@ -114,8 +115,9 @@ public class AutomatePositivePayService {
 	private void generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList,
 			Integer bankAccountId, String email, String ccEmail) throws Exception {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
-		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
+		PositivePayAutomationFileDto positivePayAutomationFileDto = new PositivePayAutomationFileDto();
 		try {
+			positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
 			if( positivePayAutomationFileDto.getSize() != null && positivePayAutomationFileDto.getSize() != 0  ) {
 				if (positivePayAutomationFileDto != null) {
 					//update ps_payment
@@ -143,8 +145,10 @@ public class AutomatePositivePayService {
 	        	
 	        	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
-	    		String tempEmail = "ravi.maddoju@castandcrew.com"; //environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-	    		String tempCcEmail = "sasealu@capspayroll.com";//environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+	    		String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
+	    		String tempCcEmail = "";
+	    		String subject = "";
+                String message = "";
 				Date date = new Date();
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				String serverEnvironment = resource.getString("serverEnvironment");
@@ -152,8 +156,14 @@ public class AutomatePositivePayService {
 				if(!"PROD".equals(serverEnvironment)) {
 					enivironment = serverEnvironment;
 				}
-				String subject = "Error : Positive Pay Files generated with no data "+ enivironment + " " + format.format(date) ;
-				String message = "file "+positivePayAutomationFileDto.getGeneratedFileName()+" has no data in it";
+				if(e.equals("File has no data")) {
+					 subject = "Error : Positive Pay File generated with no data "+ enivironment + " " + format.format(date) ;
+					 message = "file "+positivePayAutomationFileDto.getGeneratedFileName()+" has no data in it";
+				}else {
+					 subject =  "Errored : Positive Pay File got errored "+ enivironment +" "+format.format(date) ;
+					 message =  "File "+( "".equals(CommonUtil.nullCheck(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName() )+" Generation failed due to  "+e.getMessage() ;
+				}
+				
 				emailService.sendEmail(tempEmail, tempCcEmail, subject, message);
 	        
 	        }
