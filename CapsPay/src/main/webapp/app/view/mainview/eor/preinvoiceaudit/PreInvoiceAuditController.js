@@ -1141,8 +1141,7 @@ onSaveAutoClick : function() {
 		var invGroupId =  selectedRecord.invoiceGroupId;
 		var message=[];			
 		var data =Helper.getInvoicesStatus(invGroupId);
-		var store = me.getStore('preInvoiceGroupList');
-		var invoiceStatus = data[0].status;
+		var store = me.getStore('preInvoiceGroupList');		
 		var invoiceGrpId = data[0].invoiceGroupId;		
 		var index = store.findExact('invoiceGroupId', invoiceGrpId);		
 		var isInvoiceTotalMismatch = data[0].isInvoiceTotalMismatch;
@@ -1151,14 +1150,7 @@ onSaveAutoClick : function() {
 			//var selectRecord = store.getAt(index);			
 			store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 			store.getAt(index).set('errors', errors);
-			store.getAt(index).commit();
-			if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-					invoiceStatus.toUpperCase() == 'ERRORED' ) {
-				me.enableButtonsAfterTriggerFinish();
-				if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
-					me.onRefreshBtnClick();
-				}
-			}
+			store.getAt(index).commit();			
 		}
 					
     	if(errors > 0 && isInvoiceTotalMismatch == 1){       
@@ -1249,8 +1241,7 @@ onSaveAutoClick : function() {
 		var invGroupId =  selectedRecord.invoiceGroupId;
 		var message=[];			
 		var data =Helper.getInvoicesStatus(invGroupId);
-		var store = me.getStore('preInvoiceGroupList');
-		var invoiceStatus = data[0].status;
+		var store = me.getStore('preInvoiceGroupList');		
 		var invoiceGrpId = data[0].invoiceGroupId;		
 		var index = store.findExact('invoiceGroupId', invoiceGrpId);		
 		var isInvoiceTotalMismatch = data[0].isInvoiceTotalMismatch;
@@ -1259,14 +1250,7 @@ onSaveAutoClick : function() {
 			//var selectRecord = store.getAt(index);			
 			store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 			store.getAt(index).set('errors', errors);
-			store.getAt(index).commit();
-			if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-					invoiceStatus.toUpperCase() == 'ERRORED' ) {
-				me.enableButtonsAfterTriggerFinish();
-				if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
-					me.onRefreshBtnClick();
-				}
-			}
+			store.getAt(index).commit();			
 		}
 					
     	if(errors > 0 && isInvoiceTotalMismatch == 1){       
