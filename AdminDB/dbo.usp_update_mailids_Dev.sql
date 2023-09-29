@@ -231,10 +231,6 @@ UPDATE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Schedule_Jobs
 SET Is_Deleted=1 WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail'
 
 
-UPDATE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Cl_Client_Protocol
-SET Is_Deleted=1
-
-
 UPDATE co SET co.Is_Deleted=1
 FROM Caps_Pay_Payroll_Dev_Redesign.capspay.Cl_Client_Coordinators co
 WHERE co.Is_Deleted=0
