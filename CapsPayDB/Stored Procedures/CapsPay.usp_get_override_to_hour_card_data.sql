@@ -321,7 +321,11 @@ AS
                       loc.loc_code AS locationCode,
 					  loc.Country AS workCountry,
 					  tcd.G_Pension_Gross AS pensionGross,
-					  tcd.G_Pension_Units AS pensionUnits
+					  tcd.G_Pension_Units AS pensionUnits,
+					  CASE
+                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -445,10 +449,16 @@ AS
                       Loc.loc_code AS Locationcode,
 					  loc.Country AS workCountry,
 					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  0 AS pensionUnits,
+					  CASE
+                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
+	  INNER JOIN      CapsPay.Tc_timecard_gross tcg  ON tcg.timecard_header_id = tch.timecard_header_id
+                                                     AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = isnull(Tce.location_id, Tch.location_id)
@@ -569,10 +579,16 @@ AS
                       Loc.loc_code AS Locationcode,
 					  Loc.Country AS workCountry,
 					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  0 AS pensionUnits,
+					  CASE
+                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
+	  INNER JOIN      CapsPay.Tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                       AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = Tch.location_id
@@ -602,7 +618,7 @@ AS
                       AND Tch.is_deleted = 0
       ORDER           BY
         workstartdate,
-        paytype
+        paytype;
   END;
 
 Go 
