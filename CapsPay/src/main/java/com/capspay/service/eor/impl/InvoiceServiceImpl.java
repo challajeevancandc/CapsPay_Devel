@@ -24,6 +24,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
@@ -78,6 +79,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -382,8 +385,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		
 		InvoiceGroup invoiceGroup = new InvoiceGroup();
 		for(String invGrpId : invoiceGroupIds) {
-			if(invGrpId != null && !"".equals(invGrpId)) {
-			invoiceGroup = invoiceDao.getEntityById(InvoiceGroup.class, Integer.valueOf(invGrpId).longValue());
+			if(invGrpId != null && !"".equals(invGrpId)) {              
+			invoiceGroup= commonDao.getEntityById(InvoiceGroup.class, Integer.valueOf(invGrpId).longValue());	
 			invoiceGroup.setIsApproved(1);
 			invoiceGroup.setUpdateUser(updateUser);
 			invoiceDao.saveApproved(invoiceGroup);

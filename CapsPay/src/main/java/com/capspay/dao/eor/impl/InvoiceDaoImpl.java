@@ -591,12 +591,5 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		entityManager.merge(invoiceGroup);
 	}
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
-	public <T>  T getEntityById(Class<T> entityName, final Long id) throws Exception {        
-        return entityManager.find(entityName, id);        
-    }
 	
 }

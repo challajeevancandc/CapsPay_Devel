@@ -116,6 +116,4 @@ public interface InvoiceDao {
 
 	
 	public void saveApproved (InvoiceGroup invoiceGroup);
-	
-	public <T>  T getEntityById(Class<T> entityName, final Long id)throws Exception;
 }
