@@ -6,7 +6,7 @@ GO
 CREATE VIEW [CapsPay].[vw_Consol_Gross]
 WITH SCHEMABINDING
 AS
-SELECT Timecard_Header_Id,
+SELECT Timecard_Header_Id AS timecardHeaderId,
        Timecard_Day_Id,
        Timecard_Gross_Id,
        NULL AS Timecard_Expense_Id,
@@ -116,12 +116,11 @@ SELECT Timecard_Header_Id,
        NULL AS Is_Session,
        NULL AS Is_Holiday,
        NULL AS Is_Fringeable,
-       NULL AS project_employee_expense_id,
-       'G' AS File_Type
+       NULL AS project_employee_expense_id
 FROM CapsPay.Tc_Timecard_Gross WITH (NOLOCK)
 WHERE Is_Deleted = 0
 UNION ALL
-SELECT Timecard_Header_Id,
+SELECT Timecard_Header_Id AS timecardHeaderId,
        NULL AS Timecard_Day_Id,
        NULL AS Timecard_Gross_Id,
        Timecard_Expense_Id,
@@ -231,12 +230,11 @@ SELECT Timecard_Header_Id,
        Is_Session,
        Is_Holiday,
        Is_Fringeable,
-       project_employee_expense_id,
-       'E' AS File_Type
+       project_employee_expense_id
 FROM CapsPay.Tc_Expense WITH (NOLOCK)
 WHERE Is_Deleted = 0
 UNION ALL
-SELECT Timecard_Header_Id,
+SELECT Timecard_Header_Id AS timecardHeaderId,
        Timecard_Day_Id,
        NULL AS Timecard_Gross_Id,
        NULL AS Timecard_Expense_Id,
@@ -346,7 +344,6 @@ SELECT Timecard_Header_Id,
        Is_Session,
        Is_Holiday,
        Is_Fringeable,
-       NULL AS project_employee_expense_id,
-       'O' AS File_Type
+       NULL AS project_employee_expense_id
 FROM CapsPay.Tc_Other_Pay WITH (NOLOCK)
 WHERE Is_Deleted = 0;
