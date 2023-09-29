@@ -1,4 +1,5 @@
-  
+USE AdminDB
+GO	  
   
   
   
@@ -44,8 +45,7 @@ UPDATE Caps_Pay_Payroll_UAT.CapsPay.Cl_Project SET Project_Org_Id=NULL
 UPDATE Caps_Pay_Payroll_UAT.CapsPay.Schedule_Jobs  
 SET Is_Deleted=1 WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail'  
   
-UPDATE Caps_Pay_Payroll_UAT.CapsPay.Cl_Client_Protocol  
-SET Is_Deleted=1  
+
   
 /*  
 /*05/07/2023 - Per Rachel, don't want co-ordinators to be deleted, rather reverse email ids*/  
