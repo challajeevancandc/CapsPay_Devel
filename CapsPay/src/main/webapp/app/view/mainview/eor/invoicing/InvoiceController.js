@@ -2096,7 +2096,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var counter = 0;
 				var countProcessedInvoiceGroups = 0;
 				var invoiceGroupsArray = [];
-				for(var j=0; j < data.length; j++) {r
+				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
