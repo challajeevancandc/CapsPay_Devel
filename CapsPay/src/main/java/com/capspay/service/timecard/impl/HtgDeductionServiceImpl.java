@@ -51,6 +51,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		DeductionDto deductionDataDto = new DeductionDto();
 		Batch batch = new Batch();
 		String message = EMPTY_STRING; 
+		if(htgLog!=null) {
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(hourTimecardDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
@@ -62,6 +63,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
+	}
 		try {
 			
 			if (hourTimecardDto.getDueDate() == null) {
@@ -223,6 +225,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			}
 		} catch (BeansException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			if(htgLog!=null) {
 			TcHtgLog logs=new TcHtgLog();
 			TcHtgLog logsE=new TcHtgLog();
 			logs.setBatchId(hourTimecardDto.getBatchId());
@@ -236,9 +239,11 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
 			
+			}
 			throw e;
 		} catch (Exception ex) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
+			if(htgLog!=null) {
 			TcHtgLog logs=new TcHtgLog();
 			TcHtgLog logsE=new TcHtgLog();
 			logs.setBatchId(hourTimecardDto.getBatchId());
@@ -251,8 +256,8 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
-			
-			throw ex;
+			}
+		throw ex;
 		}
 		return message;
 	}
@@ -402,7 +407,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 
 	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
-		 
+		if(htgLog!=null) {
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(hourTimecardDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
@@ -414,6 +419,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
+		}
 		try {
 		if (deductionDto.getIsActive() != 1) {
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
@@ -496,7 +502,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		}
 	
 	}catch(Exception e) {
-		
+		if(htgLog!=null) {
 		TcHtgLog logHtgE=new TcHtgLog();
 		logHtgE.setBatchId(hourTimecardDto.getBatchId());
 		logHtgE.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
@@ -508,6 +514,8 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtgE.setStep(methodName+"-ends");
 		logHtgE.setCreatedOn(new Date());
 		htgLog.put(logHtgE.getStep(),logHtgE);
+	}
+		
 		throw e;
 	}
 	}
