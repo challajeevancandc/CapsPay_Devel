@@ -587,17 +587,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
 			return message;
 		}
-		if(batchDto.getWorkStartDate()!=null && batchDto.getWorkStartDate()!=ApplicationConstants.EMPTY_STRING) {
-		Date workStartDate = null;
-		String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
-		try {
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		formatter.setLenient(false);
-		workStartDate = formatter.parse(inputDateWorkStartDate);
-		} catch (ParseException e) {
-			message += message.length()>0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid" ;
-			return message;
-		}
+		if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
+			Date workStartDate = null;
+			String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
+			try {
+				DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				formatter.setLenient(false);
+				workStartDate = formatter.parse(inputDateWorkStartDate);
+			} catch (ParseException e) {
+				message += message.length() > 0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid";
+				return message;
+			}
 		}
 		
 		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
@@ -649,5 +649,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		}
 		return message;
+	}
+	
+	@Override
+	public String getBatchStatusByBatchId(Long batchId) throws Exception {
+		
+		String batchStatus = null;
+		batchStatus = batchDao.getBatchStatus(batchId);
+		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
+				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
 	}
 }
