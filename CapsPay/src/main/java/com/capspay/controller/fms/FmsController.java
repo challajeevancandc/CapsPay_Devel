@@ -4031,95 +4031,98 @@ try {
 	 }
 	 
 		
-		@RequestMapping(value = "/fmsController/saveTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
-
-		@ResponseBody
-		public TimecardResponseDto saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
-			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-			if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
-					|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
-					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
-				throw new Exception("Source, Batch Id and Payroll Input are required fields");
-			}
-			PayrollInput payrollInput = new PayrollInput();
-			TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-			ObjectMapper mapper = new ObjectMapper();
-			try {
-
-				payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.getTcPayrollInputDto()));
-				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
-				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
-				payrollInput.setPayrollInputType("SaveTimecard");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
-						timecardCreationDto.getUpdateUser());
-
-				crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(),
-						timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
-
-				timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.getPayrollInputId()) != 0 ? 1 : 0);
-				timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard created successfully"
-						: "Failed to create timecard");
-				timecardResponseDto.setPayrollInputId(CommonUtil.nullCheck(payrollInput.getPayrollInputId()));
-
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponseDto));
-			} catch (Exception e) {
-				timecardResponseDto.setIsSuccess(0);
-				timecardResponseDto.setMessage(e.getMessage());
-				payrollInput.setException(e.getMessage());
-			}
-			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-			return timecardResponseDto;
-
-		}
-		 
-	 
-		@RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
-
-		@ResponseBody
-		public TimecardResponseDto updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
-				throws Exception {
-			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-			if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
-					|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
-					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0
-					|| CommonUtil.nullCheck(timecardCreationDto.getPayrollInputId()) == 0) {
-				throw new Exception("Source, Batch Id and Payroll Input are required fields");
-			}
-
-			PayrollInput payrollInput = new PayrollInput();
-			TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-			ObjectMapper mapper = new ObjectMapper();
-			try {
-
-				payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());
-				payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.getTcPayrollInputDto()));
-				payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
-				payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
-				payrollInput.setPayrollInputType("UpdateTimecard");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
-						timecardCreationDto.getUpdateUser());
-
-				crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(),
-						timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
-
-				timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.getPayrollInputId()) != 0 ? 1 : 0);
-				timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard updated successfully"
-						: "Failed to update timecard");
-
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponseDto));
-			} catch (Exception e) {
-				timecardResponseDto.setIsSuccess(0);
-				timecardResponseDto.setMessage(e.getMessage());
-				payrollInput.setException(e.getMessage());
-
-			}
-			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-			return timecardResponseDto;
-		}
+		/*
+		 * @RequestMapping(value = "/fmsController/saveTimecard", method =
+		 * RequestMethod.POST, headers = "Accept=application/json")
+		 * 
+		 * @ResponseBody public TimecardResponseDto saveTimecard(@RequestBody
+		 * TimecardCreationDto timecardCreationDto) throws Exception {
+		 * timecardCreationDto = encodeClass(TimecardCreationDto.class,
+		 * timecardCreationDto); if
+		 * ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource())) ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) { throw new
+		 * Exception("Source, Batch Id and Payroll Input are required fields"); }
+		 * PayrollInput payrollInput = new PayrollInput(); TimecardResponseDto
+		 * timecardResponseDto = new TimecardResponseDto(); ObjectMapper mapper = new
+		 * ObjectMapper(); try {
+		 * 
+		 * payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.
+		 * getTcPayrollInputDto()));
+		 * payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+		 * payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId())
+		 * ; payrollInput.setPayrollInputType("SaveTimecard");
+		 * payrollInput.setIsErrored(0); payrollInput.setIsProcessed(0); payrollInput =
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.
+		 * getPayrollInputId(), timecardCreationDto.getBatchId(),
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()) != 0 ? 1 : 0);
+		 * timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ?
+		 * "Timecard created successfully" : "Failed to create timecard");
+		 * timecardResponseDto.setPayrollInputId(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()));
+		 * 
+		 * payrollInput.setPayrollInputSent(mapper.writeValueAsString(
+		 * timecardResponseDto)); } catch (Exception e) {
+		 * timecardResponseDto.setIsSuccess(0);
+		 * timecardResponseDto.setMessage(e.getMessage());
+		 * payrollInput.setException(e.getMessage()); }
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser()); return timecardResponseDto;
+		 * 
+		 * }
+		 * 
+		 * 
+		 * @RequestMapping(value = "/fmsController/updateTimecard", method =
+		 * RequestMethod.POST, headers = "Accept=application/json")
+		 * 
+		 * @ResponseBody public TimecardResponseDto updateTimecard(@RequestBody
+		 * TimecardCreationDto timecardCreationDto) throws Exception {
+		 * timecardCreationDto = encodeClass(TimecardCreationDto.class,
+		 * timecardCreationDto); if
+		 * ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource())) ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getPayrollInputId()) == 0) { throw
+		 * new Exception("Source, Batch Id and Payroll Input are required fields"); }
+		 * 
+		 * PayrollInput payrollInput = new PayrollInput(); TimecardResponseDto
+		 * timecardResponseDto = new TimecardResponseDto(); ObjectMapper mapper = new
+		 * ObjectMapper(); try {
+		 * 
+		 * payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());
+		 * payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.
+		 * getTcPayrollInputDto()));
+		 * payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+		 * payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId())
+		 * ; payrollInput.setPayrollInputType("UpdateTimecard");
+		 * payrollInput.setIsErrored(0); payrollInput.setIsProcessed(0); payrollInput =
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.
+		 * getPayrollInputId(), timecardCreationDto.getBatchId(),
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()) != 0 ? 1 : 0);
+		 * timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ?
+		 * "Timecard updated successfully" : "Failed to update timecard");
+		 * 
+		 * payrollInput.setPayrollInputSent(mapper.writeValueAsString(
+		 * timecardResponseDto)); } catch (Exception e) {
+		 * timecardResponseDto.setIsSuccess(0);
+		 * timecardResponseDto.setMessage(e.getMessage());
+		 * payrollInput.setException(e.getMessage());
+		 * 
+		 * } payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser()); return timecardResponseDto; }
+		 */
 		 
 		
 		@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -4330,7 +4333,7 @@ try {
 					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
 
 					deleteTimecardResponse.setIsSuccess(
-							"Cannot be deleted".equals(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
+							"Cannot be deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
 					deleteTimecardResponse
 							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
 									: "Timecards deleted successfully");
@@ -4344,7 +4347,6 @@ try {
 				payrollInput.setException(e.getMessage());
 
 			}
-
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			return deleteTimecardResponse;
 		}
