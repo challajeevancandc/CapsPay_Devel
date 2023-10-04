@@ -2,13 +2,17 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare](
-        @P_Invoice_Group_Id BIGINT ,
+       @P_Invoice_Group_Id BIGINT ,
        @P_User_Id INT
 )
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+/*
+
+
 
 		INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
 	(
@@ -326,7 +330,7 @@ BEGIN
 		DROP TABLE IF EXISTS #tmpinvoicetotal;
 		DROP TABLE IF EXISTS #tmpfinal;
 		DROP TABLE IF EXISTS #tmpresult;
-    
+    */
 	
 END;
 GO

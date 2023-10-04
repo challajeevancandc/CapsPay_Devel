@@ -1,6 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-GO
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_summary]  @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
@@ -2102,6 +2101,7 @@ DECLARE @ig_totals_sp_call BIT=0;
 		NULL AS Sub_Report_Id,
 		NULL AS Updated_On
 		 FROM #tmp_result t
+		 WHERE 1=2
 		 GROUP BY t.idinvoice_group
 	END;
 	ELSE 
@@ -2249,4 +2249,4 @@ DECLARE @ig_totals_sp_call BIT=0;
         DROP TABLE #tmp_cc
   END
 
-Go 
+GO

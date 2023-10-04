@@ -1,8 +1,7 @@
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER ON;
-GO
-CREATE PROCEDURE CapsPay.get_Invoice_Group_Totals_By_Report
+CREATE PROCEDURE [CapsPay].[get_Invoice_Group_Totals_By_Report]
 (
       @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
@@ -54,7 +53,7 @@ BEGIN
     (
         Report_Id INT NOT NULL
     );
-
+	/*
     INSERT INTO #Invoice_Total_Reports_List
     (
         Report_Id
@@ -1138,7 +1137,7 @@ BEGIN
 			                                      @P_Is_Gtn = 1,                    -- bit
 			                                      @P_ReportId = 670					--INT 
 		END;
-
+		*/
 		
     SELECT Invoice_Group_Id AS invoiceGroupId,
            Report_Id AS reportId,
@@ -1148,7 +1147,9 @@ BEGIN
            GETDATE() AS createdOn,
            @P_User_Id AS createdBy,
            Sub_Report_Id AS subReportId
-    FROM #invoice_group_totals;
+    FROM #invoice_group_totals
+	WHERE 1=2;
 END;
 
 
+GO

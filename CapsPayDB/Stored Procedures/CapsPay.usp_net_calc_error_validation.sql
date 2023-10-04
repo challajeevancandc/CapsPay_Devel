@@ -8,10 +8,12 @@ CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
     @P_User_Id INT
 )
 AS
+
+BEGIN
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-BEGIN
+/*
 IF ISNULL(@P_User_Id,0)=0
         SET @P_User_Id = (SELECT Updated_By
 		FROM CapsPay.Pr_Invoice_Group 
@@ -947,7 +949,7 @@ IF ISNULL(@P_User_Id,0)=0
     DROP TABLE IF EXISTS #tmp_scr_chk_seq;
     DROP TABLE IF EXISTS #tmp_wd;
     DROP TABLE IF EXISTS #tmp_min_max_work_dates
-	
+	*/
 END;
 
 GO
