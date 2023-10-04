@@ -803,7 +803,11 @@ AS
           item_description,
           sort_order,
           amount
-	FROM #tmpresults;
+	FROM #tmpresults
+	ORDER BY idinvoice,
+	category,
+	category_order,
+	category_name;
 	END;
    END;
       ELSE IF @P_Is_Feedetail = 1
