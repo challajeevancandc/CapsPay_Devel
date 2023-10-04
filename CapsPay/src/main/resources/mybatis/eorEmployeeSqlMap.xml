@@ -353,9 +353,15 @@
 		          t1.calc_rate AS calculateRate,
 		          t1.pay_cycle AS payCycle,
 		          t1.cap_lifetime_amt AS capLifetimeAmount,
-		          t1.cap_ytd_amt AS capYtdAmount,
+		          CASE
+	              WHEN t4.cap_ytd_amt > 0 THEN t4.cap_ytd_amt 
+		          ELSE t1.cap_ytd_amt 
+		          END AS capYtdAmount,
 		          t1.cap_work_period_amt AS capWorkPeriodAmount,
-		          t1.cap_month_amt AS capMonthAmount,
+		          CASE
+	              WHEN t4.cap_month_amt  > 0 THEN t4.cap_month_amt
+		          ELSE t1.cap_month_amt 
+		          END AS capMonthAmount,
 		          t1.cap_check_amt AS capCheckAmount,
 		          t1.pr_vendor_id AS vendorId,
 		          t1.bank_route AS bankRoute,
