@@ -3352,6 +3352,7 @@ try {
 		public @ResponseBody
 		BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 			logger.info("fmsController -> saveOrUpdateBatch");
+			ObjectMapper mapper = new ObjectMapper();
 			BatchResponse response = new BatchResponse();
 	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
 	         
@@ -3367,9 +3368,9 @@ try {
 	         }else {
 	        	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 	         }
+	         PayrollInput payrollInput = new PayrollInput();
 			try {
 				batchDto = encodeClass(BatchDto.class, batchDto);
-				 PayrollInput payrollInput = new PayrollInput();
 
 		 		 Gson gson = new Gson();
 		 		 String projectLocationPayload = gson.toJson(batchDto);		 
@@ -3390,6 +3391,8 @@ try {
 					commonDao.saveAPILog(methodName, source, validationMessage, batchDto.getUpdateUser().toString());
 					response.setIsSuccess(0);
 					response.setMessage(validationMessage);
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
 					return response;
 				}
 				//Setting Batch Default
@@ -3401,6 +3404,8 @@ try {
 					batchDto.setMessage("Client is Inactive.");
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                     return response;
 				}
@@ -3408,6 +3413,8 @@ try {
 				if(batchDto.getMessage() != null) {
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                     return response;
 				}else {
@@ -3415,12 +3422,16 @@ try {
 					response.setIsSuccess(1);
 					response.setMessage(msg);
 					response.setBatchId(batchDto.getBatchId());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source,msg+" batch id "+batchDto.getBatchId(),batchDto.getUpdateUser().toString());
                     return response;
 				}
 			} catch (Exception e) {
 				response.setIsSuccess(0);
 				response.setMessage(e.getMessage());
+				payrollInput.setException(mapper.writeValueAsString(response));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                 commonDao.saveAPILog(methodName,source, e.getMessage() ,batchDto.getUpdateUser().toString());
                 return response;
 			}
