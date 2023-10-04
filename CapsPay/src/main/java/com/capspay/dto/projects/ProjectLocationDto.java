@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class ProjectLocationDto implements Serializable {
 
@@ -22,7 +23,8 @@ public class ProjectLocationDto implements Serializable {
 	private String schoolDistrictCode;
 	private String transitDistrictCode;
 	private Integer deleted;
-	private Integer updateCount;
+	private Integer updateCount;	
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date updateDatetime;
 	private Integer updateUser;
 
