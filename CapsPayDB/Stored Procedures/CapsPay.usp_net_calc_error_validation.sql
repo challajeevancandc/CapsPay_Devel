@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
- @P_Invoice_Group_Id BIGINT,
+  @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -590,9 +590,9 @@ IF ISNULL(@P_User_Id,0)=0
         (
             SELECT pay_sheet_id,
                    Is_negative AS Is_negative,
-                   Ps_payment_id,
+                   --Ps_payment_id,
                    Payment_status AS Payment_status,
-                   Payment_number,
+                   --Payment_number,
                    Check_number AS Check_number,
                    SUM(ISNULL(Check_amount,0)) AS Check_amount,
                    SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
@@ -600,21 +600,21 @@ IF ISNULL(@P_User_Id,0)=0
             FROM #tmp_scr_chk_dep
             GROUP BY pay_sheet_id,
                      Is_negative,
-                     Ps_payment_id,
+                     --Ps_payment_id,
                      Payment_status,
-                     Payment_number,
+                     --Payment_number,
                      Check_number,
                      Payment_type
         ) chk
             ON #tmp_scr_keys.pay_sheet_id = chk.pay_sheet_id
-               AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_chk_seq
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_chk_seq.pay_sheet_id
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_gross
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_gross.Pay_Sheet_Id
                AND #tmp_scr_keys.is_negative = #tmp_scr_gross.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_wd
             ON #tmp_scr_keys.pay_sheet_id = #tmp_wd.Pay_Sheet_Id
         LEFT JOIN #tmp_min_max_work_dates
@@ -678,7 +678,7 @@ IF ISNULL(@P_User_Id,0)=0
         ) Ded
             ON #tmp_scr_keys.pay_sheet_id = Ded.pay_sheet_id
                AND #tmp_scr_keys.is_negative = Ded.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON #tmp_scr_keys.invoice_group_id = ig.Invoice_Group_Id
                AND ig.Is_Deleted = 0
