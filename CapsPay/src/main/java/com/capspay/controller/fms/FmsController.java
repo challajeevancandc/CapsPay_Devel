@@ -1369,16 +1369,16 @@ public class FmsController extends ErrorHandlingController {
 												}
 												String effectiveDate = ddDetailsList.getEffectiveDate();
 												String terminationDate = ddDetailsList.getTerminationDate();
-												if(effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
-													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
-												}else if(effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												if(terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+													onBoardingDDDataDto3.setIsDirectDepositActive(0);
+												}else if(terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}
-												if(effectiveDate == null && terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
-													onBoardingDDDataDto3.setIsDirectDepositActive(0);								
-												}else if(effectiveDate == null && terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												if(terminationDate == null && effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
+												}else if(terminationDate == null && effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}
 											}																
@@ -3780,14 +3780,38 @@ try {
 		 List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
 		 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId(), onBoardingDirectDepositDto.getBatchId());
 						
-		try {				
-			//Updating into File Review Log table				
+		try {
+			Integer countForEffectiveDate = 0;
+	 		for(OnboardingDirectDepositDetailsDto detailsConsolidateData : onBoardingDirectDepositDto.getDirectDeposits()) {
+	 			if(!CommonUtil.nullCheck(detailsConsolidateData.getTerminationDate()).isEmpty()) {
+	 				countForEffectiveDate++;
+	 			}else if(!CommonUtil.nullCheck(detailsConsolidateData.getEffectiveDate()).isEmpty() && countForEffectiveDate == 0) {
+	 				onBoardingDirectDepositDto.setIsDirectDepositActive(1);
+	 			}
+	 		}
+			if(onBoardingDirectDepositDto.getDirectDeposits().size() == countForEffectiveDate) {
+				onBoardingDirectDepositDto.setIsDirectDepositActive(0);
+			}else if(onBoardingDirectDepositDto.getDirectDeposits().size() != countForEffectiveDate && countForEffectiveDate != 0) {
+				errorMessage = " DD is skipped, as we have received both terminationDate and effectiveDate.";
+				onBoardingDirectDepositDto.setIsDDSkipped(1);
+				String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
+				payrollInput.setPayrollInputSent(consolidatedDDPayload);
+				payrollInput.setException(errorMessage);
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				return errorMessage;
+			}
+			
+			//Updating into File Review Log table
+			String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
+			payrollInput.setPayrollInputSent(consolidatedDDPayload);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 			if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
 				eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Inactivating_DD.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-				return errorMessage = ApplicationConstants.Inactivating_DD;					
+				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
 			errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
 			if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {

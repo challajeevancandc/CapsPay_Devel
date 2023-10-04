@@ -18,10 +18,10 @@ public enum FileStatusEnum {
 	File_uploaded_To_FMS("File upload to FMS"),
 	Created_org("Org Created"),
 	DD_Started("DD Started"),
-	Inactivating_DD("Inactivating DD"),
+	Terminating_DD("Terminating DD"),
 	DD_Completed("DD Completed"),
-	DD_Errored("DD Errored"),
-	DD_Skipped("DD Skipped/ReviewRequired");
+	DD_Errored("DD Failed"),
+	DD_Skipped("DD Skipped");
 	
 	private String status;
 	

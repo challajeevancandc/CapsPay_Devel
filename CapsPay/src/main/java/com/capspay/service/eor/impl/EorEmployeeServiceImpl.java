@@ -4007,22 +4007,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!errorMessage.isEmpty()) {
 					return errorMessage;
 				}
-			}
-			// Checking percent amount
-			
-			if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 2 && totalPercent > 100) {
-				onBoardingDirectDepositDto.getDirectDeposits().get(1).setPercentAmount(100-(onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()));
-				totalPercent = onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount();
-			}
-			else if(splitBy != null && splitBy.equals("P") && onBoardingDirectDepositDto.getDirectDeposits().size() == 3 && totalPercent > 100) {
-				 totalPercent = onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount();
-				if(totalPercent >= 100) {
-					errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
-					return errorMessage;
-				}else{
-					onBoardingDirectDepositDto.getDirectDeposits().get(2).setPercentAmount(100 - (onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount()+onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount()));
-					totalPercent = onBoardingDirectDepositDto.getDirectDeposits().get(0).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(1).getPercentAmount() + onBoardingDirectDepositDto.getDirectDeposits().get(2).getPercentAmount();
-				}
 			}			
 			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
 				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
