@@ -231,6 +231,6 @@ public interface GtnCalculationDao {
 	
 	Integer checkFinalizeStatus(Long invoiceGroupId);
 
-	int setIsReadyToPrint(Long invoiceGroupId);
+	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 	
 }
