@@ -879,7 +879,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public int setIsReadyToPrint(Long invoiceGroupId) {
-		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", invoiceGroupId);
+	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		params.put("bankId",bankId);
+		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", params);
 	}
 }

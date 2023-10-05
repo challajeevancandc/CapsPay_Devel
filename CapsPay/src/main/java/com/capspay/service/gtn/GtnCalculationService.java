@@ -176,5 +176,5 @@ public interface GtnCalculationService {
 
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 
-	int setIsReadyToPrint(Long invoiceGroupId);
+	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 }

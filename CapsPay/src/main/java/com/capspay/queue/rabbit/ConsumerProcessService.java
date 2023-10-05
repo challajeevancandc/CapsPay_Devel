@@ -501,7 +501,7 @@ public class ConsumerProcessService {
 			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
 			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y")) {
-				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId());
+				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
 			}

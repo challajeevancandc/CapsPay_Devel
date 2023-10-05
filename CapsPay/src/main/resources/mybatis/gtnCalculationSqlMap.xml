@@ -860,7 +860,8 @@
 	 </select>
 	 <update id="setIsReadyToPrint" parameterType="java.lang.Long">
 		UPDATE CapsPay.Pr_Invoice_Group
-		SET Is_Ready_To_Print = 1
+		SET Is_Ready_To_Print = 1,
+		Bank_Id = #{bankId}
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	</update>
     </mapper>
