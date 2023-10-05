@@ -114,6 +114,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	LookupService lookupService;
+	
+	@Autowired
 	CommonDao commonDao;
 	
 	@Autowired
