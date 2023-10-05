@@ -466,7 +466,7 @@ public class TimecardController extends ErrorHandlingController {
 		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 		boolean isErrored = false;
 		//htg log in compute Batch starts here
-		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(batchId);
 		logHtg.setFirstName("");
@@ -497,7 +497,7 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgStart.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 					logHtgStart.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 					logHtgStart.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-					logHtgStart.setMessage("HTG-ComputeBatch Starts");
+					logHtgStart.setMessage("ComputeBatch Starts");
 					logHtgStart.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 					logHtgStart.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-starts");
 					logHtgStart.setCreatedOn(new Date());
@@ -617,7 +617,7 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 					logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-					logHtgEnd.setMessage("HTG-ComputeBatch Ends");
+					logHtgEnd.setMessage("ComputeBatch Ends");
 					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 					logHtgEnd.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-ends");
 					logHtgEnd.setCreatedOn(new Date());
