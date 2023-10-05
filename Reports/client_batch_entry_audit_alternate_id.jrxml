@@ -91,6 +91,7 @@
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_client_batch_entry_audit
 $P{pClient_from},
@@ -110,7 +111,7 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
 $P{pReportId},
-$P{pIsGtnProcess}
+$P{pIsGtnProcess},$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
