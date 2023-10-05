@@ -2,6 +2,7 @@ CREATE TABLE CapsPay.External_App_Properties
 (
     External_App_Property_Id SMALLINT NOT NULL IDENTITY(1, 1)NOT FOR REPLICATION,
     External_App_Name VARCHAR(10),
+	External_App_Id SMALLINT,
     Property_Name VARCHAR(50),
     Property_Value VARCHAR(MAX),
     Is_Deleted BIT NOT NULL
