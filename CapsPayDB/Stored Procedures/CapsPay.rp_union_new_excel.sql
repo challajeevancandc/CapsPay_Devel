@@ -501,7 +501,7 @@ AS
            pay_date               DATE,
            --process_center_name    VARCHAR(45),
            --fein_number            VARCHAR(10),
-          
+           eor_employee_id        INT,
            ssn                    VARCHAR(10),
            employee_name          VARCHAR(120),
            schedule_occupation_id INT,
@@ -522,9 +522,7 @@ AS
            --benefit_group          VARCHAR(10),
            is_negative_adjustment BIT,
            --fringe_effective_date  DATE,
-		        eor_employee_id        INT,
            row_num                INT
-		    
         )
 
       IF(@P_Rate_Group_From IS NOT NULL)
@@ -566,6 +564,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -584,8 +583,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -694,6 +692,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -712,8 +711,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0),
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0)
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -820,6 +818,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -834,8 +833,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0),
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0)
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -941,6 +939,7 @@ AS
                                cl.client_name,
                                proj.proj_name,
                                ps.pay_date,
+							   emp.Eor_Employee_Id,
                                emp_m.ssn,
                                concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                                sched_occ.schedule_occupation_id,
@@ -955,8 +954,7 @@ AS
                                pt.is_fringeable,
                                0 is_union_ded,
                                CONVERT(VARCHAR(100), NULL) AS rate_group,
-                               isnull(tcha.is_negative_adjustment, 0),
-							                 ps.Eor_Employee_Id
+                               isnull(tcha.is_negative_adjustment, 0)
                     FROM       #tmp_rate_group_tch_id
                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                  AND tch.is_deleted = 0
@@ -1070,6 +1068,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1088,8 +1087,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1196,6 +1194,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1214,8 +1213,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0),
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0)
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1320,6 +1318,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1334,8 +1333,7 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0),
-							                ps.Eor_Employee_Id
+                              isnull(tcha.is_negative_adjustment, 0)
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1439,6 +1437,7 @@ AS
                                cl.client_name,
                                proj.proj_name,
                                ps.pay_date,
+							   emp.Eor_Employee_Id,
                                emp_m.ssn,
                                concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                                sched_occ.schedule_occupation_id,
@@ -1453,8 +1452,7 @@ AS
                                pt.is_fringeable,
                                0 is_union_ded,
                                CONVERT(VARCHAR(100), NULL) AS rate_group,
-                               isnull(tcha.is_negative_adjustment, 0),
-							                 ps.Eor_Employee_Id
+                               isnull(tcha.is_negative_adjustment, 0)
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                          AND inv.is_deleted = 0
@@ -1914,7 +1912,7 @@ AS
                         0 AS leg_edu,
 						ucon.Contract_Id AS contractId,
 						ucon.Union_Local_Id AS unionId,
-						ps.Eor_Employee_Id
+						tch.Eor_Employee_Id
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1980,8 +1978,7 @@ AS
                          iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
 						 isnull(ucon.Contract_Id, max_tcg_sched_occ.contract_id) AS contractId,
                          isnull(ucon.Union_Local_Id, max_tcg_sched_occ.union_local_id) AS unionId,
-						 ps.Eor_Employee_Id
-						 
+						 tch.Eor_Employee_Id
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -2071,6 +2068,7 @@ AS
                          tcg.client_name,
                          tcg.proj_name,
                          tcg.pay_date AS check_date,
+						 tcg.eor_employee_id,
                          CASE
                            WHEN LEN(tcg.ssn) > 8 THEN
                              STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2094,8 +2092,7 @@ AS
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
                          tcg.is_negative_adjustment,
                          tcg.contract_id,
-                         tcg.union_local_id,
-						             tcg.eor_employee_id
+                         tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
                    tcg.invoice_num,
@@ -2106,6 +2103,7 @@ AS
                    tcg.client_name,
                    tcg.proj_name,
                    tcg.pay_date,
+				   tcg.eor_employee_id,
                    CASE
                      WHEN LEN(tcg.ssn) > 8 THEN
                        STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2118,10 +2116,9 @@ AS
                    tcg.rate_group,
                    tcg.is_negative_adjustment,
                    tcg.contract_id,
-                   tcg.union_local_id,
-				           tcg.eor_employee_id) gross
+                   tcg.union_local_id) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
-	                            AND d.Eor_Employee_Id =  gross.eor_employee_id
+                               AND d.ssn = gross.ssn
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
 							   AND d.contractId = gross.contract_id
@@ -2136,6 +2133,7 @@ AS
                  cl.client_name,
                  proj.proj_name AS proj_name,
                  ps.pay_date AS pay_date,
+				 emp.Eor_Employee_Id,
                  CASE
                    WHEN LEN(ps.ssn) > 8 THEN
                      STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2268,6 +2266,7 @@ AS
         cl.client_name,
         proj.proj_name,
         ps.pay_date,
+		emp.Eor_Employee_Id,
         fr_type.description,
         fr_type.is_401k,
         iif(fr_type.fringe_sub_type LIKE '%IAP%', 1, 0),
@@ -2295,6 +2294,7 @@ AS
                        tcg.client_name,
                        tcg.proj_name AS proj_name,
                        tcg.check_date AS check_date,
+					   tcg.eor_employee_id,
                        tcg.ssn,
                        tcg.employee_name,
                        tcg.schedule_occupation_id,
@@ -2336,7 +2336,8 @@ AS
                tcg.work_dates,
                tcg.is_negative_adjustment,
                tcg.contract_id,
-               tcg.union_local_id
+               tcg.union_local_id,
+			   tcg.eor_employee_id
               UNION ALL
               --fringes
               SELECT *,
