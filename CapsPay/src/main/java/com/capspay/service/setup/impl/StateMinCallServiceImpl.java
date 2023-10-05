@@ -49,6 +49,16 @@ public class StateMinCallServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("StateMinCallServiceImpl -> saveOrUpdateStateMinCall");
 		try {
 			StateMinCall stateMinCall = new StateMinCall();
+			Integer isExistingcount = 0;
+			
+			//Checking Duplicates
+			if ((stateMinCallDto.getDeleted() == 0)) {
+				isExistingcount = stateMinCallDao.checkStateMinCallExistsOrNot(stateMinCallDto.getUnionLocalId(), stateMinCallDto.getStateCode(), stateMinCallDto.getLocationId(), stateMinCallDto.getEffectiveDate());
+			}
+			if (isExistingcount > 0) {
+				stateMinCallDto.setUpdateCount(-1);
+			}
+			else {
 			if (stateMinCallDto.getStateMinCallId() != null && stateMinCallDto.getStateMinCallId() > 0) {
 				stateMinCall = getEntityById(StateMinCall.class, stateMinCallDto.getStateMinCallId());
 				checkConcurrencyControl(stateMinCall.getUpdateCount(), stateMinCallDto.getUpdateCount());
@@ -66,6 +76,7 @@ public class StateMinCallServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			stateMinCall = this.stateMinCallDao.saveOrUpdateStateMinCall(stateMinCall);
 			BeanUtils.copyProperties(stateMinCall, stateMinCallDto);
+			}
 			return stateMinCallDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

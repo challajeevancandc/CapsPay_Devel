@@ -14,6 +14,7 @@
 		        COALESCE(t2.loc_code, '') AS locationCode ,
 		        t1.min_call AS mincALL ,
 		        t1.effective_date AS effectiveDate ,
+		        t1.is_active AS isActive ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t3.user_id AS userId ,
