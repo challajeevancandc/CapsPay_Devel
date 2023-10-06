@@ -35,7 +35,7 @@ Param(
    )
 # ==============================================================================
 # Path to SQLCompare.exe
-$SQLComparePath = "C:\Program Files (x86)\Red Gate\SQL Compare 15\SQLCompare.exe"
+$SQLComparePath = "C:\Program Files (x86)\Red Gate\SQL Compare 14\SQLCompare.exe"
 
 # sets up the deployment resources and exports them to disk
 #$filter = 'C:\CapsPay_TEST\$($filterName)'
