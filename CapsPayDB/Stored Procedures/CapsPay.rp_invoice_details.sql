@@ -462,9 +462,22 @@ AS
                                            AND clp.is_deleted = 0
       INNER JOIN Capspay.Cl_Client clc ON clp.client_id = clc.client_id
                                           AND clc.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON fees.fee_type_id = clientfee.fee_type_id
                                                     AND clc.client_id = clientfee.client_id
                                                     AND clientfee.is_deleted = 0
+														AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+																				AND fee.Effective_Date<ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 ig.Pay_Date
+																				 END )>=ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
