@@ -3027,13 +3027,22 @@ public class FmsController extends ErrorHandlingController {
 		 	ProjectResponse responseListVo = new ProjectResponse();
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 	projectDto.setIsFMSRequest(1);
-			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getClientId()+""))){ 
+		 	Integer projectID=null;
+		 	
+		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getProjectId()+""))){ 
+		 		projectID=0;
+		 	}
+		 	if(CommonUtil.nullCheck(projectDto.getProjectId())==0){ 
+		 		projectID=0;
+		 	}
+		 	
+			 if(projectID==0 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getClientId()+""))){ 
 		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
 		 		responseListVo.setMessage("clientId can not be null or empty"); 
 		 		return responseListVo; 
 			}
-		 	if(CommonUtil.nullCheck(projectDto.getClientId())==0){ 
+		 	if(projectID==0 && CommonUtil.nullCheck(projectDto.getClientId())==0){ 
 		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
 		 		responseListVo.setMessage("clientId can not be null or empty"); 
@@ -3250,6 +3259,7 @@ public class FmsController extends ErrorHandlingController {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
 						user.setUpdateUser(projectDto.getUpdateUser());
+						user.setSource(projectDto.getSource());
 					}
 					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser2);
 					
