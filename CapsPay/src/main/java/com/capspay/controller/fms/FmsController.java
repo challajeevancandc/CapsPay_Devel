@@ -299,7 +299,13 @@ public class FmsController extends ErrorHandlingController {
 		updateUser,
 		source;
 	}
-
+	
+	enum DeleteTimecardsParams{
+		timecardHeaderIds, 
+		batchId, 
+		updateUser, 
+		source;
+	}
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -4423,22 +4429,53 @@ try {
 			return result;
 		}
 		
-		@RequestMapping(value = "/fmsController/deletTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody DeleteTimecardResponseDto deletTimecards(List<Long> timecardHeaderIds, Long batchId,Integer updateUser, String source) throws Exception {
+		@RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
+			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
 			
-			if ((timecardHeaderIds != null & timecardHeaderIds.size() > 0) || "".equals(CommonUtil.nullCheck(source))
-					|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-				throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+			DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
+			Set<String> vals =  deleteTimecards.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (DeleteTimecardsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(val +" is incorrect Parameter");
+					return deleteTimecardResponse;
+				}
 			}
 
 			StringBuilder timecards = new StringBuilder();
 			StringBuilder msg = new StringBuilder();
 			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
-			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
 			String batchStatus = null;
-
+			List<Long> timecardHeaderIds = null;
+			Long batchId = null;
+			String source = null;
+			Integer updateUser = null;
+			
+			try{
+				timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+				batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+				updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+				source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+			}catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage("Incorrect values entered");
+				return deleteTimecardResponse;
+			}
+			
 			try {
+				if ((timecardHeaderIds != null & timecardHeaderIds.size() <= 0) || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+				}
 				for (int i = 0; i < timecardHeaderIds.size(); i++) {
 					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
 				}
@@ -4465,7 +4502,7 @@ try {
 					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
 
 					deleteTimecardResponse.setIsSuccess(
-							"Cannot be deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
+							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 1 : 0);
 					deleteTimecardResponse
 							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
 									: "Timecards deleted successfully");
@@ -4479,7 +4516,9 @@ try {
 				payrollInput.setException(e.getMessage());
 
 			}
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			if(payrollInput.getPayrollInputId()!=null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
 			return deleteTimecardResponse;
 		}
 } 
