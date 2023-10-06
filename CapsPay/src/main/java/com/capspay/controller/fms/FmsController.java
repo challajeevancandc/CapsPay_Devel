@@ -3299,6 +3299,20 @@ public class FmsController extends ErrorHandlingController {
 			 responseListVo.add(responseVo);
 			 return responseListVo;
 		 }
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUserList.getProjectId()+""))){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		 if(CommonUtil.nullCheck(projectUserList.getProjectId())==0){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
 		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
 			 SecurityUserDto user = new SecurityUserDto();
