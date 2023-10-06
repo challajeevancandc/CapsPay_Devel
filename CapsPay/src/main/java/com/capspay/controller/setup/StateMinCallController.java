@@ -36,7 +36,9 @@ public class StateMinCallController extends ErrorHandlingController {
 
 		logger.info("StateMinCallController -> getStateMinCallList");
 		List<StateMinCallDto> stateMinCallDtos = new ArrayList<StateMinCallDto>();
+		if(unionLocalId != null && unionLocalId != 0) {
 		stateMinCallDtos = stateMinCallService.getStateMinCallList(unionLocalId);
+		}
 		return stateMinCallDtos;
 
 	}

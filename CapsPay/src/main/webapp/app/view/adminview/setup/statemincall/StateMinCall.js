@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCall', {
 			},
 			valueField : 'unionLocalId',
 			displayField : 'unionId',
-			emptyText : 'All ...',
+			emptyText : 'Select Union...',
 			queryMode : 'local',
 			// forceSelection : true,
 			name : 'unionLocalId',
