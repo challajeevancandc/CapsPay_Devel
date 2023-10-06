@@ -2731,7 +2731,7 @@ public class FmsController extends ErrorHandlingController {
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
 			 if(CollectionUtils.isEmpty(clientDetails)) {
-				 throw new Exception("User is not authorised to create Project");
+				 throw new Exception("Either 'clientId' is invalid or User is not authorised to create Project");
 			 }
 			 else {
 				 defaultValues = clientDetails.get(0);
@@ -3027,6 +3027,18 @@ public class FmsController extends ErrorHandlingController {
 		 	ProjectResponse responseListVo = new ProjectResponse();
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 	projectDto.setIsFMSRequest(1);
+			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getClientId()+""))){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
+		 	if(CommonUtil.nullCheck(projectDto.getClientId())==0){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
 		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
 		 		commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
