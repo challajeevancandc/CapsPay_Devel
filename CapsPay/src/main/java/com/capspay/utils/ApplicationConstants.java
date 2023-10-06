@@ -186,4 +186,5 @@ public class ApplicationConstants {
 	public static final String Us_Email_REGEX="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}([,]([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}))*$";
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final Integer ClProject_AllowDuplicateJobNumbers = 368;
+	public static final String CapsPayOneSource = "CapsPayOne";
 }

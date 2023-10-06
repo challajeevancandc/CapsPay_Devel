@@ -3330,6 +3330,7 @@ public class FmsController extends ErrorHandlingController {
 			 SecurityUserDto user = new SecurityUserDto();
 			 user.setUpdateUser(projectUserList.getUpdateUser());
 			 user.setProjectId(projectUserList.getProjectId());
+			 user.setSource(projectUserList.getSource());
 			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 				 user.setIsActive(1);
 			}

@@ -999,6 +999,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					securityUserDto.setDeleted(0);
 					securityUserDto.setUpdateUser(projectUser.getUpdateUser());
 					securityUserDto.setIsExternalUser(1);
+					securityUserDto.setSource(projectUser.getSource());
 					List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 					UserRolesMappingDto userRoles = new UserRolesMappingDto();
 					userRoles.setSecurityRoleId(7);
