@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -33,6 +34,25 @@ public class StateMinCallDaoImpl implements StateMinCallDao {
 		List<StateMinCallDto> stateMinCallList = new ArrayList<StateMinCallDto>();
 		stateMinCallList = sessionTemplate.selectList("stateMinCallsSqlMap.getStateMinCallsList", unionLocalId);
 		return stateMinCallList;
+	}
+	
+	@Override
+	public Integer checkStateMinCallExistsOrNot(final Integer unionLocalId, final String stateCode, final Integer locationId, final String effectiveDate) {
+		logger.info("StateMinCallDaoImpl -> checkStateMinCallExistsOrNot");
+		Query query = entityManager
+				.createNativeQuery("SELECT COUNT(*) AS count FROM capspay.Hg_State_Min_Call  WHERE is_deleted = 0 "
+						+ " AND union_local_id = :unionLocalId"
+						+ " AND state_code = :stateCode "
+						+ " AND Location_Id = :locationId"
+						+ " AND effective_Date = :effectiveDate"
+						+ " AND is_active =1 ");
+		query.setParameter("unionLocalId", unionLocalId);
+		query.setParameter("stateCode", stateCode);
+		query.setParameter("locationId", locationId);
+		query.setParameter("effectiveDate", effectiveDate);
+		
+		Integer count = (Integer) query.getSingleResult();
+		return count;
 	}
 
 	@Override

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.StateMinCallDto;
 import com.capspay.service.setup.StateMinCallService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -35,7 +36,9 @@ public class StateMinCallController extends ErrorHandlingController {
 
 		logger.info("StateMinCallController -> getStateMinCallList");
 		List<StateMinCallDto> stateMinCallDtos = new ArrayList<StateMinCallDto>();
+		if(unionLocalId != null && unionLocalId != 0) {
 		stateMinCallDtos = stateMinCallService.getStateMinCallList(unionLocalId);
+		}
 		return stateMinCallDtos;
 
 	}
@@ -47,11 +50,17 @@ public class StateMinCallController extends ErrorHandlingController {
 			logger.info("StateMinCallController -> saveOrUpdateStateMinCall");
 			stateMinCallDto = encodeClass(StateMinCallDto.class, stateMinCallDto);
 			stateMinCallDto = this.stateMinCallService.saveOrUpdateStateMinCall(stateMinCallDto);
-			return stateMinCallDto;
+			if (stateMinCallDto.getUpdateCount() == -1) {
+				// Message if record already exists
+				stateMinCallDto.setMessage("The minimum call hours already exists for the selected state and locality - can not add.");
+			}else {
+				stateMinCallDto.setMessage(ApplicationConstants.EMPTY_STRING);
+			}
 
 		} catch (Exception e) {
 			throw e;
 		}
+		return stateMinCallDto;
 
 	}
 }

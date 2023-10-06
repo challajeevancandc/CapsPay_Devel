@@ -1463,6 +1463,18 @@ public class FmsController extends ErrorHandlingController {
 		 	ProjectResponse responseListVo = new ProjectResponse();
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 	projectDto.setIsFMSRequest(1);
+			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getClientId()+""))){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
+		 	if(CommonUtil.nullCheck(projectDto.getClientId())==0){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
 		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
 		 		commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
@@ -2938,6 +2950,21 @@ public class FmsController extends ErrorHandlingController {
 			 responseListVo.add(responseVo);
 			 return responseListVo;
 		 }
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUserList.getProjectId()+""))){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		 if(CommonUtil.nullCheck(projectUserList.getProjectId())==0){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		  
 		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
 			 SecurityUserDto user = new SecurityUserDto();
@@ -3201,7 +3228,7 @@ try {
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
 			 if(CollectionUtils.isEmpty(clientDetails)) {
-				 throw new Exception("User is not authorised to create Project");
+				 throw new Exception("Either 'clientId' is invalid or User is not authorised to create Project");
 			 }
 			 else {
 				 defaultValues = clientDetails.get(0);

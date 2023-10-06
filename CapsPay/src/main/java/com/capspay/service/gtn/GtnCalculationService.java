@@ -176,5 +176,5 @@ public interface GtnCalculationService {
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 	
-	int setIsReadyToPrint(Long invoiceGroupId);
+	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 }

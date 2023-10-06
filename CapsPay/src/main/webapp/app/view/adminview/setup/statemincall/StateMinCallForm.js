@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCallForm', {
 			uncheckedValue : 0,
 			labelWidth : 50,
 			margin : '0 0 0 10',
+			checked : true,
 			name : 'isActive'
 		}]
 		}, 
