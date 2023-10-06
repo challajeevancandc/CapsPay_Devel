@@ -541,6 +541,11 @@ public class GtnController  extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
+						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
+						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+							continue;
+						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 						logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);
