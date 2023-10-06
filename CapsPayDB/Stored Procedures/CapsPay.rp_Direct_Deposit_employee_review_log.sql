@@ -3,12 +3,12 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE CapsPay.rp_Direct_Deposit_employee_review_log
-  @P_Batch_Id BIGINT
+   @P_Batch_Id BIGINT,
+    @P_Output_Id INT
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
-
 
     DROP TABLE IF EXISTS #payroll_list;
     CREATE TABLE #payroll_list
@@ -37,7 +37,8 @@ BEGIN
     CREATE TABLE #pdfPageNumber
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
-        pdfPageNumber VARCHAR(15)
+        pdfPageNumber VARCHAR(15),
+        fileType VARCHAR(100)
     );
 
     INSERT INTO #payroll_list
@@ -105,6 +106,94 @@ BEGIN
         SET @j = @j + 1;
 
     END;
+
+	
+    DECLARE @count2 INT =
+            (
+                SELECT COUNT(1)FROM #payroll_list
+            );
+			
+    DECLARE @k INT = 1;
+    WHILE (@k <= @count2)
+    BEGIN
+        DECLARE @json2 VARCHAR(MAX) =
+                (
+                    SELECT Payroll_Input FROM #payroll_list WHERE Id = @k
+                );
+       INSERT INTO #pdfPageNumber
+        (
+            pdfPageNumber,
+            fileType
+        )
+        SELECT pdfPageNumber,
+               fileType
+        FROM
+            OPENJSON(@json2, '$.packageTrackingDetailsDto')
+            WITH
+            (
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
+                fileType NVARCHAR(100) '$.fileName'
+            )
+        UNION
+        SELECT pdfPageNumber,
+               fileType
+        FROM
+            OPENJSON(@json2, '$.packageTrackingDetailsDto')
+            WITH
+            (
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
+                fileType NVARCHAR(100) '$.fileName'
+            );
+
+        SET @k = @k + 1;
+
+    END;
+	
+	IF (@P_Output_Id = 1)
+    BEGIN
+        SELECT 
+               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+               lastName,
+               firstName,
+               middleInitial,
+               CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), '')) AS Employee_Name,
+               CASE
+                   WHEN
+                   (
+                       isReviewRequired IS NULL
+                       OR isReviewRequired = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS needReview,
+               'DD Form' AS fileType,
+               CASE
+                   WHEN
+                   (
+                       isSkipped IS NULL
+                       OR isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS isSkipped,
+               CASE
+                   WHEN eorEmployeeId IS NOT NULL THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END AS updatedEmployee,
+               pdf.pdfPageNumber AS pdfPageNumber
+        FROM #emp_list emp
+            JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id
+				WHERE pdf.fileType LIKE '%DD%' ;
+
+    END;
+    IF (@P_Output_Id = 2)
+    BEGIN
+
 	DECLARE @DDsuccessfully_ingested INT
     DECLARE @totalcount int
 	DECLARE @DDskipped INT;
@@ -129,6 +218,7 @@ BEGIN
 		@DDskipped AS skipped_Employees,
 		@DDreviewRequired AS reviewRequired
 
+		END;
   
 END;
 GO
