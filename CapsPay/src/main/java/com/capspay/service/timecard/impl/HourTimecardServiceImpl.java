@@ -40,6 +40,7 @@ import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -173,11 +174,24 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
-		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String updatedUser =hourTimecardDto.getUpdateUser()+"";
+	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if(htgLog!=null) {
+			TcHtgLog logs=new TcHtgLog();
+			logs.setBatchId(hourTimecardDto.getBatchId());
+			logs.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+			logs.setMessage(methodName+" starts" );
+			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+			logs.setStep(methodName);
+			logs.setCreatedOn(new Date());
+			htgLog.put(logs.getStep(),logs);
+			}
+		
+		String updatedUser =hourTimecardDto.getUpdateUser()+"";
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
@@ -830,6 +844,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
 							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
 							timecardGrossDto.setIsCfwtExempt(hourTimecardGross.getIsCwftExempt());
+							timecardGrossDto.setMp1Units(hourTimecardDto.getMp1Units());
+							timecardGrossDto.setMp2Units(hourTimecardDto.getMp2Units());
 							
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
@@ -842,6 +858,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setPensionUnits(hourTimecardGross.getPensionUnits());
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
+							timecardGross.setMp1Units(timecardGrossDto.getMp1Units());
+							timecardGross.setMp2Units(timecardGrossDto.getMp2Units());
 							saveOrUpdateTimecardGross(timecardGross);
 						}
 					}
@@ -908,7 +926,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
 				timecardMessage.setComputeMessage(message);
 				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-				timecardMessage.setSeverity("W");
+				timecardMessage.setSeverity("E");
 				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
 				timecardMessage.setIsDeleted(0);
 				timecardMessage.setCreatedOn(DateUtil.getFullDate());
@@ -922,8 +940,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return hourTimecardDto;
 		} catch (Exception e) {
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Computing HourTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +hourTimecardDto.getTimecardHeaderId(),updatedUser);
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//commonDao.saveAPILog(methodName, "Computing HourTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +hourTimecardDto.getTimecardHeaderId(),updatedUser);
+			if(htgLog!=null) {
+				TcHtgLog logs=new TcHtgLog();
+				logs.setBatchId(hourTimecardDto.getBatchId());
+				logs.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
+				logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
+				logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
+				logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
+				logs.setMessage(methodName+" Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+				logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+				logs.setStep(methodName+"-ends");
+				logs.setCreatedOn(new Date());
+				htgLog.put(logs.getStep(),logs);
+				}
 			throw e;
 		}
 	}

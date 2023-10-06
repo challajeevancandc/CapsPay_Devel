@@ -17,10 +17,11 @@ public enum FileStatusEnum {
 	Prepared_METADATA("MetaData"),
 	File_uploaded_To_FMS("File upload to FMS"),
 	Created_org("Org Created"),
-	DD_Started("Direct Deposit Started"),
-	Inactivating_DD("Inactivating Direct Deposit"),
-	DD_Completed("Direct Deposit Completed"),
-	DD_Errored("Direct Deposit Errored");
+	DD_Started("DD Started"),
+	Terminating_DD("Terminating DD"),
+	DD_Completed("DD Completed"),
+	DD_Errored("DD Failed"),
+	DD_Skipped("DD Skipped");
 	
 	private String status;
 	

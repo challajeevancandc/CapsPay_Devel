@@ -681,47 +681,28 @@ AS
       ORDER      BY
         inv.invoice_num
 
-		DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+		DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		Begin
-		BEGIN TRY
-        BEGIN TRANSACTION IGT_Invoice_fee_Summary;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
 		SELECT 
 		#tmp_final.idInvoice_group AS Invoice_Group_Id,
 		992 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary' as SP_Name,
 		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
 		1 AS Sub_Report_Id
 		 FROM #tmp_final
-	     COMMIT TRANSACTION IGT_Invoice_fee_Summary;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION IGT_Invoice_fee_Summary;
-             THROW;
-         END CATCH;
+	     
 		 END;
-
+		 ELSE
+		 Begin
 		 SELECT Process_Center_Name,
                  Addr_Line_1,
                  Addr_Line_2,
@@ -759,6 +740,7 @@ AS
                  eor_name
 
 		  FROM #tmp_final
+		  END;
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL

@@ -397,6 +397,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updatePaySheet(final Long paySheetId, BigDecimal netAmount, int updateUser) {
 		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -933,11 +934,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
 	}
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED)
-	public void deleteInvoiceGroupDetails(Long invoiceGroupId) {
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void deleteInvoiceGroupDetails(Long invoiceGroupId,Integer updateUser) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
-		sessionTemplate.selectOne("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
+		params.put("updateUser",updateUser);
+		sessionTemplate.update("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
 	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED)
@@ -946,5 +948,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId",invoiceGroupId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.checkFinalizeStatus", params);
 		
+	}
+	
+	@Override
+	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		params.put("bankId",bankId);
+		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", params);
 	}
 }

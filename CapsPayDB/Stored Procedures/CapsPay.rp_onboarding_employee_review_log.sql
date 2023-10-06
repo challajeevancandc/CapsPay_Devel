@@ -39,7 +39,8 @@ BEGIN
     CREATE TABLE #pdfPageNumber
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
-        pdfPageNumber VARCHAR(15)
+        pdfPageNumber VARCHAR(15),
+        fileType VARCHAR(100)
     );
 
     INSERT INTO #payroll_list
@@ -149,22 +150,27 @@ BEGIN
                 );
         INSERT INTO #pdfPageNumber
         (
-            pdfPageNumber
+            pdfPageNumber,
+            fileType
         )
-        SELECT pdfPageNumber
+        SELECT pdfPageNumber,
+               fileType
         FROM
             OPENJSON(@json2, '$.packageTrackingDetailsDto')
             WITH
             (
-                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
+                fileType NVARCHAR(100) '$.fileName'
             )
         UNION
-        SELECT pdfPageNumber
+        SELECT pdfPageNumber,
+               fileType
         FROM
             OPENJSON(@json2, '$.packageTrackingDetailsDto')
             WITH
             (
-                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
+                fileType NVARCHAR(100) '$.fileName'
             );
 
         SET @k = @k + 1;
@@ -189,6 +195,7 @@ BEGIN
                    ELSE
                        'Y'
                END AS needReview,
+               IIF(pdf.fileType LIKE '%w-4%', 'W-4 Form', 'I-9 Form') AS fileType,
                CASE
                    WHEN
                    (

@@ -108,4 +108,6 @@ public interface InvoiceDao {
 	void updateFrFollowUp(Long invoiceGroupId);
 	
 	void updateFmsFlagForInterruptedInvoice();
+
+	public void saveApproved (InvoiceGroup invoiceGroup);
 }

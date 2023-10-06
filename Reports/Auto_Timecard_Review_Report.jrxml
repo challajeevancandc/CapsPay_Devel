@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Auto_timecard_review" pageWidth="842" pageHeight="1155" whenNoDataType="BlankPage" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ca760365-af79-43dd-9277-45fa07ec3d41">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="309"/>
+	<property name="ireport.y" value="583"/>
 	<subDataset name="Review_log" whenResourceMissingType="Error" uuid="b5b7c53c-e632-4cdd-a965-fb963e24d921">
 		<parameter name="batchid" class="java.lang.String"/>
 		<queryString>
@@ -222,6 +222,40 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Modified_Log_Subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="53">
+			<subreport>
+				<reportElement uuid="5fad27d2-7565-4c50-a24a-c225d64a71d2" x="1" y="2" width="553" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_employee_review_log.jasper"]]></subreportExpression>
+			</subreport>
+			<break>
+				<reportElement uuid="2135fa6d-bbec-4b14-8e64-d0e51085d34f" x="0" y="1" width="802" height="1"/>
+			</break>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement uuid="f0aafce8-5293-469f-97b9-299da25ad32b" x="0" y="0" width="554" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SUBREPORT_DIR"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_Detail_review_log.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement uuid="65d3e462-a5fa-45bb-8234-d1af4248b7c7" x="1" y="0" width="553" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "DD_Employee_Modified_Log_subReport.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 	</detail>

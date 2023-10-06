@@ -1425,5 +1425,10 @@ import com.symmetry.ste.FederalFilingStatus;
 		return invoiceGroupIds;	
 		
 	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
+		return gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+	}
 }
 

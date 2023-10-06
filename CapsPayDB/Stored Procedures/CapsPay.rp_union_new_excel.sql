@@ -501,7 +501,7 @@ AS
            pay_date               DATE,
            --process_center_name    VARCHAR(45),
            --fein_number            VARCHAR(10),
-           --eor_employee_id        INT,
+           eor_employee_id        INT,
            ssn                    VARCHAR(10),
            employee_name          VARCHAR(120),
            schedule_occupation_id INT,
@@ -564,6 +564,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -691,6 +692,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -816,6 +818,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -936,6 +939,7 @@ AS
                                cl.client_name,
                                proj.proj_name,
                                ps.pay_date,
+							   emp.Eor_Employee_Id,
                                emp_m.ssn,
                                concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                                sched_occ.schedule_occupation_id,
@@ -1064,6 +1068,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1189,6 +1194,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1312,6 +1318,7 @@ AS
                               cl.client_name,
                               proj.proj_name,
                               ps.pay_date,
+							  emp.Eor_Employee_Id,
                               emp_m.ssn,
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
@@ -1430,6 +1437,7 @@ AS
                                cl.client_name,
                                proj.proj_name,
                                ps.pay_date,
+							   emp.Eor_Employee_Id,
                                emp_m.ssn,
                                concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                                sched_occ.schedule_occupation_id,
@@ -1884,7 +1892,8 @@ AS
              is_negative_adjustment,
              CONVERT(DECIMAL(18, 2), SUM(a.leg_edu)) AS leg_edu,
 			 contractId,
-		     unionId
+		     unionId,
+			 a.Eor_Employee_Id
       INTO   #tmp_ded
       FROM   (--fringes
              SELECT     inv.invoice_num,
@@ -1902,7 +1911,8 @@ AS
                         isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,
                         0 AS leg_edu,
 						ucon.Contract_Id AS contractId,
-						ucon.Union_Local_Id AS unionId
+						ucon.Union_Local_Id AS unionId,
+						tch.Eor_Employee_Id
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1967,8 +1977,8 @@ AS
                          isnull(tcha.is_negative_adjustment, 0),
                          iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
 						 isnull(ucon.Contract_Id, max_tcg_sched_occ.contract_id) AS contractId,
-                         isnull(ucon.Union_Local_Id, max_tcg_sched_occ.union_local_id) AS unionId
-
+                         isnull(ucon.Union_Local_Id, max_tcg_sched_occ.union_local_id) AS unionId,
+						 tch.Eor_Employee_Id
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -2032,7 +2042,7 @@ AS
                           GROUP      BY
                            tcf.timecard_header_id,
                            isnull(un_cont.contract_id, tcg.contract_id),
-                           isnull(un_cont.union_local_id, tcg.union_local_id)) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id) AS a
+                           isnull(un_cont.union_local_id, tcg.union_local_id)) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id) AS a					
       GROUP  BY
         a.invoice_num,
         a.batch_id,
@@ -2040,7 +2050,8 @@ AS
         a.schedule_occupation_id,
         is_negative_adjustment,
 		contractId,
-		unionId
+		unionId,
+		a.Eor_Employee_Id
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2057,6 +2068,7 @@ AS
                          tcg.client_name,
                          tcg.proj_name,
                          tcg.pay_date AS check_date,
+						 tcg.eor_employee_id,
                          CASE
                            WHEN LEN(tcg.ssn) > 8 THEN
                              STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2091,6 +2103,7 @@ AS
                    tcg.client_name,
                    tcg.proj_name,
                    tcg.pay_date,
+				   tcg.eor_employee_id,
                    CASE
                      WHEN LEN(tcg.ssn) > 8 THEN
                        STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2120,6 +2133,7 @@ AS
                  cl.client_name,
                  proj.proj_name AS proj_name,
                  ps.pay_date AS pay_date,
+				 emp.Eor_Employee_Id,
                  CASE
                    WHEN LEN(ps.ssn) > 8 THEN
                      STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2252,6 +2266,7 @@ AS
         cl.client_name,
         proj.proj_name,
         ps.pay_date,
+		emp.Eor_Employee_Id,
         fr_type.description,
         fr_type.is_401k,
         iif(fr_type.fringe_sub_type LIKE '%IAP%', 1, 0),
@@ -2279,6 +2294,7 @@ AS
                        tcg.client_name,
                        tcg.proj_name AS proj_name,
                        tcg.check_date AS check_date,
+					   tcg.eor_employee_id,
                        tcg.ssn,
                        tcg.employee_name,
                        tcg.schedule_occupation_id,
@@ -2320,7 +2336,8 @@ AS
                tcg.work_dates,
                tcg.is_negative_adjustment,
                tcg.contract_id,
-               tcg.union_local_id
+               tcg.union_local_id,
+			   tcg.eor_employee_id
               UNION ALL
               --fringes
               SELECT *,

@@ -653,54 +653,35 @@ AS
       ORDER      BY
         t1.tk2_val
 
-		DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+	DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		 BEGIN
-		BEGIN TRY
-        BEGIN TRANSACTION IGT_invoice_details_by_show_ids;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-	  (
-	      Invoice_Group_Id,
-	      Report_Id,
-	      SP_Name,
-	      Invoice_Total,
-	      Is_Deleted,
-	      Created_On,
-	      Created_By,
-		  Sub_Report_Id
-	  )
 	  SELECT 
 	  #tempresult.idinvoicegroup AS Invoice_Group_Id,
 	  1011 AS Report_Id,
 	  'CapsPay.rp_invoice_details_by_show_ids' AS SP_Name,
 	  SUM(ISNULL(#tempresult.pay_amount,0)) AS Invoice_Total,
-	  0 AS Is_Deleted,
-	  GETDATE() AS Created_On,
-	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	   FROM #tempresult
 	   GROUP BY #tempresult.idinvoicegroup
-
-	   COMMIT TRANSACTION IGT_invoice_details_by_show_ids;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION IGT_invoice_details_by_show_ids;
-        THROW;
-    END CATCH;
 	END;
-
+	ELSE
+    BEGIN
 	   SELECT invoiceNum,
 	   tk2_val,
 	   showName,
 	   pay_amount
 	   FROM #tempresult
+	   END;
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys;

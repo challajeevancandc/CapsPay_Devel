@@ -821,9 +821,8 @@
          AND tcg.Is_Deleted=0
 		 AND occ.Is_Deleted=0
         AND tcg.Pay_Type_Code NOT LIKE 'FR%'
-        AND (occ.Expiry_Date <![CDATA[<]]> tcg.Work_Start_Date
-		OR occ.Expiry_Date BETWEEN tcg.Work_Start_Date AND tcg.Work_End_Date
-		AND (isnull(occ.Expiry_Date, '') != tcg.Work_Start_Date AND isnull(occ.Expiry_Date, '') != tcg.Work_End_Date));
+        AND occ.Expiry_Date <![CDATA[<]]> tcg.Work_End_Date		
+	    AND isnull(occ.Expiry_Date, '') != tcg.Work_End_Date; 
     </select>
     <select id="checkJobTitleExpiry" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
     	SELECT  DISTINCT 
@@ -841,4 +840,30 @@
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
         WHERE Timecard_Header_Id=#{timecardHeaderId}
 	</update>
+	
+	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
+    	;WITH targetBatch
+		AS
+		(SELECT 1 AS targetBatch
+		FROM CapsPay.Pa_Batch pb
+		WHERE pb.Batch_Id=#{targetBatchId}),
+		sourceBatch
+		AS
+		(SELECT 1 AS sourceBatch
+		FROM CapsPay.Pa_Batch pb
+		WHERE pb.Batch_Id=#{sourceBatchId}),
+		sourceBatchTCCount
+		AS
+		(SELECT COUNT(*) AS tcCount
+		FROM CapsPay.Tc_Timecard_Header tch
+		WHERE tch.Batch_Id=#{sourceBatchId}
+		AND tch.Is_Deleted=0)
+
+		SELECT ISNULL(s.sourceBatch,0) AS sourceBatch,
+		ISNULL(t.targetBatch,0) AS targetBatch,
+		ISNULL(tcCount,0) AS tcCount
+		FROM sourceBatch s
+		FULL OUTER JOIN targetBatch t ON 1=1
+		FULL OUTER JOIN sourceBatchTCCount ON 1=1
+    </select>
 </mapper>

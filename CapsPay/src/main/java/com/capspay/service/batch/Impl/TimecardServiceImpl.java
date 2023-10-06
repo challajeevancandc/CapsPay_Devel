@@ -1,10 +1,10 @@
 package com.capspay.service.batch.Impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
-import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
@@ -98,7 +98,6 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
-import com.capspay.utils.reports.ReportEvent;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -1218,4 +1217,30 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		}	
         return validFilename;
 	}
+	
+	@Override
+	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		StringBuilder message = new StringBuilder();
+		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId);
+		
+		Integer isTargetBatchIdValid = result.get("targetBatch");
+		Integer isSourceBatchIdValid = result.get("targetBatch");
+		Integer sourceTcCount = result.get("targetBatch");
+		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
+			message.append("Target batch is not valid");
+		}
+		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
+			message.append(message.length()<=0 ? "":" | "+"Source batch is not valid");
+		}
+		if(timecardHeaderIds.size() != sourceTcCount) {
+			message.append(message.length()<=0 ? "":" | "+"No's of timecard is not matching");
+		}
+		 if(message.length()>0) {
+			 return message.toString();
+		 }else {
+			 return null;
+		 }
+	}
+	
 }

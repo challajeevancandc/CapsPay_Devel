@@ -157,7 +157,7 @@ public class GtnController  extends ErrorHandlingController {
 		//preInvoiceAuditDao.updateNetCalcError(invoiceGroupDto.getInvoiceGroupId(), 0);
 		
 		//Delete invoiceGroupDetails Total
-		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId());
+		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser());
 
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
@@ -315,7 +315,7 @@ public class GtnController  extends ErrorHandlingController {
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		
 		//Delete invoiceGroupDetails Total
-		gtnCalculationDao.deleteInvoiceGroupDetails(preInvoiceAudit.getInvoiceGroupId());
+		gtnCalculationDao.deleteInvoiceGroupDetails(preInvoiceAudit.getInvoiceGroupId(), Integer.parseInt(preInvoiceAudit.getUserId()));
 		if (queueStatus != null && queueStatus.equals("true")) {
 			Integer userId = preInvoiceAudit.getUserId() != null?Integer.parseInt(preInvoiceAudit.getUserId()) : null;
 			submitReportService.updateInvoiceStatusAsRunning(preInvoiceAudit.getInvoiceGroupId(), false, userId, ProcessTypeEnum.RPT);
@@ -541,6 +541,11 @@ public class GtnController  extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
+						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
+						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+							continue;
+						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 						logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);

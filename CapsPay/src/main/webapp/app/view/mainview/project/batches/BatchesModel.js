@@ -266,6 +266,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}, {
 				"id" : "Error-ING",
 				"value" : "Errored - Ingestion"
+			}, {
+				"id" : "Unclaimed",
+				"value" : "Unclaimed"
 			}
 			// ...
 			]

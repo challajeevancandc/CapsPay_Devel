@@ -38,6 +38,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.ibm.icu.math.BigDecimal;
 
@@ -463,10 +464,32 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
 		
-		if(CommonUtil.nullCheck(batchDto.getBatchStatus()) == ApplicationConstants.EMPTY_STRING) {
-			batchDto.setBatchStatus("Open"); 
-		} 
-		if(CommonUtil.nullCheck(batchDto.getBatchType()) == ApplicationConstants.EMPTY_STRING) { 
+		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
+			batchDto.setBatchStatus("Open");
+		} else {
+			Boolean isExisting = false;
+			BatchStatus[] batchstatus = BatchStatus.values();
+			for (BatchStatus bStatus : batchstatus) {
+				if (bStatus.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+					isExisting = true;
+				}
+			}	
+			if(isExisting) {
+				if(!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+					throw new Exception ("Batch status can be either 'Open' or 'Unclaimed'");
+				}else {
+					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId())) {
+						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
+						batchDto.setBatchDescription("Unclaimed batch for "+batchDto.getProjectId());
+					}else {
+						throw new Exception ("Unclaimed batch is already existed for this project");
+					}
+				}
+			}else {
+				throw new Exception ("Enter Valid Batch Status");
+			}	
+		}
+		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) { 
 			batchDto.setBatchType("Crew"); 
 		}
 	
@@ -587,17 +610,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
 			return message;
 		}
-		if(batchDto.getWorkStartDate()!=null && batchDto.getWorkStartDate()!=ApplicationConstants.EMPTY_STRING) {
-		Date workStartDate = null;
-		String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
-		try {
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		formatter.setLenient(false);
-		workStartDate = formatter.parse(inputDateWorkStartDate);
-		} catch (ParseException e) {
-			message += message.length()>0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid" ;
-			return message;
-		}
+		if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
+			Date workStartDate = null;
+			String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
+			try {
+				DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				formatter.setLenient(false);
+				workStartDate = formatter.parse(inputDateWorkStartDate);
+			} catch (ParseException e) {
+				message += message.length() > 0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid";
+				return message;
+			}
 		}
 		
 		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
@@ -649,5 +672,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		}
 		return message;
+	}
+	
+	@Override
+	public String getBatchStatusByBatchId(Long batchId) throws Exception {
+		
+		String batchStatus = null;
+		batchStatus = batchDao.getBatchStatus(batchId);
+		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
+				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
 	}
 }

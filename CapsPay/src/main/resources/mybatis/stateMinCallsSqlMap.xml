@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="stateMinCallsSqlMap">
+    
+    <select id="getStateMinCallsList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.StateMinCallDto">
+		
+		SELECT  t1.state_min_call_id AS stateMinCallId ,
+				t1.union_local_id AS unionLocalId ,
+				t4.union_id AS unionId,
+		        t1.state_code AS stateCode ,
+		        COALESCE(t1.location_id, '') AS locationId ,
+		        COALESCE(t2.loc_code, '') AS locationCode ,
+		        t1.min_call AS mincALL ,
+		        t1.effective_date AS effectiveDate ,
+		        t1.is_active AS isActive ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t3.user_id AS userId ,
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.hg_state_min_call t1
+		        LEFT OUTER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
+		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		        LEFT JOIN capspay.ax_union_local t4 ON t4.union_local_id = t1.union_local_id
+		WHERE   t1.is_deleted = 0
+		 and t1.union_local_id = #{unionLocalId}
+		ORDER BY t1.state_code ,
+		        t1.location_id ,
+		        t1.min_call ,
+		        t1.effective_date;
+
+    </select>
+</mapper>

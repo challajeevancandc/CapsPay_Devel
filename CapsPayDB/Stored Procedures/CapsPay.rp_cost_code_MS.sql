@@ -1201,10 +1201,27 @@ BEGIN
         LEFT JOIN CapsPay.Cf_Fee_Type feeType  
             ON tcb.Fee_Type_Id = feeType.Fee_Type_Id  
                AND feeType.Is_Deleted = 0  
+        JOIN CapsPay.Pr_Invoice inv 
+		ON inv.Invoice_Id=#tmpcrkeys.invoice_id
+		AND inv.Is_Deleted=0
+		JOIN CapsPay.Pr_Invoice_Group ig 
+		ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+		AND ig.is_deleted=0
         LEFT JOIN CapsPay.Cl_Client_Fee client_fee  
             ON #tmpcrkeys.client_id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0  
+			 	AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
+																				AND fee.Effective_Date<ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 ig.Pay_Date
+																				 END )>=ig.Pay_Date
+																				AND fee.Is_Deleted=0)
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON tcb.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
                AND ISNULL(sched_occ.Description, '') = ISNULL(#tmpcrkeys.occ_description, '')  
@@ -1834,10 +1851,26 @@ BEGIN
         INNER JOIN CapsPay.Cl_Project proj  
             ON pb.Project_Id = proj.Project_Id  
                AND proj.Is_Deleted = 0  
+      	ON inv.Invoice_Id=#tmpcrkeys.invoice_id
+		AND inv.Is_Deleted=0
+		JOIN CapsPay.Pr_Invoice_Group ig 
+		ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+		AND ig.is_deleted=0
         LEFT JOIN CapsPay.Cl_Client_Fee client_fee  
             ON proj.Client_Id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0  
+			 	AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+										    	FROM CapsPay.Cl_Client_Fee fee
+										    	WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
+										    	AND fee.Effective_Date<ig.Pay_Date
+										    	AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+										    	THEN
+                                                 fee.Expiry_Date
+										    	 ELSE
+										    	 ig.Pay_Date
+										    	 END )>=ig.Pay_Date
+										    	AND fee.Is_Deleted=0)
         GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -4200,48 +4233,28 @@ concat((CASE
              --#tmpcragg.tx_sort        
 			 ;  
 
-		 DECLARE @V_Is_Finalize BIT=0;
-		 SELECT
-				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0;
+	DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		 IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		 BEGIN
-	    BEGIN TRY 
-		BEGIN TRANSACTION IGT_cost_code_MS;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
 		SELECT 
 		#pre_result.Invoice_Group_Id AS Invoice_Group_Id,
 		1092 AS Report_Id,
 		'CapsPay.rp_cost_code_MS' AS SP_Name,
 		SUM(ISNULL(#pre_result.pay,0)+ISNULL(#pre_result.fringe_pay,0)+ISNULL(#pre_result.misc_pay,0)+ISNULL(#pre_result.Vac_Hol_Pay,0)) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
 		 FROM #pre_result 
 		 GROUP BY #pre_result.Invoice_Group_Id
-		 COMMIT TRANSACTION IGT_cost_code_MS;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION IGT_cost_code_MS;
-        THROW;
-    END CATCH;
+		 
 	END;
-
+	ELSE
+	BEGIN 
 			 SELECT 
 			 Process_Center_Name,  
              Addr_Line_1 ,  
@@ -4309,6 +4322,7 @@ concat((CASE
 			 work_days,
 			 sortorder
 			 FROM #pre_result
+			 END;
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
   

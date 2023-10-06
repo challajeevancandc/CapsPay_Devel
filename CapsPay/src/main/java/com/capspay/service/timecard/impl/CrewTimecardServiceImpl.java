@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -40,6 +39,7 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -62,7 +62,6 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.common.TcHtgLog;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardHeader;
@@ -479,6 +478,17 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.SUPPORTS)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(crewTimecardDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+		logHtg.setMessage("saveOrUpdateCrewTimecard starts");
+		logHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+		logHtg.setStep(methodName+"-starts");
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 	 	
@@ -683,29 +693,42 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		/*expiry date warning*/
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
+		String message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title";
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
-		    crewTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
-			timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+		    crewTimecardDto.getMessageList().add(new MessageDto(1, message));			
+		}		
+		message = crewTimecardDto.getFirstName()+" "+crewTimecardDto.getLastName()+" - "+message;
+		TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+		timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+		timecardMessage.setComputeMessage(message);
+		timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+		timecardMessage.setSeverity("E");
+		timecardMessage.setUpdateUser(crewTimecardDto.getUpdateUser());
+		timecardMessage.setDeleted(0);
+		timecardMessage.setCreatedOn(DateUtil.getFullDate());
+		timecardMessage.setProcessType("HTG");
+		timecardMessageList.add(timecardMessage);		
 		}
-		}
+		timecardService.insertHtgMessages(timecardMessageList);
+		timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
 		}
 		
 	}catch(Exception e) {
-		if(methodName.equalsIgnoreCase(e.getStackTrace()[0].getMethodName())) {
+
 			TcHtgLog logsHtg=new TcHtgLog();
 			logsHtg.setBatchId(crewTimecardDto.getBatchId());
 			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-			logsHtg.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
-			logsHtg.setStep(e.getStackTrace()[0].getMethodName());
+			logsHtg.setStep(methodName+"-ends");
 			logsHtg.setCreatedOn(new Date());
 			htgLog.put(logsHtg.getStep(),logsHtg);
-		}
 		
 		throw e;
 	}
@@ -1408,6 +1431,18 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(tch.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logHtg.setMessage("ComputeTimeCard starts");
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		try {
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1428,7 +1463,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
 		
-		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
+		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
 		
 		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
 			tch.setIsOnProducerWeek(1);
@@ -1563,10 +1598,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
-			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);			
+			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails,htgLog);			
 		} else {
-			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
+			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails,htgLog);
 		}		
+	
 		return crewTimeCardHtgDetails;
 	}catch(Exception e) {
 		TcHtgLog logs=new TcHtgLog();
@@ -1575,9 +1611,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logs.setHeaderId(tch.getTimecardHeaderId());
 		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+		logs.setMessage("ComputeTimeCard Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setStep(methodName+"-ends");
 		logs.setCreatedOn(new Date());
 		htgLog.put(logs.getStep(),logs);
 		throw e;
@@ -1585,8 +1621,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception {
-		
+	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(tch.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logHtg.setMessage("assignContractAndScheduleInformation starts");
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
     try {
 	    String firstWorkDate = null;
 		Contract contract = new Contract();
@@ -1808,9 +1855,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
-		
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			TcHtgLog logHtgEE=new TcHtgLog();
+			logHtgEE.setBatchId(tch.getBatchId());
+			logHtgEE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+			logHtgEE.setHeaderId(tch.getTimecardHeaderId());
+			logHtgEE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			logHtgEE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgEE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+			logHtgEE.setStep(methodName+"-ends");
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtgEE.getStep(),logHtgEE);
 			throw e;
 		}
 		return crewTimeCardHtgDetails;
@@ -2732,5 +2789,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 	
-	
+	@Override
+	public ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser) {
+		ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
+		computeTimecardDetails = crewTimecardDao.getComputeTimecardDetails(batchId, timecardHeaderId, updatedUser);
+		return computeTimecardDetails;
+	}
 }

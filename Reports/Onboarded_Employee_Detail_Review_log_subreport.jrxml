@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Detail_Review_log_subreport" pageWidth="769" pageHeight="1155" columnWidth="769" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ea956bbf-8061-4ffc-8610-4bb676b26c6a">
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.zoom" value="4.707642565081506"/>
+	<property name="ireport.x" value="1086"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
@@ -18,6 +18,7 @@
 	<field name="middleInitial" class="java.lang.String"/>
 	<field name="Employee_Name" class="java.lang.String"/>
 	<field name="needReview" class="java.lang.String"/>
+	<field name="fileType" class="java.lang.String"/>
 	<field name="isSkipped" class="java.lang.String"/>
 	<field name="newEmployee" class="java.lang.String"/>
 	<field name="updatedEmployee" class="java.lang.String"/>
@@ -64,42 +65,42 @@
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="cd240219-886f-4b69-8d61-5eab86f5aad8" x="91" y="2" width="160" height="12"/>
+				<reportElement uuid="cd240219-886f-4b69-8d61-5eab86f5aad8" x="91" y="2" width="129" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Employee Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d8da3d7d-d823-4dc2-9912-51a848b74cab" x="251" y="2" width="95" height="12"/>
+				<reportElement uuid="d8da3d7d-d823-4dc2-9912-51a848b74cab" x="220" y="2" width="89" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Need Review]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d6857935-9d4d-4908-9785-af4faa161e4c" x="346" y="2" width="95" height="12"/>
+				<reportElement uuid="d6857935-9d4d-4908-9785-af4faa161e4c" x="392" y="2" width="87" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Skipped]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="227f5182-eb43-4040-95fe-beb46b75e92d" x="441" y="2" width="95" height="12"/>
+				<reportElement uuid="227f5182-eb43-4040-95fe-beb46b75e92d" x="479" y="2" width="90" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[New Employees]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a9d3c069-6107-4ad2-9b1a-ce0b2eeee9cf" x="536" y="2" width="113" height="12"/>
+				<reportElement uuid="a9d3c069-6107-4ad2-9b1a-ce0b2eeee9cf" x="569" y="2" width="100" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Updated Employees]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="ef101678-3e9f-449e-877d-01aa74faed3e" x="649" y="2" width="120" height="12"/>
+				<reportElement uuid="ef101678-3e9f-449e-877d-01aa74faed3e" x="669" y="2" width="100" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
@@ -108,6 +109,13 @@
 			<line>
 				<reportElement uuid="860f67f8-683e-4920-9e6c-63fbf2620535" x="5" y="14" width="764" height="1"/>
 			</line>
+			<staticText>
+				<reportElement uuid="74eb1548-17aa-4b75-910b-13d27510df4a" x="309" y="2" width="83" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[File Type]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
@@ -125,43 +133,50 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
+			<textField>
+				<reportElement uuid="a31c6a60-a354-4468-945c-f4c8057bbf4b" x="309" y="2" width="83" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fileType}]]></textFieldExpression>
+			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="a82a9e35-6549-427d-bdcd-9a85028ad3da" x="91" y="2" width="160" height="12"/>
+				<reportElement uuid="a82a9e35-6549-427d-bdcd-9a85028ad3da" x="91" y="2" width="129" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Employee_Name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="754be9bb-4ef1-4367-bc37-33c47a2047c9" x="251" y="2" width="95" height="12"/>
+				<reportElement uuid="754be9bb-4ef1-4367-bc37-33c47a2047c9" x="220" y="2" width="89" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{needReview}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="6a479b2d-be5c-430b-8df4-0bd4593741af" x="346" y="2" width="95" height="12"/>
+				<reportElement uuid="6a479b2d-be5c-430b-8df4-0bd4593741af" x="392" y="2" width="87" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isSkipped}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="3a778921-8a17-44db-9615-57957db8fbb5" x="441" y="2" width="95" height="12"/>
+				<reportElement uuid="3a778921-8a17-44db-9615-57957db8fbb5" x="479" y="2" width="90" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{newEmployee}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="46121e88-4615-4bfe-9850-a12fcaa78e6c" x="536" y="2" width="113" height="12"/>
+				<reportElement uuid="46121e88-4615-4bfe-9850-a12fcaa78e6c" x="569" y="2" width="100" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{updatedEmployee}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="430064ee-a222-4d88-b3bf-2d60526a2be8" x="649" y="2" width="120" height="12"/>
+				<reportElement uuid="430064ee-a222-4d88-b3bf-2d60526a2be8" x="669" y="2" width="100" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>

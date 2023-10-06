@@ -827,47 +827,31 @@ AS
 GROUP      BY
         #tmpinvcr.invoice_id
 
-		DECLARE @V_Is_Finalize BIT=0;
-		SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0
+		DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
 
         
-		IF(@V_Is_Finalize=0 AND @P_Is_Gtn = 1)
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
 		Begin
-		BEGIN TRY
-        BEGIN TRANSACTION IGT_invoice_bmp;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
 		SELECT 
 		#tmpresult.idinvoice_group AS Invoice_Group_Id,
 		995 AS Report_Id,
 		'CapsPay.rp_invoice_bmp' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday+amount) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
+		(ISNULL(#tmpresult.taxable_gross,0)+ISNULL(#tmpresult.taxable_vacation,0)+ISNULL(#tmpresult.taxable_holiday,0)
+		+ISNULL(#tmpresult.corporate_gross,0)+ISNULL(#tmpresult.corporate_vacation,0)+ISNULL(#tmpresult.corporate_holiday,0)
+		+ISNULL(#tmpinvcramt.amount,0)) AS Invoice_Total,
 		1 AS Sub_Report_Id
-		 FROM #tmpresult
-	     COMMIT TRANSACTION IGT_invoice_bmp;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION IGT_invoice_bmp;
-             THROW;
-         END CATCH;
+		 FROM #tmpresult 
+		 LEFT JOIN #tmpinvcramt ON #tmpresult.idinvoice = #tmpinvcramt.invoice_id
 		 END;
-
+		 ELSE
+         BEGIN
 
       SELECT    *
       FROM      #tmpresult
@@ -877,6 +861,8 @@ GROUP      BY
           WHEN @P_Order_By = 'Invoice' THEN
             #tmpresult.aggregate_by
         END
+
+	END;
 
       ----------------------------------------------------------------------------------------------------
       -- Drop temp tables

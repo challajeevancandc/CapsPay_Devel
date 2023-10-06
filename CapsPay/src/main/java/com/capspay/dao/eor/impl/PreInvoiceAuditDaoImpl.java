@@ -2,6 +2,7 @@ package com.capspay.dao.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -26,9 +27,11 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 
 
 @Repository
@@ -451,5 +454,27 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("userId", userId);
 		sessionTemplate.selectOne("preInvoiceAuditSqlMap.netCalcErrorValidation", parameters);
+	}
+	
+	@Override
+	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) {
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("updateUser", updateUser);
+		invoiceGroupTotals = rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
+		return invoiceGroupTotals;
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception{
+		List<InvoiceGroupTotals> invoiceGroupTotal = new ArrayList<InvoiceGroupTotals>();
+		for(InvoiceGroupTotals invoiceGroupTotals : invoiceGroupTotalsList) {			
+			InvoiceGroupTotals invoiceGrpTotal = new InvoiceGroupTotals();
+			invoiceGrpTotal = entityManager.merge(invoiceGroupTotals);	
+			invoiceGroupTotal.add(invoiceGrpTotal);
+		}		
+		return invoiceGroupTotal;
 	}
 }

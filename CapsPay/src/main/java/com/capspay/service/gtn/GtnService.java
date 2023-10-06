@@ -11,11 +11,13 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 
 public interface GtnService {
 
@@ -134,4 +136,9 @@ public interface GtnService {
 	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
+	
+    List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) throws Exception;
+	
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
+
 }

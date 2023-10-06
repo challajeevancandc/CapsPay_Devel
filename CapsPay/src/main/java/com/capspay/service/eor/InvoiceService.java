@@ -6,6 +6,7 @@ import java.util.List;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.setup.InvoiceDataVO;
 
 public interface InvoiceService {
 	
@@ -42,5 +43,7 @@ public interface InvoiceService {
 	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) throws Exception;
 
 	public void saveInvoiceMessage(Long invoiceGroupId, int updateUser, String messageType, String result) throws Exception;
+
+	public void saveApproved(List<String> invoiceGroupIds,Integer updateUser)throws Exception;
 
 }

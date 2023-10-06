@@ -177,6 +177,17 @@ AS
                                                                       AND Sched_occ.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client_Fee cl_fee ON Cl_fee.client_id = Cl.client_id
                                                           AND Cl_fee.is_deleted = 0
+														  	AND cl_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=cl_fee.Client_Fee_Id
+																				AND fee.Effective_Date<ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 ig.Pay_Date
+																				 END )>=ig.Pay_Date
+																				AND fee.Is_Deleted=0)
           INNER JOIN      Capspay.Cf_Fee_Type fee_type ON Cl_fee.fee_type_id = Fee_type.fee_type_id
                                                           AND Fee_type.is_calc_on_fringes = 1
                                                           AND Fee_type.is_based_on_wcomp = 1
@@ -555,6 +566,10 @@ AS
                                                                       AND Sched_occ.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client_Fee cl_fee ON Cl_fee.client_id = Cl.client_id
                                                           AND Cl_fee.is_deleted = 0
+														  AND Cl_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=Cl_fee.Client_Fee_Id
+																				AND fee.Is_Deleted=0)
           INNER JOIN      Capspay.Cf_Fee_Type fee_type ON Cl_fee.fee_type_id = Fee_type.fee_type_id
                                                           AND Fee_type.is_calc_on_fringes = 1
                                                           AND Fee_type.is_based_on_wcomp = 0

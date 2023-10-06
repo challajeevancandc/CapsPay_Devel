@@ -4,7 +4,6 @@ call mvn install:install-file -Dfile=jai_imageio.jar -DgroupId=com.capspay.cryst
 call mvn install:install-file -Dfile=pfjgraphics.jar -DgroupId=com.capspay.crystal -DartifactId=pfjgraphics -Dversion=1.0 -Dpackaging=jar
 call mvn install:install-file -Dfile=jrcerom.jar -DgroupId=com.capspay.crystal -DartifactId=jrcerom -Dversion=1.0 -Dpackaging=jar
 call mvn install:install-file -Dfile=webreporting.jar -DgroupId=com.capspay.crystal -DartifactId=webreporting -Dversion=1.0 -Dpackaging=jar
-call mvn install:install-file -Dfile=XMLConnector.jar -DgroupId=com.capspay.crystal -DartifactId=XMLConnector -Dversion=1.0 -Dpackaging=jar 
 call mvn install:install-file -Dfile=QueryBuilder.jar -DgroupId=com.capspay.crystal -DartifactId=QueryBuilder -Dversion=1.0 -Dpackaging=jar 
 call mvn install:install-file -Dfile=JDBInterface.jar -DgroupId=com.capspay.crystal -DartifactId=JDBInterface -Dversion=1.0 -Dpackaging=jar
 call mvn install:install-file -Dfile=DatabaseConnectors.jar -DgroupId=com.capspay.crystal -DartifactId=DatabaseConnectors -Dversion=1.0 -Dpackaging=jar

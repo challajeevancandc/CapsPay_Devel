@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.ResourceBundle;
-import java.util.regex.Pattern;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -47,10 +48,13 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.batch.ApproveBatchDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
@@ -63,7 +67,13 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
+import com.capspay.dto.common.CalculateTimecardDto;
+import com.capspay.dto.common.CalculateTimecardResponseDto;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
+import com.capspay.dto.common.ComputeTimecardDto;
+import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.MoveTimecardResponseDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -88,6 +98,7 @@ import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.PayrollInputDataDto;
+import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
@@ -95,6 +106,7 @@ import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.TestConsumerInputDto;
 import com.capspay.dto.htgmediaweb.BankDTO;
 import com.capspay.dto.projects.BatchDto;
@@ -113,6 +125,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.TcHtgLog;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -126,7 +139,6 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnCalculationService;
-import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
@@ -150,6 +162,7 @@ import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.Sources;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
@@ -269,13 +282,30 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     BatchDao batchDao;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
     
 	@Bean
 	public RestTemplate restTemplate() {
 	    RestTemplate restTemplate = new RestTemplate();
 	    return restTemplate;
 	}
-
+	
+	enum MoveTimecardsParams{	
+		timecardHeaderIds,
+		sourceBatchId,
+		targetBatchId,
+		updateUser,
+		source;
+	}
+	
+	enum DeleteTimecardsParams{
+		timecardHeaderIds, 
+		batchId, 
+		updateUser, 
+		source;
+	}
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -1310,20 +1340,106 @@ public class FmsController extends ErrorHandlingController {
 					 try 
 					 {
 						 if(batchStatus.equalsIgnoreCase("Completed-ING")) {
-							ObjectMapper mapper = new ObjectMapper();							
-							List<PayrollInputDataDto> employeeFormDDData = batchDao.getDDPayrollInputDataByBatchId(batchId);
-							 if(!employeeFormDDData.isEmpty() && employeeFormDDData.size() > 0 ) {
-								 for(PayrollInputDataDto ddList : employeeFormDDData) {	
-									EmployeeFormDataDto onBoardingEmployeeDataDto = null;
-									PayrollInput payrollInput = null;
-									payrollInput = commonDao.getEntityById(PayrollInput.class, ddList.getPayrollInputId());
-									onBoardingEmployeeDataDto = mapper.readValue(ddList.getPayrollInput(), EmployeeFormDataDto.class);
-									OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto = null;
-									onBoardingDDDataDto = onBoardingEmployeeDataDto.getDdFormDto();
-									this.saveOrUpdateDDByForm(onBoardingDDDataDto, payrollInput);
-								 }	
-							 }							
-						 }
+							 	ObjectMapper mapper = new ObjectMapper();
+								List<PayrollInputDataDto> employeeFormDDData = batchDao.getDDPayrollInputDataByBatchId(batchId);
+								if(!employeeFormDDData.isEmpty() && employeeFormDDData.size() > 0 ) {
+									 Map<String, List<OnboardingDirectDepositDetailsDto>> eorEmployeePayrollMap = new HashMap<String, List<OnboardingDirectDepositDetailsDto>>();
+									 Map<String, OnboardingEmployeeDirectDepositFormDto> ddFormDtoMap = new HashMap<String, OnboardingEmployeeDirectDepositFormDto>();
+									 Map<String, List<OnboardingEmployeeDirectDepositFormDto>> ddFormDtoMap2 = new HashMap<String, List<OnboardingEmployeeDirectDepositFormDto>>();
+									 List<OnboardingDirectDepositDetailsDto> detailsDtoList = new ArrayList<OnboardingDirectDepositDetailsDto>();
+									 PayrollInput payrollInput = null;
+									 Set<String> testSSN = new HashSet<String>();
+									 for(PayrollInputDataDto ddList2 : employeeFormDDData) {					 
+										EmployeeFormDataDto onBoardingEmployeeDataDto2 = null;
+										onBoardingEmployeeDataDto2 = mapper.readValue(ddList2.getPayrollInput(), EmployeeFormDataDto.class);
+										OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto3 = null;
+										PackageTrackingDetailsDto packageTrackingDetailsDto = null;
+										packageTrackingDetailsDto = onBoardingEmployeeDataDto2.getPackageTrackingDetailsDto();
+										onBoardingDDDataDto3 = onBoardingEmployeeDataDto2.getDdFormDto();
+										onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
+										onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+										Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
+										String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
+										if(ssnErrorMsg.isEmpty()) {
+											if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
+												 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
+												 onBoardingDDDtoList.add(onBoardingDDDataDto3);
+												 ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn(), onBoardingDDDtoList);
+										    }else {
+										    	List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
+										    	onBoardingDDDtoList.add(onBoardingDDDataDto3);
+										    	ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()).addAll(onBoardingDDDtoList);
+									        }
+											if (onBoardingDDDataDto3.getIsDDSkipped() == 1){
+												testSSN.add(onBoardingDDDataDto3.getSsn());
+												batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											}else if(onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
+												batchDao.saveFileReviewLog(fileInputId, "DD Review Required"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											}
+											for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
+												if(!ddDetailsList.getComments().isEmpty()){
+													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												}
+												String effectiveDate = ddDetailsList.getEffectiveDate();
+												String terminationDate = ddDetailsList.getTerminationDate();
+												if(terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+													onBoardingDDDataDto3.setIsDirectDepositActive(0);
+												}else if(terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													testSSN.add(onBoardingDDDataDto3.getSsn());
+												}
+												if(terminationDate == null && effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
+												}else if(terminationDate == null && effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD", onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													testSSN.add(onBoardingDDDataDto3.getSsn());
+												}
+											}																
+										}else {
+											String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()) : onBoardingDDDataDto3.getSsn().substring(5, 9);
+											batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+ssnErrorMsg+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
+												if(!ddDetailsList.getComments().isEmpty()){
+													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												}
+											}
+										}						
+									 }
+									 for(String s : testSSN) {
+										 ddFormDtoMap2.remove(s);
+									 }
+									
+									 for(Entry<String,List<OnboardingEmployeeDirectDepositFormDto>> ddNewPayload : ddFormDtoMap2.entrySet()) {						
+										List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDataDto = ddNewPayload.getValue();					
+										for(OnboardingEmployeeDirectDepositFormDto dd : onBoardingDDDataDto) {
+											OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto2 = new OnboardingEmployeeDirectDepositFormDto();	
+											BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
+											onBoardingDDDataDto2.setDirectDeposits(null);					
+											detailsDtoList = dd.getDirectDeposits();
+											ddFormDtoMap.put(dd.getSsn(), onBoardingDDDataDto2);						
+											if (!eorEmployeePayrollMap.containsKey(dd.getSsn())) {
+												List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+												detailsDtoList2.addAll(detailsDtoList);
+												eorEmployeePayrollMap.put(dd.getSsn(), detailsDtoList2);
+									        }else {
+									        	List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+												detailsDtoList2.addAll(detailsDtoList);
+									        	eorEmployeePayrollMap.get(dd.getSsn()).addAll(detailsDtoList2);
+									        }
+										}					
+									 }
+									 
+									 for (Entry<String, OnboardingEmployeeDirectDepositFormDto> entry : ddFormDtoMap.entrySet()) {					 
+										 for (Entry<String, List<OnboardingDirectDepositDetailsDto>> entry1 : eorEmployeePayrollMap.entrySet()) {
+											 	if(entry1.getKey().equals(entry.getKey())){
+											 		entry.getValue().setDirectDeposits(entry1.getValue());
+										 			payrollInput = commonDao.getEntityById(PayrollInput.class, entry.getValue().getPayrollInputId());
+											 		this.saveOrUpdateDDByForm(entry.getValue(), payrollInput);										 								 		
+											 	}						 
+											}
+										 }
+								     }							
+							 	}
 						commonDao.saveAPILog(methodName,"Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId); 
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
 						String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
@@ -1360,6 +1476,27 @@ public class FmsController extends ErrorHandlingController {
 		 	ProjectResponse responseListVo = new ProjectResponse();
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 	projectDto.setIsFMSRequest(1);
+			Integer projectID=null;
+		 	
+		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getProjectId()+""))){ 
+		 		projectID=0;
+		 	}
+		 	if(CommonUtil.nullCheck(projectDto.getProjectId())==0){ 
+		 		projectID=0;
+		 	}
+		 	
+			 if(projectID==0 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getClientId()+""))){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
+		 	if(projectID==0 && CommonUtil.nullCheck(projectDto.getClientId())==0){ 
+		 		commonDao.saveAPILog(methodName, source, "clientId is null or empty", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage("clientId can not be null or empty"); 
+		 		return responseListVo; 
+			}
 		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
 		 		commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
@@ -1832,17 +1969,17 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
 				        if(!valid) {
 				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
 						}			        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}
 				}				
 			}catch(Exception e) {
@@ -1850,33 +1987,33 @@ public class FmsController extends ErrorHandlingController {
 				if(eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")){
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
 				        if(!valid) {
 				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
 						}		        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}
 					eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
 				}else if(eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
 				        if(!valid) {
 				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
 						}		        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 					}
 					eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
 				}
@@ -2443,7 +2580,7 @@ public class FmsController extends ErrorHandlingController {
 						errorMessage += errorMessage.length()>0 ? " | 'Birth Date' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Birth Date' field is not matching" ;
 					}
 					if(!errorMessage.isEmpty()) {
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
 					}
 				}
 				// Validating Citizen Status
@@ -2473,7 +2610,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setpZip(emptyString.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
 					eorEmployeeDataDto.setPermanentAddressIsLatest(1);
 					String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
-					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 				}
 				//Checking I9 Employee Validation
 				if(i9FormData != null) {
@@ -2557,7 +2694,7 @@ public class FmsController extends ErrorHandlingController {
 						w4FormData.setZip(avd.getNormalizedZip());
 					} else {
 						String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 						throw new Exception("Not able to geocode address for W4. Please verify");
 					}
 				// Comparing Existing With Payload Values For Mailing Address
@@ -2657,7 +2794,7 @@ public class FmsController extends ErrorHandlingController {
 						}
 					}else {
 						String noteMsg = "Received Fed W4 update through onboarding automation batch : |'"+ capspayTrackingId +"'|- Not updated due to Locked IRS status.";
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, w4FormData.getUpdateUser(), noteMsg);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
 					}					
 					
 					eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
@@ -2835,6 +2972,21 @@ public class FmsController extends ErrorHandlingController {
 			 responseListVo.add(responseVo);
 			 return responseListVo;
 		 }
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUserList.getProjectId()+""))){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		 if(CommonUtil.nullCheck(projectUserList.getProjectId())==0){ 
+			 commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("projectId can not be empty or null");
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		  
 		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
 			 SecurityUserDto user = new SecurityUserDto();
@@ -3098,7 +3250,7 @@ try {
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
 			 if(CollectionUtils.isEmpty(clientDetails)) {
-				 throw new Exception("User is not authorised to create Project");
+				 throw new Exception("Either 'clientId' is invalid or User is not authorised to create Project");
 			 }
 			 else {
 				 defaultValues = clientDetails.get(0);
@@ -3249,6 +3401,7 @@ try {
 		public @ResponseBody
 		BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 			logger.info("fmsController -> saveOrUpdateBatch");
+			ObjectMapper mapper = new ObjectMapper();
 			BatchResponse response = new BatchResponse();
 	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
 	         
@@ -3264,9 +3417,9 @@ try {
 	         }else {
 	        	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 	         }
+	         PayrollInput payrollInput = new PayrollInput();
 			try {
 				batchDto = encodeClass(BatchDto.class, batchDto);
-				 PayrollInput payrollInput = new PayrollInput();
 
 		 		 Gson gson = new Gson();
 		 		 String projectLocationPayload = gson.toJson(batchDto);		 
@@ -3287,6 +3440,8 @@ try {
 					commonDao.saveAPILog(methodName, source, validationMessage, batchDto.getUpdateUser().toString());
 					response.setIsSuccess(0);
 					response.setMessage(validationMessage);
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
 					return response;
 				}
 				//Setting Batch Default
@@ -3298,6 +3453,8 @@ try {
 					batchDto.setMessage("Client is Inactive.");
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                     return response;
 				}
@@ -3305,6 +3462,8 @@ try {
 				if(batchDto.getMessage() != null) {
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                     return response;
 				}else {
@@ -3312,12 +3471,16 @@ try {
 					response.setIsSuccess(1);
 					response.setMessage(msg);
 					response.setBatchId(batchDto.getBatchId());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                     commonDao.saveAPILog(methodName,source,msg+" batch id "+batchDto.getBatchId(),batchDto.getUpdateUser().toString());
                     return response;
 				}
 			} catch (Exception e) {
 				response.setIsSuccess(0);
 				response.setMessage(e.getMessage());
+				payrollInput.setException(mapper.writeValueAsString(response));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
                 commonDao.saveAPILog(methodName,source, e.getMessage() ,batchDto.getUpdateUser().toString());
                 return response;
 			}
@@ -3353,7 +3516,7 @@ try {
 			boolean isFirstCompute = false;
 			boolean isFringeError = false;
 			int isMinWageError = 0;
-			Map<String, Object> params = new HashMap<String, Object>();
+			Map<String, Object> params = new LinkedHashMap<String, Object>();
 			//htg log in FMS starts here
 			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 			TcHtgLog logHtg=new TcHtgLog();
@@ -3449,23 +3612,15 @@ try {
 						hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 						hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 						hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
-						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+						htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 					}
 				}
 				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
-				TcHtgLog logHtgEnd=new TcHtgLog();
-				logHtgEnd.setBatchId(crewTimecardHeaderDto.getBatchId());
-				logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
-				logHtgEnd.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-				logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgEnd.setMessage("HTG-FMS Ends");
-				logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtgEnd.setStep("FMS-"+methodName+"-End");
-				logHtgEnd.setCreatedOn(new Date());
-				htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+				Long headerId=null;
+				hourTimecardDto.getTimecardHeaderId();
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
 					this.crewTimecardDao.saveHtgLog(log);
 				}
 
@@ -3478,15 +3633,30 @@ try {
 				logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 				logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgE.setMessage("HTG-FMS Ends With EXception-"+e.getMessage());
+				logHtgE.setMessage("HTG-FMS Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 				logHtg.setStep("FMS-"+methodName+"-End");
 				logHtgE.setCreatedOn(new Date());
 				htgLog.put(logHtgE.getStep(),logHtgE);
+				Long headerId=null;
+				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
-					this.crewTimecardDao.saveHtgLog(log);
+					headerId=log.getHeaderId();
+					if(CommonUtil.nullCheck(headerId)!=0)
+						break;
+					else
+						continue;
 				}
+				}
+				else {
+					headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
+				}		
+					for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+						TcHtgLog log=entry.getValue();
+						log.setHeaderId(headerId);
+						this.crewTimecardDao.saveHtgLog(log);
+					}
 				throw e;
 			}
 		}
@@ -3605,9 +3775,9 @@ try {
 	           return element2;
 		 }
 		 
-	 public void insertingMessageIntoNotes (Long eorEmployeeId, String effectiveDate, Integer updateUser, String message) throws Exception {
+	 public void insertingMessageIntoNotes (Long eorEmployeeId, String parentTable, String effectiveDate, Integer updateUser, String message) throws Exception {
 		 NoteDto noteDto = new NoteDto();
-		 noteDto.setParentTable("EOREM");
+		 noteDto.setParentTable(parentTable);
 		 noteDto.setParentKey(eorEmployeeId);
 		 noteDto.setNote(message);
 		 noteDto.setUpdateDatetime(effectiveDate);
@@ -3652,91 +3822,101 @@ try {
 	 
 	// @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
 	 public String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception {
-			String errorMessage = "";
-			Long batchId = onBoardingDirectDepositDto.getBatchId();				
-			List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
-			//Updating into File Review Log table
-			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), onBoardingDirectDepositDto.getUpdateUser());			
-			try {				
-				String ssn = onBoardingDirectDepositDto.getSsn();
-				errorMessage = CommonUtil.checkSSNIsValidOrNot(ssn);
-				if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
-					payrollInput.setException(errorMessage);
-					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					return errorMessage;
-				}
-				if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
-					//logger.info("Entering updateIsDirectDepositFlag");
-					eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Inactivating_DD.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					return errorMessage = ApplicationConstants.Inactivating_DD;					
-				}
-				errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
-				if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
-					payrollInput.setException(errorMessage);
-					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					return errorMessage;
-				}else {
-					List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
-					for (OnboardingDirectDepositDetailsDto ddSortDto : onboardingEmployeeDirectDepositDto) {
-						//if (ddSortDto.getDeleted() == 0) {
-							sortEorEmployeeDirectDepositList.add(ddSortDto);						
-					}					
-					//deleting all the DD records
-					eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), 1);					
-					List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
-					if (!eorEmployeeDDDetails.isEmpty()) {							
-						List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
-						Integer totalPercent = 0;
-						String splitBy = null;
-						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
-							OnboardingDirectDepositDetailsDto eorEmployeeDirectDeposit = new OnboardingDirectDepositDetailsDto();
-							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
-							if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
-								eorEmployeeDirectDeposit.setPercentAmount(100);
-							}
-							if (eorEmployeeDirectDeposit.getSplitBy().equals("P")) {
-								splitBy = eorEmployeeDirectDeposit.getSplitBy();
-								totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
-							}
-							eorEmployeeDirectDeposit.setIsFMSRequest(1);
-							eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
-							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
-						}						
-						if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
-							throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
-						}
-						List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-						for(OnboardingDirectDepositDetailsDto empId:eorEmployeeDDDetails){
-							for(OnboardingDirectDepositDetailsDto onboardingDtoList : fmsEorEmployeeDirectDepositList) {
-								EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto = new EorEmployeeDirectDepositDto();
-								onboardingDtoList.setEorEmployeeId(empId.getEorEmployeeId());
-								BeanUtils.copyProperties(onboardingDtoList, eorEmployeeDirectDepositDto);
-								eorEmployeeDirectDepositList.add(eorEmployeeDirectDepositDto);
-							}
-						}						
-						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositList);
-						if(onBoardingDirectDepositDto.getIsDirectDepositActive() != 0 ){
-						   eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),1);
-						}						
-						errorMessage = "Direct Deposit information updated successfully";
-						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-						return errorMessage;
-					} else {
-						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
-					}
-				}	
-			} catch (Exception e) {
-				errorMessage = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
-				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+		 Gson gson = new Gson();	
+		 String errorMessage = "";
+		 Long batchId = onBoardingDirectDepositDto.getBatchId();
+		 String ssn = onBoardingDirectDepositDto.getSsn();
+		 List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
+		 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId(), onBoardingDirectDepositDto.getBatchId());
+						
+		try {
+			Integer countForEffectiveDate = 0;
+	 		for(OnboardingDirectDepositDetailsDto detailsConsolidateData : onBoardingDirectDepositDto.getDirectDeposits()) {
+	 			if(!CommonUtil.nullCheck(detailsConsolidateData.getTerminationDate()).isEmpty()) {
+	 				countForEffectiveDate++;
+	 			}else if(!CommonUtil.nullCheck(detailsConsolidateData.getEffectiveDate()).isEmpty() && countForEffectiveDate == 0) {
+	 				onBoardingDirectDepositDto.setIsDirectDepositActive(1);
+	 			}
+	 		}
+			if(onBoardingDirectDepositDto.getDirectDeposits().size() == countForEffectiveDate) {
+				onBoardingDirectDepositDto.setIsDirectDepositActive(0);
+			}else if(onBoardingDirectDepositDto.getDirectDeposits().size() != countForEffectiveDate && countForEffectiveDate != 0) {
+				errorMessage = " DD is skipped, as we have received both terminationDate and effectiveDate.";
+				onBoardingDirectDepositDto.setIsDDSkipped(1);
+				String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
+				payrollInput.setPayrollInputSent(consolidatedDDPayload);
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-				return errorMessage = "Direct Deposit information is unsuccessful";
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				return errorMessage;
 			}
+			
+			//Updating into File Review Log table
+			String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
+			payrollInput.setPayrollInputSent(consolidatedDDPayload);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+			if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
+				eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				return errorMessage = ApplicationConstants.Inactivating_DD;
+			}
+			errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
+			if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
+				onBoardingDirectDepositDto.setIsDDSkipped(1);
+				String employeeDDDataList = gson.toJson(onBoardingDirectDepositDto);
+				payrollInput.setPayrollInputSent(employeeDDDataList);
+				payrollInput.setException(errorMessage);
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+FileStatusEnum.DD_Errored.getStatus()+" for this SSN : "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | due to validation errors : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				return errorMessage;
+			}else {
+				List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
+				for (OnboardingDirectDepositDetailsDto ddSortDto : onboardingEmployeeDirectDepositDto) {
+						sortEorEmployeeDirectDepositList.add(ddSortDto);						
+				}					
+				//deleting all the DD records
+				eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), 1);					
+				List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
+				if (!eorEmployeeDDDetails.isEmpty()) {							
+					List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
+					for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
+						OnboardingDirectDepositDetailsDto eorEmployeeDirectDeposit = new OnboardingDirectDepositDetailsDto();
+						BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
+						eorEmployeeDirectDeposit.setIsFMSRequest(1);
+						eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
+						fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+					}
+					List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+					for(OnboardingDirectDepositDetailsDto empId:eorEmployeeDDDetails){
+						for(OnboardingDirectDepositDetailsDto onboardingDtoList : fmsEorEmployeeDirectDepositList) {
+							EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto = new EorEmployeeDirectDepositDto();
+							onboardingDtoList.setEorEmployeeId(empId.getEorEmployeeId());							
+							BeanUtils.copyProperties(onboardingDtoList, eorEmployeeDirectDepositDto);
+							eorEmployeeDirectDepositDto.setUpdateUser(onBoardingDirectDepositDto.getUpdateUser());
+							eorEmployeeDirectDepositList.add(eorEmployeeDirectDepositDto);
+						}
+					}
+					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositList);
+					if(onBoardingDirectDepositDto.getIsDirectDepositActive() != 0 ){
+					   eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),1);
+					}						
+					errorMessage = "Direct Deposit information updated successfully";
+					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					return errorMessage;
+				} else {
+					throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
+				}
+			}	
+		} catch (Exception e) {
+			errorMessage = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Errored.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+			payrollInput.setException(errorMessage);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
+			return errorMessage = "Direct Deposit information is unsuccessful";
 		}
+	}
 	 
 	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
@@ -3933,4 +4113,421 @@ try {
 			 throw e;
 		 }
 	 }
+	 
+		
+		/*
+		 * @RequestMapping(value = "/fmsController/saveTimecard", method =
+		 * RequestMethod.POST, headers = "Accept=application/json")
+		 * 
+		 * @ResponseBody public TimecardResponseDto saveTimecard(@RequestBody
+		 * TimecardCreationDto timecardCreationDto) throws Exception {
+		 * timecardCreationDto = encodeClass(TimecardCreationDto.class,
+		 * timecardCreationDto); if
+		 * ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource())) ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) { throw new
+		 * Exception("Source, Batch Id and Payroll Input are required fields"); }
+		 * PayrollInput payrollInput = new PayrollInput(); TimecardResponseDto
+		 * timecardResponseDto = new TimecardResponseDto(); ObjectMapper mapper = new
+		 * ObjectMapper(); try {
+		 * 
+		 * payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.
+		 * getTcPayrollInputDto()));
+		 * payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+		 * payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId())
+		 * ; payrollInput.setPayrollInputType("SaveTimecard");
+		 * payrollInput.setIsErrored(0); payrollInput.setIsProcessed(0); payrollInput =
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.
+		 * getPayrollInputId(), timecardCreationDto.getBatchId(),
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()) != 0 ? 1 : 0);
+		 * timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ?
+		 * "Timecard created successfully" : "Failed to create timecard");
+		 * timecardResponseDto.setPayrollInputId(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()));
+		 * 
+		 * payrollInput.setPayrollInputSent(mapper.writeValueAsString(
+		 * timecardResponseDto)); } catch (Exception e) {
+		 * timecardResponseDto.setIsSuccess(0);
+		 * timecardResponseDto.setMessage(e.getMessage());
+		 * payrollInput.setException(e.getMessage()); }
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser()); return timecardResponseDto;
+		 * 
+		 * }
+		 * 
+		 * 
+		 * @RequestMapping(value = "/fmsController/updateTimecard", method =
+		 * RequestMethod.POST, headers = "Accept=application/json")
+		 * 
+		 * @ResponseBody public TimecardResponseDto updateTimecard(@RequestBody
+		 * TimecardCreationDto timecardCreationDto) throws Exception {
+		 * timecardCreationDto = encodeClass(TimecardCreationDto.class,
+		 * timecardCreationDto); if
+		 * ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource())) ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0 ||
+		 * CommonUtil.nullCheck(timecardCreationDto.getPayrollInputId()) == 0) { throw
+		 * new Exception("Source, Batch Id and Payroll Input are required fields"); }
+		 * 
+		 * PayrollInput payrollInput = new PayrollInput(); TimecardResponseDto
+		 * timecardResponseDto = new TimecardResponseDto(); ObjectMapper mapper = new
+		 * ObjectMapper(); try {
+		 * 
+		 * payrollInput.setPayrollInputId(timecardCreationDto.getPayrollInputId());
+		 * payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto.
+		 * getTcPayrollInputDto()));
+		 * payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+		 * payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId())
+		 * ; payrollInput.setPayrollInputType("UpdateTimecard");
+		 * payrollInput.setIsErrored(0); payrollInput.setIsProcessed(0); payrollInput =
+		 * payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.
+		 * getPayrollInputId(), timecardCreationDto.getBatchId(),
+		 * timecardCreationDto.getUpdateUser());
+		 * 
+		 * timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(payrollInput.
+		 * getPayrollInputId()) != 0 ? 1 : 0);
+		 * timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ?
+		 * "Timecard updated successfully" : "Failed to update timecard");
+		 * 
+		 * payrollInput.setPayrollInputSent(mapper.writeValueAsString(
+		 * timecardResponseDto)); } catch (Exception e) {
+		 * timecardResponseDto.setIsSuccess(0);
+		 * timecardResponseDto.setMessage(e.getMessage());
+		 * payrollInput.setException(e.getMessage());
+		 * 
+		 * } payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
+		 * timecardCreationDto.getUpdateUser()); return timecardResponseDto; }
+		 */
+		 
+		
+	 @RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody MoveTimecardResponseDto moveTimecards(@RequestBody Map<String, Object> moveTimecards)throws Exception {
+			MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
+			MoveTimecardsParams[] valEnums = MoveTimecardsParams.values();
+			Set<String> vals =  moveTimecards.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (MoveTimecardsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+					moveTimecardResponseDto.setIsSuccess(0);
+					moveTimecardResponseDto.setMessage(val +" is incorrect Parameter");
+					return moveTimecardResponseDto;
+				}
+			}
+			StringBuilder timecards = new StringBuilder();
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			String message = null;
+			List<Long> timecardHeaderIds = null;
+			Long sourceBatchId = null;
+			Long targetBatchId = null;
+			String source = null;
+			Integer updateUser = null;
+			
+			try{
+				timecardHeaderIds = (List<Long>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString());
+				sourceBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.sourceBatchId.toString())).longValue();
+				targetBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.targetBatchId.toString())).longValue();
+				updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
+				source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
+			}catch (Exception e) {
+				moveTimecardResponseDto.setIsSuccess(0);
+				moveTimecardResponseDto.setMessage("Incorrect values entered");
+				return moveTimecardResponseDto;
+			}
+			
+			try {
+
+				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
+						|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
+						|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					moveTimecardResponseDto.setIsSuccess(0);
+					moveTimecardResponseDto.setMessage(
+							"timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");
+					return moveTimecardResponseDto;
+				}
+				Boolean match =false;
+				Sources[] sources = Sources.values();
+				for(Sources src : sources) {
+					if(source.equalsIgnoreCase(src.getSource())) {
+						match= true;
+						break;
+					}
+				}
+				
+				if(!match) {
+					moveTimecardResponseDto.setIsSuccess(0);
+					moveTimecardResponseDto.setMessage(source+" is invalid source");
+					return moveTimecardResponseDto;
+				}
+				
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+				}
+
+				msg.append("timecardHeaderIds :").append(timecards.toString());
+				msg.append("\nsourceBatchId : ").append(sourceBatchId);
+				msg.append("\ntargetBatchId : ").append(targetBatchId);
+				msg.append("\nsource : ").append(source);
+				msg.append("\nupdateUser : ").append(updateUser);
+
+				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("MoveTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				
+				String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
+				if(!"".equals(CommonUtil.nullCheck(validation))) {
+					moveTimecardResponseDto.setIsSuccess(0);
+					moveTimecardResponseDto.setMessage(validation);
+					return moveTimecardResponseDto;
+				}
+				message = timecardService.moveTimecardsToOtherBatch(timecards.toString(), sourceBatchId, targetBatchId,
+						updateUser);
+				moveTimecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(message)) ? 1 : 0);
+				moveTimecardResponseDto.setMessage(
+						moveTimecardResponseDto.getIsSuccess() == 1 ? "Timecard moved successfully" : message);
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
+
+			} catch (Exception e) {
+				moveTimecardResponseDto.setIsSuccess(0);
+				moveTimecardResponseDto.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+
+			}
+			if(payrollInput.getPayrollInputId()!=null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			
+			return moveTimecardResponseDto;
+		}
+		
+		@RequestMapping(value = "/fmsController/calculateTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		CalculateTimecardResponseDto calculateTimecards(CalculateTimecardDto calculateTimecardDto) throws Exception {
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			CalculateTimecardResponseDto calculateTimecardResponse = new CalculateTimecardResponseDto();
+			try {
+				calculateTimecardDto = encodeClass(CalculateTimecardDto.class, calculateTimecardDto);
+				if ("".equals(CommonUtil.nullCheck(calculateTimecardDto.getSource()))
+						|| CommonUtil.nullCheck(calculateTimecardDto.getUpdateUser()) == 0
+						|| CommonUtil.nullCheck(calculateTimecardDto.getBatchId()) == 0
+						|| calculateTimecardDto.getComputeTimecards() == null
+						|| calculateTimecardDto.getComputeTimecards().size()==0) {
+					throw new Exception("batchId, source, updateUser and computeTimecards are required fields.");		
+				}
+				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
+					if(CommonUtil.nullCheck(computeTc.getTimecardHeaderId())==0 || CommonUtil.nullCheck(computeTc.getIsCompute())==0) {
+						throw new Exception("computeTimeCards require timecardHeaderId and isCompute flag.");
+					}
+				}
+				payrollInput.setPayrollInput(mapper.writeValueAsString(calculateTimecardDto));
+				payrollInput.setPayrollInputSource(calculateTimecardDto.getSource());
+				payrollInput.setPayrollInputType("ComputeTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
+				
+				//Write Compute Logic here onwards
+				
+				List<ComputeTimecardDetailsDto> computedTc = new ArrayList<ComputeTimecardDetailsDto>();
+				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
+					if(computeTc.getIsCompute()==1) {
+						ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
+						computeTimecardDetails = crewTimecardService.calculateTimecards(calculateTimecardDto.getBatchId(), computeTc.getTimecardHeaderId(), calculateTimecardDto.getUpdateUser());
+						computedTc.add(computeTimecardDetails);
+					}
+				}
+				
+				calculateTimecardResponse.setIsSuccess(1);
+				calculateTimecardResponse.setMessage("Timecard Computed successfully");
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
+			}catch (Exception e) {
+				calculateTimecardResponse.setIsSuccess(0);
+				calculateTimecardResponse.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+			}
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
+			return calculateTimecardResponse;
+		}
+		
+		@RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<InvoiceGroupTotals> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {	
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+			List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+			invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId,userId);			 
+			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+				 if(results!=null && !results.isEmpty()) {
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results saved successfully "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+				 }
+			 }else {
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results are empty "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }	
+			gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,userId);
+			
+		 return results;
+	 }
+		
+		@RequestMapping(value = "/fmsController/performGTNForNewBatches", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public List<PreInvoiceAuditDto> performGTNForNewBatches(@RequestBody PerformGtnNewBatchDto gtnInputData) throws Exception {
+			//logger.info("TimecardController -> approveOrPreinvoice");
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			List<Long> batchList = gtnInputData.getBatchList();
+			List<PreInvoiceAuditDto> result = new ArrayList<PreInvoiceAuditDto>();
+			for(long batchId : batchList){				
+				Integer updateUser = gtnInputData.getUpdateUser();
+				String batchStatus = timecardService.getBatchStatus(batchId);
+				List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+				List<String> returnErrorList = new ArrayList<String>();
+				
+//				String batchType = timecardService.getBatchTypeByBatchId(batchId);
+				
+				if(CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
+					errorList = timecardService.approveBatch(batchId, updateUser);
+				}
+				PreInvoiceAuditDto preInvoice = null;
+				Integer errorCount =0;
+				String errorMessage;
+				preInvoice = new PreInvoiceAuditDto();
+				
+				for(ApproveBatchDto errors : errorList) {
+					if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
+						errorCount =1;		
+					}	
+					errorMessage = errors.getError_message();
+					returnErrorList.add(errorMessage);
+				}
+				
+				if(errorList == null || errorList.isEmpty() || errorCount == 0) {
+					int isPensionAdjustment = 0;
+					try {
+						 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
+						 preInvoice.setErrorList(returnErrorList);
+					} catch(Exception e) {
+						 commonDao.saveAPILog(methodName, "GTNFORNEW", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), updateUser.toString());
+					}					
+				}else {
+					//preInvoice = new PreInvoiceAuditDto();
+					preInvoice.setErrorList(returnErrorList);
+				}
+				result.add(preInvoice);				
+			}
+			return result;
+		}
+		
+		@RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
+			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
+			
+			DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
+			Set<String> vals =  deleteTimecards.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (DeleteTimecardsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(val +" is incorrect Parameter");
+					return deleteTimecardResponse;
+				}
+			}
+
+			StringBuilder timecards = new StringBuilder();
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			String batchStatus = null;
+			List<Long> timecardHeaderIds = null;
+			Long batchId = null;
+			String source = null;
+			Integer updateUser = null;
+			
+			try{
+				timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+				batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+				updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+				source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+			}catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage("Incorrect values entered");
+				return deleteTimecardResponse;
+			}
+			
+			try {
+				if ((timecardHeaderIds != null & timecardHeaderIds.size() <= 0) || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+				}
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+				}
+
+				msg.append("timecardHeaderIds :").append(timecards.toString());
+				msg.append("\nsourceBatchId : ").append(batchId);
+				msg.append("\nsource : ").append(source);
+				msg.append("\nupdateUser : ").append(updateUser);
+
+				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("DeleteTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+				batchStatus = batchService.getBatchStatusByBatchId(batchId);
+
+				if (!"Open".equalsIgnoreCase(batchStatus)) {
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(batchStatus);
+				} else {
+					TimecardDto response = new TimecardDto();
+					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
+
+					deleteTimecardResponse.setIsSuccess(
+							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 1 : 0);
+					deleteTimecardResponse
+							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
+									: "Timecards deleted successfully");
+				}
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+
+			} catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+
+			}
+			if(payrollInput.getPayrollInputId()!=null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			return deleteTimecardResponse;
+		}
 } 

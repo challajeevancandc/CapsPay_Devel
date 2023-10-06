@@ -1,0 +1,710 @@
+package com.capspay.dto.common;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
+
+@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+public class PayrollInputCrewTimecardDto {
+
+	private String timecardTrackingId;
+	private String tcDocumentPageNumbers;
+	private String payrollCompany;
+	private String weekEndingDate;
+	private String productionCompany;
+	private String project;
+	private String notes;
+	private Integer isCfwtExempt = 0;
+	private int isPayPremiumOt = 0;
+	private Integer projectLocationId;
+	private Integer hireLocationId;
+	private String rateUnit;
+	private Integer guaranteeDays = 0;
+
+	private EmployeeDto employee;
+	private OccupationDto occupation;
+	private UnionDto union;
+	private DealMemoDto dealMemo; 
+	private List<TimecardDetailsDto> timecardDetails;
+	private List<ReimbursementDto> reimbursements;
+
+	public PayrollInputCrewTimecardDto() {}
+
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class EmployeeDto {
+		private Integer employeeTypeId;
+		private String empType;
+		private Integer employeeId;
+		private String ssn;
+		private String fullName;
+		private String firstName;
+		private String lastName;
+		private String middleName;
+		private String loanOutName;
+		private Integer loanOutId;
+
+		public EmployeeDto() {}
+
+		public Integer getEmployeeTypeId() {
+			return employeeTypeId;
+		}
+
+		public void setEmployeeTypeId(Integer employeeTypeId) {
+			this.employeeTypeId = employeeTypeId;
+		}
+
+		public String getEmpType() {
+			return empType;
+		}
+
+		public void setEmpType(String empType) {
+			this.empType = empType;
+		}
+
+		public Integer getEmployeeId() {
+			return employeeId;
+		}
+
+		public void setEmployeeId(Integer employeeId) {
+			this.employeeId = employeeId;
+		}
+
+		public String getSsn() {
+			return ssn;
+		}
+
+		public void setSsn(String ssn) {
+			this.ssn = ssn;
+		}
+
+		public String getFullName() {
+			return fullName;
+		}
+
+		public void setFullName(String fullName) {
+			this.fullName = fullName;
+		}
+
+		public String getFirstName() {
+			return firstName;
+		}
+
+		public void setFirstName(String firstName) {
+			this.firstName = firstName;
+		}
+
+		public String getLastName() {
+			return lastName;
+		}
+
+		public void setLastName(String lastName) {
+			this.lastName = lastName;
+		}
+
+		public String getMiddleName() {
+			return middleName;
+		}
+
+		public void setMiddleName(String middleName) {
+			this.middleName = middleName;
+		}
+
+		public String getLoanOutName() {
+			return loanOutName;
+		}
+
+		public void setLoanOutName(String loanOutName) {
+			this.loanOutName = loanOutName;
+		}
+
+		public Integer getLoanOutId() {
+			return loanOutId;
+		}
+
+		public void setLoanOutId(Integer loanOutId) {
+			this.loanOutId = loanOutId;
+		}
+
+	}
+
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class OccupationDto {
+		String occCode;
+		String occDesc;
+
+		public OccupationDto() {
+		}
+
+		public String getOccCode() {
+			return occCode;
+		}
+
+		public void setOccCode(String occCode) {
+			this.occCode = occCode;
+		}
+
+		public String getOccDesc() {
+			return occDesc;
+		}
+
+		public void setOccDesc(String occDesc) {
+			this.occDesc = occDesc;
+		}
+		
+	}
+
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class UnionDto {
+		private Integer unionLocalId;
+		private String unionId;
+
+		public UnionDto() {
+		}
+
+		public Integer getUnionLocalId() {
+			return unionLocalId;
+		}
+
+		public void setUnionLocalId(Integer unionLocalId) {
+			this.unionLocalId = unionLocalId;
+		}
+
+		public String getUnionId() {
+			return unionId;
+		}
+
+		public void setUnionId(String unionId) {
+			this.unionId = unionId;
+		}
+	}
+	
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class DealMemoDto {
+		
+		private BigDecimal negotiationRate = BigDecimal.ZERO;
+		private BigDecimal guaranteeHours = BigDecimal.ZERO;
+
+		public DealMemoDto() {
+		}
+
+		public BigDecimal getNegotiationRate() {
+			return negotiationRate;
+		}
+
+		public void setNegotiationRate(BigDecimal negotiationRate) {
+			this.negotiationRate = negotiationRate;
+		}
+
+		public BigDecimal getGuaranteeHours() {
+			return guaranteeHours;
+		}
+
+		public void setGuaranteeHours(BigDecimal guaranteeHours) {
+			this.guaranteeHours = guaranteeHours;
+		}
+
+	}
+
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class TimecardDetailsDto {
+		private String gridDate;
+		private Integer isHalfDay = 0;
+		private BigDecimal timeIn = BigDecimal.ZERO;
+		private Integer isNdb = 0;
+		private BigDecimal meal1TimeOut = BigDecimal.ZERO;
+		private BigDecimal meal1TimeIn = BigDecimal.ZERO;
+		private BigDecimal meal2TimeOut = BigDecimal.ZERO;
+		private BigDecimal meal2TimeIn = BigDecimal.ZERO;
+		private BigDecimal timeOut = BigDecimal.ZERO;
+		private String tk1Value;
+		private String tk2Value;
+		private String tk3Value;
+		private String tk4Value;
+		private String tk5Value;
+		private String tk6Value;
+		private String tk7Value;
+		private String tk8Value;
+		private String tk9Value;
+		private String tk10Value;
+		private Integer projectLocationId;
+		private String workStatus;
+		private String workZone;
+		private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO; // Hotel to Set
+		private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO; // Set to Hotel
+		private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
+		private OccupationDto occupation;
+		private DealMemoDto dealMemo;
+		private Integer standardTime;
+		private int isApplyGracePeriod1 = 0; //Meal 1 Grace
+		private int isApplyGracePeriod2 = 0; //Meal 2 Grace
+		private int isApplyWrapPeriod = 0; //Wrap Grace
+		private int isWalkingMeal1 = 0; // Walking
+
+		public TimecardDetailsDto() {}
+
+		public String getGridDate() {
+			return gridDate;
+		}
+
+		public void setGridDate(String gridDate) {
+			this.gridDate = gridDate;
+		}
+
+		public Integer getIsHalfDay() {
+			return isHalfDay;
+		}
+
+		public void setIsHalfDay(Integer isHalfDay) {
+			this.isHalfDay = isHalfDay;
+		}
+
+		public BigDecimal getTimeIn() {
+			return timeIn;
+		}
+
+		public void setTimeIn(BigDecimal timeIn) {
+			this.timeIn = timeIn;
+		}
+
+		public Integer getIsNdb() {
+			return isNdb;
+		}
+
+		public void setIsNdb(Integer isNdb) {
+			this.isNdb = isNdb;
+		}
+
+		public BigDecimal getMeal1TimeOut() {
+			return meal1TimeOut;
+		}
+
+		public void setMeal1TimeOut(BigDecimal meal1TimeOut) {
+			this.meal1TimeOut = meal1TimeOut;
+		}
+
+		public BigDecimal getMeal1TimeIn() {
+			return meal1TimeIn;
+		}
+
+		public void setMeal1TimeIn(BigDecimal meal1TimeIn) {
+			this.meal1TimeIn = meal1TimeIn;
+		}
+
+		public BigDecimal getMeal2TimeOut() {
+			return meal2TimeOut;
+		}
+
+		public void setMeal2TimeOut(BigDecimal meal2TimeOut) {
+			this.meal2TimeOut = meal2TimeOut;
+		}
+
+		public BigDecimal getMeal2TimeIn() {
+			return meal2TimeIn;
+		}
+
+		public void setMeal2TimeIn(BigDecimal meal2TimeIn) {
+			this.meal2TimeIn = meal2TimeIn;
+		}
+
+		public BigDecimal getTimeOut() {
+			return timeOut;
+		}
+
+		public void setTimeOut(BigDecimal timeOut) {
+			this.timeOut = timeOut;
+		}
+
+		public String getTk1Value() {
+			return tk1Value;
+		}
+
+		public void setTk1Value(String tk1Value) {
+			this.tk1Value = tk1Value;
+		}
+
+		public String getTk2Value() {
+			return tk2Value;
+		}
+
+		public void setTk2Value(String tk2Value) {
+			this.tk2Value = tk2Value;
+		}
+
+		public String getTk3Value() {
+			return tk3Value;
+		}
+
+		public void setTk3Value(String tk3Value) {
+			this.tk3Value = tk3Value;
+		}
+
+		public String getTk4Value() {
+			return tk4Value;
+		}
+
+		public void setTk4Value(String tk4Value) {
+			this.tk4Value = tk4Value;
+		}
+
+		public String getTk5Value() {
+			return tk5Value;
+		}
+
+		public void setTk5Value(String tk5Value) {
+			this.tk5Value = tk5Value;
+		}
+
+		public String getTk6Value() {
+			return tk6Value;
+		}
+
+		public void setTk6Value(String tk6Value) {
+			this.tk6Value = tk6Value;
+		}
+
+		public String getTk7Value() {
+			return tk7Value;
+		}
+
+		public void setTk7Value(String tk7Value) {
+			this.tk7Value = tk7Value;
+		}
+
+		public String getTk8Value() {
+			return tk8Value;
+		}
+
+		public void setTk8Value(String tk8Value) {
+			this.tk8Value = tk8Value;
+		}
+
+		public String getTk9Value() {
+			return tk9Value;
+		}
+
+		public void setTk9Value(String tk9Value) {
+			this.tk9Value = tk9Value;
+		}
+
+		public String getTk10Value() {
+			return tk10Value;
+		}
+
+		public void setTk10Value(String tk10Value) {
+			this.tk10Value = tk10Value;
+		}
+
+		public Integer getProjectLocationId() {
+			return projectLocationId;
+		}
+
+		public void setProjectLocationId(Integer projectLocationId) {
+			this.projectLocationId = projectLocationId;
+		}
+
+		public String getWorkStatus() {
+			return workStatus;
+		}
+
+		public void setWorkStatus(String workStatus) {
+			this.workStatus = workStatus;
+		}
+
+		public String getWorkZone() {
+			return workZone;
+		}
+
+		public void setWorkZone(String workZone) {
+			this.workZone = workZone;
+		}
+
+		public BigDecimal getUnPaidTravelHoursTo() {
+			return unPaidTravelHoursTo;
+		}
+
+		public void setUnPaidTravelHoursTo(BigDecimal unPaidTravelHoursTo) {
+			this.unPaidTravelHoursTo = unPaidTravelHoursTo;
+		}
+
+		public BigDecimal getUnPaidTravelHoursFrom() {
+			return unPaidTravelHoursFrom;
+		}
+
+		public void setUnPaidTravelHoursFrom(BigDecimal unPaidTravelHoursFrom) {
+			this.unPaidTravelHoursFrom = unPaidTravelHoursFrom;
+		}
+
+		public BigDecimal getTravelHours() {
+			return travelHours;
+		}
+
+		public void setTravelHours(BigDecimal travelHours) {
+			this.travelHours = travelHours;
+		}
+
+		public OccupationDto getOccupation() {
+			return occupation;
+		}
+
+		public void setOccupation(OccupationDto occupation) {
+			this.occupation = occupation;
+		}
+
+		public DealMemoDto getDealMemo() {
+			return dealMemo;
+		}
+
+		public void setDealMemo(DealMemoDto dealMemo) {
+			this.dealMemo = dealMemo;
+		}
+
+		public Integer getStandardTime() {
+			return standardTime;
+		}
+
+		public void setStandardTime(Integer standardTime) {
+			standardTime = standardTime;
+		}
+
+		public int getIsApplyGracePeriod1() {
+			return isApplyGracePeriod1;
+		}
+
+		public void setIsApplyGracePeriod1(int isApplyGracePeriod1) {
+			this.isApplyGracePeriod1 = isApplyGracePeriod1;
+		}
+
+		public int getIsApplyGracePeriod2() {
+			return isApplyGracePeriod2;
+		}
+
+		public void setIsApplyGracePeriod2(int isApplyGracePeriod2) {
+			this.isApplyGracePeriod2 = isApplyGracePeriod2;
+		}
+
+		public int getIsApplyWrapPeriod() {
+			return isApplyWrapPeriod;
+		}
+
+		public void setIsApplyWrapPeriod(int isApplyWrapPeriod) {
+			this.isApplyWrapPeriod = isApplyWrapPeriod;
+		}
+
+		public int getIsWalkingMeal1() {
+			return isWalkingMeal1;
+		}
+
+		public void setIsWalkingMeal1(int isWalkingMeal1) {
+			this.isWalkingMeal1 = isWalkingMeal1;
+		}
+		
+	}
+
+	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+	private static class ReimbursementDto {
+		private String expenseName;
+		private Integer expenseId;
+		private BigDecimal expenseRate;
+		private String expenseDate;
+		private String expenseAcct;
+
+		public ReimbursementDto() {
+		}
+
+		public String getExpenseName() {
+			return expenseName;
+		}
+
+		public void setExpenseName(String expenseName) {
+			this.expenseName = expenseName;
+		}
+
+		public Integer getExpenseId() {
+			return expenseId;
+		}
+
+		public void setExpenseId(Integer expenseId) {
+			this.expenseId = expenseId;
+		}
+
+		public BigDecimal getExpenseRate() {
+			return expenseRate;
+		}
+
+		public void setExpenseRate(BigDecimal expenseRate) {
+			this.expenseRate = expenseRate;
+		}
+
+		public String getExpenseDate() {
+			return expenseDate;
+		}
+
+		public void setExpenseDate(String expenseDate) {
+			this.expenseDate = expenseDate;
+		}
+
+		public String getExpenseAcct() {
+			return expenseAcct;
+		}
+
+		public void setExpenseAcct(String expenseAcct) {
+			this.expenseAcct = expenseAcct;
+		}
+
+	}
+
+	public String getTimecardTrackingId() {
+		return timecardTrackingId;
+	}
+
+	public void setTimecardTrackingId(String timecardTrackingId) {
+		this.timecardTrackingId = timecardTrackingId;
+	}
+
+	public String getTcDocumentPageNumbers() {
+		return tcDocumentPageNumbers;
+	}
+
+	public void setTcDocumentPageNumbers(String tcDocumentPageNumbers) {
+		this.tcDocumentPageNumbers = tcDocumentPageNumbers;
+	}
+
+	public String getPayrollCompany() {
+		return payrollCompany;
+	}
+
+	public void setPayrollCompany(String payrollCompany) {
+		this.payrollCompany = payrollCompany;
+	}
+
+	public String getWeekEndingDate() {
+		return weekEndingDate;
+	}
+
+	public void setWeekEndingDate(String weekEndingDate) {
+		this.weekEndingDate = weekEndingDate;
+	}
+
+	public String getProductionCompany() {
+		return productionCompany;
+	}
+
+	public void setProductionCompany(String productionCompany) {
+		this.productionCompany = productionCompany;
+	}
+
+	public String getProject() {
+		return project;
+	}
+
+	public void setProject(String project) {
+		this.project = project;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
+	public int getIsPayPremiumOt() {
+		return isPayPremiumOt;
+	}
+
+	public void setIsPayPremiumOt(int isPayPremiumOt) {
+		this.isPayPremiumOt = isPayPremiumOt;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+	
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+	
+	public String getRateUnit() {
+		return rateUnit;
+	}
+
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+
+	public EmployeeDto getEmployee() {
+		return employee;
+	}
+
+	public void setEmployee(EmployeeDto employee) {
+		this.employee = employee;
+	}
+
+	public OccupationDto getOccupation() {
+		return occupation;
+	}
+
+	public void setOccupation(OccupationDto occupation) {
+		this.occupation = occupation;
+	}
+
+	public UnionDto getUnion() {
+		return union;
+	}
+
+	public void setUnion(UnionDto union) {
+		this.union = union;
+	}
+		
+	public DealMemoDto getDealMemo() {
+		return dealMemo;
+	}
+
+	public void setDealMemo(DealMemoDto dealMemo) {
+		this.dealMemo = dealMemo;
+	}
+
+	public List<TimecardDetailsDto> getTimecardDetails() {
+		return timecardDetails;
+	}
+
+	public void setTimecardDetails(List<TimecardDetailsDto> timecardDetails) {
+		this.timecardDetails = timecardDetails;
+	}
+
+	public List<ReimbursementDto> getReimbursements() {
+		return reimbursements;
+	}
+
+	public void setReimbursements(List<ReimbursementDto> reimbursements) {
+		this.reimbursements = reimbursements;
+	}
+
+}

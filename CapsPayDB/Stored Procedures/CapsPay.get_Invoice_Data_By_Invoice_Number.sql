@@ -45,7 +45,11 @@ BEGIN
         invoiceTotal DECIMAL(18, 2),
         isInvoiceTotalMismatch BIT null,
         IsNetCalcError BIT null,
-        errors TINYINT null
+        errors TINYINT NULL,
+		userId VARCHAR(20),
+		payDate DATE,
+		warnings TINYINT NULL
+		 
     );
 
     INSERT INTO #invoicegroupdetails
@@ -65,9 +69,12 @@ BEGIN
         invoiceTotal,
         isInvoiceTotalMismatch,
         IsNetCalcError,
-        errors
+        errors,
+		userId,
+		payDate,		
+		warnings
     )
-    SELECT ig.Invoice_Group_Id AS invoiceGroupId,
+    SELECT DISTINCT ig.Invoice_Group_Id AS invoiceGroupId,
            IIF(ig.Status = 'Processed',
                IIF(ig.Is_Sent_To_Accounting = 1,
                    'SENT TO GL',
@@ -96,37 +103,15 @@ BEGIN
            ig.Invoice_Amount AS invoiceTotal,
            ig.Is_Invoice_Total_Mismatch AS isInvoiceTotalMismatch,
            ig.is_net_calc_error AS isNetCalcError,
-           0 AS errors
+           0 AS errors,
+		   sysuser.User_Id AS userId,
+		   ig.Pay_Date AS payDate,
+		   0 AS warnings
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
-    WHERE ig.Is_Deleted = 0
-    GROUP BY IIF(ig.Status = 'Processed',
-                 IIF(ig.Is_Sent_To_Accounting = 1,
-                     'SENT TO GL',
-                     IIF(
-                         ig.Is_Checks_Printed = 1
-                         AND Is_Sent_To_Accounting = 0
-                         AND Is_On_Hold = 1,
-                         status + '-cp(H)',
-                         IIF(
-                             ig.Is_Checks_Printed = 1
-                             AND Is_Sent_To_Accounting = 0
-                             AND Is_On_Hold = 0,
-                             status + '-cp',
-                             IIF(ig.Is_Ready_To_Print = 1, 'READY TO PRINT', status)))),
-                 status),
-             ig.Invoice_Group_Id,
-             ig.Dd_Effective_Date,
-             ig.Process_Status,
-             ig.Invoice_Rpt_Name,
-             ig.Batch_Entry_Rpt_Name,
-             ig.Cl_Batch_Entry_Rpt_Name,
-             ig.Office_Id,
-             ig.Client_Id,
-             ig.Invoice_Amount,
-             ig.Is_Invoice_Total_Mismatch,
-             ig.is_net_calc_error;
-
+	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
+	WHERE ig.Is_Deleted = 0	
+  
 
     UPDATE tmp
     SET tmp.fromCheckNum = ISNULL(chkaud.From_Check_Num, 0),
@@ -140,20 +125,24 @@ BEGIN
             ON bnk.Bank_Id = chkaud.Bank_Id
                AND bnk.Is_Deleted = 0;
 
-    UPDATE tmp1
-    SET tmp1.errors = inv_msg.Invoice_Messages_Id
-    FROM #invoicegroupdetails tmp1
-        INNER JOIN
-        (
-            SELECT COUNT(igm.Invoice_Messages_Id) AS Invoice_Messages_Id,
-                   igm.Invoice_Group_Id
-            FROM CapsPay.Pr_Invoice_Messages igm
-            WHERE igm.Is_Deleted = 0
-                  AND igm.Severity = 'E'
-            GROUP BY igm.Invoice_Group_Id
-        ) inv_msg
-            ON inv_msg.Invoice_Group_Id = tmp1.invoiceGroupId;
-
+     DROP TABLE IF EXISTS #InvoiceMessages
+    SELECT ig.invoiceGroupId,
+		   SUM(CASE WHEN igm.Severity = 'E' THEN 1 ELSE 0 END) AS errors,
+           SUM(CASE WHEN igm.Severity = 'W' THEN 1 ELSE 0 END) AS warnings
+    INTO #InvoiceMessages
+    FROM CapsPay.Pr_Invoice_Messages igm
+        JOIN #invoicegroupdetails ig
+            ON ig.invoiceGroupId = igm.Invoice_Group_Id
+    WHERE igm.Is_Deleted = 0
+    GROUP BY ig.invoiceGroupId;
+   
+   
+   UPDATE ig
+    SET ig.errors = igm.errors,
+	ig.warnings=igm.warnings
+    FROM #invoicegroupdetails ig
+	JOIN #InvoiceMessages igm 
+	ON igm.invoiceGroupId = ig.invoiceGroupId
 
 
     DROP TABLE IF EXISTS #coordinators;
@@ -186,7 +175,12 @@ BEGIN
            IIF(status = 'Running', 0, ISNULL(invoiceTotal, 0)) AS invoiceTotal,
            ISNULL(isInvoiceTotalMismatch, 0) AS isInvoiceTotalMismatch,
            ISNULL(IsNetCalcError, 0) AS isNetCalcError,
-           ISNULL(errors, 0) AS errors
+           ISNULL(errors, 0) AS errors,
+		   ISNULL(UserId,'') AS userId,
+		   ISNULL(ig.payDate,'') AS payDate,
+		   ISNULL(inv.Credit_Terms,'') AS creditTerms,
+		   ISNULL(ig.warnings ,0) AS warnings,
+		   pb.Batch_Id AS batchId
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId

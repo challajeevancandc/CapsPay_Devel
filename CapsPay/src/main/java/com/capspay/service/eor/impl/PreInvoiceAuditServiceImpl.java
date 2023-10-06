@@ -43,11 +43,13 @@ import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -303,7 +305,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 			//Delete invoiceGroupDetails Total
-			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
+			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId, updateUser);
 
 			
 			final String payDate = DateUtil.getCurrentDate();		
@@ -502,6 +504,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
+		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
+		if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+			invoiceTotalsresult = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+		 }			
 		gtnCalculationDao.getInvoiceTotalCompare(batchInfo.getInvoiceGroupId(),updateUser);
 		return result;
 	}
@@ -1099,4 +1107,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	 * 
 	 * return preInvoiceAuditDto; }
 	 */
+	
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception{
+		
+		invoiceGroupTotalsList = preInvoiceAuditDao.saveInvoiceGroupTotals(invoiceGroupTotalsList);
+		
+		return invoiceGroupTotalsList;
+	}
 }

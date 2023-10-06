@@ -5,7 +5,8 @@ GO
 CREATE PROCEDURE CapsPay.usp_get_client_not_allowed_occupation_list
 (  
     @P_Schedule_Id INT,
-    @P_Client_Id INT
+    @P_Client_Id INT,
+	@P_Project_Id INT 
 )
 AS
 BEGIN
@@ -66,9 +67,11 @@ FROM CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
     LEFT JOIN CapsPay.Cl_Client_Contract cl_con WITH (NOLOCK)
         ON cl_con.Contract_Id = unc.Contract_Id
            AND cl_con.Is_Deleted = 0
+		   AND cl_con.Client_Id=@P_Client_Id
     LEFT JOIN CapsPay.Cl_Project_Contract proj_cont WITH (NOLOCK)
         ON proj_cont.Contract_Id = unc.Contract_Id
            AND proj_cont.Is_Deleted = 0
+           AND proj_cont.Project_Id=@P_Project_Id
     LEFT JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
         ON proj.Project_Id = proj_cont.Project_Id
            AND proj.Is_Deleted = 0
@@ -76,7 +79,8 @@ FROM CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
         ON cl.Client_Id = ISNULL(proj.Client_Id, cl_con.Client_Id)
            AND cl.Is_Deleted = 0
 WHERE sched_occ.Schedule_Id=@P_Schedule_Id
- AND ISNULL(cl_con.Client_Id,cl.Client_Id) = @P_Client_Id
+ AND ISNULL(cl_con.Client_Id,cl.Client_Id) = @P_Client_Id 
+ AND ISNULL(proj_cont.Project_Id,proj.Project_Id)=@P_Project_Id
  AND sched_occ.Is_Active=1
       AND NOT EXISTS
 (

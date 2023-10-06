@@ -126,7 +126,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		logHtg.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 		logHtg.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
-		logHtg.setMessage("HTG starts");
+		logHtg.setMessage("HTG OneDaySag starts");
 		logHtg.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
@@ -209,26 +209,18 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					// Calculate Deductions
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 			}
-			TcHtgLog logHtgEnd=new TcHtgLog();
-			logHtgEnd.setBatchId(oneDaySagHeaderDto.getBatchId());
-			logHtgEnd.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
-			logHtgEnd.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
-			logHtgEnd.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
-			logHtgEnd.setMessage("HTG Ends");
-			logHtgEnd.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
-			logHtgEnd.setStep(methodName+"-ends");
-			logHtgEnd.setCreatedOn(new Date());
-			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+			Long headerId=null;
+			headerId=oneDaySagHeaderDto.getTimecardHeaderId();
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
+				log.setHeaderId(headerId);
 				this.crewTimecardDao.saveHtgLog(log);
 			}
 			return oneDaySagHeaderDto;
@@ -240,15 +232,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			logs.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
-			logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+			logs.setMessage("HTG OneDaySag Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logs.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
-			logs.setStep(e.getStackTrace()[0].getMethodName());
+			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
-			BeanUtils.copyProperties(logs, logsE);
-			logsE.setStep(methodName+"-ends");
-			logsE.setMessage("HTG Ends");
-			htgLog.put(logsE.getStep(),logsE);
+			
 		Long headerId=null;
 		if(CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId())==0) {
 		for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {

@@ -180,6 +180,9 @@ public class TimecardDayDto implements Serializable {
 	private Integer projectEmployeeId;
 	
 	private BigDecimal minimumCallHours;
+	
+	private Integer mp1Units;
+	private Integer mp2Units;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1523,6 +1526,22 @@ public class TimecardDayDto implements Serializable {
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
+	}
+
+	public Integer getMp1Units() {
+		return mp1Units;
+	}
+
+	public void setMp1Units(Integer mp1Units) {
+		this.mp1Units = mp1Units;
+	}
+
+	public Integer getMp2Units() {
+		return mp2Units;
+	}
+
+	public void setMp2Units(Integer mp2Units) {
+		this.mp2Units = mp2Units;
 	}
 
 }

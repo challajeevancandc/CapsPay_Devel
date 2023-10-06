@@ -39,7 +39,17 @@ public class InvoiceDataVO {
 	
 	private int errors;
 	
+	private String userId;
+
+	private Long batchId;
+	
 	private Integer isInvoiceTotalMismatch=0;
+	
+	private String payDate;
+	
+	private String creditTerms;
+	
+	private int warnings;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -159,6 +169,46 @@ public class InvoiceDataVO {
 
 	public void setErrors(int errors) {
 		this.errors = errors;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getPayDate() {
+		return payDate;
+	}
+
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
+	}
+
+	public String getCreditTerms() {
+		return creditTerms;
+	}
+
+	public void setCreditTerms(String creditTerms) {
+		this.creditTerms = creditTerms;
+	}
+
+	public int getWarnings() {
+		return warnings;
+	}
+
+	public void setWarnings(int warnings) {
+		this.warnings = warnings;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 	
 }

@@ -2687,16 +2687,14 @@ AS
                i.idpay_card) hol
       WHERE  hol.holiday_accrued_amount != 0
 
-	  DECLARE @V_Is_Finalize BIT=0;
-		SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		 FROM CapsPay.Pr_Invoice_Group ig
-		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		 AND @P_Is_Gtn=1
-		 AND ig.Is_Deleted=0
+	  DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-        
-		
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
 
+	  END;
       IF @P_Report_Id = 1
         BEGIN
             PRINT '@P_Report_Id = 1';
@@ -4969,42 +4967,21 @@ AS
                                                                                              END))
  
 
-		IF(@V_Is_Finalize=0 AND @P_Is_GTN = 1)
+		IF(@ig_totals_sp_call=1 AND @P_Is_GTN = 1)
 		Begin
-			BEGIN TRY
-            BEGIN TRANSACTION IGT_cost_code;
-		    INSERT INTO CapsPay.Invoice_Group_Totals
-	        (
-	            Invoice_Group_Id,
-	            Report_Id,
-	            SP_Name,
-	            Invoice_Total,
-	            Is_Deleted,
-	            Created_On,
-	            Created_By,
-				Sub_Report_Id
-	        )
 	        SELECT 
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
 	        1052 AS Report_Id,
 	        'CapsPay.rp_cost_code' AS SP_Name,
 	        SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
-	        0 AS Is_Deleted,
-	        GETDATE() AS Created_On,
-	        @P_User_Id AS Created_By,
 			NULL AS Sub_Report_Id
 	        FROM #tresult
 	        JOIN CapsPay.Pr_Invoice inv ON #tresult.invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
 	        GROUP BY inv.Invoice_Group_Id
-	        
-	        COMMIT TRANSACTION IGT_cost_code;
-            END TRY
-            BEGIN CATCH
-                ROLLBACK TRANSACTION IGT_cost_code;
-                THROW;
-            END CATCH;
 			END;
-
+			ELSE
+            BEGIN
+            
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -5102,6 +5079,7 @@ AS
               cost_code,
               employee_name
         END
+		END;
       ELSE
         BEGIN
             --	idbatch,
@@ -5391,42 +5369,21 @@ AS
               pc_phone
 			 
 
-			 IF(@V_Is_Finalize=0 AND @P_Is_GTN = 1)
+			 IF(@ig_totals_sp_call=1 AND @P_Is_GTN = 1)
 			 Begin
-			 BEGIN TRY
-            BEGIN TRANSACTION sub_IGT_cost_code;
-		    INSERT INTO CapsPay.Invoice_Group_Totals
-	        (
-	            Invoice_Group_Id,
-	            Report_Id,
-	            SP_Name,
-	            Invoice_Total,
-	            Is_Deleted,
-	            Created_On,
-	            Created_By,
-				Sub_Report_Id
-	        )
 	        SELECT 
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
 	        1052 AS Report_Id,
 	        'CapsPay.rp_cost_code' AS SP_Name,
 	        SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
-	        0 AS Is_Deleted,
-	        GETDATE() AS Created_On,
-	        @P_User_Id AS Created_By,
 			NULL AS Sub_Report_Id
 	        FROM #tresult
 	        JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
 	        GROUP BY inv.Invoice_Group_Id
 	        
-	        COMMIT TRANSACTION sub_IGT_cost_code;
-            END TRY
-            BEGIN CATCH
-                ROLLBACK TRANSACTION sub_IGT_cost_code;
-                THROW;
-            END CATCH;
 			END;
-
+			ELSE
+            begin
             IF @P_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               BEGIN
                   PRINT '@P_Report_Id = 2';
@@ -5543,6 +5500,7 @@ AS
                     cost_code,
                     employee_name
         END
+		END;
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 

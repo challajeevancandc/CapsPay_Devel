@@ -41,7 +41,7 @@ public class TcHtgLog {
 	@Column(name = "Created_By")
 	private Long createdBy;
 	
-	@Column(name = "Creation_On")
+	@Column(name = "Created_On")
 	private Date createdOn;
 	
 	public Long getHtgLogId() {

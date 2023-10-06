@@ -40,7 +40,9 @@ AS
                  is_worked_hours,
 				 isCfwtExempt,
 				 isFicaAndMedExempt,
-				 isSDIExempt
+				 isSDIExempt,
+				 Work_State,
+				 Timecard_Gross_Id
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -58,7 +60,9 @@ AS
                              tcg.is_worked_hours,
 							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt,
-							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
+							 tcg.Work_State,
+		                     tcg.Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -100,7 +104,9 @@ AS
                              tce.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt,
-							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
+							 loc.loc_state AS Work_state,
+		                     NULL AS Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -114,6 +120,8 @@ AS
                                                             AND ig.is_deleted = 0
                   INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.project_location_id = tce.project_location_id
                                                                 AND cpl.is_deleted = 0
+                  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, cpl.location_id, tch.location_id)
+                                                            AND loc.is_deleted = 0 
 				  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tce.pay_type_id and pt.is_deleted=0
 
                   WHERE      tch.is_deleted = 0
@@ -146,7 +154,9 @@ AS
                              tco.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
 							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt,
-							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
+							loc.loc_state AS Work_state,
+							NULL AS Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -161,6 +171,8 @@ AS
                                                             AND ig.is_deleted = 0
                   INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.project_location_id = tch.project_location_id
                                                                 AND cpl.is_deleted = 0
+                  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(cpl.location_id, tch.location_id)
+                                                            AND loc.is_deleted = 0
 				  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tco.pay_type_id and pt.is_deleted=0
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -195,6 +207,99 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
       AND fee.Description LIKE '%Handling%'
 GROUP BY ps.Eor_Employee_Id;
 
+
+DROP TABLE IF EXISTS #tmp
+			   SELECT     tch.timecard_header_id,
+                 tcg.timecard_gross_id,
+                 tcg.g_hours,
+                 tcg.pay_type_id,
+                 tcg.sick_time_hours,
+                 CASE
+                   WHEN ((sched_occ.description LIKE '%exempt%'
+                          AND sched_occ.description NOT LIKE '%non-exempt%')
+                          OR cl.eor_id = 3) THEN
+                     1
+                   ELSE
+                     0
+                 END IsExempt,
+                 tcg.work_start_date,
+                 tcg.work_end_date,
+                 tch.eor_employee_id,
+                 cl.eor_id,
+                 0 AS IsCalculated,
+                 CONVERT(DECIMAL(9,2),0) AS SickTimeHours,
+                 pt.is_sicktime_accrual
+      INTO       #tmp
+      FROM       CapsPay.Pa_Batch pb
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+	     AND inv.Is_Deleted=0
+      INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                AND tcd.is_deleted = 0
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                  AND tcg.is_deleted = 0
+                                                  AND tcg.timecard_day_id = tcd.timecard_day_id
+      INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
+                                            AND proj.is_deleted = 0
+      INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
+                                         AND cl.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                                           AND pt.is_deleted = 0
+      INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
+      WHERE      (pt.is_sicktime_accrual = 1
+                   OR tcg.IS_sick_pay=1)
+                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND pb.is_deleted = 0
+                AND inv.Invoice_Group_Id=@P_Invoice_Group_Id 
+
+DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
+      SELECT eor_employee_id,
+             work_start_date
+      INTO   #tmp_emp_greater_1_pay
+      FROM   #tmp
+      WHERE  (isexempt = 1
+               OR eor_id = 3)
+      GROUP  BY
+        eor_employee_id,
+        work_start_date
+      HAVING
+        SUM(g_hours) > 1;
+
+      UPDATE #tmp
+      SET    sick_time_hours = g_hours,
+             iscalculated = 1
+      WHERE  isexempt = 0
+             AND eor_id != 3;
+
+      UPDATE #tmp
+      SET    sick_time_hours = g_hours,
+             iscalculated = 1
+      FROM   #tmp
+             JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
+                                            AND #tmp_Emp_Greater_1_Pay.work_start_date = #tmp.work_start_date
+      WHERE  (isexempt = 1
+               OR eor_id = 3)
+             AND iscalculated = 0;
+
+      UPDATE #tmp
+      SET    sick_time_hours = g_hours * 8 * iif(work_start_date != work_end_date, DATEDIFF(DAY, work_start_date, work_end_date)
+                                                                                   + 1, 1),
+             iscalculated = 1
+      FROM   #tmp
+      WHERE  (isexempt = 1
+               OR eor_id = 3)
+             AND iscalculated = 0
+             AND g_hours <= 1;
+
+		 UPDATE tcg
+      SET    tcg.pay_units = #tmp.sick_time_hours,
+	         tcg.actual_work_hours= #tmp.sick_time_hours
+      FROM   #tmp_gross_lines tcg
+             JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+      WHERE  tcg.Work_State ='OR'
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)

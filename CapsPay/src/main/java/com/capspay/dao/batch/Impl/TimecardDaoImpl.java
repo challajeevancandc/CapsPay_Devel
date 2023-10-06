@@ -611,4 +611,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
+	
+	@Override
+	public Map<String, Integer>isBatchesValid(Long targetBatchId, Long sourceBatchId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		params.put("targetBatchId", targetBatchId);
+		params.put("sourceBatchId", sourceBatchId);
+		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
+		return result;
+	}
 }
