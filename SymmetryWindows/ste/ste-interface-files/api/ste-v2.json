@@ -320,6 +320,12 @@
 						"null"
 					]
 				},
+				"proxyUrl": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"verbose": {
 					"type": "boolean"
 				}
@@ -332,11 +338,26 @@
 		"locationType": {
 			"type": "object",
 			"properties": {
-				"locationId": {
+				"locationName": {
 					"type": [
 						"string"
 					]
 				},
+				"address": {
+					"$ref": "#/definitions/addressType"
+				},
+				"geoCoordinates": {
+					"$ref": "#/definitions/geoCoordinatesType"
+				}				
+			},
+			"required": [
+				"locationName"
+			],
+			"additionalProperties": false
+		},							
+		"addressType": {
+			"type": "object",
+			"properties": {
 				"streetAddress1": {
 					"type": [
 						"string",
@@ -345,8 +366,7 @@
 				},
 				"streetAddress2": {
 					"type": [
-						"string",
-						"null"
+						"string"
 					]
 				},
 				"city": {
@@ -366,7 +386,13 @@
 						"string",
 						"null"
 					]
-				},
+				}
+			},
+			"additionalProperties": false
+		},							
+		"geoCoordinatesType": {
+			"type": "object",
+			"properties": {
 				"latitude": {
 					"type": [
 						"number",
@@ -380,34 +406,145 @@
 					]
 				}
 			},
-			"required": [
-				"locationId"
-			],
 			"additionalProperties": false
 		},
 		".LocationCodeResponse": {
 			"type": "object",
 			"properties": {
+				"httpStatusCode": {
+					"type": "integer"
+				},
 				"errorStatus": {
 					"$ref": "#/definitions/errorType"
 				},
-				"locationCodeInfo": {
-					"$ref": "#/definitions/locationCodeInfoType"
+				"locations": {
+					"$ref": "#/definitions/locationCodeResponseLocationsType"
 				},
 				"transactionStamp": {
 					"$ref": "#/definitions/transactionStampType"
-				},
-				"resultCodes": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/resultCodeType"
-					}
 				}
 			},
-			"required": [
-				"errorStatus",
-				"transactionStamp"
-			],
+			"additionalProperties": false
+		},							
+		"locationCodeResponseLocationsType": {
+			"type": "array",
+			"properties": {
+				"locationName": {
+					"type": [
+						"string"
+					]
+				},
+				"locationCodeDetails": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/locationCodeDetailsType"
+					}
+				},
+				"messages": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/slsMessagesType"
+					}
+				},
+				"isGeocoded": {
+					"type": "boolean"
+				},
+				"latitude": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"longitude": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"inputGeoCoordinates": {
+					"$ref": "#/definitions/geoCoordinatesType"
+				},
+				"normalizedAddress": {
+					"$ref": "#/definitions/addressType"
+				},
+				"inputAddress": {
+					"$ref": "#/definitions/addressType"
+				}
+			},
+			"additionalProperties": false
+		},							
+		"locationCodeDetailsType": {
+			"type": "object",
+			"properties": {
+				"jurisdictions": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/slsJurisdictionsType"
+					}
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"locationCodeFull": {
+					"type": [
+						"string"
+					]
+				},
+				"psdCode": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"eitRate": {
+					"type": [
+						"number",
+						"null"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"slsMessagesType": {
+			"type": "object",
+			"properties": {
+				"code": {
+					"type": [
+						"string"
+					]
+				},
+				"shortDescription": {
+					"type": [
+						"string"
+					]
+				},
+				"longDescription": {
+					"type": [
+						"string"
+					]
+				}
+			},
+			"additionalProperties": false
+		},						
+		"slsJurisdictionsType": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": [
+						"string"
+					]
+				},
+				"steCode": {
+					"type": [
+						"string"
+					]
+				},
+				"steCodeType": {
+					"type": [
+						"string"
+					]
+				}
+			},
 			"additionalProperties": false
 		},
 		".PayCalcRequest": {

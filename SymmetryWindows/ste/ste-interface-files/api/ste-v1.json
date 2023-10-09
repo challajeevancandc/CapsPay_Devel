@@ -42,6 +42,12 @@
 		"LocationCodeResponse": {
 			"$ref": "#/definitions/.LocationCodeResponse"
 		},
+		"LocationTaxRequest": {
+			"$ref": "#/definitions/.LocationTaxRequest"
+		},
+		"LocationTaxResponse": {
+			"$ref": "#/definitions/.LocationTaxResponse"
+		},
 		"PayCalcRequest": {
 			"$ref": "#/definitions/.PayCalcRequest"
 		},
@@ -519,6 +525,43 @@
 			],
 			"additionalProperties": false
 		},
+		".LocationTaxRequest": {
+			"type": "object",
+			"properties": {
+				"taxReferenceFull": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxReferenceFullType"
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		".LocationTaxResponse": {
+			"type": "object",
+			"properties": {
+				"httpStatusCode": {
+					"type": "integer"
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"taxItemFull": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxItemFullType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
 		"benefitType": {
 			"type": "object",
 			"properties": {
@@ -764,6 +807,7 @@
 					"enum": [
 						"PayCalc",
 						"LocationCode",
+						"LocationTax",
 						"JurisdictionData",
 						"SetTaxList",
 						"BenefitStatus",
@@ -1038,6 +1082,79 @@
 			],
 			"additionalProperties": false
 		},
+		"jurisdictionDataFullType": {
+			"type": "object",
+			"properties": {
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"dataType": {
+					"$ref": "#/definitions/dataTypeValues"
+				},
+				"certificateLineNo": {
+					"type": "string"
+				},
+				"defaultValue": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"helpText": {
+					"type": "string"
+				},
+				"listValues": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parameterName": {
+					"type": "string"
+				},
+				"regex": {
+					"type": "string"
+				},
+				"regexDescription": {
+					"type": "string"
+				},
+				"regexType": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 3
+				},
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"isOptional": {
+					"type": "boolean"
+				},
+				"provinceAbbreviation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxEffectiveDate": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
 		"locationCodeInfoType": {
 			"type": "object",
 			"properties": {
@@ -1183,6 +1300,10 @@
 		"locationCodeType": {
 			"type": "string",
 			"pattern": "^([0-9]{2}\\-[0-9]{3}\\-[0-9]{1,36})$"
+		},
+		"locationCodeFullType": {
+			"type": "string",
+			"pattern": "^(STATE:)[0-9]{2}"
 		},
 		"optionType": {
 			"type": "object",
@@ -1570,6 +1691,27 @@
 				"resultMessage"
 			],
 			"additionalProperties": false
+		},						
+		"slsJurisdictionsType": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": [
+						"string"
+					]
+				},
+				"steCode": {
+					"type": [
+						"string"
+					]
+				},
+				"steCodeType": {
+					"type": [
+						"string"
+					]
+				}
+			},
+			"additionalProperties": false
 		},
 		"taxIDListType": {
 			"additionalProperties": false,
@@ -1641,6 +1783,49 @@
 			"required": [
 				"isResident",
 				"locationCode",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		"taxReferenceFullType": {
+			"type": "object",
+			"properties": {
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"locationCodeFull": {
+					"$ref": "#/definitions/locationCodeFullType"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"municipalityCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				},
+				"schoolCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"includeNoTaxStates": {
+					"type": "boolean"
+				},
+				"includeRailroadTaxes": {
+					"type": "boolean"
+				}
+			},
+			"required": [
 				"payDate"
 			],
 			"additionalProperties": false
@@ -1856,6 +2041,201 @@
 				"uniqueTaxID",
 				"wageBase"
 			],
+			"additionalProperties": false
+		},
+		"taxItemFullType": {
+			"type": "object",
+			"properties": {
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"stateName": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string"
+				},
+				"municipalityCode": {
+					"type": "string"
+				},
+				"municipalityName": {
+					"type": "string"
+				},
+				"cityCode": {
+					"type": "string"
+				},
+				"cityName": {
+					"type": "string"
+				},
+				"countyCode": {
+					"type": [
+						"string",
+						"null"
+					],
+					"minLength": 3,
+					"maxLength": 3
+				},
+				"countyName": {
+					"type": "string"
+				},
+				"schoolCode": {
+					"type": "string"
+				},
+				"schoolName": {
+					"type": "string"
+				},
+				"credit": {
+					"type": "number"
+				},
+				"creditLimit": {
+					"type": "number"
+				},
+				"description": {
+					"type": "string"
+				},
+				"isEmployerTax": {
+					"type": "boolean"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"psdCode": {
+					"type": "string"
+				},
+				"rate": {
+					"type": "number"
+				},
+				"nonResRate": {
+					"type": "number"
+				},
+				"rateType": {
+					"type": "string"
+				},
+				"taxEffectiveDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxInstallationDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxLimit": {
+					"type": "number"
+				},
+				"taxLimitPeriod": {
+					"type": "string"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"wageBase": {
+					"type": "number"
+				},
+				"jurisdictionData": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/jurisdictionDataFullType"
+					}
+				},
+				"country": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceAbbreviation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"LCPRate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"LCPAmount": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"basicAmount": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"v1Rate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"AverageAssessmentRate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"MaximumInsurable": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"annual_max": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"max_contribution": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"max_contribution_period": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"helpText": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxType": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxIDSuffix": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
 			"additionalProperties": false
 		},
 		"taxJurisdictionParmsType": {
