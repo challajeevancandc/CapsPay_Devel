@@ -1077,6 +1077,9 @@ import com.capspay.dao.common.CommonDao;
 					if (tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0) {
 						tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
 					}
+					if(billingTax.getTaxId().contains("41-000-0000-ER_WC-000") || billingTax.getTaxId().contains("41-000-0000-WC-000")) {
+						tax.setCalculateBy(billingTax.getCalcBy());
+					}
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}
