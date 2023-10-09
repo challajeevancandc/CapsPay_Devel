@@ -3027,7 +3027,7 @@ public class FmsController extends ErrorHandlingController {
 		 	ProjectResponse responseListVo = new ProjectResponse();
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 	projectDto.setIsFMSRequest(1);
-		 	Integer projectID=null;
+		 	Integer projectID=projectDto.getProjectId();
 		 	
 		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getProjectId()+""))){ 
 		 		projectID=0;
