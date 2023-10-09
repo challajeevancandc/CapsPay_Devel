@@ -6,10 +6,13 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
+import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
@@ -20,16 +23,19 @@ import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.amazonaws.util.StringUtils;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FMSMeta;
@@ -302,7 +308,7 @@ public class UploadAPIService {
 			String orgId = fileDataVO.getProjectOrganizationId()+"";
 			if("".equals(CommonUtil.nullCheck(orgId))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
-				return result;
+				return null;
 			}
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
@@ -315,7 +321,7 @@ public class UploadAPIService {
 				// Call save file reference id in Rp_Report_Audit table
 				commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId - "+fileRefId);
 				gtnCalculationDao.updatePaySheetForFMS(fileDataVO.getPaySheetId(), fileRefId);
-				result = "success";
+				return fileRefId;
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
@@ -332,7 +338,6 @@ public class UploadAPIService {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method STARTS");
 		ResponseVO responseVO = null;
-		String result = "fail";
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		//for (FileDataVO fileDataVO : fileDetails) {
@@ -361,15 +366,12 @@ public class UploadAPIService {
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 		
 		//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
-
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS success.");			
+			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			// Call save IS_OVERRIDE flag to 0
 			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
-
 			commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
 			//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
-
 			return null;
 		}
 		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
@@ -387,9 +389,7 @@ public class UploadAPIService {
 		} catch (UnsupportedEncodingException e1) {
 			e1.printStackTrace();
 		}
-
 		//LOGGER.debug("Tenant exist in FMS ");
-
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -533,7 +533,6 @@ public class UploadAPIService {
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		String url="";
-		String refId = null;
 		if((fileDataVO.getIsInvoiceReport()!=null && fileDataVO.getIsInvoiceReport()) ||  fileDataVO.isStudioPlusRequest()) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL;
 		}else {
@@ -547,9 +546,7 @@ public class UploadAPIService {
 			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
 			HttpResponse httpResponse = null;
 			Map<String, String> headers = new HashMap<String,String>();
-
 			//LOGGER.debug(file.getName());
-
 			ContentType contentType = ContentType.create(contentTypeStr);
 
 			MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -571,7 +568,6 @@ public class UploadAPIService {
 				//LOGGER.debug("File Ref Id: " + refId);
 				//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 				commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadInvoiceTabfile ENDS");
-
 				return refId;
 			} else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Tabfile FAILED Status code - " + httpResponse.getStatusLine().getStatusCode());
@@ -656,11 +652,9 @@ public class UploadAPIService {
 			if(responseVO == null) {
 				throw new AuthenticationException();
 			}
-
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "uploadPreInvoiceCall --> Tenant exist in FMS");
 			//LOGGER.debug("Tenant exist in FMS ");
-
 			AuthResponse authResponse = authenticate();
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
@@ -714,9 +708,7 @@ public class UploadAPIService {
 				result = res.split("#");
 				fileRefId = result[0];
 				versionId = result[1];
-
 				//LOGGER.debug("File Ref Id: " + fileRefId + "/t Version ID" + versionId);
-
 				
 				if (fileDataVO.getType() == UploadTypeEnum.PREINVOICE) {
 					invoiceDao.updatePreInvoiceUploadRefId(fileDataVO.getInvoiceGroupId(), fileRefId, versionId);
@@ -789,9 +781,7 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
-
 		//LOGGER.debug(file.getName());
-
 		ContentType contentType = ContentType.create("application/pdf");
 		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()+""))) {
 			commonDao.saveScheduleJobLog(paramId,jobType, ApplicationConstants.ProjectORGID_Null);
@@ -811,17 +801,13 @@ public class UploadAPIService {
 		
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
-
 		//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
-
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "replace File In FMSF or CBEA PreInvoice Sucess");
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			String versionId = String.valueOf(responseVO.getResult());
 			invoiceDao.updatePreInvoiceUploadVersionId(fileDataVO.getInvoiceGroupId(), versionId, fileDataVO.getType().name());
 			return true;
 		}else {
-			commonDao.saveScheduleJobLog(paramId, jobType, "replace File In FMSF or CBEA PreInvoice FAILED, status code - "+httpResponse.getStatusLine().getStatusCode());
 			return false;	
 		}
 		

@@ -166,6 +166,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
 			fileDetailsVo.setClientParentOrgId(projectInfoVO.getParentClientOrgId());
 			fileDetailsVo.setClientParentName(projectInfoVO.getParentClientName());
+
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
 			String userName = environment.getProperty("FMS_USER_NAME");
 			String pasword = environment.getProperty("FMS_USER_PWD");
@@ -180,7 +181,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-					}else {						
+					}else {
 						Gson gSon = new Gson();
 						String	errMsg = gSon.toJson(createOrgResponse.getErrors());
 						errorMsg = errorMsg+"Error contacting Studio+ because "+errMsg;
@@ -191,7 +192,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						throw new Exception(errorMsg);
 					}
 				}else {
-			//		logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
 					//errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 					commonDao.saveScheduleJobLog(paramId, jobType, "Client not onboarded on studio Plus. Reports upload not initiated");
 				}
@@ -242,10 +242,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 					submitReportService.generateReports(preAuditDtoForReports, true);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP generated");
-				}
-				
-=======
 					commonDao.saveScheduleJobLog(paramId, jobType, "INVP generated");
 				}				
 				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
