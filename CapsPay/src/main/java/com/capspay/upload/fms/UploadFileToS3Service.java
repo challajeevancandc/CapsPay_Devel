@@ -217,7 +217,6 @@ public class UploadFileToS3Service {
 					file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + STR_PERIOD + fileExt);
 				}
 			}
-			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
