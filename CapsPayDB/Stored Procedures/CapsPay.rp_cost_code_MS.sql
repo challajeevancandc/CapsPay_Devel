@@ -1851,6 +1851,7 @@ BEGIN
         INNER JOIN CapsPay.Cl_Project proj  
             ON pb.Project_Id = proj.Project_Id  
                AND proj.Is_Deleted = 0  
+        INNER JOIN CapsPay.Pr_Invoice inv
       	ON inv.Invoice_Id=#tmpcrkeys.invoice_id
 		AND inv.Is_Deleted=0
 		JOIN CapsPay.Pr_Invoice_Group ig 
