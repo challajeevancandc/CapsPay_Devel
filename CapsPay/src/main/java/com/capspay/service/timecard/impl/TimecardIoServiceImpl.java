@@ -527,7 +527,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value()) && !crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) {
 							tcg.setTk1Value(StringUtils.leftPad(crewTimecardDto.getTk1Value().toUpperCase(), 3, "0"));
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value()) && crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) {
-							tcg.setTk1Value(crewTimecardDto.getTk1Value());
+							tcg.setTk1Value(crewTimecardDto.getTk1Value().toUpperCase());
 						}else {
 							tcg.setTk1Value(ApplicationConstants.EMPTY_STRING);
 						}
