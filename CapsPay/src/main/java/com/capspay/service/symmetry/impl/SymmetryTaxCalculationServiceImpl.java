@@ -1510,14 +1510,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
-				taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
+				taxData.setTaxGrossWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000")? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getGrossWages().toBigDecimal());
 				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
-				taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
+				taxData.setTaxSubjectWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
 				taxData.setTaxPayType(payType);
 				taxData.setTaxPercentage(percent);
-				taxData.setCalcBy(calcBy);
+				taxData.setCalcBy(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? "H" : calcBy);
 				taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
 
 				//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
