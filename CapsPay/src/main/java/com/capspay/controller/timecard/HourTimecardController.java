@@ -27,6 +27,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
@@ -341,6 +342,16 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 		
 		return jsonVo;
+	}
+	@RequestMapping(value = "hourTimecardController/getTaxTypeList", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId)throws Exception{
+		List<TaxOverrideDto>  taxOverrideDto = new ArrayList<TaxOverrideDto>();
+		taxOverrideDto = hourTimecardService.getTaxTypeList(timecardHeaderId);
+		return taxOverrideDto;
+	}
+	@RequestMapping(value = "hourTimecardController/saveOrUpdateTaxOverrideAmount", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(@RequestBody List<TaxOverrideDto> taxOverrideDto ) throws Exception{	
+		return hourTimecardService.saveOrUpdateTaxOverrideAmount(taxOverrideDto);
 	}
 
 }
