@@ -633,6 +633,10 @@ AS
                                     COALESCE(ded_type.cap_lifetime_amt, 0)
                                 END AS capLifetimeAmount,
                                 CASE
+								WHEN ded_type.cap_ytd_amt IS NOT NULL
+                                       AND ded_type.cap_ytd_amt > 0
+                                       AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
+                                    ded_type.cap_ytd_amt
                                   WHEN emp_ded.cap_ytd_amt IS NOT NULL
                                        AND emp_ded.cap_ytd_amt > 0
                                        AND emp_ded.cap_ytd_amt <= CASE
@@ -643,10 +647,6 @@ AS
                                                                   END
                                        AND emp_ded.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
                                     emp_ded.cap_ytd_amt
-                                  WHEN ded_type.cap_ytd_amt IS NOT NULL
-                                       AND ded_type.cap_ytd_amt > 0
-                                       AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
-                                    ded_type.cap_ytd_amt
                                   ELSE
                                     COALESCE(ded_limit.ytd_limit, 0)
                                 END AS capYtdAmount,
@@ -664,17 +664,11 @@ AS
                                     COALESCE(ded_type.cap_work_period_amt, 0)
                                 END AS capWorkPeriodAmount,
                                 CASE
-                                  WHEN emp_ded.cap_month_amt IS NOT NULL
-                                       AND emp_ded.cap_month_amt > 0
-                                       AND emp_ded.cap_month_amt < CASE
-                                                                     WHEN ded_type.cap_month_amt > 0 THEN
-                                                                       ded_type.cap_month_amt
-                                                                     ELSE
-                                                                       999999
-                                                                   END THEN
-                                    emp_ded.cap_month_amt
+                                  WHEN ded_type.cap_month_amt IS NOT NULL
+                                                   AND ded_type.cap_month_amt > 0 THEN
+                                                ded_type.cap_month_amt
                                   ELSE
-                                    COALESCE(ded_type.cap_month_amt, 0)
+                                    COALESCE(emp_ded.cap_month_amt, 0)
                                 END AS capMonthAmount,
                                 CASE
                                   WHEN emp_ded.cap_check_amt IS NOT NULL
@@ -791,6 +785,10 @@ AS
                                     COALESCE(ded_type.cap_lifetime_amt, 0)
                                 END AS capLifetimeAmt,
                                 CASE
+								 WHEN ded_type.cap_ytd_amt IS NOT NULL
+                                       AND ded_type.cap_ytd_amt > 0
+                                       AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
+                                    ded_type.cap_ytd_amt
                                   WHEN emp_ded.cap_ytd_amt IS NOT NULL
                                        AND emp_ded.cap_ytd_amt > 0
                                        AND emp_ded.cap_ytd_amt <= CASE
@@ -801,10 +799,6 @@ AS
                                                                   END
                                        AND emp_ded.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
                                     emp_ded.cap_ytd_amt
-                                  WHEN ded_type.cap_ytd_amt IS NOT NULL
-                                       AND ded_type.cap_ytd_amt > 0
-                                       AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
-                                    ded_type.cap_ytd_amt
                                   ELSE
                                     COALESCE(ded_limit.ytd_limit, 0)
                                 END AS capYtdAmt,
@@ -822,17 +816,11 @@ AS
                                     COALESCE(ded_type.cap_work_period_amt, 0)
                                 END AS capWorkPeriodAmt,
                                 CASE
-                                  WHEN emp_ded.cap_month_amt IS NOT NULL
-                                       AND emp_ded.cap_month_amt > 0
-                                       AND emp_ded.cap_month_amt < CASE
-                                                                     WHEN ded_type.cap_month_amt > 0 THEN
-                                                                       ded_type.cap_month_amt
-                                                                     ELSE
-                                                                       999999
-                                                                   END THEN
-                                    emp_ded.cap_month_amt
+                                  WHEN ded_type.cap_month_amt IS NOT NULL
+                                                   AND ded_type.cap_month_amt > 0 THEN
+                                                ded_type.cap_month_amt
                                   ELSE
-                                    COALESCE(ded_type.cap_month_amt, 0)
+                                    COALESCE(emp_ded.cap_month_amt, 0)
                                 END AS capMonthAmt,
                                 CASE
                                   WHEN emp_ded.cap_check_amt IS NOT NULL

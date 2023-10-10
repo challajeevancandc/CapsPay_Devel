@@ -278,14 +278,16 @@ AS
                            ed.deduction_type_id AS idDeduction_type,
                            pdt.deduction_type,
                            pdt.description,
-                           CASE ed.cap_ytd_amt
-                             WHEN 0 THEN
+                           CASE WHEN ed.cap_ytd_amt = 0 and pdt.cap_ytd_amt = 0 THEN
                                ed.cap_lifetime_amt
                              ELSE
-                               ed.cap_ytd_amt
+							CASE
+								WHEN pdt.cap_ytd_amt > 0 THEN 
+								pdt.cap_ytd_amt
+							ELSE
+								ed.cap_ytd_amt END
                            END AS ndedlimit,
-                           CASE ed.cap_ytd_amt
-                             WHEN 0 THEN
+                           CASE WHEN ed.cap_ytd_amt  = 0 and pdt.cap_ytd_amt = 0 THEN
                                'Y'
                              ELSE
                                'A'
