@@ -196,7 +196,11 @@ AS
                           SUM(tc_ded.amount) AS dedAmount,
                           SUM(COALESCE(eor_ded.cap_lifetime_amt, uc_ded.cap_lifetime_amt, 0)) AS dedTotal,
                           0 AS minYtdGross,
-                          SUM(COALESCE(eor_ded.cap_ytd_amt, uc_ded.cap_ytd_amt, 0)) AS maxYtdGross,
+                          SUM(COALESCE(CASE
+								WHEN ded_type.cap_ytd_amt > 0 THEN 
+								ded_type.cap_ytd_amt 
+								ELSE
+								eor_ded.cap_ytd_amt END, uc_ded.cap_ytd_amt, 0)) AS maxYtdGross,
                           0 AS dedLimit,
                           SUM(COALESCE(eor_ded.cap_check_amt, uc_ded.cap_check_amt, 0)) AS maxCheckDeduct,
                           COALESCE(epv.am_vendor_no, upv.am_vendor_no, '') AS vendorNo,
