@@ -1837,8 +1837,8 @@ public class HtgServiceImpl implements HtgService
 		}*/
 		
 		for (HtgDayPunchData punchData : dayPunchDataList) {
-			isSecondHalfMP = punchData.getIsSecondHalfMP();
-			runningTotal = runningTotal.add(punchData.getPunchTime());
+			isSecondHalfMP = punchData.getIsSecondHalfMP();		
+			runningTotal = runningTotal.add(punchData.getEndTime().subtract(punchData.getStartTime()));
 			if (PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
 				
 				if (totalMeals == 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
@@ -1971,11 +1971,12 @@ public class HtgServiceImpl implements HtgService
 				} else if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getIsPortalToPortal() == 1))
 						&& (punchData.getIsTravel() == 0 || mpRule.getIsPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
 					//Use Set Dismissal time for calculating MPs
+					BigDecimal punchTime = punchData.getEndTime().subtract(punchData.getStartTime());
 					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0 && tcd.getTimeSetDismissal().compareTo(BigDecimal.ZERO) > 0 
 							&& tcd.getTimeSetDismissal().compareTo(tcd.getTimeOut()) > 0)  {
 						hoursSincePriorMeal = hoursSincePriorMeal.add(punchData.getPunchTime().add(tcd.getTimeSetDismissal()).subtract(tcd.getTimeOut()));
 					} else {
-						hoursSincePriorMeal = hoursSincePriorMeal.add(punchData.getPunchTime());
+						hoursSincePriorMeal = hoursSincePriorMeal.add(punchTime);
 					}
 				}
 					
@@ -3325,12 +3326,7 @@ public class HtgServiceImpl implements HtgService
 		hoursWorked = BigDecimal.ZERO;
 		// Iterate each time card punch and apply OT rule. 
 		for (int j = 0; j < punchList.size(); j++) {
-			HtgDayPunchData htgDayPunchData = punchList.get(j);
-			if(tcd.getSickOrVacation()!=null && tcd.getSickOrVacation().equalsIgnoreCase("SB") && tcd.getSickOrVacationHours()!=null) {
-				BigDecimal punchTime = htgDayPunchData.getEndTime().subtract(htgDayPunchData.getStartTime());
-				//htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().add(tcd.getSickOrVacationHours()));
-				htgDayPunchData.setPunchTime(punchTime.add(tcd.getSickOrVacationHours()));
-			}
+			HtgDayPunchData htgDayPunchData = punchList.get(j);		
 			// Always load OT current gird
 			otRuleMultiplier = otRuleDetailMultipliers.get(i);
 			
@@ -3608,6 +3604,11 @@ public class HtgServiceImpl implements HtgService
 				} else {
 					// If not actual work, don't allocate through OT rule
 					if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
+						if(j== punchList.size()-1 && tcd.getSickOrVacation()!=null && "SB".equalsIgnoreCase(tcd.getSickOrVacation()) && tcd.getSickOrVacationHours()!=null && !PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
+							BigDecimal punchTime = htgDayPunchData.getEndTime().subtract(htgDayPunchData.getStartTime());
+							//	htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().add(tcd.getSickOrVacationHours()));
+								htgDayPunchData.setPunchTime(punchTime.add(tcd.getSickOrVacationHours()));
+						}
 						// Check whether worked hours + punch time fit into the OT Grid row.,
 						if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
 							// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
