@@ -1159,7 +1159,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				text : 'Revert',
 				reference : 'revertButton',
 				handler : 'revertTimecardType'
-
+			}, {
+				xtype : 'button',
+				reference : 'taxOverrideButton',
+				text : 'Tax Override',
+				handler : 'onTaxOverrideBtnClick'
+			},{
+				xtype : 'button',
+				reference : 'saveCCButton',
+				text : 'Save CC',
+				handler : 'onSaveCCBtnClick'
 			}, '->', {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',

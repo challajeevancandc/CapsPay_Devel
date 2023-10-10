@@ -7,8 +7,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-hourtimecard-viewctrl',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType',
-			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', 'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
+	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowController',
+			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -239,7 +239,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if (success) {
 				Ext.MessageBox.hide();
 				var hourcardDetail = Ext.decode(operation._response.responseText);
-
+                this.timecardHeaderId  = hourcardDetail.timecardHeaderId ; 
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
@@ -1537,6 +1537,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// reseting the modified records on save
 		me.modifiedRecords = [];
 		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
+		//if(me.lookupReference('jobTitleCombo').getSelectedRecord().data.occupationCode == 'EO'){
+		//}
 	},
 	saveHourTimecard : function(formValues, url) {
 		var me = this;
@@ -2948,5 +2950,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('grossAddButton').enable();
 			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
 		}	
+	},
+	
+	onTaxOverrideBtnClick : function(){
+		var me = this;
+		var timecardHeaderId = me.timecardHeaderId;
+		var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
+		var taxOverrideWindowController = taxOverrideWindow.getController();
+		taxOverrideWindowController.loadGridData(timecardHeaderId);
 	}
 });

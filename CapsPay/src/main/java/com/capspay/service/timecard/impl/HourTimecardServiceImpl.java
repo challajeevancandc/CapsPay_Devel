@@ -35,9 +35,11 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
@@ -1087,5 +1089,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("HourTimecardServiceImpl -> updateTimecardDayOccupation");
 		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
 	}
+	
+	@Override
+	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception {
+		List<TaxOverrideDto> taxOverrideDto= new ArrayList<TaxOverrideDto>();
+		taxOverrideDto = hourTimecardDao.getTaxTypeList(timecardHeaderId);
+		return taxOverrideDto;
+	}
 
+	@Override
+	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {
+		
+		  TaxOverride taxOverride  = new TaxOverride();	 
+		  for(int i=0;i<taxOverrideDto.size();i++) {
+			  taxOverride.setTcTaxOverrideId(taxOverrideDto.get(i).getTcTaxOverrideId());
+			  taxOverride.setTaxTypeId(taxOverrideDto.get(i).getTaxTypeId());
+			  taxOverride.setTimecardHeaderId(taxOverrideDto.get(i).getTimecardHeaderId());
+			  taxOverride.setTaxOverrideAmount(taxOverrideDto.get(i).getTaxOverrideAmount());
+			  taxOverride.setUpdateUser(taxOverrideDto.get(i).getUpdateUser());
+			  hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
+		  }	
+		  return taxOverrideDto;
+	}
 }
