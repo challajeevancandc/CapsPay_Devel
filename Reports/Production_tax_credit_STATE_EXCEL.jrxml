@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1584" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1548" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
 	<property name="ireport.zoom" value="3.2153832150000703"/>
-	<property name="ireport.x" value="3658"/>
+	<property name="ireport.x" value="32"/>
 	<property name="ireport.y" value="92"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -187,7 +187,7 @@
 	<group name="project" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{Proj_Name}]]></groupExpression>
 		<groupHeader>
-			<band height="104">
+			<band height="107">
 				<textField>
 					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="174" y="6" width="1085" height="19"/>
 					<textElement textAlignment="Center" markup="none">
@@ -401,6 +401,9 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{projEmpCount}]]></textFieldExpression>
 				</textField>
+				<line>
+					<reportElement uuid="1071e9e2-89e9-48fc-aab3-dcf4c3c5aa68" x="0" y="102" width="1548" height="1"/>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -697,9 +700,6 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fee_wcomp}]]></textFieldExpression>
 			</textField>
-			<line>
-				<reportElement uuid="1071e9e2-89e9-48fc-aab3-dcf4c3c5aa68" x="0" y="0" width="1548" height="1"/>
-			</line>
 		</band>
 		<band height="14">
 			<printWhenExpression><![CDATA[$F{corp_name} != null]]></printWhenExpression>
