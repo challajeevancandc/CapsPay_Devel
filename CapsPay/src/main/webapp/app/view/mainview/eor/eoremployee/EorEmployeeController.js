@@ -3053,7 +3053,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtAlternateID').enable();
 		me.lookupReference('calculateByCmb').disable();
 		me.lookupReference('calculateOnCmb').disable();
-		me.lookupReference('capYtdCatchupAmount1').disable();
 		me.lookupReference('tfClientEmployeeAlternateID').disable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
@@ -3728,6 +3727,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}else{
 				me.lookupReference('nfCapYtdAmount').enable();
 			}
+			if(deductionType.get('capMonthAmount')>0){
+				me.lookupReference('nfCapMonthAmount').disable();
+			}else{
+				me.lookupReference('nfCapMonthAmount').enable();
+			}
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
 			me.lookupReference('nfCapYtdAmount').setValue(deductionType.get('capYtdAmount'));
@@ -3952,6 +3956,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		formFieldValues.calculateBy=me.lookupReference('calculateByCmb').getValue();
 		formFieldValues.capYtdCatchupAmount = me.lookupReference('capYtdCatchupAmount1').getValue();
 		formFieldValues.capYtdAmount = me.lookupReference('nfCapYtdAmount').getValue();
+		formFieldValues.capMonthAmount=me.lookupReference('nfCapMonthAmount').getValue();
 		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();	
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
 		if (deductionTypeCombo.getSelectedRecord()) {
