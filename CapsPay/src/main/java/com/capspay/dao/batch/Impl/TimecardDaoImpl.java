@@ -592,6 +592,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	public List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId) {
+		return sessionTemplate.selectList("timecardSqlMap.checkJobTitleExpiryForHourCard", timecardHeaderId);
+	}
+	
+	@Override
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
