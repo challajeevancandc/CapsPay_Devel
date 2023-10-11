@@ -1229,7 +1229,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		}
 		/*expiry date warning*/
-		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(oneDaySagHeaderDto.getTimecardHeaderId());
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
