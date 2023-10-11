@@ -562,7 +562,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 100,
 			dataIndex : 'isAchDebit'
 		}, {
-			text : 'Approved',
+			text : 'Approve',
 			width : 120,
 			dataIndex : 'isApprove'
 		},{
@@ -720,7 +720,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onACHDebitNoteBtnClick'
 			}, {
 				xtype : 'button',
-				text : 'Approved',
+				text : 'Approve',
 				reference : 'approvebtn',
 				handler : 'onApproveBtnClick'
 			},{
