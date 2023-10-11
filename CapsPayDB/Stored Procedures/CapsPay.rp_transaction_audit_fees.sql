@@ -26,7 +26,7 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
 													   @P_ReportId				 INT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
       DECLARE @Sql NVARCHAR(Max);
 
@@ -498,6 +498,10 @@ AS
         billing.calc_by,
 		Invoice_group_id
 
+		DROP TABLE IF EXISTS #DISTINCTbatch
+		SELECT DISTINCT Invoice_group_id,Batch_id
+		INTO #DISTINCTbatch FROM #bea2keys
+
       --  Batch Fees
       INSERT #bea2tx
              (category,
@@ -533,7 +537,7 @@ AS
                  --    feeType.ratetype,
                  SUM(ISNULL(billing.amount, 0)) AS bill_amount,
 				 #bea2keys.Invoice_Group_Id AS Invoice_group_id
-      FROM       #bea2keys 
+      FROM      #DISTINCTbatch AS  #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
