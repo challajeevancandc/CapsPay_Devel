@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.CheckstubFmsDto;
@@ -68,6 +69,9 @@ public class AutomateCheckStubService {
 	
 	@Autowired
 	CommonDao commonDao;	
+	
+	@Autowired
+	CommonController commonController;
 
 	public String processCheckstubGenerateAutomation() {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
@@ -93,7 +97,7 @@ public class AutomateCheckStubService {
 					checkstubList = eorDao.fetchCheckstubEmpDetails(null);
 					
 					//Token timeout last for 24 hrs, hence generating single token per scheduled call
-					AuthResponse authResponse = uploadAPIService.authenticate();
+					AuthResponse authResponse = commonController.fmsAuthentication("processCheckstubGenerateAutomation","");
 					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
 						try {

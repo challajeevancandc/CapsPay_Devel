@@ -215,10 +215,23 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public  AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
+	 public   AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
+			String token2="";
+			Byte fmsId=3;
+			String hours="";
+			String dbToken="";
+			Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
+			if(tokenAndHrs != null) {
+			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
+			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
+			if("".equals(hours)){hours="-1";}
+			}
+			else {hours="-1";}
+			if(Integer.valueOf(hours)>23) {
+				String token="";
 			try {
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
@@ -230,11 +243,23 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				token=authResponse.getAccessToken();
+				if("".equals(CommonUtil.nullCheck(token))) {
+					throw new Exception("EmptyToken");
+				}
+				else{		
+				commonDao.updateToken("FMS", fmsId,token);
+				return authResponse;
+				}
 			} catch (Exception e) {
 				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
 				throw e;
 			}
-			return authResponse;
+			} else {
+			AuthResponse	authResponse2=new AuthResponse();
+			authResponse2.setAccessToken(dbToken);
+			return authResponse2;
+			}
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();

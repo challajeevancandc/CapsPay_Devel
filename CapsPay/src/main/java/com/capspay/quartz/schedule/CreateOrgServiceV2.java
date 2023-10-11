@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
@@ -52,6 +53,9 @@ public class CreateOrgServiceV2 {
 	@Autowired
 	CommonDao commonDao;
 
+	@Autowired
+	CommonController commonController;
+	
 	/**
 	 * @author vyella
 	 * @param fileDataVO
@@ -65,7 +69,7 @@ public class CreateOrgServiceV2 {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
-			authResponse = authenticate(Long.parseLong(paramId),jobType);						
+			authResponse = commonController.fmsAuthentication(jobType,paramId);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -223,33 +227,6 @@ public class CreateOrgServiceV2 {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Added User "+userId+" Successfully in FMS "+organizationUnitId);
 		} 
 	}	
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	private  AuthResponse authenticate(Long paramId,String jobType) throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(paramId+"", jobType, "Error occurred in authenticate API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
-	
 	
 	private Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType)throws IOException {
 		commonDao.saveScheduleJobLog(paramId, jobType, "Updating Missing orgid on CapsPay  by FMS, externalId:"+externalId+" and displayName: "+displayName);
@@ -326,7 +303,7 @@ public class CreateOrgServiceV2 {
 		String paramId=invceGrpId+"";
 		if(token == null) {
 			commonDao.saveScheduleJobLog(paramId, "invp", "Regenerating for create org - "+organizationId);
-			AuthResponse authResponse = authenticate(invceGrpId,"invp");
+			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization","invp");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
