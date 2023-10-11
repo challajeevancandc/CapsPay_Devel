@@ -10,8 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Group_Id BIGINT
                                                      @P_User_Id          INT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Cost_Group_Id INT;
       DECLARE @V_Rows INT = 0;
@@ -73,7 +73,7 @@ AS
                                                           AND tcg.schedule_occupation_id = isnull(tcbt.schedule_occupation_id, tcg.schedule_occupation_id)
                                                           AND tcg.work_state = isnull(tcbt.work_state, tcg.work_state)
                                                           AND tcg.work_start_date = isnull(tcbt.work_date, tcg.work_start_date)
-                WHERE  tcbt.tk1_val IS NULL
+                WHERE  tcbt.tk1_val IS NULL AND tcbt.Is_Deleted = 0
 
                 -------------------------------------------------------------------------------------------------------
                 --create a temp table of the timecards in the batch
@@ -170,7 +170,8 @@ AS
                        /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
 				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_deduction_id = y.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
-                                                         AND y.line_type = 'D';
+                                                         AND y.line_type = 'D'
+														 WHERE tcb.is_deleted = 0;
 
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
                 SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
@@ -184,7 +185,8 @@ AS
                        /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
 				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_fee_id = y.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
-                                                         AND y.line_type IN ('F', 'R');
+                                                         AND y.line_type IN ('F', 'R')
+														 WHERE tcb.Is_Deleted = 0;
 
                 UPDATE Capspay.Tc_Timecard_Billing_Tax
                 SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
@@ -198,7 +200,8 @@ AS
                        /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
 				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_tax_id = y.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
-                                                         AND y.line_type = 'T';
+                                                         AND y.line_type = 'T'
+														 WHERE tcb.Is_Deleted = 0;
 
                 UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
                 SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
@@ -213,6 +216,7 @@ AS
 				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_workers_comp_id = y.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
                                                          AND y.line_type = 'W'
+														 WHERE tcb.Is_Deleted = 0;
 
                 IF OBJECT_ID('tempdb..#tmp_work_fringes') IS NOT NULL
                   DROP TABLE #tmp_work_fringes;
@@ -265,7 +269,8 @@ AS
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
 				   /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
                        LEFT JOIN #tmp_work_fringes y ON tcb.tc_fringe_id = y.tc_fringe_id
-                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '');
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
+														 WHERE tcb.Is_Deleted = 0;
 
                 IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
                   DROP TABLE #tmp_keys;
