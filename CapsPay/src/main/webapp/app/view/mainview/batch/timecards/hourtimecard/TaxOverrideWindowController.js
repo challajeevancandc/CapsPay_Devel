@@ -43,7 +43,10 @@
 		
 	onTaxOverrideClearBtnClick : function (){
 		var me = this;
-		me.loadGridData();
+		var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
+		for(var i = 0;i< gridData.length;i++){
+			gridData[i].data.taxOverrideAmount = 0;
+		}
 	},
 		
 	  onTaxOverrideRefreshBtnClick : function(){
@@ -79,16 +82,19 @@
 	},
 	    onTaxOverrideSaveBtnClick : function(selectedRecord){
 			var me =  this;
-			const listSelectedData = [];		
-			let gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
-			for(var i=0;i<me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection().length;i++){
-				let selectedData = {};
+			var listSelectedData = [];		
+			var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
+			for(var i=0;i<gridData.length;i++){
+				var selectedData = {};
+				if(gridData[i].data.taxOverrideAmount != 0){
 				selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
 				selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
 				selectedData.taxTypeId = gridData[i].data.taxTypeId;
 				selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
 				selectedData.updateUser = Helper.getLoginUserId();
-				listSelectedData.push(selectedData);
+				listSelectedData.push(selectedData);}
+			
+				
 		}
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({

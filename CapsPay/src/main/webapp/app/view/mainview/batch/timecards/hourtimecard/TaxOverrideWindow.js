@@ -50,8 +50,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			dataIndex : 'taxOverrideAmount',
 			editor: {
 				xtype : 'customnumberfield',
-				decimalPrecision : 8,
-				//name : 'taxOverrideAmount',
+				decimalPrecision : 2,
                allowBlank: false,
                allowNegative: false,
                maxValue : 99999999,
