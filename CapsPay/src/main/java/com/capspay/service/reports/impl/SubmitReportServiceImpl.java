@@ -2128,7 +2128,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Payroll Register BMP")) {
 												parameters.put("pAggregateBy", "Invoice");
 											}
-											if(invoiceGroupReport.getReportName().equalsIgnoreCase("Simple Check Register") && invoiceGroupReport.getReportGroupId()==773) {
+											if(invoiceGroupReport.getReportName().equalsIgnoreCase("Simple Check Register") && invoiceGroupReport.getReportId()==773) {
 												parameters.put("pShowReissueDetail", "true");
 												parameters.put("pShowAdjustment", "true");
 											}
