@@ -1216,6 +1216,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						//check if user is already existing in inactive status						
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
 					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+
+						 Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId()); 
+
+						 if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
+								projectUser.setFirstName(result.get("projectName")); 
+							} 
+							if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
+								projectUser.setLastName(result.get("clientName")); 
+							}
 					Integer	 inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
 							if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
 							{
@@ -1228,16 +1237,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
 					 
 					SecurityUserDto securityUserDto = new SecurityUserDto();
-					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
+					
 					String prefix = result.get("userIdPrefix");
 					if(projectUser.getClientId() == null) {
 						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-					}
-					if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
-						projectUser.setFirstName(result.get("projectName")); 
-					} 
-					if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
-						projectUser.setLastName(result.get("clientName")); 
 					}
 					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
