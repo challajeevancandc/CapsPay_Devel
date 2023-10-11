@@ -634,7 +634,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						mouseWheelEnabled : false,
 						allowNegative : false,
 						allowDecimals : false,
-						maxValue : 50,
+						maxValue : 99,
 						value : '',
 						width : 35,
 						reference : 'mp1Units',
@@ -650,7 +650,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						mouseWheelEnabled : false,
 						allowNegative : false,
 						allowDecimals : false,
-						maxValue : 50,
+						maxValue : 99,
 						value : '',						
 						width : 35,
 						fieldLabel : '/ PM'
