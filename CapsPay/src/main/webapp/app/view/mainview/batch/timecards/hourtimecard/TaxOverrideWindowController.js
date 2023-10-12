@@ -44,8 +44,8 @@
 	onTaxOverrideClearBtnClick : function (){
 		var me = this;
 		var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
-		for(var i = 0;i< gridData.length;i++){
-			gridData[i].data.taxOverrideAmount = 0;
+		for(var i = 0;i<gridData.length;i++){
+		gridData[i].set('taxOverrideAmount',0.00)//gridData[i].store.getAt(i).set('taxOverrideAmount',0.00);	//gridData[i].store.getAt(3).set
 		}
 	},
 		
