@@ -242,13 +242,7 @@ public class ConsumerProcessService {
 		Long invoiceGroupId = null;
 		Long batchId = null;
 		//logger.debug("Message Id in the consumer Process " + message.getJMSMessageID());
-		if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
-		    commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process"+ message.getJMSMessageID(), null);
-		}else {
-			PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
-			invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();				
-			commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process for Inv grp id "+invoiceGroupId+" is "+ message.getJMSMessageID(), null);
-		}
+		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process"+ message.getJMSMessageID(), null);
 		if(type == null) {
 			return;
 		} 
