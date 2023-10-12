@@ -123,8 +123,8 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		var newValue = file.replace(/^c:\\fakepath\\/i, '');
 		filefield.setRawValue(newValue);
         if (files) {
-			if(files.length >= 101){
-				Helper.showMessage('Warning', 'Please select only 100 files', null, Ext.MessageBox.WARNING);
+			if(files.length >= 11){
+				Helper.showMessage('Warning', 'Please select only 10 files', null, Ext.MessageBox.WARNING);
 				filefield.setRawValue("");
 				return;
 			}
