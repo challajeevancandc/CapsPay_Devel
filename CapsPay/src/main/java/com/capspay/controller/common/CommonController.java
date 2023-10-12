@@ -227,10 +227,12 @@ public class CommonController extends ErrorHandlingController {
 			if(tokenAndHrs != null) {
 			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
 			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
-			if("".equals(hours)){hours="-1";}
+			if("".equals(hours)){
+				hours="-1";
+				}
 			}
-			else {hours="-1";}
-			if(Integer.valueOf(hours)>23) {
+			
+			if(tokenAndHrs == null || Integer.valueOf(hours)>23) {
 				String token="";
 			try {
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
