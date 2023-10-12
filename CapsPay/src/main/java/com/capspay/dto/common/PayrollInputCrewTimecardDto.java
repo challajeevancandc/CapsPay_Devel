@@ -6,15 +6,15 @@ import java.util.List;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
-@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+
 public class PayrollInputCrewTimecardDto {
 
+	private Long timecardheaderId;
 	private String timecardTrackingId;
 	private String tcDocumentPageNumbers;
-	private String payrollCompany;
-	private String weekEndingDate;
-	private String productionCompany;
-	private String project;
+	private String startOfWeek;
+	private Integer clientId;
+	private Integer projectId;
 	private String notes;
 	private Integer isCfwtExempt = 0;
 	private int isPayPremiumOt = 0;
@@ -32,13 +32,13 @@ public class PayrollInputCrewTimecardDto {
 
 	public PayrollInputCrewTimecardDto() {}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class EmployeeDto {
+
+	public static class EmployeeDto {
+		private Integer eorId;
 		private Integer employeeTypeId;
 		private String empType;
-		private Integer employeeId;
+		private Integer eorEmployeeId;
 		private String ssn;
-		private String fullName;
 		private String firstName;
 		private String lastName;
 		private String middleName;
@@ -46,6 +46,14 @@ public class PayrollInputCrewTimecardDto {
 		private Integer loanOutId;
 
 		public EmployeeDto() {}
+
+		public Integer getEorId() {
+			return eorId;
+		}
+
+		public void setEorId(Integer eorId) {
+			this.eorId = eorId;
+		}
 
 		public Integer getEmployeeTypeId() {
 			return employeeTypeId;
@@ -63,12 +71,12 @@ public class PayrollInputCrewTimecardDto {
 			this.empType = empType;
 		}
 
-		public Integer getEmployeeId() {
-			return employeeId;
+		public Integer getEorEmployeeId() {
+			return eorEmployeeId;
 		}
 
-		public void setEmployeeId(Integer employeeId) {
-			this.employeeId = employeeId;
+		public void setEorEmployeeId(Integer eorEmployeeId) {
+			this.eorEmployeeId = eorEmployeeId;
 		}
 
 		public String getSsn() {
@@ -77,14 +85,6 @@ public class PayrollInputCrewTimecardDto {
 
 		public void setSsn(String ssn) {
 			this.ssn = ssn;
-		}
-
-		public String getFullName() {
-			return fullName;
-		}
-
-		public void setFullName(String fullName) {
-			this.fullName = fullName;
 		}
 
 		public String getFirstName() {
@@ -126,11 +126,11 @@ public class PayrollInputCrewTimecardDto {
 		public void setLoanOutId(Integer loanOutId) {
 			this.loanOutId = loanOutId;
 		}
-
+		
 	}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class OccupationDto {
+
+	public static class OccupationDto {
 		String occCode;
 		String occDesc;
 
@@ -155,8 +155,8 @@ public class PayrollInputCrewTimecardDto {
 		
 	}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class UnionDto {
+
+	public static class UnionDto {
 		private Integer unionLocalId;
 		private String unionId;
 
@@ -180,8 +180,8 @@ public class PayrollInputCrewTimecardDto {
 		}
 	}
 	
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class DealMemoDto {
+
+	public static class DealMemoDto {
 		
 		private BigDecimal negotiationRate = BigDecimal.ZERO;
 		private BigDecimal guaranteeHours = BigDecimal.ZERO;
@@ -207,8 +207,10 @@ public class PayrollInputCrewTimecardDto {
 
 	}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class TimecardDetailsDto {
+
+	public static class TimecardDetailsDto {
+		private Long timecardDayId;
+		private Long timecardHeaderId;
 		private String gridDate;
 		private Integer isHalfDay = 0;
 		private BigDecimal timeIn = BigDecimal.ZERO;
@@ -243,6 +245,23 @@ public class PayrollInputCrewTimecardDto {
 		private int isWalkingMeal1 = 0; // Walking
 
 		public TimecardDetailsDto() {}
+		
+		
+		public Long getTimecardDayId() {
+			return timecardDayId;
+		}
+
+		public void setTimecardDayId(Long timecardDayId) {
+			this.timecardDayId = timecardDayId;
+		}
+	
+		public Long getTimecardHeaderId() {
+			return timecardHeaderId;
+		}
+
+		public void setTimecardHeaderId(Long timecardHeaderId) {
+			this.timecardHeaderId = timecardHeaderId;
+		}
 
 		public String getGridDate() {
 			return gridDate;
@@ -465,45 +484,53 @@ public class PayrollInputCrewTimecardDto {
 		}
 
 		public void setStandardTime(Integer standardTime) {
-			standardTime = standardTime;
+			this.standardTime = standardTime;
 		}
+
 
 		public int getIsApplyGracePeriod1() {
 			return isApplyGracePeriod1;
 		}
 
+
 		public void setIsApplyGracePeriod1(int isApplyGracePeriod1) {
 			this.isApplyGracePeriod1 = isApplyGracePeriod1;
 		}
+
 
 		public int getIsApplyGracePeriod2() {
 			return isApplyGracePeriod2;
 		}
 
+
 		public void setIsApplyGracePeriod2(int isApplyGracePeriod2) {
 			this.isApplyGracePeriod2 = isApplyGracePeriod2;
 		}
+
 
 		public int getIsApplyWrapPeriod() {
 			return isApplyWrapPeriod;
 		}
 
+
 		public void setIsApplyWrapPeriod(int isApplyWrapPeriod) {
 			this.isApplyWrapPeriod = isApplyWrapPeriod;
 		}
+
 
 		public int getIsWalkingMeal1() {
 			return isWalkingMeal1;
 		}
 
+
 		public void setIsWalkingMeal1(int isWalkingMeal1) {
 			this.isWalkingMeal1 = isWalkingMeal1;
 		}
-		
+	
 	}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
-	private static class ReimbursementDto {
+
+	public static class ReimbursementDto {
 		private String expenseName;
 		private Integer expenseId;
 		private BigDecimal expenseRate;
@@ -555,6 +582,15 @@ public class PayrollInputCrewTimecardDto {
 
 	}
 
+	
+	public Long getTimecardheaderId() {
+		return timecardheaderId;
+	}
+
+	public void setTimecardheaderId(Long timecardheaderId) {
+		this.timecardheaderId = timecardheaderId;
+	}
+
 	public String getTimecardTrackingId() {
 		return timecardTrackingId;
 	}
@@ -571,36 +607,28 @@ public class PayrollInputCrewTimecardDto {
 		this.tcDocumentPageNumbers = tcDocumentPageNumbers;
 	}
 
-	public String getPayrollCompany() {
-		return payrollCompany;
+	public String getStartOfWeek() {
+		return startOfWeek;
 	}
 
-	public void setPayrollCompany(String payrollCompany) {
-		this.payrollCompany = payrollCompany;
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
 	}
 
-	public String getWeekEndingDate() {
-		return weekEndingDate;
+	public Integer getClientId() {
+		return clientId;
 	}
 
-	public void setWeekEndingDate(String weekEndingDate) {
-		this.weekEndingDate = weekEndingDate;
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
-	public String getProductionCompany() {
-		return productionCompany;
+	public Integer getProjectId() {
+		return projectId;
 	}
 
-	public void setProductionCompany(String productionCompany) {
-		this.productionCompany = productionCompany;
-	}
-
-	public String getProject() {
-		return project;
-	}
-
-	public void setProject(String project) {
-		this.project = project;
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
 	}
 
 	public String getNotes() {
