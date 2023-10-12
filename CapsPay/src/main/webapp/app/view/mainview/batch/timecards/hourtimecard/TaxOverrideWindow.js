@@ -53,8 +53,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 				decimalPrecision : 2,
                allowBlank: false,
                allowNegative: false,
-               maxValue : 99999999,
-			   maxLength : 8 
+               maxValue : 99999999.99,
+			   maxLength : 10 
           }
 		},{
 			text : 'Tax Override Id',

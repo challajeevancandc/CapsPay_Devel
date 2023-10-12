@@ -3,7 +3,7 @@
 <mapper namespace="ClientNotAllowedTitlesSqlMap">
 
 <select id ="getClientNotAllowedTitlesList" parameterType = "java.util.Map" resultType ="com.capspay.dto.setup.ClientNotAllowedTitlesDto">
-  EXEC CapsPay.usp_get_client_not_allowed_occupation_list #{clientScheduleId}, #{clientId}                                                    
+  EXEC CapsPay.usp_get_client_not_allowed_occupation_list #{clientScheduleId}, #{clientId},#{projectId}                                                    
 </select>
  
 <select id = "getContractComboList" parameterType = "java.lang.Integer"   resultType = "com.capspay.dto.combo.ContractComboDto">	

@@ -102,7 +102,8 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		var gridStore = me.getStore('setupClientNotAllowedTitlesList');
 		gridStore.getProxy().setExtraParams({
 				clientId: me.clientId,
-				clientScheduleId: me.lookupReference('contractUnionScheduleCombo').getValue()
+				clientScheduleId: me.lookupReference('contractUnionScheduleCombo').getValue(),
+				projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
 			});
 			gridStore.load();
 	},
