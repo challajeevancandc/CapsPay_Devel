@@ -16,7 +16,6 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sns.model.MessageAttributeValue;
 import com.amazonaws.services.sns.model.PublishRequest;
-import com.amazonaws.services.sns.model.PublishResult;
 import com.capspay.controller.gtn.GtnController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.queue.CommonProducer;
@@ -91,11 +90,9 @@ public class SNSSendMessage extends CommonProducer {
 			PublishRequest publishReq = new PublishRequest()
 					.withTopicArn(topicArn)
 					.withMessage(obj).withMessageAttributes(messageAttributes);
-			
-			PublishResult publishResult = awsSNS.publish(publishReq);
+			awsSNS.publish(publishReq);
 			//logger.debug("The publish request :" + publishReq);
 			commonDao.saveAPILog(methodName, "inv_grp", "The publish request :" + publishReq, null);
-			commonDao.saveAPILog(methodName, "inv_grp", "The publish Result for InvGrp: " +messageAttributes.get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getStringValue() + " Message ID: "+publishResult.getMessageId(), null);
 			return true;
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
