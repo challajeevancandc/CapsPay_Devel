@@ -61,7 +61,6 @@ import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.fasterxml.jackson.databind.util.BeanUtil;
 
@@ -1087,18 +1086,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser,PreInvoiceAuditDto invGrpDetails) throws Exception {
-		int res = 0;
 		try {
 			this.saveInvoiceLog(invoiceGroupId, updateUser, "Start Updating Invoice Total", invGrpDetails);
-			res = preInvoiceAuditDao.updateInvoiceTotalByInvoiceGroup(invoiceGroupId);
-			if(CommonUtil.nullCheck(res)!=1) {				
-				throw new Exception("Error occured while updating Invoice total in GTN service");
-			}
-		}catch(Exception e) {			
-			this.saveInvoiceLog(invoiceGroupId, updateUser, e.getMessage(), invGrpDetails);
-			throw e;
+			int res = preInvoiceAuditDao.updateInvoiceTotalByInvoiceGroup(invoiceGroupId);
+			return res;
+		}catch(Exception e) {
+			throw new Exception("Error occured while updating Invoice total in GTN service" + e.getClass()+e.getMessage());
 		}
-		return res;
 	}
 	
 	@Override
