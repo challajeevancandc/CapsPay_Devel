@@ -2610,33 +2610,53 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 				if (StringUtils.isBlank(timecardDay.getTk1Value())) {
 					timecardDay.setTk1Value(null);
+				}else {
+					timecardDay.setTk1Value(timecardDay.getTk1Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk2Value())) {
 					timecardDay.setTk2Value(null);
+				}else {
+					timecardDay.setTk2Value(timecardDay.getTk2Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk3Value())) {
 					timecardDay.setTk3Value(null);
+				}else {
+					timecardDay.setTk3Value(timecardDay.getTk3Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk4Value())) {
 					timecardDay.setTk4Value(null);
+				}else {
+					timecardDay.setTk4Value(timecardDay.getTk4Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk5Value())) {
 					timecardDay.setTk5Value(null);
+				}else {
+					timecardDay.setTk5Value(timecardDay.getTk5Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk6Value())) {
 					timecardDay.setTk6Value(null);
+				}else {
+					timecardDay.setTk6Value(timecardDay.getTk6Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk7Value())) {
 					timecardDay.setTk7Value(null);
+				}else {
+					timecardDay.setTk7Value(timecardDay.getTk7Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk8Value())) {
 					timecardDay.setTk8Value(null);
+				}else {
+					timecardDay.setTk8Value(timecardDay.getTk8Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk9Value())) {
 					timecardDay.setTk9Value(null);
+				}else {
+					timecardDay.setTk9Value(timecardDay.getTk9Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk10Value())) {
 					timecardDay.setTk10Value(null);
+				}else {
+					timecardDay.setTk10Value(timecardDay.getTk10Value().toUpperCase());
 				}
 				if(timecardDay.getPayRate()==null) {
 					timecardDay.setPayRate(BigDecimal.ZERO);
