@@ -43,7 +43,7 @@
 		
 	onTaxOverrideClearBtnClick : function (){
 		var me = this;
-		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0]//.getSelectionModel().getSelection().length
+		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 		if(gridData.getSelectionModel().getSelection().length == 0){
 			for(var i=0;i< gridData.store.data.items.length;i++){
 				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
