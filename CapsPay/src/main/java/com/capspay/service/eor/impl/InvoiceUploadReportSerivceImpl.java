@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
@@ -101,7 +102,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	@Autowired
 	InvoiceDao invoiceDao;
 	
+	@Autowired
+	CommonController commonController;
+	
 	String jobType = "UploadRpt";
+	
 	
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
@@ -352,7 +357,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if (authResponse == null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
-					authResponse = uploadAPIService.authenticate();
+					authResponse = commonController.fmsAuthentication("uploadToFMS", paramId);
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());

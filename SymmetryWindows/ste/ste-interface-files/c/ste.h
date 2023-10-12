@@ -657,7 +657,8 @@ enum JEDD {
 	ste_JEDD_Perry_Canton = 147,
 	ste_JEDD_Deer_Park_Sycamore_Township = 148,
 	ste_JEDD_Valley_View = 149,
-	ste_JEDD_Jerome_Township = 150
+	ste_JEDD_Jerome_Township = 150,
+	ste_JEDD_Fairfield_Township = 151
 
 };
 
@@ -702,6 +703,10 @@ STE_API(uint16_t) STE_STDCALL ste_set_gnis_filter(const ste_handle *ste, const c
 STE_API(bool)	  STE_STDCALL ste_gnis_isvalid_locationcode(const ste_handle *ste, const char *ste_location_code, const char *muniCode, const char * schoolID );
 STE_API(uint16_t) STE_STDCALL ste_ws_get_location_code_v2(const ste_handle *ste, const char *streetAddress, const char *streetAddressSecondLine, const char *city, const char *state, const char *zip, const char *latitudeIN, const char *longitudeIN, int32_t *httpStatus, char *latitudeOUT, char *longitudeOUT, char *addressNormalized, char *stateCode, char *stateName, char *stateAbbreviation, char *countyCode, char *countyName, char *cityCode, char *cityName, char *zipCode, char *municipalityCode, char *municipalityName, char *schoolCode, char *schoolName, char *transitDistrictCode, char *transitDistrictName, char *PSDcode, char *PSDrate, bool *isGeocoded, char *faultcode, char *faultstring);
 STE_API(uint16_t) STE_STDCALL ste_ws_get_lcs_result_codes(const ste_handle *ste, char *resultCode, char *resultMessage);
+
+STE_API(uint16_t) STE_STDCALL ste_get_result_jurisdictions(const ste_handle *ste, char *name, char *steCode, char *steCodeType);
+STE_API(uint16_t) STE_STDCALL ste_get_sls_result_messages(const ste_handle *ste, char *code, char *shortDescription, char *longDescription);
+STE_API(uint16_t) STE_STDCALL ste_get_location_code_full(const ste_handle *ste, const char *locationNameIN, const char *streetAddressOneIN, const char *streetAddressTwoIN, const char *cityIN, const char *stateIN, const char *zipCodeIN, const char *latitudeIN, const char *longitudeIN, const char *proxyUrl, int32_t *httpStatus, char *locationName, char *locationCode, char *locationCodeFull, char *latitudeOUT, char *longitudeOUT, char *streetAddressOne, char *streetAddressTwo, char *state, char *city, char *zipCode, char *psdCode, char *eitRate, char *errorCode, char *errorMessage, bool *isGeocoded);
 
 STE_API(uint16_t) STE_STDCALL ste_set_payroll_run_parameters(const ste_handle *ste, const char *payDate, uint16_t payPeriodsPerYear, uint16_t payPeriodNumber );
 STE_API(uint16_t) STE_STDCALL ste_clear_calculations(const ste_handle *ste);
@@ -817,9 +822,11 @@ STE_API(double)   STE_STDCALL ste_ca_get_gross_up(const ste_handle *ste );
 STE_API(uint16_t) STE_STDCALL ste_get_tax_count(const ste_handle *ste );
 STE_API(uint16_t) STE_STDCALL ste_get_tax_list(const ste_handle *ste, char *uniqueTaxID, bool *isResident, char *description, double *rate, double *wageBase, double *taxLimitAmount, char *taxLimitPeriod, bool *isEmployerTax);
 STE_API(uint16_t) STE_STDCALL ste_get_tax_list_ext(const ste_handle *ste, char *uniqueTaxID, bool *isResident, char *description, double *rate, double *wageBase, double *taxLimitAmount, char *taxLimitPeriod, char *taxInstallationDate, char *taxEffectiveDate, double *credit, double *creditLimit, bool *isEmployerTax);
+STE_API(uint16_t) STE_STDCALL ste_get_tax_list_full(const ste_handle *ste, char *uniqueTaxID, bool *isResident, char *description, double *rate, double *nonResRate, char *rateType, double *wageBase, double *taxLimitAmount, char *taxLimitPeriod, char *taxInstallationDate, char *taxEffectiveDate, double *credit, double *creditLimit, bool *isEmployerTax);
 STE_API(uint16_t) STE_STDCALL ste_get_ca_tax_list(const ste_handle *ste, char *country, char *uniqueTaxID, bool *isResident, char *description, double *LCPRate, double *LCPAmount, double *basicAmount, char *taxInstallationDate, char *taxEffectiveDate, bool *isEmployerTax, double *v1Rate, double *averageAssessmentRate, double *maximumInsurable, double *rate, double *annual_max, double *max_contribution, char *max_contribution_period );
 
 STE_API(uint16_t) STE_STDCALL ste_set_tax_list(const ste_handle *ste, const char *locationCode, bool isResidentWorkLocation, const char *municipalityCode, const char *schoolID);
+STE_API(uint16_t) STE_STDCALL ste_set_tax_list_full(const ste_handle *ste, const char *locationCode, const char *locationCodeFull, const char *municipalityCode, const char *schoolID, bool isResidentLocation);
 STE_API(uint16_t) STE_STDCALL ste_get_tax_id_list(const ste_handle *ste, const char *searchString, char *uniqueTaxID, bool *isResident, char *description, double *rate, double *wageBase, double *taxLimitAmount, char *taxLimitPeriod, bool *isEmployerTax);
 STE_API(uint16_t) STE_STDCALL ste_get_tax_id_list_ext(const ste_handle *ste, const char *searchString, char *uniqueTaxID, bool *isResident, char *description, double *rate, double *wageBase, double *taxLimitAmount, char *taxLimitPeriod, char *taxInstallationDate, char *taxEffectiveDate, double *credit, double *creditLimit, bool *isEmployerTax);
 STE_API(uint16_t) STE_STDCALL ste_get_ca_tax_id_list(const ste_handle *ste, const char *searchString, char *country, char *uniqueTaxID, bool *isResident, char *description, double *LCPRate, double *LCPAmount, double *basicAmount, char *taxInstallationDate, char *taxEffectiveDate, bool *isEmployerTax, double *v1Rate, double *averageAssessmentRate, double *maximumInsurable, double *rate, double *annual_max, double *max_contribution, char *max_contribution_period);

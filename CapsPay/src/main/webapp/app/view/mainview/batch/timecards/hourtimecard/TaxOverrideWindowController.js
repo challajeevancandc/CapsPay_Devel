@@ -1,0 +1,126 @@
+	
+	Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowController',{
+		extend : 'Ext.app.ViewController',	
+		alias : 'controller.batch-taxOverridewindow-viewctrl',	
+		recquires : ['CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'],
+	timeacardHeaderId : null,
+	
+	
+	loadGridData : function(timecardHeaderId){
+	 	var me  = this;
+	 	me.timecardHeaderId = timecardHeaderId;
+		var paramsObject = {
+			timecardHeaderId : me.timecardHeaderId
+		};	
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : 'hourTimecardController/getTaxTypeList', 
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+			    try {
+				    var record = Ext.util.JSON.decode(response.responseText);
+					var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
+					var taxOverrideGridStore = taxOverrideGrid.getStore();
+					taxOverrideGridStore.loadData(record);				
+				
+					} catch (ex) {
+					// Hide the progress bar upon success of operation
+					    Ext.MessageBox.hide();
+						var message = ex.message;
+						Ext.Msg.alert('Status', 'Exception: ' + message);
+					
+					}
+			    },
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+		    }
+		});
+	},
+		
+	onTaxOverrideClearBtnClick : function (){
+		var me = this;
+		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
+		if(gridData.getSelectionModel().getSelection().length == 0){
+			for(var i=0;i< gridData.store.data.items.length;i++){
+				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
+			}
+		}else{
+			for(var i = 0;i<gridData.getSelectionModel().getSelection().length;i++){
+		        gridData.getSelectionModel().getSelection()[i].set('taxOverrideAmount',0.00)
+		 }
+		}
+	},
+		
+	  onTaxOverrideRefreshBtnClick : function(){
+		   var me  = this;
+			var paramsObject = {
+				timecardHeaderId : me.timecardHeaderId
+			};	
+			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'hourTimecardController/getTaxTypeList', 
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+				success : function(response) {
+				    try {
+					    var record = Ext.util.JSON.decode(response.responseText);
+					    var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
+						var taxOverrideGridStore = taxOverrideGrid.getStore();
+						taxOverrideGridStore.loadData(record);
+					} catch (ex) {
+					// Hide the progress bar upon success of operation
+					    Ext.MessageBox.hide();
+						var message = ex.message;
+						Ext.Msg.alert('Status', 'Exception: ' + message);
+					}
+			    },
+				failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			    }
+		});
+	},
+	    onTaxOverrideSaveBtnClick : function(selectedRecord){
+			var me =  this;
+			var listSelectedData = [];		
+			var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
+			for(var i=0;i<gridData.length;i++){
+				var selectedData = {};
+				if(gridData[i].data.taxOverrideAmount != 0){
+				selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
+				selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
+				selectedData.taxTypeId = gridData[i].data.taxTypeId;
+				selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
+				selectedData.updateUser = Helper.getLoginUserId();
+				listSelectedData.push(selectedData);}
+			
+				
+		}
+			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url :'hourTimecardController/saveOrUpdateTaxOverrideAmount',
+				timeout : 360000,
+				method : 'POST',
+				jsonData : listSelectedData ,
+				success : function(response){
+					try{		
+            	       	me.onTaxOverrideRefreshBtnClick();
+					}catch(ex){
+						var message = ex.message;
+						Ext.Msg.alert('Status', 'Exception: ' + message);
+					}
+				},
+				failure : function(response){
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});	
+	}
+	});

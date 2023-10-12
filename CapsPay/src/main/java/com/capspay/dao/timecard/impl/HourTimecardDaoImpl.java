@@ -23,8 +23,10 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
@@ -44,6 +46,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	 private SqlSessionTemplate rptSessionTemplate;
 	
 	@Autowired
 	CommonDao commonDao;
@@ -286,6 +291,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		sessionTemplate.update("hourTimecardSqlMap.updateTimecardDayOccupation", timecardHeaderId);
 	}
 	
+	@Override
+	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardDaoImpl -> getTaxTypeList timecardHeaderId: "+timecardHeaderId);
+		List<TaxOverrideDto>  TaxOverrideDto = new ArrayList<TaxOverrideDto>();
+		TaxOverrideDto = rptSessionTemplate.selectList("hourTimecardSqlMap.getTaxTypeList", timecardHeaderId);
+		
+		return TaxOverrideDto;
+	}
+	
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -293,5 +308,14 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
+	@Override
+	public void saveOrUpdateTaxOverrideAmount(TaxOverride taxOverride) throws Exception {
+		try {
+			entityManager.merge(taxOverride);	
+		} catch(Exception e) {
+			throw e;
+		}
+		
+	}
 }

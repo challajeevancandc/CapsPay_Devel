@@ -9,8 +9,10 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
@@ -81,6 +83,12 @@ public interface HourTimecardDao {
 	public void updateTimecardAdjustment(Long timecardHeaderId, Long timecardHeaderOverridenFromId, Integer updateUser);
 	
 	public void updateTimecardDayOccupation(Long timecardHeaderId);
+	
+	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception;
+	
+	public void saveOrUpdateTaxOverrideAmount(TaxOverride taxOverride ) throws Exception;
+	
+	
 
 }
  

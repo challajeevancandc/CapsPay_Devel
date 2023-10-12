@@ -5,7 +5,7 @@ import java.util.List;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
-@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+
 public class TcPayrollInputDto {
 	
 	private PayrollInputHeaderDto packageHeader; 
@@ -13,7 +13,7 @@ public class TcPayrollInputDto {
 	
 	public TcPayrollInputDto() {}
 
-	@JsonNaming(PropertyNamingStrategy.PascalCaseStrategy.class)
+
 	private static class PayrollInputHeaderDto {
 
 		private String PackageTrackingId;

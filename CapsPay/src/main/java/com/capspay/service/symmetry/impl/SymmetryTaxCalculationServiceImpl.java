@@ -1510,14 +1510,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
-				taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
+				taxData.setTaxGrossWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000")? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getGrossWages().toBigDecimal());
 				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
-				taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
+				taxData.setTaxSubjectWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
 				taxData.setTaxPayType(payType);
 				taxData.setTaxPercentage(percent);
-				taxData.setCalcBy(calcBy);
+				taxData.setCalcBy(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? "H" : calcBy);
 				taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
 
 				//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
@@ -1956,6 +1956,42 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								new Rate(0), 
 								Money.zero());
 					}
+					if(stateGrossDto.getStateGeoCode().contains("1136645") && year >= 2021) {
+						//To calculate Oregon Paid Family and Medical Leave (PFML)
+						ste.setJurisdictionData("41-000-0000-FLI-000", 
+								gtnData.getResLocationCode(),
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+								stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(), 
+								Money.zero(), 
+								Money.zero(),
+								JurisdictionRounding.DEFAULT, 
+								false, 
+								nonResCertificate, 
+								new Rate(0), 
+								Money.zero(), 
+								new Rate(0), 
+								Money.zero());
+						
+						ste.setJurisdictionData("41-000-0000-ER_FLI-000", 
+								gtnData.getResLocationCode(),
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+								stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(), 
+								Money.zero(), 
+								Money.zero(),
+								JurisdictionRounding.DEFAULT, 
+								false, 
+								nonResCertificate, 
+								new Rate(0), 
+								Money.zero(), 
+								new Rate(0), 
+								Money.zero());
+					}
 				}
 				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
@@ -2229,6 +2265,60 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							Money.zero(), 
 							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
+				if (stateGrossDto.getStateCode().equals("36")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("36-000-0000-ER_POP-008", 
+							gtnData.getLocationGrossDetails().get(0).getLocationCode(),
+							false,
+							false,
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							false, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());	
+				}
+				if(stateGrossDto.getStateCode().equals("08") && stateGrossDto.getStateGeoCode().contains("201738")) {
+					ste.setJurisdictionData("08-000-0000-FLI-000", 
+							gtnData.getResLocationCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+					
+					ste.setJurisdictionData("08-000-0000-ER_FLI-000", 
+							gtnData.getResLocationCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(),
 							JurisdictionRounding.DEFAULT, 
 							false, 
 							nonResCertificate, 
@@ -2665,6 +2755,51 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setParmValue("0");
 			stateParmsList.add(stateW4Dto);
 		}
+		if(stateCode !=null && stateCode.equals("36")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("36-000-0000-ER_POP-008");
+			stateW4Dto.setInternalParmName("TOTAL_ZONE_1_WAGES");
+			stateW4Dto.setParmValue(gtnData.getLocationGrossDetails().get(0).getWages().toString());
+			stateParmsList.add(stateW4Dto);
+			
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("36-000-0000-ER_POP-008");
+			stateW4Dto1.setInternalParmName("TOTAL_ZONE_2_WAGES");
+			stateW4Dto1.setParmValue(gtnData.getLocationGrossDetails().get(0).getWages().toString());
+			stateParmsList.add(stateW4Dto1);
+		}
+		if(stateCode !=null && stateCode.equals("41")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("41-000-0000-ER_FLI-000");
+			stateW4Dto.setInternalParmName("NUMBER_EMPLOYEES");
+			stateW4Dto.setParmValue("50");
+			stateParmsList.add(stateW4Dto);
+			
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("41-000-0000-ER_FLI-000");
+			stateW4Dto1.setInternalParmName("EMPLOYER_ELECTED_PERCENTAGE");
+			stateW4Dto1.setParmValue("0");
+			stateParmsList.add(stateW4Dto1);
+			
+			GtnStateW4Dto stateW4Dto2 = new GtnStateW4Dto();
+			stateW4Dto2.setuTaxId("41-000-0000-ER_FLI-000");
+			stateW4Dto2.setInternalParmName("EMPLOYER_ELECTED_SMALL_BUSINESS_CONTRIBUTION");
+			stateW4Dto2.setParmValue("false");
+			stateParmsList.add(stateW4Dto2);
+		}
+		if(stateCode !=null && stateCode.equals("08")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("08-000-0000-ER_FLI-000");
+			stateW4Dto.setInternalParmName("NUMBER_EMPLOYEES");
+			stateW4Dto.setParmValue("50");
+			stateParmsList.add(stateW4Dto);
+			
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("08-000-0000-ER_FLI-000");
+			stateW4Dto1.setInternalParmName("EMPLOYER_ELECTED_PERCENTAGE");
+			stateW4Dto1.setParmValue("0");
+			stateParmsList.add(stateW4Dto1);
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -2809,7 +2944,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (ytdStateGrossDto != null) {
 			ytdStateGross = ytdStateGrossDto.getCalculatedOn();
 		}
-		ste.setWages(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateWages.subtract(totalStateSDIExcemptWages)), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+		if("41".equals(stateGrossDto.getStateCode()) || "08".equals(stateGrossDto.getStateCode())) {
+			ste.setWages(gtnData.getResLocationCode(), WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateWages.subtract(totalStateSDIExcemptWages)), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+		}else {
+			ste.setWages(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateWages.subtract(totalStateSDIExcemptWages)), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+		}
 
 		String sutaState = stateGrossDto.getStateCode();
 		if (gtnData.getIsForceSuiOnRes() == 1 && gtnData.getIsSuiResState() == 1 && gtnData.getIsSpecifySuiState() == 1) {

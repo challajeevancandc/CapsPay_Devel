@@ -3,7 +3,7 @@ package com.capspay.dto.common;
 public class TimecardResponseDto {
 	private Integer isSuccess;
 	private String message;
-	private Long payrollInputId;
+	private Long timecardHeaderId;
 	public Integer getIsSuccess() {
 		return isSuccess;
 	}
@@ -16,11 +16,10 @@ public class TimecardResponseDto {
 	public void setMessage(String message) {
 		this.message = message;
 	}
-	public Long getPayrollInputId() {
-		return payrollInputId;
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
 	}
-	public void setPayrollInputId(Long payrollInputId) {
-		this.payrollInputId = payrollInputId;
-	}
-	
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}	
 }

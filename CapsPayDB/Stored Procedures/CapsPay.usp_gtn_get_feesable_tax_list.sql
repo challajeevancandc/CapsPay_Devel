@@ -214,9 +214,9 @@ AS
                                                             AND etype.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client_Fee clfee ON clfee.client_id = cl.client_id
                                                          AND clfee.is_deleted = 0
-														 AND cl_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+														 AND clfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
 																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=cl_fee.Client_Fee_Id
+																				WHERE fee.Client_Fee_Id=clfee.Client_Fee_Id
 																				AND fee.Effective_Date<ig.Pay_Date
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN

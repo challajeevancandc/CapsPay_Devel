@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.UploadAPIDao;
@@ -85,6 +86,9 @@ public class UploadAPIService {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	CommonController commonController;
 	
 	/**
 	 * @param fileDetails
@@ -157,7 +161,7 @@ public class UploadAPIService {
 		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService --> UploadCall function STARTS");
 		
 		//LOGGER.debug("Tenant exist in FMS ");
-		AuthResponse authResponse = authenticate();
+		AuthResponse authResponse = commonController.fmsAuthentication(jobType, paramId);
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -263,34 +267,6 @@ public class UploadAPIService {
 		return responseVO;
 	}
 
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	public  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			//LOGGER.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			//System.err.println("Error occurred in API : " + e.getMessage());
-			commonDao.saveScheduleJobLog("", "invp/chkstub", "Error occurred in FMS Authentication API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
 
 	/**
 	 * 
@@ -385,7 +361,7 @@ public class UploadAPIService {
 			e1.printStackTrace();
 		}
 		//LOGGER.debug("Tenant exist in FMS ");
-		AuthResponse authResponse = authenticate();
+		AuthResponse authResponse = commonController.fmsAuthentication("getPreSignedURLByReferenceID","");
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -646,7 +622,7 @@ public class UploadAPIService {
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "uploadPreInvoiceCall --> Tenant exist in FMS");
 			//LOGGER.debug("Tenant exist in FMS ");
-			AuthResponse authResponse = authenticate();
+			AuthResponse authResponse = commonController.fmsAuthentication("uploadPreInvoiceCall","");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}

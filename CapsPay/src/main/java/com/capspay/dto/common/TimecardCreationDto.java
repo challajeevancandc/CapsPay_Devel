@@ -2,7 +2,7 @@ package com.capspay.dto.common;
 
 public class TimecardCreationDto {
 	
-	TcPayrollInputDto tcPayrollInputDto = new TcPayrollInputDto();
+	TcPayrollInputDto tcPayrollInput;
 	private Long batchId;
 	private String packageTrackingId;
 	private String source;
@@ -11,11 +11,11 @@ public class TimecardCreationDto {
 	private Integer updateUser;
 	private String emptyFileKey;
 	
-	public TcPayrollInputDto getTcPayrollInputDto() {
-		return tcPayrollInputDto;
+	public TcPayrollInputDto getTcPayrollInput() {
+		return tcPayrollInput;
 	}
-	public void setTcPayrollInputDto(TcPayrollInputDto tcPayrollInputDto) {
-		this.tcPayrollInputDto = tcPayrollInputDto;
+	public void setTcPayrollInputDto(TcPayrollInputDto tcPayrollInput) {
+		this.tcPayrollInput = tcPayrollInput;
 	}
 	public Long getBatchId() {
 		return batchId;

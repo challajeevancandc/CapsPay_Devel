@@ -8,10 +8,8 @@ INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
 AND cl.Is_Deleted=0
-WHERE cl.Am_Customer_Num LIKE '%AEGP%'
+WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
 
-
---SELECT Client_Sick_Time_Pool_Id,* FROM CapsPay.Cl_Client WHERE Is_Deleted=0 AND Am_Customer_Num LIKE '%AEGP%'
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
@@ -185,7 +183,11 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
           OR ISNULL(sr.City, '') = zip.City
       )
-      AND sr.Rule_Id != 45;
+      AND sr.Rule_Id != 45
+	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
+	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
+	  AND me.Client_Sick_Time_Pool_Id IS NULL
+	);
 
 INSERT INTO #tempsickhourdetails
 SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
@@ -334,9 +336,12 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           OR tcg.Is_Sick_Pay=1
       )
       AND ISNULL(sr.City, '') = ''
-      AND sr.Rule_Id != 45;
+      AND sr.Rule_Id != 45	
+	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
+	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
+	  AND me.Client_Sick_Time_Pool_Id IS NULL);
 
-
+	--SELECT COUNT(DISTINCT Eor_Employee_Id) FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data
 
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
@@ -584,7 +589,9 @@ GROUP BY Client_Id,
          Eor_Employee_Id,
          Rule_Id;
 
+		 --SELECT  COUNT(DISTINCT Eor_Employee_Id) FROM #tempsickhours
 
+--/*
 SELECT cl.Client_Id,
 	   mp.Rule_Id,
        cl.Client_Name,
@@ -660,3 +667,4 @@ sp.Total_Worked_Hours!=t.totalWorkedHours
 OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
 OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
 )
+--*/

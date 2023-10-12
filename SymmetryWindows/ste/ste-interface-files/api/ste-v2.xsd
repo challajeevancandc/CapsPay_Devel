@@ -385,18 +385,29 @@
 			<xsd:sequence>
 				<xsd:element name="locations" type="ste-xml:locationType" maxOccurs="unbounded" minOccurs="1"/>
 				<xsd:element name="serviceUrl" type="xsd:string" minOccurs="0"/>
+				<xsd:element name="proxyUrl" type="xsd:string" minOccurs="0"/>
 				<xsd:element name="verbose" type="xsd:boolean" default="true" minOccurs="0"/>
 			</xsd:sequence>
 		</xsd:complexType>
 	</xsd:element>
 	<xsd:complexType name="locationType">
 		<xsd:sequence>
-			<xsd:element name="locationId" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="locationName" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="address" type="ste-xml:addressType" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="geoCoordinates" type="ste-xml:geoCoordinatesType" maxOccurs="1" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="addressType">
+		<xsd:sequence>
 			<xsd:element name="streetAddress1" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="streetAddress2" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="city" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="state" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="zipCode" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="geoCoordinatesType">
+		<xsd:sequence>
 			<xsd:element name="latitude" type="xsd:double" minOccurs="0"/>
 			<xsd:element name="longitude" type="xsd:double" minOccurs="0"/>
 		</xsd:sequence>
@@ -406,47 +417,46 @@
 			<xsd:sequence>
 				<xsd:element name="transactionStamp" type="ste-xml:transactionStampType"/>
 				<xsd:element name="errorStatus" type="ste-xml:errorType"/>
+				<xsd:element name="httpStatusCode" type="xsd:int"/>
+				<xsd:element name="locations" type="ste-xml:locationCodeResponseLocationsType" maxOccurs="unbounded"/>
 			</xsd:sequence>
 		</xsd:complexType>
 	</xsd:element>
-	<xsd:complexType name="locationCodeInfoType">
-		<xsd:all>
-			<xsd:element name="httpStatusCode" type="xsd:short"/>
-			<xsd:element name="latitude" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="longitude" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="addressNormalized" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="stateCode" minOccurs="0">
-				<xsd:simpleType>
-					<xsd:restriction base="xsd:string">
-						<xsd:length value="2"/>
-					</xsd:restriction>
-				</xsd:simpleType>
-			</xsd:element>
-			<xsd:element name="stateName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="stateAbbreviation" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="countyCode" minOccurs="0">
-				<xsd:simpleType>
-					<xsd:restriction base="xsd:string">
-						<xsd:length value="3"/>
-					</xsd:restriction>
-				</xsd:simpleType>
-			</xsd:element>
-			<xsd:element name="countyName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="cityCode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="cityName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="zipcode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="municipalityCode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="municipalityName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="schoolCode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="schoolName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="transitDistrictCode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="transitDistrictName" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="psdCode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="psdRate" type="xsd:string" minOccurs="0"/>
+	<xsd:complexType name="locationCodeResponseLocationsType">
+		<xsd:sequence>
+			<xsd:element name="locationName" type="xsd:string"/>
+			<xsd:element name="locationCodeDetails" type="ste-xml:locationCodeDetailsType"/>
+			<xsd:element name="messages" type="ste-xml:slsMessagesType" maxOccurs="unbounded"/>
 			<xsd:element name="isGeocoded" type="xsd:boolean"/>
-			<xsd:element name="faultcode" type="xsd:string" minOccurs="0"/>
-			<xsd:element name="faultstring" type="xsd:string" minOccurs="0"/>
-		</xsd:all>
+			<xsd:element name="latitude" type="xsd:string"/>
+			<xsd:element name="longitude" type="xsd:string"/>
+			<xsd:element name="inputGeoCoordinates" type="ste-xml:geoCoordinatesType"/>
+			<xsd:element name="normalizedAddress" type="ste-xml:addressType"/>
+			<xsd:element name="inputAddress" type="ste-xml:addressType"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="locationCodeDetailsType">
+		<xsd:sequence>
+			<xsd:element name="jurisdictions" type="ste-xml:slsJurisdictionsType" maxOccurs="unbounded"/>
+			<xsd:element name="locationCode" type="ste-xml:locationCodeType"/>
+			<xsd:element name="locationCodeFull" type="xsd:string"/>
+			<xsd:element name="psdCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="eitRate" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="slsMessagesType">
+		<xsd:sequence>
+			<xsd:element name="code" type="xsd:string"/>
+			<xsd:element name="shortDescription" type="xsd:string"/>
+			<xsd:element name="longDescription" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="slsJurisdictionsType">
+		<xsd:sequence>
+			<xsd:element name="name" type="xsd:string"/>
+			<xsd:element name="steCode" type="xsd:string"/>
+			<xsd:element name="steCodeType" type="xsd:string"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:element name="SetTaxListRequest">
 		<xsd:complexType>

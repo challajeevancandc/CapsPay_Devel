@@ -210,11 +210,12 @@ public class UploadFileToS3Service {
 			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
-				fileExt = fileExt == null ? "pdf" : fileExt;
-				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + STR_PERIOD + fileExt);
-			}
-			if(!file.exists()) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File does not exists in Server ");
+				file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
+				if(!file.exists()) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "File does not exists in Server "+file.getName());
+					fileExt = fileExt == null ? "pdf" : fileExt;
+					file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + STR_PERIOD + fileExt);
+				}
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());
