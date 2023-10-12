@@ -2237,6 +2237,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
+				if (stateGrossDto.getStateCode().equals("36")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("36-000-0000-ER_POP-008", 
+							gtnData.getLocationGrossDetails().get(0).getLocationCode(),
+							false,
+							false,
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							false, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());	
+					}
 
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
@@ -2665,6 +2684,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setParmValue("0");
 			stateParmsList.add(stateW4Dto);
 		}
+		if(stateCode !=null && stateCode.equals("36")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("36-000-0000-ER_POP-008");
+			stateW4Dto.setInternalParmName("TOTAL_ZONE_1_WAGES");
+			stateW4Dto.setParmValue(gtnData.getLocationGrossDetails().get(0).getWages().toString());
+			stateParmsList.add(stateW4Dto);
+			
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("36-000-0000-ER_POP-008");
+			stateW4Dto1.setInternalParmName("TOTAL_ZONE_2_WAGES");
+			stateW4Dto1.setParmValue(gtnData.getLocationGrossDetails().get(0).getWages().toString());
+			stateParmsList.add(stateW4Dto1);
+		}		
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
