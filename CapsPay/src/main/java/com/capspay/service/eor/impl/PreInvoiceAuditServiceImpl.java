@@ -948,9 +948,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 				if(returnValue == 1) {
 					gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
-				}else {
+				}else {					
 					postGtnDto.setErrorMessage("Error while updating invoice total");
-					throw new Exception(postGtnDto.getErrorMessage());	
+					throw new Exception(postGtnDto.getErrorMessage());
 				}
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
@@ -960,9 +960,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			return PROCESSED;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			
+			return ERRORED;
 		}
-		return ERRORED;
 	}
 	
 	private void saveInvoiceMessage(Long invoiceGroupId, Integer updateUser, String messageType, String message) {
