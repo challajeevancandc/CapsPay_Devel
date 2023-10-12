@@ -43,9 +43,15 @@
 		
 	onTaxOverrideClearBtnClick : function (){
 		var me = this;
-		var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
-		for(var i = 0;i<gridData.length;i++){
-		gridData[i].set('taxOverrideAmount',0.00)//gridData[i].store.getAt(i).set('taxOverrideAmount',0.00);	//gridData[i].store.getAt(3).set
+		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0]//.getSelectionModel().getSelection().length
+		if(gridData.getSelectionModel().getSelection().length == 0){
+			for(var i=0;i< gridData.store.data.items.length;i++){
+				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
+			}
+		}else{
+			for(var i = 0;i<gridData.getSelectionModel().getSelection().length;i++){
+		        gridData.getSelectionModel().getSelection()[i].set('taxOverrideAmount',0.00)
+		 }
 		}
 	},
 		
