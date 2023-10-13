@@ -137,7 +137,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
 				}
-				me.lookupReference('approvebtn').enable();
+				if( selectedRecord.data.isAutoMode == 'Y'  || invoiceGroupStatus.toUpperCase() == 'ERRORED'   ||  invoiceGroupStatus.toUpperCase()  == "QUEUE"
+				    || invoiceGroupStatus == 'Processed-cp'|| invoiceGroupStatus.toUpperCase() == "RUNNING"  || selectedRecord.data.batchType  == "Reissue-Checks"){
+				    me.lookupReference('approvebtn').disable();					
+				}else{
+				    me.lookupReference('approvebtn').enable();
+				}
+
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 				me.lookupReference('approvebtn').disable();
@@ -2608,15 +2614,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				    invGrpIdList.length = 0;
                     var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for(var i = 0; i < selectedRecord.length; i++){
-					if(selectedRecord[i].data.invoiceGroupStatus != 'Processed-cp(H)' && selectedRecord[i].data.invoiceGroupStatus != 'Processed' ){
+					if(selectedRecord[i].data.invoiceGroupStatus != 'Processed' ){
 						Ext.Msg.alert('Error', "Can not approve batch in "+ selectedRecord[i].data.invoiceGroupStatus + " status");	
 					}else if(selectedRecord[i].data.isAutoMode == 'Y'){
 						Ext.Msg.alert('Error', "Can not approve auto check print batch");
-					}else if(selectedRecord[i].data.isCheckReIssue == 1){
+					}else if(selectedRecord[i].data.batchType  == "Reissue-Checks"){
 						Ext.Msg.alert('Error', "Can not approve Re-issue batch");
 					}else if(selectedRecord[i].data.approvalStatus == 'Approved'){
 						Ext.Msg.alert('Error', "Can not approve batch that is already approved");
-					}else{//selectedRecord[i].data.isApproved
+					}else{
 						invGrpIdList[i] = selectedRecord[i].id
 					}
 				}if(invGrpIdList.length == selectedRecord.length){
