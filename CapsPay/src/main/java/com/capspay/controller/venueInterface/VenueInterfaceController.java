@@ -33,6 +33,7 @@ import com.capspay.service.venueInterface.VenueInterfaceEmployeeService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceTimecardService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
 import org.slf4j.Logger;
@@ -168,6 +169,11 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 		try {
 			venueInterfaceTimecardsList = venueInterfaceTimecardService.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
+			for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : venueInterfaceTimecardsList) {
+				if(CommonUtil.nullCheck(venueInterfaceTimecardDto.getCostCode())!=null) {
+					venueInterfaceTimecardDto.setCostCode(venueInterfaceTimecardDto.getCostCode().toUpperCase());
+				}
+			}
 		} catch (Exception e) {
 			// This an exception not intentionally thrown!
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
