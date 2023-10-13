@@ -596,6 +596,17 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 LEFT OUTER JOIN Capspay.Cl_Client_Fee cfee ON Bill.fee_type_id = Cfee.fee_type_id
                                                               AND Cl.client_id = Cfee.client_id
                                                               AND Cfee.is_deleted = 0
+															  AND Cfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=Cfee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
                 LEFT OUTER JOIN Capspay.Cf_Fee_Type ftype ON Bill.fee_type_id = Ftype.fee_type_id
                                                              AND SUBSTRING(Ftype.fee_type, 1, 2) = 'HF'
                                                              AND Ftype.is_deleted = 0
