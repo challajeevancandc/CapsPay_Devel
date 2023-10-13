@@ -14,7 +14,7 @@ BEGIN
            ISNULL(overtc.Tc_Tax_Override_id,0) AS tcTaxOverrideId,
            ISNULL(tax.Tax_Type_Id,0) AS taxTypeId,
            ISNULL(tax.Description,'') AS description,
-           overtc.Tax_Override_Amount AS taxOverrideAmount,
+           ISNULL(overtc.Tax_Override_Amount,0) AS taxOverrideAmount,
 		   ISNULL(overtc.Timecard_Header_Id,0) AS timecardHeaderId
     FROM CapsPay.Tc_Tax_Override overtc
         JOIN CapsPay.Pr_Tax_Type tax
