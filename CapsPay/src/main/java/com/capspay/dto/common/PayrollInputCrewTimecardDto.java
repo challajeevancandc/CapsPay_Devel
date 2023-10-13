@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
 public class PayrollInputCrewTimecardDto {
 
-	private Long timecardheaderId;
+	private Long timecardHeaderId;
 	private String timecardTrackingId;
 	private String tcDocumentPageNumbers;
 	private String startOfWeek;
@@ -583,12 +583,12 @@ public class PayrollInputCrewTimecardDto {
 	}
 
 	
-	public Long getTimecardheaderId() {
-		return timecardheaderId;
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
 	}
 
-	public void setTimecardheaderId(Long timecardheaderId) {
-		this.timecardheaderId = timecardheaderId;
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
 	}
 
 	public String getTimecardTrackingId() {
