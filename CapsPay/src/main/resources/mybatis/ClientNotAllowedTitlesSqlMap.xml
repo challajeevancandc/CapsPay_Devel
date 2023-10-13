@@ -21,7 +21,7 @@ FROM    capspay.hg_contract cont
 join capspay.cl_project_contract clcont on cont.contract_id=clcont.contract_id
 and clcont.is_deleted=0
 join capspay.cl_project proj on clcont.project_id=proj.project_id and proj.is_deleted=0
-WHERE   proj.Client_Id=#{clientId}
+WHERE   proj.Client_Id=#{clientId} AND proj.Project_Id=#{projectId}
 and cont.is_deleted = 0
 		AND cont.is_active = 1
 ORDER BY cont.contract_name

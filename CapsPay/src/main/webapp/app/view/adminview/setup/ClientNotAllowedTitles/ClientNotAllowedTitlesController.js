@@ -229,7 +229,8 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		var me = this;
 		var contractStoreList = me.getStore('getContractList');
 		contractStoreList.getProxy().setExtraParams({
-			'clientId': Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()
+			'clientId': Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
+			'projectId' : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
 		});
 		contractStoreList.load();
 		//var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();

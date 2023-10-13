@@ -50,9 +50,11 @@ public class ClientNotAllowedTitlesDaoImpl implements ClientNotAllowedTitlesDao 
 	}
 	
 	@Override
-	public List<ContractComboDto> getContractComboList(Integer clientId) throws Exception {
-		List<ContractComboDto> contractcombodtolist = sessionTemplate.selectList("ClientNotAllowedTitlesSqlMap.getContractComboList",clientId);	
-		int a = contractcombodtolist.indexOf(clientId);
+	public List<ContractComboDto> getContractComboList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception {
+		Map<String,Object> paramsMap = new HashMap<String,Object>();
+		paramsMap.put("clientId", clientNotAllowedTitlesDto.getClientId());
+		paramsMap.put("projectId", clientNotAllowedTitlesDto.getProjectId());
+		List<ContractComboDto> contractcombodtolist = sessionTemplate.selectList("ClientNotAllowedTitlesSqlMap.getContractComboList",paramsMap);	
 		return contractcombodtolist;	
 	}
 

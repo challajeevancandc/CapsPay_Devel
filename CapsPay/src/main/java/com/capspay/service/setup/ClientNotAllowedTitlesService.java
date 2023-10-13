@@ -11,5 +11,5 @@ public interface ClientNotAllowedTitlesService {
 	
 	ClientNotAllowedTitlesDto saveOrUpdateClientNotAllowedTitles(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception;
 	
-    List<ContractComboDto> getContractComboList(Integer clientId) throws Exception;
+    List<ContractComboDto> getContractComboList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception;
 }

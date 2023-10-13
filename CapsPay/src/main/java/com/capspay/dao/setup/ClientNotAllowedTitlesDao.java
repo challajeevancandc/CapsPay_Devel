@@ -13,7 +13,7 @@ public interface ClientNotAllowedTitlesDao {
 	
 	ClientNotAllowedTitles saveOrUpdateClientNotAllowedTitles(ClientNotAllowedTitles clientNotAllowedTitles) ;
 	
-	List<ContractComboDto> getContractComboList(Integer clientId) throws Exception;
+	List<ContractComboDto> getContractComboList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception;
 	
 	public <T>  T getEntityById(Class<T> entityName, final Integer id)throws Exception;
 	

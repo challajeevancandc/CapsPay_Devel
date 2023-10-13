@@ -25,8 +25,8 @@ public class ClientNotAllowedTitlesController extends ErrorHandlingController {
 	// To get contract name list for gridContractNameCmb combo
 	@RequestMapping(value = "clientNotAllowedTitlesController/getContractComboList",  method = RequestMethod.POST,headers = "Accept=application/json")
 	public@ResponseBody
-	List<ContractComboDto> getContractComboList(@RequestParam Integer clientId) throws Exception{
-		return clientNotAllowedTitlesService.getContractComboList(clientId);
+	List<ContractComboDto> getContractComboList( ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception{
+		return clientNotAllowedTitlesService.getContractComboList(clientNotAllowedTitlesDto);
 	} 
 	// To save or Update isNotAllowedNotAllowedForCorp
 	@RequestMapping(value = "clientNotAllowedTitlesController/saveOrUpdateClientNotAllowedTitles",method = RequestMethod.POST, headers = "Accept=application/json")
