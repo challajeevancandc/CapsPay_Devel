@@ -60,6 +60,7 @@ import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -1243,4 +1244,10 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		 }
 	}
 	
+	@Override
+	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
+		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+		timecardDetailsResponseDto = timecardDao.getTimcardDetails(timecardHeaderId);
+		return timecardDetailsResponseDto;
+	}
 }

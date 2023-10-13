@@ -10,6 +10,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -104,4 +105,6 @@ public interface TimecardService {
 	String validateFilename(String filename) throws Exception;
 
 	String validateMoveTimecards(Long targetBatchId, Long serviceBatchId, List<Long> timecardHeaderIds);
+
+	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
 }

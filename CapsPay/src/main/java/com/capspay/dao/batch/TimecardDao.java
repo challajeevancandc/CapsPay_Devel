@@ -10,6 +10,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
@@ -114,4 +115,6 @@ public interface TimecardDao {
 	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
 
 	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId);
+
+	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
 }

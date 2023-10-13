@@ -31,6 +31,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
@@ -620,5 +621,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("sourceBatchId", sourceBatchId);
 		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
 		return result;
+	}
+	
+	@Override
+	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
+		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+		timecardDetailsResponseDto = sessionTemplate.selectOne("timecardSqlMap.getTimcardDetails", timecardHeaderId);
+		return timecardDetailsResponseDto;
 	}
 }

@@ -866,4 +866,8 @@
 		FULL OUTER JOIN targetBatch t ON 1=1
 		FULL OUTER JOIN sourceBatchTCCount ON 1=1
     </select>
+    
+    <select id="getTimcardDetails" parameterType = "java.lang.Long" resultType = "com.capspay.dto.common.TimecardDetailsResponseDto">
+    	EXEC CapsPay.get_crew_timecard_details_list #{timecardHeaderId};
+    </select>
 </mapper>

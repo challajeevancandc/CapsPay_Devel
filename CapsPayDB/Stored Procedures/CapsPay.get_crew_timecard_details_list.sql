@@ -8,7 +8,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
 
-    SELECT @P_timecard_header_id AS timecard_header_id;
+    SELECT @P_timecard_header_id AS timecardHeaderId;
 END;
 
 
