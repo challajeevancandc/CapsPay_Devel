@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			xtype : 'grid',
 			modelName : 'CapsPay.model.timecard.TimecardWindow',
 			itemId : 'taxOverrideWindowGrid',
-			flex : 25,
+			flex : 18,
 			autoScroll : true,	
 			store : Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowStore'),
 			reference: 'taxOverrideWindowGrid',
@@ -33,7 +33,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 		}],
 			selModel : {
 			mode : 'MULTI',
-			selType : 'checkboxmodel'
 			},
 		columns : [{	
 			text : 'Tax Type',
@@ -74,25 +73,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 	flex : 1,
     region :'south' ,
     reference : 'taxOverrideWindowForm',
-	items:[{
+	tbar:[{
 			xtype : 'button',
-			minWidth : 100,
 			text : 'Save',
-			iconCls : 'save-icon',
-			style: 'background-color: hex;',
 			handler : 'onTaxOverrideSaveBtnClick'	
 		},{
 			xtype : 'button',
-			minWidth : 100,
 			text : 'Refresh',
-			iconCls : 'refresh-icon',
-			style: 'background-color: hex;',
 			handler : 'onTaxOverrideRefreshBtnClick',
 		},{
 			xtype : 'button',
-			minWidth : 100,
 			text : 'Clear',
-			style: 'background-color: hex;',
 			handler : 'onTaxOverrideClearBtnClick'
 	}]
 	}]
