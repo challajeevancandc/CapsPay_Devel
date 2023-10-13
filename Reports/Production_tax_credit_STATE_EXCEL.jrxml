@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1584" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1548" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
-	<property name="ireport.zoom" value="4.707642565081606"/>
-	<property name="ireport.x" value="5881"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.zoom" value="4.707642565081607"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="111"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -189,7 +189,7 @@
 		<groupHeader>
 			<band height="104">
 				<textField>
-					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="174" y="6" width="1069" height="19"/>
+					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="174" y="6" width="1085" height="19"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="16" isBold="true"/>
 					</textElement>
@@ -378,7 +378,7 @@
 					<text><![CDATA[State Tax]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="ccbccbbb-eb22-446e-b82d-3f26158c612c" x="0" y="72" width="174" height="31"/>
+					<reportElement uuid="ccbccbbb-eb22-446e-b82d-3f26158c612c" x="0" y="73" width="174" height="29"/>
 					<textElement>
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
