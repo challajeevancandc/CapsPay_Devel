@@ -31,7 +31,7 @@ public class ClientNotAllowedTitlesDaoImpl implements ClientNotAllowedTitlesDao 
 		Map<String,Object> paramsMap = new HashMap<String,Object>();
 		paramsMap.put("clientId", clientNotAllowedTitlesDto.getClientId() );
 		paramsMap.put("clientScheduleId", clientNotAllowedTitlesDto.getClientScheduleId() );
-		paramsMap.put("projetcId", clientNotAllowedTitlesDto.getProjectId());
+		paramsMap.put("projectId", clientNotAllowedTitlesDto.getProjectId());
 		
 		clientNotAllowedTitlesList = sessionTemplate.selectList("ClientNotAllowedTitlesSqlMap.getClientNotAllowedTitlesList",paramsMap);
 		for(ClientNotAllowedTitlesDto result: clientNotAllowedTitlesList) {
