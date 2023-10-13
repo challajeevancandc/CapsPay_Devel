@@ -43,12 +43,14 @@ public class StateMinCallDaoImpl implements StateMinCallDao {
 				.createNativeQuery("SELECT COUNT(*) AS count FROM capspay.Hg_State_Min_Call  WHERE is_deleted = 0 "
 						+ " AND union_local_id = :unionLocalId"
 						+ " AND state_code = :stateCode "
-						+ " AND Location_Id = :locationId"
+						+ (locationId != null ? "AND Location_Id = :locationId " : "")
 						+ " AND effective_Date = :effectiveDate"
 						+ " AND is_active =1 ");
 		query.setParameter("unionLocalId", unionLocalId);
 		query.setParameter("stateCode", stateCode);
+		if (locationId != null) {
 		query.setParameter("locationId", locationId);
+		}
 		query.setParameter("effectiveDate", effectiveDate);
 		
 		Integer count = (Integer) query.getSingleResult();

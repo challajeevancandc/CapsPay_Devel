@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCallForm', {
 		name : 'locationId'
 	}, {
 		xtype : 'customnumberfield',
-		fieldLabel : 'Min Call',
+		fieldLabel : 'Min Call Hours',
 		// hideTrigger : true,
 		decimalPrecision : 2,
 		allowBlank : false,
