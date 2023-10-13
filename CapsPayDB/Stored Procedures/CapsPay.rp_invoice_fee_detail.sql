@@ -562,6 +562,10 @@ AS
                                                 AND feeType.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+     JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id
+	 AND inv.Is_Deleted=0
+	 JOIN CapsPay.Pr_Invoice_Group inv_grp ON inv_grp.Invoice_Group_Id = inv.Invoice_Group_Id
+	 AND inv_grp.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON proj.client_id = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
