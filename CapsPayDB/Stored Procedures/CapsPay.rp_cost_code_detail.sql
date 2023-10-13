@@ -755,13 +755,13 @@ AS
 													 AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
-																				AND fee.Effective_Date<ig.Pay_Date
+																				AND fee.Effective_Date<=ig.Pay_Date
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  fee.Expiry_Date
 																				 ELSE
-																				 ig.Pay_Date
-																				 END )>=ig.Pay_Date
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
 																				AND fee.Is_Deleted=0)
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                              AND isnull(sched_occ.description, '') = isnull(#tmpcrkeys.occ_description, '')
@@ -1124,9 +1124,24 @@ AS
       LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.fee_type_id = feeType.fee_type_id
       INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id=#tmpcrkeys.invoice_id
+	  AND inv.Is_Deleted=0
+	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON proj.client_id = client_fee.client_id
                                                      AND tcb.fee_type_id = client_fee.fee_type_id
                                                      AND client_fee.is_deleted = 0
+													  AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       WHERE      #tmpcrkeys.pay_sheet_id = -1
       GROUP      BY
         #tmpcrkeys.invoice_id,
