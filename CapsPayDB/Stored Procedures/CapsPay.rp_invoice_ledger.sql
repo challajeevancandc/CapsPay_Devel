@@ -741,13 +741,13 @@ exec capspay.rp_invoice_ledger
 												  AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
-																				AND fee.Effective_Date<=inv_grp.Pay_Date
+																				AND fee.Effective_Date<inv_grp.Pay_Date
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  fee.Expiry_Date
 																				 ELSE
-																				 DATEADD(DAY,1,inv_grp.Pay_Date)
-																				 END )>inv_grp.Pay_Date
+																				 inv_grp.Pay_Date
+																				 END )>=inv_grp.Pay_Date
 																				AND fee.Is_Deleted=0)
       GROUP  BY
         Batch.Invoice_Id,

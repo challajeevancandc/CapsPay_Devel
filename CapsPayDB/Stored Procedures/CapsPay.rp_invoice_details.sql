@@ -1,4 +1,4 @@
-cSET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
@@ -468,13 +468,13 @@ BEGIN
 														AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
-																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND fee.Effective_Date<ig.Pay_Date
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  fee.Expiry_Date
 																				 ELSE
-																				 DATEADD(DAY,1,ig.Pay_Date)
-																				 END )>ig.Pay_Date
+																				 ig.Pay_Date
+																				 END )>=ig.Pay_Date
 																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
@@ -587,22 +587,9 @@ BEGIN
       LEFT JOIN  Capspay.Cc_Overhead_Type ohType ON feeType.overhead_type_id = ohType.overhead_type_id
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-	                                        AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientFee ON billing.fee_type_id = clientFee.fee_type_id
 													AND proj.client_id = clientfee.client_id
                                                     AND clientFee.is_deleted = 0
-													AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
-																				AND fee.Effective_Date<=ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 DATEADD(DAY,1,ig.Pay_Date)
-																				 END )>ig.Pay_Date
-																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
