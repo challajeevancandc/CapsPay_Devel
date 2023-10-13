@@ -113,8 +113,7 @@ BEGIN
            t1.Tax_Relief_Rate AS taxReliefRate,
            t1.Tax_Relief_Effective_Date AS taxReliefEffectiveDate,
            t1.Is_Calc_On_HF AS isCalcOnHandlingFee,
-           t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly,
-           t1.Is_Calc_On_Exepense AS isCalcOnExpense
+           t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly
     FROM CapsPay.Pr_Tax_Non_Symmetry t1
         INNER JOIN CapsPay.Pr_Tax_Type prtt
             ON prtt.Tax_Type_Id = t1.Tax_Type_Id
