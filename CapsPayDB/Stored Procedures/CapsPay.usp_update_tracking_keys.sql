@@ -637,7 +637,7 @@ BEGIN
     FROM CapsPay.Tc_Timecard_Billing_Deduction tcbt
         INNER JOIN #timecard_hourTc_tracking_keys tdtk
             ON tdtk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-        LEFT JOIN #timecard_deduction_tracking_keys tcd
+        INNER JOIN #timecard_deduction_tracking_keys tcd
             ON tcd.Timecard_Header_Id = tcbt.Timecard_Header_Id
     WHERE tcbt.Is_Deleted = 0;
 
@@ -660,7 +660,7 @@ BEGIN
             ON tk.Timecard_Header_Id = tcbt.Timecard_Header_Id
         INNER JOIN #timecard_day_tracking_keys tdk
             ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
-        LEFT JOIN #timecard_deduction_tracking_keys tcd
+        INNER JOIN #timecard_deduction_tracking_keys tcd
             ON tcd.Timecard_Header_Id = tcbt.Timecard_Header_Id
     WHERE tcbt.Is_Deleted = 0;
 
