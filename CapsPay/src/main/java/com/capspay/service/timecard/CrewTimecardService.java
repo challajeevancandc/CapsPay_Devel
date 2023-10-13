@@ -60,6 +60,5 @@ public interface CrewTimecardService {
 
 	ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
-	CrewTimecardHeaderDto saveOrUpdateCrewTimecardFromPayrollInput(TcPayrollInputDto tcPayrollInput, Long batchId, Integer updateUser)
-			throws Exception;
+	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TcPayrollInputDto tcPayrollInput, Long batchId, Integer updateUser)throws Exception;
 }
