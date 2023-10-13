@@ -32,8 +32,8 @@ public class ClientNotAllowedTitlesServiceImpl extends ConcurrencyControllServic
 	}
 	
 	@Override
-	public List<ContractComboDto> getContractComboList(Integer clientId) throws Exception {
-		List<ContractComboDto> contractcombolist =clientNotAllowedTitlesDao.getContractComboList(clientId);
+	public List<ContractComboDto> getContractComboList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception {
+		List<ContractComboDto> contractcombolist =clientNotAllowedTitlesDao.getContractComboList(clientNotAllowedTitlesDto);
 		return contractcombolist;
 		
 	}
