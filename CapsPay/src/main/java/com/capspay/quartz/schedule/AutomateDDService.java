@@ -62,7 +62,7 @@ public class AutomateDDService {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			commonDao.saveScheduleJobLog(param, jobType, "Entry into processDirectDepositGeneration scheduleStatus " + scheduleStatus + new Date().toString());
+			commonDao.saveScheduleJobLog(param, jobType, "Entry into process DirectDepositGeneration scheduleStatus " + scheduleStatus + new Date().toString());
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				commonDao.saveScheduleJobLog(param, jobType, "Started process for automate DD " + new Date().toString());
 				List<EorDto> eorList = eorDao.getEorList();
@@ -114,6 +114,7 @@ public class AutomateDDService {
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();
+		commonDao.saveScheduleJobLog(batchNumber+"", "Direct Deposit", "entry into generateDDFile");
 		bankId = directDepositData.get(0).getBankId();
 		directDepositData.get(0).setBatchNumber(batchNumber);
 		List<DirectDepositAutomationDto> updatedSplitList = null;
@@ -128,14 +129,16 @@ public class AutomateDDService {
 			splitMapByEffectiveDate.put(ddDto.getDdEffectiveDate(), updatedSplitList);
 
 		}
+		commonDao.saveScheduleJobLog(batchNumber+"", "Direct Deposit",("".equals(updatedSplitList.size()+"") ? "null" : updatedSplitList.size()+"" ));
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		int status = 0;
-		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
-			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {			
 			try {
+				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 				if(directDepositAutomationDto.getSize() != 0 && directDepositAutomationDto.getSize() != null ) {
 				Thread.sleep(2000);
 				if (directDepositAutomationDto != null) {
+				commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
 					// update aa_bank
 					directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
 					// update ps_payment
