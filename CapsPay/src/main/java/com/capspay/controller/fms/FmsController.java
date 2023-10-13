@@ -2183,9 +2183,16 @@ public class FmsController extends ErrorHandlingController {
 		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
 		 				return eorEmpMappingDto; 
 		 			 }
+					if(CommonUtil.nullCheck(i9FormData.getIsSkipped())==0) {
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
 					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					}
+					else {
+						//tc review log
+						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+						 batchDao.saveFileReviewLog(fileInputId, "I9:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+					}
 				}				
 			}catch(Exception e) {				
 				String noteMsg = "";
@@ -2246,9 +2253,15 @@ public class FmsController extends ErrorHandlingController {
 			
 			try {
 				if(w4FormData!=null) {
+					if(CommonUtil.nullCheck(w4FormData.getIsSkipped())==0) {
 					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
 					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+				}else {
+					//tc review log
+					 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+					 batchDao.saveFileReviewLog(fileInputId, "W4:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+				}
 				}
 			}catch(Exception e) {
 				String noteMsg = "";
