@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.statemincall.StateMinCall', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'Min Call',
+			text : 'Min Call Hours',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'minCall',
 			minWidth : 100,
