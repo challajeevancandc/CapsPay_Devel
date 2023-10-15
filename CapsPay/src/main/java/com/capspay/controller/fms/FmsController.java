@@ -4419,50 +4419,73 @@ try {
 		 return results;
 	 }
 		
-		@RequestMapping(value = "/fmsController/performGTNForNewBatches", method = RequestMethod.POST, headers = "Accept=application/json")
+		@RequestMapping(value = "/fmsController/performApprovePreinvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 		@ResponseBody
-		public List<PreInvoiceAuditDto> performGTNForNewBatches(@RequestBody PerformGtnNewBatchDto gtnInputData) throws Exception {
-			//logger.info("TimecardController -> approveOrPreinvoice");
+		public List<PreInvoiceAuditDto> performApprovePreinvoice(@RequestBody PerformGtnNewBatchDto gtnInputData)
+				throws Exception {
+			// logger.info("TimecardController -> approveOrPreinvoice");
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			List<Long> batchList = gtnInputData.getBatchList();
 			List<PreInvoiceAuditDto> result = new ArrayList<PreInvoiceAuditDto>();
-			for(long batchId : batchList){				
-				Integer updateUser = gtnInputData.getUpdateUser();
-				String batchStatus = timecardService.getBatchStatus(batchId);
-				List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
-				List<String> returnErrorList = new ArrayList<String>();
-				
-//				String batchType = timecardService.getBatchTypeByBatchId(batchId);
-				
-				if(CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
-					errorList = timecardService.approveBatch(batchId, updateUser);
+			PreInvoiceAuditDto preInvoice = null;
+			Integer errorCount = 0;
+			String errorMessage = "";
+			List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+			List<String> returnErrorList = new ArrayList<String>();
+			preInvoice = new PreInvoiceAuditDto();
+
+			for (int i = 0; i < batchList.size(); i++) {
+				preInvoice.setBatchId(batchList.get(i));
+				result.add(preInvoice);
+			}
+
+			Integer updateUser = gtnInputData.getUpdateUser();
+			for (int i = 0; i < result.size(); i++) {
+				String batchStatus = timecardService.getBatchStatus(batchList.get(i));
+				if (!CommonUtil.nullCheck(batchStatus).isEmpty()) {
+					if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
+
+						errorList = timecardService.approveBatch(batchList.get(i), updateUser);
+						for(int j=0; j<errorList.size(); j++) {
+							returnErrorList.set(i, errorList.get(j).getError_message());
+						}
+					} else if (!batchStatus.equalsIgnoreCase("Open")) {
+						errorMessage = "Batch Status is neither Open nor Approved " + batchList.get(i);
+					}
+				} else {
+					errorMessage = "Batch Status is empty or null for batch id " + batchList.get(i);
 				}
-				PreInvoiceAuditDto preInvoice = null;
-				Integer errorCount =0;
-				String errorMessage;
-				preInvoice = new PreInvoiceAuditDto();
-				
-				for(ApproveBatchDto errors : errorList) {
-					if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
-						errorCount =1;		
-					}	
-					errorMessage = errors.getError_message();
-					returnErrorList.add(errorMessage);
+//				result.set(i, preInvoice).setErrorMessage(errorMessage);
+				result.get(i).setErrorMessage(errorMessage);
+				errorMessage = "";
+			}
+
+			for (int i = 0; i < batchList.size(); i++) {
+				if (result.get(i).getErrorMessage() == "") {
+					for (ApproveBatchDto errors : errorList) {
+						if (errors != null && (errors.getIsWarning() == null || errors.getIsWarning() == 0)) {
+							errorCount = 1;
+						}
+						errorMessage = errors.getError_message();
+						returnErrorList.add(errorMessage);
+					}
+					if (errorList == null || errorList.isEmpty() || errorCount == 0) {
+						int isPensionAdjustment = 0;
+						try {
+							preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchList.get(i), updateUser,
+									isPensionAdjustment);
+							preInvoice.setErrorList(returnErrorList);
+						} catch (Exception e) {
+
+							commonDao.saveAPILog(methodName, "GTNFORNEW",
+									"Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+											+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),
+									updateUser.toString());
+						}
+					} else {
+						preInvoice.setErrorList(returnErrorList);
+					}
 				}
-				
-				if(errorList == null || errorList.isEmpty() || errorCount == 0) {
-					int isPensionAdjustment = 0;
-					try {
-						 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
-						 preInvoice.setErrorList(returnErrorList);
-					} catch(Exception e) {
-						 commonDao.saveAPILog(methodName, "GTNFORNEW", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), updateUser.toString());
-					}					
-				}else {
-					//preInvoice = new PreInvoiceAuditDto();
-					preInvoice.setErrorList(returnErrorList);
-				}
-				result.add(preInvoice);				
 			}
 			return result;
 		}
