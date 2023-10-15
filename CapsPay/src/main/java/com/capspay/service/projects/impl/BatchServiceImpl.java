@@ -463,7 +463,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 	@Override
 	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
-		
+		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+		BatchDto details=null;
+		 if(CollectionUtils.isEmpty(detailsList)){
+			 throw new Exception("User is not authorised to create Batch");
+		 }
+		 else {
+			 details=detailsList.get(0);
+		 }
+		 
 		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
 			batchDto.setBatchStatus("Open");
 		} else {
@@ -478,9 +486,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if(!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
 					throw new Exception ("Batch status can be either 'Open' or 'Unclaimed'");
 				}else {
-					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId())) {
+					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(),details.getProjectName())) {
 						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
-						batchDto.setBatchDescription("Unclaimed batch for "+batchDto.getProjectId());
+						batchDto.setBatchDescription("Unclaimed batch for "+details.getProjectName());
 					}else {
 						throw new Exception ("Unclaimed batch is already existed for this project");
 					}
@@ -492,16 +500,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) { 
 			batchDto.setBatchType("Crew"); 
 		}
-	
-		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
-		BatchDto details=null;
-		 if(CollectionUtils.isEmpty(detailsList)){
-			 throw new Exception("User is not authorised to create Batch");
-		 }
-		 else {
-			 details=detailsList.get(0);
-		 }
-		 
 		 if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
 			 batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
 		 }
@@ -575,8 +573,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		
 		Integer locationId=expenseDao.getLocationId(batchDto.getProjectLocationId());
 		
-		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
-			message += message.length()>0 ? " | 'BatchDescription' is a required field and can not null/empty" : "'BatchDescription' is a required field and can not null/empty" ;
+		if (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))
+				&& !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
+			message += message.length() > 0 ? " | 'BatchDescription' is a required field and can not null/empty" : "'BatchDescription' is a required field and can not null/empty";
 			return message;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {

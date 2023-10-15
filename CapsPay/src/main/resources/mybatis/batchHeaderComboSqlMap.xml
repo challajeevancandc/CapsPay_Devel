@@ -27,7 +27,8 @@
       	INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
       	LEFT JOIN capspay.cl_client_type clt WITH (NOLOCK)  ON cl.client_type_id = clt.client_type_id AND clt.is_deleted = 0
       	WHERE t1.is_deleted = 0
-      		  AND t1.project_id = #{projectId} 
+      		  AND t1.project_id = #{projectId}
+      		  AND t1.Batch_Status != 'Unclaimed' 
       	ORDER BY t1.batch_id DESC;	
     </select>
     
@@ -59,6 +60,7 @@
       		  AND t1.Is_Internal_Use = #{isClientUser}
       		  AND pr.Is_Active = 1
       		  AND ((usr.project_id is not null AND usr.project_id=t1.project_id) OR (usr.client_id is not null and usr.project_id is null and usr.client_id=cl.client_id) OR usr.client_id is null)
+      		  AND t1.Batch_Status != 'Unclaimed'
       	ORDER BY t1.batch_id DESC;	
     </select>
     
@@ -175,6 +177,7 @@
                        LEFT JOIN uploadButton upl ON upl.batchId = t1.Batch_Id
                       WHERE t1.is_deleted = 0
                         AND t1.batch_id = #{batchId}
+                        AND t1.Batch_Status != 'Unclaimed'
               ORDER BY t1.batch_id
                              OFFSET 0 ROWS
                               FETCH NEXT 1 ROWS ONLY;

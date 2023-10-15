@@ -94,5 +94,5 @@ public interface BatchDao {
 	
 	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
 
-	Boolean isUnclaimedBatchExist(Integer projectId);
+	Boolean isUnclaimedBatchExist(Integer projectId, String projectName);
 }
