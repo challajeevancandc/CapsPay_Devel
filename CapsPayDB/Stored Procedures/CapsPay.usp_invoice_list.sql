@@ -278,14 +278,19 @@ AS
 			            ) AS invoiceNum,
 			STUFF(
 			       (
-			         SELECT DISTINCT
+			           SELECT DISTINCT
 			                  CONCAT(',', cl.Client_Name)
-			           FROM CapsPay.Cl_Client cl
-					   JOIN CapsPay.Pr_Invoice_Group ing 
-					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
-					   AND cl.Client_Id=ing.Client_Id
-					   AND ing.Is_Deleted=0
-			           WHERE cl.Is_Deleted = 0
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+						   JOIN CapsPay.Cl_Client cl 
+						   ON cl.Client_Id = proj.Client_Id
+						   AND cl.Is_Deleted=0
+			           WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
 			           FOR XML PATH('')
 			       ),
 			       1,
@@ -296,12 +301,14 @@ AS
 			       (
 			          SELECT DISTINCT
 			                  CONCAT(',', proj.Proj_Name)
-			           FROM CapsPay.Cl_Project proj	
-					   JOIN CapsPay.Pr_Invoice_Group ing 
-					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
-					   AND proj.Project_Id=ing.Project_Id
-					   AND ing.Is_Deleted=0
-			           WHERE proj.Is_Deleted = 0
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
 			           FOR XML PATH('')
 			       ),
 			       1,
@@ -310,14 +317,16 @@ AS
 			       ) AS projectName,
 				   			STUFF(
 			       (
-			           SELECT DISTINCT
+			          SELECT DISTINCT
 			                  CONCAT(',', proj.Project_Id)
-			           FROM CapsPay.Cl_Project proj	
-					   JOIN CapsPay.Pr_Invoice_Group ing 
-					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
-					   AND proj.Project_Id=ing.Project_Id
-					   AND ing.Is_Deleted=0
-			           WHERE proj.Is_Deleted = 0
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
 			           FOR XML PATH('')
 			       ),
 			       1,
