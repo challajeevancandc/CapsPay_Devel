@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
     @P_Batch_Id INT,
-   @P_OutPut TINYINT ,--1-Direct Depostit Employees,2 -Onboarding Employess
+   @P_OutPut TINYINT --1-Direct Depostit Employees,2 -Onboarding Employess
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -283,7 +283,7 @@ BEGIN
 		TableName,
 		modifiedFieldName
 		END;
-		ELSE
+		ELSE IF (@P_OutPut=2)
         BEGIN
 	
 	---'Employee' Table Logic-----
