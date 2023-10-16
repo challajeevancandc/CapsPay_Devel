@@ -119,15 +119,7 @@
 	</update>
 	
 	<update id="deleteAllExpenseForTimecard" parameterType="java.util.Map">
-		UPDATE  CapsPay.vw_Tc_Expense
-		SET     Is_Deleted = 1,
-		        updated_on = GETDATE(),
-		        Updated_By = #{updateUser}
-		FROM    CapsPay.vw_Tc_Expense t1
-		        INNER JOIN CapsPay.as_expense_definition t2 ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
-		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
-		        AND t2.EXPENSE_CODE IN ( 'CAR', 'MIL', 'PROP', 'WARD' )
-		        AND t1.Is_Deleted = 0;
+		EXEC CapsPay.usp_delete_All_Expense_For_Timecard #{updateUser}, #{timecardHeaderId}, #{expCode}
 	</update>
 	
 	<select id="checkForDuplicateTimecardExpense" parameterType="java.util.Map" resultType="java.lang.Long" >

@@ -152,12 +152,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 
 
 	@Override
-	public void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser) {
+	public void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser, String expCode) {
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updateUser", updateUser);
-		
+		params.put("expCode", expCode);
 		sessionTemplate.update("expenseSqlMap.deleteAllExpenseForTimecard", params);
 		
 	}

@@ -30,7 +30,7 @@ public interface ExpenseDao {
 
 	Integer getLocationId(Integer projectLocationId);
 	
-	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser);
+	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser, String expCode);
 	
 	List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp (Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId);
 
