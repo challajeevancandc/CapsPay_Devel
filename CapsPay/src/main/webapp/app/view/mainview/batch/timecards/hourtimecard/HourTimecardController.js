@@ -1304,7 +1304,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return false;
 		}
 		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399'){
-					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 1 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 1) {
+					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 0) {
 						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
 						me.lookupReference('mp1Units').focus();
 						me.lookupReference('mp2Units').focus();
