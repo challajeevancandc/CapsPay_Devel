@@ -18,7 +18,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	isOneDaySag : null,
 	isNegativeTimeCard : false,
 	setDefaultTrackingKeyValues : null,	
-	updateCount : 0,
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser()) {
@@ -516,13 +515,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onCloseBtnClick : function(btn) {
 		var me = this;
 		me.getView().destroy();
-		var oneDaySagTimecardView = Ext.ComponentQuery.query('onedaysagtimecard')[0];
-		var oneDaySagTimecardViewController = oneDaySagTimecardView.getController();
-		if(me.updateCount > 0){
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			oneDaySagTimecardViewController.loadSagOrExtraExistingTimecard(oneDaySagTimecardViewController.timecardHeaderId, oneDaySagTimecardViewController.timecardType, "Refresh");
-		}
-		
 	},
 
 	getExpenseList : function(timecardHeaderId) {
@@ -635,7 +627,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						}
-						me.updateCount++;
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -750,26 +741,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 	},
 	
-	beforeExpenseClosed :function (panel, eOpts ){
-		var me = this;
-		var oneDaySagTimecardView = Ext.ComponentQuery.query('onedaysagtimecard')[0];
-		if (oneDaySagTimecardView != undefined) {
-			if(me.updateCount > 0){
-					Ext.MessageBox.show({
-					msg : 'Loading, please wait...',
-					progressText : 'Please wait...',
-					width : 300,
-					wait : true,
-					waitConfig : {
-						interval : 150
-					}
-				});
-				//Helper.showProgressWin('Loading...', 'Please wait...');
-				var oneDaySagTimecardViewController = oneDaySagTimecardView.getController();
-				oneDaySagTimecardViewController.loadSagOrExtraExistingTimecard(oneDaySagTimecardViewController.timecardHeaderId, oneDaySagTimecardViewController.timecardType, "Refresh");
-			}							
-		}
-	},
+
 	onSaveCCClick : function(btn){
 		var me = this;
 		

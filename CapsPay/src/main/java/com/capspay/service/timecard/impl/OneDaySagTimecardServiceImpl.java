@@ -673,7 +673,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
 			ExpenseScaleRateData expenseDefinitions = new ExpenseScaleRateData();
-			BigDecimal milRate = BigDecimal.ZERO;
 			if (expenseCodeList != null && !expenseCodeList.isEmpty()) {
 				
 				ExpenseDto expenseDefinitionDto = new ExpenseDto();
@@ -700,17 +699,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
 						expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 						if (expenseCode.getExpenseCode().equals("MIL")) {
-							if(oneDaySagHeaderDto.getMileage()!= null) {
-								milRate = oneDaySagHeaderDto.getMileage().divide(oneDaySagHeaderDto.getMiles(), 3);
-							}
 							if (oneDaySagHeaderDto.getMiles() == null) {
 								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMileage());
 							} else {
-								if(milRate.compareTo(BigDecimal.ZERO) > 0  &&  milRate.compareTo(expenseDefinitions.getScaleRate()) != 0) {
-									expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(milRate));
-								}else {
 									expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
-								}
 							}
 						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1 && (oneDaySagHeaderDto.getAuto() == null || oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) == 0)) {
 							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
@@ -727,12 +719,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						}
 						
 						if (!expenseCode.getExpenseCode().equals("CAR")) {
-							if(expenseCode.getExpenseCode().equals("MIL") && milRate.compareTo(BigDecimal.ZERO) > 0 
-									&& milRate.compareTo(expenseDefinitions.getScaleRate()) != 0) {
-								expenseDefinitionDto.setExpenseRate(milRate);
-							}else {
 								expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
-							}
 							
 						}
 						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
@@ -1114,11 +1101,18 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				}
 			}
 			
-			// delete Expenses
-			deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
-			
+
 			if (expenseList != null) {
 				oneDaySagHeaderDto.setExpenseList(expenseList);
+				// delete Expenses
+				if(expenseList.size()>0) {
+					StringBuilder expCode = new StringBuilder();
+					for(ExpenseDto exp : expenseList) {
+						expCode.append(expCode.length() > 0 ? ", "+exp.getExpenseCode() : exp.getExpenseCode());
+					}
+					deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), expCode.toString());
+				}
+				
 			}
 			
 			crewTimecardDto.setOccupationId(oneDaySagHeaderDto.getOccupationId());
@@ -1230,8 +1224,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	private void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser) {
-		expenseDao.deleteAllExpenseForTimecard(timecardHeaderId, updateUser);
+	private void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser, String expCode) {
+		expenseDao.deleteAllExpenseForTimecard(timecardHeaderId, updateUser, expCode);
 	}
 
 	@Override
