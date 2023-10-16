@@ -8,8 +8,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_onboarding_employee_modified_master_data
-  $P{batchId},2]]>
+		<![CDATA[EXEC capsPay.rp_onboarding_employee_modified_master_data  $P{batchId},2]]>
 	</queryString>
 	<field name="ssn" class="java.lang.String"/>
 	<field name="lastName" class="java.lang.String"/>
