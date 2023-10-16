@@ -246,7 +246,7 @@ AS
             GROUP BY tig.Invoice_group_id;
 
 			--Updating Number of batches By Invoice Group
-			DROP TABLE IF EXISTS #batches;
+			DROP TABLE IF EXISTS #tmp_ig_details;
 			SELECT ig.Invoice_group_id,
 			       STUFF(
 			       (
@@ -262,15 +262,76 @@ AS
 			       1,
 			       1,
 			       ''
-			            ) AS batchList
-			INTO #batches
+			            ) AS batchList,
+		    STUFF(
+			       (
+			           SELECT DISTINCT
+			                  CONCAT(',', inv.Invoice_Num)
+			           FROM CapsPay.Pr_Invoice inv
+			             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+						 AND inv.Is_Deleted=0
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			            ) AS invoiceNum,
+			STUFF(
+			       (
+			         SELECT DISTINCT
+			                  CONCAT(',', cl.Client_Name)
+			           FROM CapsPay.Cl_Client cl
+					   JOIN CapsPay.Pr_Invoice_Group ing 
+					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
+					   AND cl.Client_Id=ing.Client_Id
+					   AND ing.Is_Deleted=0
+			           WHERE cl.Is_Deleted = 0
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS clientName,
+			STUFF(
+			       (
+			          SELECT DISTINCT
+			                  CONCAT(',', proj.Proj_Name)
+			           FROM CapsPay.Cl_Project proj	
+					   JOIN CapsPay.Pr_Invoice_Group ing 
+					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
+					   AND proj.Project_Id=ing.Project_Id
+					   AND ing.Is_Deleted=0
+			           WHERE proj.Is_Deleted = 0
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS projectName,
+				   			STUFF(
+			       (
+			           SELECT DISTINCT
+			                  CONCAT(',', proj.Project_Id)
+			           FROM CapsPay.Cl_Project proj	
+					   JOIN CapsPay.Pr_Invoice_Group ing 
+					   ON ing.Invoice_Group_Id=ig.Invoice_group_id
+					   AND proj.Project_Id=ing.Project_Id
+					   AND ing.Is_Deleted=0
+			           WHERE proj.Is_Deleted = 0
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS projectId
+			INTO #tmp_ig_details
 			FROM #tmp_ig_list_all ig
 			WHERE @Is_Fms_Request = 1;
 			
 			UPDATE ig
 			SET ig.Batch_Id = b.batchList
 			FROM #tmp_ig_list_all ig
-			JOIN #batches b
+			JOIN #tmp_ig_details b
 	        ON b.Invoice_group_id = ig.Invoice_group_id;
 	
 
