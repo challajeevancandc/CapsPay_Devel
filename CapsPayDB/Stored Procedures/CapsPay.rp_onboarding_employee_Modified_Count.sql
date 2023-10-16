@@ -33,14 +33,14 @@ BEGIN
         middleInitial VARCHAR(50),
         eorEmployeeId VARCHAR(100),
         isReviewRequired BIT,
-        isSkipped BIT
+        isSkipped BIT,
+		fileType VARCHAR(5)
     );
     DROP TABLE IF EXISTS #pdfPageNumber;
     CREATE TABLE #pdfPageNumber
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
-        pdfPageNumber VARCHAR(15),
-        fileType VARCHAR(100)
+        pdfPageNumber VARCHAR(15)
     );
 
     INSERT INTO #payroll_list
@@ -88,7 +88,8 @@ BEGIN
             middleInitial,
             eorEmployeeId,
             isReviewRequired,
-            isSkipped
+            isSkipped,
+			fileType
         )
         SELECT ssn,
                employeeStatus,
@@ -97,7 +98,8 @@ BEGIN
                middleInitial,
                eorEmployeeId,
                isReviewRequired,
-               isSkipped
+               isSkipped,
+			   'W4'
         FROM
             OPENJSON(@json, '$.w4FormDto')
             WITH
@@ -119,7 +121,8 @@ BEGIN
                middleInitial,
                eorEmployeeId,
                isReviewRequired,
-               isSkipped
+               isSkipped,
+			   'I9'
         FROM
             OPENJSON(@json, '$.i9FormDto')
             WITH
@@ -141,7 +144,8 @@ BEGIN
                middleInitial,
                NULL AS eorEmployeeId,
                isReviewRequired,
-               isSkipped
+               isSkipped,
+			   'DD'
         FROM
             OPENJSON(@json, '$.ddFormDto')
             WITH
@@ -174,27 +178,22 @@ BEGIN
                 );
         INSERT INTO #pdfPageNumber
         (
-            pdfPageNumber,
-            fileType
+            pdfPageNumber
         )
-        SELECT pdfPageNumber,
-               fileType
+        SELECT pdfPageNumber
         FROM
             OPENJSON(@json2, '$.packageTrackingDetailsDto')
             WITH
             (
-                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
-                fileType NVARCHAR(100) '$.fileName'
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
             )
         UNION
-        SELECT pdfPageNumber,
-               fileType
+        SELECT pdfPageNumber
         FROM
             OPENJSON(@json2, '$.packageTrackingDetailsDto')
             WITH
             (
-                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers',
-                fileType NVARCHAR(100) '$.fileName'
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
             );
 
 
@@ -206,10 +205,10 @@ BEGIN
     BEGIN
         SELECT DISTINCT
                CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
-               lastName,
-               firstName,
-               middleInitial,
-               CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), '')) AS Employee_Name,
+               UPPER(lastName) AS lastName,
+               UPPER(firstName) AS firstName,
+               UPPER(middleInitial) AS middleInitial,
+               UPPER(CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), ''))) AS employeeName,
                CASE
                    WHEN
                    (
@@ -220,7 +219,7 @@ BEGIN
                    ELSE
                        'Y'
                END AS needReview,
-               IIF(pdf.fileType LIKE '%w-4%', 'W-4 Form', 'I-9 Form') AS fileType,
+               emp.fileType ,
                CASE
                    WHEN
                    (
@@ -247,7 +246,7 @@ BEGIN
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-			WHERE pdf.fileType NOT LIKE '%DD%';
+			WHERE emp.fileType != 'DD' ;
 
     END;
    
@@ -314,7 +313,7 @@ BEGIN
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-				WHERE pdf.fileType LIKE '%DD%' ;
+				WHERE emp.fileType = 'DD' ;
 
     END;
     IF (@P_Output_Id = 2 AND @P_Employee_Type=1)
@@ -348,6 +347,7 @@ BEGIN
 
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
+	DROP TABLE IF EXISTS #pdfPageNumber
 
 
 
