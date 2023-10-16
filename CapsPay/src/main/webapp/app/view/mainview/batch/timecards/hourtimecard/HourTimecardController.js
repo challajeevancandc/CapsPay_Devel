@@ -1013,6 +1013,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.set('payRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('payAmount', me.lookupReference('payAmountField').getValue());
 				hourcardGross.set('hourlyPayRate', me.lookupReference('calculateRateField').getValue());
+				hourcardGross.set('mp1Units',me.lookupReference('mp1Units').getValue());
+				hourcardGross.set('mp2Units',me.lookupReference('mp2Units').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
 				if (me.payTypeInformation != null) {
 					if (me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
@@ -1041,6 +1043,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
+					hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
 
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
@@ -1300,6 +1303,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
+		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399'){
+					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 1 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 1) {
+						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
+						me.lookupReference('mp1Units').focus();
+						me.lookupReference('mp2Units').focus();
+						return false;
+				}
+			}
 
 		if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk1Name, me.lookupReference('tk1Name'));
@@ -2494,6 +2505,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
 				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
 				me.ignoreWorkStartDateCascade = true;
+				var str = selectedRecord.data.isMealCon;
+				var first = str.split('/')[0];
+				var second =str.split('/')[1];
+				hourcardGrossRecord.set('mp1Units',first);
+				hourcardGrossRecord.set('mp2Units',second);
 				hourcardGrossRecord.commit();
 				if (hourcardGrossRecord.get('contractType') == null) {
 					hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
