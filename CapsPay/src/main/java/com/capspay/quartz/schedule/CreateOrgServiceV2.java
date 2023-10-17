@@ -69,7 +69,7 @@ public class CreateOrgServiceV2 {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
-			authResponse = commonController.fmsAuthentication(jobType,paramId);						
+			authResponse = authenticate(paramId,jobType);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -343,5 +343,44 @@ public class CreateOrgServiceV2 {
 		return null;
 	}
 	
-
+	/**
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	private  AuthResponse authenticate(String paramId,String jobType) throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		Byte fmsId=3;
+		String propertyId="";
+		Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
+		if(tokenAndHrs != null) {
+		propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
+		}
+		try {
+			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+			Long propertyUniqueId=0L;
+			if(!"".equals(propertyId)){
+			propertyUniqueId=Long.valueOf(propertyId);
+			}
+			if(!"".equals(CommonUtil.nullCheck(authResponse.getAccessToken()))){
+				commonDao.updateToken("FMS",fmsId,authResponse.getAccessToken(),propertyUniqueId);
+			}
+		} catch (Exception e) {
+			commonDao.saveScheduleJobLog(paramId+"", jobType, "Error occurred in authenticate API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
+	}
+	
 }
