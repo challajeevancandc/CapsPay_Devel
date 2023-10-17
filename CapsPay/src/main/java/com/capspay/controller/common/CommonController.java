@@ -219,14 +219,15 @@ public class CommonController extends ErrorHandlingController {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
-			String token2="";
 			Byte fmsId=3;
 			String hours="";
 			String dbToken="";
+			String propertyId="";
 			Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
 			if(tokenAndHrs != null) {
 			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
 			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
+			propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
 			if("".equals(hours)){
 				hours="-1";
 				}
@@ -246,11 +247,15 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 				token=authResponse.getAccessToken();
+				Long propertyUniqueId=0L;
+				if(!"".equals(propertyId)){
+				propertyUniqueId=Long.valueOf(propertyId);
+				}
 				if("".equals(CommonUtil.nullCheck(token))) {
 					throw new Exception("EmptyToken");
 				}
 				else{		
-				commonDao.updateToken("FMS", fmsId,token);
+				commonDao.updateToken("FMS", fmsId,token,propertyUniqueId);
 				return authResponse;
 				}
 			} catch (Exception e) {
