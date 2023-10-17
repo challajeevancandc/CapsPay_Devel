@@ -30,6 +30,10 @@ AS
       --  variables
       IF isnull(@P_Aggregate_By, '') = ''
         SET @P_Aggregate_By = 'Timecard'
+
+		 IF isnull(@P_Is_Gtn, 0) = 1
+        SET @P_Aggregate_By = 'Invoice'
+
 		DROP TABLE IF EXISTS #tmp_cba
 		CREATE TABLE #tmp_cba(
 		report_name VARCHAR(10)
@@ -37,6 +41,8 @@ AS
 
 		INSERT INTO #tmp_cba
 		SELECT 'cba';
+
+		
 
       EXECUTE Capspay.rp_batch_entry_audit
         @P_Client_Id,            
