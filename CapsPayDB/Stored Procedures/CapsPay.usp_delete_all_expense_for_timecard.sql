@@ -10,17 +10,8 @@ BEGIN
         expcode VARCHAR(100)
     );
     DECLARE @sql NVARCHAR(MAX);
-
-
-
     SET @sql = N'INSERT INTO #tmp_expcode Select ''' + REPLACE(@P_Exp_Code, ', ', ''' Union All Select ''') + N'''';
-
-
-
     EXEC sp_executesql @sql;
-
-
-
     UPDATE t1
     SET t1.Is_Deleted = 1,
         t1.Updated_On = GETDATE(),
