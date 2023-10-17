@@ -99,6 +99,7 @@ public class TimecardGrossDto implements Serializable {
 	private BigDecimal hourlyOtRate = BigDecimal.ZERO;
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 	private BigDecimal payRate;
+	private int standBy = 0;
 	
 	
 	public Integer getIsCfwtExempt() {
@@ -795,6 +796,14 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setPayRate(BigDecimal payRate) {
 		this.payRate = payRate;
+	}
+
+	public int getStandBy() {
+		return standBy;
+	}
+
+	public void setStandBy(int standBy) {
+		this.standBy = standBy;
 	}	
 	
 }
