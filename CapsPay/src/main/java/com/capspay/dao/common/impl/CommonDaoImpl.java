@@ -227,8 +227,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	  public void updateToken(String appName,Byte appId,String token) { ExternalAppProperties tokenDetails=new
+	  public void updateToken(String appName,Byte appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
 	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
+	  tokenDetails.setExternalAppPropertyId(propertyId);
 	  tokenDetails.setExternalAppID(appId);
 	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
 	  tokenDetails.setIsDeleted(b); tokenDetails.setUpdatedByDATETIME(new Timestamp(System.currentTimeMillis()));

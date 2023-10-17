@@ -42,5 +42,5 @@ public interface CommonDao {
 
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
 	Map<String,Object> validateToken(String appName,Byte appId);
-	void updateToken(String appName,Byte appId,String token);
+	void updateToken(String appName,Byte appId,String token,Long propertyID);
 }
