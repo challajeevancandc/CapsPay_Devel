@@ -634,7 +634,7 @@ BEGIN
 		                                     @P_Is_Gtn_Process = 1,            -- bit
 		                                     @P_Is_Gtn = 1                     -- bit
 		END;
-
+		/*
 		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1052)
     BEGIN
         INSERT INTO #invoice_group_totals
@@ -669,7 +669,7 @@ BEGIN
 		                             @P_Is_Gtn_Process = 1,            -- bit
 		                             @P_Is_GTN = 1                     -- bit
 		END;
-
+		*/
 		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 990)
     BEGIN
         INSERT INTO #invoice_group_totals
