@@ -732,7 +732,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-			logHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 			logsHtg.setStep(methodName+"-ends");
 			logsHtg.setCreatedOn(new Date());
