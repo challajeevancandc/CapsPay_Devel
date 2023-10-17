@@ -323,9 +323,11 @@ AS
 					  tcd.G_Pension_Gross AS pensionGross,
 					  tcd.G_Pension_Units AS pensionUnits,
 					  CASE
-                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
 						ELSE ' '
-						END AS isMealCon
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -451,9 +453,11 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
 					  CASE
-                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
 						ELSE ' '
-						END AS isMealCon
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
@@ -581,9 +585,11 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
 					  CASE
-                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
 						ELSE ' '
-						END AS isMealCon
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
