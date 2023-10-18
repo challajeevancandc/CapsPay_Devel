@@ -242,10 +242,17 @@ public class ConsumerProcessService {
 		if(type == null) {
 			return;
 		} 
-		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN) || type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE) || type.equals(ApplicationConstants.QUEUE_TYPE_RPT) ||
-				type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT) || type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 			PreInvoiceBatchDataVO preInvoiceBatchData = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 			invoiceGroupId = preInvoiceBatchData.getResult().getInvoiceGroupId();	
+		}
+		else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE) || type.equals(ApplicationConstants.QUEUE_TYPE_RPT) ||
+				 type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+			PreInvoiceAuditDto invoiceGroupDtoData = mapper.readValue(messageData, PreInvoiceAuditDto.class);
+			invoiceGroupId = invoiceGroupDtoData.getInvoiceGroupId();	
+		}else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
+			List<PrintJobDto> printJobsList = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
+			invoiceGroupId = printJobsList.get(0).getInvoiceGroupId();	
 		}
 		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process for inv grp id: "+invoiceGroupId+" is: "+ message.getJMSMessageID(), null);
 		InvoiceGroupDto dto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
