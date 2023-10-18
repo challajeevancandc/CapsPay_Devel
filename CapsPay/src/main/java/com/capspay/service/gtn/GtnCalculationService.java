@@ -10,6 +10,7 @@ import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -24,6 +25,7 @@ import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -177,4 +179,8 @@ public interface GtnCalculationService {
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 	
 	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
+	
+	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
+	
+	List<GtnCalculatedTaxData> taxOverrideChanges (GtnGrossData gtnData, Long invoiceGroupId);
 }
