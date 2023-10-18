@@ -699,6 +699,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
 						expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 						if (expenseCode.getExpenseCode().equals("MIL")) {
+							if (CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId()) != 0) {
+								if (expenseDao.getMileageDetails(oneDaySagHeaderDto.getTimecardHeaderId())) {
+									continue;
+								}
+							}
 							if (oneDaySagHeaderDto.getMiles() == null) {
 								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMileage());
 							} else {
@@ -1111,7 +1116,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expCode.append(expCode.length() > 0 ? ", "+exp.getExpenseCode() : exp.getExpenseCode());
 					}
 					deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), expCode.toString());
-				}
+				}	
 				
 			}
 			
