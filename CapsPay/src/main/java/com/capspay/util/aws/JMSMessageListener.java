@@ -26,7 +26,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
@@ -46,6 +48,8 @@ public class JMSMessageListener implements MessageListener {
 	private Properties prop;
 	private Properties mailProp;
 	
+	@Autowired
+	CommonDao commonDao;
 	
 	public JMSMessageListener(ConsumerProcessService consumerProcessService) {
 		super();
@@ -55,17 +59,22 @@ public class JMSMessageListener implements MessageListener {
 
 	@Override
 	public void onMessage(Message message) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if (message instanceof TextMessage) {// we set the converter targetType to text
 			
 	        try {
-	        	logger.debug("Entry into onMessage " +message.getJMSMessageID());
+	        //	logger.debug("Entry into onMessage " +message.getJMSMessageID());
+	        	commonDao.saveAPILog(methodName, "msg_listener", "In JMSMessageListener with Message Id: "+message.getJMSMessageID(), null);
 	            String json = ((TextMessage) message).getText(); 
 	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
 	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
 	            messageVO.setMessageId(message.getJMSMessageID());
-	            logger.debug("Before calling process on message " +message.getJMSMessageID());
+	        //    logger.debug("Before calling process on message " +message.getJMSMessageID());
+	            commonDao.saveAPILog(methodName, "msg_listener", "Before calling process on message with Message Id: "+message.getJMSMessageID(), null);
 	            this.processOnMessage(message, messageVO);
-	            logger.debug("After calling process on message " +message.getJMSMessageID());
+	        //    logger.debug("After calling process on message " +message.getJMSMessageID());
+	            commonDao.saveAPILog(methodName, "msg_listener", "After calling process on message with Message Id: "+message.getJMSMessageID(), null);
+		           
 	        }
 	        catch (JMSException | IOException ex) {
 	        	try {
@@ -86,18 +95,21 @@ public class JMSMessageListener implements MessageListener {
 	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
 	        		String queueAttribute = queueAttributes.getJSONObject("queue_type").getString("Value");
 	        		if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)) {
-	        			logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+	        		//	logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+	        			commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process: "+message.getJMSMessageID(), null);
 	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
-						logger.debug("Message Id after consuming process" + message.getJMSMessageID());
+	        			commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process: "+message.getJMSMessageID(), null);	     		       
 						//message.acknowledge();
 	        		}else {
-	        			logger.debug("Message Id before acknowledging" + message.getJMSMessageID());
+	        		//	logger.debug("Message Id before acknowledging" + message.getJMSMessageID());
+	        			commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging: "+message.getJMSMessageID(), null);	     		       
 	        			message.acknowledge();
 	        		}
 					
 	        		
 				} catch (Exception e ) {
-					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 				}
 	           // throw new RuntimeException(ex);
 	        }
@@ -110,25 +122,31 @@ public class JMSMessageListener implements MessageListener {
 	
 	private void processOnMessage(Message message, MessageVO messageVO) throws JMSException {
 		String queueAttribute = null;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			String invoiceGroupId = "";
 			queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
 			if(messageVO.getMessageAttributes().keySet().contains(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP)) {
 				invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
 			}
-			logger.debug("******************************Invoice started consuming **************************************************" + invoiceGroupId);
+		//	logger.debug("******************************Invoice started consuming **************************************************" + invoiceGroupId);
+			commonDao.saveAPILog(methodName, "msg_listener", "****Invoice started consuming *******"+invoiceGroupId, null);
 			if(message != null && message.getJMSRedelivered() == false) {
-				logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+			//	logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+				commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
-				logger.debug("Message Id after consuming process" + message.getJMSMessageID());
+			//	logger.debug("Message Id after consuming process" + message.getJMSMessageID());
+				commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 			} else {
-				logger.debug("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
+			//	logger.debug("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
+				commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging in processonmessage for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 				message.acknowledge();
 			}
 			
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.debug("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
+		//	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		//	logger.debug("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
+			commonDao.saveAPILog(methodName, "Exception", "Message Id before acknowledging in processonmessage exception: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			message.acknowledge();
 		}
 
@@ -140,6 +158,7 @@ public class JMSMessageListener implements MessageListener {
 			    return new PasswordAuthentication(prop.getProperty("EMAIL_SVR_USER"), prop.getProperty("EMAIL_SVR_PWD"));  
 			      }  
 		};
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Session session=Session.getInstance(mailProp, auth);
 		MimeMessage jMessage = new MimeMessage(session);
 		try {
@@ -161,7 +180,9 @@ public class JMSMessageListener implements MessageListener {
 			Transport.send(jMessage);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		//	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Errored while retrieving message from Queue: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+			
 		} 
 	}
 	 
