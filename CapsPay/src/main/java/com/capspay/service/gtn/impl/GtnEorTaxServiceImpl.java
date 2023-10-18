@@ -29,6 +29,7 @@ import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
@@ -111,6 +112,29 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR);
+				
+				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
+				commonDao.saveAPILog(methodName, "EORTax", eorEmployeeHandlingFeeList.size()+" EOR Employee Handling Fee loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
+				
+				for (GtnNonSymmetryTaxDataDto eorNonSymmetryTaxDto : eorNonSymmetryTaxList)
+		        {
+		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
+		            {
+		            	if(eorNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && eorNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
+		            		eorNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
+		            	}
+		            }
+		        }
+				// Tax Override List
+				List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
+				List<TaxOverrideAmountDto> taxOverrideAmountDetails1 = new ArrayList<TaxOverrideAmountDto>();
+				if(taxOverrideAmountDetails.size() > 0) {					
+					for(TaxOverrideAmountDto taxDto : taxOverrideAmountDetails) {
+						if(taxDto.getEorEmployeeId().equals(grossRow.getEorEmployeeId())) {
+							taxOverrideAmountDetails1.add(taxDto);
+						}
+					}
+				}				
 				
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
@@ -195,20 +219,19 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setPayYearMonth(grossRow.getPayYearMonth());
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
+					if(taxOverrideAmountDetails1.size() > 0) {
+						gtnData.setTaxOverrideAmountList(taxOverrideAmountDetails1);
+					}					
 					if(!StringUtils.isEmpty(originalW4Paydate)) {
 						gtnData.setOrigW4PayDate(originalW4Paydate);
-					}
-					
-					
-					
-					
+					}					
 					int incrementPeriod = 0;
 			    	boolean usePayPeriod = false;
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
 					
 			    	// Load deductions
-			    	  gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
-			    	  List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
+			    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));					
+			    	List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
 			    	  
 					List<CanadaTaxsDto> deductioList = new ArrayList<CanadaTaxsDto>();
 					BigDecimal canadafitded = BigDecimal.ZERO;
@@ -533,6 +556,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 									}
 								}
 							}
+							
+							// Tax Override Amount Changes
+							gtnCalculationService.taxOverrideChanges(gtnData, invoiceGroupId);
 							
 							// Insert into PS_EOR_TAX
 							gtnCalculationService.saveEorTax(gtnData);
