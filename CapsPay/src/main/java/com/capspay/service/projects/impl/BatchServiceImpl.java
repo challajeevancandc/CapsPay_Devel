@@ -480,11 +480,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			for (BatchStatus bStatus : batchstatus) {
 				if (bStatus.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
 					isExisting = true;
+					break;
 				}
 			}	
 			if(isExisting) {
-				if(!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
-					throw new Exception ("Batch status can be either 'Open' or 'Unclaimed'");
+				if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
+						&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+					throw new Exception("Batch status can be either 'Open' or 'Unclaimed'");
 				}else {
 					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(),details.getProjectName())) {
 						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
