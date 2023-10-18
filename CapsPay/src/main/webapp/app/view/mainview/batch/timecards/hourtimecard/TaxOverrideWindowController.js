@@ -5,7 +5,10 @@
 		recquires : ['CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'],
 	timeacardHeaderId : null,
 	
-	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event){
+		var me = this;
+		me.lookupReference('netAmount').setValue(1000000.00);	//selectedRecord.data.netAmount
+	},
 	loadGridData : function(timecardHeaderId){
 	 	var me  = this;
 	 	me.timecardHeaderId = timecardHeaderId;
@@ -41,9 +44,10 @@
 		});
 	},
 		
-	onTaxOverrideClearBtnClick : function (){
+	onClearBtnClick : function (){
 		var me = this;
 		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
+		me.lookupReference('netAmount').setValue(0.00);
 		if(gridData.getSelectionModel().getSelection().length == 0){
 			for(var i=0;i< gridData.store.data.items.length;i++){
 				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
@@ -55,7 +59,7 @@
 		}
 	},
 		
-	  onTaxOverrideRefreshBtnClick : function(){
+	  onRefreshBtnClick : function(){
 		   var me  = this;
 			var paramsObject = {
 				timecardHeaderId : me.timecardHeaderId
@@ -86,7 +90,7 @@
 			    }
 		});
 	},
-	    onTaxOverrideSaveBtnClick : function(selectedRecord){
+	    onSaveBtnClick : function(selectedRecord){
 			var me =  this;
 			var listSelectedData = [];		
 			var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
@@ -110,7 +114,7 @@
 				jsonData : listSelectedData ,
 				success : function(response){
 					try{		
-            	       	me.onTaxOverrideRefreshBtnClick();
+            	       	me.onRefreshBtnClick();
 					}catch(ex){
 						var message = ex.message;
 						Ext.Msg.alert('Status', 'Exception: ' + message);
