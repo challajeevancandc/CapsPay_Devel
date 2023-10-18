@@ -163,6 +163,9 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
+import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.Sources;
@@ -295,27 +298,6 @@ public class FmsController extends ErrorHandlingController {
 	    return restTemplate;
 	}
 	
-	enum MoveTimecardsParams{	
-		timecardHeaderIds,
-		sourceBatchId,
-		targetBatchId,
-		updateUser,
-		source;
-	}
-	
-	enum DeleteTimecardsParams{
-		timecardHeaderIds, 
-		batchId, 
-		updateUser, 
-		source;
-	}
-	
-	enum GetTimecardDetailsParams{
-		timecardHeaderIds, 
-		updateUser, 
-		source;
-	}
-
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -4622,9 +4604,9 @@ try {
 			Integer updateUser = null;
 
 			try {
-				timecardHeaderId = (Long) getTimecardDetailsParams.get(DeleteTimecardsParams.timecardHeaderIds.toString());
-				updateUser = (Integer) getTimecardDetailsParams.get(DeleteTimecardsParams.updateUser.toString());
-				source = getTimecardDetailsParams.get(DeleteTimecardsParams.source.toString()).toString();
+				timecardHeaderId = (Long) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString());
+				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
+				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
 				throw new Exception("Incorrect values entered");
 			}
