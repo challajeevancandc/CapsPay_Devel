@@ -7,7 +7,7 @@
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event){
 		var me = this;
-		me.lookupReference('netAmount').setValue(1000000.00);	//selectedRecord.data.netAmount
+		me.lookupReference('netAmount').setValue(selectedRecord.data.netAmount);	
 	},
 	loadGridData : function(timecardHeaderId){
 	 	var me  = this;
