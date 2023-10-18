@@ -55,13 +55,13 @@ AS
           AND pbf.Effective_Date=(SELECT MAX(fee.Effective_Date)
 		  FROM CapsPay.Cl_Project_Batch_Fee fee
 		  WHERE pbf.Project_Batch_Fee_Id=fee.Project_Batch_Fee_Id
-		  AND fee.Is_Deleted=0  AND fee.Effective_Date<pb.Pay_Date
+		  AND fee.Is_Deleted=0  AND fee.Effective_Date<=pb.Pay_Date
 	   	  AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 		      THEN
             fee.Expiry_Date
 		 ELSE
-		 pb.Pay_Date
-		 END )>=pb.Pay_Date)
+		 DATEADD(DAY,1,pb.Pay_Date)
+		 END )>pb.Pay_Date)
           WHERE      pb.batch_id = @P_Batch_Id
 
           CREATE INDEX Ix_tmp_batch_fees_batch_id_fee_type_id

@@ -239,12 +239,19 @@ public class ConsumerProcessService {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Long invoiceGroupId = null;
 		Long batchId = null;
-		//logger.debug("Message Id in the consumer Process " + message.getJMSMessageID());
-		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process"+ message.getJMSMessageID(), null);
 		if(type == null) {
 			return;
 		} 
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN) || type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE) || type.equals(ApplicationConstants.QUEUE_TYPE_RPT) ||
+				type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT) || type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+			PreInvoiceBatchDataVO preInvoiceBatchData = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
+			invoiceGroupId = preInvoiceBatchData.getResult().getInvoiceGroupId();	
+		}
+		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process for inv grp id: "+invoiceGroupId+" is: "+ message.getJMSMessageID(), null);
+		InvoiceGroupDto dto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		
 		try {
+			if(dto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) {			
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();				
@@ -408,13 +415,19 @@ public class ConsumerProcessService {
 						throw e;
 					}
 					
-				}else {}
+				}else {
+					throw new Exception("Invoice is already in Queue");
+				}
 				
 			} 
 			if(message != null) {
 				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type"+ message.getJMSMessageID() ,null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 				message.acknowledge();
+			}
+			}
+			else {
+				throw new Exception("Invoice is already in Queue");
 			}
 		} catch (Exception e) {
 			if(message != null) {
