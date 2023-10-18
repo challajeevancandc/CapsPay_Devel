@@ -319,7 +319,9 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
-		
+		if(!"".equals(CommonUtil.nullCheck(token))) {
+		commonDao.saveScheduleJobLog(paramId, "invp", "Before creating or updating org in FMS for - "+token.substring(0,10));
+		}
 		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
