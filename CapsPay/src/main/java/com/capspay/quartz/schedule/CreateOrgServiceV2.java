@@ -69,16 +69,19 @@ public class CreateOrgServiceV2 {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
-			authResponse = authenticate(paramId,jobType);						
+			authResponse = commonController.fmsAuthentication(paramId,jobType);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
 		}
-		Integer userId =authResponse.getUserId();
+		Integer userId =32;
+			//	authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 
-		
+		if(!"".equals(CommonUtil.nullCheck(token))) {
+			commonDao.saveScheduleJobLog(paramId, "invp", "Before creating org in FMS for - "+token.substring(0,10));
+			}
 		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
 			Integer clientParentOrgId  = null;
@@ -221,7 +224,7 @@ public class CreateOrgServiceV2 {
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
 		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse.getStatusLine().getStatusCode() != 200) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "User "+userId+" failed to add in FMS "+organizationUnitId);
+			commonDao.saveScheduleJobLog(paramId, jobType, "User "+userId+" failed to add in FMS "+organizationUnitId+"- Reason :"+httpResponse.getStatusLine().getReasonPhrase());
 		}
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Added User "+userId+" Successfully in FMS "+organizationUnitId);
@@ -276,6 +279,9 @@ public class CreateOrgServiceV2 {
 						dataMap.get("items"),
 						new TypeReference<List<GetOrganizationsVO>>() { });
 			} 
+			else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Failed to getOrganizationsByExternalId  in FMS "+"- Reason :"+httpResponse.getStatusLine().getReasonPhrase());
+			}
 			
 		} catch (Exception e) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Error in getting organization details from FMS for externalId: "+externalId+"Exception Message1 :"+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
@@ -320,7 +326,7 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		if(!"".equals(CommonUtil.nullCheck(token))) {
-		commonDao.saveScheduleJobLog(paramId, "invp", "Before creating or updating org in FMS for - "+token.substring(0,10));
+		commonDao.saveScheduleJobLog(paramId, "invp", "Before updating org in FMS for - "+token.substring(0,10));
 		}
 		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
@@ -337,52 +343,12 @@ public class CreateOrgServiceV2 {
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
-			commonDao.saveScheduleJobLog(paramId, "invp", "Created org successfully in FMS for - "+organizationId);
+			commonDao.saveScheduleJobLog(paramId, "invp", "Updated org successfully in FMS for - "+organizationId);
 			return createOrgResponse.getId();
 		}else{
-			commonDao.saveScheduleJobLog(paramId, "invp", "Failed to create Org in FMS for - "+organizationId);
+			commonDao.saveScheduleJobLog(paramId, "invp", "Failed to Update Org in FMS for - "+organizationId+"- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
 		} //else condition is not required ? updateMissingOrganizationInfoInCapsPay()
 		return null;
-	}
-	
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	private  AuthResponse authenticate(String paramId,String jobType) throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		Byte fmsId=3;
-		String propertyId="";
-		Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
-		if(tokenAndHrs != null) {
-		propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
-		}
-		try {
-			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-			Long propertyUniqueId=0L;
-			if(!"".equals(propertyId)){
-			propertyUniqueId=Long.valueOf(propertyId);
-			}
-			if(!"".equals(CommonUtil.nullCheck(authResponse.getAccessToken()))){
-				commonDao.updateToken("FMS",fmsId,authResponse.getAccessToken(),propertyUniqueId);
-			}
-		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(paramId+"", jobType, "Error occurred in authenticate API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
 	}
 	
 }
