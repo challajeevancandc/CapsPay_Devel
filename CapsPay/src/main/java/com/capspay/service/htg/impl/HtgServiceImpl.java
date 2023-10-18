@@ -1057,7 +1057,9 @@ public class HtgServiceImpl implements HtgService
 		// Normal hours
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
-				
+				if(punchData.getStandBy()==1) {
+					punchData.setPayType("STBY");
+				}
 				if (prevMultiplier.compareTo(punchData.getMultiplier()) != 0 || !punchData.getPayType().equals(prevPayType) || isTravel != punchData.getIsTravel()) {
 					prevMultiplier = punchData.getMultiplier();
 					prevPayType = punchData.getPayType();
