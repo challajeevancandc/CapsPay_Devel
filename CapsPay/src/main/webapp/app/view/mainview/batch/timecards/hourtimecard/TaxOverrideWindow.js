@@ -13,11 +13,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 	modal : true,
 	autoShow : true,
 	closable : true,
-	width : 660,
+	width : 700,
 	height : 600,
 	title : 'Tax Override',
 	items :[{
-		
 	region : 'north',
 			xtype : 'grid',
 			modelName : 'CapsPay.model.timecard.TimecardWindow',
@@ -59,7 +58,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			text : 'Tax Override Id',
 			hidden : true,
 			align : 'right',
-			minWidth : 115,
+			minWidth : 120,
 			dataIndex : 'tcTaxOverrideId'
 		},{
 			text : 'Timecard Header Id',
@@ -67,7 +66,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			align : 'right',
 			minWidth : 135,
 			dataIndex : 'timecardHeaderId'
-		}]
+		},{
+			text : 'Tax Calculated On',
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			align : 'right',
+			minWidth : 130,
+			dataIndex : 'taxCalculatedOn'
+		},{
+			text : 'Tax with held On',
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			align : 'right',
+			minWidth : 130,
+			dataIndex : 'taxWithHeld'
+		}],
+		listeners : {
+			itemclick  : 'onGridRecordSelect'
+		},
 	},{
 	xtype : 'form',
 	flex : 1,
@@ -76,15 +90,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 	tbar:[{
 			xtype : 'button',
 			text : 'Save',
-			handler : 'onTaxOverrideSaveBtnClick'	
+			handler : 'onSaveBtnClick'	
 		},{
 			xtype : 'button',
 			text : 'Refresh',
-			handler : 'onTaxOverrideRefreshBtnClick',
+			handler : 'onRefreshBtnClick',
 		},{
 			xtype : 'button',
 			text : 'Clear',
-			handler : 'onTaxOverrideClearBtnClick'
-	}]
+			handler : 'onClearBtnClick'
+	    },'->',{
+		    xtype : 'displayfield',
+		    renderer : Ext.util.Format.numberRenderer('0.00'),
+			fieldLabel : 'Net Amount',
+			minWidth : 130,
+			align : 'right',
+			reference : 'netAmount',
+			value : '0.00'
+			}],
 	}]
 });

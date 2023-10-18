@@ -1,6 +1,7 @@
 package com.capspay.dto.timecard;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class TaxOverrideDto implements Serializable{
 	
@@ -10,6 +11,10 @@ public class TaxOverrideDto implements Serializable{
 	private String description;
 	private Long taxOverrideAmount;
 	private Integer updateUser; 
+	private BigDecimal taxWithHeld;
+	private BigDecimal netAmount;
+	private BigDecimal taxCalculatedOn;
+	
 	
 	public Integer getTcTaxOverrideId() {
 		return tcTaxOverrideId;
@@ -47,6 +52,24 @@ public class TaxOverrideDto implements Serializable{
 	}
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+	public BigDecimal getTaxWithHeld() {
+		return taxWithHeld;
+	}
+	public void setTaxWithHeld(BigDecimal taxWithHeld) {
+		this.taxWithHeld = taxWithHeld;
+	}
+	public BigDecimal getNetAmount() {
+		return netAmount;
+	}
+	public void setNetAmount(BigDecimal netAmount) {
+		this.netAmount = netAmount;
+	}
+	public BigDecimal getTaxCalculatedOn() {
+		return taxCalculatedOn;
+	}
+	public void setTaxCalculatedOn(BigDecimal taxCalculatedOn) {
+		this.taxCalculatedOn = taxCalculatedOn;
 	}
 	
 	
