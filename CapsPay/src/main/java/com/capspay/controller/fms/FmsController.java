@@ -1514,15 +1514,15 @@ public class FmsController extends ErrorHandlingController {
 		 		return responseListVo; 
 			}
 			if("".equals(CommonUtil.nullCheck(projectDto.getUpdateUser()+""))) {
-		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", projectDto.getUpdateUser().toString()); 
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", ""); 
 		 		responseListVo.setIsSuccess(0); 
-		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
+		 		responseListVo.setMessage(ApplicationConstants.Empty_UserId); 
 		 		return responseListVo; 
 		 	}
 		 	if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
-		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", projectDto.getUpdateUser().toString()); 
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", ""); 
 		 		responseListVo.setIsSuccess(0); 
-		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
+		 		responseListVo.setMessage(ApplicationConstants.Empty_UserId); 
 		 		return responseListVo; 
 		 	}
 		 	if("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
