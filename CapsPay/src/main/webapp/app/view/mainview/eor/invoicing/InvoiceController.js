@@ -137,8 +137,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
 				}
-				if( selectedRecord.data.isAutoMode == 'Y'  || invoiceGroupStatus.toUpperCase() == 'ERRORED'   ||  invoiceGroupStatus.toUpperCase()  == "QUEUE"
-				    || invoiceGroupStatus == 'Processed-cp'|| invoiceGroupStatus.toUpperCase() == "RUNNING"  || selectedRecord.data.batchType  == "Reissue-Checks"){
+				if( selectedRecord.data.isAutoMode == 'Y'  || invoiceGroupStatus.toUpperCase() == 'ERRORED'   ||  invoiceGroupStatus.toUpperCase()  == "QUEUE" || selectedRecord.data.approvalStatus == 'Approved'
+				    || invoiceGroupStatus == 'Processed-cp(H)'|| invoiceGroupStatus.toUpperCase() == "RUNNING"  || selectedRecord.data.batchType  == "Reissue-Checks"){
 				    me.lookupReference('approvebtn').disable();					
 				}else{
 				    me.lookupReference('approvebtn').enable();
@@ -2610,6 +2610,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			},
 			onApproveBtnClick: function (){
 				    var me = this;
+				    var count =0;
 				    var invGrpIdList = [{}];
 				    invGrpIdList.length = 0;
                     var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -2623,9 +2624,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}else if(selectedRecord[i].data.approvalStatus == 'Approved'){
 						Ext.Msg.alert('Error', "Can not approve batch that is already approved");
 					}else{
-						invGrpIdList[i] = selectedRecord[i].id
+						invGrpIdList[i] = selectedRecord[i].id;
+						count++;
 					}
-				}if(invGrpIdList.length == selectedRecord.length){
+				}if(count== selectedRecord.length){
 					var getApproveStore = me.getStore('saveApproved');
 				    getApproveStore.getProxy().setExtraParams({
 					updateBy : Helper.getLoginUserId(),
