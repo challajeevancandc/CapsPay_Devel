@@ -240,6 +240,7 @@ public class ConsumerProcessService {
 		ObjectMapper mapper = new ObjectMapper();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Long invoiceGroupId = null;
+		InvoiceGroupDto invGrpDto = new InvoiceGroupDto();
 		Long batchId = null;
 		if(type == null) {
 			return;
@@ -257,10 +258,12 @@ public class ConsumerProcessService {
 			invoiceGroupId = printJobsList.get(0).getInvoiceGroupId();	
 		}
 		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process for inv grp id: "+invoiceGroupId+" is: "+ message.getJMSMessageID(), null);
-		InvoiceGroupDto dto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		if(invoiceGroupId!=null) {
+			invGrpDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		}
 		
 		try {
-			if(dto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) {			
+			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) || type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {			
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
