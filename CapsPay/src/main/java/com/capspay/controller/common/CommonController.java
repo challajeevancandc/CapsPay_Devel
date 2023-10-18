@@ -277,10 +277,14 @@ public class CommonController extends ErrorHandlingController {
 				headers.put("Accept", "application/json");
 				HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
-
+				if(httpResponse.getStatusLine().getStatusCode() == 200) {
+				
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
+				}else {
+					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
 				throw e;
