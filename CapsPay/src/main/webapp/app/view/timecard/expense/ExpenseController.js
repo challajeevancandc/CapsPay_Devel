@@ -800,6 +800,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					try {
 						var obj = Ext.decode(response.responseText);
 						if(obj.msg!=null){
+							me.resetToDefaults();
+							me.getExpenseList(me.timecardHeaderId);
 							Ext.Msg.alert(obj.status, obj.msg);
 					   }
 					} catch (ex) {
