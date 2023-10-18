@@ -3014,7 +3014,20 @@ public class FmsController extends ErrorHandlingController {
 			 responseListVo.add(responseVo);
 			 return responseListVo;
 		 }
-		  
+		  if("".equals(CommonUtil.nullCheck(projectUserList.getUpdateUser()+""))) {
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", ""); 
+		 		responseVo.setIsSuccess(0); 
+		 		responseVo.setMessage(ApplicationConstants.Empty_UserId); 
+		 		responseListVo.add(responseVo);
+		 		return responseListVo; 
+		 	}
+		 if(CommonUtil.nullCheck(projectUserList.getUpdateUser())==0) {
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", ""); 
+		 		responseVo.setIsSuccess(0); 
+		 		responseVo.setMessage(ApplicationConstants.Empty_UserId); 
+		 		responseListVo.add(responseVo);
+		 		return responseListVo; 
+		 	}
 		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
 			 SecurityUserDto user = new SecurityUserDto();
