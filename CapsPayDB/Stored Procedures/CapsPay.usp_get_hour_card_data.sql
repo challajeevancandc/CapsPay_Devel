@@ -108,7 +108,7 @@ AS
 					  tcg.G_Mp1units AS mp1Units,
 					  tcg.G_Mp2units AS mp2Units,
 					   CASE
-                        WHEN tcg.G_Mp1units IS NOT NULL AND tcg.G_Mp2units IS NOT NULL THEN CONCAT(tcg.G_Mp1units,' / ',tcg.G_Mp2units) 
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,' / ',tcg.G_Mp2units) 
 						ELSE ' '
 						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
