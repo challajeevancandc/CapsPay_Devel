@@ -694,7 +694,7 @@ AS
 		Begin
 		SELECT 
 		#tmp_final.idInvoice_group AS Invoice_Group_Id,
-		992 AS Report_Id,
+		762 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary' as SP_Name,
 		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
 		1 AS Sub_Report_Id

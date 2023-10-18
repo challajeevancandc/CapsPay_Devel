@@ -897,7 +897,7 @@ AS
 
 		SELECT 
 		t1.idinvoice_group AS Invoice_Group_Id,
-		762 AS Report_Id,
+		992 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary_bmp' as SP_Name,
 		(ISNULL(t1.taxable_gross,0)+ISNULL(t1.taxable_vacation,0)+ISNULL(t1.taxable_holiday,0)+ISNULL(t1.corporate_gross,0)+ISNULL(t1.corporate_vacation,0)+ISNULL(t1.corporate_holiday,0)+ISNULL(t1.amount,0)) AS Invoice_Total,
 		1 AS Sub_Report_Id
