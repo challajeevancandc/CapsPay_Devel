@@ -74,13 +74,14 @@ public class CreateOrgServiceV2 {
 				throw new AuthenticationException();
 			}
 		}
-		Integer userId =32;
-			//	authResponse.getUserId();
+		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 
 		if(!"".equals(CommonUtil.nullCheck(token))) {
-			commonDao.saveScheduleJobLog(paramId, "invp", "Before creating org in FMS for - "+token.substring(0,10));
+			commonDao.saveScheduleJobLog(paramId, "invp", "Token Before creating org in FMS for - "+token.substring(0,10));
+			commonDao.saveScheduleJobLog(paramId, "invp", "userId Before creating org in FMS for - "+userId);
+			
 			}
 		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
