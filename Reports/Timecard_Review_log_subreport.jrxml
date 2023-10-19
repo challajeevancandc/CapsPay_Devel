@@ -5,7 +5,7 @@
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_timecard_review_log $P{batchId}]]>
+		<![CDATA[EXEC CapsPay.rp_timecard_review_log $P{batchId},0]]>
 	</queryString>
 	<field name="Upload_File_Name" class="java.lang.String"/>
 	<field name="step" class="java.lang.String"/>
