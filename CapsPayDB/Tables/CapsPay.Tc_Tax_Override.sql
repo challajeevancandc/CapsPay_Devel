@@ -7,7 +7,7 @@ CREATE TABLE CapsPay.Tc_Tax_Override
     Is_Deleted BIT NOT NULL CONSTRAINT [DF_Tc_Tax_Override_Is_Deleted]
         DEFAULT ((0)),
     Created_By INT,
-    Calculated_On DECIMAL(18, 2),
+    Calculated_Tax DECIMAL(18, 2),
     [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
     [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
         CONSTRAINT PK_Tc_Tax_Override
