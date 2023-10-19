@@ -10,6 +10,7 @@ public class ContractUnionComboDto implements Serializable {
 	private Integer unionLocalId;
 	private String unionId;
 	private String description;
+	private Integer isDispalyMP;
 
 	public Integer getContractUnionId() {
 		return contractUnionId;
@@ -41,6 +42,14 @@ public class ContractUnionComboDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Integer getIsDispalyMP() {
+		return isDispalyMP;
+	}
+
+	public void setIsDispalyMP(Integer isDispalyMP) {
+		this.isDispalyMP = isDispalyMP;
 	}
 
 }

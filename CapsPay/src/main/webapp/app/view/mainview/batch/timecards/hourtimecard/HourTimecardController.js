@@ -1303,7 +1303,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
-		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399'){
+		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399' &&  me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP==1){
 					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 0) {
 						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
 						me.lookupReference('mp1Units').focus();
@@ -2103,6 +2103,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	getPayTypeDetailByPayType : function(record,field, e) {
 		var me = this;
 		var unionLocalCombo=me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId;
+		var isDisplayMp=me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP;
 		if (me.lookupReference('payTypeTxtField').getValue() != "") {
 			var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
 				'payType' : me.lookupReference('payTypeTxtField').getValue()
@@ -2140,7 +2141,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						} else {
 							me.lookupReference('pensionHoursField').disable();
 						}
-						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399') {
+						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
 							me.lookupReference('mp1Units').show();
 							me.lookupReference('mp2Units').show();
 						} else {

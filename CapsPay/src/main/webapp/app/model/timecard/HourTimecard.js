@@ -192,10 +192,12 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	},{
 		name:'agentName',
 		type:'string'
-	},
-	{
+	},{
 		name:'agentAddress',
 		type:'string'
+	},{
+		name:'isDispalyMP',
+		type:'int'
 	}]
 
 });
