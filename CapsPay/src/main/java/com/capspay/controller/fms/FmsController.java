@@ -3892,7 +3892,7 @@ try {
 				payrollInput.setPayrollInputSent(employeeDDDataList);
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+FileStatusEnum.DD_Errored.getStatus()+" for this SSN : "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | due to validation errors : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+FileStatusEnum.DD_Errored.getStatus()+" for this SSN : "+ssn.substring(5,9)+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | due to validation errors : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage;
 			}else {
 				List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
