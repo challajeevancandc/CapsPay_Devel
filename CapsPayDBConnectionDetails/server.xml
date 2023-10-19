@@ -58,7 +58,7 @@
 		name="jdbc/capspayAdmin" 
 		password="password1" 
 		type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://DBServerName;DatabaseName=dbName"
+		url="jdbc:jtds:sqlserver://DBServerName;DatabaseName=dbName;useLOBs=false"
 		username="username1"
 		factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
 		removeAbandonedOnBorrow="true"
@@ -68,8 +68,7 @@
 		timeBetweenEvictionRunsMillis="60000"
 		validationQuery="SELECT 1"
 		testWhileIdle="true"
-          useLOBs="false"
-	/>
+         	/>
 
 	<Resource 
 		auth="Container" 
@@ -87,7 +86,7 @@
 		name="jdbc/capspayReport" 
 		password="password2"
 		type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://DBServerName;DatabaseName=dbName"
+		url="jdbc:jtds:sqlserver://DBServerName;DatabaseName=dbName;useLOBs=false"
 		username="username2" 
 		factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
 		removeAbandonedOnBorrow="true"
@@ -97,8 +96,7 @@
 		timeBetweenEvictionRunsMillis="60000"
 		validationQuery="SELECT 1"
 		testWhileIdle="true"
-          useLOBs="false"
-         
+             
 	/>
 
      <Resource
@@ -117,7 +115,7 @@
           name="jdbc/capspaySubmitReport"
           password="password3"
           type="javax.sql.DataSource"
-          url="jdbc:jtds:sqlserver://DBRPTServerName;DatabaseName=dbrptName"
+          url="jdbc:jtds:sqlserver://DBRPTServerName;DatabaseName=dbrptName;useLOBs=false"
           username="username3"              
           defaultTransactionIsolation="READ_UNCOMMITTED"
           factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
@@ -128,8 +126,7 @@
           timeBetweenEvictionRunsMillis="60000"
           validationQuery="SELECT 1"
           testWhileIdle="true"
-          useLOBs="false"
-     />
+        />
 
   </GlobalNamingResources>
 
