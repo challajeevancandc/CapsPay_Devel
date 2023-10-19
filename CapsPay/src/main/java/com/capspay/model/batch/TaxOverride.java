@@ -1,6 +1,7 @@
 package com.capspay.model.batch;
         
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -27,10 +28,14 @@ public class TaxOverride implements Serializable {
 	private Integer taxTypeId;
 	
 	@Column (name = "Tax_Override_Amount")
-	private Long taxOverrideAmount;
+	private BigDecimal taxOverrideAmount;
 	
 	@Column(name = "Created_By")
 	private Integer updateUser;
+	
+	@Column(name = "Calculated_Tax")
+	private BigDecimal calculatedTax;
+	
 
 	public Integer getTcTaxOverrideId() {
 		return tcTaxOverrideId;
@@ -56,11 +61,11 @@ public class TaxOverride implements Serializable {
 		this.taxTypeId = taxTypeId;
 	}
 
-	public Long getTaxOverrideAmount() {
+	public BigDecimal getTaxOverrideAmount() {
 		return taxOverrideAmount;
 	}
 
-	public void setTaxOverrideAmount(Long taxOverrideAmount) {
+	public void setTaxOverrideAmount(BigDecimal taxOverrideAmount) {
 		this.taxOverrideAmount = taxOverrideAmount;
 	}
 
@@ -76,9 +81,11 @@ public class TaxOverride implements Serializable {
 		return serialVersionUID;
 	}
 
-	
+	public BigDecimal getCalculatedTax() {
+		return calculatedTax;
+	}
+
+	public void setCalculatedTax(BigDecimal calculatedTax) {
+		this.calculatedTax = calculatedTax;
+	}	
 }
-
-	
-	
-

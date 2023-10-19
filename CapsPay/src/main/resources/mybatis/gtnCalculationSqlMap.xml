@@ -904,5 +904,8 @@
 		Bank_Id = #{bankId}
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	</update>
-    </mapper>
-
+	
+	<select id="getTaxOverrideAmountList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TaxOverrideAmountDto">
+		EXEC CapsPay.usp_get_tax_override_details_by_invoice_group_id #{invoiceGroupId};
+	</select>	
+</mapper>

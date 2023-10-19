@@ -97,15 +97,14 @@
 			for(var i=0;i<gridData.length;i++){
 				var selectedData = {};
 				if(gridData[i].data.taxOverrideAmount != 0){
-				selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
-				selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
-				selectedData.taxTypeId = gridData[i].data.taxTypeId;
-				selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
-				selectedData.updateUser = Helper.getLoginUserId();
-				listSelectedData.push(selectedData);}
-			
-				
-		}
+					selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
+					selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
+					selectedData.taxTypeId = gridData[i].data.taxTypeId;
+					selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
+					selectedData.updateUser = Helper.getLoginUserId();
+					listSelectedData.push(selectedData);
+				}				
+			}
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
 				url :'hourTimecardController/saveOrUpdateTaxOverrideAmount',
@@ -123,8 +122,8 @@
 				failure : function(response){
 					if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
+					}
 				}
-			}
-		});	
-	}
-	});
+		    });	
+		}
+});

@@ -46,6 +46,7 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.timecard.DeductionDto;
@@ -956,5 +957,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId",invoiceGroupId);
 		params.put("bankId",bankId);
 		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", params);
+	}
+	
+	@Override
+	public List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId){
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getTaxOverrideAmountList", invoiceGroupId);
 	}
 }

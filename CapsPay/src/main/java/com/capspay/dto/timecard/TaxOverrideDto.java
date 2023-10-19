@@ -9,7 +9,7 @@ public class TaxOverrideDto implements Serializable{
 	private Long timecardHeaderId;
 	private Integer  taxTypeId;
 	private String description;
-	private Long taxOverrideAmount;
+	private BigDecimal taxOverrideAmount = BigDecimal.ZERO;
 	private Integer updateUser; 
 	private BigDecimal taxWithHeld;
 	private BigDecimal netAmount;
@@ -41,10 +41,10 @@ public class TaxOverrideDto implements Serializable{
 	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
-	public Long getTaxOverrideAmount() {
+	public BigDecimal getTaxOverrideAmount() {
 		return taxOverrideAmount;
 	}
-	public void setTaxOverrideAmount(Long taxOverrideAmount) {
+	public void setTaxOverrideAmount(BigDecimal taxOverrideAmount) {
 		this.taxOverrideAmount = taxOverrideAmount;
 	}
 	public Integer getUpdateUser() {
