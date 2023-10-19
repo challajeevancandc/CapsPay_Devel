@@ -2764,7 +2764,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
 		coordinatorsEmails.add("Fms.Tech@CastandCrew.com");
-		if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE") || serverEnvironment.equals("PROD")) {
+		if (serverEnvironment.equals("INT-UAT") || serverEnvironment.equals("STAGE") || serverEnvironment.equals("PROD")) {
 			coordinatorsEmails.add("showard@capspayroll.com");
 		}
 		if (serverEnvironment.equals("PROD")) {
