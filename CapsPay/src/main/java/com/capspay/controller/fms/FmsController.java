@@ -1364,35 +1364,35 @@ public class FmsController extends ErrorHandlingController {
 									        }
 											if (onBoardingDDDataDto3.getIsDDSkipped() == 1){
 												testSSN.add(onBoardingDDDataDto3.getSsn());
-												batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+":"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+":"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 											}else if(onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
-												batchDao.saveFileReviewLog(fileInputId, "DD Review Required :"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+												batchDao.saveFileReviewLog(fileInputId, "DD Review Required :"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 											}
 											for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
 												if(!ddDetailsList.getComments().isEmpty()){
-													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												}
 												String effectiveDate = ddDetailsList.getEffectiveDate();
 												String terminationDate = ddDetailsList.getTerminationDate();
 												if(terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
 													onBoardingDDDataDto3.setIsDirectDepositActive(0);
 												}else if(terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}
 												if(terminationDate == null && effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
 													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
 												}else if(terminationDate == null && effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 5)){
-													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}
 											}																
 										}else {
 											String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()) : onBoardingDDDataDto3.getSsn().substring(5, 9);
-											batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+ssnErrorMsg+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+											batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+ssnErrorMsg+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 											for(OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
 												if(!ddDetailsList.getComments().isEmpty()){
-													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn()+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												}
 											}
 										}						
@@ -3870,7 +3870,7 @@ try {
 				payrollInput.setPayrollInputSent(consolidatedDDPayload);
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+errorMessage+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+errorMessage+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage;
 			}
 			
@@ -3878,11 +3878,11 @@ try {
 			String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
 			payrollInput.setPayrollInputSent(consolidatedDDPayload);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus()+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 			if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
 				eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
 			errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
@@ -3892,7 +3892,7 @@ try {
 				payrollInput.setPayrollInputSent(employeeDDDataList);
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+FileStatusEnum.DD_Errored.getStatus()+" for this SSN : "+ssn.substring(5,9)+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | due to validation errors : "+errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+FileStatusEnum.DD_Errored.getStatus()+" due to validation errors : "+errorMessage+" | SSN : "+ssn.substring(5,9)+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage;
 			}else {
 				List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
