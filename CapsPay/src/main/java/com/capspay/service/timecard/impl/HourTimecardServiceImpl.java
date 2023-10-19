@@ -835,8 +835,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							// Setting defaults - as these are required for CREW TC
 							timecardGrossDto.setBenefitHourlyScaleRate(new BigDecimal(0)); // change
 							timecardGrossDto.setHourlyScaleRate(new BigDecimal(0)); // change
-							timecardGrossDto.setMp1Units(0);
-							timecardGrossDto.setMp2Units(0);
+							//timecardGrossDto.setMp1Units(0);
+							//timecardGrossDto.setMp2Units(0);
 							timecardGrossDto.setIsForce(0);
 							timecardGrossDto.setMultiplier(hourTimecardGross.getMultiplier());
 							timecardGrossDto.setIsFringeable(hourTimecardGross.getIsFringeable());
@@ -846,8 +846,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
 							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
 							timecardGrossDto.setIsCfwtExempt(hourTimecardGross.getIsCwftExempt());
-							timecardGrossDto.setMp1Units(hourTimecardDto.getMp1Units());
-							timecardGrossDto.setMp2Units(hourTimecardDto.getMp2Units());
+							timecardGrossDto.setMp1Units(hourTimecardGross.getMp1Units());
+							timecardGrossDto.setMp2Units(hourTimecardGross.getMp2Units());
 							
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
@@ -860,8 +860,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setPensionUnits(hourTimecardGross.getPensionUnits());
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
-							timecardGross.setMp1Units(timecardGrossDto.getMp1Units());
-							timecardGross.setMp2Units(timecardGrossDto.getMp2Units());
+							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
+							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
 							saveOrUpdateTimecardGross(timecardGross);
 						}
 					}

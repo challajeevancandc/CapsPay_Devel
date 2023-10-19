@@ -1043,7 +1043,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
-					hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
+					//hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
 
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
