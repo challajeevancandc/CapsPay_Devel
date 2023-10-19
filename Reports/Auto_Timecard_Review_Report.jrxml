@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Auto_timecard_review" pageWidth="842" pageHeight="1155" whenNoDataType="BlankPage" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ca760365-af79-43dd-9277-45fa07ec3d41">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="534"/>
+	<property name="ireport.y" value="431"/>
 	<subDataset name="Review_log" whenResourceMissingType="Error" uuid="b5b7c53c-e632-4cdd-a965-fb963e24d921">
 		<parameter name="batchid" class="java.lang.String"/>
 		<queryString>
@@ -248,19 +248,9 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_Detail_review_log.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
-		<band height="51">
-			<subreport>
-				<reportElement uuid="ae73c450-50e5-4409-b8b5-aef5d4f68b46" x="0" y="0" width="554" height="50"/>
-				<subreportParameter name="batchId">
-					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "DD_review_log_subreport.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
 		<band height="50">
 			<subreport>
-				<reportElement uuid="65d3e462-a5fa-45bb-8234-d1af4248b7c7" x="2" y="0" width="553" height="50"/>
+				<reportElement uuid="65d3e462-a5fa-45bb-8234-d1af4248b7c7" x="1" y="0" width="553" height="50"/>
 				<subreportParameter name="batchId">
 					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
