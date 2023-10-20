@@ -52,7 +52,7 @@ public class StateMinCallServiceImpl extends ConcurrencyControllServiceUtility i
 			Integer isExistingcount = 0;
 			
 			//Checking Duplicates
-			if ((stateMinCallDto.getDeleted() == 0)) {
+			if ((stateMinCallDto.getDeleted() == 0) && (stateMinCallDto.getStateMinCallId() == null || stateMinCallDto.getStateMinCallId() == 0  )) {
 				isExistingcount = stateMinCallDao.checkStateMinCallExistsOrNot(stateMinCallDto.getUnionLocalId(), stateMinCallDto.getStateCode(), stateMinCallDto.getLocationId(), stateMinCallDto.getEffectiveDate());
 			}
 			if (isExistingcount > 0) {

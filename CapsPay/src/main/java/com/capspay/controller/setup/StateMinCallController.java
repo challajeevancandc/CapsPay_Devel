@@ -52,7 +52,7 @@ public class StateMinCallController extends ErrorHandlingController {
 			stateMinCallDto = this.stateMinCallService.saveOrUpdateStateMinCall(stateMinCallDto);
 			if (stateMinCallDto.getUpdateCount() == -1) {
 				// Message if record already exists
-				stateMinCallDto.setMessage("The minimum call hours already exists for the selected state and locality - can not add.");
+				stateMinCallDto.setMessage("The minimum call hours already exists for the selected State/Locality and Effective Date - can not add.");
 			}else {
 				stateMinCallDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
