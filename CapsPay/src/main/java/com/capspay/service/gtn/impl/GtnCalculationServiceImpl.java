@@ -1376,7 +1376,6 @@ import com.capspay.dao.common.CommonDao;
 		return invoiceGroupIds;	
 		
 	}
-}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)

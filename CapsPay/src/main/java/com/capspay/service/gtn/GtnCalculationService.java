@@ -174,7 +174,5 @@ public interface GtnCalculationService {
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 
-	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
-
 	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 }
