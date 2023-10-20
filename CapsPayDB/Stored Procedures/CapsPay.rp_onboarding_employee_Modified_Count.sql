@@ -3,8 +3,9 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]   @P_Batch_Id BIGINT,
-	@P_Employee_Type BIT , --0 -Onboarding Employess,1-Direct Depostit Employees
+CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]
+    @P_Batch_Id BIGINT,
+    @P_Employee_Type BIT, --0 -Onboarding Employess,1-Direct Depostit Employees
     @P_Output_Id INT
 AS
 SET NOCOUNT ON;
@@ -34,7 +35,7 @@ BEGIN
         eorEmployeeId VARCHAR(100),
         isReviewRequired BIT,
         isSkipped BIT,
-		fileType VARCHAR(5)
+        fileType VARCHAR(5)
     );
     DROP TABLE IF EXISTS #pdfPageNumber;
     CREATE TABLE #pdfPageNumber
@@ -65,8 +66,8 @@ BEGIN
     WHERE pb.Batch_Id = @P_Batch_Id
           AND cpinp.Payroll_Input IS NOT NULL;
 
-		  --IF(@P_Employee_Type=0) 
-		  --BEGIN          
+    --IF(@P_Employee_Type=0) 
+    --BEGIN          
     DECLARE @count INT =
             (
                 SELECT COUNT(1)FROM #payroll_list
@@ -89,7 +90,7 @@ BEGIN
             eorEmployeeId,
             isReviewRequired,
             isSkipped,
-			fileType
+            fileType
         )
         SELECT ssn,
                employeeStatus,
@@ -99,7 +100,7 @@ BEGIN
                eorEmployeeId,
                isReviewRequired,
                isSkipped,
-			   'W4'
+               'W4'
         FROM
             OPENJSON(@json, '$.w4FormDto')
             WITH
@@ -122,7 +123,7 @@ BEGIN
                eorEmployeeId,
                isReviewRequired,
                isSkipped,
-			   'I9'
+               'I9'
         FROM
             OPENJSON(@json, '$.i9FormDto')
             WITH
@@ -136,16 +137,16 @@ BEGIN
                 isReviewRequired INT '$.isReviewRequired',
                 isSkipped INT '$.isSkipped'
             )
-			UNION ALL
-            SELECT ssn,
-                NULL AS employeeStatus,
+        UNION ALL
+        SELECT ssn,
+               NULL AS employeeStatus,
                lastName,
                firstName,
                middleInitial,
                NULL AS eorEmployeeId,
                isReviewRequired,
                isSkipped,
-			   'DD'
+               'DD'
         FROM
             OPENJSON(@json, '$.ddFormDto')
             WITH
@@ -163,7 +164,7 @@ BEGIN
         SET @j = @j + 1;
 
     END;
-	
+
     DECLARE @count2 INT =
             (
                 SELECT COUNT(1)FROM #payroll_list
@@ -201,14 +202,19 @@ BEGIN
 
     END;
 
-    IF (@P_Output_Id = 1 AND @P_Employee_Type=0)
+    IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
         SELECT DISTINCT
                CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
                UPPER(lastName) AS lastName,
                UPPER(firstName) AS firstName,
                UPPER(middleInitial) AS middleInitial,
-               UPPER(CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), ''))) AS employeeName,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(lastName, ', '), ''),
+                               ISNULL(firstName, ''),
+                               ISNULL(CONCAT(' ', middleInitial), '')
+                           )
+                    ) AS employeeName,
                CASE
                    WHEN
                    (
@@ -219,7 +225,7 @@ BEGIN
                    ELSE
                        'Y'
                END AS needReview,
-               emp.fileType ,
+               emp.fileType,
                CASE
                    WHEN
                    (
@@ -233,11 +239,27 @@ BEGIN
                CASE
                    WHEN eorEmployeeId IS NULL THEN
                        'Y'
+                   WHEN eorEmployeeId IS NULL
+                        AND ssn IN
+                            (
+                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NOT NULL
+                            ) THEN
+                       'Y'
+                   WHEN eorEmployeeId IS NOT NULL
+                        AND ssn IN
+                            (
+                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NULL
+                            ) THEN
+                       'Y'
                    ELSE
                        'N'
                END AS newEmployee,
                CASE
-                   WHEN eorEmployeeId IS NOT NULL THEN
+                   WHEN eorEmployeeId IS NOT NULL
+                        AND ssn NOT IN
+                            (
+                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NULL
+                            ) THEN
                        'Y'
                    ELSE
                        'N'
@@ -246,11 +268,11 @@ BEGIN
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-			WHERE emp.fileType != 'DD' ;
+        WHERE emp.fileType != 'DD';
 
     END;
-   
-   ELSE IF (@P_Output_Id = 2 AND @P_Employee_Type=0)
+
+    ELSE IF (@P_Output_Id = 2 AND @P_Employee_Type = 0)
     BEGIN
 
         DECLARE @totalOnboardedEmployees INT;
@@ -264,20 +286,32 @@ BEGIN
         FROM #emp_list
         WHERE eorEmployeeId IS NULL;
 
-        SELECT @updatedEmployee = COUNT(DISTINCT eorEmployeeId)
-        FROM #emp_list
-        WHERE eorEmployeeId IS NOT NULL;
-
+        SELECT @updatedEmployee = COUNT(*)
+        FROM
+        (
+            SELECT DISTINCT
+                   emp.lastName,
+                   emp.firstName,
+                   emp.ssn
+            FROM #emp_list emp
+            WHERE emp.eorEmployeeId IS NOT NULL
+                  AND emp.fileType = 'I9'
+            INTERSECT
+            SELECT DISTINCT
+                   emp.lastName,
+                   emp.firstName,
+                   emp.ssn
+            FROM #emp_list emp
+            WHERE emp.eorEmployeeId IS NOT NULL
+                  AND emp.fileType = 'W4'
+        ) a;
         SELECT @totalOnboardedEmployees AS totalOnboardedEmployees,
                @newEmployee AS newEmployee,
                @updatedEmployee AS updatedEmployee;
     END;
-	ELSE
-    
-    IF (@P_Output_Id = 1 AND @P_Employee_Type=1)
+    ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
-        SELECT 
-               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+        SELECT CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
                lastName,
                firstName,
                middleInitial,
@@ -313,43 +347,46 @@ BEGIN
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-				WHERE emp.fileType = 'DD' ;
+        WHERE emp.fileType = 'DD';
 
     END;
-    IF (@P_Output_Id = 2 AND @P_Employee_Type=1)
+    IF (@P_Output_Id = 2 AND @P_Employee_Type = 1)
     BEGIN
 
-	DECLARE @DDsuccessfully_ingested INT
-    DECLARE @totalcount int
-	DECLARE @DDskipped INT;
-	DECLARE @DDreviewRequired INT;
+        DECLARE @DDsuccessfully_ingested INT;
+        DECLARE @totalcount INT;
+        DECLARE @DDskipped INT;
+        DECLARE @DDreviewRequired INT;
 
-	SELECT @DDsuccessfully_ingested=COUNT(Source_Id) FROM CapsPay.File_Review_Log 
-	WHERE Source_Id=@P_Batch_Id
-	AND Process_Type='DD Completed'
+        SELECT @DDsuccessfully_ingested = COUNT(Source_Id)
+        FROM CapsPay.File_Review_Log
+        WHERE Source_Id = @P_Batch_Id
+              AND Process_Type = 'DD Completed';
 
-	SELECT @totalcount = COUNT(DISTINCT ssn)
-        FROM #emp_list ;
+        SELECT @totalcount = COUNT(DISTINCT ssn)
+        FROM #emp_list;
 
-	SELECT @DDskipped = COUNT(DISTINCT ssn)
-        FROM #emp_list WHERE isSkipped=1;
+        SELECT @DDskipped = COUNT(DISTINCT ssn)
+        FROM #emp_list
+        WHERE isSkipped = 1;
 
-		
-	SELECT @DDreviewRequired = COUNT(DISTINCT ssn)
-        FROM #emp_list WHERE isReviewRequired=1;
 
-		SELECT @totalcount AS Total_Employees,
-		@DDsuccessfully_ingested AS successfully_ingested,
-		@DDskipped AS skipped_Employees,
-		@DDreviewRequired AS reviewRequired
+        SELECT @DDreviewRequired = COUNT(DISTINCT ssn)
+        FROM #emp_list
+        WHERE isReviewRequired = 1;
 
-		END;
+        SELECT @totalcount AS Total_Employees,
+               @DDsuccessfully_ingested AS successfully_ingested,
+               @DDskipped AS skipped_Employees,
+               @DDreviewRequired AS reviewRequired;
+
+    END;
 
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
-	DROP TABLE IF EXISTS #pdfPageNumber
+    DROP TABLE IF EXISTS #pdfPageNumber;
 
 
 
 END;
-Go
+GO
