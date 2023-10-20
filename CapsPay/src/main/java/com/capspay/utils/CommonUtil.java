@@ -171,6 +171,9 @@ public class CommonUtil {
           case "TEST":
               appName = "capspay-test";
             break ;
+          case "UAT":
+              appName = "capspay-uat";
+            break;
           case "INT-UAT":
               appName = "capspay-uat";
             break;

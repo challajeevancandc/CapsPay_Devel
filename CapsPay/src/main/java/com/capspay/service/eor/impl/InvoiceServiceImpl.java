@@ -244,6 +244,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 							environmentName.equalsIgnoreCase("DEV")||
 							environmentName.equalsIgnoreCase("STAGE")||
+							environmentName.equalsIgnoreCase("UAT")||
 							environmentName.equalsIgnoreCase("INT-UAT"))){
 						subject = "Funds Received for invoice group " + invoiceGroupId + " through AR in "+environmentName;
 					}
