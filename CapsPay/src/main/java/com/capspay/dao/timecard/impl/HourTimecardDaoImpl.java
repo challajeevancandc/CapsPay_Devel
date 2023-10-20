@@ -286,10 +286,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardDaoImpl -> getTaxTypeList timecardHeaderId: "+timecardHeaderId);
-		List<TaxOverrideDto>  TaxOverrideDto = new ArrayList<TaxOverrideDto>();
-		TaxOverrideDto = rptSessionTemplate.selectList("hourTimecardSqlMap.getTaxTypeList", timecardHeaderId);
-		
-		return TaxOverrideDto;
+		List<TaxOverrideDto>  taxOverrideDtoList = new ArrayList<TaxOverrideDto>();
+		taxOverrideDtoList = rptSessionTemplate.selectList("hourTimecardSqlMap.getTaxTypeList", timecardHeaderId);		
+		return taxOverrideDtoList;
 	}
 	
 	

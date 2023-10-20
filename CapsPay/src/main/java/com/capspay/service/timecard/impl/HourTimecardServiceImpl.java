@@ -1098,8 +1098,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {
-		
+	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {		
 		  TaxOverride taxOverride  = new TaxOverride();	 
 		  for(int i=0;i<taxOverrideDto.size();i++) {
 			  taxOverride.setTcTaxOverrideId(taxOverrideDto.get(i).getTcTaxOverrideId());
