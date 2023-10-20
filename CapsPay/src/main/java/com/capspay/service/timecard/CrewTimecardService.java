@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.TcPayrollInputDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -60,5 +61,7 @@ public interface CrewTimecardService {
 
 	ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
-	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TcPayrollInputDto tcPayrollInput, Long batchId, Integer updateUser)throws Exception;
+	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto)throws Exception;
+
+	void timecardValidations(TimecardCreationDto timecardCreationDto)throws Exception;
 }

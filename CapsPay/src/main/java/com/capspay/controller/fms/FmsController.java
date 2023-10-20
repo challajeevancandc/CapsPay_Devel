@@ -4142,11 +4142,7 @@ try {
 		@ResponseBody
 		public List<TimecardResponseDto> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
 			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-			if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
-					|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
-					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
-				throw new Exception("Source, Batch Id and Payroll Input are required fields");
-			}
+			
 			PayrollInput payrollInput = new PayrollInput();
 			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
 			ObjectMapper mapper = new ObjectMapper();
@@ -4161,8 +4157,7 @@ try {
 						timecardCreationDto.getUpdateUser());
 				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 
-				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto.getTcPayrollInput(),
-						timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
+				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
 				
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
@@ -4196,11 +4191,6 @@ try {
 		public List<TimecardResponseDto> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
 				throws Exception {
 			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-			if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
-					|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
-					|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
-				throw new Exception("Source, Batch Id and Update user are required fields");
-			}
 
 			PayrollInput payrollInput = new PayrollInput();
 			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
@@ -4217,8 +4207,7 @@ try {
 						timecardCreationDto.getUpdateUser());
 				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 
-				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto.getTcPayrollInput(),
-						timecardCreationDto.getBatchId(), timecardCreationDto.getUpdateUser());
+				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
 					Long tchId = (long) response.get("timecardHeaderId");

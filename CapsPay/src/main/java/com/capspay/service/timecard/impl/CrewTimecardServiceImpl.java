@@ -51,6 +51,7 @@ import com.capspay.dto.common.PayrollInputCrewTimecardDto.ReimbursementDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.TimecardDetailsDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.UnionDto;
 import com.capspay.dto.common.TcPayrollInputDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -2832,25 +2833,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return computeTimecardDetails;
 	}
 	
-	
 	@Override
-	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TcPayrollInputDto tcPayrollInput, Long batchId, Integer updateUser) throws Exception {
+	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION",
-				"CrewTimecardServiceImpl -> AutomateSaveOrUpdateTimecard : BatchId | " + batchId,
+		
+		this.timecardValidations(timecardCreationDto);
+		
+		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
+		Long batchId = timecardCreationDto.getBatchId(); 
+		Integer updateUser = timecardCreationDto.getUpdateUser();
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","CrewTimecardServiceImpl -> AutomateSaveOrUpdateTimecard : BatchId | " + batchId,
 				updateUser.toString());
+		
 		List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
 
-		commonDao.saveAPILog(methodName, "TIMECARD CREATION", "processing timecards for Batch id "+batchId,
-				updateUser.toString());
-		if(tcPayrollInput.getTimecards()== null || tcPayrollInput.getTimecards().size()<=0) {
-			throw new Exception("Timecards can not be empty/null");
-		}
+		commonDao.saveAPILog(methodName, "TIMECARD CREATION", "processing timecards for Batch id "+batchId,	updateUser.toString());
 
 		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
-			if(tc.getTimecardDetails() == null || tc.getTimecardDetails().size()<=0) {
-				throw new Exception("Timecard details can not be empty/null");
-			}
 			Map<String, Object> response = new HashMap<String, Object>();
 			CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 			try {
@@ -2926,4 +2925,24 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return responses;
 	}
 	
+	@Override
+	public void timecardValidations(TimecardCreationDto timecardCreationDto) throws Exception {
+		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
+				|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
+				|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
+			throw new Exception("Source, Batch Id and updateUser are required fields");
+		}
+
+		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
+		if (tcPayrollInput.getTimecards() == null || tcPayrollInput.getTimecards().size() <= 0) {
+			throw new Exception("Timecards can not be empty/null");
+		}
+
+		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
+			if (tc.getTimecardDetails() == null || tc.getTimecardDetails().size() <= 0) {
+				throw new Exception("Timecard details can not be empty/null");
+			}
+		}
+	}
+
 }
