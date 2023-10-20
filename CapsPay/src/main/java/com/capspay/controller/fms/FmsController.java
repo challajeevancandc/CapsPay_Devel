@@ -3423,26 +3423,13 @@ try {
 	 @RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
-			logger.info("fmsController -> saveOrUpdateBatch");
+		 batchDto = encodeClass(BatchDto.class, batchDto);
+		 	logger.info("fmsController -> saveOrUpdateBatch");
 			ObjectMapper mapper = new ObjectMapper();
 			BatchResponse response = new BatchResponse();
 	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
-	         
-	         commonDao.saveAPILog(methodName,source, "fmsController -> saveOrUpdateProjectLocation" ,batchDto.getUpdateUser().toString()); 
-	         if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
-    			response.setIsSuccess(0);
-				response.setMessage(ApplicationConstants.EmptySource);
-                commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                return response;
-    		 }
-	         if("CapsPayOne".equalsIgnoreCase(source)) {
-	        	 batchDto.setIsExternalUser(1);
-	         }else {
-	        	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
-	         }
 	         PayrollInput payrollInput = new PayrollInput();
 			try {
-				batchDto = encodeClass(BatchDto.class, batchDto);
 
 		 		 Gson gson = new Gson();
 		 		 String projectLocationPayload = gson.toJson(batchDto);		 
@@ -3455,8 +3442,8 @@ try {
 		 		 payrollInput.setIsProcessed(0);
 
 		 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-		 		 
 		 		 batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
+		 		
 		 		//Batch Validations
 		 		String validationMessage = batchService.batchServiceValidations(batchDto);
 				if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
@@ -3472,7 +3459,6 @@ try {
 				
 				Integer isClientActive = CommonUtil.nullCheck(batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId()));
 				if(isClientActive == null || isClientActive == 0 ) {
-					
 					batchDto.setMessage("Client is Inactive.");
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
@@ -3481,32 +3467,26 @@ try {
                     commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                     return response;
 				}
+				
 				batchDto = batchService.saveOrUpdateBatch(batchDto);
+				
 				if(batchDto.getMessage() != null) {
 					response.setIsSuccess(0);
 					response.setMessage(batchDto.getMessage());
-					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-                    commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                    return response;
 				}else {
 					String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
 					response.setIsSuccess(1);
 					response.setMessage(msg);
 					response.setBatchId(batchDto.getBatchId());
-					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-                    commonDao.saveAPILog(methodName,source,msg+" batch id "+batchDto.getBatchId(),batchDto.getUpdateUser().toString());
-                    return response;
 				}
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
 			} catch (Exception e) {
 				response.setIsSuccess(0);
 				response.setMessage(e.getMessage());
 				payrollInput.setException(mapper.writeValueAsString(response));
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-                commonDao.saveAPILog(methodName,source, e.getMessage() ,batchDto.getUpdateUser().toString());
-                return response;
 			}
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+            return response;
 		}
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
