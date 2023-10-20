@@ -167,29 +167,55 @@ public class ConsumerProcessService {
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
-		logger.info("ConsumerProcessService -> processConsumer");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		ObjectMapper mapper = new ObjectMapper();
+		Long invGroupId=0L;
+		Long payrollInputId = 0L;
+		String updatedUser =null;
+		Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
+			PreInvoiceBatchDataVO preInvoiceData = mapper.readValue(messageStr, PreInvoiceBatchDataVO.class);
+			invGroupId = preInvoiceData.getResult().getInvoiceGroupId();	
+			updatedUser = preInvoiceData.getUpdatedUser()+"";
+		}
+		else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE) || type.equals(ApplicationConstants.QUEUE_TYPE_RPT) ||
+				 type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+			PreInvoiceAuditDto invoiceGroupData = mapper.readValue(messageStr, PreInvoiceAuditDto.class);
+			invGroupId = invoiceGroupData.getInvoiceGroupId();	
+			updatedUser = CommonUtil.nullCheck(invoiceGroupData.getUpdateUser())!=0 ? invoiceGroupData.getUpdateUser()+"" : invoiceGroupData.getUserId();
+		}else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
+			List<PrintJobDto> printJobList = mapper.readValue(messageStr, new TypeReference<List<PrintJobDto>>() {}) ;
+			invGroupId = printJobList.get(0).getInvoiceGroupId();	
+			updatedUser = printJobList.get(0).getUserId()+"";
+		}else if(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+			payrollInputId = Long.parseLong(messageStr.trim());
+		}
 		try {
-			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
+			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);				
 			int activeCount = threadPoolExecutor.getActiveCount();
 			int poolSize = threadPoolExecutor.getCorePoolSize();
+			commonDao.saveAPILog(methodName, methodName, "Message Id in the processConsumer for  "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrollInputId.toString() : invGroupId) +" with activeCount: "+activeCount+" and poolSize: "+poolSize+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 			if(activeCount < poolSize) {
 				threadPoolExecutor.execute(new Runnable() {
 					@Override
 					public void run() {
-						try {
+						try {							
 							processConsumerByType(type, messageStr,message);
 						} catch (Exception e) {
-							logger.error("process failed", e);
+							logger.error("Exception occurred in processConsumerByType: ", e);
+							commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 						}
 
 					}
 				});
 			} else {
 				if(retryCount == 20) {
-					throw new Exception("Thread pool is busy with pending requests, Retry count max limit is reached ");
+					commonDao.saveAPILog(methodName, methodName, "Thread pool is busy with pending requests, Retry count max limit is reached with: "+retryCount, (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
+					throw new Exception("Thread pool is busy with pending requests, Retry count max limit is reached ");					
 				}
 				// Wait for 1 minute if thread pool is busy
-		//		logger.info("TPool is busy waiting for 1 min" + retryCount);
+				logger.info("TPool is busy waiting for 1 min" + retryCount);
+				commonDao.saveAPILog(methodName, methodName, "TPool is busy waiting for 1 min "+retryCount, (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 				Thread.sleep(10000);
 				retryCount = retryCount + 1;
 				this.processConsumer(type, messageStr, message, invoiceGroupId, retryCount);
@@ -197,11 +223,14 @@ public class ConsumerProcessService {
 		} catch(Exception e) {
 			if(invoiceGroupId != null) {
 				Map<String,String> map = this.prepareInvoiceMessage(invoiceGroupId, type);
+				logger.info("Message Id before acknowledging in processconsumer exception" + message.getJMSMessageID());
+				commonDao.saveAPILog(methodName, "Exception", "Message Id before acknowledging in processconsumer exception "+message.getJMSMessageID(),(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 				message.acknowledge();
 				invoiceMessageDao.saveInvoiceMessage(map);
 				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
 			}
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 			throw e;
 		}
 	}
@@ -242,22 +271,31 @@ public class ConsumerProcessService {
 		Long invoiceGroupId = null;
 		InvoiceGroupDto invGrpDto = new InvoiceGroupDto();
 		Long batchId = null;
+		Long payrolInptId = 0L;
+		String updatedUser =null;
+		Integer user = Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type == null) {
-			return;
+			throw new Exception("Queue Type is Empty/Null");
 		} 
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 			PreInvoiceBatchDataVO preInvoiceBatchData = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 			invoiceGroupId = preInvoiceBatchData.getResult().getInvoiceGroupId();	
+			updatedUser = preInvoiceBatchData.getUpdatedUser()+"";
 		}
 		else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE) || type.equals(ApplicationConstants.QUEUE_TYPE_RPT) ||
 				 type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 			PreInvoiceAuditDto invoiceGroupDtoData = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 			invoiceGroupId = invoiceGroupDtoData.getInvoiceGroupId();	
+			updatedUser = CommonUtil.nullCheck(invoiceGroupDtoData.getUpdateUser())!=0 ? invoiceGroupDtoData.getUpdateUser()+"" : invoiceGroupDtoData.getUserId();
 		}else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 			List<PrintJobDto> printJobsList = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
-			invoiceGroupId = printJobsList.get(0).getInvoiceGroupId();	
+			invoiceGroupId = printJobsList.get(0).getInvoiceGroupId();
+			updatedUser = printJobsList.get(0).getUserId()+"";
 		}
-		commonDao.saveAPILog(methodName, "consumer Process", "Message Id in the consumer Process for inv grp id: "+invoiceGroupId+" is: "+ message.getJMSMessageID(), null);
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+			payrolInptId = Long.parseLong(messageData.trim());			
+		}
+		commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));	
 		if(invoiceGroupId!=null) {
 			invGrpDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		}
@@ -439,7 +477,9 @@ public class ConsumerProcessService {
 			}
 			}
 			else {
-				throw new Exception("Invoice is already in Queue");
+				if(invGrpDto!=null && invGrpDto.getStatus()!=null) {
+					throw new Exception("Invoice is in "+invGrpDto.getStatus());	
+				}				
 			}
 		} catch (Exception e) {
 			if(message != null) {
