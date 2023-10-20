@@ -383,7 +383,8 @@ public class TimecardDaoImpl implements TimecardDao {
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("INT-UAT"))){
+						environmentName.equalsIgnoreCase("UAT"))||
+						environmentName.equalsIgnoreCase("INT-UAT")){
 					projectdto.get(0).setSubject("in " +environmentName);
 				}else {
 					projectdto.get(0).setSubject("");
