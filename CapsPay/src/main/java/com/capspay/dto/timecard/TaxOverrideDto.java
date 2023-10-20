@@ -13,7 +13,7 @@ public class TaxOverrideDto implements Serializable{
 	private Integer updateUser; 
 	private BigDecimal taxWithHeld;
 	private BigDecimal netAmount;
-	private BigDecimal taxCalculatedOn;
+	private BigDecimal calculatedTax;
 	
 	
 	public Integer getTcTaxOverrideId() {
@@ -65,12 +65,10 @@ public class TaxOverrideDto implements Serializable{
 	public void setNetAmount(BigDecimal netAmount) {
 		this.netAmount = netAmount;
 	}
-	public BigDecimal getTaxCalculatedOn() {
-		return taxCalculatedOn;
+	public BigDecimal getCalculatedTax() {
+		return calculatedTax;
 	}
-	public void setTaxCalculatedOn(BigDecimal taxCalculatedOn) {
-		this.taxCalculatedOn = taxCalculatedOn;
-	}
-	
-	
+	public void setCalculatedTax(BigDecimal calculatedTax) {
+		this.calculatedTax = calculatedTax;
+	}	
 }
