@@ -1,0 +1,25 @@
+package com.capspay.utils;
+
+public enum ParamsEnum {
+	;
+	public	enum MoveTimecardsParams {
+		timecardHeaderIds, sourceBatchId, targetBatchId, updateUser, source;
+	}
+
+	public enum DeleteTimecardsParams {
+		timecardHeaderIds, batchId, updateUser, source;
+	}
+
+	public enum GetTimecardDetailsParams {
+		timecardHeaderId, updateUser, source;
+	}
+	
+	public enum UnconsolidateParams{
+		invoiceGroupIds, updateUser;
+	}
+	
+	public enum ReOpenBatchParams{
+		batchIds, updateUser;
+	}
+
+}

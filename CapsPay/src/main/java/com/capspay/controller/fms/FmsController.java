@@ -118,6 +118,12 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
+import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
+import com.capspay.utils.ParamsEnum.UnconsolidateParams;
+import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -3433,4 +3439,350 @@ try {
 		return  responseListVo;
 	}
 
+	 @RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<InvoiceGroupTotals> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {	
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+			List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+			invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupId,userId);			 
+			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+				 if(results!=null && !results.isEmpty()) {
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+				 }
+			 }else {
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }		
+		 return results;
+	 }
+		
+		@RequestMapping(value = "/fmsController/performApprovePreinvoice", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public Map<Long, String> performApprovePreinvoice(@RequestBody PerformGtnNewBatchDto gtnInputData)
+				throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			List<Long> batchList = gtnInputData.getBatchList();
+
+			PreInvoiceAuditDto preInvoice = null;
+
+			List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+			
+			String errorMessage = new String();
+			
+			int errorCount=0;
+		
+			preInvoice = new PreInvoiceAuditDto();
+			HashMap results = new HashMap();
+
+			Integer updateUser = gtnInputData.getUpdateUser();
+			for (int i = 0; i < batchList.size(); i++) {
+				String batchStatus = timecardService.getBatchStatus(batchList.get(i));
+				if (!CommonUtil.nullCheck(batchStatus).isEmpty()) {
+					if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
+
+						errorList = timecardService.approveBatch(batchList.get(i), updateUser);
+						for(int j=0; j<errorList.size(); j++) {
+							errorCount = errorCount+1;
+							results.put(batchList.get(i),"Error:"+errorList.get(j).getError_message());
+							
+							commonDao.saveAPILog(methodName, "approveBatch Errors", batchList.get(i)+" - "+errorList.get(j).getError_message(), updateUser.toString());
+						}
+						if(errorCount == 0) {
+							int isPensionAdjustment = 0;
+							try {
+								preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchList.get(i), updateUser, isPensionAdjustment);
+								
+								if(preInvoice!=null) {
+									if(preInvoice.getErrorList()!=null) {
+										results.put(preInvoice.getBatchId(), "Error:"+preInvoice.getErrorList());
+									}
+									
+								}
+							} catch (Exception e) {
+								
+								results.put(batchList.get(i), "Error:"+e.getMessage());
+
+								commonDao.saveAPILog(methodName, "GTNFORNEW",
+										"Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+												+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),
+										updateUser.toString());
+							}
+						}
+					} else if (!batchStatus.equalsIgnoreCase("Open")) {
+						errorCount = errorCount+1;
+						errorMessage = "Batch Status is neither Open nor Approved " + batchList.get(i);
+						results.put(batchList.get(i),"Error:"+errorMessage);
+						commonDao.saveAPILog(methodName, "batchStatus", batchList.get(i)+" - "+errorMessage, updateUser.toString());
+					}
+				} else {
+					errorCount = errorCount+1;
+					errorMessage = "Batch Status is empty or null for batch id " + batchList.get(i);
+					results.put(batchList.get(i),"Error:"+errorMessage);
+					commonDao.saveAPILog(methodName, "batchStatus", batchList.get(i)+" - "+errorMessage, updateUser.toString());
+				}
+				errorMessage = "";
+				errorCount = 0;
+			}
+			return results;
+		}
+		
+		@RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
+			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
+			
+			DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
+			Set<String> vals =  deleteTimecards.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (DeleteTimecardsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(val +" is incorrect Parameter");
+					return deleteTimecardResponse;
+				}
+			}
+
+			StringBuilder timecards = new StringBuilder();
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			String batchStatus = null;
+			List<Long> timecardHeaderIds = null;
+			Long batchId = null;
+			String source = null;
+			Integer updateUser = null;
+			
+			try{
+				timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+				batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+				updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+				source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+			}catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage("Incorrect values entered");
+				return deleteTimecardResponse;
+			}
+			
+			try {
+				if ((timecardHeaderIds != null & timecardHeaderIds.size() <= 0) || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+				}
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+				}
+
+				msg.append("timecardHeaderIds :").append(timecards.toString());
+				msg.append("\nsourceBatchId : ").append(batchId);
+				msg.append("\nsource : ").append(source);
+				msg.append("\nupdateUser : ").append(updateUser);
+
+				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("DeleteTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+				batchStatus = batchService.getBatchStatusByBatchId(batchId);
+
+				if (!"Open".equalsIgnoreCase(batchStatus)) {
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(batchStatus);
+				} else {
+					TimecardDto response = new TimecardDto();
+					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
+
+					deleteTimecardResponse.setIsSuccess(
+							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 1 : 0);
+					deleteTimecardResponse
+							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
+									: "Timecards deleted successfully");
+				}
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+
+			} catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage(e.getMessage());
+				payrollInput.setException(e.getMessage());
+
+			}
+			if(payrollInput.getPayrollInputId()!=null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			return deleteTimecardResponse;
+		}
+		
+		@RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody TimecardDetailsResponseDto getTimecardDetails(
+				@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
+			TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+
+			GetTimecardDetailsParams[] valEnums = GetTimecardDetailsParams.values();
+			Set<String> vals = getTimecardDetailsParams.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (GetTimecardDetailsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match) {
+					throw new Exception(val + " is incorrect Parameter");
+				}
+			}
+
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			Long timecardHeaderId = null;
+			String source = null;
+			Integer updateUser = null;
+
+			try {
+				timecardHeaderId = (Long) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString());
+				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
+				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
+			} catch (Exception e) {
+				throw new Exception("Incorrect values entered");
+			}
+
+			try {
+				if (CommonUtil.nullCheck(timecardHeaderId) == 0 || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("timecardHeaderId, source and updateUser are required fields");
+				}
+
+				msg.append("timecardHeaderIds :").append(timecardHeaderId);
+				msg.append("\nsource : ").append(source);
+				msg.append("\nupdateUser : ").append(updateUser);
+
+				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("GetTimecardDetails");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+				timecardDetailsResponseDto = timecardService.getTimcardDetails(timecardHeaderId);
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardDetailsResponseDto));
+
+			} catch (Exception e) {
+				payrollInput.setException(e.getMessage());
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				throw new Exception(e.getMessage());
+			}
+			if (payrollInput.getPayrollInputId() != null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			return timecardDetailsResponseDto;
+		}
+		
+		@RequestMapping(value = "/fmsController/unconsolidate", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody List<Map<String, String>> unconsolidate(@RequestBody Map<String, Object> reqParameters)throws Exception {
+			
+			Map<String, String> resultsMap = new HashMap<String, String>();
+			List<Map<String, String>> results = new ArrayList<>();
+			
+			try {			
+				UnconsolidateParams[] valEnums = UnconsolidateParams.values();
+			Set<String> vals =  reqParameters.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (UnconsolidateParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+//					results.put("Error", "Invalid Parameters");
+					resultsMap.put("Error","Invalid Parameters");
+					results.add(resultsMap);
+				}
+			}
+			
+			List<Integer> igList = new ArrayList();
+			igList = (List<Integer>) reqParameters.get(UnconsolidateParams.invoiceGroupIds.toString());
+
+			Integer updateUser = (Integer) reqParameters.get("updateUser");
+			
+			try{
+			for(Integer ig : igList) {
+				try {
+					preInvoiceAuditService.unconsolidateInvoiceGroup(ig.longValue(), updateUser, 0, "unConsolidate", true);
+				}catch(Exception e) {
+					e.printStackTrace();
+					resultsMap.put("Error",e.getLocalizedMessage());
+					results.add(resultsMap);
+				}				
+			}
+				
+			}catch (Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			
+			}catch(Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			return results;
+		}
+		
+		@RequestMapping(value = "/fmsController/reOpenBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody List<Map<String, String>> reOpenBatch(@RequestBody Map<String, Object> reqParameters)throws Exception {
+			
+			Map<String, String> resultsMap = new HashMap<String, String>();
+			List<Map<String, String>> results = new ArrayList<>();
+			
+			try {			
+				ReOpenBatchParams[] valEnums = ReOpenBatchParams.values();
+			Set<String> vals =  reqParameters.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (ReOpenBatchParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+//					results.put("Error", "Invalid Parameters");
+					resultsMap.put("Error","Invalid Parameters");
+					results.add(resultsMap);
+				}
+			}
+			List<Integer> batchList = new ArrayList();
+			batchList = (List<Integer>) reqParameters.get(ReOpenBatchParams.batchIds.toString());
+
+			Integer updateUser = (Integer) reqParameters.get("updateUser");
+			
+			try{
+			
+			for(int i=0; i<batchList.size(); i++) {
+				int batchId = batchList.get(i);
+				timecardService.updateBatch((long) batchId, updateUser, "Invoiced", 0, 1, 1, 0, "ReOpen", "reopen batch from external api");
+			}
+				
+			}catch (Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			
+			}catch(Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			return results;
+		}
 } 
