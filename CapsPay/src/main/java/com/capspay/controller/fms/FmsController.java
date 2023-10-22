@@ -166,6 +166,8 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
+import com.capspay.utils.ParamsEnum.UnconsolidateParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.Sources;
@@ -4623,5 +4625,104 @@ try {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			}
 			return timecardDetailsResponseDto;
+		}
+		
+		@RequestMapping(value = "/fmsController/unconsolidate", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody List<Map<String, String>> unconsolidate(@RequestBody Map<String, Object> reqParameters)throws Exception {
+			
+			Map<String, String> resultsMap = new HashMap<String, String>();
+			List<Map<String, String>> results = new ArrayList<>();
+			
+			try {			
+				UnconsolidateParams[] valEnums = UnconsolidateParams.values();
+			Set<String> vals =  reqParameters.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (UnconsolidateParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+//					results.put("Error", "Invalid Parameters");
+					resultsMap.put("Error","Invalid Parameters");
+					results.add(resultsMap);
+				}
+			}
+			
+			List<Integer> igList = new ArrayList();
+			igList = (List<Integer>) reqParameters.get(UnconsolidateParams.invoiceGroupIds.toString());
+
+			Integer updateUser = (Integer) reqParameters.get("updateUser");
+			
+			try{
+			for(Integer ig : igList) {
+				try {
+					preInvoiceAuditService.unconsolidateInvoiceGroup(ig.longValue(), updateUser, 0, "unConsolidate", true);
+				}catch(Exception e) {
+					e.printStackTrace();
+					resultsMap.put("Error",e.getLocalizedMessage());
+					results.add(resultsMap);
+				}				
+			}
+				
+			}catch (Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			
+			}catch(Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			return results;
+		}
+		
+		@RequestMapping(value = "/fmsController/reOpenBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody List<Map<String, String>> reOpenBatch(@RequestBody Map<String, Object> reqParameters)throws Exception {
+			
+			Map<String, String> resultsMap = new HashMap<String, String>();
+			List<Map<String, String>> results = new ArrayList<>();
+			
+			try {			
+				ReOpenBatchParams[] valEnums = ReOpenBatchParams.values();
+			Set<String> vals =  reqParameters.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (ReOpenBatchParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+//					results.put("Error", "Invalid Parameters");
+					resultsMap.put("Error","Invalid Parameters");
+					results.add(resultsMap);
+				}
+			}
+			List<Integer> batchList = new ArrayList();
+			batchList = (List<Integer>) reqParameters.get(ReOpenBatchParams.batchIds.toString());
+
+			Integer updateUser = (Integer) reqParameters.get("updateUser");
+			
+			try{
+			
+			for(int i=0; i<batchList.size(); i++) {
+				int batchId = batchList.get(i);
+				timecardService.updateBatch((long) batchId, updateUser, "Invoiced", 0, 1, 1, 0, "ReOpen", "reopen batch from external api");
+			}
+				
+			}catch (Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			
+			}catch(Exception e) {
+				resultsMap.put("Error",e.getLocalizedMessage());
+				results.add(resultsMap);
+			}
+			return results;
 		}
 } 

@@ -13,5 +13,13 @@ public enum ParamsEnum {
 	public enum GetTimecardDetailsParams {
 		timecardHeaderId, updateUser, source;
 	}
+	
+	public enum UnconsolidateParams{
+		invoiceGroupIds, updateUser;
+	}
+	
+	public enum ReOpenBatchParams{
+		batchIds, updateUser;
+	}
 
 }
