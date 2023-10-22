@@ -43,11 +43,13 @@ import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -302,6 +304,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (batchInfo.getBatchStatus().equalsIgnoreCase("Approved")) {
 			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
+			//Delete invoiceGroupDetails Total
+			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId, updateUser);
+
 			
 			final String payDate = DateUtil.getCurrentDate();		
 			
@@ -499,6 +504,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
+		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
+		if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
+			invoiceTotalsresult = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
+		 }			
 		gtnCalculationDao.getInvoiceTotalCompare(batchInfo.getInvoiceGroupId(),updateUser);
 		return result;
 	}
@@ -718,7 +729,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						 result.setStatus(ERRORED);				 
 					  
 					  }					
-								
+					 Integer returnValue = 0;
+						returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+						if(returnValue == 1) {
+							gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
+						}else {
+							postGtnDto.setErrorMessage("Error while updating invoice total");
+							throw new Exception(postGtnDto.getErrorMessage());	
+						}			
 				}else {
 					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
@@ -876,13 +894,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 						
 			// Calculate EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0, invGrpDetails)) { // only preTax deductions
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
-			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0, invGrpDetails)) {
+			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) {
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
@@ -917,12 +935,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 			
-			//Calling Handling Fee SP getHandlingFeeByTimecard
-			gtnService.getHandlingFeeByTimecard(invoiceGroupId);
-			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 			
+			//Calling Handling Fee SP getHandlingFeeByTimecard
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
+
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 
@@ -1089,4 +1107,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	 * 
 	 * return preInvoiceAuditDto; }
 	 */
+	
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception{
+		
+		invoiceGroupTotalsList = preInvoiceAuditDao.saveInvoiceGroupTotals(invoiceGroupTotalsList);
+		
+		return invoiceGroupTotalsList;
+	}
 }

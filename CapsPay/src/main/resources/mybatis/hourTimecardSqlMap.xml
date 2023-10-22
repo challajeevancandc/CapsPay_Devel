@@ -706,4 +706,7 @@
 		WHERE  tcd.Is_Deleted = 0
 		       AND tcd.Timecard_Header_Id = #{timecardHeaderId};
      </update>
+     <select id="getTaxTypeList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TaxOverrideDto" >
+		EXEC CapsPay.usp_get_tax_override_amounts #{timecardHeaderId};
+    </select>
     </mapper>

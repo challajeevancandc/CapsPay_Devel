@@ -246,7 +246,7 @@ AS
             GROUP BY tig.Invoice_group_id;
 
 			--Updating Number of batches By Invoice Group
-			DROP TABLE IF EXISTS #batches;
+			DROP TABLE IF EXISTS #tmp_ig_details;
 			SELECT ig.Invoice_group_id,
 			       STUFF(
 			       (
@@ -262,15 +262,85 @@ AS
 			       1,
 			       1,
 			       ''
-			            ) AS batchList
-			INTO #batches
+			            ) AS batchList,
+		    STUFF(
+			       (
+			           SELECT DISTINCT
+			                  CONCAT(',', inv.Invoice_Num)
+			           FROM CapsPay.Pr_Invoice inv
+			             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+						 AND inv.Is_Deleted=0
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			            ) AS invoiceNum,
+			STUFF(
+			       (
+			           SELECT DISTINCT
+			                  CONCAT(',', cl.Client_Name)
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+						   JOIN CapsPay.Cl_Client cl 
+						   ON cl.Client_Id = proj.Client_Id
+						   AND cl.Is_Deleted=0
+			           WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS clientName,
+			STUFF(
+			       (
+			          SELECT DISTINCT
+			                  CONCAT(',', proj.Proj_Name)
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS projectName,
+				   			STUFF(
+			       (
+			          SELECT DISTINCT
+			                  CONCAT(',', proj.Project_Id)
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj 
+						   ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted=0
+		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			       ) AS projectId
+			INTO #tmp_ig_details
 			FROM #tmp_ig_list_all ig
 			WHERE @Is_Fms_Request = 1;
 			
 			UPDATE ig
 			SET ig.Batch_Id = b.batchList
 			FROM #tmp_ig_list_all ig
-			JOIN #batches b
+			JOIN #tmp_ig_details b
 	        ON b.Invoice_group_id = ig.Invoice_group_id;
 	
 
@@ -543,18 +613,22 @@ AS
 					 ig.Invoice_Rpt_Name as invoiceRptName,
 					 ig.Batch_Entry_Rpt_Name as BatchEntryRpName,
 					 ig.Cl_Batch_Entry_Rpt_Name as ClientBatchEntryRpName,
-					 case when ig.Approval_Status=1
+					 IIF(ig.is_Approved=1,'Approved',
+					 CASE
+					 WHEN ig.Approval_Status=1
 						Then 'Client Approved'
 						when ig.Approval_Status=2
 						Then 'No Approval Required'
 						when ig.Approval_Status=3
 						Then 'Invoice Only'
-						Else '' END as approvalStatus,
+						Else '' END ) AS approvalStatus,
 					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
 					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
 					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName,
 					 ig.Batch_Entry_File_Reference_Id AS batchEntryFileRefId,
-					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId
+					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId,
+					 ausr.User_Id AS Approved_By,
+					 ig.Approved_on
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
@@ -595,6 +669,7 @@ AS
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_CheckDate checkDate ON checkDate.Invoice_group_id = ig.Invoice_group_id
+					LEFT OUTER JOIN CapsPay.Sys_Security_User ausr ON ig.Approved_By=ausr.Security_user_id
 
 		  WHERE Ig.Is_deleted = 0 
             ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,

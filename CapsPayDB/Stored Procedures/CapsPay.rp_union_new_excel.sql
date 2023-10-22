@@ -2104,7 +2104,7 @@ AS
                    tcg.is_negative_adjustment,
                    tcg.contract_id,
                    tcg.union_local_id) gross
-      INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
+      left JOIN #tmp_ded d ON d.batch_id = gross.batch_id
                                AND d.ssn = gross.ssn
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id

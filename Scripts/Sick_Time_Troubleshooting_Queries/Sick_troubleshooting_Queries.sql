@@ -6,7 +6,9 @@ SELECT DISTINCT
        sp.*
 INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
---WHERE sp.Eor_Employee_Id=1842101 AND sp.Client_Id=12914
+JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
+AND cl.Is_Deleted=0
+WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
@@ -14,7 +16,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
                                        sr.Rule_Id,
                                        YEAR(ps.Pay_Date)
-                          ORDER BY tcg.Work_End_Date
+                          ORDER BY ps.Pay_Date,
+						  tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
        cl.Client_Id,
@@ -42,7 +45,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
@@ -144,7 +146,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
@@ -164,7 +166,7 @@ FROM #test_sick_data t
            BETWEEN zip.zip_from AND zip.zip_to
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
-           AND tcg.Work_End_Date >= zip.effective_date
+           --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
@@ -181,7 +183,11 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
           OR ISNULL(sr.City, '') = zip.City
       )
-      AND sr.Rule_Id != 45;
+      AND sr.Rule_Id != 45
+	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
+	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
+	  AND me.Client_Sick_Time_Pool_Id IS NULL
+	);
 
 INSERT INTO #tempsickhourdetails
 SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
@@ -197,8 +203,9 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id,
-                                                           ps.Pay_Date
-                                              ORDER BY tcg.Work_End_Date
+                                                           YEAR(ps.Pay_Date)
+                                              ORDER BY ps.Pay_Date,
+											  tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
              ) AS Previous_Work_End_Date,
@@ -209,14 +216,13 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id,
-                                                                       ps.Pay_Date
+                                                                       YEAR(ps.Pay_Date)
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
                          ),
                    tcg.Work_Start_Date
                ) AS Days_Gap,
-       ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
@@ -317,7 +323,7 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
+           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
@@ -330,9 +336,12 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           OR tcg.Is_Sick_Pay=1
       )
       AND ISNULL(sr.City, '') = ''
-      AND sr.Rule_Id != 45;
+      AND sr.Rule_Id != 45	
+	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
+	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
+	  AND me.Client_Sick_Time_Pool_Id IS NULL);
 
-
+	--SELECT COUNT(DISTINCT Eor_Employee_Id) FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data
 
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
@@ -580,7 +589,9 @@ GROUP BY Client_Id,
          Eor_Employee_Id,
          Rule_Id;
 
+		 --SELECT  COUNT(DISTINCT Eor_Employee_Id) FROM #tempsickhours
 
+--/*
 SELECT cl.Client_Id,
 	   mp.Rule_Id,
        cl.Client_Name,
@@ -592,7 +603,7 @@ SELECT cl.Client_Id,
 	   sr.State,
 	   sr.City, 
        t.paidYear,
-       t.totalAccruedHours - sp.Total_Sick_Time_Availble,
+      -- t.totalAccruedHours - sp.Total_Sick_Time_Availble,
        sp.Employee_Accrual_Id,
        sp.Client_Id,
        sp.Eor_Employee_Id,
@@ -613,14 +624,14 @@ SELECT cl.Client_Id,
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
+	          'UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS Availblehourdiff,
        'UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff,
-       'UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
-       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
-       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
 FROM #tempsickhours t
     JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
         ON sp.Client_Id = t.Client_Id
@@ -649,13 +660,11 @@ FROM #tempsickhours t
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
 
- ( (  t.PYC != sp.prev_year_sick_time_available
-            AND (t.PYC - sp.prev_year_sick_time_available) > 0.1
-        ))
-    --    OR
-    --    (
-    --        t.totalAccruedHours != sp.Total_Sick_Time_Availble
-    --        AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble) > 0.1
-    --    )
-    --    OR t.totalWorkedHours != sp.Total_Worked_Hours
-    --);
+--sp.Eor_Employee_Id=1748654
+
+(
+sp.Total_Worked_Hours!=t.totalWorkedHours
+OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
+OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
+)
+--*/

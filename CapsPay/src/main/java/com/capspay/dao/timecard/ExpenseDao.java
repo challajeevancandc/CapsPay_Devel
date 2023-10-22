@@ -2,6 +2,7 @@ package com.capspay.dao.timecard;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
@@ -30,11 +31,13 @@ public interface ExpenseDao {
 
 	Integer getLocationId(Integer projectLocationId);
 	
-	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser);
+	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser, String expCode);
 	
 	List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp (Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId);
 
 	String gettimecardWorkendDateDetails(Long timecardHeaderId);
 
 	public List<Integer> getExpenseDefIds(Long timecardHeaderId);
+
+	Boolean getMileageDetails(Long timecardHeaderId);
 }

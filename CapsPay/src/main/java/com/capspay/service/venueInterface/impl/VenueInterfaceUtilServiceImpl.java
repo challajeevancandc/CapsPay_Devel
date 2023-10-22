@@ -349,7 +349,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}
 			logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+" Batch Id : "+hourTimecardDto.getBatchId());
-			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
@@ -365,12 +365,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			// Caclulate fringes
 			Integer result = -1;
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false,null);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
 			} else {
-				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true,null);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}

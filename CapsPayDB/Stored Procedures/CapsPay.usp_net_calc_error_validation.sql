@@ -1,10 +1,10 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
- @P_Invoice_Group_Id BIGINT,
+  @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -12,6 +12,11 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
+IF ISNULL(@P_User_Id,0)=0
+        SET @P_User_Id = (SELECT Updated_By
+		FROM CapsPay.Pr_Invoice_Group 
+		WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		)
 
 	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
 	(
@@ -585,9 +590,9 @@ BEGIN
         (
             SELECT pay_sheet_id,
                    Is_negative AS Is_negative,
-                   Ps_payment_id,
+                   --Ps_payment_id,
                    Payment_status AS Payment_status,
-                   Payment_number,
+                   --Payment_number,
                    Check_number AS Check_number,
                    SUM(ISNULL(Check_amount,0)) AS Check_amount,
                    SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
@@ -595,21 +600,21 @@ BEGIN
             FROM #tmp_scr_chk_dep
             GROUP BY pay_sheet_id,
                      Is_negative,
-                     Ps_payment_id,
+                     --Ps_payment_id,
                      Payment_status,
-                     Payment_number,
+                     --Payment_number,
                      Check_number,
                      Payment_type
         ) chk
             ON #tmp_scr_keys.pay_sheet_id = chk.pay_sheet_id
-               AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_chk_seq
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_chk_seq.pay_sheet_id
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_gross
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_gross.Pay_Sheet_Id
                AND #tmp_scr_keys.is_negative = #tmp_scr_gross.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_wd
             ON #tmp_scr_keys.pay_sheet_id = #tmp_wd.Pay_Sheet_Id
         LEFT JOIN #tmp_min_max_work_dates
@@ -673,7 +678,7 @@ BEGIN
         ) Ded
             ON #tmp_scr_keys.pay_sheet_id = Ded.pay_sheet_id
                AND #tmp_scr_keys.is_negative = Ded.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON #tmp_scr_keys.invoice_group_id = ig.Invoice_Group_Id
                AND ig.Is_Deleted = 0
@@ -798,10 +803,19 @@ BEGIN
 	BEGIN TRY
 	BEGIN TRANSACTION preDelete;
 
-	UPDATE CapsPay.Pr_Invoice_Messages
-	SET Is_Deleted=1
-	WHERE Message LIKE '%HAS A NET CALC ERROR%'
-	AND Is_Deleted=0
+	UPDATE invm
+	SET invm.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invm
+	WHERE invm.Message LIKE '%HAS A NET CALC ERROR%' 
+	AND invm.Is_Deleted=0
+	AND invm.Invoice_Group_Id=@P_Invoice_Group_Id;
+
+	UPDATE invmg
+	SET invmg.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invmg
+	WHERE  invmg.Message LIKE '%REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT%'
+	AND invmg.Is_Deleted=0
+	AND invmg.Invoice_Group_Id=@P_Invoice_Group_Id;
 
 	COMMIT TRANSACTION preDelete;
 
@@ -819,7 +833,7 @@ BEGIN
         Invoice_Group_Id,
         Severity
     )
-    SELECT DISTINCT
+	SELECT DISTINCT
            NULL AS Invoice_Id,
            NULL AS Invoice_Sheet_Id,
            'GTN' AS Message_Type,
@@ -837,7 +851,39 @@ BEGIN
         WHERE invt.Invoice_Group_Id= t.invoiceGroupId
 		AND invt.Message LIKE '%HAS A NET CALC ERROR%'
 		AND invt.Is_Deleted=0
-    );
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )
+		 INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type,
+        Message,
+        Is_Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+		SELECT  DISTINCT NULL AS  Invoice_Id ,
+               NULL AS Invoice_Sheet_Id,
+               'GTN' as Message_Type ,
+              'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT' AS Message,
+               0 AS  Is_Deleted ,
+               GETDATE() AS   Created_On ,
+               @P_User_Id  AS  Created_By ,
+               @P_Invoice_Group_Id AS  Invoice_Group_Id,
+               'E' AS  Severity 
+			   FROM #tmpResults t1
+	where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT'
+		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=t1.invoiceGroupId
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )
+
 
 
 	UPDATE ig
@@ -905,5 +951,3 @@ BEGIN
 END;
 
 GO
-
-

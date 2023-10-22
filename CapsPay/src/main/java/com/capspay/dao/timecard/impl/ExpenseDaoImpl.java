@@ -20,6 +20,7 @@ import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.timecard.Expense;
+import com.capspay.utils.CommonUtil;
 
 @Repository
 public class ExpenseDaoImpl implements ExpenseDao {
@@ -152,12 +153,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 
 
 	@Override
-	public void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser) {
+	public void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser, String expCode) {
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updateUser", updateUser);
-		
+		params.put("expCode", expCode);
 		sessionTemplate.update("expenseSqlMap.deleteAllExpenseForTimecard", params);
 		
 	}
@@ -186,5 +187,11 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectList("expenseSqlMap.getExpenseDefIds", params);
+	}
+	
+	@Override
+	public Boolean getMileageDetails(Long timecardHeaderId) {
+		Integer exist =  sessionTemplate.selectOne("expenseSqlMap.getMileageDetails", timecardHeaderId);
+		return CommonUtil.nullCheck(exist)==0 ? false : true; 
 	}
 }

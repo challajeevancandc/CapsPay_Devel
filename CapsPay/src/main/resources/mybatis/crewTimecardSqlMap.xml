@@ -507,5 +507,9 @@
 			WHERE pb.Batch_Id=#{batchId} 
 			AND coord.Coordinator_Type='M'
 	</select>
+	
+	<select id="getComputeTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.common.ComputeTimecardDetailsDto">
+			EXEC CapsPay.get_compute_timecard_details #{batchId}, #{timecardHeaderId}, #{updatedUser};
+	</select>
 
 </mapper>

@@ -1,10 +1,10 @@
 package com.capspay.service.batch.Impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
-import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
@@ -60,6 +60,7 @@ import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -98,7 +99,6 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
-import com.capspay.utils.reports.ReportEvent;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -651,11 +651,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			sagType = timecardDao.checkHavingSagTimecards(targetBatchId, sourceBatchId);
 
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
-//				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
-//				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
-//				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
-				message = "You cannot copy other than crew type timecard ";
-			} else {
+				
+				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
+				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
+				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
+
+			}else {
 				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			}
 			return message;
@@ -666,9 +667,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getTargetBatchList");
-		return timecardDao.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
+		return timecardDao.getTargetBatchList(projectId, batchType, batchId);
 	}
 
 	@Override
@@ -1216,5 +1217,37 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			throw new Exception(Filename_Empty);
 		}	
         return validFilename;
+	}
+	
+	@Override
+	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		StringBuilder message = new StringBuilder();
+		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId);
+		
+		Integer isTargetBatchIdValid = result.get("targetBatch");
+		Integer isSourceBatchIdValid = result.get("targetBatch");
+		Integer sourceTcCount = result.get("targetBatch");
+		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
+			message.append("Target batch is not valid");
+		}
+		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
+			message.append(message.length()<=0 ? "":" | "+"Source batch is not valid");
+		}
+		if(timecardHeaderIds.size() != sourceTcCount) {
+			message.append(message.length()<=0 ? "":" | "+"No's of timecard is not matching");
+		}
+		 if(message.length()>0) {
+			 return message.toString();
+		 }else {
+			 return null;
+		 }
+	}
+	
+	@Override
+	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
+		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+		timecardDetailsResponseDto = timecardDao.getTimcardDetails(timecardHeaderId);
+		return timecardDetailsResponseDto;
 	}
 }

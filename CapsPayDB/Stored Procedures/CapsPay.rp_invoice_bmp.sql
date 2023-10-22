@@ -827,36 +827,31 @@ AS
 GROUP      BY
         #tmpinvcr.invoice_id
 
-		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+		DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+        
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
+		Begin
 		SELECT 
-		idinvoice_group AS Invoice_Group_Id,
+		#tmpresult.idinvoice_group AS Invoice_Group_Id,
 		995 AS Report_Id,
 		'CapsPay.rp_invoice_bmp' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday+amount) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
+		(ISNULL(#tmpresult.taxable_gross,0)+ISNULL(#tmpresult.taxable_vacation,0)+ISNULL(#tmpresult.taxable_holiday,0)
+		+ISNULL(#tmpresult.corporate_gross,0)+ISNULL(#tmpresult.corporate_vacation,0)+ISNULL(#tmpresult.corporate_holiday,0)
+		+ISNULL(#tmpinvcramt.amount,0)) AS Invoice_Total,
 		1 AS Sub_Report_Id
-		 FROM #tmpresult
-		 WHERE @P_Is_Gtn=1
-	     COMMIT TRANSACTION Invoice_Group_Totals;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
-             THROW;
-         END CATCH;
+		 FROM #tmpresult 
+		 LEFT JOIN #tmpinvcramt ON #tmpresult.idinvoice = #tmpinvcramt.invoice_id
+		 END;
+		 ELSE
+         BEGIN
 
       SELECT    *
       FROM      #tmpresult
@@ -866,6 +861,8 @@ GROUP      BY
           WHEN @P_Order_By = 'Invoice' THEN
             #tmpresult.aggregate_by
         END
+
+	END;
 
       ----------------------------------------------------------------------------------------------------
       -- Drop temp tables

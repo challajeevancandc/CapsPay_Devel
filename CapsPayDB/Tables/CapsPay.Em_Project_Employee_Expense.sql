@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Em_Project_Employee_Expense]
 (
-[Project_Employee_Expense_Id] [smallint] NOT NULL IDENTITY(222, 1) NOT FOR REPLICATION,
+[Project_Employee_Expense_Id] [INT] NOT NULL IDENTITY(222, 1) NOT FOR REPLICATION,
 [Expense_Definition_Id] [smallint] NULL,
 [Project_Employee_Id] [int] NULL,
 [Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,

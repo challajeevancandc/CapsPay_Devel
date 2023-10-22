@@ -1,5 +1,6 @@
 package com.capspay.dao.common.impl;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.APILog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
+import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.model.common.ScheduleJobLog;
 import com.capspay.model.common.UploadReportsFileReference;
 
@@ -212,6 +214,27 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		}
 		
 	}
+	@Override
+	public Map<String,Object> validateToken(String appName,Byte appId) {
+		List<String>	tokenAndHours=null;
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("appId", appId);	
+		Map<String,Object> params2 = new HashMap<String, Object>();
+		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
+		return params2;
+	}
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	  public void updateToken(String appName,Byte appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
+	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
+	  tokenDetails.setExternalAppPropertyId(propertyId);
+	  tokenDetails.setExternalAppID(appId);
+	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
+	  tokenDetails.setIsDeleted(b); tokenDetails.setUpdatedByDATETIME(new Timestamp(System.currentTimeMillis()));
+	  
+	  tokenDetails= entityManager.merge(tokenDetails); }
+	  
 	
 }

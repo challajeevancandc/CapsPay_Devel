@@ -26,6 +26,7 @@ public class ClientNotAllowedTitlesDto implements Serializable {
 	private String contractName;
 	private String description;
 	private String occCode;
+	private Integer projectId;
 	
 	public Integer getContractId() {
 		return contractId;
@@ -116,6 +117,12 @@ public class ClientNotAllowedTitlesDto implements Serializable {
 	}
 	public void setOccCode(String occCode) {
 		this.occCode = occCode;
+	}
+	public Integer getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
 	}
 	
 

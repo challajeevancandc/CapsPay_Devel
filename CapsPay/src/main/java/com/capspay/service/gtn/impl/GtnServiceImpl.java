@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
@@ -46,6 +48,7 @@ import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.projects.Batch;
@@ -334,19 +337,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, int isCalcOnHF, PreInvoiceAuditDto invGrpDetails) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes", invGrpDetails);
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, isCalcOnHF);
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser,int isCalcOnHF, PreInvoiceAuditDto invGrpDetails) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes", invGrpDetails);
-		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser,isCalcOnHF);
+		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
@@ -588,8 +591,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Override	
 	public void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> updatePaySheetNet");
 		gtnCalculationDao.updatePaySheet(paySheetId, netAmount, updateUser);
@@ -1168,7 +1170,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorNonSymmetryTaxes");
 		saveInvoiceLog(invoiceGroupId, updateUser, "calculatedEorNonSymmetryTaxes", invGrpDetails);
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0);
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 
 	@Override
@@ -1185,7 +1187,40 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void getHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
-		gtnCalculationDao.getHandlingFeeByTimecard(invoiceGroupId);
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
+		gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
+	}
+	
+	@Override
+	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser) throws Exception{
+		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
+		
+		invoiceGroupTotals = preInvoiceAuditDao.getInvoiceGroupTotalsByReport(invoiceGroupId,updateUser);
+		
+		return invoiceGroupTotals;
+		
+	}
+	
+	@Override
+	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception{
+		
+		List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
+		for(GtnInvoiceGroupTotalsDto gtnInvoiceGroupTotalsDto :invoiceGroupTotalsList) {
+			InvoiceGroupTotals invoiceGroupTotals = new InvoiceGroupTotals();
+			invoiceGroupTotals.setSpName(gtnInvoiceGroupTotalsDto.getSpName());
+			invoiceGroupTotals.setInvoiceTotal(gtnInvoiceGroupTotalsDto.getInvoiceTotal());
+			invoiceGroupTotals.setIsDeleted(gtnInvoiceGroupTotalsDto.getIsDeleted());
+			invoiceGroupTotals.setReportId(gtnInvoiceGroupTotalsDto.getReportId());
+			invoiceGroupTotals.setSubReportId(gtnInvoiceGroupTotalsDto.getSubReportId());
+			invoiceGroupTotals.setInvoiceGroupId(gtnInvoiceGroupTotalsDto.getInvoiceGroupId());
+			invoiceGroupTotals.setCreatedBy(gtnInvoiceGroupTotalsDto.getCreatedBy());		
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+			Date createdDate = dateFormat.parse(gtnInvoiceGroupTotalsDto.getCreatedOn());
+			invoiceGroupTotals.setCreatedOn(createdDate);		
+			results.add(invoiceGroupTotals);
+		}
+		results = preInvoiceAuditDao.saveInvoiceGroupTotals(results);
+		
+		return results;
 	}
 }

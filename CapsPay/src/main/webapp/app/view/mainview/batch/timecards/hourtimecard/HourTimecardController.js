@@ -7,8 +7,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-hourtimecard-viewctrl',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType',
-			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', 'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
+	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowController',
+			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -268,7 +268,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if (success) {
 				Ext.MessageBox.hide();
 				var hourcardDetail = Ext.decode(operation._response.responseText);
-
+                this.timecardHeaderId  = hourcardDetail.timecardHeaderId ; 
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
@@ -1013,6 +1013,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.set('payRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('payAmount', me.lookupReference('payAmountField').getValue());
 				hourcardGross.set('hourlyPayRate', me.lookupReference('calculateRateField').getValue());
+				hourcardGross.set('mp1Units',me.lookupReference('mp1Units').getValue());
+				hourcardGross.set('mp2Units',me.lookupReference('mp2Units').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
 				if (me.payTypeInformation != null) {
 					if (me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
@@ -1041,6 +1043,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
+					//hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
 
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
@@ -1300,6 +1303,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
+		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399' &&  me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP==1){
+					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 0) {
+						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
+						me.lookupReference('mp1Units').focus();
+						me.lookupReference('mp2Units').focus();
+						return false;
+				}
+			}
 
 		if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk1Name, me.lookupReference('tk1Name'));
@@ -1566,6 +1577,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// reseting the modified records on save
 		me.modifiedRecords = [];
 		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
+		//if(me.lookupReference('jobTitleCombo').getSelectedRecord().data.occupationCode == 'EO'){
+		//}
 	},
 	saveHourTimecard : function(formValues, url) {
 		var me = this;
@@ -1649,11 +1662,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							fringeErrorStore.load(function(records, operation, success) {
                                 if (success) {
                                     if (fringeErrorStore.getCount() > 0) {
-                                        for (var i=0; i<fringeErrorStore.getCount(); i++) {
+                                        for (var i=0; i<fringeErrorStore.data.length; i++) {
                                             if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
                                                 fringeErrorStore.splice(i,1);
-                                            }
-                                        }
+                                            }                                             
+			                                 if (fringeErrorStore.data.items[i].get('computeMessage').indexOf('is expired. Please select another job title') > 0) {
+		                                        fringeErrorStore.data.splice(i,1);
+		                                        i--;
+			                                 }                                          
+                                        }                                         
                                     }
                                 }
                             });
@@ -2083,8 +2100,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
-	getPayTypeDetailByPayType : function(field, e) {
+	getPayTypeDetailByPayType : function(record,field, e) {
 		var me = this;
+		var unionLocalCombo=me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId;
+		var isDisplayMp=me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP;
 		if (me.lookupReference('payTypeTxtField').getValue() != "") {
 			var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
 				'payType' : me.lookupReference('payTypeTxtField').getValue()
@@ -2122,6 +2141,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						} else {
 							me.lookupReference('pensionHoursField').disable();
 						}
+						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
+							me.lookupReference('mp1Units').show();
+							me.lookupReference('mp2Units').show();
+						} else {
+							me.lookupReference('mp1Units').hide();
+							me.lookupReference('mp1Units').reset();
+							me.lookupReference('mp2Units').hide();
+							me.lookupReference('mp2Units').reset();
+					}
 
 						if (payTypeRecord[0].isShowLocation == 1) {
 							me.lookupReference('expenseLocationField').show();
@@ -2388,6 +2416,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.enableDisableButtons(timecardGrossId);
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();
+		me.lookupReference('mp1Units').hide();
+		me.lookupReference('mp2Units').hide();
 		me.createDynamicTabIndexes(true); // loadHourcardDetail
 		
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
@@ -2476,6 +2506,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
 				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
 				me.ignoreWorkStartDateCascade = true;
+				var str = selectedRecord.data.isMealCon;
+				var first = str.split('/')[0];
+				var second =str.split('/')[1];
+				hourcardGrossRecord.set('mp1Units',first);
+				hourcardGrossRecord.set('mp2Units',second);
 				hourcardGrossRecord.commit();
 				if (hourcardGrossRecord.get('contractType') == null) {
 					hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
@@ -3118,5 +3153,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}			
 			});	
 		me.modifiedHourscardTk=[];		
+	},
+	
+	onTaxOverrideBtnClick : function(){
+		var me = this;
+		var timecardHeaderId = me.timecardHeaderId;
+		var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
+		var taxOverrideWindowController = taxOverrideWindow.getController();
+		taxOverrideWindowController.loadGridData(timecardHeaderId);
 	}
 });

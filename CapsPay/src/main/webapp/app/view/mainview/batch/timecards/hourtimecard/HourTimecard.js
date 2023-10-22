@@ -610,20 +610,56 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								click : 'onFindPayTypeBtnClick'
 							}							
 						}]
+						
 					}, {
 						xtype : 'displayfield',
 						margin : '0 0 0 10',
-						width : 300,
+						width : 100,
 						submitValue : false,
 						fieldCls : 'displayfield-hourcard',
 						reference : 'payTypeDescription',
 						name : 'payTypeDescription'
+						},{
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						defaults : {
+							labelSeparator : '',
+							labelAlign : 'top'
+						},
+						items : [{
+						xtype : 'numberfield',
+						name : 'mp1Units',
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						allowNegative : false,
+						allowDecimals : false,
+						maxValue : 99,
+						value : '',
+						width : 35,
+						reference : 'mp1Units',
+						fieldLabel : 'AM'
+						
+					}, {
+						xtype : 'numberfield',
+						name : 'mp2Units',
+						reference : 'mp2Units',
+						//margin : '0 0 0 10',
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						allowNegative : false,
+						allowDecimals : false,
+						maxValue : 99,
+						value : '',						
+						width : 35,
+						fieldLabel : '/ PM'
+						}]
 					}, {
 						xtype : 'hiddenfield',
 						name : 'payTypeCodeDescription',// 'payTypeCode',
 						reference : 'formPayTypeCodeDescription'					
-					}
-					]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
@@ -1003,6 +1039,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				dataIndex : 'payTypeCodeDescription',// 'payTypeCode',
 				width : 140
 			}, {
+				text : 'Meal Penalty',
+				dataIndex : 'isMealCon',// 'isMealPenalty',
+				width : 140
+			},{
 				text : 'CPJN',
 				dataIndex : 'productionJobNumberDescription',
 				align : 'center',
@@ -1194,6 +1234,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				handler : 'revertTimecardType'
 
 			}, {
+				xtype : 'button',
+				reference : 'taxOverrideButton',
+				text : 'Tax Override',
+				handler : 'onTaxOverrideBtnClick'
+			},{
 				xtype : 'button',
 				reference : 'saveCCButton',
 				text : 'Save CC',

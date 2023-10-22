@@ -250,5 +250,9 @@
 	<select id="netCalcErrorValidation" parameterType="java.util.Map" resultType="java.lang.Integer">
 		EXEC Capspay.usp_net_calc_error_validation #{invoiceGroupId}, #{userId}
 	</select>
+	
+	<select id="getInvoiceGroupTotalsByReport" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto">
+		EXEC Capspay.get_Invoice_Group_Totals_By_Report #{invoiceGroupId}, #{updateUser}
+	</select>
 
 </mapper>

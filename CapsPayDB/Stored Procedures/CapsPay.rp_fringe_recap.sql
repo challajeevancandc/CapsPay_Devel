@@ -2049,40 +2049,30 @@ AS
           ELSE
             eor.logo_path
         END;
-		BEGIN TRY
-	    BEGIN TRANSACTION Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-	  (
-	      Invoice_Group_Id,
-	      Report_Id,
-	      SP_Name,
-	      Invoice_Total,
-	      Is_Deleted,
-	      Created_On,
-	      Created_By,
-		  Sub_Report_Id
-	  )
+
+DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
+		Begin
 	  SELECT 
-	  idinvoice_group AS Invoice_Group_Id,
+	  #tresult.idinvoice_group AS Invoice_Group_Id,
 	  IIF(@P_Report_id=1,974,763) AS  Report_Id,
 	  'CapsPay.rp_fringe_recap' AS SP_Name,
 	  sum(total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
-	  0 AS Is_Deleted,
-	  GETDATE() AS Created_On,
-	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #tresult
-	  WHERE @P_Is_Gtn=1
-	  GROUP BY idinvoice_group;
-
-	  COMMIT TRANSACTION Invoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
-        THROW;
-    END CATCH;
-	
-
+	  GROUP BY #tresult.idinvoice_group;
+	END ;
+	ELSE
+    BEGIN
+    
       SELECT aggregate_by,
              aggregate_by_value,
              process_center_name,
@@ -2150,6 +2140,7 @@ AS
         END,
         order_by_1,
         order_by_2
+		END;
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys

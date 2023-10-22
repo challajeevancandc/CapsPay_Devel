@@ -37,6 +37,7 @@ import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.reports.SubmitReportDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.AdjustmentDto;
@@ -64,16 +65,19 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -81,6 +85,7 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
@@ -117,6 +122,8 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Autowired
 	CommonDao commonDao;
 	
+	@Autowired
+	HourTimecardDao hourTimecardDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -751,12 +758,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
 		logger.info("getNonSymmetryTaxList - Started");
 		if (GtnConstants.EOR.equals(type)) {
-			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
+			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate);
 		} 
-		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
+		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate);
 	}
 	
 	@Override
@@ -1069,6 +1076,9 @@ import com.symmetry.ste.FederalFilingStatus;
 					}
 					if (tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0) {
 						tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
+					}
+					if(billingTax.getTaxId().contains("41-000-0000-ER_WC-000") || billingTax.getTaxId().contains("41-000-0000-WC-000")) {
+						tax.setCalculateBy(billingTax.getCalcBy());
 					}
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
@@ -1425,5 +1435,55 @@ import com.symmetry.ste.FederalFilingStatus;
 		return invoiceGroupIds;	
 		
 	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
+		return gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+	}
+
+	@Override
+	public List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId) {
+		return gtnCalculationDao.getTaxOverrideAmountList(invoiceGroupId);
+	}
+	
+	@Override
+	public List<GtnCalculatedTaxData> taxOverrideChanges (GtnGrossData gtnData, Long invoiceGroupId) {		
+		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
+		List<TaxOverrideAmountDto> taxOverrideList = gtnData.getTaxOverrideAmountList();
+		for (GtnCalculatedTaxData eorTaxList : calculatedTaxes) {
+			for(TaxOverrideAmountDto taxOverrideAmount : taxOverrideList) {
+				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO) {
+					if(CommonUtil.nullCheck(taxOverrideAmount.getTcTaxOverrideId()) != 0) {
+						TaxOverride taxOverrideTable = null;
+						taxOverrideTable = commonDao.getEntityById(TaxOverride.class, taxOverrideAmount.getTcTaxOverrideId());
+						taxOverrideTable.setCalculatedTax(eorTaxList.getTaxAmount());
+						try {
+							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
+						} catch (Exception e) {
+							// TODO Auto-generated catch block
+							e.printStackTrace();
+						}
+					}
+					eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
+					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
+						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) > 0) {
+							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
+						}else {
+							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Pennsylvania State Tax was not overriden");
+						}
+					} else if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("36-000-975772-CITY-000")) {
+						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) > 0) {
+							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
+						}else {
+							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "New York City Tax was not overriden");
+						}
+					}					
+				}				
+			}			
+		}
+		return calculatedTaxes;
+	}	
 }
 

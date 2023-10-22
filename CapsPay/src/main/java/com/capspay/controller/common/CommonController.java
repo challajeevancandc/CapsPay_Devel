@@ -215,10 +215,26 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public  AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
+	 public   AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
+			Byte fmsId=3;
+			String hours="";
+			String dbToken="";
+			String propertyId="";
+			Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
+			if(tokenAndHrs != null) {
+			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
+			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
+			propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
+			if("".equals(hours)){
+				hours="-1";
+				}
+			}
+			
+			if(tokenAndHrs == null || Integer.valueOf(hours)>23) {
+				String token="";
 			try {
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
@@ -230,11 +246,27 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				token=authResponse.getAccessToken();
+				Long propertyUniqueId=0L;
+				if(!"".equals(propertyId)){
+				propertyUniqueId=Long.valueOf(propertyId);
+				}
+				if("".equals(CommonUtil.nullCheck(token))) {
+					throw new Exception("EmptyToken");
+				}
+				else{		
+				commonDao.updateToken("FMS", fmsId,token,propertyUniqueId);
+				return authResponse;
+				}
 			} catch (Exception e) {
 				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
 				throw e;
 			}
-			return authResponse;
+			} else {
+			AuthResponse	authResponse2=new AuthResponse();
+			authResponse2.setAccessToken(dbToken);
+			return authResponse2;
+			}
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
@@ -245,10 +277,14 @@ public class CommonController extends ErrorHandlingController {
 				headers.put("Accept", "application/json");
 				HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
-
+				if(httpResponse.getStatusLine().getStatusCode() == 200) {
+				
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
+				}else {
+					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
 				throw e;

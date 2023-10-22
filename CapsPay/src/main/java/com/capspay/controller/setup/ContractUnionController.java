@@ -144,6 +144,7 @@ public class ContractUnionController extends ErrorHandlingController {
 	@ResponseBody
 	public String deleteContractUnion(@RequestBody List<ContractUnionDto> contractUnionDto)throws Exception{
 		logger.info("contractUnionController -> deleteConsecRuleAssignment");
+		contractUnionService.checkContractUnionInUse(contractUnionDto);		
 		contractUnionDto = encodeClassList(new TypeReference<List<ContractUnionDto>>(){}, contractUnionDto);
 		String deleteStatus=this.contractUnionService.deleteContractUnion(contractUnionDto);
 		return deleteStatus;

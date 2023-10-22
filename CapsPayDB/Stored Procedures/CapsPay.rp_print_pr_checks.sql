@@ -46,6 +46,9 @@ AS
     IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
+		IF @P_Invoice_Group_Id_From IS NULL 
+		SET @P_Is_Gtn=0
+
     --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'  
     --  SET @P_Print_Check = 0  
     --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)  
@@ -3789,7 +3792,8 @@ AS
 		mp2_units INT,
 		Pay_Type_Code VARCHAR(50),
 		Is_Show_MP_Table BIT,
-        Pay_Year INT NULL
+        Pay_Year INT NULL,
+		Is_Meal_Penalty BIT 
     );
 
     CREATE TABLE #nonbmpearnings
@@ -3836,7 +3840,8 @@ AS
 		mp1_units INT,
 		mp2_units INT,
 		Pay_Type_Code VARCHAR(50),
-		Is_Show_MP_Table BIT 
+		Is_Show_MP_Table BIT,
+		Is_Meal_Penalty BIT
     );
 
     DECLARE @elist INT = 1;
@@ -3891,7 +3896,8 @@ AS
 				mp2_units,
 				Pay_Type_Code,
 				Is_Show_MP_Table,
-				Pay_Year
+				Pay_Year,
+				Is_Meal_Penalty
             )
             EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint  
                                                 @P_Pay_Sheet_Id = NULL,                         -- bigint  
@@ -3942,7 +3948,8 @@ AS
 				mp1_units,
 				mp2_units,
 				Pay_Type_Code,
-				Is_Show_MP_Table
+				Is_Show_MP_Table,
+				Is_Meal_Penalty
             )
             EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = @P_Invoice_Group_Id_From,        --bigint  
                                                      @P_Pay_Sheet_Id = NULL,                                -- bigint  
@@ -3992,7 +3999,8 @@ AS
 				mp1_units,
 				mp2_units,
 				Pay_Type_Code,
-				Is_Show_MP_Table
+				Is_Show_MP_Table,
+				Is_Meal_Penalty
             )
             EXEC CapsPay.rp_checks_earnings @P_Invoice_Group_ID = @P_Invoice_Group_Id_From,        --bigint  
                                             @P_Pay_Sheet_Id = NULL,                                -- bigint  
@@ -4057,7 +4065,8 @@ AS
 					mp2_units,
 					Pay_Type_Code,
                     Pay_Year,
-					Is_Show_MP_Table
+					Is_Show_MP_Table,
+					Is_Meal_Penalty
                 )
                 EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = NULL,                            --bigint  
                                                     @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
@@ -4109,7 +4118,8 @@ AS
 					mp1_units,
 					mp2_units,
 					Pay_Type_Code,
-					Is_Show_MP_Table
+					Is_Show_MP_Table,
+					Is_Meal_Penalty
                 )
                 EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = NULL,                            --bigint  
                                                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
@@ -4160,7 +4170,8 @@ AS
 					mp1_units,
 					mp2_units,
 					Pay_Type_Code,
-					Is_Show_MP_Table
+					Is_Show_MP_Table,
+					Is_Meal_Penalty
                 )
                 EXEC CapsPay.rp_checks_earnings @P_Invoice_Group_ID = NULL,                            --bigint  
                                                 @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  

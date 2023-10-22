@@ -26,11 +26,13 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
 													   @P_ReportId				 INT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
       DECLARE @Sql NVARCHAR(Max);
 
 	  SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process,0)
+	  SET @P_Is_Gtn=ISNULL(@P_Is_Gtn,0)
+
 
       -- --------------------------------------------------------------------------------
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from iReports/CR, not Application
@@ -496,6 +498,10 @@ AS
         billing.calc_by,
 		Invoice_group_id
 
+		DROP TABLE IF EXISTS #DISTINCTbatch
+		SELECT DISTINCT Invoice_group_id,Batch_id
+		INTO #DISTINCTbatch FROM #bea2keys
+
       --  Batch Fees
       INSERT #bea2tx
              (category,
@@ -531,7 +537,7 @@ AS
                  --    feeType.ratetype,
                  SUM(ISNULL(billing.amount, 0)) AS bill_amount,
 				 #bea2keys.Invoice_Group_Id AS Invoice_group_id
-      FROM       #bea2keys 
+      FROM      #DISTINCTbatch AS  #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
@@ -547,21 +553,19 @@ AS
         calc_rate
 		--,
   --      rate_type
-         BEGIN TRY
-         BEGIN TRANSACTION Invoice_Group_Totals;
-         INSERT INTO CapsPay.Invoice_Group_Totals
-         (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Is_Deleted,
-            Created_On,
-            Created_By,
-			Sub_Report_Id
-         )
+  DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
+		 BEGIN
          SELECT 
-            Invoice_group_id AS Invoice_Group_Id,
+            #bea2tx.Invoice_group_id AS Invoice_Group_Id,
             CASE when @P_ReportId=391 THEN 391
 				WHEN @P_ReportId=1069 THEN 1069
 		        when @P_ReportId=984 THEN 984
@@ -571,20 +575,13 @@ AS
 		   ELSE  985
 		   END AS Report_Id,
             'CapsPay.rp_transaction_audit_fees' AS SP_Name,
-            SUM(ISNULL(bill_amount,0)) AS Invoice_Total,
-            0 AS Is_Deleted,
-            GETDATE() AS Created_On,
-            @P_User_Id AS Created_By,
-			2 AS Sub_Report_Id
+            SUM(ISNULL(#bea2tx.bill_amount,0)) AS Invoice_Total,
+            2 AS Sub_Report_Id
          FROM #bea2tx
-         WHERE @P_Is_Gtn=1
-         GROUP BY Invoice_group_id;
-         COMMIT TRANSACTION Invoice_Group_Totals;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
-             THROW;
-         END CATCH;
+         GROUP BY #bea2tx.Invoice_group_id;
+		 END;
+		 ELSE
+         BEGIN
 
       --  final resultset
       SELECT *
@@ -597,7 +594,7 @@ AS
         state,
         calc_rate
         --rate_type
-
+		END;
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#BEA2Tx') IS NOT NULL

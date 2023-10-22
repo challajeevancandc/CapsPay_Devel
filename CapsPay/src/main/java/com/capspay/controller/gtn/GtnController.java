@@ -50,6 +50,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -112,6 +113,10 @@ public class GtnController  extends ErrorHandlingController {
 	InvoiceDao invoiceDao;
 	
 	@Autowired
+	GtnCalculationDao 	gtnCalculationDao;
+
+
+	@Autowired
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
@@ -150,6 +155,10 @@ public class GtnController  extends ErrorHandlingController {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		//preInvoiceAuditDao.updateNetCalcError(invoiceGroupDto.getInvoiceGroupId(), 0);
+		
+		//Delete invoiceGroupDetails Total
+		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser());
+
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
@@ -304,6 +313,9 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		
+		//Delete invoiceGroupDetails Total
+		gtnCalculationDao.deleteInvoiceGroupDetails(preInvoiceAudit.getInvoiceGroupId(), Integer.parseInt(preInvoiceAudit.getUserId()));
 		if (queueStatus != null && queueStatus.equals("true")) {
 			Integer userId = preInvoiceAudit.getUserId() != null?Integer.parseInt(preInvoiceAudit.getUserId()) : null;
 			submitReportService.updateInvoiceStatusAsRunning(preInvoiceAudit.getInvoiceGroupId(), false, userId, ProcessTypeEnum.RPT);
@@ -529,6 +541,11 @@ public class GtnController  extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
+						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
+						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+							continue;
+						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 						logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);

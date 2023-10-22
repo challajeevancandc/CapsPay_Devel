@@ -31,6 +31,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
@@ -258,11 +259,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) {
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) {
 		logger.info("TimecardDaoImpl -> getTargetBatchList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
-		params.put("lockedClientId", lockedClientId);
 		params.put("batchType", batchType);
 		params.put("batchId", batchId);
 		return sessionTemplate.selectList("timecardSqlMap.getTargetBatchList", params);
@@ -383,7 +383,8 @@ public class TimecardDaoImpl implements TimecardDao {
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
+						environmentName.equalsIgnoreCase("UAT"))||
+						environmentName.equalsIgnoreCase("INT-UAT")){
 					projectdto.get(0).setSubject("in " +environmentName);
 				}else {
 					projectdto.get(0).setSubject("");
@@ -611,5 +612,22 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Override
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
+	}
+	
+	@Override
+	public Map<String, Integer>isBatchesValid(Long targetBatchId, Long sourceBatchId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		params.put("targetBatchId", targetBatchId);
+		params.put("sourceBatchId", sourceBatchId);
+		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
+		return result;
+	}
+	
+	@Override
+	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
+		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+		timecardDetailsResponseDto = sessionTemplate.selectOne("timecardSqlMap.getTimcardDetails", timecardHeaderId);
+		return timecardDetailsResponseDto;
 	}
 }

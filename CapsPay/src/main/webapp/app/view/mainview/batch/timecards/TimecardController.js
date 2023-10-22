@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isEnabledForAutomation :0,
 	isClientOnboardedToStudioPlus :0,
 	isTimecardReview : 0,
+	isEtcBatch : 0,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -92,6 +93,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.isClientOnboardedToStudioPlus = record[0].isClientOnboardedToStudioPlus;
 			me.isTimecardReview = record[0].isTimecardReview;
 			me.isEnabledForAutomation = record[0].isEnabledForAutomation;
+			me.isEtcBatch = record[0].isEtcBatch;
 			var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
@@ -2244,7 +2246,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (selectedIds != null && selectedIds != "") {
 				moveTimecardViewController.timecardHeaderIds = selectedIds;
 			}
-			var lockedClientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()
 			var selectedCardMsg = 'You Have selected ' + count + ' cards to move to another batch';
 			var batchTypeMsg = 'The drop-down list shows open batches in this project with batch-type = ' + batchType;
 			moveTimecardViewController.lookupReference('dspNoOfSelectedTimecard').setText(selectedCardMsg);
@@ -2255,7 +2256,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				'projectId' : Helper.getProjectId(),
 				'batchId' : batchId,
 				'batchType' : batchType,
-				'lockedClientId' : lockedClientId
 			});
 			targetBatchStore.load();
 
@@ -2645,7 +2645,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
+					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();

@@ -354,6 +354,8 @@ public class GtnGrossData implements Serializable {
 	
 	private Integer includeGTLIncomeInFIT;
 	
+	private List<TaxOverrideAmountDto> taxOverrideAmountList = new ArrayList<TaxOverrideAmountDto>();
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2266,6 +2268,12 @@ public class GtnGrossData implements Serializable {
 	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
 		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
 	}
-	
-	
+
+	public List<TaxOverrideAmountDto> getTaxOverrideAmountList() {
+		return taxOverrideAmountList;
+	}
+
+	public void setTaxOverrideAmountList(List<TaxOverrideAmountDto> taxOverrideAmountList) {
+		this.taxOverrideAmountList = taxOverrideAmountList;
+	}	
 }

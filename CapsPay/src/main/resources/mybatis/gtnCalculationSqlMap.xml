@@ -159,11 +159,11 @@
 	</update>
 	
 	<select id="getEorNonSymmetryTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
-		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate}, #{isCalcOnHF};
+		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getNonSymmetryBillingTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
-		EXEC CapsPay.usp_gtn_get_non_symmetry_billing_tax_list #{invoiceGroupId}, #{payDate}, #{isCalcOnHF};
+		EXEC CapsPay.usp_gtn_get_non_symmetry_billing_tax_list #{invoiceGroupId}, #{payDate};
 	</select> 
 	
 	<select id="getOriginalPayDate" parameterType="java.util.Map" resultType="java.lang.String">
@@ -650,7 +650,7 @@
 	 
 	 <update id="setChecksPrinted" parameterType="java.lang.Long">
 	 	UPDATE CapsPay.Pr_Invoice_Group
-		SET Is_Checks_Printed = 1
+		SET Is_Checks_Printed  = 1
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
 	 
@@ -885,11 +885,27 @@
       AND ig.Is_Sent_To_Accounting = 0
       AND ig.Is_Deleted = 0;
 	 </select>
-	 <select id="getHandlingFeeByTimecard" parameterType="java.lang.Long">
-		EXEC CapsPay.usp_get_HandlingFee_ByTimecard #{invoiceGroupId};
+	 <select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>
 	 <select id="getInvoiceTotalCompare" parameterType="java.util.Map">
 		EXEC CapsPay.usp_invoice_total_compare #{invoiceGroupId},#{updateUser};
 	 </select>
-    </mapper>
-
+	  <update id="deleteInvoiceGroupDetails" parameterType="java.util.Map">
+	  EXEC CapsPay.usp_delete_invoice_group_totals #{invoiceGroupId}, #{updateUser};
+	</update>
+	<select id="checkFinalizeStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT ISNULL(Is_Finalized, 0) AS iSFinalized FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
+		WHERE Invoice_Group_Id =#{invoiceGroupId} AND Is_Deleted = 0;
+	 </select>
+	 <update id="setIsReadyToPrint" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Is_Ready_To_Print = 1,
+		Bank_Id = #{bankId}
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	</update>
+	
+	<select id="getTaxOverrideAmountList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TaxOverrideAmountDto">
+		EXEC CapsPay.usp_get_tax_override_details_by_invoice_group_id #{invoiceGroupId};
+	</select>	
+</mapper>

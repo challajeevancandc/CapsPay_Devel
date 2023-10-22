@@ -305,7 +305,12 @@ AS
 			 emp_ded.is_active AS ded_active,
              MAX(emp_ded.calc_rate) AS ded_amount,
              MAX(emp_ded.net_check_min) AS net_check_min,
-             MAX(emp_ded.cap_ytd_amt) AS cap_ytd_amt,
+			  CASE
+               WHEN MAX(dedType.cap_ytd_amt) > 0 THEN 
+					MAX(dedType.cap_ytd_amt) 
+               ELSE
+                    MAX(emp_ded.cap_ytd_amt)
+             END  AS cap_ytd_amt,
              MAX(emp_ded.cap_lifetime_amt) AS cap_lifetime_amt
       FROM   CapsPay.Eo_Eor_Employee_Deduction emp_ded
              INNER JOIN CapsPay.Pr_Deduction_Type dedType		ON emp_ded.Deduction_Type_Id = dedType.Deduction_Type_Id

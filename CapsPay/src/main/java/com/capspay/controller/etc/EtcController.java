@@ -13,10 +13,12 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -44,7 +46,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
@@ -54,6 +59,8 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.model.common.TcHtgLog;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
@@ -124,6 +131,15 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	PayrollInputDao payrollInputDao;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
+	
+	@Autowired
+	CommonController commonController;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -247,7 +263,7 @@ public class EtcController extends ErrorHandlingController {
 		}else {
             try { 
             	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
-            	AuthResponse authResponse = authenticate();
+            	AuthResponse authResponse = commonController.fmsAuthentication("ETC", etcReportParams.getCheckNumber());
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -492,18 +508,50 @@ public class EtcController extends ErrorHandlingController {
 	@RequestMapping(value = "/etcController/computeTimeCard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
+		Integer updateUser;
+		//logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		try {
+			updateUser = crewTimecardHeaderDto.getUpdateUser() == 0
+					? CommonUtil.nullCheck(Integer.parseInt(crewTimecardHeaderDto.getUserId())) == 0 ? null
+							: Integer.parseInt(crewTimecardHeaderDto.getUserId())
+					: crewTimecardHeaderDto.getUpdateUser();
+		} catch (Exception e) {
+			updateUser = null;
+		}
 
-		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
-		
-		logger.info("Printing crewTimecardHeaderDto obeject values");
+		PayrollInput payrollInput = new PayrollInput();
+		//logger.info("Printing crewTimecardHeaderDto obeject values");
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+		//logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+		
+		payrollInput.setPayrollInput(objectMapper.writeValueAsString(crewTimecardHeaderDto));	
+		 payrollInput.setPayrollInputSource(crewTimecardHeaderDto.getUpdateUser()+"");
+		 payrollInput.setPayrollInputType("EtcComputeTC");
+		 payrollInput.setIsErrored(0);
+		 payrollInput.setIsProcessed(0);
+		 payrollInput.setPayrollInputSource((4==CommonUtil.nullCheck(updateUser) ? "ETC" : null));
+		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 	
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
+		//htg log in FMS starts here
+		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+		logHtg.setMessage("HTG-ETC starts");
+		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+		logHtg.setStep("ETC-"+methodName+"-Start");
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
+		
 		try {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
@@ -518,18 +566,18 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
-			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 				Integer result = -1;
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog);
 					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
@@ -561,13 +609,55 @@ public class EtcController extends ErrorHandlingController {
 					// Re-Calculate Deductions  
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
 			}
+			payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				Long headerId=null;
+				headerId=crewTimecardHeaderDto.getTimecardHeaderId();
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
+					this.crewTimecardDao.saveHtgLog(log);
+				}
+
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
+			payrollInput.setException(e.getMessage()==null ? "Exception in class :"+e.getStackTrace()[0].getClassName() + " in line -> "+e.getStackTrace()[0].getLineNumber() : e.getMessage());
+			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
+			TcHtgLog logHtgE=new TcHtgLog();
+			logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
+			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
+			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+			logHtg.setStep("ETC-"+methodName+"-End");
+			logHtgE.setCreatedOn(new Date());
+			htgLog.put(logHtgE.getStep(),logHtgE);
+			Long headerId=null;
+			if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				headerId=log.getHeaderId();
+				if(CommonUtil.nullCheck(headerId)!=0)
+					break;
+				else
+					continue;
+			}
+			}
+			else {
+				headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
+			}		
+				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+					TcHtgLog log=entry.getValue();
+					log.setHeaderId(headerId);
+					this.crewTimecardDao.saveHtgLog(log);
+				}
 			throw e;
 		}
 	}
@@ -608,25 +698,5 @@ public class EtcController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
+	
 }

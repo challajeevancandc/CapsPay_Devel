@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Clinet Batch Entry Audit Alternate Id" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b18924f0-c6cd-4ea7-a73f-c1ad2b5e0a2a">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Client Batch Entry Audit Alternate Id" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b18924f0-c6cd-4ea7-a73f-c1ad2b5e0a2a">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.818181818181823"/>
@@ -91,6 +91,7 @@
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_client_batch_entry_audit
 $P{pClient_from},
@@ -110,7 +111,7 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
 $P{pReportId},
-$P{pIsGtnProcess}
+$P{pIsGtnProcess},$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>

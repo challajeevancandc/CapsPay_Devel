@@ -2,6 +2,8 @@ package com.capspay.dto.eor;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class OnboardingEmployeeDirectDepositFormDto {
 	
 	private Integer isDirectDepositActive;
@@ -15,7 +17,13 @@ public class OnboardingEmployeeDirectDepositFormDto {
 	private Integer isDDSkipped;
 	private Integer isDDReviewRequired;
 	private Integer updateUser;
+	@JsonIgnore
 	private String userId;
+	private String source;
+	@JsonIgnore
+	private Long payrollInputId;
+	@JsonIgnore
+	private String fileReferenceId;
 	private List<OnboardingDirectDepositDetailsDto> directDeposits;	
 	
 	public Integer getIsDirectDepositActive() {
@@ -112,6 +120,30 @@ public class OnboardingEmployeeDirectDepositFormDto {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+	
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
+
+	public Long getPayrollInputId() {
+		return payrollInputId;
+	}
+
+	public void setPayrollInputId(Long payrollInputId) {
+		this.payrollInputId = payrollInputId;
+	}
+
+	public String getFileReferenceId() {
+		return fileReferenceId;
+	}
+
+	public void setFileReferenceId(String fileReferenceId) {
+		this.fileReferenceId = fileReferenceId;
 	}
 
 	public List<OnboardingDirectDepositDetailsDto> getDirectDeposits() {

@@ -8,9 +8,12 @@
 		 SELECT t1.union_contract_id AS contractUnionId ,
 		        t2.union_id AS unionId ,
 		        t2.description AS description ,
-		        t1.union_local_id AS unionLocalId
+		        t1.union_local_id AS unionLocalId,
+		        IIF(iap.Contract_Id IS NOT NULL,1,0) AS isDispalyMP
 		 FROM   capspay.hg_union_contract t1
 		        INNER JOIN capspay.ax_union_local t2 ON t1.union_local_id = t2.union_local_id
+		        LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = t1.Contract_Id
+				AND iap.Is_Deleted=0
 		 WHERE  t1.is_deleted = 0
 		        AND t2.is_deleted = 0
 		        AND t1.contract_id = #{contractId}
@@ -73,5 +76,20 @@
             WHERE Union_Contract_Id = #{cu.contractUnionId}
         </foreach>
     </update>
+        <select id="checkContractInUse" parameterType="java.lang.Integer" resultType="java.util.Map">
+    	;WITH unioncontract 
+	AS( SELECT uncont.Contract_Id,uncont.Union_Local_Id,cont.Contract_Name,un.Union_Id 
+	FROM CapsPay.Hg_Union_Contract uncont 
+	JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = uncont.Contract_Id AND cont.Is_Deleted=0 
+	JOIN CapsPay.Ax_Union_Local un ON un.Union_Local_Id = uncont.Union_Local_Id AND un.Is_Deleted=0 
+	WHERE uncont.Union_Contract_Id= #{contractUnionId} AND uncont.Is_Deleted=0) 
+	SELECT un.Contract_Name AS contractName,un.Union_Id AS unionId 
+	FROM unioncontract un 
+	WHERE EXISTS(SELECT 1 
+	FROM CapsPay.Tc_Timecard_Gross tcg 
+	WHERE tcg.Contract_Id=un.Contract_Id 
+	AND tcg.Union_Local_Id=un.Union_Local_Id 
+	AND tcg.Is_Deleted=0)
+    </select>
 </mapper>
 

@@ -23,7 +23,7 @@ CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 [Is_Executive] [BIT] NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Executive] DEFAULT ((0)),
 [Is_Nymtf] [BIT] NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Nymtf] DEFAULT ((0)),
 [EEO1_Code] [VARCHAR] (20) NULL,
-[MDR_Rate] [DECIMAL] (16, 2) NULL CONSTRAINT [DF_Hg_Union_Contract_MDR_Rate] DEFAULT ((00.00)),
+[MDR_Rate] [DECIMAL] (16, 2) NULL CONSTRAINT [DF_Hg_Union_Contract_MDR_Rate] DEFAULT ((0.00)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Expiry_Date] [date] NULL

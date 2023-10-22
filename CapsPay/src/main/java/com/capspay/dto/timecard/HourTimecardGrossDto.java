@@ -113,6 +113,9 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal pensionGross = BigDecimal.ZERO;
 	private BigDecimal pensionUnits = BigDecimal.ZERO;
 	
+	private Integer mp1Units;
+	private Integer mp2Units;
+	private String isMealCon;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -935,6 +938,30 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setPensionUnits(BigDecimal pensionUnits) {
 		this.pensionUnits = pensionUnits;
+	}
+
+	public Integer getMp1Units() {
+		return mp1Units;
+	}
+
+	public void setMp1Units(Integer mp1Units) {
+		this.mp1Units = mp1Units;
+	}
+
+	public Integer getMp2Units() {
+		return mp2Units;
+	}
+
+	public void setMp2Units(Integer mp2Units) {
+		this.mp2Units = mp2Units;
+	}
+
+	public String getIsMealCon() {
+		return isMealCon;
+	}
+
+	public void setIsMealCon(String isMealCon) {
+		this.isMealCon = isMealCon;
 	}
 	
 }

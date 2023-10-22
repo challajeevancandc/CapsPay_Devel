@@ -46,6 +46,7 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.timecard.DeductionDto;
@@ -155,22 +156,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getEorNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getBillingNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
 	}
 	
@@ -399,6 +398,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updatePaySheet(final Long paySheetId, BigDecimal netAmount, int updateUser) {
 		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -923,8 +923,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public void getHandlingFeeByTimecard(Long invoiceGroupId) {
-		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) {
+		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
 	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED)
@@ -933,5 +933,34 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId",invoiceGroupId);
 		params.put("updateUser",updateUser);
 		sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
+	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void deleteInvoiceGroupDetails(Long invoiceGroupId,Integer updateUser) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		params.put("updateUser",updateUser);
+		sessionTemplate.update("gtnCalculationSqlMap.deleteInvoiceGroupDetails", params);
+	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRED)
+	public Integer checkFinalizeStatus(Long invoiceGroupId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.checkFinalizeStatus", params);
+		
+	}
+	
+	@Override
+	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		params.put("bankId",bankId);
+		return sessionTemplate.update("gtnCalculationSqlMap.setIsReadyToPrint", params);
+	}
+	
+	@Override
+	public List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId){
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getTaxOverrideAmountList", invoiceGroupId);
 	}
 }

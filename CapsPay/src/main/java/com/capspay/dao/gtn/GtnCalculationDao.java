@@ -30,6 +30,7 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
+import com.capspay.dto.gtn.TaxOverrideAmountDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.timecard.DeductionDto;
@@ -94,9 +95,9 @@ public interface GtnCalculationDao {
 
 	List<GtnTaxTypeDto> getEorTaxList();
 
-	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
-	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
@@ -223,8 +224,16 @@ public interface GtnCalculationDao {
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds);
 	
-	void getHandlingFeeByTimecard(Long invoiceGroupId);
+	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 
 	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
+	
+	void deleteInvoiceGroupDetails(Long invoiceGroupId, Integer updateUser);
+	
+	Integer checkFinalizeStatus(Long invoiceGroupId);
+
+	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
+	
+	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
 }

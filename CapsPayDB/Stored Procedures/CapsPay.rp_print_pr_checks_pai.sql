@@ -46,6 +46,9 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
+		IF @P_Invoice_Group_Id_From IS NULL 
+		SET @P_Is_GTN=0;
+
       --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
       --  SET @P_Print_Check = 0
       --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
@@ -2934,7 +2937,8 @@ AS
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
 		   Is_Show_MP_Table BIT ,
-		   Pay_Year INT NULL
+		   Pay_Year INT NULL,
+		   Is_Meal_Penalty BIT
         );
 
 	  IF (@P_Is_GTN = 1)
@@ -2977,7 +2981,8 @@ AS
 									 mp1_units,
 				                     mp2_units,
 				                     Pay_Type_Code,									
-									 Is_Show_MP_Table
+									 Is_Show_MP_Table,
+									 Is_Meal_Penalty
 									 )
                         EXEC CapsPay.rp_checks_earnings
                           @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
@@ -3040,7 +3045,8 @@ AS
 									 mp1_units,
 									 mp2_units,
 									 Pay_Type_Code,
-									 Is_Show_MP_Table
+									 Is_Show_MP_Table,
+									 Is_Meal_Penalty
 									 )
                         EXEC CapsPay.rp_checks_earnings
 						  @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,

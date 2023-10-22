@@ -3223,7 +3223,17 @@ SET
             ON proj.aggregate_by_value = wt.aggregateby
                AND  proj.idclient      = wt.idclient
 			   --AND invoice_number=invoice_number
-         JOIN #projectcount projc ON projc.aggregateby = wt.aggregateby
+         JOIN #projectcount projc ON projc.aggregateby = wt.aggregateby;
+
+		DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
 
       IF @V_Report_Id = 1
         BEGIN
@@ -5495,40 +5505,22 @@ SET
                                                                                                ELSE
                                                                                                  concat('|', tk10_val)
                                                                                              END))
- 
-			BEGIN TRY
-            BEGIN TRANSACTION rpInvoice_Group_Totals;
-	    	INSERT INTO CapsPay.Invoice_Group_Totals
-	        (
-	            Invoice_Group_Id,
-	            Report_Id,
-	            SP_Name,
-	            Invoice_Total,
-	            Is_Deleted,
-	            Created_On,
-	            Created_By,
-				Sub_Report_Id
-	        )
+
+			
+		    IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
+		    BEGIN
 	        SELECT 
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
 	        1095 AS Report_Id,
 	        'CapsPay.rp_cost_code_occ_new' AS SP_Name,
-	        SUM(ISNULL(linetotal,0)) AS Invoice_Total,
-	        0 AS Is_Deleted,
-	        GETDATE() AS Created_On,
-	        @P_User_Id AS Created_By,
+	        SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 			NULL AS Sub_Report_Id
 	         FROM #tresult
 	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
-	         
-	         COMMIT TRANSACTION rpInvoice_Group_Totals;
-             END TRY
-             BEGIN CATCH
-                 ROLLBACK TRANSACTION rpInvoice_Group_Totals;
-                 THROW;
-             END CATCH;
+			 END;
+			 ELSE
+			 BEGIN
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -5629,6 +5621,7 @@ SET
               cost_code,
               employee_name
         END
+		END;
       ELSE
         BEGIN
             --	idbatch,
@@ -5920,40 +5913,22 @@ SET
               pc_country,
               pc_phone;
 
-			  BEGIN TRY
-              BEGIN TRANSACTION rp1Invoice_Group_Totals;
-		      INSERT INTO CapsPay.Invoice_Group_Totals
-	           (
-	               Invoice_Group_Id,
-	               Report_Id,
-	               SP_Name,
-	               Invoice_Total,
-	               Is_Deleted,
-	               Created_On,
-	               Created_By,
-				   Sub_Report_Id
-	           )
+			  
+		 IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1)
+		 BEGIN
 	           SELECT 
 	           inv.Invoice_Group_Id AS Invoice_Group_Id,
 	           1095 AS Report_Id,
 	           'CapsPay.rp_cost_code_occ_new' AS SP_Name,
-	           SUM(ISNULL(linetotal,0)) AS Invoice_Total,
-	           0 AS Is_Deleted,
-	           GETDATE() AS Created_On,
-	           @P_User_Id AS Created_By,
+	           SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 			   NULL AS Sub_Report_Id
 	           FROM #tresult
 	           JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
-	           WHERE @P_Is_Gtn=1
 	           GROUP BY inv.Invoice_Group_Id
-	           
-	           COMMIT TRANSACTION rp1Invoice_Group_Totals;
-               END TRY
-               BEGIN CATCH
-                   ROLLBACK TRANSACTION rp1Invoice_Group_Totals;
-                   THROW;
-               END CATCH;
+			END;
 
+			ELSE
+            Begin
 
             IF @V_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               BEGIN
@@ -6071,6 +6046,7 @@ SET
                     employee_name
               
         END
+		END;
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 

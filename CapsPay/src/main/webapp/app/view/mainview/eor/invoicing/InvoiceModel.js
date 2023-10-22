@@ -104,6 +104,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}, {
 				"batchType" : "Reissue-Checks",
 				"batchTypeName" : "Reissue-Checks"
+			}, {
+				"batchType" : "PensionOnly",
+				"batchTypeName" : "PensionOnly"
 			}]
 		},
 		checkPrinterList : {
@@ -112,6 +115,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'systemPrinterController/getCheckPrinterList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},saveApproved : {
+			model : 'CapsPay.model.eor.Invoice',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'invoiceController/saveApproved',
+				actionMethods: { create: 'POST', read: 'POST', update: 'POST', destroy: 'POST' },
 				reader : {
 					type : 'json',
 					rootProperty : ''

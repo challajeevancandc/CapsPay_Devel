@@ -1008,7 +1008,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 
 				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
+				String emrgCName="";
 				if (eorEmployeeEmergecyContactInfo != null) {
+					emrgCName=eorEmployeeEmergecyContactInfo.getName();
 					if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (CommonUtil.nullCheck(eorEmployeeDataDto.getIsEmergencyContactFormEmpty())==1)) {
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
@@ -1021,8 +1023,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(empId, eorEmployeeEmergencyContact.getUpdateUser());
 						}
 						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
-					} else if ((eorEmployeeEmergecyContactInfo.getName() != null) && !(eorEmployeeEmergecyContactInfo.getName().isEmpty())) {
+					}  if (!"".equals(CommonUtil.nullCheck(emrgCName))) {
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+						
 						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
 						
 						// Save/Update/Delete Eor Employee Emergency Contact
@@ -1031,7 +1034,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeEmergencyContact.setUpdateCount(0);
 							eorEmployeeEmergencyContact.setCreateDatetime(new Date());
 						} else {
-							eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContact.getUpdateCount() + 1);
+							eorEmployeeEmergencyContact.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContact.getUpdateCount()) + 1);
 						}
 						eorEmployeeEmergencyContact.setDeleted(0);
 						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
@@ -1888,7 +1891,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 			EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
 			
-			if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getName().isEmpty())) {
+			if (eorEmployeeEmergecyContactInfo != null && !"".equals(CommonUtil.nullCheck(eorEmployeeEmergecyContactInfo.getName()))) {
 				
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
@@ -1920,7 +1923,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if(eorEmployeeEmergencyContactDto !=null)
 						{
 							eorEmployeeEmergencyContact2.setEorEmployeeEmergencyContactId(eorEmployeeEmergencyContactDto.getEorEmployeeEmergencyContactId());
-							eorEmployeeEmergencyContact2.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);	
+							eorEmployeeEmergencyContact2.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContactDto.getUpdateCount())+1);	
 						}
 						else {
 							eorEmployeeEmergencyContact2.setEorEmployeeEmergencyContactId(0L);
@@ -1939,7 +1942,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				{	BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);			
 					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
+					eorEmployeeEmergencyContact.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContactDto.getUpdateCount())+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());	
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 					eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
@@ -2761,7 +2764,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
 		coordinatorsEmails.add("Fms.Tech@CastandCrew.com");
-		if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE") || serverEnvironment.equals("PROD")) {
+		if (serverEnvironment.equals("UAT") || serverEnvironment.equals("INT-UAT") || serverEnvironment.equals("STAGE") || serverEnvironment.equals("PROD")) {
 			coordinatorsEmails.add("showard@capspayroll.com");
 		}
 		if (serverEnvironment.equals("PROD")) {
@@ -2868,20 +2871,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMsg = "";
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -2997,8 +2987,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}else {
-			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
-			if(validBirthDate){
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate){
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		}		
@@ -3186,7 +3176,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(Pattern.matches("4|5|9", ddSortDto.getBankRoute().substring(0, 1))) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
 					}
-					if(ddSortDto.getBankRoute().length() < 9) {
+					if(!CommonUtil.validateBankRoutingNumber(ddSortDto.getBankRoute())) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
 					}
 					sum=0;
@@ -3516,20 +3506,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
 		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
@@ -3682,8 +3660,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
 		}else if(dobCheck) {
-			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
-			if(validBirthDate) {
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate) {
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		} 		 
@@ -3715,20 +3693,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> w4EmployeeValidation");
 		String errorMsg = "";
 		 
-		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-			errorMsg+= "'SSN' is a required field";		
-		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-		}
+		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
+		
 		if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()))) {
 			if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
@@ -3991,6 +3957,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				if (ddSortDto.getSplitBy().equals("P")) {
 					totalPercent = totalPercent + ddSortDto.getPercentAmount();
+					ddSortDto.setLimitAmount(BigDecimal.ZERO);
 				}
 				ddSortDto.setIsFMSRequest(1);
 				if(StringUtils.isBlank(ddSortDto.getBankName())) {
@@ -4040,7 +4007,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!errorMessage.isEmpty()) {
 					return errorMessage;
 				}
-			}
+			}			
 			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
 				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
 				return errorMessage;
@@ -4059,7 +4026,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 		} else {
-			throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
+			errorMessage = "Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found";
 		}
 		return errorMessage;
 	}

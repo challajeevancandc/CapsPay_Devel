@@ -183,14 +183,21 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'isHomeState',
 		type : 'int'
-	},
-	{
+	}, {
+		name : 'mp1Units',
+		type : 'int'
+	}, {
+		name : 'mp2Units',
+		type : 'int'
+	},{
 		name:'agentName',
 		type:'string'
-	},
-	{
+	},{
 		name:'agentAddress',
 		type:'string'
+	},{
+		name:'isDispalyMP',
+		type:'int'
 	}]
 
 });

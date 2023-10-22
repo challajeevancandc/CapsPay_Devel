@@ -346,6 +346,21 @@ BEGIN
 		on ft.Fee_Type_Id = cf.Fee_Type_Id
 		and ft.is_deleted = 0
 		and cf.is_deleted = 0
+		AND cf.Effective_Date=(SELECT MAX(fee.Effective_Date)
+                              FROM CapsPay.Cl_Client_Fee fee
+                                  JOIN CapsPay.Pr_Invoice_Group ig
+                                      ON t.idinvoice_group = ig.Invoice_Group_Id
+                                         AND ig.Is_Deleted = 0
+                              WHERE fee.Client_Fee_Id = cf.Client_Fee_Id
+                                    AND fee.Effective_Date <= ig.Pay_Date
+                                    AND (CASE
+                                             WHEN fee.Expiry_Date IS NOT NULL THEN
+                                                 fee.Expiry_Date
+                                             ELSE
+                                                 DATEADD(DAY, 1, ig.Pay_Date)
+                                         END
+                                        ) > ig.Pay_Date
+                                    AND fee.Is_Deleted = 0)
 		) cf
 		on t.idclient = cf.Client_Id
 		and t.idfee_type = cf.Fee_Type_Id;

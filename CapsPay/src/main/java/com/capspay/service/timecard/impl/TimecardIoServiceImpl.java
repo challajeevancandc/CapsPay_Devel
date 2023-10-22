@@ -246,16 +246,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 			timecardHeaderTrackingKeys.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 			
-			timecardHeaderTrackingKeys.setTk1Value(StringUtils.isBlank(crewTimecardDto.getTk1Value()) ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeys.setTk2Value(StringUtils.isBlank(crewTimecardDto.getTk2Value()) ? null : crewTimecardDto.getTk2Value());
-			timecardHeaderTrackingKeys.setTk3Value(StringUtils.isBlank(crewTimecardDto.getTk3Value()) ? null : crewTimecardDto.getTk3Value());
-			timecardHeaderTrackingKeys.setTk4Value(StringUtils.isBlank(crewTimecardDto.getTk4Value()) ? null : crewTimecardDto.getTk4Value());
-			timecardHeaderTrackingKeys.setTk5Value(StringUtils.isBlank(crewTimecardDto.getTk5Value()) ? null : crewTimecardDto.getTk5Value());
-			timecardHeaderTrackingKeys.setTk6Value(StringUtils.isBlank(crewTimecardDto.getTk6Value()) ? null : crewTimecardDto.getTk6Value());
-			timecardHeaderTrackingKeys.setTk7Value(StringUtils.isBlank(crewTimecardDto.getTk7Value()) ? null : crewTimecardDto.getTk7Value());
-			timecardHeaderTrackingKeys.setTk8Value(StringUtils.isBlank(crewTimecardDto.getTk8Value()) ? null : crewTimecardDto.getTk8Value());
-			timecardHeaderTrackingKeys.setTk9Value(StringUtils.isBlank(crewTimecardDto.getTk9Value()) ? null : crewTimecardDto.getTk9Value());
-			timecardHeaderTrackingKeys.setTk10Value(StringUtils.isBlank(crewTimecardDto.getTk10Value()) ? null : crewTimecardDto.getTk10Value());
+			timecardHeaderTrackingKeys.setTk1Value(StringUtils.isBlank(crewTimecardDto.getTk1Value()) ? null : crewTimecardDto.getTk1Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk2Value(StringUtils.isBlank(crewTimecardDto.getTk2Value()) ? null : crewTimecardDto.getTk2Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk3Value(StringUtils.isBlank(crewTimecardDto.getTk3Value()) ? null : crewTimecardDto.getTk3Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk4Value(StringUtils.isBlank(crewTimecardDto.getTk4Value()) ? null : crewTimecardDto.getTk4Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk5Value(StringUtils.isBlank(crewTimecardDto.getTk5Value()) ? null : crewTimecardDto.getTk5Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk6Value(StringUtils.isBlank(crewTimecardDto.getTk6Value()) ? null : crewTimecardDto.getTk6Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk7Value(StringUtils.isBlank(crewTimecardDto.getTk7Value()) ? null : crewTimecardDto.getTk7Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk8Value(StringUtils.isBlank(crewTimecardDto.getTk8Value()) ? null : crewTimecardDto.getTk8Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk9Value(StringUtils.isBlank(crewTimecardDto.getTk9Value()) ? null : crewTimecardDto.getTk9Value().toUpperCase());
+			timecardHeaderTrackingKeys.setTk10Value(StringUtils.isBlank(crewTimecardDto.getTk10Value()) ? null : crewTimecardDto.getTk10Value().toUpperCase());
 			
 			timecardHeaderTrackingKeys.setUpdateDatetime(DateUtil.getFullDate());
 			timecardHeaderTrackingKeys.setUpdateUser(crewTimecardDto.getUpdateUser());
@@ -334,33 +334,53 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 				if (StringUtils.isBlank(timecardDay.getTk1Value())) {
 					timecardDay.setTk1Value(null);
+				}else {
+					timecardDay.setTk1Value(timecardDay.getTk1Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk2Value())) {
 					timecardDay.setTk2Value(null);
+				}else {
+					timecardDay.setTk2Value(timecardDay.getTk2Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk3Value())) {
 					timecardDay.setTk3Value(null);
+				}else {
+					timecardDay.setTk3Value(timecardDay.getTk3Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk4Value())) {
 					timecardDay.setTk4Value(null);
+				}else {
+					timecardDay.setTk4Value(timecardDay.getTk4Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk5Value())) {
 					timecardDay.setTk5Value(null);
+				}else {
+					timecardDay.setTk5Value(timecardDay.getTk5Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk6Value())) {
 					timecardDay.setTk6Value(null);
+				}else {
+					timecardDay.setTk6Value(timecardDay.getTk6Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk7Value())) {
 					timecardDay.setTk7Value(null);
+				}else {
+					timecardDay.setTk7Value(timecardDay.getTk7Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk8Value())) {
 					timecardDay.setTk8Value(null);
+				}else {
+					timecardDay.setTk8Value(timecardDay.getTk8Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk9Value())) {
 					timecardDay.setTk9Value(null);
+				}else {
+					timecardDay.setTk9Value(timecardDay.getTk9Value().toUpperCase());
 				}
 				if (StringUtils.isBlank(timecardDay.getTk10Value())) {
 					timecardDay.setTk10Value(null);
+				}else {
+					timecardDay.setTk10Value(timecardDay.getTk10Value().toUpperCase());
 				}
 
 				timecardDay.setDeleted(timecardDayDto.getDeleted());
@@ -504,83 +524,83 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setDayNumber(timecardDayDto.getGridDayNumber());
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk1Value()) && !crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) {
-							tcg.setTk1Value(StringUtils.leftPad(timecardDayDto.getTk1Value(), 3, "0"));
+							tcg.setTk1Value(StringUtils.leftPad(timecardDayDto.getTk1Value().toUpperCase(), 3, "0"));
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value()) && !crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) {
-							tcg.setTk1Value(StringUtils.leftPad(crewTimecardDto.getTk1Value(), 3, "0"));
+							tcg.setTk1Value(StringUtils.leftPad(crewTimecardDto.getTk1Value().toUpperCase(), 3, "0"));
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value()) && crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) {
-							tcg.setTk1Value(crewTimecardDto.getTk1Value());
+							tcg.setTk1Value(crewTimecardDto.getTk1Value().toUpperCase());
 						}else {
 							tcg.setTk1Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk2Value())) {
-							tcg.setTk2Value(timecardDayDto.getTk2Value());
+							tcg.setTk2Value(timecardDayDto.getTk2Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk2Value())) {
-							tcg.setTk2Value(crewTimecardDto.getTk2Value());
+							tcg.setTk2Value(crewTimecardDto.getTk2Value().toUpperCase());
 						} else {
 							tcg.setTk2Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk3Value())) {
-							tcg.setTk3Value(timecardDayDto.getTk3Value());
+							tcg.setTk3Value(timecardDayDto.getTk3Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk3Value())) {
-							tcg.setTk3Value(crewTimecardDto.getTk3Value());
+							tcg.setTk3Value(crewTimecardDto.getTk3Value().toUpperCase());
 						} else {
 							tcg.setTk3Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk4Value())) {
-							tcg.setTk4Value(timecardDayDto.getTk4Value());
+							tcg.setTk4Value(timecardDayDto.getTk4Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk4Value())) {
-							tcg.setTk4Value(crewTimecardDto.getTk4Value());
+							tcg.setTk4Value(crewTimecardDto.getTk4Value().toUpperCase());
 						} else {
 							tcg.setTk4Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk5Value())) {
-							tcg.setTk5Value(timecardDayDto.getTk5Value());
+							tcg.setTk5Value(timecardDayDto.getTk5Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk5Value())) {
-							tcg.setTk5Value(crewTimecardDto.getTk5Value());
+							tcg.setTk5Value(crewTimecardDto.getTk5Value().toUpperCase());
 						} else {
 							tcg.setTk5Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk6Value())) {
-							tcg.setTk6Value(timecardDayDto.getTk6Value());
+							tcg.setTk6Value(timecardDayDto.getTk6Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk6Value())) {
-							tcg.setTk6Value(crewTimecardDto.getTk6Value());
+							tcg.setTk6Value(crewTimecardDto.getTk6Value().toUpperCase());
 						} else {
 							tcg.setTk6Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk7Value())) {
-							tcg.setTk7Value(timecardDayDto.getTk7Value());
+							tcg.setTk7Value(timecardDayDto.getTk7Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk7Value())) {
-							tcg.setTk7Value(crewTimecardDto.getTk7Value());
+							tcg.setTk7Value(crewTimecardDto.getTk7Value().toUpperCase());
 						} else {
 							tcg.setTk7Value(ApplicationConstants.EMPTY_STRING);
 						}
 
 						if (StringUtils.isNotBlank(timecardDayDto.getTk8Value())) {
-							tcg.setTk8Value(timecardDayDto.getTk8Value());
+							tcg.setTk8Value(timecardDayDto.getTk8Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk8Value())) {
-							tcg.setTk8Value(crewTimecardDto.getTk8Value());
+							tcg.setTk8Value(crewTimecardDto.getTk8Value().toUpperCase());
 						} else {
 							tcg.setTk8Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk9Value())) {
-							tcg.setTk9Value(timecardDayDto.getTk9Value());
+							tcg.setTk9Value(timecardDayDto.getTk9Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk9Value())) {
-							tcg.setTk9Value(crewTimecardDto.getTk9Value());
+							tcg.setTk9Value(crewTimecardDto.getTk9Value().toUpperCase());
 						} else {
 							tcg.setTk9Value(ApplicationConstants.EMPTY_STRING);
 						}
 						
 						if (StringUtils.isNotBlank(timecardDayDto.getTk10Value())) {
-							tcg.setTk10Value(timecardDayDto.getTk10Value());
+							tcg.setTk10Value(timecardDayDto.getTk10Value().toUpperCase());
 						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk10Value())) {
-							tcg.setTk10Value(crewTimecardDto.getTk10Value());
+							tcg.setTk10Value(crewTimecardDto.getTk10Value().toUpperCase());
 						} else {
 							tcg.setTk10Value(ApplicationConstants.EMPTY_STRING);
 						}
@@ -900,8 +920,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+	public void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		ClientEmployee clientEmployee = new ClientEmployee();
+		try{
 		if(crewTimecardDto.getIsCEDraft() == 1) {
 			clientEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 			crewTimecardDto.setIsCEDraft(0);
@@ -1000,11 +1021,28 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
+	
+		}catch(Exception e) {
+			
+				TcHtgLog logs=new TcHtgLog();
+				logs.setBatchId(crewTimecardDto.getBatchId());
+				logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+				logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+				logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+				logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+				logs.setStep(e.getStackTrace()[0].getMethodName());
+				logs.setCreatedOn(new Date());
+				htgLog.put(logs.getStep(),logs);
+			throw e;
+			
+		}
 	}
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+	public void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto ,Map<String,TcHtgLog> htgLog) throws Exception {
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 
 		ProjectEmployee projectEmployee = new ProjectEmployee();
@@ -1013,7 +1051,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(crewTimecardDto.getEmployeeId(), crewTimecardDto.getContractId(), crewTimecardDto.getContractUnionId(), crewTimecardDto.getScheduleId(), crewTimecardDto.getProjectId());
 
 		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
-		
+		try {
 		if (projectEmployeeForTimecardDto == null || crewTimecardDto.getIsPEDraft() == 1) {
 
 			// No project employee for this project, contract and schedule. Then
@@ -1142,6 +1180,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
+	}catch(Exception e) {
+		TcHtgLog logs=new TcHtgLog();
+		logs.setBatchId(crewTimecardDto.getBatchId());
+		logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setCreatedOn(new Date());
+		htgLog.put(logs.getStep(),logs);
+	throw e;
+	
+	}
 	}
 	
 	@Override

@@ -550,6 +550,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 					try {
 						var obj = Ext.decode(response.responseText);
 						if(obj.msg!=null){
+							me.lookupReference('timecardDeductionForm').reset();
+							me.getDeductionList(me.timecardHeaderId);
 							Ext.Msg.alert(obj.status, obj.msg);
 					   }
 					} catch (ex) {

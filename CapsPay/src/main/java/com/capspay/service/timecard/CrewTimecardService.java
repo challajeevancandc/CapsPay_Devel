@@ -4,7 +4,10 @@ import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.TcPayrollInputDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -18,7 +21,7 @@ public interface CrewTimecardService {
 
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception;
 	
-	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
+	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> logs) throws Exception;
 	
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, boolean isFirstCompute) throws Exception;
 	
@@ -36,7 +39,7 @@ public interface CrewTimecardService {
 
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 	
-	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception;
+	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch,Map<String,TcHtgLog> logs) throws Exception;
 	
 	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> logs) throws Exception;
 	
@@ -56,4 +59,9 @@ public interface CrewTimecardService {
 	
 	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
 
+	ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser);
+
+	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto)throws Exception;
+
+	void timecardValidations(TimecardCreationDto timecardCreationDto)throws Exception;
 }

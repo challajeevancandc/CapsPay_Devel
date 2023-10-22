@@ -10,6 +10,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
@@ -51,7 +52,7 @@ public interface TimecardDao {
 	
 	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser);
 	
-	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId);
 	
@@ -112,4 +113,8 @@ public interface TimecardDao {
 	void updateIsCalcError(Long timecardHeaderId);
 
 	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
+
+	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId);
+
+	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
 }

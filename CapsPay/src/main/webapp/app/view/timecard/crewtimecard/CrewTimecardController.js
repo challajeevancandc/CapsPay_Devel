@@ -5738,10 +5738,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							fringeErrorStore.load(function(records, operation, success) {
                                 if (success) {
                                     if (fringeErrorStore.getCount() > 0) {
-                                        for (var i=0; i<fringeErrorStore.getCount(); i++) {
+                                        for (var i=0; i<fringeErrorStore.data.length; i++) {
                                             if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
                                                 fringeErrorStore.splice(i,1);
                                             }
+                                            if (fringeErrorStore.data.items[i].get('computeMessage').indexOf('is expired. Please select another job title') > 0) {
+		                                        fringeErrorStore.data.splice(i,1);
+		                                        i--;
+			                                 }
                                         }
                                     }
                                 }
@@ -7038,10 +7042,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (record.get('sickOrVacation').trim().length > 0 && me.getFloatValue(record.get('sickOrVacationHours')) <= 0) {
 							errorList.push("Please enter valid sick/vacation hours " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
-						} else if (record.get('sickOrVacation') != 'B' && me.getFloatValue(record.get('sickOrVacationHours')) > 0
+						} else if (record.get('sickOrVacation') != 'SB' && record.get('sickOrVacation') != 'B' && me.getFloatValue(record.get('sickOrVacationHours')) > 0
 								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal)) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
 										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8) {
 							errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation " + dayOfWeek + " " + gridDate);
+							isTimecardDayValid = false;
+						}else if (record.get('sickOrVacation') == 'SB' && me.getFloatValue(record.get('sickOrVacationHours')) > 0
+								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal)) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
+										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 24) {
+							errorList.push("Sum Of hours cannot be greater than 24 if it has stand by " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
 						}
 					}
@@ -7708,7 +7717,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return false;
 				}
 			}
-		}
+		}else if(ctx.column.dataIndex == "sickOrVacationHours"){
+			var comboValue = record.get('sickOrVacation');
+			if(comboValue == "SB"){
+                ctx.column.getEditor().setMaxValue(24);
+            }else{
+                ctx.column.getEditor().setMaxValue(8);
+            }
+        }
 	},
 	
 	onTimecardEntryBtnClick : function(btn, event, eOpts) {

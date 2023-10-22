@@ -74,6 +74,9 @@ public class PayTypeDto implements Serializable {
 	private Integer isShowLocation;
 
 	private Integer isSickTimeAccrual;
+	
+	private Integer isMealPenalty;
+	
 
 	public Integer getPayTypeId() {
 		return payTypeId;
@@ -337,6 +340,14 @@ public class PayTypeDto implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsMealPenalty() {
+		return isMealPenalty;
+	}
+
+	public void setIsMealPenalty(Integer isMealPenalty) {
+		this.isMealPenalty = isMealPenalty;
 	}
 
 	

@@ -1,6 +1,7 @@
 package com.capspay.dao.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
@@ -26,4 +27,6 @@ public interface ContractUnionDao {
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId);
 
 	void deleteContractUnion(List<ContractUnionDto> contractUnionDto);
+
+	Map<String, String> checkContractUnionInUse(Integer contractUnionId)throws Exception ;
 }

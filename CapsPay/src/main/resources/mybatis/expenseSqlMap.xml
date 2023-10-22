@@ -125,15 +125,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</update>
 	
 	<update id="deleteAllExpenseForTimecard" parameterType="java.util.Map">
-		UPDATE  CapsPay.vw_Tc_Expense
-		SET     Is_Deleted = 1,
-		        updated_on = GETDATE(),
-		        Updated_By = #{updateUser}
-		FROM    CapsPay.vw_Tc_Expense t1
-		        INNER JOIN CapsPay.as_expense_definition t2 ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
-		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
-		        AND t2.EXPENSE_CODE IN ( 'CAR', 'MIL', 'PROP', 'WARD' )
-		        AND t1.Is_Deleted = 0;
+		EXEC CapsPay.usp_delete_All_Expense_For_Timecard #{updateUser}, #{timecardHeaderId}, #{expCode}
 	</update>
 	
 	<select id="checkForDuplicateTimecardExpense" parameterType="java.util.Map" resultType="java.lang.Long" >
@@ -344,11 +336,22 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 		FROM   CapsPay.vw_tc_timecard_gross WITH (NOLOCK)
 		WHERE  timecard_header_id = #{timecardHeaderId}
 		       AND is_deleted = 0
-    </select>
+    </select> 
     <select id="getExpenseDefIds" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT DISTINCT Expense_Definition_Id
 		FROM   CapsPay.vw_Tc_Expense WITH (NOLOCK)
 		WHERE  Timecard_Header_Id = #{timecardHeaderId}
 		       AND Is_Deleted = 0 
+	</select>
+	
+	  <select id="getMileageDetails" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT 1 
+		WHERE EXISTS(
+		Select 1
+		FROM CapsPay.Tc_Expense t1
+        INNER JOIN CapsPay.As_Expense_Definition t2 
+        ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
+		WHERE t1.Timecard_Header_Id=#{timecardHeaderId} 
+		AND t1.Is_Deleted=0 AND t2.Expense_Code = 'MIL')
 	</select>
 </mapper>

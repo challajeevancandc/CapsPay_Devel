@@ -105,7 +105,13 @@ AS
                   Location_Id ,
                   Is_Split ,
                   Is_Pay_Type_Sick_Time_Accrual ,
-                  is_worked_hours
+                  is_worked_hours,
+				  G_Pension_Gross,
+				  G_Pension_Units,
+				  Is_Cfwt_Exempt,
+				  Created_On,
+				  Is_Sick_Pay,
+				  Is_Meal_Penalty
                 )
                 SELECT  tcd.Timecard_Header_Id ,
                         tcd.Timecard_Day_Id ,
@@ -121,8 +127,8 @@ AS
                         tcd.Tk10_Val ,
                         tcd.Work_Status AS paytypecode ,
                         '' AS paycode ,
-                        0.00 ,
-                        0.00 ,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units,
                         0 ,
                         tcd.Hourly_Pay_Rate ,
                         0 ,
@@ -194,7 +200,13 @@ AS
                         tcd.Location_Id ,
                         0 ,
                         0 ,
-                        tcd.G_Is_Work
+                        tcd.G_Is_Work,
+						tcg.G_Pension_Gross,
+						tcg.G_Pension_Units,
+						tcg.Is_Cfwt_Exempt,
+						tcg.Created_On,
+						tcg.Is_Sick_Pay,
+						tcg.Is_Meal_Penalty
                 FROM    CapsPay.Tc_Timecard_Day tcd
                         LEFT JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                               AND tcg.Is_Deleted = 0
@@ -309,7 +321,13 @@ AS
                       loc.loc_code AS locationCode,
 					  loc.Country AS workCountry,
 					  tcd.G_Pension_Gross AS pensionGross,
-					  tcd.G_Pension_Units AS pensionUnits
+					  tcd.G_Pension_Units AS pensionUnits,
+					  CASE
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -433,10 +451,18 @@ AS
                       Loc.loc_code AS Locationcode,
 					  loc.Country AS workCountry,
 					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  0 AS pensionUnits,
+					  CASE
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
+	  INNER JOIN      CapsPay.Tc_timecard_gross tcg  ON tcg.timecard_header_id = tch.timecard_header_id
+                                                     AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = isnull(Tce.location_id, Tch.location_id)
@@ -557,10 +583,18 @@ AS
                       Loc.loc_code AS Locationcode,
 					  Loc.Country AS workCountry,
 					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  0 AS pensionUnits,
+					  CASE
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon,
+						tcg.G_Mp1units,
+						tcg.G_Mp2units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
+	  INNER JOIN      CapsPay.Tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                       AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = Tch.location_id
@@ -590,7 +624,7 @@ AS
                       AND Tch.is_deleted = 0
       ORDER           BY
         workstartdate,
-        paytype
+        paytype;
   END;
 
 Go 

@@ -60,8 +60,6 @@ WHERE cl.Is_Deleted=0 AND ISNULL(clp.Other_Check_Delivery,'') !=''
             Schedule_Job = 'Auto_Send_Invoice_Report_Mail';  
   
   
-   UPDATE Caps_Pay_Payroll_Test.CapsPay.Cl_Client_Protocol  
-SET Is_Deleted=1  
   
   
 UPDATE co SET co.Is_Deleted=1  

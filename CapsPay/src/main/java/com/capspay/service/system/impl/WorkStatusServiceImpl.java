@@ -118,7 +118,8 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			workStatusComboDtoList = workStatusDao.getWorkStatusComboListAddPayCode();
 
-			workStatusComboDtoList.add(new WorkStatusComboDto("REG", "REG - Regular Pay"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("REG", "REG - Regular Pay")); 
+			workStatusComboDtoList.add(new WorkStatusComboDto("STBY", "STBY - Stand By")); 
 			workStatusComboDtoList.add(new WorkStatusComboDto("REG+", "REG+ - Regular Pay (made up to guarantee)"));       
 			workStatusComboDtoList.add(new WorkStatusComboDto("OREG", "OREG - Over Guarantee")); 
 			workStatusComboDtoList.add(new WorkStatusComboDto("HOL", "HOL - Unworked Holiday"));  

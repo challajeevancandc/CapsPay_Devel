@@ -68,19 +68,19 @@ BEGIN
         Updated_By
     )
     VALUES
-    (   @P_Report_id,                            -- Report_Id - int
-        @p_Param_Id,                             -- Param_Id - smallint
-        38,                                      -- Display_Order - smallint
-        NULL,                                    -- Param_Code - varchar(255)
-        NULL,                                    -- Param_Prompt - varchar(255)
-        NULL,                                    -- Source_Sql - varchar(4000)
-        'SELECT ''false'' AS paramDefaultValue', -- Default_Sql - varchar(4000)
-        DEFAULT,                                 -- Is_Required - bit
-        NULL,                                    -- Is_Ignore_If_Empty - bit
-        DEFAULT,                                 -- Is_Deleted - bit
-        DEFAULT,                                 -- Update_Count - int
-        GETDATE(),                               -- Updated_On - datetime
-        10347                                    -- Updated_By - int
+    (   @P_Report_id,                                                                                         -- Report_Id - int
+        @p_Param_Id,                                                                                          -- Param_Id - smallint
+        38,                                                                                                   -- Display_Order - smallint
+        NULL,                                                                                                 -- Param_Code - varchar(255)
+        NULL,                                                                                                 -- Param_Prompt - varchar(255)
+        'SELECT ''Yes'' AS sourceDisplayValue, ''true'' AS sourceReportValue UNION SELECT ''No'', ''false''', -- Source_Sql - varchar(4000)
+        'SELECT ''false'' AS paramDefaultValue',                                                              -- Default_Sql - varchar(4000)
+        DEFAULT,                                                                                              -- Is_Required - bit
+        NULL,                                                                                                 -- Is_Ignore_If_Empty - bit
+        DEFAULT,                                                                                              -- Is_Deleted - bit
+        DEFAULT,                                                                                              -- Update_Count - int
+        GETDATE(),                                                                                            -- Updated_On - datetime
+        10347                                                                                                 -- Updated_By - int
         );
 
 END;

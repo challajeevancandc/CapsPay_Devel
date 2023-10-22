@@ -21,6 +21,9 @@ AS
       IF OBJECT_ID('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
 
+		IF @P_ReportId IS NULL
+        SET @P_ReportId = '0'
+
       CREATE TABLE #tmptx
         (
            idinvoice          BIGINT,
@@ -459,9 +462,22 @@ AS
                                            AND clp.is_deleted = 0
       INNER JOIN Capspay.Cl_Client clc ON clp.client_id = clc.client_id
                                           AND clc.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON fees.fee_type_id = clientfee.fee_type_id
                                                     AND clc.client_id = clientfee.client_id
                                                     AND clientfee.is_deleted = 0
+														AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
@@ -574,9 +590,22 @@ AS
       LEFT JOIN  Capspay.Cc_Overhead_Type ohType ON feeType.overhead_type_id = ohType.overhead_type_id
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	                                        AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientFee ON billing.fee_type_id = clientFee.fee_type_id
 													AND proj.client_id = clientfee.client_id
                                                     AND clientFee.is_deleted = 0
+													AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
@@ -643,6 +672,14 @@ AS
                          union_id) RC ON #tmptx.category = RC.category
                                          AND #tmptx.union_id = RC.union_id
                                          AND rate_types = '%';
+		 DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		 WHERE inv.Invoice_Id=@P_Invoice_Id
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0
 
       --
       --	casting commission gets it's own category for the Invoice
@@ -654,6 +691,14 @@ AS
         WHERE  UPPER(fee_type) = 'CST'
                 OR UPPER(RTRIM(LTRIM(item_description))) = 'CASTING COMMISSION';
 
+		DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
 	
 
       -- Invoice level
@@ -762,38 +807,19 @@ AS
               0
           END;
 
-		BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
+		Begin
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		NULL AS Created_By,
+		SUM(ISNULL(tr.amount,0)) AS Invoice_Total,
 		2 AS Sub_Report_Id
-		 FROM #tmpresults
-		 WHERE @P_Is_Gtn=1
+		 FROM #tmpresults tr
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION Invoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
-        THROW;
-    END CATCH;
-
+	END;
+	ELSE
+    Begin
 	SELECT Invoice_Id,
           idinvoice,
           Batch_Type,
@@ -803,7 +829,12 @@ AS
           item_description,
           sort_order,
           amount
-	FROM #tmpresults;
+	FROM #tmpresults
+	ORDER BY idinvoice,
+	category,
+	category_order,
+	category_name;
+	END;
    END;
       ELSE IF @P_Is_Feedetail = 1
         BEGIN
@@ -947,38 +978,20 @@ AS
                     HAVING
                       SUM(isnull(amount, 0)) != 0) sub1;
 
-		BEGIN TRY 
-		BEGIN TRANSACTION sub_Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
+		Begin
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		NULL AS Created_By,
+		SUM(ISNULL(#sub1.amount,0)) AS Invoice_Total,
 		2 AS Sub_Report_Id
 		 FROM #sub1
-		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION sub_Invoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION sub_Invoice_Group_Totals;
-        THROW;
-    END CATCH;
-            -- else
+	END;
+             ELSE
+             BEGIN
+             
             SELECT idinvoice,
                    category_name,
                    category,
@@ -1028,6 +1041,7 @@ AS
                   0
               END;
         END;
+		END;
       ELSE IF @P_Is_Feedetail = 2
 	  BEGIN
       
@@ -1087,37 +1101,19 @@ AS
           actual_rate,
           rate_type;
 
-		  	  BEGIN TRY 
-		BEGIN TRANSACTION feeInvoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+		IF(@ig_totals_sp_call=1 AND @P_Is_Gtn = 1 AND  @P_ReportId > 1)
+		Begin
 		SELECT 
 		 idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		NULL AS Created_By,
+		SUM(ISNULL(#tmpfeddt.amount,0)) AS Invoice_Total,
 		2 AS Sub_Report_Id
 		 FROM #tmpfeddt
-		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION feeInvoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION feeInvoice_Group_Totals;
-        THROW;
-    END CATCH;
+	END;
+	ELSE
+    BEGIN
 	SELECT idinvoice,
            category_name,
            category,
@@ -1135,6 +1131,7 @@ AS
            rate_type,
            amount
 	 FROM #tmpfeddt
+	 END;
 	 END;
 
   ;

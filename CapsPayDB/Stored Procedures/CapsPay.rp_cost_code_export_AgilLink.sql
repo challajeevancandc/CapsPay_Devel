@@ -56,22 +56,24 @@ ORDER BY ig.pay_date
 
 1480169, 1500122421
 
-select * from capspay.pr_invoice where invoice_num = 1500122151
+select * from capspay.pr_invoice where invoice_num = 1500122151  --1500133215
 select * from capspay.pr_invoice_group where invoice_group_id = 1046528
 select * from capspay.pa_batch where invoice_id = 1045219
-select * from capspay.cl_project where project_id = 18686
-select * from capspay.cl_client where client_id = 9274
-select * from capspay.cc_cost_group where cost_group_id = 2435 -- 'MAGUS'
-SELECT * from capspay.cc_cost_group_detail where cost_group_id = 2435
-SELECT * from capspay.cc_cost_group_overhead where cost_group_id = 2435 and Cat_Type_Id = 1754
-select * from capspay.Cc_Cat_Type where Cat_Type_Id in (SELECT Cat_Type_Id from capspay.cc_cost_group_overhead where cost_group_id = 2435)
+select * from capspay.cl_project where project_id in (18686, 92326)
+select * from capspay.cl_client where client_id in (9274, 12851)
+select * from capspay.cc_cost_group where cost_group_id in (2435, 4522)-- 'MAGUS'
+SELECT * from capspay.cc_cost_group_detail where cost_group_id = 4522
+SELECT * from capspay.cc_cost_group_overhead where cost_group_id = 4522 and Cat_Type_Id = 1754
+select * from capspay.cc_cost_code where cost_code_id in (SELECT cost_code_id from capspay.cc_cost_group_detail where cost_group_id = 4522)
+select * from capspay.Cc_Cat_Type where Cat_Type_Id in (SELECT Cat_Type_Id from capspay.cc_cost_group_overhead where cost_group_id = 4522)
+select * from capspay.Cc_Overhead_Type where Overhead_Type_Id in (SELECT Overhead_Type_Id from capspay.cc_cost_group_overhead where cost_group_id in (4522, 4523))
 SELECT B.Cat_Type, A.* from capspay.cc_cost_group_overhead A
 inner join capspay.Cc_Cat_Type B on B.Cat_Type_Id = A.Cat_Type_Id
-where cost_group_id = 2435
+where cost_group_id = 4522
 
 DECLARE @RC int
-DECLARE @P_Invoice_Number_From bigint=1500122151
-DECLARE @P_Invoice_Number_To bigint=1500122151
+DECLARE @P_Invoice_Number_From bigint=1500133215
+DECLARE @P_Invoice_Number_To bigint=1500133215
 DECLARE @P_Rpt_Format varchar(50)='CSV'
 DECLARE @P_User_Id int=707
 DECLARE @P_Eor_Id tinyint=3
@@ -312,7 +314,7 @@ GO
         @P_Eor_Id
 
 	--TESTING
-	--SELECT '#tWorking', * FROM #tWorking where idEor_Employee = 1868100
+	--SELECT '#tWorking', * FROM #tWorking where idEor_Employee = 1937832 --1786026
 
 	  UPDATE #tworking SET overhead_type = 'EARNINGS', fringe_code='EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(earnings_amount,0) != 0) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
 	  UPDATE #tworking SET overhead_type = 'TAX' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ( (ISNULL(fica,0) + ISNULL(medicare,0) + ISNULL(fui,0) + ISNULL(sui,0) + ISNULL(other_tax,0) != 0) OR fringe_code in ('FICA', 'FUI', 'SUI', 'MED'))
@@ -334,7 +336,7 @@ GO
 	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('FRINGE', 'BILLING') AND overhead_type in ('HAND', 'WC', 'PHW');
 
 	  --TESTING
-      --SELECT '#tWorking', * FROM #tWorking where idEor_Employee = 1868100
+      --SELECT '#tWorking after', * FROM #tWorking where idEor_Employee = 1937832 --1786026
 
 	  SELECT DISTINCT ideor, idpay_sheet, idEor_employee AS Eor_Employee_Id,  employee_name, employee_last_name, employee_first_name, employee_middle_initial, 
 	  employee_address1, employee_address2, employee_city, employee_state, employee_zip, masked_social_security, social_security, check_number, check_date,
@@ -484,8 +486,8 @@ GO
 	  FROM #t_ee_deductions
 
 
-	  	  /*
-1000 Cash
+	  	  /* hard coding these
+1001-0001 Cash
 2000 Accrued Payroll
 2001 Health Insurance Payable
 2002 Garn payable
@@ -522,8 +524,14 @@ GO
 	  w.employee_city=ee.employee_city, 
 	  w.employee_state=ee.employee_state, 
 	  w.employee_zip=ee.employee_zip,
-	  w.cost_code = CASE WHEN record_type = 'NET_PAY' THEN '1000' WHEN record_type = 'EE_TAX' THEN '2000' ELSE '2301-002' END,
-	  w.tk1_val = CASE WHEN record_type = 'NET_PAY' THEN '1000' WHEN record_type = 'EE_TAX' THEN '2301-001' ELSE '2301-002' END,
+	  w.cost_code = CASE WHEN record_type = 'NET_PAY' THEN '1001-0001' 
+						WHEN record_type = 'EE_TAX' THEN '2250-0010' 
+						ELSE '2301-002' 
+					END,
+	  w.tk1_val = CASE WHEN record_type = 'NET_PAY' THEN '1001-0001' 
+					WHEN record_type = 'EE_TAX' THEN '2250-0010' 
+					ELSE '2301-002' 
+				  END,
 	  w.ideor = ee.ideor
 	  /*idpay_sheet, idEor_employee,  
 	  */
@@ -846,8 +854,8 @@ GO
 */
 
 	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE record_type = 'EARNINGS';
-	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '1000' WHERE fringe_code = 'NET_PAY';
-	 -- UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE record_type != 'EARNINGS';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '1001-0001' WHERE fringe_code = 'NET_PAY';
+	 -- UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1001-0001' WHERE record_type != 'EARNINGS';
 	  UPDATE #tResultFinal SET gl_code_debit = '7300', gl_code_credit = '2001' WHERE overhead_type = 'WC' ;
 	  UPDATE #tResultFinal SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'HAND' and record_type='Billing';
 	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE overhead_type = 'REIMB';
@@ -948,12 +956,13 @@ GO
 
 	  --misc. updates
 	  update #tout set payment_type_description = check_number where [Debit Amount] is not null and payment_type_description = 'Paychex Taxpay'
-	  update #tout set gl_code = '1000' where ([description] like '%(HFMU)' or [description] like '%(WC)') and [Credit Amount] is not null  -- HF/WC credit records should code to cash account
+	  update #tout set payment_type_description = 'Paychex Taxpay' where record_type = 'EE_TAX' --and [Credit Amount] is not null  --#16865
+	  update #tout set gl_code = '1001-0001' where ([description] like '%(HFMU)' or [description] like '%(WC)' or [description] like '%(POS)') and [Credit Amount] is not null  -- HF/WC/POS credit records should code to cash account
 
 	  --generate unique random 'check number' for HF and WC records
 	  declare @rand int =  ABS(CHECKSUM(NEWID()))
 	  update #tout set employee_name = 'CAPS Invoice', check_number = @rand, payment_type_description = @rand where ([description] like '%(HFMU)' or [description] like '%(WC)') 
-		
+	  update #tout set employee_name = 'CAPS Invoice'  --#16865
 
 	  --final result
 	  INSERT INTO #texport (data_record, record_order)

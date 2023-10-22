@@ -4,8 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_billing_tax_list] @P_Invoice_Group_Id BIGINT,
-                                                                      @P_Pay_Date         DATE,
-																	  @P_Calc_On_HF     bit
+                                                                      @P_Pay_Date         DATE
 AS
   BEGIN
       SET NOCOUNT ON;

@@ -1,4 +1,8 @@
-CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
+SET QUOTED_IDENTIFIER ON;
+GO
+SET ANSI_NULLS ON;
+GO
+CREATE PROCEDURE [CapsPay].[rp_cost_code_summary]  @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
                                                   @P_Invoice_Group_From VARCHAR(50),
@@ -805,9 +809,24 @@ AS
       LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
       LEFT JOIN  Capspay.Cc_Overhead_Type OHType ON feeType.overhead_type_id = OHType.overhead_type_id
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id=#tmp_cr_keys.idinvoice
+	  AND inv.Is_Deleted=0
+	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON #tmp_Cr_Keys.idclient = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
+													AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       LEFT JOIN  Capspay.Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract hgUnionContract ON hgSchedule.union_contract_id = hgUnionContract.union_contract_id
@@ -1328,9 +1347,24 @@ AS
       LEFT JOIN  Capspay.Cc_Overhead_Type OHType ON feeType.overhead_type_id = OHType.overhead_type_id
                                                     AND OHType.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON proj.client_id = clientfee.client_id
+      INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id=#tmp_cr_keys.idinvoice
+	  AND inv.Is_Deleted=0
+	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
+      LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON #tmp_Cr_Keys.idclient = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
+													AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+																				FROM CapsPay.Cl_Client_Fee fee
+																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+																				AND fee.Effective_Date<=ig.Pay_Date
+																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+																				THEN
+                                                                                 fee.Expiry_Date
+																				 ELSE
+																				 DATEADD(DAY,1,ig.Pay_Date)
+																				 END )>ig.Pay_Date
+																				AND fee.Is_Deleted=0)
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
       WHERE      #tmp_Cr_Keys.idpay_sheet = -1
                  AND (@P_Cpjob_Id IS NULL
@@ -2063,38 +2097,45 @@ AS
       --  --------------------------
       --  final aggregated, sorted output
       --  --------------------------
-	  BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+
+DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
+
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+	  IF(@ig_totals_sp_call=1 AND @P_Is_Gtn =1)
+	  BEGIN
+	  INSERT INTO CapsPay.Invoice_Group_Totals
+	  (
+	      Invoice_Group_Id,
+	      Report_Id,
+	      SP_Name,
+	      Invoice_Total,
+	      Is_Deleted,
+	      Created_On,
+	      Created_By,
+	      Sub_Report_Id,
+	      Updated_On
+	  )
 		SELECT 
-		idinvoice_group AS Invoice_Group_Id,
+		t.idinvoice_group AS Invoice_Group_Id,
 		878 AS Report_Id,
 		'capspay.rp_cost_code_summary' AS SP_Name,
-		SUM(line_total) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
-		NULL AS Sub_Report_Id
-		 FROM #tmp_result
-		 WHERE @P_Is_Gtn=1
-		 GROUP BY idinvoice_group
-		 COMMIT TRANSACTION Invoice_Group_Totals;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
-        THROW;
-    END CATCH;
-
+		SUM(ISNULL(t.line_total,0)) AS Invoice_Total,
+	     0 AS  Is_Deleted,
+	     GETDATE() AS  Created_On,
+	     @P_User_Id AS  Created_By,
+		NULL AS Sub_Report_Id,
+		NULL AS Updated_On
+		 FROM #tmp_result t
+		 GROUP BY t.idinvoice_group
+	END;
+	ELSE 
+	BEGIN
       SELECT MAX(idclient) AS idClient,
              MAX(am_customer_num) AS am_customer_num,
              REPLACE(client_name, '&amp;', '&') AS client_name,
@@ -2206,7 +2247,7 @@ AS
         cost_code,
         occ_code,
         occupation
-
+		END;
       IF OBJECT_ID('tempdb..#tmp_CR_Keys') IS NOT NULL
         DROP TABLE #tmp_cr_keys
 

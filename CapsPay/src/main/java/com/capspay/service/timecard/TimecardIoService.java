@@ -16,9 +16,9 @@ public interface TimecardIoService {
 
 	void updatePayCodes(Long timecardHeaderId, Long batchId) throws Exception;
 
-	void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
+	void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto,Map<String, TcHtgLog> htgLog) throws Exception;
 
-	void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
+	void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto,Map<String, TcHtgLog> logs) throws Exception;
 	
 	void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception;
 	

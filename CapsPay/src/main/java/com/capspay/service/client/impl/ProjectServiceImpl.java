@@ -331,11 +331,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					BeanUtils.copyProperties(projectDto, project);
 					// save new project
 					//project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
-					Date wrapDate =DateUtil.parseDate(projectDto.getEstimatedWrapDate());
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
-					project.setEstimatedWrapDate(wrapDate);
 					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
@@ -1218,6 +1216,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						//check if user is already existing in inactive status						
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
 					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+
+						 Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId()); 
+
+						 if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
+								projectUser.setFirstName(result.get("projectName")); 
+							} 
+							if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
+								projectUser.setLastName(result.get("clientName")); 
+							}
 					Integer	 inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
 							if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
 							{
@@ -1230,16 +1237,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
 					 
 					SecurityUserDto securityUserDto = new SecurityUserDto();
-					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
+					
 					String prefix = result.get("userIdPrefix");
 					if(projectUser.getClientId() == null) {
 						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-					}
-					if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
-						projectUser.setFirstName(result.get("projectName")); 
-					} 
-					if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
-						projectUser.setLastName(result.get("clientName")); 
 					}
 					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);

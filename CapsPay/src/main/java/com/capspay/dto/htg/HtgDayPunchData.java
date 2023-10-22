@@ -49,6 +49,8 @@ public class HtgDayPunchData implements Serializable {
 	
 	private int isSecondHalfMP = 0;
 	
+	private int standBy = 0;
+	
 	public BigDecimal getPunchTime() {
 		return punchTime;
 	}
@@ -223,6 +225,14 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setIsSecondHalfMP(int isSecondHalfMP) {
 		this.isSecondHalfMP = isSecondHalfMP;
+	}
+
+	public int getStandBy() {
+		return standBy;
+	}
+
+	public void setStandBy(int standBy) {
+		this.standBy = standBy;
 	}
 	
 }

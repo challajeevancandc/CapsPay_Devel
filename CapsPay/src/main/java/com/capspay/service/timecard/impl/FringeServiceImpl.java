@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +25,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.amazonaws.services.mediastore.model.MethodName;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -36,11 +39,13 @@ import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.TimecardFringe;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.timecard.Fringe;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.utils.CommonUtil;
 
 @Service(value = "fringeService")
 @Transactional
@@ -56,7 +61,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
-
+	
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
+	
 	private TimecardMessage timecardMessage = new TimecardMessage();
 
 	private BigDecimal employeeTotal = BigDecimal.ZERO;
@@ -129,11 +137,24 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
-
+	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog) {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
+		if(htgLog!=null) {
+			TcHtgLog logHtg=new TcHtgLog();
+			logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+			logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
+			logHtg.setHeaderId(timecardHeaderId);
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
+			logHtg.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
+			logHtg.setMessage("Fringes starts");
+			logHtg.setCreatedBy(Long.valueOf(userId+""));
+			logHtg.setStep(methodName);
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(),logHtg);
+		}
 		try {
 		
 			Map<String, Object> params = new HashMap<String, Object>();
@@ -197,6 +218,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				} 
 			    fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
 			}
+			
 		} catch (Exception e) {
 			logger.debug(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -212,6 +234,20 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//timecardMessage.setComputeMessage(e.toString());
 			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = -1;
+			
+			if(htgLog!=null) {
+			TcHtgLog logHtgEnd=new TcHtgLog();			
+			logHtgEnd.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+			logHtgEnd.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
+			logHtgEnd.setHeaderId(timecardHeaderId);
+			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
+			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
+			logHtgEnd.setMessage("Fringes Ends With Exception - "+e.getLocalizedMessage()+" in  "+e.getStackTrace()[1].getMethodName());
+			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
+			logHtgEnd.setStep(methodName+"-ends");
+			logHtgEnd.setCreatedOn(new Date());
+			htgLog.put(logHtgEnd.getStep(),logHtgEnd);
+			}	
 		}
 		return result;
 	}

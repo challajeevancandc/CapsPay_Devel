@@ -1037,7 +1037,8 @@ AS
                                                       Is_Pay_Type_Sick_Time_Accrual ,
                                                       is_worked_hours,
 													  is_cfwt_exempt,
-													  Is_Sick_Pay
+													  Is_Sick_Pay,
+													  Is_Meal_Penalty
                                                   )
                         SELECT DISTINCT tch.Timecard_Header_Id ,
                                tcd.Timecard_Day_Id ,
@@ -1128,7 +1129,8 @@ AS
                                tcg.Is_Pay_Type_Sick_Time_Accrual ,
                                tcg.is_worked_hours,
 							   tcg.is_cfwt_exempt AS is_cfwt_exempt,
-							   tcg.IS_sick_pay
+							   tcg.IS_sick_pay,
+							   TCG.Is_Meal_Penalty
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0

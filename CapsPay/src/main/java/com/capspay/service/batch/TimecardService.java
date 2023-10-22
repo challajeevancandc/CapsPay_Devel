@@ -10,6 +10,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -36,7 +37,7 @@ public interface TimecardService {
 	
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
-	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception;
 	
@@ -102,4 +103,8 @@ public interface TimecardService {
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	String validateFilename(String filename) throws Exception;
+
+	String validateMoveTimecards(Long targetBatchId, Long serviceBatchId, List<Long> timecardHeaderIds);
+
+	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
 }

@@ -38,13 +38,10 @@ public class TcHtgLog {
 	@Column(name = "Msg")
 	private String message;
 	
-	@Column(name = "Exception_Message")
-	private String exceptionMessage;
-	
 	@Column(name = "Created_By")
 	private Long createdBy;
 	
-	@Column(name = "Creation_On")
+	@Column(name = "Created_On")
 	private Date createdOn;
 	
 	public Long getHtgLogId() {
@@ -95,12 +92,7 @@ public class TcHtgLog {
 	public void setMessage(String message) {
 		this.message = message;
 	}
-	public String getExceptionMessage() {
-		return exceptionMessage;
-	}
-	public void setExceptionMessage(String exceptionMessage) {
-		this.exceptionMessage = exceptionMessage;
-	}
+	
 	public Long getCreatedBy() {
 		return createdBy;
 	}

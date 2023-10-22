@@ -314,8 +314,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
 						fringeErrorStore.getProxy().setExtraParams({
 							'timecardHeaderId' : responseObj.timecardHeaderId
-						});
-						fringeErrorStore.load();
+						});						 
+						fringeErrorStore.load(function(records, operation, success){
+                            if (success) {
+                               if (fringeErrorStore.getCount() > 0) {
+                                 for (var i=0; i<fringeErrorStore.data.length; i++) {                                                                                        
+                                   if (fringeErrorStore.data.items[i].get('computeMessage').indexOf('is expired. Please select another job title') > 0) {
+                                        fringeErrorStore.data.splice(i,1);
+                                        i--;
+                                   }                                          
+                                 } 
+                              }
+                          }
+                        });
 					}
 					if (responseObj.isSuccess == 1) {
 						// set compute flag to auto refresh timecard screen

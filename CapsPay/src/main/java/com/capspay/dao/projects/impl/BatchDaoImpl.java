@@ -20,6 +20,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
@@ -27,6 +28,7 @@ import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @Repository
@@ -426,5 +428,30 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public List<Integer> getStudioFileInputIds(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getStudioFileInputIds", batchId);
+	}
+	
+	@Override
+	public List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getDDPayrollInputDataByBatchId", batchId);
+		return employeeFormDDData;
+	}
+	
+	@Override
+	public Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("fileReferenceId", fileReferenceId);
+		return sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", params);
+	}
+	
+	@Override
+	public Boolean isUnclaimedBatchExist(Integer projectId, String projectName) {
+		String batchDesc = "Unclaimed batch for";
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchDesc", batchDesc);
+		params.put("projectId", projectId);
+		Integer result = sessionTemplate.selectOne("batchSqlMap.isUnclaimedBatchExist", params);
+		return CommonUtil.nullCheck(result) == 1 ? true : false;
 	}
 }

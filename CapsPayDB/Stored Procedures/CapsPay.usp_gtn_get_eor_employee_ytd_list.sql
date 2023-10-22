@@ -68,10 +68,10 @@ AS
 	     Where ps.invoice_group_id=@P_Invoice_Group_Id)
           SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
-                          tax.is_employee_tax AS isEmployeeTax,
-                          tax.is_supplemental_pay AS isSupplemental,
-                          tax.country AS country,
-                          tax.[state] AS state,
+                          ISNULL(tax.is_employee_tax,0) AS isEmployeeTax,
+                          ISNULL(tax.is_supplemental_pay,0) AS isSupplemental,
+                          ISNULL(tax.country,'') AS country,
+                          ISNULL(tax.[state],'') AS state,
                           tax.geocode AS geocode,
 						  ps.eor_employee_id as eorEmployeeId,
                           SUM(tax.amount) AS amount,
@@ -110,10 +110,10 @@ AS
           GROUP           BY
             tax.tax_type_id,
             tax_type.tax_type,
-            tax.is_employee_tax,
-            tax.is_supplemental_pay,
-            tax.country,
-            tax.[state],
+            ISNULL(tax.is_employee_tax,0),
+            ISNULL(tax.is_supplemental_pay,0),
+            ISNULL(tax.country,''),
+            ISNULL(tax.[state],''),
             tax.geocode,
 			ps.eor_employee_id
           UNION ALL
@@ -121,7 +121,7 @@ AS
                           tax_type.tax_type AS taxType,
                           0 AS isEmployeeTax,
                           0 AS isSupplemental,
-                          tax.country,
+                          ISNULL(tax.country,'') AS country,
                           CASE
                             WHEN tax_type.is_fed = 1 THEN
                               ''
@@ -191,7 +191,7 @@ AS
           GROUP           BY
             tax.tax_type_id,
             tax_type.tax_type,
-            tax.country,
+            ISNULL(tax.country,''),
             CASE
               WHEN tax_type.is_fed = 1 THEN
                 ''
@@ -206,7 +206,7 @@ AS
                           tax_type.tax_type AS taxType,
                           0 AS isEmployeeTax,
                           0 AS isSupplemental,
-                          tax.country,
+                          ISNULL(tax.country,'') AS country,
                           CASE
                             WHEN tax_type.is_fed = 1 THEN
                               ''
@@ -287,14 +287,14 @@ AS
                 tax.state
             END,
             tax_type.tax_type,
-            tax.country,
+            ISNULL(tax.country,''),
 			ps.eor_employee_id
           UNION ALL
           SELECT          tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
                           0 AS isEmployeeTax,
                           0 AS isSupplemental,
-                          tax.country,
+                          ISNULL(tax.country,'') AS country,
                           CASE
                             WHEN tax_type.is_fed = 1 THEN
                               ''
@@ -360,7 +360,7 @@ AS
                 tax.state
             END,
             tax_type.tax_type,
-            tax.country,
+            ISNULL(tax.country,''),
 			ps.eor_employee_id
           ORDER           BY
             taxtypeid,

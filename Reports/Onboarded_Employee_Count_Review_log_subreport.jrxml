@@ -5,8 +5,9 @@
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_onboarding_employee_review_log
+		<![CDATA[EXEC CapsPay.rp_onboarding_employee_Modified_Count
     $P{batchId},
+    0,
     2]]>
 	</queryString>
 	<field name="totalOnboardedEmployees" class="java.lang.Integer"/>

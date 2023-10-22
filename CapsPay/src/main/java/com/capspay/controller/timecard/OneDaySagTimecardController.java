@@ -3,9 +3,11 @@ package com.capspay.controller.timecard;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
@@ -29,6 +31,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
@@ -114,15 +117,27 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
-		logger.info("OneDaySagTimecardController -> saveOrUpdateOneDaySagTimecard");
+		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		//htg log starts here
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(oneDaySagHeaderDto.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
+		logHtg.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
+		logHtg.setMessage("HTG OneDaySag starts");
+		logHtg.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
+		logHtg.setStep(methodName+"-starts");
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFringeError = false;
 		try {
 			oneDaySagHeaderDto = encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
-			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto,htgLog);
 			
 			if (oneDaySagHeaderDto != null) {
-				String methodName = new Throwable().getStackTrace()[0].getMethodName();
 				String updatedUser = oneDaySagHeaderDto.getUpdateUser()+"";
 				try {
 					Map<String,String> result = new HashMap<String,String>();
@@ -175,12 +190,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false,htgLog);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog);
 						if (result < 0) {
 							
 							isFringeError = true;
@@ -194,15 +209,55 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					// Calculate Deductions
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 			}
+			Long headerId=null;
+			headerId=oneDaySagHeaderDto.getTimecardHeaderId();
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				log.setHeaderId(headerId);
+				this.crewTimecardDao.saveHtgLog(log);
+			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
+			TcHtgLog logs=new TcHtgLog();
+			TcHtgLog logsE=new TcHtgLog();
+			logs.setBatchId(oneDaySagHeaderDto.getBatchId());
+			logs.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
+			logs.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+			logs.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
+			logs.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
+			logs.setMessage("HTG OneDaySag Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logs.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
+			logs.setStep(methodName+"-ends");
+			logs.setCreatedOn(new Date());
+			htgLog.put(logs.getStep(),logs);
+			
+		Long headerId=null;
+		if(CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId())==0) {
+		for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+			TcHtgLog log=entry.getValue();
+			headerId=log.getHeaderId();
+			if(CommonUtil.nullCheck(headerId)!=0)
+				break;
+			else
+				continue;
+		}
+		}
+		else {
+			headerId=oneDaySagHeaderDto.getTimecardHeaderId();	
+		}		
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				log.setHeaderId(headerId);
+				this.crewTimecardDao.saveHtgLog(log);
+			}
+
 			throw e;
 		}
 	}

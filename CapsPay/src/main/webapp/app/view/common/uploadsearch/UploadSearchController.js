@@ -14,8 +14,8 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		var newValue = file.replace(/^c:\\fakepath\\/i, '');
 		filefield.setRawValue(newValue);
         if (files) {
-			if(files.length >= 101){
-				Helper.showMessage('Warning', 'Please select only 100 files', null, Ext.MessageBox.WARNING);
+			if(files.length >= 301){
+				Helper.showMessage('Warning', 'Please select only 300 files', null, Ext.MessageBox.WARNING);
 				filefield.setRawValue("");
 				return;
 			}
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}	
 		var batchId = Ext.ComponentQuery.query('project-batches')[0].getController().currentGrid.ownerGrid.ownerGrid.items.items[0].selection.data.batchId;
 		
-		Ext.Msg.alert('Info', 'File upload to FMS initiated');
+		Ext.Msg.alert('Info', 'File upload to FMS initiated. Files will be uploaded in some time.');
 		tbUploadToFMSBtn.disable();
 	    for(var i=0; i<fileList.length; i++){
 			var xhr = new XMLHttpRequest();
@@ -186,11 +186,11 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
                         var response = Ext.decode(xhr.responseText);
                         if (response && response.status == "Success") {
 	                     	if(me.tbUploadToFMSBtn)me.tbUploadToFMSBtn.disable();
-							Ext.Msg.alert('Info', response.msg);
+							//Ext.Msg.alert('Info', response.msg);
                         }
                         else if (response && response.status == "Error") {
 							Ext.MessageBox.hide();
-							Ext.Msg.alert('Info', response.msg);
+							//Ext.Msg.alert('Info', response.msg);
                         }	
                     }
                 } 

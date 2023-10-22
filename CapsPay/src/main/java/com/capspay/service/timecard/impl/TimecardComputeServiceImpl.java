@@ -89,6 +89,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -134,10 +135,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	CommonDao commonDao;
 
 	@Override
-	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
+	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) {
 
 		// iterate each time card day
-
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(tch.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logHtg.setMessage("processExemptTimecard starts");
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 		SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
 		SimpleDateFormat sdfDow = new SimpleDateFormat("EEE");
@@ -327,11 +339,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timeCardGrossList.add(timecardGross);
 			timecardDay.setTimecardGrossList(timeCardGrossList);
 		}
+		
 	}
 
 	@Override
-	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException, IllegalAccessException, InvocationTargetException {
-
+	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) throws ParseException, IllegalAccessException, InvocationTargetException {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtg=new TcHtgLog();
+		logHtg.setBatchId(tch.getBatchId());
+		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logHtg.setMessage("processNonExemptTimecard starts");
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setStep(methodName);
+		logHtg.setCreatedOn(new Date());
+		htgLog.put(logHtg.getStep(),logHtg);
 //		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
 		int consecutiveDayNumber = 1;
@@ -759,7 +783,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
 		// TODO: 7154
-		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails);
+		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails,htgLog);
 		
 		
 		
@@ -852,7 +876,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Check for overlapping time cards.
 	}
 	
-	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails) {
+	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		TcHtgLog logHtgD=new TcHtgLog();
+		logHtgD.setBatchId(originalTch.getBatchId());
+		logHtgD.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
+		logHtgD.setHeaderId(originalTch.getTimecardHeaderId());
+		logHtgD.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
+		logHtgD.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
+		logHtgD.setMessage("startHtgService starts");
+		logHtgD.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
+		logHtgD.setStep(methodName+"-starts");
+		logHtgD.setCreatedOn(new Date());
+		htgLog.put(logHtgD.getStep(),logHtgD);
 		HtgTimecardHeaderDto tch  = new HtgTimecardHeaderDto();
 		
 		int timecardDayCount = 0;
@@ -1027,7 +1063,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 						}					
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
-						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
+						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i,htgLog);
 						
 						if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
 							List<TimecardGrossDto> grossList = tch.getTimecardDayList().get(0).getTimecardGrossList();
@@ -1241,6 +1277,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} catch (Exception e) {
 			tch.setIsSucces(0);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			TcHtgLog logHtgDE=new TcHtgLog();
+			logHtgDE.setBatchId(originalTch.getBatchId());
+			logHtgDE.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
+			logHtgDE.setHeaderId(originalTch.getTimecardHeaderId());
+			logHtgDE.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
+			logHtgDE.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
+			logHtgDE.setMessage("startHtgService ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgDE.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
+			logHtgDE.setStep(methodName+"-ends");
+			logHtgDE.setCreatedOn(new Date());
+			htgLog.put(logHtgDE.getStep(),logHtgDE);
 		}
 		return tch;
 	}

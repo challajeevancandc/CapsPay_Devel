@@ -737,40 +737,52 @@ AS
           WHEN @P_Order_By = 'Invoice' THEN
             inv.invoice_num
         END
+ DECLARE @ig_totals_sp_call BIT=0;
+	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+	  BEGIN
 
-		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
-		INSERT INTO CapsPay.Invoice_Group_Totals
-		(
-		    Invoice_Group_Id,
-		    Report_Id,
-		    SP_Name,
-		    Invoice_Total,
-		    Is_Deleted,
-		    Created_On,
-		    Created_By,
-			Sub_Report_Id
-		)
+	  SELECT @ig_totals_sp_call=1
+	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+
+	  END;
+
+		--DECLARE @V_Is_Finalize BIT=0;
+		--SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		-- FROM CapsPay.Pr_Invoice_Group ig
+		-- WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
+		-- AND @P_Is_Gtn=1
+		-- AND ig.Is_Deleted=0
+
+        
+		IF(@ig_totals_sp_call=1)
+		Begin
+		--BEGIN TRY
+  --      BEGIN TRANSACTION IGT_invoice;
+		--INSERT INTO CapsPay.Invoice_Group_Totals
+		--(
+		--    Invoice_Group_Id,
+		--    Report_Id,
+		--    SP_Name,
+		--    Invoice_Total,
+		--	Sub_Report_Id
+		--)
 		SELECT 
-		idinvoice_group AS Invoice_Group_Id,
-		716 AS Report_Id,
-		'CapsPay.rp_invoice' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
-		0 AS Is_Deleted,
-		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By,
-		1 AS Sub_Report_Id
-		 FROM #tmp_final
-		 WHERE @P_Is_Gtn=1
-	     COMMIT TRANSACTION Invoice_Group_Totals;
-         END TRY
-         BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
-             THROW;
-         END CATCH;
+			idinvoice_group AS Invoice_Group_Id,
+			716 AS Report_Id,
+			'CapsPay.rp_invoice' as SP_Name,
+			(t.taxable_gross+t.taxable_vacation+t.taxable_holiday+t.corporate_gross+t.corporate_vacation+t.corporate_holiday) AS Invoice_Total,
+			1 AS Sub_Report_Id
+		 FROM #tmp_final t
+	     --COMMIT TRANSACTION IGT_invoice;
+      --   END TRY
+      --   BEGIN CATCH
+      --       ROLLBACK TRANSACTION IGT_invoice;
+      --       THROW;
+      --   END CATCH;
 
-
-		 
+		 END
+		 ELSE
+		 BEGIN
       SELECT     is_virtual_office,
                  Process_Center_Name,
                  Addr_Line_1,
@@ -831,6 +843,7 @@ AS
 				 clientCoordinatorName,
 				 creditTerms
 	  FROM #tmp_final
+	  END
       ----------------------------------------------------------------------------------------------------
       -- Drop temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
