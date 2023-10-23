@@ -2790,6 +2790,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		parameters.put("pIsGTN", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
+		if(parameters.get("pIsGTN").equalsIgnoreCase("true") && parameters.get("pAggregateBy")==null) {
+			parameters.put("pAggregateBy", "Invoice");
+		}
 		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
 		// This is an intermediate file not visible to the user so override the
 		// default setting
