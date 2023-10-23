@@ -1451,7 +1451,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 						var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(!Helper.isClientUser() && payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
+						if(!Helper.isClientUser() && payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
 							me.onUploadTimecardBtnClick(buttonUpload);
