@@ -111,6 +111,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
 			commonDao.saveAPILog(methodName, "EORTax", grossList.size()+" Taxable gross loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
+			
+			// Tax Override List
+			List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
+			
 			if (grossList != null && !grossList.isEmpty()) {								
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
@@ -140,16 +144,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		            	}
 		            }
 		        }
-				// Tax Override List
-				List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
-				List<TaxOverrideAmountDto> taxOverrideAmountDetails1 = new ArrayList<TaxOverrideAmountDto>();
-				if(taxOverrideAmountDetails.size() > 0) {					
-					for(TaxOverrideAmountDto taxDto : taxOverrideAmountDetails) {
-						if(taxDto.getEorEmployeeId().equals(grossRow.getEorEmployeeId())) {
-							taxOverrideAmountDetails1.add(taxDto);
-						}
-					}
-				}				
 				
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
@@ -232,13 +226,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setPaySheetId(grossRow.getPaySheetId());
 					gtnData.setPayYearMonth(grossRow.getPayYearMonth());
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
-					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
-					if(taxOverrideAmountDetails1.size() > 0) {
-						gtnData.setTaxOverrideAmountList(taxOverrideAmountDetails1);
-					}					
+					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());										
 					if(!StringUtils.isEmpty(originalW4Paydate)) {
 						gtnData.setOrigW4PayDate(originalW4Paydate);
-					}					
+					}
 					int incrementPeriod = 0;
 			    	boolean usePayPeriod = false;
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
@@ -427,9 +418,15 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevWorkLocation = grossRow.getLocationId();
 							
-							resetData(gtnData);
-							
+							resetData(gtnData);							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+								List<TaxOverrideAmountDto> taxOverrideAmountDetails1 = new ArrayList<TaxOverrideAmountDto>();
+								for(TaxOverrideAmountDto taxOvrr : taxOverrideAmountDetails) {
+									if(taxOvrr.getEorEmployeeId().equals(grossRow.getEorEmployeeId()) && taxOvrr.getWorkPeriod().equals(grossRow.getWorkPeriod())) {
+										taxOverrideAmountDetails1.add(taxOvrr);
+									}
+								}
+								gtnData.setTaxOverrideAmountList(taxOverrideAmountDetails1);
 								gtnData.setPayPeriod(grossRow.getPayPeriod());
 								gtnData.setPayMonth(grossRow.getPayMonth());
 								gtnData.setPayQuarter(grossRow.getPayQuarter());
