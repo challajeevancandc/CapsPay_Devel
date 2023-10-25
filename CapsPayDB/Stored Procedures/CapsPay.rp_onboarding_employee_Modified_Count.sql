@@ -359,9 +359,9 @@ BEGIN
         DECLARE @DDreviewRequired INT;
 
         SELECT @DDsuccessfully_ingested = COUNT(Source_Id)
-        FROM CapsPay.File_Review_Log
-        WHERE Source_Id = @P_Batch_Id
-              AND Process_Type = 'DD Completed';
+         FROM CapsPay.File_Review_Log
+        WHERE Source_Id = 1474317
+              AND Process_Type like 'DD Completed%';
 
         SELECT @totalcount = COUNT(DISTINCT ssn)
         FROM #emp_list;

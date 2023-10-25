@@ -1,8 +1,8 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_timecard_review_log]   
- @P_Batch_Id BIGINT,
+
+CREATE PROCEDURE [CapsPay].[rp_timecard_review_log]     @P_Batch_Id BIGINT,
 @P_Report_Id BIT -- 0 -Review Log, 1 - DD Log
 AS
 SET NOCOUNT ON;
@@ -54,15 +54,15 @@ BEGIN
 	
 	ELSE IF(@P_Report_Id=1)
 	BEGIN
-    DROP TABLE IF EXISTS #fileUploadLog
-CREATE TABLE #fileUploadLog
+    DROP TABLE IF EXISTS #tmp_fileUploadLog
+CREATE TABLE #tmp_fileUploadLog
 (Source_Id BIGINT,
 Process_Type VARCHAR(500),
 SSN VARCHAR(10),
 last_NAME VARCHAR(50),
 First_Name VARCHAR(50)
 )
-	INSERT INTO #fileUploadLog
+	INSERT INTO #tmp_fileUploadLog
 (
     Source_Id,
     Process_Type,
@@ -70,26 +70,33 @@ First_Name VARCHAR(50)
     last_NAME,
 	First_Name
 )
-SELECT Source_Id,
-	   SUBSTRING(Process_Type,1,PATINDEX('% | SSN : %', Process_Type)) AS Process_Type ,
-       SUBSTRING(Process_Type, PATINDEX('%SSN : %', Process_Type) + 6, 4) AS SSN,
-	   SUBSTRING(Process_Type,(PATINDEX('%LastName : %', Process_Type)+11),
-	   (PATINDEX('% | FirstName%', Process_Type)-
-	   (PATINDEX('%LastName : %', Process_Type)+11))
+SELECT fl.Source_Id,
+	   SUBSTRING(fl.Process_Type,1,PATINDEX('% | SSN : %', fl.Process_Type)) AS Process_Type ,
+       SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4) AS SSN,
+	   SUBSTRING(fl.Process_Type,(PATINDEX('%LastName : %', fl.Process_Type)+11),
+	   (PATINDEX('% | FirstName%', fl.Process_Type)-
+	   (PATINDEX('%LastName : %', fl.Process_Type)+11))
 	   ) AS last_NAME,
-	   SUBSTRING(Process_Type,
-	   PATINDEX('%FirstName%', Process_Type)+11,
-	   (LEN(Process_Type)-PATINDEX('% FirstName%', Process_Type))) AS First_Name
-FROM CapsPay.File_Review_Log
-WHERE Source_Id = @P_Batch_Id
-AND Process_Type LIKE 'DD%'
+	   SUBSTRING(fl.Process_Type,
+	   PATINDEX('%FirstName%', fl.Process_Type)+11,
+	   (LEN(fl.Process_Type)-PATINDEX('% FirstName%', fl.Process_Type))) AS First_Name
+FROM CapsPay.File_Review_Log fl
+WHERE fl.Source_Id = @P_Batch_Id
+AND (fl.Process_Type LIKE ('%DD Comments%')
+			  OR fl.Process_Type LIKE ('%DD Review Required%')
+			  OR  fl.Process_Type LIKE ('%DD Skipped%')
+			  OR  fl.Process_Type LIKE ('%DD Validation%')
+			  OR  fl.Process_Type LIKE ('%Terminating DD%')
+			  OR  fl.Process_Type LIKE ('%DD Skipped%')
+			  )
+			  ORDER BY Process_Start_Time
 
 	  SELECT  Source_Id AS Batch_id,
 	  Process_Type AS step,
 	  SSN,
 	  last_NAME,
 	  First_Name
-	  FROM #fileUploadLog
+	  FROM #tmp_fileUploadLog
 	  ORDER BY SSN
 	  END;
 
