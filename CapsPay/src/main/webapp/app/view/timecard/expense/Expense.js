@@ -507,7 +507,6 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 
 	],
 	listeners : {
-		afterrender : 'onExpenseViewRender',
-		beforeclose :'beforeExpenseClosed'
+		afterrender : 'onExpenseViewRender'
 	}
 });
