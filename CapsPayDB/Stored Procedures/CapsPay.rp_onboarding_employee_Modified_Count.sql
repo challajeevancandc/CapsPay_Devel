@@ -214,7 +214,7 @@ BEGIN
                                ISNULL(firstName, ''),
                                ISNULL(CONCAT(' ', middleInitial), '')
                            )
-                    ) AS employeeName,
+                    ) AS Employee_Name,
                CASE
                    WHEN
                    (
