@@ -87,7 +87,7 @@ public class ClientFeesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientFeesController/getClientFeeEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception {
+	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeeEffectiveDateList");
 		try {
 			return clientFeesService.getClientFeeEffectiveDateList(feeTypeId);

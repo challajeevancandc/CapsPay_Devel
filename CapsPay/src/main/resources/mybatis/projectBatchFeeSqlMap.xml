@@ -129,7 +129,11 @@
 		                                      AND cfft.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.fee_type_id = #{feeTypeId}
-		        AND t1.Effective_Date = #{effectiveDate}
+		        AND t1.effective_date =  <![CDATA[  (SELECT MAX(t4.effective_date)
+		                                   FROM   capspay.cl_project_batch_fee t4
+		                                   WHERE  t4.is_deleted = 0
+		                                          AND t4.fee_type_id =  #{feeTypeId}
+		                                          AND t4.effective_date <=  #{effectiveDate})  ]]>
 			
 		
     </select>

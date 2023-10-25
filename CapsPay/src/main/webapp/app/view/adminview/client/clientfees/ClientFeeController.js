@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 				if (success) {
 					if (records.length > 0) {
 						// load change of day rule detail
-						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), effectiveDate);
+						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), null);
 					}else{
 						me.lookupReference('effectiveDateList').select();
 					}
