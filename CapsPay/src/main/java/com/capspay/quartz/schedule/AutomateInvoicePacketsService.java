@@ -79,6 +79,7 @@ public class AutomateInvoicePacketsService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
+			Integer limit=50;
 			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
@@ -106,8 +107,9 @@ public class AutomateInvoicePacketsService {
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);
+			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
+					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoiceDetails(limit);			
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {

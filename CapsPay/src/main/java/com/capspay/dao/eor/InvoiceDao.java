@@ -110,4 +110,5 @@ public interface InvoiceDao {
 	void updateFmsFlagForInterruptedInvoice();
 
 	public void saveApproved (InvoiceGroup invoiceGroup);
+	public List<PreInvoiceAuditDto> getInvoiceDetails(Integer limit);
 }

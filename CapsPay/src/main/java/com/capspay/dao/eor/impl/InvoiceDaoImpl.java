@@ -580,4 +580,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		entityManager.merge(invoiceGroup);
 	}
 	
+	@Override
+	public List<PreInvoiceAuditDto> getInvoiceDetails(Integer limit){
+		List<PreInvoiceAuditDto> prInvoiceList=new ArrayList<PreInvoiceAuditDto>();
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("limit", limit);		
+		prInvoiceList=sessionTemplate.selectList("invoiceSqlMap.getInvoiceDetails",parameters);		
+		return prInvoiceList;
+		
+	}
 }
