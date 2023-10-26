@@ -1875,6 +1875,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	// Load state taxes and its miscellaneous parameter
 	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		int year = 0;
+		Integer isRegularPay = 0;
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
@@ -2274,6 +2275,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("36")) {
+					 isRegularPay = 1;
 					//To calculate Cumberland County - OLF
 					ste.setJurisdictionData("36-000-0000-ER_POP-008", 
 							gtnData.getLocationGrossDetails().get(0).getLocationCode(),
@@ -2338,14 +2340,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getEorId() == 1) {
 					//res not CA
 					if (!gtnData.getResStateCode().equals("06")) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false, isRegularPay);
 					} else if (year <= 2019) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false, isRegularPay);
 					}  else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateGrossDto.getStateCode().equals("06")) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false, isRegularPay);
 					}
 				} else {
-					loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, false, isRegularPay);
 				}
 				
 				/* #9474 Calculate OR Transit Tax */
@@ -2706,14 +2708,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getEorId() == 1) {
 					//res not CA
 					if (!gtnData.getResStateCode().equals("06")) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true,isRegularPay);
 					} else if (year <= 2019) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true,isRegularPay);
 					} else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateGrossDto.getStateCode().equals("06")) {
-						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true,isRegularPay);
 					}
 				} else {
-					loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, true,isRegularPay);
 				}
 				
 				/* #9474 Calculate OR Transit Tax */
@@ -2918,9 +2920,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	
 	// Load SUTA Taxes
-	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay) throws STEException {
+	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay, Integer isRegularPay) throws STEException {
 		
-		if(isSupplementalPay && "36".equals(stateGrossDto.getStateCode()) && (gtnData.getResLocationCode().substring(7, 13).equals("975772") || gtnData.getResLocationCode().substring(7, 13).equals("971828"))) {
+		if(isSupplementalPay && isRegularPay == 1 && "36".equals(stateGrossDto.getStateCode()) && (gtnData.getResLocationCode().substring(7, 13).equals("975772") || gtnData.getResLocationCode().substring(7, 13).equals("971828"))) {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.COMBINED);
 		}else if (isSupplementalPay) {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
