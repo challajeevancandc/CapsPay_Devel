@@ -31,9 +31,9 @@ AS
               OR @P_Timecard_Header_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
-			DROP TABLE IF EXISTS #tmp_gross_lines
-          SELECT *
-          INTO   #tmp_gross_lines
+			DROP TABLE IF EXISTS #tmp_gross_lines_one
+          SELECT *		
+          INTO   #tmp_gross_lines_one
           FROM   (SELECT     DISTINCT
 
 
@@ -60,8 +60,9 @@ AS
                              tcg.is_deleted,
 
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
 
+							 scale_rate.Presumed_Salary,
+							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,0,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date ))) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -119,7 +120,9 @@ AS
                              tcg.is_deleted,
 
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+
+							 scale_rate.Presumed_Salary,
+							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,0,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date ))) AS Work_Start_Date_Partition
 
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
@@ -179,7 +182,9 @@ AS
                              tce.is_deleted,
 
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 scale_rate.Presumed_Salary,
+							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,0,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date ))) AS Work_Start_Date_Partition
+
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -242,8 +247,9 @@ AS
                              tco.is_deleted,
 
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
 
+							 scale_rate.Presumed_Salary,
+							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,0,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date ))) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -281,7 +287,21 @@ AS
                                                            T2.updated_on DESC,  
 
                                                            T2.scale_rate_id DESC)
-																		) AS tmp_tcg
+																		) AS tmp_tcg 
+			DROP TABLE IF EXISTS #tmp_gross_lines;
+			SELECT *
+			INTO #tmp_gross_lines
+			FROM
+			(
+			    SELECT *
+			    FROM #tmp_gross_lines_one
+			    WHERE Work_Start_Date_Partition = 1
+			    UNION ALL
+			    SELECT *
+			    FROM #tmp_gross_lines_one
+			    WHERE Work_Start_Date_Partition = 0
+			) AS presumedsalarypartation;
+			
 
 
 
