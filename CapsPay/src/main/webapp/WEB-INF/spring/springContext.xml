@@ -110,15 +110,6 @@
 		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
 	</bean> 
 	
-	<bean id="sqlSessionFactoryExternalRead" class="org.mybatis.spring.SqlSessionFactoryBean">
-		<property name="dataSource" ref="externalReadDataSource" />
-		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
-	</bean> 
-	
-	<bean id ="sessionTemplateExtRead" class="org.mybatis.spring.SqlSessionTemplate" name = "externalRSessionTemplate">
-	  <constructor-arg index="0" ref="sqlSessionFactoryExternalRead" />
-	</bean>
-	
 	<bean id="loginProperties" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
     	<property name="location" value="file:///var/capspay/login.properties" />
 	</bean>
