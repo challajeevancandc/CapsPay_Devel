@@ -1203,16 +1203,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					} 
 				} 
 			}
-		
-					/*
-					 * for(int i=0;i<taxOverrideDto.size();i++) {
-					 * taxOverride.setTcTaxOverrideId(taxOverrideDto.get(i).getTcTaxOverrideId());
-					 * taxOverride.setTaxTypeId(taxOverrideDto.get(i).getTaxTypeId());
-					 * taxOverride.setTimecardHeaderId(taxOverrideDto.get(i).getTimecardHeaderId());
-					 * taxOverride.setTaxOverrideAmount(taxOverrideDto.get(i).getTaxOverrideAmount()
-					 * ); taxOverride.setUpdateUser(taxOverrideDto.get(i).getUpdateUser());
-					 * hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); }
-					 */
-		  return taxOverrideDto;
+          return taxOverrideDto;
 	}
 }

@@ -67,11 +67,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			minWidth : 135,
 			dataIndex : 'timecardHeaderId'
 		},{
-			text : 'Tax with held ',
+			text : 'Tax With Held',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			align : 'right',
 			minWidth : 130,
-			dataIndex : 'calculatedTax'
+			dataIndex : 'taxWithHeld'
 		},{
 			text : 'Tax Calculated On',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
