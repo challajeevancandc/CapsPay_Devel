@@ -67,17 +67,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			minWidth : 135,
 			dataIndex : 'timecardHeaderId'
 		},{
-			text : 'Tax Calculated On',
+			text : 'Tax with held ',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			align : 'right',
 			minWidth : 130,
 			dataIndex : 'calculatedTax'
 		},{
-			text : 'Tax with held On',
+			text : 'Tax Calculated On',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			align : 'right',
 			minWidth : 130,
-			dataIndex : 'taxWithHeld'
+			dataIndex : 'calculatedTax'
 		}],
 		listeners : {
 			itemclick  : 'onGridRecordSelect'
