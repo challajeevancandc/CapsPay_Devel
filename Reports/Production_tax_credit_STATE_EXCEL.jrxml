@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1584" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1548" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
-	<property name="ireport.zoom" value="4.707642565081607"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="111"/>
+	<property name="ireport.zoom" value="2.6573415000000598"/>
+	<property name="ireport.x" value="2016"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -337,7 +337,7 @@
 					<text><![CDATA[Client:]]></text>
 				</staticText>
 				<image onErrorType="Blank">
-					<reportElement uuid="b060ed38-aacb-4a25-8539-946a6c3e52e1" x="1352" y="2" width="196" height="69">
+					<reportElement uuid="b060ed38-aacb-4a25-8539-946a6c3e52e1" x="1353" y="2" width="195" height="69">
 						<printWhenExpression><![CDATA[$F{logo_path} != null && !$F{logo_path}.isEmpty()]]></printWhenExpression>
 					</reportElement>
 					<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
@@ -409,7 +409,7 @@
 		<groupFooter>
 			<band height="14">
 				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="1147" y="1" width="45" height="12"/>
+					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="1147" y="1" width="44" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="6" isBold="true"/>
 						<paragraph rightIndent="2"/>
@@ -432,7 +432,7 @@
 					<textFieldExpression><![CDATA[$V{sumPHW}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="b0607f26-a90e-459d-b7f2-0991ceb968f7" x="1192" y="1" width="67" height="12"/>
+					<reportElement uuid="b0607f26-a90e-459d-b7f2-0991ceb968f7" x="1191" y="1" width="68" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="6" isBold="true"/>
 						<paragraph rightIndent="2"/>
@@ -520,7 +520,7 @@
 					<textFieldExpression><![CDATA[$V{sumHandling}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="dc2c3414-6380-4287-9ded-9cb44c6c4b33" x="791" y="13" width="756" height="1"/>
+					<reportElement uuid="dc2c3414-6380-4287-9ded-9cb44c6c4b33" x="792" y="13" width="755" height="1"/>
 				</line>
 			</band>
 		</groupFooter>
