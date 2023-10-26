@@ -27,7 +27,6 @@ BEGIN
               AND frl.Source_Id = @P_Batch_Id
 			  AND (frl.Process_Type NOT LIKE ('%DD Comments%')
 			  AND frl.Process_Type NOT LIKE ('%DD Review Required%')
-			  AND  frl.Process_Type NOT LIKE ('%DD Skipped%')
 			  AND  frl.Process_Type NOT LIKE ('%DD Validation%')
 			  AND  frl.Process_Type NOT LIKE ('%Terminating DD%')
 			  AND  frl.Process_Type NOT LIKE ('%DD Skipped%')
@@ -58,7 +57,7 @@ BEGIN
 CREATE TABLE #tmp_fileUploadLog
 (Source_Id BIGINT,
 Process_Type VARCHAR(500),
-SSN VARCHAR(10),
+SSN VARCHAR(12),
 last_NAME VARCHAR(50),
 First_Name VARCHAR(50)
 )
@@ -72,7 +71,7 @@ First_Name VARCHAR(50)
 )
 SELECT fl.Source_Id,
 	   SUBSTRING(fl.Process_Type,1,PATINDEX('% | SSN : %', fl.Process_Type)) AS Process_Type ,
-       SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4) AS SSN,
+       CONCAT('XXX-XX-',SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)) AS SSN,
 	   SUBSTRING(fl.Process_Type,(PATINDEX('%LastName : %', fl.Process_Type)+11),
 	   (PATINDEX('% | FirstName%', fl.Process_Type)-
 	   (PATINDEX('%LastName : %', fl.Process_Type)+11))
@@ -88,6 +87,7 @@ AND (fl.Process_Type LIKE ('%DD Comments%')
 			  OR  fl.Process_Type LIKE ('%DD Validation%')
 			  OR  fl.Process_Type LIKE ('%Terminating DD%')
 			  OR  fl.Process_Type LIKE ('%DD Skipped%')
+			  OR  fl.Process_Type LIKE ('%DD Completed%')
 			  )
 			  ORDER BY Process_Start_Time
 
