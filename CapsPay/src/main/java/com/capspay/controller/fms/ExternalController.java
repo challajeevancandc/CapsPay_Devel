@@ -176,9 +176,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 
 @RestController
-public class FmsController extends ErrorHandlingController {
+public class ExternalController extends ErrorHandlingController {
 
-	private static final Logger logger = LoggerFactory.getLogger(FmsController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ExternalController.class);
 
 	@Autowired
     private EorEmployeeService eorEmployeeService;
@@ -303,7 +303,7 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		logger.info("FmsController -> saveEorEmployeeDraftData");
+		logger.info("ExternalController -> saveEorEmployeeDraftData");
 		try {
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
 				throw new Exception(ApplicationConstants.EmptySource);
@@ -332,7 +332,7 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/updatePaperlessW2OptIn" ,method=RequestMethod.POST,headers="Accept=appliction/json")
 	public @ResponseBody
 	String updatePaperlessW2OptIn(@RequestBody  PaperlessW2Dto paperlessW2) throws Exception{
-		logger.info("FmsController -> updatePaperlessW2OptIn");
+		logger.info("ExternalController -> updatePaperlessW2OptIn");
 		String status="";
 		paperlessW2 = encodeClass(PaperlessW2Dto.class,paperlessW2);
 		Integer ssnCount=0;
@@ -374,7 +374,7 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
-		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
+		logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
@@ -1106,7 +1106,7 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
-		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
+		logger.info("ExternalController -> saveOrUpdateEorEmployeeDD");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		PayrollInput payrollInput = new PayrollInput();
 		try {
