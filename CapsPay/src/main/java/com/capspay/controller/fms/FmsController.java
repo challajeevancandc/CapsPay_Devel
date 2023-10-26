@@ -2156,7 +2156,8 @@ public class FmsController extends ErrorHandlingController {
 	 	 if(eorEmpMappingDto!= null ) {
 	 		 // when I9 is not null	 		
 			try {
-				if(i9FormData!=null && CommonUtil.nullCheck(i9FormData.getIsSkipped())==0) {
+				if(i9FormData!=null) {
+					if(CommonUtil.nullCheck(i9FormData.getIsSkipped())==0) {
 					if(i9FormData.getEmployeeStatus() == null) {
 						eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
 		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,user.toString());
@@ -2170,13 +2171,14 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
 					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-					
+					}
+					else {
+						//tc review log when isSkipped 1
+						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+						 batchDao.saveFileReviewLog(fileInputId, "I9:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());	
+					}
 				}	
-				else {
-					//tc review log when isSkipped 1
-					 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-					 batchDao.saveFileReviewLog(fileInputId, "I9:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());	
-				}
+				
 			}catch(Exception e) {				
 				String noteMsg = "";
 				if(e.getMessage() == null || e.getMessage().isEmpty()) {
