@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}	
 		var batchId = Ext.ComponentQuery.query('project-batches')[0].getController().currentGrid.ownerGrid.ownerGrid.items.items[0].selection.data.batchId;
 		
-		Ext.Msg.alert('Info', 'File upload to FMS initiated. Files will be uploaded in some time.');
+		Ext.Msg.alert('Info', 'File upload to FMS initiated. Files will be uploaded in some time.  </br>  Please do not refresh or close your browser in the next 15-20 mins </br> to ensure files are uploaded successfully.');
 		tbUploadToFMSBtn.disable();
 	    for(var i=0; i<fileList.length; i++){
 			var xhr = new XMLHttpRequest();
