@@ -1179,15 +1179,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {		
-		  TaxOverride taxOverride  = new TaxOverride();	 
-		  for(int i=0;i<taxOverrideDto.size();i++) {
-			  taxOverride.setTcTaxOverrideId(taxOverrideDto.get(i).getTcTaxOverrideId());
-			  taxOverride.setTaxTypeId(taxOverrideDto.get(i).getTaxTypeId());
-			  taxOverride.setTimecardHeaderId(taxOverrideDto.get(i).getTimecardHeaderId());
-			  taxOverride.setTaxOverrideAmount(taxOverrideDto.get(i).getTaxOverrideAmount());
-			  taxOverride.setUpdateUser(taxOverrideDto.get(i).getUpdateUser());
-			  hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
-		  }	
-		  return taxOverrideDto;
+	
+		TaxOverride taxOverride  = new TaxOverride();
+		for(TaxOverrideDto taxOverrideDtoData : taxOverrideDto) { 
+			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) { 
+				TaxOverride taxOverrideData = null; 
+			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId()); 
+			if(taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount())!=0 && taxOverrideDtoData.getTaxOverrideAmount().compareTo(BigDecimal.ZERO)>0) { 
+				taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
+				taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
+				taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
+				taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount()); 
+				taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser()); 
+				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+				} 
+			}else { 
+				if(taxOverrideDtoData.getTaxOverrideAmount().compareTo(BigDecimal.ZERO)>0) { 
+					taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
+					taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
+					taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
+					taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount());
+					taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser()); hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+					} 
+				} 
+			}
+          return taxOverrideDto;
 	}
 }

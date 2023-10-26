@@ -66,8 +66,6 @@ BEGIN
     WHERE pb.Batch_Id = @P_Batch_Id
           AND cpinp.Payroll_Input IS NOT NULL;
 
-    --IF(@P_Employee_Type=0) 
-    --BEGIN          
     DECLARE @count INT =
             (
                 SELECT COUNT(1)FROM #payroll_list
@@ -205,7 +203,7 @@ BEGIN
     IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
         SELECT DISTINCT
-               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+               CONCAT('XXX-XX-', SUBSTRING(ssn, 6, 4)) AS ssn,
                UPPER(lastName) AS lastName,
                UPPER(firstName) AS firstName,
                UPPER(middleInitial) AS middleInitial,
@@ -305,13 +303,16 @@ BEGIN
             WHERE emp.eorEmployeeId IS NOT NULL
                   AND emp.fileType = 'W4'
         ) a;
-        SELECT @totalOnboardedEmployees AS totalOnboardedEmployees,
+        SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
                @newEmployee AS newEmployee,
-               @updatedEmployee AS updatedEmployee;
+               @updatedEmployee AS updatedEmployee,
+			   fileType
+			   FROM #emp_list
+			   WHERE fileType IN ('I9','W4');
     END;
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
-        SELECT CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+        SELECT CONCAT('XXX-XX-', SUBSTRING(ssn, 6, 4)) AS ssn,
                lastName,
                firstName,
                middleInitial,
