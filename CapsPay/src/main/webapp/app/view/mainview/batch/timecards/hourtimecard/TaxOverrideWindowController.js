@@ -26,7 +26,8 @@
 				    var record = Ext.util.JSON.decode(response.responseText);
 					var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 					var taxOverrideGridStore = taxOverrideGrid.getStore();
-					taxOverrideGridStore.loadData(record);				
+					taxOverrideGridStore.loadData(record);	
+					me.lookupReference('netAmount').setValue(record[0].netAmount);			
 				
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -93,7 +94,7 @@
 	    onSaveBtnClick : function(selectedRecord){
 			var me =  this;
 			var listSelectedData = [];		
-			var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
+			var gridData = me.lookupReference('taxOverrideWindowGrid').getStore().getModifiedRecords();
 			for(var i=0;i<gridData.length;i++){
 				var selectedData = {};
 				if(gridData[i].data.taxOverrideAmount != 0){
