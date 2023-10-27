@@ -76,6 +76,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						fields = me.createVendorRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}else if(paramsList[i].get('parameterName') == 'pWorkState' && paramsList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
                         fields = me.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    }else if(paramsList[i].get('parameterName') == 'pWorkState' && paramsList[i].get('reportCode') == 'TJ_PRODTAX_STATE_EXCEL'){
+                        fields = me.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));  
 					} else {
 						fields = me.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}
@@ -1834,11 +1836,18 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
 			}
+			if(reportName == 'Production Tax Credit - STATE(Excel)'&& currentForm.pWorkState != null){
+					me.toastAndInfo();
+					me.sendAjaxRequest('submitReportController/submitReport', params);
+			}else if(reportName == 'Production Tax Credit - STATE(Excel)'){
+					Ext.Msg.alert('Error','Work State is a required field');
+					return;
+			}
 			if(reportName == 'Batch Cover Sheet' && currentForm.p_Batch == null){
 				Ext.Msg.alert('Error','Batch Id  is a required field');
 					return;
 			}
-			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE'){
+			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE' && reportName != 'Production Tax Credit - STATE(Excel)'){
 				me.toastAndInfo();
 				me.sendAjaxRequest('submitReportController/submitReport', params);
 			}
