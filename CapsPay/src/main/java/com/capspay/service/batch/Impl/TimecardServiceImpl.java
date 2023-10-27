@@ -684,7 +684,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}else {
 				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			}
-				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			
 			return message;
 		} catch (Exception e) {
