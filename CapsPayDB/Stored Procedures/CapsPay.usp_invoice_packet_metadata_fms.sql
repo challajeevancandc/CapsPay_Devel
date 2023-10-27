@@ -70,7 +70,7 @@ BEGIN
 
     DROP TABLE IF EXISTS #tmp_ig_details;
     SELECT ig.Invoice_group_id AS invoiceGroupId,
-           STUFF(
+         CONVERT(VARCHAR(4000),STUFF(
            (
                SELECT DISTINCT
                       CONCAT(',', pb.Batch_Id)
@@ -84,7 +84,7 @@ BEGIN
            1,
            1,
            ''
-                ) AS batchList,
+                )) AS batchList,
            CONVERT(VARCHAR(4000),
                    STUFF(
                    (
@@ -121,7 +121,7 @@ BEGIN
            1,
            ''
                 ) AS clientName,
-           STUFF(
+            CONVERT(VARCHAR(4000),STUFF(
            (
                SELECT DISTINCT
                       CONCAT(',', cl.Client_Id)
@@ -141,7 +141,7 @@ BEGIN
            1,
            1,
            ''
-                ) AS clientId,
+                )) AS clientId,
            STUFF(
            (
                SELECT DISTINCT
@@ -166,7 +166,7 @@ BEGIN
            1,
            ''
                 ) AS parentClientName,
-           STUFF(
+           CONVERT(VARCHAR(4000), STUFF(
            (
                SELECT DISTINCT
                       CONCAT(',', cl.Client_Parent_Id)
@@ -186,7 +186,7 @@ BEGIN
            1,
            1,
            ''
-                ) AS parentClientId,
+                )) AS parentClientId,
            CONVERT(VARCHAR(4000),
                    STUFF(
                    (
@@ -228,7 +228,7 @@ BEGIN
            1,
            ''
                 ) AS projectName,
-           STUFF(
+            CONVERT(VARCHAR(4000),STUFF(
            (
                SELECT DISTINCT
                       CONCAT(',', proj.Project_Id)
@@ -245,7 +245,7 @@ BEGIN
            1,
            1,
            ''
-                ) AS projectId,
+                )) AS projectId,
            ig.Invoice_Date AS invoiceDate,
            ig.eorId,
            ig.officeId,
