@@ -128,36 +128,6 @@
           testWhileIdle="true"
         />
 
-        <Resource
-          auth="Container"
-          driverClassName="net.sourceforge.jtds.jdbc.Driver"
-          global="jdbc/capspayExternalRead"
-          initialSize="10"
-          maxActive="250" 
-		maxIdle="300" 
-		maxWait="20000" 
-		minIdle="50"
-          minEvictableIdleTimeMillis="60000" 
-          validationInterval="60000" 
-          testOnBorrow="true" 
-          removeAbandoned="true"
-          name="jdbc/capspayExternalRead"
-          password="password3"
-          type="javax.sql.DataSource"
-          url="jdbc:jtds:sqlserver://DBRPTServerName;DatabaseName=dbrptName;useLOBs=false"
-          username="username3"              
-          defaultTransactionIsolation="READ_UNCOMMITTED"
-          factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
-          removeAbandonedOnBorrow="true"
-          removeAbandonedOnMaintenance="true"
-          removeAbandonedTimeout="1500"
-          logAbandoned="true"
-          timeBetweenEvictionRunsMillis="60000"
-          validationQuery="SELECT 1"
-          testWhileIdle="true"
-        />
-		
-
   </GlobalNamingResources>
 
   <!-- A "Service" is a collection of one or more "Connectors" that share
