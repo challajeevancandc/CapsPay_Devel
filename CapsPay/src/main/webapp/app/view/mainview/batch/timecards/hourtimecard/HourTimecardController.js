@@ -2484,6 +2484,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('updateButton').disable();
 				me.lookupReference('deleteButton').disable();
 			}
+			if(hourcardGrossRecord.data.occupationCode == 'EO'){
+				me.lookupReference('taxOverrideButton').show();
+			}else{
+				me.lookupReference('taxOverrideButton').hide();
+			}
 		}
 	},
 
