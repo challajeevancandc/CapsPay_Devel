@@ -853,8 +853,8 @@ BEGIN
             tc.employeeId = cl_emp.Employee_Id
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
-                --ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
-                ON cl_emp.Client_Id = tc.clientId
+                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
+                   AND cl_emp.Client_Id = tc.clientId
         WHERE tc.isMaskSSN = 1
               AND tc.taxId IS NOT NULL
               AND ISNULL(tc.taxId, '') != 'N/A'
@@ -920,8 +920,8 @@ BEGIN
             tc.employeeId = cl_emp.Employee_Id
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
-                --ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
-                ON cl_emp.Client_Id = tc.clientId
+                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
+                   AND cl_emp.Client_Id = tc.clientId
         WHERE tc.isMaskSSN = 1
               AND
               (
@@ -1567,8 +1567,8 @@ BEGIN
             tc.employeeId = cl_emp.Employee_Id
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
-                --ON tc.ssn = cl_emp.Ssn  
-                ON tc.taxId IS NOT NULL
+                ON tc.ssn = cl_emp.Ssn
+                   AND tc.taxId IS NOT NULL
                    AND ISNULL(tc.taxId, '') != 'N/A'
                    AND
                    (
@@ -1600,8 +1600,9 @@ BEGIN
             tc.employeeId = cl_emp.Employee_Id
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
-                --ON tc.ssn = cl_emp.Ssn  
-                ON (
+                ON tc.ssn = cl_emp.Ssn
+                   AND
+                   (
                        tc.taxId IS NULL
                        OR ISNULL(tc.taxId, '') = 'N/A'
                    )
@@ -1635,7 +1636,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   --AND tc.ssn = cl_emp.Ssn  
+                   AND tc.ssn = cl_emp.Ssn
                    AND tc.employeeId = cl_emp.Employee_Id
                    AND cl_emp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
@@ -1643,7 +1644,7 @@ BEGIN
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0;
 
-        
+
         UPDATE tc
         SET tc.firstName = empm.First_Name,
             tc.lastName = empm.Last_Name
@@ -1664,7 +1665,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND
                    (
@@ -1746,7 +1747,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND
                    (
@@ -1829,7 +1830,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND
                    (
@@ -1902,7 +1903,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND
                    (
@@ -2065,7 +2066,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
-                   --AND tc.ssn = cl_emp.Ssn  
+                   AND tc.ssn = cl_emp.Ssn
                    AND cl_emp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON cl_emp.Employee_Id = projemp.Employee_Id
@@ -2100,7 +2101,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
-                   --AND tc.ssn = cl_emp.Ssn  
+                   AND tc.ssn = cl_emp.Ssn
                    AND cl_emp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON cl_emp.Employee_Id = projemp.Employee_Id
