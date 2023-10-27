@@ -253,11 +253,8 @@ BEGIN
                        'N'
                END AS newEmployee,
                CASE
-                   WHEN eorEmployeeId IS NOT NULL
-                        AND ssn NOT IN
-                            (
-                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NULL
-                            ) THEN
+                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+							THEN
                        'Y'
                    ELSE
                        'N'
@@ -287,28 +284,16 @@ BEGIN
         SELECT @updatedEmployee = COUNT(*)
         FROM
         (
-            SELECT DISTINCT
+             SELECT DISTINCT
                    emp.lastName,
                    emp.firstName,
                    emp.ssn
-            FROM #emp_list emp
-            WHERE emp.eorEmployeeId IS NOT NULL
-                  AND emp.fileType = 'I9'
-            INTERSECT
-            SELECT DISTINCT
-                   emp.lastName,
-                   emp.firstName,
-                   emp.ssn
-            FROM #emp_list emp
-            WHERE emp.eorEmployeeId IS NOT NULL
-                  AND emp.fileType = 'W4'
+            FROM emp_list emp
+            WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
         ) a;
         SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
                @newEmployee AS newEmployee,
-               @updatedEmployee AS updatedEmployee,
-			   fileType
-			   FROM #emp_list
-			   WHERE fileType IN ('I9','W4');
+               @updatedEmployee AS updatedEmployee
     END;
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
