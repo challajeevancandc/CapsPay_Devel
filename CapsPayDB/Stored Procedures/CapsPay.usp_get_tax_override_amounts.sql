@@ -22,6 +22,19 @@ BEGIN
     WHERE overtc.Is_Deleted = 0
           AND overtc.Timecard_Header_Id = @P_Timecard_Header_Id;
 
+    DROP TABLE IF EXISTS #taxWithHeld;		  
+    SELECT DISTINCT
+           ISNULL(overtc.Tc_Tax_Override_Id, 0) AS Tc_Tax_Override_id,
+           ISNULL(tax.Amount, 0.00) AS taxWithHeld
+    INTO #taxWithHeld
+    FROM CapsPay.Tc_Tax_Override overtc
+            JOIN CapsPay.Ps_Eor_Tax tax
+           ON tax.Timecard_Header_Id = overtc.Timecard_Header_Id
+		   AND tax.Tax_Type_Id = overtc.Tax_Type_Id
+		   AND tax.Is_Deleted=0
+    WHERE overtc.Is_Deleted = 0
+          AND tax.Timecard_Header_Id = @P_Timecard_Header_Id;
+
     SELECT DISTINCT
            ISNULL(overtc.Tc_Tax_Override_Id, 0) AS tcTaxOverrideId,
            ISNULL(tax.Tax_Type_Id, 0) AS taxTypeId,
@@ -29,13 +42,16 @@ BEGIN
            ISNULL(overtc.Tax_Override_Amount, 0) AS taxOverrideAmount,
            ISNULL(overtc.Timecard_Header_Id, 0) AS timecardHeaderId,
            ISNULL(overtc.Calculated_Tax, 0.00) AS calculatedTax,
-           ISNULL(ct.netAmount, 0.00) AS netAmount
+           ISNULL(ct.netAmount, 0.00) AS netAmount,
+		   ISNULL(taxWithHeld.taxWithHeld,0.00) AS taxWithHeld
     FROM CapsPay.Tc_Tax_Override overtc
         JOIN CapsPay.Pr_Tax_Type tax
             ON tax.Tax_Type_Id = overtc.Tax_Type_Id
                AND tax.Is_Deleted = 0
         LEFT JOIN #calcTaxes ct
             ON ct.Tc_Tax_Override_id = overtc.Tc_Tax_Override_Id
+        LEFT JOIN #taxWithHeld taxWithHeld 
+		ON taxWithHeld.Tc_Tax_Override_id = overtc.Tc_Tax_Override_Id
     WHERE overtc.Is_Deleted = 0
           AND overtc.Timecard_Header_Id = @P_Timecard_Header_Id
     UNION ALL
@@ -45,7 +61,8 @@ BEGIN
            0 AS taxOverrideAmount,
            @P_Timecard_Header_Id AS timecardHeaderId,
            0.00 AS taxWithHeld,
-           0.00 AS netAmount
+           0.00 AS netAmount,
+		   0.00 AS taxWithHeld
     FROM CapsPay.Pr_Tax_Type tax
     WHERE Tax_Type_Id IN ( 4529, 4535, 4575, 4573, 4579, 4583, 4600, 4611, 4615, 4721, 4619, 4621, 4626, 4724, 4726,
                            4964, 4998, 4969, 4967, 5000, 5027, 5034, 5030, 5040, 5077, 5079, 5042, 5059, 5064, 5073,
