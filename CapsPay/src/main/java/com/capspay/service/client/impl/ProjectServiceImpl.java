@@ -396,7 +396,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
-						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
+						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList()) && ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
 							BeanUtils.copyProperties(projectDto, project,"contactEmail","contactName","contactPhone");
 							}else {
 							BeanUtils.copyProperties(projectDto, project);								
