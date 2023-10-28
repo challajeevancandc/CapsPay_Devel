@@ -847,8 +847,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    tc.isMaskSSN=0,  
    tc.employeeId=cl_emp.Employee_Id  
    FROM #timecard_details tc  
-   JOIN CapsPay.Em_Employee cl_emp 
-   ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+   JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
    AND ISNULL(tc.ssn,'')!=''
    AND cl_emp.Client_Id=tc.clientId  
    WHERE tc.isMaskSSN=1   
@@ -1381,16 +1380,16 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
         AND def.projectLocationID = tc.projectLocationID  
         AND def.timecardTrackingId = tc.timecardTrackingId  
    WHERE tc.unionId IS NOT NULL;  
-  --test
+  
    UPDATE tc  
    SET tc.firstName = cl_emp.First_Name,  
     tc.lastName = cl_emp.Last_Name,  
     tc.employeeId = cl_emp.Employee_Id  
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
-     --ON tc.ssn = cl_emp.Ssn 
-	 --AND ISNULL(tc.ssn,'')!=''
-     ON tc.taxId IS NOT NULL
+     ON tc.ssn = cl_emp.Ssn 
+	 AND ISNULL(tc.ssn,'')!=''
+     AND tc.taxId IS NOT NULL
      AND ISNULL(tc.taxId, '') != 'N/A'  
      AND (( cl_emp.Is_Corp_Ind = 1 AND cl_emp.Eor_Employee_Id IS NULL)  
      OR (cl_emp.Eor_Employee_Id IS NOT NULL  
@@ -1409,9 +1408,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     tc.employeeId = cl_emp.Employee_Id  
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
-     --ON tc.ssn = cl_emp.Ssn 
-	 --AND ISNULL(tc.ssn,'')!=''
-     ON (tc.taxId IS NULL  
+     ON tc.ssn = cl_emp.Ssn 
+	 AND ISNULL(tc.ssn,'')!=''
+     AND (tc.taxId IS NULL  
       OR ISNULL(tc.taxId, '') = 'N/A')  
      AND ((cl_emp.Is_Corp_Ind = 0 AND cl_emp.Eor_Employee_Id IS NULL)   
      OR (cl_emp.Eor_Employee_Id IS NOT NULL  
@@ -1430,24 +1429,24 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     JOIN CapsPay.Em_Employee cl_emp  
      ON tc.clientId = cl_emp.Client_Id  
      AND cl_emp.Is_Deleted=0  
-        --AND tc.ssn = cl_emp.Ssn  
+        AND tc.ssn = cl_emp.Ssn  
         AND tc.employeeId=cl_emp.Employee_Id         
         AND cl_emp.Is_Deleted = 0 
-		--AND ISNULL(tc.ssn,'')!=''
+		AND ISNULL(tc.ssn,'')!=''
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
         AND projemp.Project_Id = tc.projectId  
         AND projemp.Is_Deleted = 0;  
   
   
-  -- UPDATE tc  
-  -- SET tc.firstName = empm.First_Name,  
-  --  tc.lastName = empm.Last_Name  
-  -- FROM #timecard_details tc  
-  --  JOIN CapsPay.Eo_Eor_Employee_Master empm  
-  --   --ON tc.ssn = empm.SSN  
-  --      ON empm.Is_Deleted = 0
-		----AND ISNULL(tc.ssn,'')!='';
+   UPDATE tc  
+   SET tc.firstName = empm.First_Name,  
+    tc.lastName = empm.Last_Name  
+   FROM #timecard_details tc  
+    JOIN CapsPay.Eo_Eor_Employee_Master empm  
+     ON tc.ssn = empm.SSN  
+        AND empm.Is_Deleted = 0
+		AND ISNULL(tc.ssn,'')!='';
 		
    UPDATE tc  
    SET tc.isErrored = 1,  
@@ -1462,9 +1461,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
             JOIN CapsPay.Em_Employee cl_emp  
                 ON tc.clientId = cl_emp.Client_Id  
 				   AND cl_emp.Is_Deleted=0  
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id  
-				   --AND ISNULL(tc.ssn,'')!=''
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1526,9 +1525,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
             JOIN CapsPay.Em_Employee cl_emp  
                 ON tc.clientId = cl_emp.Client_Id  
     AND cl_emp.Is_Deleted=0  
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id 
-				   --AND ISNULL(tc.ssn,'')!=''
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1588,9 +1587,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
             JOIN CapsPay.Em_Employee cl_emp  
                 ON tc.clientId = cl_emp.Client_Id  
     AND cl_emp.Is_Deleted=0  
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id  
-				   --AND ISNULL(tc.ssn,'')!=''
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1645,9 +1644,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
             JOIN CapsPay.Em_Employee cl_emp  
                 ON tc.clientId = cl_emp.Client_Id  
     AND cl_emp.Is_Deleted=0  
-                   --AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
+                   AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id
-				   --AND ISNULL(tc.ssn,'')!=''
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1790,7 +1789,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
      ON tc.clientId = cl_emp.Client_Id  
-        --AND tc.ssn = cl_emp.Ssn  
+        AND tc.ssn = cl_emp.Ssn  
         AND cl_emp.Is_Deleted = 0  
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
@@ -1825,7 +1824,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
      ON tc.clientId = cl_emp.Client_Id  
-        --AND tc.ssn = cl_emp.Ssn 
+        AND tc.ssn = cl_emp.Ssn  
         AND cl_emp.Is_Deleted = 0 
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
@@ -1959,7 +1958,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        1 AS Is_Draft  
    FROM #timecard_details tc  
    WHERE tc.employeeId IS NULL
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
    
   
    UPDATE tc  
@@ -1969,7 +1968,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    ON cl_emp.Ssn = tc.ssn   
    AND cl_emp.Is_Draft=1  
    AND cl_emp.Is_Deleted=0 
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
 
   
    INSERT INTO CapsPay.Em_Project_Employee  
@@ -2031,7 +2030,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    FROM   
    #timecard_details tc   
    WHERE tc.projectEmployeeId IS NULL
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
    
   
    UPDATE tc  
@@ -2041,7 +2040,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
    WHERE proj_emp.Is_Draft=1  
    AND tc.projectEmployeeId IS NULL
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
    
   
    INSERT INTO CapsPay.Em_Occupation  
@@ -2148,7 +2147,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    WHERE proj_emp.Is_Draft=1  
    AND tc.projectEmployeeId IS NOT NULL   
    AND tc.contractUnionScheduleOccupationId IS NOT NULL
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
    
   
    UPDATE tc SET tc.occupationId=OCC.Occupation_Id  
@@ -2156,7 +2155,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
    AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
    AND OCC.Is_Deleted=0
-   --AND ISNULL(tc.ssn,'')!=''
+   AND ISNULL(tc.ssn,'')!=''
    
   
    BEGIN TRY  
