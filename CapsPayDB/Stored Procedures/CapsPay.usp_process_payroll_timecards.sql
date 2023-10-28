@@ -1970,6 +1970,17 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    AND cl_emp.Is_Deleted=0 
    AND ISNULL(tc.ssn,'')!=''
 
+    UPDATE tc
+    SET tc.employeeId = cl_emp.Employee_Id
+    FROM #timecard_details tc
+        JOIN CapsPay.Em_Employee cl_emp
+        ON cl_emp.Last_Name=tc.lastName
+        AND cl_emp.First_Name=tc.firstName
+        and cl_emp.Client_Id=tc.clientId
+                AND cl_emp.Is_Draft = 1
+                AND cl_emp.Is_Deleted = 0
+    WHERE ISNULL(tc.ssn,'')='' AND tc.employeeId IS NULL;
+
   
    INSERT INTO CapsPay.Em_Project_Employee  
    (  
