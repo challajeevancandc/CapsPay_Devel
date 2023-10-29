@@ -6740,6 +6740,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var isValid = true;
 			var errorList = [];
 			me.errorList = null;
+
+			if(me.lookupReference('ssnTextField')!=undefined && me.lookupReference('ssnTextField').getValue()!=""){
+				if (me.lookupReference('ssnField').getRawValue().length != 9) {
+						me.lookupReference('ssnField').setValue(me.lookupReference('ssnTextField').getValue());	
+					}
+			}
 			if (me.lookupReference('ssnField').getRawValue().length != 9) {
 				Helper.showMessage('Error', 'SSN must be 9 numeric characters', null, Ext.MessageBox.ERROR);
 				return false;
