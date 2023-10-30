@@ -381,7 +381,6 @@ public class ExternalController extends ErrorHandlingController {
 		logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
-			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
 			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
 				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
