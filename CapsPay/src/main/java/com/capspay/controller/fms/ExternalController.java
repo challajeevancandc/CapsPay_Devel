@@ -198,9 +198,6 @@ public class ExternalController extends ErrorHandlingController {
 	ProjectDao projectDao;
 	
 	@Autowired
-	GtnService gtnService;
-	
-	@Autowired
 	ProjectLocationDao projectLocationDao;
 		
 	@Autowired
@@ -208,18 +205,12 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
     BatchDao batchDao;
-	
-	@Autowired
-	PreInvoiceAuditService preInvoiceAuditService;
 
 	@Autowired
 	ClientDao clientDao;
 	
 	@Autowired
 	ProjectService projectService;
-	
-	@Autowired
-    BatchDao batchDao;
 
 	@Autowired
 	GtnService gtnService;
@@ -227,9 +218,6 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
 
-	@Autowired
-	GtnCalculationDao gtnCalculationDao;
-	
 	@Autowired
 	UserService userService;
 	
@@ -305,17 +293,12 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-<<<<<<< HEAD:CapsPay/src/main/java/com/capspay/controller/fms/FmsController.java
-	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto fmsDirectDepositDto) throws Exception {
-		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
-=======
 	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
 		logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
->>>>>>> 0ad9038a98 (#17191 - Implemented new connection 'externalRSessionTemplate' & changed FMSController to ExternalController):CapsPay/src/main/java/com/capspay/controller/fms/ExternalController.java
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
-			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(fmsDirectDepositDto));
-			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=fmsDirectDepositDto.getDirectDeposits();
+			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
 				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
 					throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
@@ -323,18 +306,18 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
-			 payrollInput.setPayrollInput(mapper.writeValueAsString(fmsDirectDepositDto));	
-			 payrollInput.setPayrollInputSource(fmsDirectDepositDto.getDirectDeposits().get(0).getUserId());
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
+			 payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
 			 payrollInput.setPayrollInputType("DD");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			if(CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) == 0) {
+			if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
 				logger.info("Entering updateIsDirectDepositFlag");
 				eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
-				eorEmployeeDirectDepositDto.get(0).setUpdateUser(fmsDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
+				eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
 				eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
 				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
@@ -420,7 +403,7 @@ public class ExternalController extends ErrorHandlingController {
 						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
 						{
 									if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
-									&& CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) !=0
+									&& CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 									&& CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0)
 							{
 								eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
@@ -979,13 +962,9 @@ public class ExternalController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
-<<<<<<< HEAD:CapsPay/src/main/java/com/capspay/controller/fms/FmsController.java
-		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
-=======
 		logger.info("ExternalController -> saveOrUpdateEorEmployeeDD");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		PayrollInput payrollInput = new PayrollInput();
->>>>>>> 0ad9038a98 (#17191 - Implemented new connection 'externalRSessionTemplate' & changed FMSController to ExternalController):CapsPay/src/main/java/com/capspay/controller/fms/ExternalController.java
 		try {
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
@@ -3076,8 +3055,6 @@ public class ExternalController extends ErrorHandlingController {
 					List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 					List<LocationDto> projectLocationList = projectDto.getProjectLocationList();
 					commonDao.saveAPILog(methodName, source, "Project Save or Update",projectDto.getUpdateUser().toString());
-
-					projectDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 
 					if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1 && projectDto.getIsExternalUser() == 1) {
 					commonDao.saveAPILog(methodName, source, ApplicationConstants.ExternalUserDeletion, projectDto.getUpdateUser().toString()); 
