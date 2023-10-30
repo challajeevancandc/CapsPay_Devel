@@ -1577,8 +1577,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// reseting the modified records on save
 		me.modifiedRecords = [];
 		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
-		//if(me.lookupReference('jobTitleCombo').getSelectedRecord().data.occupationCode == 'EO'){
-		//}
 	},
 	saveHourTimecard : function(formValues, url) {
 		var me = this;
@@ -1689,6 +1687,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									workListController.onRefreshBtnClick();
 								}
 							}
+						}	
+						if(response.request.jsonData.hourTimecardGrossList[0].occupationCode == 'EO'){
+							var timecardHeaderId = response.request.jsonData.hourTimecardGrossList[0].timecardHeaderId;
+							var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
+							var taxOverrideWindowController = taxOverrideWindow.getController();
+							taxOverrideWindowController.loadGridData(timecardHeaderId);
+						}else{
+							me.lookupReference('taxOverrideButton').hide();
 						}
 					}
 				} catch (ex) {

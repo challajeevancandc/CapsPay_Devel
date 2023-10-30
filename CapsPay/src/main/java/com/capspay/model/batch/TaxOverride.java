@@ -36,6 +36,9 @@ public class TaxOverride implements Serializable {
 	@Column(name = "Calculated_Tax")
 	private BigDecimal calculatedTax;
 	
+	@Column(name = "Is_Deleted")
+	private Integer isDeleted;
+	
 
 	public Integer getTcTaxOverrideId() {
 		return tcTaxOverrideId;
@@ -87,5 +90,17 @@ public class TaxOverride implements Serializable {
 
 	public void setCalculatedTax(BigDecimal calculatedTax) {
 		this.calculatedTax = calculatedTax;
-	}	
+	}
+
+	public Integer getIsDeleted() {
+		return isDeleted;
+	}
+
+	public void setIsDeleted(Integer isDeleted) {
+		this.isDeleted = isDeleted;
+	}
+
+		
+	
+	
 }
