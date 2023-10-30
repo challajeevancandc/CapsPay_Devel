@@ -2,8 +2,8 @@ SET QUOTED_IDENTIFIER ON
 GO 
 SET ANSI_NULLS ON
 GO 
-CREATE PROCEDURE CapsPay.get_client_detail_by_client_id
-    @Client_id BIGINT,
+CREATE PROCEDURE CapsPay.get_client_detail_by_client_id 
+    @Client_id INT,
     @User_id INT
 AS
 BEGIN
