@@ -454,4 +454,18 @@ public class BatchDaoImpl implements BatchDao {
 		Integer result = sessionTemplate.selectOne("batchSqlMap.isUnclaimedBatchExist", params);
 		return CommonUtil.nullCheck(result) == 1 ? true : false;
 	}
+	
+	@Override
+	public List<PayrollInputDataDto> getI9PayrollInputDataByBatchId(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9PayrollInputDataByBatchId", batchId);
+		return employeeFormDDData;
+	}
+	
+	@Override
+	public List<PayrollInputDataDto> getW9PayrollInputDataByBatchId(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9PayrollInputDataByBatchId", batchId);
+		return employeeFormDDData;
+	}
 }

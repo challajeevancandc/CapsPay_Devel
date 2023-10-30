@@ -3808,9 +3808,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
 			
-			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry()) 
-					&& eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("US") ) {
-				
+			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry()) && eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("US") ) {				
 				if(!StringUtils.isBlank(eorEmployeeCorporationDto.getZip()) && 
 						(eorEmployeeCorporationDto.getZip().length() < 5 
 							|| (eorEmployeeCorporationDto.getZip().contains("-") ? 
