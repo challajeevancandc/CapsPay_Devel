@@ -392,7 +392,7 @@ BEGIN
                projectName,
                clientName,
                timecardHeaderId,
-               IIF(LEN(ssn)>= 6,CONCAT('xxx-xx-' ,SUBSTRING(ssn, 6, 4)),CONCAT('xxx-xx-',ssn)) AS ssn,
+			   CONCAT('xxx-xx-',RIGHT(ssn,4)) AS ssn,
                employeeName,
                batchId,
                clientId,
