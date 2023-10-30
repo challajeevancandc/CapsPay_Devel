@@ -27,7 +27,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 
 /*
 @P_Report_Id = 1 Payroll Check Generic - Static Pay Period
-@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
+@P_Report_Id = 2 Payroll Check Generic -Semi-monthly --- or Paycheck_features - Semi-Monthly
 @P_Report_Id = 3 Payroll Check Generic - Biweekly (Sun-sat)
 @P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
 @P_Report_Id = 5 Payroll Check Generic - Biweekly (Sun-sat)
@@ -48,6 +48,10 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
   DROP TABLE #tworking_pp; 
+
+  DECLARE @Year_End INT 
+
+SET @Year_End=YEAR(GETDATE())+5
 
 IF @P_Show_Dd_Details IS NULL
  SET @P_Show_Dd_Details = 0;
@@ -224,7 +228,7 @@ BEGIN
 END;
 
 --@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
-IF (@P_Report_Id = 2)
+IF (@P_Report_Id = 2 OR @P_Report_Id = 12)
 BEGIN
 UPDATE #tworking_pp
 SET pay_period_start = CASE
@@ -257,7 +261,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date) <= 2025)
+    WHILE (YEAR(@end_date) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_dates
         (
@@ -328,7 +332,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2) <= 2025)
+    WHILE (YEAR(@end_date2) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_dates2
         (
@@ -376,7 +380,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2_Sat_Fri) <= 2025)
+    WHILE (YEAR(@end_date2_Sat_Fri) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_dates2_Sat_Fri
         (
@@ -424,7 +428,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2_Thurs_Wed) <= 2025)
+    WHILE (YEAR(@end_date2_Thurs_Wed) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_dates2_Thurs_Wed
         (
@@ -472,7 +476,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2_Mon_Sun) <= 2025)
+    WHILE (YEAR(@end_date2_Mon_Sun) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_dates2_Mon_Sun
         (
@@ -520,7 +524,7 @@ BEGIN
         weekly_start_date DATE,
         weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date_Thurs_Wed) <= 2025)
+    WHILE (YEAR(@end_date_Thurs_Wed) <= @Year_End)
     BEGIN
         INSERT INTO #weekly_dates2_Thurs_Wed
         (
@@ -568,7 +572,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date_Mon_Sun) <= 2025)
+    WHILE (YEAR(@end_date_Mon_Sun) <= @Year_End)
     BEGIN
         INSERT INTO #biweekly_date_Mon_Sun
         (
@@ -617,7 +621,7 @@ BEGIN
         weekly_start_date DATE,
         weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2_week_Sat_Fri) <= 2025)
+    WHILE (YEAR(@end_date2_week_Sat_Fri) <= @Year_End)
     BEGIN
         INSERT INTO #weekly_dates2_Sat_Fri
         (
