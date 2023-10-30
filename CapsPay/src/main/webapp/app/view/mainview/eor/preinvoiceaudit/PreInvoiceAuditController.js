@@ -1160,12 +1160,8 @@ onSaveAutoClick : function() {
 			msg : message,
 			buttons : Ext.Msg.OK,
 			icon : null,
-			fn : function(btn) {
-				if (btn === 'ok') {
-					me.displayBatchEntryReport(buttonText);										
-				} else {
-					me.displayBatchEntryReport(buttonText);
-				}
+			fn : function(btn) {				
+					me.displayBatchEntryReport(buttonText);								
 			}
 		});
         }else{
