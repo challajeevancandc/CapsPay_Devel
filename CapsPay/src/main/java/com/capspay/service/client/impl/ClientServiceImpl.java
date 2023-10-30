@@ -42,6 +42,7 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.Error;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -256,6 +257,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setIsAllowSpecialCharacterTKValues(0);
 			} else {
 				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
+			}
+			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
+			if(isAmCustomerNum == 0) {
+				throw new Exception("Client number already exists. Please enter another Client Number");
+				
 			}
 			
 			client.setUpdateDatetime(new Date());

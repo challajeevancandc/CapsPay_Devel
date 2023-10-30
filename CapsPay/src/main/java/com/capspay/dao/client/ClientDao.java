@@ -70,4 +70,6 @@ public interface ClientDao {
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndIsExternalForAll(Integer clientId, Integer userId);
   
 	
+	Integer checkIsAmCustomerNum(String amCustomerNum, Integer clientId);
+	
 }
