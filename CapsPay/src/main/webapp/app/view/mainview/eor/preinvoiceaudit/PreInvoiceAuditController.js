@@ -1144,7 +1144,8 @@ onSaveAutoClick : function() {
 		var invoiceGrpId = data[0].invoiceGroupId;		
 		var index = store.findExact('invoiceGroupId', invoiceGrpId);		
 		var isInvoiceTotalMismatch = data[0].isInvoiceTotalMismatch;
-		var errors = data[0].errors;					
+		var errors = data[0].errors;		
+		var buttonText = btn.text;			
 		if(index >= 0) {
 			//var selectRecord = store.getAt(index);			
 			store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
@@ -1161,26 +1162,26 @@ onSaveAutoClick : function() {
 			icon : null,
 			fn : function(btn) {
 				if (btn === 'ok') {
-					me.displayBatchEntryReport(btn);										
+					me.displayBatchEntryReport(buttonText);										
 				} else {
-					me.displayBatchEntryReport(btn);
+					me.displayBatchEntryReport(buttonText);
 				}
 			}
 		});
         }else{
-          me.displayBatchEntryReport(btn);
+          me.displayBatchEntryReport(buttonText);
         }
 	},
-	displayBatchEntryReport : function(btn){
+	displayBatchEntryReport : function(buttonText){
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		var reportNameValue = "";
-		if(btn.text == "Batch Entry Audit" && selectedRecord.batchEntryRptName != null){
+		if(buttonText == "Batch Entry Audit" && selectedRecord.batchEntryRptName != null){
 			reportNameValue = selectedRecord.batchEntryRptName;
-		}else if(btn.text == "Client Batch Entry Audit" && selectedRecord.clientBatchEntryRptName != null){
+		}else if(buttonText == "Client Batch Entry Audit" && selectedRecord.clientBatchEntryRptName != null){
 			reportNameValue = selectedRecord.clientBatchEntryRptName;
 		}else{
-			reportNameValue = btn.text;
+			reportNameValue = buttonText;
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING"
 			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE"
