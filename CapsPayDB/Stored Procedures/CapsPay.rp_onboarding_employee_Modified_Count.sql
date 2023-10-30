@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]
-    @P_Batch_Id BIGINT,
+     @P_Batch_Id BIGINT,
     @P_Employee_Type BIT, --0 -Onboarding Employess,1-Direct Depostit Employees
     @P_Output_Id INT
 AS
@@ -288,12 +288,14 @@ BEGIN
                    emp.lastName,
                    emp.firstName,
                    emp.ssn
-            FROM emp_list emp
+            FROM #emp_list emp
             WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
         ) a;
         SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
                @newEmployee AS newEmployee,
                @updatedEmployee AS updatedEmployee
+			   FROM #emp_list
+			   WHERE fileType IN ('I9','W4')
     END;
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
@@ -361,10 +363,12 @@ BEGIN
         FROM #emp_list
         WHERE isReviewRequired = 1;
 
-        SELECT @totalcount AS Total_Employees,
+        SELECT DISTINCT @totalcount AS Total_Employees,
                @DDsuccessfully_ingested AS successfully_ingested,
                @DDskipped AS skipped_Employees,
-               @DDreviewRequired AS reviewRequired;
+               @DDreviewRequired AS reviewRequired
+			   FROM #emp_list
+			   WHERE fileType ='DD';
 
     END;
 
