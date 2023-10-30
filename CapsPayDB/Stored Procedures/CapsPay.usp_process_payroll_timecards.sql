@@ -901,7 +901,48 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    AND ISNULL(tc.ssn,'')!=''
    WHERE tc.isMaskSSN=1  
    AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')  
+
+
+   UPDATE tc   
+   SET tc.ssn=cl_emp.Ssn,  
+   tc.isMaskSSN=0,  
+   tc.employeeId=cl_emp.Employee_Id  
+   FROM #timecard_details tc  
+   JOIN CapsPay.Em_Employee cl_emp ON  ISNULL(tc.ssn,'')=''
+   AND cl_emp.Client_Id=tc.clientId  
+   WHERE tc.isMaskSSN=1   
+     AND tc.taxId IS NOT NULL  
+     AND ISNULL(tc.taxId, '') != 'N/A'  
+     AND (( cl_emp.Is_Corp_Ind = 1 AND cl_emp.Eor_Employee_Id IS NULL)   
+     OR (cl_emp.Eor_Employee_Id IS NOT NULL  
+      AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp  
+      WHERE emp.Employee_Type_Id=2  
+      AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id  
+      AND tc.eorId=emp.Eor_Id)))                
+                   AND cl_emp.Is_Deleted = 0  
+   AND (REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')  
+   OR REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''',''))  
      
+   UPDATE tc   
+   SET tc.ssn=cl_emp.Ssn,  
+   tc.isMaskSSN=0,  
+   tc.employeeId=cl_emp.Employee_Id  
+   FROM #timecard_details tc  
+   JOIN CapsPay.Em_Employee cl_emp ON  cl_emp.Client_Id=tc.clientId  
+   AND ISNULL(tc.ssn,'')=''
+   WHERE tc.isMaskSSN=1   
+     AND (tc.taxId IS NULL  
+      OR ISNULL(tc.taxId, '') = 'N/A')  
+     AND ((cl_emp.Is_Corp_Ind = 0 AND cl_emp.Eor_Employee_Id IS NULL)   
+     OR (cl_emp.Eor_Employee_Id IS NOT NULL  
+       AND  EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp  
+       WHERE emp.Employee_Type_Id!=2  
+       AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id  
+       AND tc.eorId=emp.Eor_Id)))  
+                   AND cl_emp.Is_Deleted = 0  
+   AND (REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')  
+   OR REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')) 
+   
    -------MILITARY TIME LOGIC START---------  
    UPDATE tc  
    SET tc.mTimeIn = CONVERT(INT, tc.timeIn) + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6)  
@@ -1957,9 +1998,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        'Automation_Ingestion' AS Source,  
        1 AS Is_Draft  
    FROM #timecard_details tc  
-   WHERE tc.employeeId IS NULL
-   AND ISNULL(tc.ssn,'')!=''
-   
+   WHERE tc.employeeId IS NULL;   
   
    UPDATE tc  
    SET tc.employeeId=cl_emp.Employee_Id  
@@ -2040,9 +2079,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        1 AS Is_Draft  
    FROM   
    #timecard_details tc   
-   WHERE tc.projectEmployeeId IS NULL
-   AND ISNULL(tc.ssn,'')!=''
-   
+   WHERE tc.projectEmployeeId IS NULL;   
   
    UPDATE tc  
    SET tc.projectEmployeeId=proj_emp.Project_Employee_Id  
@@ -2051,7 +2088,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
    WHERE proj_emp.Is_Draft=1  
    AND tc.projectEmployeeId IS NULL
-   AND ISNULL(tc.ssn,'')!=''
    
   
    INSERT INTO CapsPay.Em_Occupation  
@@ -2150,15 +2186,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        null as Distant_Tk10_Default,  
        0 AS Is_Deleted,  
        0 AS Update_Count,  
-       GETDATE()  AS Updated_On,  
-       @P_User_Id AS Updated_By  
+       GETDATE()  AS Updated_On,
+       @P_User_Id AS Updated_By
    FROM #timecard_details tc   
    JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId  
    AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
    WHERE proj_emp.Is_Draft=1  
    AND tc.projectEmployeeId IS NOT NULL   
-   AND tc.contractUnionScheduleOccupationId IS NOT NULL
-   AND ISNULL(tc.ssn,'')!=''
+   AND tc.contractUnionScheduleOccupationId IS NOT NULL;
    
   
    UPDATE tc SET tc.occupationId=OCC.Occupation_Id  
@@ -2166,7 +2201,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
    AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
    AND OCC.Is_Deleted=0
-   AND ISNULL(tc.ssn,'')!=''
    
   
    BEGIN TRY  
