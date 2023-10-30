@@ -344,5 +344,15 @@ WHERE proj.Project_Id = #{projectId}
 	  	EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
 	 </select>
 	 
+	 <update id="deleteProjectByProjectId" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     is_deleted = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        Updated_by = #{updateUser}
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	 
 </mapper>
 

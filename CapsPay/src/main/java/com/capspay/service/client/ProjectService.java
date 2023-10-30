@@ -43,4 +43,6 @@ public interface ProjectService {
 	
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
 
+	String deleteProject(Integer projectId, Integer updateUser) throws Exception;
+
 }

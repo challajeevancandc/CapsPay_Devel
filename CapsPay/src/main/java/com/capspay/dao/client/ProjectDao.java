@@ -102,4 +102,6 @@ public interface ProjectDao {
 	List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString);
 	
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+	
+	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
 }
