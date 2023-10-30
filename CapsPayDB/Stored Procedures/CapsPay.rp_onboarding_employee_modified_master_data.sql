@@ -268,6 +268,7 @@ BEGIN
 		
 		SELECT 
 		CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+		SSN  AS unmaskSSN,
 		lastName,
 		firstName,
 		CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,

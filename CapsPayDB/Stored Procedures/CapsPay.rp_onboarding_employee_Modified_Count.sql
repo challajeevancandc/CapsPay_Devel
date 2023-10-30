@@ -299,11 +299,63 @@ BEGIN
     END;
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
-        SELECT CONCAT('XXX-XX-', SUBSTRING(ssn, 6, 4)) AS ssn,
-               lastName,
-               firstName,
-               middleInitial,
-               CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), '')) AS Employee_Name,
+	DROP TABLE IF EXISTS #tmp_modified
+	CREATE TABLE #tmp_modified
+	( 
+			ssn VARCHAR(12),
+			unmaskSSN VARCHAR(10),
+			lastName VARCHAR(50),
+			firstName VARCHAR(50),
+			employeeName VARCHAR(500),
+            eorEmployeeId INT,
+            currentRecordTimeStamp DATETIME,
+            PreviousRecordTimeStamp DATETIME,
+            TableName VARCHAR(200),
+            modifiedFieldName VARCHAR(200),
+            CurrentfieldValue VARCHAR(500),
+            PreviousfieldValue VARCHAR(500)
+        );
+
+		INSERT INTO #tmp_modified
+		EXEC CapsPay.rp_onboarding_employee_modified_master_data @P_Batch_Id , -- int
+		                                                         1    -- tinyint
+		
+	DROP TABLE IF EXISTS #tmp_DD
+	SELECT DISTINCT
+			pb.Batch_Id,
+               NULL AS Eor_Employee_id,
+               cpinp.Payroll_Input_Id,
+			   jsonarray.ddSSN AS ssn
+			   INTO #tmp_DD
+        FROM CapsPay.Pa_Batch pb
+            JOIN CapsPay.Payroll_Input pinp
+                ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+                   AND pinp.Is_Deleted = 0
+            JOIN CapsPay.Payroll_Input cpinp
+                ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id
+		    CROSS APPLY
+            OPENJSON(cpinp.Payroll_Input)
+            WITH
+            (
+                ddSSN VARCHAR(10) '$.ddFormDto.ssn'
+            ) AS jsonarray
+        WHERE pb.Is_Deleted = 0
+			  AND cpinp.Payroll_Input_Type ='DD_BY_FORM'
+              AND pb.Batch_Id = @P_Batch_Id
+					
+			 
+             UPDATE t 
+			 SET t.Eor_employee_id=emp.Eor_Employee_Id
+			 FROM #tmp_DD t
+			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0
+
+        SELECT DISTINCT CONCAT('XXX-XX-', SUBSTRING(emp.ssn, 6, 4)) AS ssn,
+               emp.lastName,
+               emp.firstName,
+               emp.middleInitial,
+               CONCAT(ISNULL(CONCAT(emp.lastName, ', '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')) AS Employee_Name,
                CASE
                    WHEN
                    (
@@ -325,16 +377,13 @@ BEGIN
                    ELSE
                        'Y'
                END AS isSkipped,
-               CASE
-                   WHEN eorEmployeeId IS NOT NULL THEN
-                       'Y'
-                   ELSE
-                       'N'
-               END AS updatedEmployee,
+                IIF(tmpm.unmaskSSN=emp.ssn,'Y','N') AS updatedEmployee, 
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
+			LEFT JOIN #tmp_modified tmpm
+			ON tmpm.unmaskSSN = emp.ssn
         WHERE emp.fileType = 'DD';
 
     END;
@@ -346,10 +395,32 @@ BEGIN
         DECLARE @DDskipped INT;
         DECLARE @DDreviewRequired INT;
 
-        SELECT @DDsuccessfully_ingested = COUNT(Source_Id)
-         FROM CapsPay.File_Review_Log
-        WHERE Source_Id = @P_Batch_Id
-              AND Process_Type like 'DD Completed%';
+	   DROP TABLE IF EXISTS #tmp_isreview;
+	   SELECT DISTINCT
+	          fi.Process_Type AS step,
+	          SUBSTRING(fi.Process_Type, PATINDEX('%SSN : %', fi.Process_Type) + 6, 4) AS ssN
+	   INTO #tmp_isreview
+	   FROM CapsPay.File_Review_Log fi
+	       JOIN CapsPay.Pa_Batch pb
+	           ON pb.Batch_Id = fi.Source_Id
+	              AND pb.Is_Deleted = 0
+	       JOIN #payroll_list pin
+	           ON pin.Batch_Id = pb.Batch_Id
+	   WHERE pin.Payroll_Input_Type = 'DD_BY_FORM'
+	         AND fi.Source_Id = @P_Batch_Id
+	         AND fi.Process_Type LIKE 'DD Completed%';
+	   
+	   SELECT @DDsuccessfully_ingested = COUNT(emp.isReviewRequired)
+	   FROM #emp_list emp
+	       JOIN #tmp_isreview treview
+	           ON SUBSTRING(emp.ssn, 6, 4) = treview.ssN
+	   WHERE emp.isReviewRequired = 0
+	   AND fileType IN ('DD');
+		 
+        --SELECT @DDsuccessfully_ingested = COUNT(Source_Id)
+        -- FROM CapsPay.File_Review_Log
+        --WHERE Source_Id = @P_Batch_Id
+        --      AND Process_Type like 'DD Completed%';
 
         SELECT @totalcount = COUNT(DISTINCT ssn)
         FROM #emp_list;
