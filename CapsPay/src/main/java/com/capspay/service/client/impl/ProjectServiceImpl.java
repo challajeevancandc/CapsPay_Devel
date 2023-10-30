@@ -1366,4 +1366,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 }
 
+	
+	@Override
+	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
+		try{
+			Integer isProjectAvaliable = projectDao.checkProjectId(projectId,1);
+			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
+				return "Project not Avaliable or Invaliid projectId";
+			}
+			String inUse = ApplicationConstants.EMPTY_STRING;
+			inUse = projectDao.checkProjectInUse(projectId);
+			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
+				return "Cannot delete project - it is in use" ;
+			}
+			projectDao.deleteProjectByProjectId(projectId, updateUser);
+			return "Deleted";
+		}catch (Exception e){
+			return e.getMessage();
+		}
+		
+	}
+	
 }

@@ -395,4 +395,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		return  result;
 	}
 	
+	@Override
+	public void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception{
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("updateUser",updateUser);
+		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
+	}
 }

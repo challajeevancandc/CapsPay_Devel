@@ -84,4 +84,5 @@ public interface ProjectDao {
 	
 	Map<String, String> getUserIdPrefix(Integer clientId);
 	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
+	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
 }

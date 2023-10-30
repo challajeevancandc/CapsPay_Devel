@@ -34,4 +34,6 @@ public interface ProjectService {
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
 	
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
+	String deleteProject(Integer projectId, Integer updateUser) throws Exception;
+
 }

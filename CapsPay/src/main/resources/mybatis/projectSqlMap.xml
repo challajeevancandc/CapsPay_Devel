@@ -298,5 +298,16 @@
 						JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
 						WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser})
 	</select>
+	 
+	 <update id="deleteProjectByProjectId" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     is_deleted = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        Updated_by = #{updateUser}
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	 
 </mapper>
 
