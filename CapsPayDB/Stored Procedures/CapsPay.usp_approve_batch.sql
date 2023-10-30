@@ -897,6 +897,8 @@ AS
 
 		IF EXISTS  (SELECT 1
 		FROM #tmp_Is_Allowed_For_Corp 
+	  WHERE Is_Allowed_For_Corp=0
+
 		)
 		BEGIN 
             INSERT INTO @V_Error_Msg
