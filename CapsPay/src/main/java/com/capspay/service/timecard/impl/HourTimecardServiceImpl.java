@@ -1105,16 +1105,22 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) { 
 				TaxOverride taxOverrideData = null; 
 			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId()); 
-			if(taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount())!=0 && taxOverrideDtoData.getTaxOverrideAmount().compareTo(BigDecimal.ZERO)>0) { 
-				taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
-				taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
-				taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
-				taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount()); 
-				taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser()); 
-				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+			if(taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount())!=0 ) { 
+				if(taxOverrideDtoData.getTaxOverrideAmount() == BigDecimal.ZERO) {
+					taxOverride.setIsDeleted(1);
+				}else {
+					taxOverride.setIsDeleted(0);
+				}
+					taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
+					taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
+					taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
+					taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount()); 
+					taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser()); 
+					hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
 				} 
 			}else { 
 				if(taxOverrideDtoData.getTaxOverrideAmount().compareTo(BigDecimal.ZERO)>0) { 
+					taxOverride.setIsDeleted(0);
 					taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
 					taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
 					taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
