@@ -520,25 +520,26 @@ IF ISNULL(@P_User_Id,0)=0
 
     --	first check for each pay_sheet (in case we have dup payment_number)
     SELECT #tmp_scr_chk_dep.pay_sheet_id,
-           MAX(IIF(Is_negative = 1, 1, 0)) AS Is_negative,
-           ISNULL(MIN(Payment_number), 1) AS Payment_number,
-           MAX(#tmp_scr_chk_dep.Ps_payment_id) AS Ps_payment_id
+           MAX(IIF(Is_negative = 1, 1, 0)) AS Is_negative
+           --ISNULL(MIN(Payment_number), 1) AS Payment_number,
+           --MAX(#tmp_scr_chk_dep.Ps_payment_id) AS Ps_payment_id
     INTO #tmp_scr_chk_seq
     FROM #tmp_scr_chk_dep
     WHERE Is_reissue = 0
-          OR
-          (
-              Is_reissue = 1
-              AND ISNULL(Payment_status, '') != 'V'
-          )
-    GROUP BY #tmp_scr_chk_dep.pay_sheet_id,
-             CASE
-                 WHEN Void_type = 'Void' THEN
-                     Void_type
-                 ELSE
-                     ''
-             END -- ,	is_negative
-    ORDER BY MAX(Check_number);
+          --OR
+          --(
+          --    Is_reissue = 1
+          --    AND ISNULL(Payment_status, '') != 'V'
+          --)
+    GROUP BY #tmp_scr_chk_dep.pay_sheet_id
+             --CASE
+             --    WHEN Void_type = 'Void' THEN
+             --        Void_type
+             --    ELSE
+             --        ''
+             --END -- ,	is_negative
+    --ORDER BY MAX(Check_number)
+	;
 
     SELECT #tmp_scr_keys.pay_sheet_id,
            MIN(ISNULL(#tmp_scr_gross.Min_work_date, #tmp_wd.Min_work_date)) AS Min_work_date,
@@ -581,40 +582,42 @@ IF ISNULL(@P_User_Id,0)=0
                ELSE
                    0
            END AS Deposit_amount,
-           #tmp_scr_keys.is_reissued_to AS Is_reissued_to,
-           chk.Payment_type AS Payment_type,
-           chk.Payment_status AS Payment_status
+           #tmp_scr_keys.is_reissued_to AS Is_reissued_to
+           --chk.Payment_type AS Payment_type,
+           --chk.Payment_status AS Payment_status
     INTO #tmp_scr
     FROM #tmp_scr_keys
         LEFT JOIN
         (
             SELECT pay_sheet_id,
                    Is_negative AS Is_negative,
-                   Ps_payment_id,
-                   Payment_status AS Payment_status,
-                   Payment_number,
-                   Check_number AS Check_number,
+                   --Ps_payment_id,
+                   --Payment_status AS Payment_status,
+                   --Payment_number,
+                   --Check_number AS Check_number,
                    SUM(ISNULL(Check_amount,0)) AS Check_amount,
-                   SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
-                   Payment_type AS Payment_type
+                   SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
+                   --Payment_type AS Payment_type
             FROM #tmp_scr_chk_dep
             GROUP BY pay_sheet_id,
-                     Is_negative,
-                     Ps_payment_id,
-                     Payment_status,
-                     Payment_number,
-                     Check_number,
-                     Payment_type
+                     Is_negative
+                     --Ps_payment_id,
+                     --Payment_status,
+                     --Payment_number,
+                     --Check_number
+                     --Payment_type
         ) chk
             ON #tmp_scr_keys.pay_sheet_id = chk.pay_sheet_id
-               AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
+			AND chk.Is_negative = #tmp_scr_keys.is_negative
+               --AND #tmp_scr_keys.ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_chk_seq
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_chk_seq.pay_sheet_id
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+			AND #tmp_scr_chk_seq.Is_negative = #tmp_scr_keys.is_negative
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_scr_gross
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_gross.Pay_Sheet_Id
                AND #tmp_scr_keys.is_negative = #tmp_scr_gross.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         LEFT JOIN #tmp_wd
             ON #tmp_scr_keys.pay_sheet_id = #tmp_wd.Pay_Sheet_Id
         LEFT JOIN #tmp_min_max_work_dates
@@ -678,7 +681,7 @@ IF ISNULL(@P_User_Id,0)=0
         ) Ded
             ON #tmp_scr_keys.pay_sheet_id = Ded.pay_sheet_id
                AND #tmp_scr_keys.is_negative = Ded.Is_negative
-               AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
+               --AND #tmp_scr_chk_seq.Ps_payment_id = chk.Ps_payment_id
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON #tmp_scr_keys.invoice_group_id = ig.Invoice_Group_Id
                AND ig.Is_Deleted = 0
@@ -696,20 +699,21 @@ IF ISNULL(@P_User_Id,0)=0
 
 
 
-    UPDATE #tmp_scr
-    SET #tmp_scr.Check_amount = 0,
-        #tmp_scr.Total_gross = 0,
-        #tmp_scr.Tax_fica = 0,
-        #tmp_scr.Tax_medi = 0,
-        #tmp_scr.Tax_fit = 0,
-        #tmp_scr.Tax_sit = 0,
-        #tmp_scr.Tax_local = 0,
-        #tmp_scr.Tax_other = 0,
-        #tmp_scr.Deduction_amount = 0
-    WHERE #tmp_scr.Is_reissued_to = 0
-          AND #tmp_scr.Payment_status = 'V'
-          AND #tmp_scr.Check_amount = 0;
+    --UPDATE #tmp_scr
+    --SET #tmp_scr.Check_amount = 0,
+    --    #tmp_scr.Total_gross = 0,
+    --    #tmp_scr.Tax_fica = 0,
+    --    #tmp_scr.Tax_medi = 0,
+    --    #tmp_scr.Tax_fit = 0,
+    --    #tmp_scr.Tax_sit = 0,
+    --    #tmp_scr.Tax_local = 0,
+    --    #tmp_scr.Tax_other = 0,
+    --    #tmp_scr.Deduction_amount = 0
+    --WHERE #tmp_scr.Is_reissued_to = 0
+    --      AND #tmp_scr.Payment_status = 'V'
+    --      AND #tmp_scr.Check_amount = 0;
     -- AND Payment_type='C'
+
 
     DROP TABLE IF EXISTS #tmp_calc_net;
 
@@ -717,65 +721,67 @@ IF ISNULL(@P_User_Id,0)=0
            --batch_id AS batchId,
            Ssn_masked,
            Payee,
-           Payment_status AS paymentStatus,
-           Payment_type AS paymentType,
+           --Payment_status AS paymentStatus,
+           --Payment_type AS paymentType,
            Check_amount AS checkAmount,
            Deposit_amount AS depositAmount,
            (Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount + Tax_fica) AS deductions,
-           CASE
-               WHEN (Payment_status = 'V') THEN
-                   IIF(
-                       (
-                           Check_amount < 0
-                           OR Deposit_amount < 0
-                       ),
-                       0,
-                       CASE
-                           WHEN (Payment_type = 'C') THEN
-                               Check_amount
-                           ELSE
-                               Deposit_amount
-                       END)
-               ELSE
-           (Check_amount + Deposit_amount)
+           --CASE
+           --    WHEN (Payment_status = 'V') THEN
+           --        IIF(
+           --            (
+           --                Check_amount < 0
+           --                OR Deposit_amount < 0
+           --            ),
+           --            0,
+           --            CASE
+           --                WHEN (Payment_type = 'C') THEN
+           --                    Check_amount
+           --                ELSE
+           --                    Deposit_amount
+           --            END)
+           --    ELSE
+           (ISNULL(Check_amount,0) + ISNULL(Deposit_amount,0))
            - (ISNULL(Total_gross, 0)
-              - (Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount + Tax_fica)
+              - ( ISNULL(Tax_medi,0) + ISNULL(Tax_fit,0) + ISNULL(Tax_sit,0) + ISNULL(Tax_local,0) + ISNULL(Tax_other,0) + ISNULL(Deduction_amount,0) + ISNULL(Tax_fica,0))
              )
-           END AS netCheck,
-           IIF(
-               (
-                   (
-                       Check_amount = NULL
-                       AND Deposit_amount = NULL
-                   )
-                   OR
-                   (
-                       Payment_status = 'v'
-                       AND
-                       (
-                           Check_amount < 0
-                           OR Deposit_amount < 0
-                       )
-                   )
-               ),
-               0,
-               CASE
-                   WHEN (Payment_status = 'v') THEN
-                       IIF(Payment_type = 'c',
-                           Check_amount
-                           - (ISNULL(Total_gross, 0)
-                              - (Tax_fica + Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount)
-                             ),
-                           Deposit_amount
-                           - (ISNULL(Total_gross, 0)
-                              - (Tax_fica + Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount)
-                             ))
-                   ELSE
-               (Check_amount + Deposit_amount)
+           --END 
+		   AS netCheck,
+           --IIF(
+           --    (
+           --        (
+           --            Check_amount = NULL
+           --            AND Deposit_amount = NULL
+           --        )
+           --        OR
+           --        (
+           --            Payment_status = 'v'
+           --            AND
+           --            (
+           --                Check_amount < 0
+           --                OR Deposit_amount < 0
+           --            )
+           --        )
+           --    ),
+           --    0,
+           --    CASE
+           --        WHEN (Payment_status = 'v') THEN
+           --            IIF(Payment_type = 'c',
+           --                Check_amount
+           --                - (ISNULL(Total_gross, 0)
+           --                   - (Tax_fica + Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount)
+           --                  ),
+           --                Deposit_amount
+           --                - (ISNULL(Total_gross, 0)
+           --                   - (Tax_fica + Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount)
+           --                  ))
+           --        ELSE
+               (ISNULL(Check_amount,0) + ISNULL(Deposit_amount,0))
                - (ISNULL(Total_gross, 0)
-                  - (Tax_fica + Tax_medi + Tax_fit + Tax_sit + Tax_local + Tax_other + Deduction_amount)
+                  - (ISNULL(Tax_fica,0) + ISNULL(Tax_medi,0) + ISNULL(Tax_fit,0) + ISNULL(Tax_sit,0) + ISNULL(Tax_local,0) + ISNULL(Tax_other,0) + ISNULL(Deduction_amount,0))
                  )
-               END) AS netPsCalc
+               --END) 
+			   AS netPsCalc
     INTO #tmp_calc_net
     FROM #tmp_scr;
 
@@ -784,6 +790,7 @@ IF ISNULL(@P_User_Id,0)=0
            --batchId,
            Ssn_masked,
            Payee,
+           --paymentType,
            SUM(isnull(checkAmount,0)) AS checkAmount,
            SUM(isnull(depositAmount,0)) AS depositAmount,
            SUM(isnull(deductions,0)) AS deductions,
@@ -792,12 +799,13 @@ IF ISNULL(@P_User_Id,0)=0
 		   INTO #tmpResults
     FROM #tmp_calc_net
     GROUP BY invoiceGroupId,
+             --paymentType,
              Ssn_masked,
              Payee
 			 HAVING SUM(ISNULL(netCheck,0))!=0
-			 AND SUM(ISNULL(netPsCalc,0))!=0;
+			 AND SUM(ISNULL(netPsCalc,0))!=0
 
-	BEGIN TRY
+			 BEGIN TRY
 	BEGIN TRANSACTION preDelete;
 
 	UPDATE invm
