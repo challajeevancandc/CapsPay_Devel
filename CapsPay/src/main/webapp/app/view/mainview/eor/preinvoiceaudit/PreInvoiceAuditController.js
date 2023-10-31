@@ -1182,7 +1182,7 @@ onSaveAutoClick : function() {
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING"
 			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE"
 			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "ERRORED"	) {
-			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", null, Ext.Msg.ALERT);
 			return;
 		}
 		var paramsObject = {
