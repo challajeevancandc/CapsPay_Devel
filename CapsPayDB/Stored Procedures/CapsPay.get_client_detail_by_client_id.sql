@@ -119,7 +119,7 @@ SET TRAN ISOLATION LEVEL READ UNCOMMITTED
         WHERE Security_User_Id = @P_User_id
               AND Is_Deleted = 0
               AND Is_Active = 1
-              AND t1.Client_Id = @P_Client_id
+              AND Client_Id = @P_Client_id
     )
           );
 END;
