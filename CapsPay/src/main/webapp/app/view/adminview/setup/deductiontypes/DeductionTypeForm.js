@@ -178,12 +178,20 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Month Amt',
 				maxWidth : 300,
-				name : 'capMonthAmount'
+				name : 'capMonthAmount',
+				listeners: {
+				focus: 'onFocus',
+				blur : 'onBlur'
+				}				
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Amt',
 				maxWidth : 300,
-				name : 'capYtdAmount'
+				name : 'capYtdAmount',
+				listeners: {
+				focus: 'onFocus',
+				blur : 'onBlur'
+				}
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Lifetime Amt',
