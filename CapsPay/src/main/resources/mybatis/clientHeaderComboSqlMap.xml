@@ -164,26 +164,31 @@
 	<select id="getCurrentClientDetailByClientIdAndIsExternalForAll" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
 	EXEC CapsPay.get_client_detail_by_client_id #{clientId},#{userId};
     </select>
-     <select id="checkIsAmCustomerNum" parameterType="java.util.Map" resultType="java.lang.Integer">
-     	DECLARE 
-     	@P_Am_Customer_Num VARCHAR(15) = #{amCustomerNum}, 
-     	@cl_client_id INT = #{clientId}; 
-     	IF NOT EXISTS 
-     	(
-     	SELECT 1 FROM CapsPay.Cl_Client cl WITH (NOLOCK) WHERE cl.Am_Customer_Num = @P_Am_Customer_Num
-     	AND cl.Is_Deleted = 0 
-     	AND NOT EXISTS 
-     	(
-     	SELECT 1 FROM CapsPay.Cl_Client cl1 WHERE cl1.Client_Id = @cl_client_id AND cl1.Is_Deleted = 0
-     	) 
-     	) 
-     	BEGIN 
-     	SELECT 1; 
-     	END;
-     	ELSE 
-     	BEGIN SELECT 0;
-     	END;
-                
+	<select id="checkIsAmCustomerNum" parameterType="java.util.Map" resultType="java.lang.Integer">
+		DECLARE @P_Am_Customer_Num VARCHAR(15) = #{amCustomerNum},
+		        @P_Client_Id INT = #{clientId};
+		IF NOT EXISTS
+		(
+		    SELECT 1
+		    FROM CapsPay.Cl_Client cl WITH (NOLOCK)
+		    WHERE cl.Am_Customer_Num = @P_Am_Customer_Num
+		          AND cl.Is_Deleted = 0
+				  AND (cl.Client_Id!=@P_Client_Id )
+		          AND NOT EXISTS
+		    (
+		        SELECT 1
+		        FROM CapsPay.Cl_Client cl1
+		        WHERE cl1.Client_Id = @P_Client_Id
+		              AND cl1.Is_Deleted = 0
+		    )
+		)
+		BEGIN
+		    SELECT 1;
+		END;
+		ELSE
+		BEGIN
+		    SELECT 0;
+		END;                
 	</select>
     
 </mapper>
