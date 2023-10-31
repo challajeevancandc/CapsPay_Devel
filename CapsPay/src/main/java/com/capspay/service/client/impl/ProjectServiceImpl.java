@@ -1,16 +1,13 @@
 package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import java.time.LocalDate;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -39,6 +36,7 @@ import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
@@ -46,6 +44,8 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
+import com.capspay.model.security.User;
+import com.capspay.model.security.UserRolesMapping;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -74,11 +74,6 @@ import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibm.icu.util.Calendar;
-import com.capspay.dto.combo.BatchHeaderComboDto;
-import com.capspay.dto.combo.LocationComboDto;
-import com.capspay.dto.combo.LookupComboDto;
-import com.capspay.model.security.User;
-import com.capspay.service.common.*;
 
 @Service(value = "projectService")
 @Transactional
@@ -1317,6 +1312,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							for(User usr:user) {
 						usr.setIsActive(projectUser.getIsActive());
 						usr.setUpdateUser(projectUser.getUpdateUser());
+						List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
+						List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
+						for(UserRolesMappingDto role : roleList) {
+							UserRolesMapping mappingRole = new UserRolesMapping();
+							BeanUtils.copyProperties(role, mappingRole);
+							userRoleMappingList.add(mappingRole);
+						}
+						usr.setUserRoleMappingList(userRoleMappingList);
 					User user2 = userDao.saveOrUpdateUser(usr);
 					if(user2.getIsActive()==0) {
 						responseVo.setIsSuccess(1);

@@ -576,5 +576,21 @@ SELECT
 	order by External_App_Property_Id desc;
 	
 	</select>
+	
+	<select id="getUserMappedRoles" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserRolesMappingDto">
+		
+		SELECT 	security_user_role_id AS securityUserRoleId ,
+				Security_User_Id AS securityUserId ,
+		        security_role_id AS securityRoleId ,
+		        is_deleted AS deleted ,
+		        update_count AS updateCount ,
+		        updated_by AS updateUser
+		        
+		FROM    capspay.sys_security_user_role 
+		
+		WHERE   is_deleted = 0
+		AND     security_user_id = #{securityUserId}
+		
+    </select>
 </mapper>
 
