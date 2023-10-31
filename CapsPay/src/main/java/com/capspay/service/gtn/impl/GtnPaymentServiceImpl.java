@@ -102,6 +102,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			Integer deductionTypeId = 1;
 			int prevEmployeeTypeId = 0;
 			BigDecimal prevEmployeeNet = BigDecimal.ZERO;
+			Integer isTaxOverride = 0;
 			
 			while (paymentData != null) {
 				
@@ -209,7 +210,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             				net = net.add(row1Net);
             				isReduceFwtToAvoidRecoup = paymentData.getIsReduceFwtToAvoidRecoup();
             				isReduceSwtToAvoidRecoup = paymentData.getIsReduceSwtToAvoidRecoup();
-            				
+            				isTaxOverride = paymentData.getIsTaxOverride();
             				// Zero net pay
             				prevNetZeroTimecardHeaderId = paymentData.getTimecardHeaderId();
             				
@@ -442,7 +443,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			
         			if (net.compareTo(BigDecimal.ZERO) < 0 && !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         				// Reduce FWT & SWT
-        				if (totalFwt.compareTo(BigDecimal.ZERO) > 0 && isReduceFwtToAvoidRecoup == 1 
+        				if (totalFwt.compareTo(BigDecimal.ZERO) > 0 && isReduceFwtToAvoidRecoup == 1 && isTaxOverride == 0
         						&& (totalFwt.compareTo(net.abs()) >= 0 || (isReduceSwtToAvoidRecoup == 1 && totalFwt.add(totalSwt).compareTo(net.abs()) >= 0)))  {
         					
         					for (GtnPaymentTaxDto fitTaxId : fitTaxIdList) {
@@ -473,7 +474,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				}
         				
         				if (net.compareTo(BigDecimal.ZERO) < 0 && totalSwt.compareTo(BigDecimal.ZERO) > 0 
-        						&& isReduceSwtToAvoidRecoup == 1 && totalSwt.compareTo(net.abs()) > 0) {
+        						&& isReduceSwtToAvoidRecoup == 1 && totalSwt.compareTo(net.abs()) > 0 && isTaxOverride == 0) {
         					
         					for (GtnPaymentTaxDto sitTax : sitTaxIdList) {
         						BigDecimal originalAmount = sitTax.getAmount();
