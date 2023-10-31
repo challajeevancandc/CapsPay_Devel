@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO 
 CREATE PROCEDURE CapsPay.get_client_detail_by_client_id 
-    @Client_id INT,
+    @@P_Client_id INT,
     @User_id INT
 AS
 BEGIN
@@ -100,7 +100,7 @@ SET TRAN ISOLATION LEVEL READ UNCOMMITTED
             ON dpt.Department_Id = t1.Department_Id
                AND dpt.Is_Deleted = 0
     WHERE t1.Is_Deleted = 0
-          AND t1.Client_Id = @Client_id
+          AND t1.Client_Id = @P_Client_id
           AND
           (
               EXISTS
@@ -119,7 +119,7 @@ SET TRAN ISOLATION LEVEL READ UNCOMMITTED
         WHERE Security_User_Id = @User_id
               AND Is_Deleted = 0
               AND Is_Active = 1
-              AND t1.Client_Id = @Client_id
+              AND Client_Id = @P_Client_id
     )
           );
 END;
