@@ -82,6 +82,8 @@ public class GtnPaymentDto implements Serializable {
 	private int isReduceSwtToAvoidRecoup;
 
 	private int employeeTypeId;
+	
+	private Integer isTaxOverride;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -387,4 +389,11 @@ public class GtnPaymentDto implements Serializable {
 		this.employeeTypeId = employeeTypeId;
 	}
 
+	public Integer getIsTaxOverride() {
+		return isTaxOverride;
+	}
+
+	public void setIsTaxOverride(Integer isTaxOverride) {
+		this.isTaxOverride = isTaxOverride;
+	}
 }
