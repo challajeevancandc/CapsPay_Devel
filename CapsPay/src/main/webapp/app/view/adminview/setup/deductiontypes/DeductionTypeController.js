@@ -46,6 +46,22 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		
 		me.reloadGrid(me.lookupReference('deductionTypeGrid'), me.lookupReference('deductionTypeForm'));
 	},
+	onFocus: function(field) {
+        // Get the initial value when the field receives focus
+        this.initialValue = field.getValue();
+    },
+
+ 		onBlur : function(field) {
+		// Get the updated value when the field loses focus
+		var updatedValue = field.getValue();
+ 	if (this.initialValue !== updatedValue) {
+		if (updatedValue >0 ) {
+			Helper.showMessage('Warning', 'Important Note: This will override previously stored values for Cap amounts for every employee with this deduction type.', null, Ext.MessageBox.WARNING);
+		}else{
+			Helper.showMessage('Warning', 'Important Note: This will enable the Cap amount fields for editing and revert to previously stored amounts if applicable.', null, Ext.MessageBox.WARNING);
+		}
+		}
+	},
 
 	// saving/updating the form
 	onSaveBtnClick : function(btn) {
