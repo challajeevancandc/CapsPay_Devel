@@ -181,6 +181,17 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isRetainMasterData;
 	private String addressMessage = ApplicationConstants.EMPTY_STRING;
 	private Integer isCurrentW4Federal;
+	private Long lastPayrollInputId;
+	private String corporationName;
+	private String corporationType;
+	private Integer corporationStatus;
+	private String fedIdNumber;
+	private String corpAddress1;
+	private String corpAddress2;
+	private String corpCity;
+	private String corpState;
+	private String corpZip;
+	private String corpCountry;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1416,5 +1427,93 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsCurrentW4Federal(Integer isCurrentW4Federal) {
 		this.isCurrentW4Federal = isCurrentW4Federal;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
+
+	public String getCorporationName() {
+		return corporationName;
+	}
+
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
+	}
+
+	public Integer getCorporationStatus() {
+		return corporationStatus;
+	}
+
+	public void setCorporationStatus(Integer corporationStatus) {
+		this.corporationStatus = corporationStatus;
+	}
+
+	public String getFedIdNumber() {
+		return fedIdNumber;
+	}
+
+	public void setFedIdNumber(String fedIdNumber) {
+		this.fedIdNumber = fedIdNumber;
+	}
+
+	public String getCorpAddress1() {
+		return corpAddress1;
+	}
+
+	public void setCorpAddress1(String corpAddress1) {
+		this.corpAddress1 = corpAddress1;
+	}
+
+	public String getCorpAddress2() {
+		return corpAddress2;
+	}
+
+	public void setCorpAddress2(String corpAddress2) {
+		this.corpAddress2 = corpAddress2;
+	}
+
+	public String getCorpCity() {
+		return corpCity;
+	}
+
+	public void setCorpCity(String corpCity) {
+		this.corpCity = corpCity;
+	}
+
+	public String getCorpState() {
+		return corpState;
+	}
+
+	public void setCorpState(String corpState) {
+		this.corpState = corpState;
+	}
+
+	public String getCorpZip() {
+		return corpZip;
+	}
+
+	public void setCorpZip(String corpZip) {
+		this.corpZip = corpZip;
+	}
+
+	public String getCorpCountry() {
+		return corpCountry;
+	}
+
+	public void setCorpCountry(String corpCountry) {
+		this.corpCountry = corpCountry;
+	}
+
+	public String getCorporationType() {
+		return corporationType;
+	}
+
+	public void setCorporationType(String corporationType) {
+		this.corporationType = corporationType;
 	}
 }
