@@ -2513,8 +2513,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
 				me.ignoreWorkStartDateCascade = true;
 				var str = selectedRecord.data.isMealCon;
-				var first = str.split('/')[0];
-				var second =str.split('/')[1];
+				var first = str == " " ? " " : str.split('/')[0];
+				var second =str == " " ? " " : str.split('/')[1];				
 				hourcardGrossRecord.set('mp1Units',first);
 				hourcardGrossRecord.set('mp2Units',second);
 				hourcardGrossRecord.commit();
