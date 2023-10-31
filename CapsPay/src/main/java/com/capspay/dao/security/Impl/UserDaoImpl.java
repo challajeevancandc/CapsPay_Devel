@@ -20,6 +20,7 @@ import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -40,6 +41,9 @@ public class UserDaoImpl implements UserDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 
 	
 	/**
@@ -219,4 +223,7 @@ public class UserDaoImpl implements UserDao {
 		return sessionTemplate.selectList("userSqlMap.getSysSecurityUserDetails", params);
 	}
 	
+	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
+		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
+	}
 }

@@ -8,6 +8,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.regex.Pattern;
 import org.apache.commons.lang.StringUtils;
@@ -43,6 +44,7 @@ import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.security.User;
+import com.capspay.model.security.UserRolesMapping;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -69,6 +71,7 @@ import com.capspay.utils.JsonUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ibm.icu.util.Calendar;
 
 @Service(value = "projectService")
 @Transactional
@@ -1047,6 +1050,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							for(User usr:user) {
 						usr.setIsActive(projectUser.getIsActive());
 						usr.setUpdateUser(projectUser.getUpdateUser());
+					List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
+						List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
+						for(UserRolesMappingDto role : roleList) {
+							UserRolesMapping mappingRole = new UserRolesMapping();
+							BeanUtils.copyProperties(role, mappingRole);
+							userRoleMappingList.add(mappingRole);
+						}
+						usr.setUserRoleMappingList(userRoleMappingList);
 					User user2 = userDao.saveOrUpdateUser(usr);
 					if(user2.getIsActive()==0) {
 						responseVo.setIsSuccess(1);

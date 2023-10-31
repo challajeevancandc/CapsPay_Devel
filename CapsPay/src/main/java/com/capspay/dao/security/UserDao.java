@@ -8,6 +8,7 @@ import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -59,4 +60,5 @@ public interface UserDao {
 	void reActivateUser(SecurityUserDto projectUser) throws Exception;
 	
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
+	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
 }
