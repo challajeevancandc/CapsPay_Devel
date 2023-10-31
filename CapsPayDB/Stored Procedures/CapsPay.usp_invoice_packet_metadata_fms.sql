@@ -19,7 +19,8 @@ BEGIN
         Invoice_Date DATE,
         eorId TINYINT,
         officeId TINYINT,
-        officeName VARCHAR(45)
+        officeName VARCHAR(45),
+		Pay_Date DATE
     );
 
 
@@ -29,7 +30,8 @@ BEGIN
                Ig.Pay_Date AS Invoice_Date,
 			   ig.Eor_id as eorId,
 			   ig.Office_Id as officeId,
-			   Office.Process_Center_Name as officeName			   
+			   Office.Process_Center_Name as officeName,
+			   Ig.Pay_Date AS Pay_Date
         FROM CapsPay.Pr_Invoice_Group Ig 
 		     JOIN  CapsPay.Ax_Office Office
              ON Ig.Office_Id = Office.Office_Id
@@ -51,7 +53,8 @@ BEGIN
                Ig.Pay_Date AS Invoice_Date,
 			     ig.Eor_id as eorId,
 			   ig.Office_Id as officeId,
-			   Office.Process_Center_Name as officeName
+			   Office.Process_Center_Name as officeName,
+			   Ig.Pay_Date AS Pay_Date
         FROM CapsPay.Pr_Invoice_Group Ig
 		  JOIN  CapsPay.Ax_Office Office
              ON Ig.Office_Id = Office.Office_Id
@@ -266,6 +269,7 @@ BEGIN
                WHERE ing.Invoice_Group_Id = ig.Invoice_group_id
            ) AS Reportgroupid,
            ig.Invoice_Date AS invoiceDate,
+		   ig.Pay_Date AS payDate,
            ig.eorId,
            ig.officeId,
            ig.officeName
