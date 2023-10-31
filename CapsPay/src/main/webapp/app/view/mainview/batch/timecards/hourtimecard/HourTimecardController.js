@@ -1647,15 +1647,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									workListController.onRefreshBtnClick();
 								}
 							}
-						}	
-						if(response.request.jsonData.hourTimecardGrossList[0].occupationCode.substring(0,2)  == 'EO'){
-							var timecardHeaderId = response.request.jsonData.hourTimecardGrossList[0].timecardHeaderId;
-							var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
-							var taxOverrideWindowController = taxOverrideWindow.getController();
-							taxOverrideWindowController.loadGridData(timecardHeaderId);
-						}else{
-							me.lookupReference('taxOverrideButton').hide();
+						}	for(var i=0;i<response.request.jsonData.hourTimecardGrossList.length;i++){
+								if(response.request.jsonData.hourTimecardGrossList[i].occupationCode.substring(0,2)  == 'EO'){
+									var timecardHeaderId = response.request.jsonData.hourTimecardGrossList[i].timecardHeaderId;
+									var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
+									var taxOverrideWindowController = taxOverrideWindow.getController();
+									taxOverrideWindowController.loadGridData(timecardHeaderId);
+									break;
+							}else{
+							        me.lookupReference('taxOverrideButton').hide();
 						}
+						}	
 					}
 				} catch (ex) {
 					// set compute flag to auto refresh timecard screen
