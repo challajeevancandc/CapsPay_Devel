@@ -70,21 +70,23 @@ BEGIN
 
     DROP TABLE IF EXISTS #tmp_ig_details;
     SELECT ig.Invoice_group_id AS invoiceGroupId,
-         CONVERT(VARCHAR(4000),STUFF(
-           (
-               SELECT DISTINCT
-                      CONCAT(',', pb.Batch_Id)
-               FROM CapsPay.Pr_Invoice inv
-                   JOIN CapsPay.Pa_Batch pb
-                       ON pb.Invoice_Id = inv.Invoice_Id
-                          AND pb.Is_Deleted = 0
-               WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                )) AS batchList,
+           CONVERT(VARCHAR(4000),
+                   STUFF(
+                   (
+                       SELECT DISTINCT
+                              CONCAT(',', pb.Batch_Id)
+                       FROM CapsPay.Pr_Invoice inv
+                           JOIN CapsPay.Pa_Batch pb
+                               ON pb.Invoice_Id = inv.Invoice_Id
+                                  AND pb.Is_Deleted = 0
+                       WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
+                       FOR XML PATH('')
+                   ),
+                   1,
+                   1,
+                   ''
+                        )
+                  ) AS batchList,
            CONVERT(VARCHAR(4000),
                    STUFF(
                    (
@@ -121,27 +123,29 @@ BEGIN
            1,
            ''
                 ) AS clientName,
-            CONVERT(VARCHAR(4000),STUFF(
-           (
-               SELECT DISTINCT
-                      CONCAT(',', cl.Client_Id)
-               FROM CapsPay.Pr_Invoice inv
-                   JOIN CapsPay.Pa_Batch pb
-                       ON pb.Invoice_Id = inv.Invoice_Id
-                          AND pb.Is_Deleted = 0
-                   JOIN CapsPay.Cl_Project proj
-                       ON proj.Project_Id = pb.Project_Id
-                          AND proj.Is_Deleted = 0
-                   JOIN CapsPay.Cl_Client cl
-                       ON cl.Client_Id = proj.Client_Id
-                          AND cl.Is_Deleted = 0
-               WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                )) AS clientId,
+           CONVERT(VARCHAR(4000),
+                   STUFF(
+                   (
+                       SELECT DISTINCT
+                              CONCAT(',', cl.Client_Id)
+                       FROM CapsPay.Pr_Invoice inv
+                           JOIN CapsPay.Pa_Batch pb
+                               ON pb.Invoice_Id = inv.Invoice_Id
+                                  AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj
+                               ON proj.Project_Id = pb.Project_Id
+                                  AND proj.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Client cl
+                               ON cl.Client_Id = proj.Client_Id
+                                  AND cl.Is_Deleted = 0
+                       WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
+                       FOR XML PATH('')
+                   ),
+                   1,
+                   1,
+                   ''
+                        )
+                  ) AS clientId,
            STUFF(
            (
                SELECT DISTINCT
@@ -166,27 +170,29 @@ BEGIN
            1,
            ''
                 ) AS parentClientName,
-           CONVERT(VARCHAR(4000), STUFF(
-           (
-               SELECT DISTINCT
-                      CONCAT(',', cl.Client_Parent_Id)
-               FROM CapsPay.Pr_Invoice inv
-                   JOIN CapsPay.Pa_Batch pb
-                       ON pb.Invoice_Id = inv.Invoice_Id
-                          AND pb.Is_Deleted = 0
-                   JOIN CapsPay.Cl_Project proj
-                       ON proj.Project_Id = pb.Project_Id
-                          AND proj.Is_Deleted = 0
-                   JOIN CapsPay.Cl_Client cl
-                       ON cl.Client_Id = proj.Client_Id
-                          AND cl.Is_Deleted = 0
-               WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                )) AS parentClientId,
+           CONVERT(VARCHAR(4000),
+                   STUFF(
+                   (
+                       SELECT DISTINCT
+                              CONCAT(',', cl.Client_Parent_Id)
+                       FROM CapsPay.Pr_Invoice inv
+                           JOIN CapsPay.Pa_Batch pb
+                               ON pb.Invoice_Id = inv.Invoice_Id
+                                  AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj
+                               ON proj.Project_Id = pb.Project_Id
+                                  AND proj.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Client cl
+                               ON cl.Client_Id = proj.Client_Id
+                                  AND cl.Is_Deleted = 0
+                       WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
+                       FOR XML PATH('')
+                   ),
+                   1,
+                   1,
+                   ''
+                        )
+                  ) AS parentClientId,
            CONVERT(VARCHAR(4000),
                    STUFF(
                    (
@@ -228,24 +234,37 @@ BEGIN
            1,
            ''
                 ) AS projectName,
-            CONVERT(VARCHAR(4000),STUFF(
+           CONVERT(VARCHAR(4000),
+                   STUFF(
+                   (
+                       SELECT DISTINCT
+                              CONCAT(',', proj.Project_Id)
+                       FROM CapsPay.Pr_Invoice inv
+                           JOIN CapsPay.Pa_Batch pb
+                               ON pb.Invoice_Id = inv.Invoice_Id
+                                  AND pb.Is_Deleted = 0
+                           JOIN CapsPay.Cl_Project proj
+                               ON proj.Project_Id = pb.Project_Id
+                                  AND proj.Is_Deleted = 0
+                       WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
+                       FOR XML PATH('')
+                   ),
+                   1,
+                   1,
+                   ''
+                        )
+                  ) AS projectId,
            (
-               SELECT DISTINCT
-                      CONCAT(',', proj.Project_Id)
-               FROM CapsPay.Pr_Invoice inv
-                   JOIN CapsPay.Pa_Batch pb
-                       ON pb.Invoice_Id = inv.Invoice_Id
-                          AND pb.Is_Deleted = 0
+               SELECT MAX(ISNULL(proj.Report_Group_Id, cl.Report_Group_Id))
+               FROM CapsPay.Pr_Invoice_Group ing
+                   JOIN CapsPay.Cl_Client cl
+                       ON cl.Client_Id = ing.Client_Id
+                          AND cl.Is_Deleted = 0
                    JOIN CapsPay.Cl_Project proj
-                       ON proj.Project_Id = pb.Project_Id
+                       ON proj.Project_Id = ing.Project_Id
                           AND proj.Is_Deleted = 0
-               WHERE inv.Invoice_Group_Id = ig.Invoice_group_id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                )) AS projectId,
+               WHERE ing.Invoice_Group_Id = ig.Invoice_group_id
+           ) AS Reportgroupid,
            ig.Invoice_Date AS invoiceDate,
            ig.eorId,
            ig.officeId,
