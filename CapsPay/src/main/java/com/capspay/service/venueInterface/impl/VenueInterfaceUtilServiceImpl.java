@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
@@ -39,6 +40,7 @@ import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
+import com.capspay.model.batch.TaxOverride;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -84,6 +86,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
+	
+	@Autowired
+	private HourTimecardDao hourTimecardDao;
 	
 	public List<TimeCardMessageDto> processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
 		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueInterfaceJob");
@@ -147,7 +152,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Transactional (propagation = Propagation.REQUIRED)
 	public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
-		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueTimecards");
+		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueTimecards");		
+		List<Map<String, String>> results = new ArrayList<>();
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		List<Long> timecardIds = new ArrayList<Long>();
@@ -382,6 +388,19 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			
 			// Calculating Deductions
 			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			
+			results = venueInterfaceTimecardDao.getVenueInterfaceTimecardDataForBatch(job.getVenueBatch().getInterfaceBatchId());
+			TaxOverride taxOverride  = new TaxOverride();
+			if(!results.isEmpty() && results!=null) {
+			for(Map<String, String> resultMap : results) {
+				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId"))); 
+				taxOverride.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId()); 
+				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount"))); 
+				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy"))); 
+				taxOverride.setIsDeleted(0);
+				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+			}
+			}
 		}
 		return timecardMessageList;
 	}

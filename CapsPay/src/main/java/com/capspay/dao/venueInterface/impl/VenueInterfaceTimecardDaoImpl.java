@@ -94,4 +94,10 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public TrackingKeySetDto getTrackingKeySetByProject(Integer projectId) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getTrakingKeySetByProjectId", projectId);
 	}
+	
+	@Override
+	public List<Map<String, String>> getVenueInterfaceTimecardDataForBatch(Long interfaceBatchId) {
+		Map<String, Object> obj=new HashMap<String,Object>();
+		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getVenueInterfaceTimecardDataForBatch", interfaceBatchId);
+	}
 }
