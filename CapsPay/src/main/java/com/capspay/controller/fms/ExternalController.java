@@ -4025,10 +4025,13 @@ try {
 	    @ResponseBody
 		public List<EorEmployeeDto> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
 			try {
-				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
-					throw new Exception("projectId is a required field");
-				}
 				searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
+				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
+					throw new Exception("clientId is a required field");
+				}
+				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
+					searchProjectEmployeeDto.setProjectId(null);
+				}
 				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
 				return ProjectEmpolyeeSerach;
 			} catch (Exception e) {

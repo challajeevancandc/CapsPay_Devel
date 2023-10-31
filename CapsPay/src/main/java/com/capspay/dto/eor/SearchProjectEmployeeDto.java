@@ -6,6 +6,7 @@ public class SearchProjectEmployeeDto {
 	private String lastName;
 	private String firstName;
 	private String last4ssn;
+	private Integer clientId;
 	public String getSsn() {
 		return ssn;
 	}
@@ -36,5 +37,10 @@ public class SearchProjectEmployeeDto {
 	public void setLast4ssn(String last4ssn) {
 		this.last4ssn = last4ssn;
 	}
-
+	public Integer getClientId() {
+		return clientId;
+	}
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
 }

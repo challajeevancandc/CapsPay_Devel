@@ -313,7 +313,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	    EXEC CapsPay.usp_get_tracking_key_set_list #{projectId};
 	 </select>
 	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-	  EXEC CapsPay.usp_get_project_employee_list #{projectId},#{ssn},#{firstName},#{lastName},#{last4ssn};
+	  EXEC CapsPay.usp_get_project_employee_list #{clientId},#{projectId},#{ssn},#{firstName},#{lastName},#{last4ssn};
 	 </select>
 	 	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
 SELECT DISTINCT
