@@ -1648,7 +1648,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								}
 							}
 						}	
-						if(response.request.jsonData.hourTimecardGrossList[0].occupationCode == 'EO'){
+						if(response.request.jsonData.hourTimecardGrossList[0].occupationCode.substring(0,2)  == 'EO'){
 							var timecardHeaderId = response.request.jsonData.hourTimecardGrossList[0].timecardHeaderId;
 							var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
 							var taxOverrideWindowController = taxOverrideWindow.getController();
@@ -2490,7 +2490,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('updateButton').disable();
 				me.lookupReference('deleteButton').disable();
 			}
-			if(hourcardGrossRecord.data.occupationCode == 'EO'){
+			if(hourcardGrossRecord.data.occupationCode.substring(0,2) == 'EO'){
 				me.lookupReference('taxOverrideButton').show();
 			}else{
 				me.lookupReference('taxOverrideButton').hide();
