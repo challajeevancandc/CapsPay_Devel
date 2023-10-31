@@ -149,7 +149,17 @@ BEGIN
            Emp.LOI_Updated_On AS loiUpdateDatetime,
            ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived,
 		   ISNULL(emp_m.Is_Paperless_W2_Opt_In,0) AS isPaperlessW2OptIn,
-		   Emp.Source AS source
+		   Emp.Source AS source,
+		   corp.Fed_Id AS fedId,
+		   emp.Corporation_Type_Id AS corporationTypeId,
+		   corp.Is_Active AS corporationStatus,
+		   corp.Corp_Name AS corpName,
+		   corp.Addr_Line_1 AS corpAddrLine1,
+		   corp.Addr_Line_2 AS corpAddrLine2,
+		   corp.City AS corpCity,
+		   corp.State AS corpState,
+		   corp.Country AS corpCountry,
+		   corp.Zip AS corpZip
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
@@ -208,6 +218,9 @@ BEGIN
             ON ps.Eor_Employee_Id = Emp.Eor_Employee_Id
                AND ps.Is_Deleted = 0
                AND ps.Eor_Employee_Id = @P_Eor_Employee_Id
+        LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp
+		ON corp.Eor_Loan_Out_Corp_Id = Emp.Eor_Loan_Out_Corp_Id
+		 AND corp.Is_Deleted=0 
     WHERE Emp.Eor_Id = @P_Eor_Id
           AND Emp.Eor_Employee_Id = @P_Eor_Employee_Id
           AND Emp_m.Is_Deleted = 0;
