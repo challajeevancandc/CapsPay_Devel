@@ -46,12 +46,12 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	}, {
 		fieldLabel : 'Last Name',
 		maxWidth : 390,
-		maxLength : 45,
+		maxLength : 200,
 		name : 'lastName'
 	}, {
 		fieldLabel : 'First Name',
 		maxWidth : 390,
-		maxLength : 45,
+		maxLength : 100,
 		name : 'firstName'
 	}, {
 		xtype : 'textfield',
