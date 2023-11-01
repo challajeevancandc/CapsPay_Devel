@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -188,6 +189,7 @@ AS
             ps.pay_sheet_id,
             --tch.timecard_header_id,
             ig.pay_date,
+			tcg.isTaxOverride,
             --ISNULL(tcha.is_void_check, 0),
             --ISNULL(tcha.is_negative_adjustment, 0),
             --ISNULL(tcha.adjustment_type, ''),
@@ -237,7 +239,7 @@ AS
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
                      emp.employee_type_id AS employeeTypeId,
-					 tcg.isTaxOverride
+					  0 AS isTaxOverride
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -293,7 +295,7 @@ AS
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
                      emp.employee_type_id AS employeeTypeId,
-					 tcg.isTaxOverride
+					 0 AS isTaxOverride
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -354,7 +356,7 @@ AS
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
                      emp.employee_type_id AS employeeTypeId,
-					 tcg.isTaxOverride
+					 0 AS isTaxOverride
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -429,7 +431,7 @@ AS
                           0 AS isReduceFwtToAvoidRecoup,
                           0 AS isReduceSwtToAvoidRecoup,
                           emp.employee_type_id AS employeeTypeId,
-					      tcg.isTaxOverride
+					       0 AS isTaxOverride
           FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                                    AND ps.is_deleted = 0
@@ -492,7 +494,7 @@ AS
                           0 AS isReduceFwtToAvoidRecoup,
                           0 AS isReduceSwtToAvoidRecoup,
                           emp.employee_type_id AS employeeTypeId,
-					      tcg.isTaxOverride
+					      0 AS isTaxOverride
           FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                                    AND ps.is_deleted = 0
@@ -561,7 +563,7 @@ AS
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
                      emp.employee_type_id AS employeeTypeId,
-					 tcg.isTaxOverride
+					 0 AS isTaxOverride
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
