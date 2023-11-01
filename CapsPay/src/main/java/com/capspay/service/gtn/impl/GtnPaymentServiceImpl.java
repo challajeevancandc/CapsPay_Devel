@@ -531,7 +531,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				
         					if (net.abs().compareTo(deductions) < 0) {
             					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
-        								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), reduce Deduction(s) for Invoice Group " + invoiceGroupId);
+        								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), reduce Deduction(s)/Tax Override(s) for Invoice Group " + invoiceGroupId);
             				} else {
             					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
         								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + ") for Invoice Group " + invoiceGroupId);
@@ -570,7 +570,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			} else if (net.compareTo(BigDecimal.ZERO) < 0 && !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         				if (net.compareTo(deductions) < 0) {
         					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
-    								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), reduce Deduction(s)/ Tax Override(s) for Invoice Group " + invoiceGroupId);
+    								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), reduce Deduction(s)/Tax Override(s) for Invoice Group " + invoiceGroupId);
         				} else {
         					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
     								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + ") for Invoice Group " + invoiceGroupId);
