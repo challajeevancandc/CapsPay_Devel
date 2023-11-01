@@ -389,7 +389,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			// Calculating Deductions
 			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			
-			results = venueInterfaceTimecardDao.getVenueInterfaceTimecardDataForBatch(job.getVenueBatch().getInterfaceBatchId());
+			results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
 			TaxOverride taxOverride  = new TaxOverride();
 			if(!results.isEmpty() && results!=null) {
 			for(Map<String, String> resultMap : results) {
