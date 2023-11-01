@@ -165,8 +165,8 @@ BEGIN
                p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Route' AS modifiedFieldName,
-                ISNULL(CONCAT('XXXXX', SUBSTRING(cemppay.Bank_Route, 6, 4)), CONCAT('XXXXX', SUBSTRING(hemppay.Bank_Route, 6, 4))) AS CurrentfieldValue,
-                CONCAT('XXXXX', SUBSTRING(hemppay.Bank_Route, 6, 4)) AS PreviousfieldValue
+                ISNULL(cemppay.Bank_Route,hemppay.Bank_Route) AS CurrentfieldValue,
+                hemppay.Bank_Route AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -187,8 +187,8 @@ BEGIN
                p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Account' AS modifiedFieldName,
-                ISNULL(CONCAT('XXXXXXXXXXXXX', RIGHT(cemppay.Bank_Acct, 4)), CONCAT('XXXXXXXXXXXXX', right(hemppay.Bank_Acct, 4))) AS CurrentfieldValue,
-                CONCAT('XXXXXXXXXXXXX', RIGHT(hemppay.Bank_Acct,4)) AS PreviousfieldValue
+                ISNULL(cemppay.Bank_Acct, hemppay.Bank_Acct) AS CurrentfieldValue,
+                hemppay.Bank_Acct AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
