@@ -1121,7 +1121,7 @@ WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
         INNER JOIN #timecard_deduction_tracking_keys tk
             ON tk.Timecard_Deduction_Id = tcded.Timecard_Deduction_Id
                AND tcded.Is_Deleted = 0;
-
+			   /*
     ---Updating Timecard billing Tables  
 
     UPDATE tcbt
@@ -1287,7 +1287,7 @@ WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
         INNER JOIN #timecard_day_tracking_keys tdk
             ON tdk.Timecard_Header_Id = tcbt.Timecard_Header_Id
     WHERE tcbt.Is_Deleted = 0;
-
+	*/
 
 
     DROP TABLE IF EXISTS #timecard_header_tracking_keys;
