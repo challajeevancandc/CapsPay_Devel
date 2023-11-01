@@ -79,7 +79,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import com.capspay.utils.SourceUtil;
 /**
  * common controller is used to pupulate the combos
  * 
@@ -219,7 +219,7 @@ public class CommonController extends ErrorHandlingController {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
-			Byte fmsId=3;
+			Integer fmsId=SourceUtil.getValueBySource("FMS");
 			String hours="";
 			String dbToken="";
 			String propertyId="";

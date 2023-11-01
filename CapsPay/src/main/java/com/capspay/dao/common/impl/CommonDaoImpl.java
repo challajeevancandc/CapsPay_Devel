@@ -215,7 +215,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		
 	}
 	@Override
-	public Map<String,Object> validateToken(String appName,Byte appId) {
+	public Map<String,Object> validateToken(String appName,Integer appId) {
 		List<String>	tokenAndHours=null;
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
@@ -227,12 +227,13 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	  public void updateToken(String appName,Byte appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
+	  public void updateToken(String appName,Integer appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
 	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
 	  tokenDetails.setExternalAppPropertyId(propertyId);
 	  tokenDetails.setExternalAppID(appId);
 	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
-	  tokenDetails.setIsDeleted(b); tokenDetails.setUpdatedByDATETIME(new Timestamp(System.currentTimeMillis()));
+	  tokenDetails.setIsDeleted(b);
+	  tokenDetails.setUpdatedBy("");
 	  
 	  tokenDetails= entityManager.merge(tokenDetails); }
 	  

@@ -41,6 +41,6 @@ public interface CommonDao {
 	List<String> getFileFormatTypeList(String category);
 
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
-	Map<String,Object> validateToken(String appName,Byte appId);
-	void updateToken(String appName,Byte appId,String token,Long propertyID);
+	Map<String,Object> validateToken(String appName,Integer appId);
+	void updateToken(String appName,Integer appId,String token,Long propertyID);
 }

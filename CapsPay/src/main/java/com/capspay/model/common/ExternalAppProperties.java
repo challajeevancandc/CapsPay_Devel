@@ -31,16 +31,16 @@ public class ExternalAppProperties {
 	Byte isDeleted;
 	
 	@Column(name = "Updated_By")
-	Timestamp updatedByDATETIME;
+	String updatedBy;
 	
 	@Column(name = "External_App_ID")
-	Byte externalAppID;
+	Integer externalAppID;
 	
-	public Byte getExternalAppID() {
+	public Integer getExternalAppID() {
 		return externalAppID;
 	}
 
-	public void setExternalAppID(Byte externalAppID) {
+	public void setExternalAppID(Integer externalAppID) {
 		this.externalAppID = externalAppID;
 	}
 
@@ -84,12 +84,12 @@ public class ExternalAppProperties {
 		this.isDeleted = isDeleted;
 	}
 
-	public Date getUpdatedByDATETIME() {
-		return updatedByDATETIME;
+	public String getUpdatedBy() {
+		return updatedBy;
 	}
 
-	public void setUpdatedByDATETIME(Timestamp updatedByDATETIME) {
-		this.updatedByDATETIME = updatedByDATETIME;
+	public void setUpdatedBy(String updatedBy) {
+		this.updatedBy = updatedBy;
 	}
 
 	
