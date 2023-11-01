@@ -2645,7 +2645,7 @@ public class ExternalController extends ErrorHandlingController {
                     	 } 
                      }else if( CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 && pld.getDeleted()==0 ){
                     	 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),projectLocationDtoList.getIsExternalUser());
-                    	 ProjectLocation existingProjectLocation=commonDao.getEntityById(ProjectLocation.class, pld.getLocationId());
+                    	 ProjectLocation existingProjectLocation=commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
                     	 if(CommonUtil.nullCheck(isProjectLocationInUse) ==1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
                     			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
                     			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
@@ -2692,7 +2692,7 @@ public class ExternalController extends ErrorHandlingController {
                      }
                      
                  } catch (Exception e) {
-                	// payrollInput.setException(e.getLocalizedMessage());
+                	payrollInput.setException(e.getLocalizedMessage());
                 	 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
                 	 //commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                 	 responseVo.setIsSuccess(0);
@@ -2750,7 +2750,8 @@ public class ExternalController extends ErrorHandlingController {
 					 Integer  costcode =CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) ==0 ? 1 :defaultValues.getUseCostcodeMapping();
 					 projectDto.setIsUseCostCodeMapping(costcode);
 					 Integer  noBillingCutOff =CommonUtil.nullCheck(defaultValues.getIsNoBillingCutoffs()) ==0 ? 1 :defaultValues.getIsNoBillingCutoffs();
-					 projectDto.setIsUseCostCodeMapping(noBillingCutOff);
+					 //projectDto.setIsUseCostCodeMapping(noBillingCutOff);
+					 projectDto.setIsNoBillingCutOffs(noBillingCutOff);
 				 }
 				 if(projectDto.getTrackingKeySetId()==null) {
 					 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId()); 
