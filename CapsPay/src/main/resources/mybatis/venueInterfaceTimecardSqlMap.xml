@@ -196,11 +196,11 @@
 
  	</select>
     <select id="getVenueInterfaceTimecardDataForBatch" parameterType ="java.lang.Long" resultType="java.util.Map">
-    SELECT DISTINCT 
-           CONVERT(VARCHAR(20), vitch.Interface_Timecard_Id) AS interfaceTimecardId,          
+    SELECT DISTINCT                     
            CONVERT(VARCHAR(10), pt.Tax_Type_Id) AS taxTypeId,
            vitch.EO_Tax_Withholding AS taxOverrideAmount,
-           CONVERT(VARCHAR(10), vitch.Updated_By) AS updatedBy
+           CONVERT(VARCHAR(10), vitch.Updated_By) AS updatedBy,
+           CONVERT(VARCHAR(10), vitch.Ssn) AS ssn
     FROM   CapsPay.Vi_Interface_Timecard vitch WITH (NOLOCK)
            JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
            ON projloc.Project_Location_Id = vitch.Project_Location_Id

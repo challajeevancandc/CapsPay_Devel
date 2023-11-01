@@ -384,12 +384,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			TaxOverride taxOverride  = new TaxOverride();
 			if(!results.isEmpty() && results!=null) {
 			for(Map<String, String> resultMap : results) {
+				if(resultMap.get("ssn").equalsIgnoreCase(hourTimecardDto.getSsn())) {
 				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId"))); 
 				taxOverride.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId()); 
 				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount"))); 
 				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy"))); 
 				taxOverride.setIsDeleted(0);
 				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+				}
 			}
 			}
 		}
