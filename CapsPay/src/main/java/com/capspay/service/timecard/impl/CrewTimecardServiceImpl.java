@@ -487,7 +487,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.SUPPORTS)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		HomeStateDto homeStateDto = new HomeStateDto();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(crewTimecardDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
@@ -502,8 +504,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 	 	
 		crewTimecardDto.setIsSucces(1);
-		HomeStateDto homeStateDto = new HomeStateDto();
-		try {
 		try {
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -1442,6 +1442,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -1452,7 +1453,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		try {
+		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();

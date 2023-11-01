@@ -51,6 +51,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		DeductionDto deductionDataDto = new DeductionDto();
 		Batch batch = new Batch();
 		String message = EMPTY_STRING; 
+		try {
 		if(htgLog!=null) {
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(hourTimecardDto.getBatchId());
@@ -64,7 +65,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 	}
-		try {
+		
 			
 			if (hourTimecardDto.getDueDate() == null) {
 				batch = getEntityById(Batch.class, hourTimecardDto.getBatchId());
@@ -407,6 +408,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 
 	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		try {
 		if(htgLog!=null) {
 		TcHtgLog logHtg=new TcHtgLog();
 		logHtg.setBatchId(hourTimecardDto.getBatchId());
@@ -420,7 +422,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		}
-		try {
+		
 		if (deductionDto.getIsActive() != 1) {
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			deductionDto.setCalculateRate(BigDecimal.ZERO);

@@ -140,6 +140,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// iterate each time card day
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -340,12 +341,29 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardDay.setTimecardGrossList(timeCardGrossList);
 		}
 		
+		}
+		catch(Exception e) 
+		{
+			TcHtgLog logHtgE=new TcHtgLog();
+			logHtgE.setBatchId(tch.getBatchId());
+			logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+			logHtgE.setHeaderId(tch.getTimecardHeaderId());
+			logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+			logHtg.setStep(methodName+"-End");
+			logHtgE.setCreatedOn(new Date());
+			htgLog.put(logHtgE.getStep(),logHtgE);	
+			throw e;
+		}
 	}
 
 	@Override
 	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) throws ParseException, IllegalAccessException, InvocationTargetException {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -874,6 +892,22 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// check rounding
 		
 		// Check for overlapping time cards.
+	}catch(Exception e) 
+		{
+		TcHtgLog logHtgE=new TcHtgLog();
+		logHtgE.setBatchId(tch.getBatchId());
+		logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+		logHtgE.setHeaderId(tch.getTimecardHeaderId());
+		logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setStep(methodName+"-End");
+		logHtgE.setCreatedOn(new Date());
+		htgLog.put(logHtgE.getStep(),logHtgE);
+		throw e;
+		}
+		
 	}
 	
 	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) {

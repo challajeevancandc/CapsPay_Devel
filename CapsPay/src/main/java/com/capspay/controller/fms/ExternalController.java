@@ -3589,6 +3589,7 @@ try {
 			//htg log in FMS starts here
 			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 			TcHtgLog logHtg=new TcHtgLog();
+			try {
 			logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
 			logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
@@ -3600,7 +3601,7 @@ try {
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
 			
-			try {
+			
 				crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 				if (crewTimecardHeaderDto.getTimecardHeaderId() == null	|| crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 					isFirstCompute = true;

@@ -468,6 +468,7 @@ public class TimecardController extends ErrorHandlingController {
 		//htg log in compute Batch starts here
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(batchId);
 		logHtg.setFirstName("");
 		logHtg.setHeaderId(null);
@@ -479,7 +480,7 @@ public class TimecardController extends ErrorHandlingController {
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
-		try {
+	
 			lastName = escapeHtml(lastName);
 			sortColumn = escapeHtml(sortColumn);
 			sortOrder = escapeHtml(sortOrder);

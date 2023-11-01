@@ -90,6 +90,7 @@ public class AutomateInvoicePacketsService {
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			} 
 			String environmentName = "";
+			isCheckIntervalEnabled = 1;
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}

@@ -1364,7 +1364,9 @@ public class HtgServiceImpl implements HtgService
 	}
 	private List<HtgDayPunchData> applyCdRule(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		Date gDate = null;
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -1375,8 +1377,7 @@ public class HtgServiceImpl implements HtgService
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		Date gDate = null;
-		try {
+	
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
@@ -1515,6 +1516,7 @@ public class HtgServiceImpl implements HtgService
 	private List<HtgDayPunchData> calculatedCd(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -1529,7 +1531,7 @@ public class HtgServiceImpl implements HtgService
 		HtgDayPunchData punchData = punchList.get(0);
 		
 		htgDetails.setCdPayHours(BigDecimal.ZERO);
-		try {
+		
 		if (StringUtils.isBlank(payCode) || STR_NONE.equalsIgnoreCase(payCode)) {
 			if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) {
 				BigDecimal origPunchTime = punchData.getPunchTime();
@@ -3234,6 +3236,7 @@ public class HtgServiceImpl implements HtgService
 	private List<HtgDayPunchData> applyOtRule(CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule, HtgCdRule cdRule,  List<HtgDayPunchData> punchList,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(htgLog.get(htgLog.keySet().toArray()[0]).getHeaderId());
@@ -3252,7 +3255,7 @@ public class HtgServiceImpl implements HtgService
 		
 		List<OtRuleMultiplierDetailDto> otRuleDetailMultipliers = otRule.getOtRuleMultiplierDetailList();
 		// Check for Gold time
-		try {
+		
 		if (crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
 				&& otRule.getIsGoldOnElapsed() == 1
 				&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0

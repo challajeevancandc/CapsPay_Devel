@@ -119,8 +119,11 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
 		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		boolean isFringeError = false;
 		//htg log starts here
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(oneDaySagHeaderDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
 		logHtg.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
@@ -131,9 +134,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		HourTimecardDto hourTimecardDto = new HourTimecardDto();
-		boolean isFringeError = false;
-		try {
+		
 			oneDaySagHeaderDto = encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto,htgLog);
 			

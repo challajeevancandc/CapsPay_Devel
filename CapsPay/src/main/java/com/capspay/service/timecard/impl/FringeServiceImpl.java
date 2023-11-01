@@ -142,6 +142,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
+		try {
 		if(htgLog!=null) {
 			TcHtgLog logHtg=new TcHtgLog();
 			logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
@@ -155,8 +156,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
 		}
-		try {
-		
+			
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("timecardHeaderId", timecardHeaderId);
 			params.put("processType", FRINGE);
