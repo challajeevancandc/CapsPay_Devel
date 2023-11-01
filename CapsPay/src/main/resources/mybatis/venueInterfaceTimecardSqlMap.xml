@@ -195,8 +195,8 @@
 		WHERE      clp.project_id = #{projectId} 
 
  	</select>
-    <select id="getVenueInterfaceTimecardDataForBatch" parameterType ="java.lang.Long" resultType="java.util.Map">
-    SELECT DISTINCT                     
+    <select id="getVenueInterfaceTimecardTaxOverrideDataByBatch" parameterType ="java.lang.Long" resultType="java.util.Map">
+     SELECT DISTINCT                     
            CONVERT(VARCHAR(10), pt.Tax_Type_Id) AS taxTypeId,
            vitch.EO_Tax_Withholding AS taxOverrideAmount,
            CONVERT(VARCHAR(10), vitch.Updated_By) AS updatedBy,
@@ -212,6 +212,25 @@
            ON loc.Loc_State = pt.State
            AND pt.Is_Deleted = 0
            AND pt.Tax_Type LIKE '%-SIT-%'
+           <![CDATA[AND pt.Symmetry_Id > 0]]>
+    WHERE  Interface_Batch_Id = #{interfaceBatchId}  
+           AND vitch.Is_Deleted = 0
+           AND TRY_PARSE(vitch.EO_Tax_Withholding AS DECIMAL(18, 2)) IS NOT NULL
+    UNION ALL
+    SELECT DISTINCT                     
+           CONVERT(VARCHAR(10), pt.Tax_Type_Id) AS taxTypeId,
+           vitch.EO_Tax_Withholding AS taxOverrideAmount,
+           CONVERT(VARCHAR(10), vitch.Updated_By) AS updatedBy,
+           CONVERT(VARCHAR(10), vitch.Ssn) AS ssn
+    FROM   CapsPay.Vi_Interface_Timecard vitch WITH (NOLOCK)
+           JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
+           ON projloc.Project_Location_Id = vitch.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+           JOIN CapsPay.Pr_Tax_Type pt WITH (NOLOCK)          
+           ON pt.Is_Deleted = 0
+           AND pt.Tax_Type LIKE '%-FIT-%'
+           <![CDATA[AND pt.Symmetry_Id > 0]]>
+           AND vitch.Work_State = 'FE'
    WHERE   Interface_Batch_Id = #{interfaceBatchId}  
            AND vitch.Is_Deleted = 0
            AND TRY_PARSE(vitch.EO_Tax_Withholding AS DECIMAL(18, 2)) IS NOT NULL;
