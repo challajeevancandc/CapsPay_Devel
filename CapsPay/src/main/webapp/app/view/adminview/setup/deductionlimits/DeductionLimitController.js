@@ -35,11 +35,12 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 				nfMinAgeForCatchUp.focus();
 				return false;
 			}
+			/*we won't be using Catch Up Limit field for 401k deduction class starting 1/1/24
 			if (nfCatchUpLimit.getValue() == null || nfCatchUpLimit.getValue() == 0) {
 				Helper.showMessage('Error', 'You must enter a non-zero Catch Up Limit before saving a 401K deduction class', null, Ext.MessageBox.ERROR);
 				nfCatchUpLimit.focus();
 				return false;
-			}
+			}*/
 		}
 		return true;
 	}
