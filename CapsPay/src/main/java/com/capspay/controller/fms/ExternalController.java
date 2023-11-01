@@ -3973,7 +3973,7 @@ try {
 					   eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),1);
 					}						
 					errorMessage = "Direct Deposit information updated successfully";
-					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+onBoardingDirectDepositDto.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 					return errorMessage;
 				} else {
 					throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
