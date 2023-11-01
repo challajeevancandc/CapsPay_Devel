@@ -84,50 +84,460 @@ BEGIN
 
 
 
-    DROP TABLE IF EXISTS #tmp_Fringe_Mapping;
-    SELECT DISTINCT
-           tcf.Tc_Fringe_Id,
-           frm.Tk1_Val,
-           frm.Tk2_Val,
-           frm.Tk3_Val,
-           frm.Tk4_Val,
-           frm.Tk5_Val,
-           frm.Tk6_Val,
-           frm.Tk7_Val,
-           frm.Tk8_Val,
-           frm.Tk9_Val,
-           frm.Tk10_Val,
-           tcg.Timecard_Gross_Id
-    INTO #tmp_Fringe_Mapping
-    FROM CapsPay.Tc_Timecard_Header tch
-        JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
-        JOIN CapsPay.Cl_Project proj
-            ON proj.Project_Id = pb.Project_Id
-               AND proj.Is_Deleted = 0
-        JOIN CapsPay.Tc_Fringe tcf
-            ON tcf.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcf.Is_Deleted = 0
-        JOIN CapsPay.Fr_Fringe_Line frl
-            ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-               AND frl.Is_Deleted = 0
-        JOIN CapsPay.Fr_Fringe_Mapping frm
-            ON frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
-               AND frm.Is_Deleted = 0
-               AND frm.Client_Id = proj.Client_Id
-        JOIN CapsPay.Tc_Timecard_Gross tcg
-            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcg.Timecard_Day_Id = tcf.Timecard_Day_Id
-               AND tcg.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Day tcd
-            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcd.Is_Deleted = 0
-    WHERE tcf.Timecard_Header_Id = @P_Timecard_Header_Id
-          AND tch.Is_Deleted = 0
-          AND ISNULL(tcd.Tk1_Val, tcg.Tk1_Val)
-          BETWEEN frm.Tk1_From AND frm.Tk1_To
-          AND tcg.Pay_Type_Code LIKE '%FR-%';
+DROP TABLE IF EXISTS #tmp_Fringe_Mapping;
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+INTO #tmp_Fringe_Mapping
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk1_Val, tcg.Tk1_Val)
+      BETWEEN frm.Tk1_From AND frm.Tk1_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk2_Val, tcg.Tk2_Val)
+      BETWEEN frm.Tk2_From AND frm.Tk2_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk3_Val, tcg.Tk3_Val)
+      BETWEEN frm.Tk3_From AND frm.Tk3_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk4_Val, tcg.Tk4_Val)
+      BETWEEN frm.Tk4_From AND frm.Tk4_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk5_Val, tcg.Tk5_Val)
+      BETWEEN frm.Tk5_From AND frm.Tk5_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk6_Val, tcg.Tk6_Val)
+      BETWEEN frm.Tk6_From AND frm.Tk6_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk7_Val, tcg.Tk7_Val)
+      BETWEEN frm.Tk7_From AND frm.Tk7_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk8_Val, tcg.Tk8_Val)
+      BETWEEN frm.Tk8_From AND frm.Tk8_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk9_Val, tcg.Tk9_Val)
+      BETWEEN frm.Tk9_From AND frm.Tk9_To
+UNION ALL
+SELECT DISTINCT
+       tcf.Tc_Fringe_Id,
+       frm.Tk1_Val,
+       frm.Tk2_Val,
+       frm.Tk3_Val,
+       frm.Tk4_Val,
+       frm.Tk5_Val,
+       frm.Tk6_Val,
+       frm.Tk7_Val,
+       frm.Tk8_Val,
+       frm.Tk9_Val,
+       frm.Tk10_Val,
+       tcg.Timecard_Gross_Id
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Batch_Id = tch.Batch_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Tc_Fringe tcf
+        ON tcf.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcf.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Line frl
+        ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+           AND frl.Is_Deleted = 0
+    JOIN CapsPay.Fr_Fringe_Mapping frm
+        ON frm.Client_Id = proj.Client_Id
+           AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+           AND frm.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
+           AND tcg.Pay_Type_Code = frl.Pay_Type_Code
+WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND tcg.Pay_Type_Code LIKE 'FR-%'
+      AND tch.Is_Deleted = 0
+      AND ISNULL(tcd.Tk10_Val, tcg.Tk10_Val)
+      BETWEEN frm.Tk10_From AND frm.Tk10_To;
+
+
+
 
 
 
