@@ -613,10 +613,13 @@ public class TimecardController extends ErrorHandlingController {
 						}
 					}
 					TcHtgLog logHtgEnd=new TcHtgLog();
+					String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+					if(!"".equals(ssnE)) {
+						logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+							}
 					logHtgEnd.setBatchId(crewTimecardDto.getBatchId());
 					logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 					logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-					logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 					logHtgEnd.setMessage("ComputeBatch Ends");
 					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
