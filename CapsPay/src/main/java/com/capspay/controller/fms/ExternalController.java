@@ -3590,10 +3590,13 @@ try {
 			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 			TcHtgLog logHtg=new TcHtgLog();
 			try {
+			String ssn=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+			if(!"".equals(ssn)) {
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			}
 			logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
 			logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtg.setMessage("HTG-FMS Starts");
 			logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -3698,6 +3701,10 @@ try {
 			} catch (Exception e) {
 				commonDao.saveAPILog(methodName, source, "Exception : " + e.getStackTrace()[1],updateUser);
 				TcHtgLog logHtgE=new TcHtgLog();
+				String ssnE=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+				if(!"".equals(ssnE)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				}
 				logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());

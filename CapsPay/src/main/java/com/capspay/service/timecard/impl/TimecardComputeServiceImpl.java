@@ -141,10 +141,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+					}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("processExemptTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -345,10 +348,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		catch(Exception e) 
 		{
 			TcHtgLog logHtgE=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(tch.getSsn());
+			if(!"".equals(ssnE)) {
+			logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+					}
 			logHtgE.setBatchId(tch.getBatchId());
 			logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgE.setHeaderId(tch.getTimecardHeaderId());
-			logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -364,10 +370,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+					}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("processNonExemptTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -895,10 +904,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}catch(Exception e) 
 		{
 		TcHtgLog logHtgE=new TcHtgLog();
+		String ssnE=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssnE)) {
+		logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+				}
 		logHtgE.setBatchId(tch.getBatchId());
 		logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtgE.setHeaderId(tch.getTimecardHeaderId());
-		logHtgE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
 		logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));

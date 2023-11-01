@@ -114,10 +114,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		//htg log starts here
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				}
 		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -196,10 +199,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 
 			TcHtgLog logHtgE=new TcHtgLog();
+			String ssnen=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+			if(!"".equals(ssnen)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				}
 			logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtgE.setMessage("HTG ends");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -219,10 +225,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 				TcHtgLog logs=new TcHtgLog();
+				String ssnE=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+				if(!"".equals(ssnE)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+					}
 				logs.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 				logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));

@@ -124,10 +124,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		//htg log starts here
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn());
+		if(!"".equals(ssn)) {
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
+				}
 		logHtg.setBatchId(oneDaySagHeaderDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
 		logHtg.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
 		logHtg.setMessage("HTG OneDaySag starts");
 		logHtg.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
@@ -228,10 +231,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		} catch (Exception e) {
 			TcHtgLog logs=new TcHtgLog();
 			TcHtgLog logsE=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn());
+			if(!"".equals(ssnE)) {
+				logs.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
+				}
 			logs.setBatchId(oneDaySagHeaderDto.getBatchId());
 			logs.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
 			logs.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-			logs.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
 			logs.setMessage("HTG OneDaySag Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 			logs.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));

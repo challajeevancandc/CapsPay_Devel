@@ -490,10 +490,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		HomeStateDto homeStateDto = new HomeStateDto();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				}
 		logHtg.setBatchId(crewTimecardDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 		logHtg.setMessage("saveOrUpdateCrewTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
@@ -728,10 +731,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}catch(Exception e) {
 
 			TcHtgLog logsHtg=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+			if(!"".equals(ssnE)) {
+			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				}
 			logsHtg.setBatchId(crewTimecardDto.getBatchId());
 			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
@@ -1443,10 +1449,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+				}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -1616,10 +1625,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return crewTimeCardHtgDetails;
 	}catch(Exception e) {
 		TcHtgLog logs=new TcHtgLog();
+		String ssnE=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssnE)) {
+		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			}
 		logs.setBatchId(tch.getBatchId());
 		logs.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logs.setHeaderId(tch.getTimecardHeaderId());
-		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logs.setMessage("ComputeTimeCard Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -1633,18 +1645,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+				}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-    try {
+    
 	    String firstWorkDate = null;
 		Contract contract = new Contract();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -1868,10 +1885,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			TcHtgLog logHtgEE=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(tch.getSsn());
+			if(!"".equals(ssnE)) {
+			logHtgEE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			}
 			logHtgEE.setBatchId(tch.getBatchId());
 			logHtgEE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgEE.setHeaderId(tch.getTimecardHeaderId());
-			logHtgEE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 			logHtgEE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logHtgEE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
