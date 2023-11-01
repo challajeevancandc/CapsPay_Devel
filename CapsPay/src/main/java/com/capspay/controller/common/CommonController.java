@@ -247,6 +247,7 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 				token=authResponse.getAccessToken();
+				commonDao.saveScheduleJobLog(params, "ENCY-TOKEN",authResponse.getEncryptedAccessToken());
 				Long propertyUniqueId=0L;
 				if(!"".equals(propertyId)){
 				propertyUniqueId=Long.valueOf(propertyId);
