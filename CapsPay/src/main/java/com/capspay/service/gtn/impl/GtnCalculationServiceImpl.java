@@ -1412,22 +1412,23 @@ import com.capspay.dao.common.CommonDao;
 							// TODO Auto-generated catch block
 							e.printStackTrace();
 						}
-					}
-					eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
+					}					
 					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
 						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {
 							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
-							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+" SSN " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - Pennsylvania State Tax was not overriden");
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+"SSN: " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - Pennsylvania State Tax was not overriden");
 						}
 					} else if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("36-000-975772-CITY-000")) {
 						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {
 							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
-							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+" SSN " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - New York City Tax was not overriden");
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+"SSN: " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - New York City Tax was not overriden");
 						}
+					} else {
+						eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 					}					
 				}				
 			}			
