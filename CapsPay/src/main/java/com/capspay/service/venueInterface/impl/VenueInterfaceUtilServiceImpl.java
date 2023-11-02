@@ -144,7 +144,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Transactional (propagation = Propagation.REQUIRED)
 	public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
-		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueTimecards");		
 		List<Map<String, String>> results = new ArrayList<>();
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
