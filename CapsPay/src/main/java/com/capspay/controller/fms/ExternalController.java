@@ -2011,23 +2011,30 @@ public class ExternalController extends ErrorHandlingController {
 		}else {
 			try {
 				if(i9FormData!=null) {
-					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
-					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
-						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-					}else {						
-						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
-				        if(!valid) {
-				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
-						}			        
-					}
-					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
-						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
-						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-					}
+					if(CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
+						eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
+						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+						if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+							String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						}else {						
+							boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
+					        if(!valid) {
+					        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+							}			        
+						}
+						if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+							String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+						}
+					}else {
+						//tc review log when isSkipped 1
+						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+						batchDao.saveFileReviewLog(fileInputId, "I9_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						return eorEmpMappingDto;
+					}					
 				}				
 			}catch(Exception e) {
 				String addMsg = eorEmployeeDataDto.getMessage();
@@ -2075,9 +2082,16 @@ public class ExternalController extends ErrorHandlingController {
 			
 			try {
 				if(w4FormData!=null) {
-					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
-					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					if(CommonUtil.nullCheck(w4FormData.getIsSkipped()) == 0) {
+						eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
+						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					}else {
+						//tc review log when isSkipped 1
+						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+						batchDao.saveFileReviewLog(fileInputId, "W4_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						return eorEmpMappingDto;
+					}					
 				}				
 			}catch(Exception e) {
 				EorEmployeeMappingDataDto eorEmpMappingDto1 = new EorEmployeeMappingDataDto();
@@ -2205,25 +2219,26 @@ public class ExternalController extends ErrorHandlingController {
 	 		 // when I9 is not null	 		
 			try {
 				if(i9FormData!=null) {
-					if(CommonUtil.nullCheck(i9FormData.getIsSkipped())==0) {
-					if(i9FormData.getEmployeeStatus() == null) {
-						eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
-		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,user.toString());
-		 				return eorEmpMappingDto;
-					}
-					else if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
-		 				eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
-		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
-		 				return eorEmpMappingDto; 
-		 			 }
-					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
-					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					if(CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
+						if(i9FormData.getEmployeeStatus() == null) {
+							eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
+			 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,user.toString());
+			 				return eorEmpMappingDto;
+						}
+						else if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
+			 				eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
+			 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
+			 				return eorEmpMappingDto; 
+			 			 }
+						eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
+						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
 					else {
 						//tc review log when isSkipped 1
 						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-						 batchDao.saveFileReviewLog(fileInputId, "I9:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());	
+						 batchDao.saveFileReviewLog(fileInputId, "I9_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						 return eorEmpMappingDto;
 					}
 				}	
 				
@@ -2286,15 +2301,16 @@ public class ExternalController extends ErrorHandlingController {
 			
 			try {
 				if(w4FormData!=null) {
-					if(CommonUtil.nullCheck(w4FormData.getIsSkipped())==0) {
-					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
-					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-				}else {
-					//tc review log when isSkipped 1
-					 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-					 batchDao.saveFileReviewLog(fileInputId, "W4:isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
-				}
+					if(CommonUtil.nullCheck(w4FormData.getIsSkipped()) == 0) {
+						eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
+						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					}else {
+						//tc review log when isSkipped 1
+						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
+						 batchDao.saveFileReviewLog(fileInputId, "W4_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						 return eorEmpMappingDto;
+					}
 				}
 			}catch(Exception e) {
 				String noteMsg = "";
