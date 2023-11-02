@@ -146,7 +146,7 @@ public class ReviewFilesUploadService {
 					batchLst=batchDao.getStudioFileInputIds(batchId);
 					commonDao.saveAPILog(methodName, step,"batch list for "+batchId + "size - "+batchLst.size()+"|"+batchLst.get(0), updateUser+"");
 					for(int fileInputId : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
+						commonDao.saveAPILog(methodName, step,"File uploaded failed to Studio+ for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
 						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 						failCount += 1;
@@ -220,7 +220,7 @@ public class ReviewFilesUploadService {
 				}catch (final Exception e) {
 					batchLst=batchDao.getFileInputIds(batchId);
 					for(int fileInputId : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
+						commonDao.saveAPILog(methodName, step,"File uploaded failed to IPCP for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
 						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
@@ -228,7 +228,7 @@ public class ReviewFilesUploadService {
 					batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
 					
 					subject = "File upload failed for batch - " + batchId;
-					msg.append("Hi,\n\nReview files upload to Studio+ failed for below mentioned reasons.")
+					msg.append("Hi,\n\nReview files upload to IPCP failed for below mentioned reasons.")
 							.append("\n");
 					msg.append(e.getMessage());
 					msg.append("\n\nThanks\nCapsPay Team");
