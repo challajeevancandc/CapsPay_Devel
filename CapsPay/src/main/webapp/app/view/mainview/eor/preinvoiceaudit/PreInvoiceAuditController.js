@@ -1153,7 +1153,7 @@ onSaveAutoClick : function() {
 			store.getAt(index).commit();			
 		}
 					
-    	if(errors > 0 && isInvoiceTotalMismatch == 1){       
+    	if(errors > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){       
             message.push("Invoice Group "+invoiceGrpId+" has Invoice Total Mismatch error. Please check.");
             Ext.Msg.show({
 			title : 'Warning',
@@ -1249,7 +1249,7 @@ onSaveAutoClick : function() {
 			store.getAt(index).commit();			
 		}
 					
-    	if(errors > 0 && isInvoiceTotalMismatch == 1){       
+    	if(errors > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){       
             message.push("Invoice Group "+invoiceGrpId+" has Invoice Total Mismatch error. Please check.");
             Ext.Msg.show({
 			title : 'Warning',
