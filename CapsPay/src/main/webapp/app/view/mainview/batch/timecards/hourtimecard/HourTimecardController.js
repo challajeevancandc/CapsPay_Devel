@@ -349,6 +349,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('recalculateFringeButton').enable();
 			}
 		}
+		for(var i=0;i<hourcardDetail.hourTimecardGrossList.length;i++){
+				if(hourcardDetail.hourTimecardGrossList[i].occupationCode.substring(0,2)  == 'EO'){
+					me.lookupReference('taxOverrideButton').show();
+					break;
+			}else{
+			        me.lookupReference('taxOverrideButton').hide();
+		}
+		}
 	},
 
 	loadDetail : function(hourcardDetail) {
@@ -1687,17 +1695,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									workListController.onRefreshBtnClick();
 								}
 							}
-						}	for(var i=0;i<hourcardDetail.hourTimecardGrossList.length;i++){
-								if(hourcardDetail.hourTimecardGrossList[i].occupationCode.substring(0,2)  == 'EO'){
-									var timecardHeaderId = hourcardDetail.hourTimecardGrossList[i].timecardHeaderId;
-									var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
-									var taxOverrideWindowController = taxOverrideWindow.getController();
-									taxOverrideWindowController.loadGridData(timecardHeaderId);
-									break;
-							}else{
-							        me.lookupReference('taxOverrideButton').hide();
 						}
-						}	
 					}
 				} catch (ex) {
 					// set compute flag to auto refresh timecard screen
@@ -2569,11 +2567,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			} else {
 				me.lookupReference('updateButton').disable();
 				me.lookupReference('deleteButton').disable();
-			}
-			if(hourcardGrossRecord.data.occupationCode.substring(0,2) == 'EO'){
-				me.lookupReference('taxOverrideButton').show();
-			}else{
-				me.lookupReference('taxOverrideButton').hide();
 			}
 		}
 	},
