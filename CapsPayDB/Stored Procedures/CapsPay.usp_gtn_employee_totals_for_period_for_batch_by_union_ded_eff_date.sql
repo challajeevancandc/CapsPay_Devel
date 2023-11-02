@@ -62,7 +62,7 @@ AS
 							 scale_rate.Is_Presumed_Salary,
 
 							 scale_rate.Presumed_Salary,
-							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
+							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -122,7 +122,7 @@ AS
 							 scale_rate.Is_Presumed_Salary,
 
 							 scale_rate.Presumed_Salary,
-							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
+							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
 
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
@@ -183,7 +183,7 @@ AS
 
 							 scale_rate.Is_Presumed_Salary,
 							 scale_rate.Presumed_Salary,
-							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
+							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tce.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
 
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
@@ -249,7 +249,7 @@ AS
 							 scale_rate.Is_Presumed_Salary,
 
 							 scale_rate.Presumed_Salary,
-							IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
+							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tco.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -297,7 +297,7 @@ AS
 			(
 			    SELECT *
 			    FROM #tmp_gross_lines_one
-			    WHERE Work_Start_Date_Partition = 1
+			    WHERE Work_Start_Date_Partition = 1 AND is_fringeable = 1
 			    UNION ALL
 			    SELECT *
 			    FROM #tmp_gross_lines_one
