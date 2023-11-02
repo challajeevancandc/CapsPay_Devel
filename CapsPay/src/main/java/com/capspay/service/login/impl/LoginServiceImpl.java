@@ -21,7 +21,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.login.LoginDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.login.ForgotPasswordDto;
@@ -62,16 +61,12 @@ public class LoginServiceImpl implements LoginService {
 	@Autowired
 	Environment environment;
 	
-	@Autowired
-	CommonDao commonDao;
-	
 	public static String oktaExpireDate;
 	
 	
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
-		commonDao.saveAPILog("verifyUserCredentials", "Start", userName,userName );
 		UserDto userDto = loginDao.getUserByUserName(userName);
 		
 		if (userDto != null) {
@@ -130,7 +125,6 @@ public class LoginServiceImpl implements LoginService {
 
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
 		try {
-		commonDao.saveAPILog("verifyUserOktaCredentials", "Start", "Entered","" );
 		logger.info("loginServiceImpl -> verifyUserOktaCredentials");
 		logger.info("acessToken in verifyUserOktaCredentials" +acessToken);
 		System.out.println("acessToken :  " +  acessToken);
@@ -161,10 +155,8 @@ public class LoginServiceImpl implements LoginService {
 		logger.info("queueStatus in verifyUserOktaCredentials : " + queueStatus);
         
 		if(usersList!=null && usersList.size()>0) {
-			commonDao.saveAPILog("verifyUserOktaCredentials", "UsersList", "size more than zero","" );
-        	for (String ut : usersList) {
-        		commonDao.saveAPILog("verifyUserOktaCredentials", "Loop", ut,"" );
-				userDto = loginDao.getUserByUserName(ut);
+			for (String ut : usersList) {
+        		userDto = loginDao.getUserByUserName(ut);
 			
 			if (userDto == null) {
 				errorCount = errorCount + 1;

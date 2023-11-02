@@ -38,7 +38,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.login.AuthDto;
 import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.LoginCredentialsDto;
@@ -70,9 +69,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	
 	@Autowired
 	Environment environment;
-	
-	@Autowired
-	CommonDao commonDao;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -122,7 +118,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
 		String accessToken = oktaReq.getAccessToken();
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
-		commonDao.saveAPILog("oktaValidate", "userDto", "User details retrieved","" );
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -132,7 +127,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		session.setAttribute(ApplicationConstants.SECURED_TOKEN, accessToken);
 		session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
 		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
-		commonDao.saveAPILog("oktaValidate", "END", "success","" );
 		return userDto;
 	}
 
