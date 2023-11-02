@@ -58,14 +58,6 @@ IF ISNULL(@P_User_Id,0)=0
         pay_sheet_reprint_id BIGINT,
         reissued_check_detail VARCHAR(500),
         is_negative SMALLINT
-            DEFAULT 0,
-        is_adjustment SMALLINT
-            DEFAULT 0,
-        is_reissued_from SMALLINT
-            DEFAULT 0,
-        is_reissued_to SMALLINT
-            DEFAULT 0,
-        Is_Paper_Less TINYINT,
         PRIMARY KEY (table_id)
     );
 
@@ -94,8 +86,7 @@ IF ISNULL(@P_User_Id,0)=0
         pay_sheet_id,
         ps_payment_id,
         pay_sheet_reprint_id,
-        is_negative,
-        Is_Paper_Less
+        is_negative
     )
     SELECT DISTINCT
            ig.Invoice_Group_Id,
@@ -118,8 +109,7 @@ IF ISNULL(@P_User_Id,0)=0
                          )
                ELSE
                    0
-           END AS Is_negative,
-           ISNULL(ps.Is_Paper_Less, 0) AS Is_Paper_Less
+           END AS Is_negative
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -145,25 +135,6 @@ IF ISNULL(@P_User_Id,0)=0
           AND NOT (ISNULL(tcha.Is_Void_Check, 0) = 1)
     ORDER BY 1 DESC;
 
-    --	look for re-issue detail (reissue from...)	
-    UPDATE #tmp_scr_keys
-    SET is_reissued_from = 1,
-        reissued_check_detail = 'Re-issue of original check ' + CAST(sheetReprint.Check_Number AS VARCHAR) + ' dated '
-                                + ISNULL(FORMAT(sheetReprint.Pay_Date, 'MM/dd/yyyy'), '')
-    FROM #tmp_scr_keys
-        INNER JOIN CapsPay.Ps_Pay_Sheet sheetReprint
-            ON #tmp_scr_keys.pay_sheet_reprint_id = sheetReprint.Pay_Sheet_Id
-               AND sheetReprint.Is_Deleted = 0;
-
-    --	look for re-issue detail (reissued to...)	
-    UPDATE #tmp_scr_keys
-    SET is_reissued_to = 1,
-        reissued_check_detail = 'Re-issued on check ' + CAST(sheetReprint.Check_Number AS VARCHAR) + ' dated '
-                                + ISNULL(FORMAT(sheetReprint.Pay_Date, 'MM/dd/yyyy'), '')
-    FROM #tmp_scr_keys
-        INNER JOIN CapsPay.Ps_Pay_Sheet sheetReprint
-            ON #tmp_scr_keys.pay_sheet_id = sheetReprint.Pay_Sheet_Reprint_Id
-               AND sheetReprint.Is_Deleted = 0;
 
     --	pay sheet keys table
     INSERT #tmp_scr_keys_ps
@@ -450,12 +421,6 @@ IF ISNULL(@P_User_Id,0)=0
                      #tmp_scr_keys_ps.is_adjustment
                  ) AS Is_negative,
            CASE
-               WHEN #tmp_scr_keys_ps.pay_sheet_reprint_id IS NOT NULL THEN
-                   1
-               ELSE
-                   0
-           END AS Is_reissue,
-           CASE
                WHEN payment.Payment_Type = 'C' THEN
                    ISNULL(payment.Amount, 0)
                ELSE
@@ -480,19 +445,16 @@ IF ISNULL(@P_User_Id,0)=0
                AND tcha.Is_Deleted = 0
     WHERE (
               ISNULL(tcha.Timecard_Header_Id, 0) = 0
-              OR payment.Payment_Status = 'V'
           );
 
     SELECT pay_sheet_id,
            Is_negative,
-           Is_reissue AS Is_reissue,
            SUM(ISNULL(Check_amount,0)) AS Check_amount,
            SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
     INTO #tmp_scr_chk_dep
     FROM #tmp_scr_chk
     GROUP BY pay_sheet_id,
-             Is_negative,
-             Is_reissue
+             Is_negative
 
     --  Final resultset
     --  aggregate keys based on level of detail
@@ -523,8 +485,7 @@ IF ISNULL(@P_User_Id,0)=0
                    chk.Deposit_amount
                ELSE
                    0
-           END AS Deposit_amount,
-           #tmp_scr_keys.is_reissued_to AS Is_reissued_to
+           END AS Deposit_amount
     INTO #tmp_scr
     FROM #tmp_scr_keys
         LEFT JOIN
@@ -800,7 +761,7 @@ IF ISNULL(@P_User_Id,0)=0
     DROP TABLE IF EXISTS #tmp_scr_chk_seq;
     DROP TABLE IF EXISTS #tmp_wd;
     DROP TABLE IF EXISTS #tmp_min_max_work_dates
-
+	
 END;
 
 GO
