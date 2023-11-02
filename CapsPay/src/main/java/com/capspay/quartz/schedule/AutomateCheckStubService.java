@@ -111,6 +111,11 @@ public class AutomateCheckStubService {
 							}
 							File AdhocCheckFile = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/",
 									checkstubFmsDto.getCheckNumber() + ".pdf");
+							
+							if(checkstubFmsDto.getIsOverride() && !AdhocCheckFile.exists()) {
+								commonDao.saveScheduleJobLog(paramId, jobType, "Adhoc Check File not available");
+								continue;
+							}
 							if(!AdhocCheckFile.exists()) {
 							Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 							if (reportMap.containsKey("ERROR")) {
@@ -127,6 +132,8 @@ public class AutomateCheckStubService {
 									checkstubFmsDto.getCheckNumber() + ".jprint");
 							JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
 									resultFile.getAbsolutePath());
+							}else {
+								commonDao.saveScheduleJobLog(paramId, jobType, "Adhoc Check File available");
 							}
 							FileDataVO fileDetailsVo = new FileDataVO();
 							fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
