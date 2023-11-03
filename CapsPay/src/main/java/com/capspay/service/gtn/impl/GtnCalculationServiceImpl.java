@@ -1405,7 +1405,7 @@ import com.capspay.dao.common.CommonDao;
 					if(CommonUtil.nullCheck(taxOverrideAmount.getTcTaxOverrideId()) != 0) {
 						TaxOverride taxOverrideTable = null;
 						taxOverrideTable = commonDao.getEntityById(TaxOverride.class, taxOverrideAmount.getTcTaxOverrideId());
-						taxOverrideTable.setCalculatedTax(eorTaxList.getTaxAmount());
+						taxOverrideTable.setGtnTaxAmount(eorTaxList.getTaxAmount()); 
 						try {
 							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
 						} catch (Exception e) {

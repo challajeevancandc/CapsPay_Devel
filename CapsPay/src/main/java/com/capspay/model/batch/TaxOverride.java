@@ -34,7 +34,7 @@ public class TaxOverride implements Serializable {
 	private Integer updateUser;
 
 	@Column(name = "Calculated_Tax")
-	private BigDecimal calculatedTax;
+	private BigDecimal gtnTaxAmount;
 	
 	@Column(name = "Is_Deleted")
 	private Integer isDeleted;
@@ -83,12 +83,14 @@ public class TaxOverride implements Serializable {
 		return serialVersionUID;
 	}
 
-	public BigDecimal getCalculatedTax() {
-		return calculatedTax;
+	
+
+	public BigDecimal getGtnTaxAmount() {
+		return gtnTaxAmount;
 	}
 
-	public void setCalculatedTax(BigDecimal calculatedTax) {
-		this.calculatedTax = calculatedTax;
+	public void setGtnTaxAmount(BigDecimal gtnTaxAmount) {
+		this.gtnTaxAmount = gtnTaxAmount;
 	}
 
 	public Integer getIsDeleted() {
