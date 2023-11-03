@@ -3774,15 +3774,31 @@ try {
 			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				throw new Exception(ApplicationConstants.EmptySource);
 			}
-			if("CapsPayOne".equalsIgnoreCase(source)) {
+			
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not a Valid Source");
+			}
+			
+			if(CommonUtil.nullCheck(projectId)==0){
+				throw new Exception("Project Id cannot be null or empty");
+			}
+			if(SourceUtil.getSourceByValue(7).equalsIgnoreCase(source)) {
 				isExternalUser = 1;
 	         }else {
 	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
 	         }
+			if(CommonUtil.nullCheck(projectLocationId)==0) {
+				projectLocationId = null;
+			}
 			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
 			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
 			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId,isExternalUser);
-			return projectLocationDtoList;
+			if(projectLocationDtoList != null && projectLocationDtoList.size()>0) {
+				return projectLocationDtoList;
+			}else {
+				throw new Exception("No Locations Avaliable");
+			}
+			
 		}
 
 	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
