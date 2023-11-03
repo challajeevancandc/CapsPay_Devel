@@ -171,6 +171,7 @@ import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.Sources;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -4652,10 +4653,9 @@ try {
 		}
 		
 		@RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody TimecardDetailsResponseDto getTimecardDetails(
-				@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
+		public @ResponseBody TimecardDetailsResponseDto getTimecardDetails(	@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
 			TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
-
+			
 			GetTimecardDetailsParams[] valEnums = GetTimecardDetailsParams.values();
 			Set<String> vals = getTimecardDetailsParams.keySet();
 			for (String val : vals) {
@@ -4670,16 +4670,18 @@ try {
 					throw new Exception(val + " is incorrect Parameter");
 				}
 			}
-
+			StringBuilder tcHeaderIds = new StringBuilder();
 			StringBuilder msg = new StringBuilder();
 			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
-			Long timecardHeaderId = null;
+			List<Long> timecardHeaderIds = null;
+			Long batchId = null;
 			String source = null;
 			Integer updateUser = null;
 
 			try {
-				timecardHeaderId = (Long) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString());
+				timecardHeaderIds = (List<Long>) getTimecardDetailsParams.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+				batchId = ((Integer) getTimecardDetailsParams.get(DeleteTimecardsParams.batchId.toString())).longValue();
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
@@ -4687,12 +4689,18 @@ try {
 			}
 
 			try {
-				if (CommonUtil.nullCheck(timecardHeaderId) == 0 || "".equals(CommonUtil.nullCheck(source))
-						|| CommonUtil.nullCheck(updateUser) == 0) {
-					throw new Exception("timecardHeaderId, source and updateUser are required fields");
+				if ((timecardHeaderIds != null && timecardHeaderIds.size() <= 0)  || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
+					throw new Exception("batchid, timecardHeaderId, source and updateUser are required fields");
+				}
+				if(!SourceUtil.checkSource(source)) {
+					throw new Exception("Not valid source");
+				}
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					tcHeaderIds.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
 				}
 
-				msg.append("timecardHeaderIds :").append(timecardHeaderId);
+				msg.append("timecardHeaderIds :").append(tcHeaderIds.toString());
 				msg.append("\nsource : ").append(source);
 				msg.append("\nupdateUser : ").append(updateUser);
 
@@ -4703,18 +4711,20 @@ try {
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
-				timecardDetailsResponseDto = timecardService.getTimcardDetails(timecardHeaderId);
+				String details = null;
+				details = timecardService.getTimcardDetails(batchId, tcHeaderIds.toString());
+				timecardDetailsResponseDto.setIsSuccess(1);
+				timecardDetailsResponseDto.setTimecardDetails(details);
 
 				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardDetailsResponseDto));
 
 			} catch (Exception e) {
+				timecardDetailsResponseDto.setIsSuccess(0);
+				timecardDetailsResponseDto.setTimecardDetails(e.getMessage());
 				payrollInput.setException(e.getMessage());
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-				throw new Exception(e.getMessage());
 			}
-			if (payrollInput.getPayrollInputId() != null) {
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-			}
+			
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			return timecardDetailsResponseDto;
 		}
 		

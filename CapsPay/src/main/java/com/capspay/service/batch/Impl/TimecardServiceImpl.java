@@ -99,6 +99,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -1245,9 +1246,11 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 	
 	@Override
-	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
-		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
-		timecardDetailsResponseDto = timecardDao.getTimcardDetails(timecardHeaderId);
-		return timecardDetailsResponseDto;
+	public String getTimcardDetails(Long batchId, String timecardHeaderIds) throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Map<String, Object> result = new HashMap<String, Object>();
+		result = timecardDao.getTimcardDetails(batchId, timecardHeaderIds);
+		String details = mapper.writeValueAsString(result.get("details"));
+		return details;
 	}
 }
