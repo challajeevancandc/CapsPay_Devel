@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			align : 'right',
 			minWidth : 125,
-			dataIndex : 'calculatedTax'
+			dataIndex : 'gtnTaxAmount'
 		},{
 			text : 'Tax Override Id',
 			hidden : true,

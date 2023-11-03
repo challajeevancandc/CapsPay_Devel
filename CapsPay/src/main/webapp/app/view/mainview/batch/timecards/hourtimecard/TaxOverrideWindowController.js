@@ -103,6 +103,7 @@
 						selectedData.taxTypeId = gridData[i].data.taxTypeId;
 						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
 						selectedData.updateUser = Helper.getLoginUserId();
+						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
 				        listSelectedData.push(selectedData);
 				}else{
 				    if(gridData[i].data.taxOverrideAmount !=0){
@@ -111,6 +112,7 @@
 						selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
 						selectedData.taxTypeId = gridData[i].data.taxTypeId;
 						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
+						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
 						selectedData.updateUser = Helper.getLoginUserId();
 						listSelectedData.push(selectedData);	
 				}
