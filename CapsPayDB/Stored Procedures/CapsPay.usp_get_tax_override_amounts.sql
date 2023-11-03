@@ -41,7 +41,7 @@ BEGIN
            ISNULL(tax.Description, '') AS description,
            ISNULL(overtc.Tax_Override_Amount, 0) AS taxOverrideAmount,
            ISNULL(overtc.Timecard_Header_Id, 0) AS timecardHeaderId,
-           ISNULL(overtc.Calculated_Tax, 0.00) AS calculatedTax,
+           ISNULL(overtc.Calculated_Tax, 0.00) AS gtnTaxAmount,
            ISNULL(ct.netAmount, 0.00) AS netAmount
     FROM CapsPay.Tc_Tax_Override overtc
         JOIN CapsPay.Pr_Tax_Type tax
@@ -60,7 +60,7 @@ BEGIN
            0 AS taxOverrideAmount,
            @P_Timecard_Header_Id AS timecardHeaderId,
            0.00 AS netAmount,
-		   0.00 AS taxWithHeld
+		   0.00 AS gtnTaxAmount
     FROM CapsPay.Pr_Tax_Type tax
     WHERE Tax_Type_Id IN ( 4529, 4535, 4575, 4573, 4579, 4583, 4600, 4611, 4615, 4721, 4619, 4621, 4626, 4724, 4726,
                            4964, 4998, 4969, 4967, 5000, 5027, 5034, 5030, 5040, 5077, 5079, 5042, 5059, 5064, 5073,
