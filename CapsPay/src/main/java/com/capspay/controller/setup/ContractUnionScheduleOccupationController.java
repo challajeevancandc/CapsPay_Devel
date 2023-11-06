@@ -76,7 +76,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		logger.info("contractUnionScheduleOccupationController -> deleteContractUnionScheduleOccupation");
 		contractUnionScheduleOccupationDto = encodeClassList(new TypeReference<List<ContractUnionScheduleOccupationDto>>(){}, contractUnionScheduleOccupationDto);
 		String deleteStatus=this.contractUnionScheduleOccupationService.deleteContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 

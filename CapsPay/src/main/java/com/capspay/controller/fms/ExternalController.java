@@ -1144,7 +1144,7 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				errorMessage = "Direct Deposit information updated successfully";
 			}
-			return errorMessage;
+			return escapeHtml(errorMessage);
 		} catch (Exception e) {
 			//payrollInput.setException(e.getLocalizedMessage());
 			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();

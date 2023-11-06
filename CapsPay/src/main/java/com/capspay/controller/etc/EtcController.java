@@ -700,7 +700,7 @@ public class EtcController extends ErrorHandlingController {
 			} else {
 				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
 			}
-			return errorMessage;
+			return escapeHtml(errorMessage);
 		} catch (Exception e) {
 			throw e;
 		}

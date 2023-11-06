@@ -444,7 +444,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		logger.info("CostGroupDetailController -> deleteCostGroupDetails");
 		costGroupDetailDto = encodeClassList(new TypeReference<List<CostGroupDetailDto>>(){}, costGroupDetailDto);
 		String deleteStatus=this.costGroupDetailService.deleteCostGroupDetails(costGroupDetailDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	@RequestMapping(value = "/costGroupDetailController/deleteCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -452,7 +452,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		logger.info("CostGroupDetailController -> deleteCostGroupOverheadType");
 		costGroupOverHeadDto = encodeClassList(new TypeReference<List<CostGroupOverHeadDto>>(){}, costGroupOverHeadDto);
 		String deleteStatus=this.costGroupDetailService.deleteCostGroupOverheadType(costGroupOverHeadDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	
