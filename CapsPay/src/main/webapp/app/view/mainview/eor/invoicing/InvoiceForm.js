@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		type : 'hbox'
 	},
 	defaults : {
-		margin : '0 0 0 10',
+		margin : '5 0 0 10',
 		labelSeparator : '',
 		labelAlign : 'top'
 	},
