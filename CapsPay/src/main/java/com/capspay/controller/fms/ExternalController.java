@@ -4686,18 +4686,17 @@ try {
 					throw new Exception(val + " is incorrect Parameter");
 				}
 			}
-			StringBuilder tcHeaderIds = new StringBuilder();
 			StringBuilder msg = new StringBuilder();
 			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
-			List<Long> timecardHeaderIds = null;
+			Long timecardHeaderId = null;
 			Long batchId = null;
 			String source = null;
 			Integer updateUser = null;
 
 			try {
-				timecardHeaderIds = (List<Long>) getTimecardDetailsParams.get(DeleteTimecardsParams.timecardHeaderIds.toString());
-				batchId = ((Integer) getTimecardDetailsParams.get(DeleteTimecardsParams.batchId.toString())).longValue();
+				timecardHeaderId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderIds.toString())).longValue();
+				batchId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.batchIds.toString())).longValue();
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
@@ -4705,18 +4704,16 @@ try {
 			}
 
 			try {
-				if ((timecardHeaderIds != null && timecardHeaderIds.size() <= 0)  || "".equals(CommonUtil.nullCheck(source))
+				if ("".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw new Exception("batchid, timecardHeaderId, source and updateUser are required fields");
+					throw new Exception("batchid, source and updateUser are required fields");
 				}
 				if(!SourceUtil.checkSource(source)) {
 					throw new Exception("Not valid source");
 				}
-				for (int i = 0; i < timecardHeaderIds.size(); i++) {
-					tcHeaderIds.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
-				}
-
-				msg.append("timecardHeaderIds :").append(tcHeaderIds.toString());
+				
+				msg.append("batchId :").append(batchId);
+				msg.append("\ntimecardHeaderId :").append(timecardHeaderId);
 				msg.append("\nsource : ").append(source);
 				msg.append("\nupdateUser : ").append(updateUser);
 
@@ -4728,7 +4725,7 @@ try {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
 				String details = null;
-				details = timecardService.getTimcardDetails(batchId, tcHeaderIds.toString());
+				details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
 				timecardDetailsResponseDto.setIsSuccess(1);
 				timecardDetailsResponseDto.setTimecardDetails(details);
 

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -1246,11 +1247,67 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 	
 	@Override
-	public String getTimcardDetails(Long batchId, String timecardHeaderIds) throws Exception {
+	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
-		result = timecardDao.getTimcardDetails(batchId, timecardHeaderIds);
-		String details = mapper.writeValueAsString(result.get("details"));
-		return details;
+		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
+		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId);
+		List<Object> distDates = tcDetails.stream().map(o -> o.get("workStartDate")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> dateWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object date : distDates) {
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> tcDetail : tcDetails) {
+				if(date.equals(tcDetail.get("workStartDate"))){
+					distData.add(tcDetail);
+				}
+			}
+			dateWiseList.add(distData);
+		}
+		
+		
+		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : dateWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			Object workStartDate = list.get(0).get("workStartDate");
+			Object occCode = list.get(0).get("occCode");
+			res.put("timecardHeaderID", tcHeaderId);
+			res.put("workStartDate", workStartDate);
+			res.put("occCode", occCode);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+				ls.remove("workStartDate");
+				ls.remove("occCode");
+			}
+			res.put("htgPayCodeDetails", list);
+			dateWiseResults.add(res);
+		}
+		
+		List<Object> distTcHeaderIds = dateWiseResults.stream().map(o -> o.get("timecardHeaderID")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> headerWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object tcHeaderId : distTcHeaderIds){
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> dateWiseResult : dateWiseResults) {
+				if(tcHeaderId.equals(dateWiseResult.get("timecardHeaderID"))){
+					distData.add(dateWiseResult);
+				}
+			}
+			headerWiseList.add(distData);
+		}
+		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : headerWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			res.put("timecardHeaderID", tcHeaderId);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+			}
+			res.put("timecardDayDetails", list);
+			headerWiseResults.add(res);
+		}
+		
+		result.put("timecardHeaderDetails", headerWiseResults);
+		String outResult = mapper.writeValueAsString(result);
+		return outResult;
 	}
 }

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -31,7 +32,6 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
-import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
@@ -625,12 +625,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Map<String, Object> getTimcardDetails(Long batchId, String timecardHeaderIds) {
+	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId) {
 		Map<String, Object> params = new HashMap<String, Object>();
-		Map<String, Object> tcDetails = new HashMap<String, Object>();
-		params.put("targetBatchId", batchId);
-		params.put("sourceBatchId", timecardHeaderIds);
-		tcDetails = sessionTemplate.selectOne("timecardSqlMap.getTimcardDetails", params);
+		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
+		params.put("batchId", batchId);
+		params.put("timecardHeaderId",timecardHeaderId);
+		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
 		return tcDetails;
 	}
 }
