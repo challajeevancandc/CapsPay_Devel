@@ -118,35 +118,31 @@ BEGIN
     PRINT 'Already Exists';
 END;
 
+DECLARE @P_Report_id INT =
+        (
+            SELECT Report_Id
+            FROM CapsPay.Rp_Report
+            WHERE Report_Name = 'Automation Ingestion Payload'
+                  AND Report_Code = 'TJ_TIMECARD_CREATION_PAYLOAD'
+                  AND Is_Deleted = 0
+        );
+
+DECLARE @P_Param_id INT =
+        (
+            SELECT Param_Id
+            FROM CapsPay.Rp_Param
+            WHERE Param_Name = 'p_Batch'
+                  AND Is_Deleted = 0
+        );
 IF NOT EXISTS
 (
     SELECT 1
-    FROM CapsPay.Rp_Report
-    WHERE Report_Name IN ( 'Automation Ingestion Payload' )
-          AND Report_Code IN ( 'TJ_TIMECARD_CREATION_PAYLOAD' )
+    FROM CapsPay.Rp_Report_Param
+    WHERE Report_Id = @P_Report_id
+          AND Param_Id = @P_Param_id
           AND Is_Deleted = 0
 )
 BEGIN
-
-
-    DECLARE @P_Report_id INT =
-            (
-                SELECT Report_Id
-                FROM CapsPay.Rp_Report
-                WHERE Report_Name = 'Automation Ingestion Payload'
-                      AND Report_Code = 'TJ_TIMECARD_CREATION_PAYLOAD'
-                      AND Is_Deleted = 0
-            );
-
-    DECLARE @P_Param_id INT =
-            (
-                SELECT Param_Id
-                FROM CapsPay.Rp_Param
-                WHERE Param_Name = 'p_Batch'
-                      AND Is_Deleted = 0
-            );
-
-
     INSERT INTO CapsPay.Rp_Report_Param
     (
         Report_Id,
