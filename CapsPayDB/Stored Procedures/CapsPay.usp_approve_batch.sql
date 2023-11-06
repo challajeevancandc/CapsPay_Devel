@@ -913,8 +913,7 @@ AS
         BEGIN
             SELECT error_message
             FROM   @V_Error_Msg;
-
-            RETURN;
+     
         END;
 			 END 
 			 ELSE
