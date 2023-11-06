@@ -2613,33 +2613,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				    var count =0;
 				    var invGrpIdList = [{}];
 				    invGrpIdList.length = 0;
+					var errorMsg = "Cannot APPROVE batch(es) due to invalid statuses (Errored, Running, Queue, and Processed-CP), Auto Check Print batch(es), and/or Reissue batch(es)";
                     var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for(var i = 0; i < selectedRecord.length; i++){
-					if(selectedRecord[i].data.invoiceGroupStatus != 'Processed' ){
-						Ext.Msg.alert('Error', "Can not approve batch in "+ selectedRecord[i].data.invoiceGroupStatus + " status");	
-					}else if(selectedRecord[i].data.isAutoMode == 'Y'){
-						Ext.Msg.alert('Error', "Can not approve auto check print batch");
-					}else if(selectedRecord[i].data.batchType  == "Reissue-Checks"){
-						Ext.Msg.alert('Error', "Can not approve Re-issue batch");
-					}else if(selectedRecord[i].data.approvalStatus == 'Approved'){
-						Ext.Msg.alert('Error', "Can not approve batch that is already approved");
-					}else{
+					if(selectedRecord[i].data.isAutoMode != 'Y' && selectedRecord[i].data.invoiceGroupStatus != 'Processed-cp(H)'&& selectedRecord[i].data.invoiceGroupStatus.toUpperCase() != "QUEUE" &&
+					   selectedRecord[i].data.batchType  != "Reissue-Checks" && selectedRecord[i].data.invoiceGroupStatus.toUpperCase() != "RUNNING" && selectedRecord[i].data.approvalStatus != 'Approved' && selectedRecord[i].data.invoiceGroupStatus != 'Errored' ){
 						invGrpIdList[i] = selectedRecord[i].id;
 						count++;
-					}
-				}if(count== selectedRecord.length){
-					var getApproveStore = me.getStore('saveApproved');
-				    getApproveStore.getProxy().setExtraParams({
-					updateBy : Helper.getLoginUserId(),
-					invoiceGroupIdList : invGrpIdList
-				    });
-				    getApproveStore.load(function(records, operation, success) {
-						if (success) {
-							me.onRefreshBtnClick();
 						}
-				    });
-				
-				    }
+				   } if(count== selectedRecord.length){
+						var getApproveStore = me.getStore('saveApproved');
+					    getApproveStore.getProxy().setExtraParams({
+						updateBy : Helper.getLoginUserId(),
+						invoiceGroupIdList : invGrpIdList
+					    });
+					    getApproveStore.load(function(records, operation, success) {
+							if (success) {
+								me.onRefreshBtnClick();
+							}
+					    });
+					    }else{
+							Helper.showMessage('Error',errorMsg, null, Ext.MessageBox.ERROR);
+					}
 			  }
 			  		
 });

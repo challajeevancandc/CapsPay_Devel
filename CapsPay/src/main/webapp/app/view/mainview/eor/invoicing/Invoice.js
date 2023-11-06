@@ -613,115 +613,136 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			items : [{
 				xtype : 'button',
 				text : 'Clear',
-				handler : 'onClearBtnClick'
+				handler : 'onClearBtnClick',
+				margin : '0 0 0 0'
 			},  {
 				xtype : 'button',
 				text : 'UnFinalize',
 				reference : 'btnUnFinalize',
+					margin : '0 0 3 0',
 //				hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),
 				handler : 'onUnFinalizeBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Remap Fringes',
 				reference : 'btnRemapFringes',
+				margin : '0 0 3 0',
 				handler : 'onRemapFringesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Regenerate Reports',
 				reference : 'btnRegenerateReports',
+				margin : '0 0 3 0',
 //				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || (!Permission.getIsMasterAdmin())) ? false : true,
 				handler : 'onRegenerateReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Taxes',
 				reference : 'btnAujustTaxes',
+				margin : '0 0 3 0',
 //				hidden : Permission.isUserAuthorized("InvoiceAdjustTaxes", null),
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Deductions',
 				reference : 'btnAujustDeductions',
+				margin : '0 0 3 0',
 //				hidden : Permission.isUserAuthorized("InvoiceAdjustDeductions", null),
 				handler : 'onAdjustDeductionsBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Billing',
 				reference : 'btnAdjustBilling',
+				margin : '0 0 3 0',
 				// hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
 				handler : 'onAdjustBillingBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Display Reports',
+				margin : '0 0 3 0',
 				reference : 'btnInvoiceDisplayReports',
 				handler : 'onDisplayReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Print Checks',
 				reference : 'btnPrintChecks',
+				margin : '0 0 3 0',
 				// hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
 				handler : 'onPrintChecksBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Print Reports',
 				reference : 'btnPrintReports',
+				margin : '0 0 3 0',
 				handler : 'onPrintReportsBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Export Reports',
 				reference : 'btnExportReports',
+				margin : '0 0 3 0',
 				handler : 'onExportReportsBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Upload Invoice',
 				reference : 'btnUploadInvoice',
+				margin : '0 0 3 0',
 				handler : 'onUploadInvoiceBtnClick'
 			},{
 				xtype : 'button',
 				text : 'Notes',
 				reference : 'btnNotes',
 				iconCls : 'note-icon',
+				margin : '0 0 3 0',
 //				hidden : (!Permission.isUserAuthorized("Invoicing", null) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onNotesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Hold from GL',
 				reference : 'holdFromGLBtn',
+				margin : '0 0 3 0',
 				/* hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null), */
 				handler : 'onHoldfromGLBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
+				margin : '0 0 3 0',
 				handler : 'onRefreshBtnClick'
 			},{
 				xtype : 'button',
 				text : 'Upload',
 				reference : 'uploadFileRef',
+				margin : '0 0 3 0',
 				handler : 'onUploadBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'COD',
 				reference : 'achDebitBtn',
+				margin : '0 0 3 0',
 				handler : 'onACHDebitBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Unclick COD',
 				reference : 'achDebitBtnUnclick',
+				margin : '0 0 3 0',
 				handler : 'onACHDebitBtnUnClick'
 			}, {
 				xtype : 'button',
 				text : 'Funds Received',//1816
 				reference : 'achDebitApprovedBtn',
+				margin : '0 0 3 0',
 				handler : 'onACHDebitApprovedBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'ACH Debit Notes',
 				reference : 'achDebitNoteBtn',
+				margin : '0 0 3 0',
 				handler : 'onACHDebitNoteBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Approve',
 				reference : 'approvebtn',
+				margin : '0 0 3 0',
 				handler : 'onApproveBtnClick'
 			},{
 		        xtype: 'form',
