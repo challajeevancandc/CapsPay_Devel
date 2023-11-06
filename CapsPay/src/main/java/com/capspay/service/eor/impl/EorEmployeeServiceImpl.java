@@ -1079,7 +1079,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						for(Integer empIds:eorEmployeeIds) {
 							if(!empIds.equals(employeeId)) {
 						eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
-						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						eorEmployeeEmergencyContact.setEorEmployeeId(empIds);
 						eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
 						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
@@ -1099,7 +1099,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					for(Integer empIds:eorEmployeeIds) {
 						if(!empIds.equals(employeeId)) {
 					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
-					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+					eorEmployeeEmergencyContact.setEorEmployeeId(empIds);
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
