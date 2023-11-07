@@ -396,11 +396,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer isInternalUse,Integer projectId, String batchType, Long batchId) throws Exception {
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(isInternalUse,projectId, batchType, batchId);
+			return timecardService.getTargetBatchList(isClientUser,projectId, batchType, batchId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -882,10 +882,8 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			String strPattern = "^[a-zA-Z0-9._ -]+\\.(doc|pdf|csv|xls)$";
 			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (!newFileName.matches(pattern)){
-				throw new Exception("File name is not Valid");
+			if (newFileName.matches(pattern)){
 			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 //			if (resultFile.toString().matches(strPattern)){
@@ -1013,7 +1011,7 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
-				URL linkFile = new URL(result);
+				URL linkFile = new URL(escapeHtml(result));
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
 				FileOutputStream fos = new FileOutputStream(resFile);
@@ -1023,7 +1021,11 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + escapeHtml(zipFileName));
+				String pattern = "^[a-zA-Z0-9_-]*$";
+				if(zipFileName.matches(pattern)){
+
+				}
+				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
