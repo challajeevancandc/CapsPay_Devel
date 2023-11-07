@@ -4695,8 +4695,8 @@ try {
 			Integer updateUser = null;
 
 			try {
-				timecardHeaderId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderIds.toString())).longValue();
-				batchId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.batchIds.toString())).longValue();
+				timecardHeaderId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString())).longValue();
+				batchId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.batchId.toString())).longValue();
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
