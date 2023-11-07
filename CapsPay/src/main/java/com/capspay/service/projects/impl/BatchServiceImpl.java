@@ -389,7 +389,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
 		} catch (java.text.ParseException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Save/Update Batch", "Parse error : "+batchDto.getBatchId() ,userId.toString());
 		}
 		int days;
 		if(arraivalTime>=16) {
