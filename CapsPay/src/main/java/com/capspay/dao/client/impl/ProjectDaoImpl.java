@@ -413,7 +413,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
 		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("clienttId", searchProjectEmployeeDto.getClientId());
+		param.put("clientId", searchProjectEmployeeDto.getClientId());
 		param.put("projectId", searchProjectEmployeeDto.getProjectId());
 		param.put("firstName", searchProjectEmployeeDto.getFirstName());
 		param.put("lastName", searchProjectEmployeeDto.getLastName());
