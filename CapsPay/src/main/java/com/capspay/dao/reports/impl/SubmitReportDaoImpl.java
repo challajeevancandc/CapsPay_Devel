@@ -88,7 +88,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			if(sql.get(0)== null)
 			{
 				sourceSql = ApplicationConstants.EMPTY_STRING;
-				defaultSql= ApplicationConstants.EMPTY_STRING;;
+				defaultSql= ApplicationConstants.EMPTY_STRING;
 			}
 			else
 			{
@@ -152,18 +152,26 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				}
 				
 			} else {
-				ReportParamsDto params = new ReportParamsDto();
-				params.setSourceSql(sourceSql);
-				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
+			//	ReportParamsDto params = new ReportParamsDto();
+			//	params.setSourceSql(sourceSql);
+				Map<String,Object> sourceParam=new HashMap<String,Object>();
+				sourceParam.put("reportCode",reportCode);
+				sourceParam.put("prmID",parameterId);
+				sourceParam.put("resultType","S");
+				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceDefaultParamValues", sourceParam);
 				
 				if (StringUtils.isNotBlank(defaultSql)) {
 					ParamsComboDto paramsCombo = new ParamsComboDto();
 					for (ParamsComboDto paramsComboDto : paramsComboDtos) {
 						paramsCombo = new ParamsComboDto();
 						BeanUtils.copyProperties(paramsCombo, paramsComboDto);
-						ReportParamsDto defaultParam = new ReportParamsDto();
-						defaultParam.setDefaultSql(defaultSql);
-						defaultValue = sessionTemplate.selectOne("reportSqlMap.getDefaultSqlData", defaultParam);
+					//	ReportParamsDto defaultParam = new ReportParamsDto();
+					//	defaultParam.setDefaultSql(defaultSql);
+						Map<String,Object> defaultParam=new HashMap<String,Object>();
+						defaultParam.put("reportCode",reportCode);
+						defaultParam.put("prmID",parameterId);
+						defaultParam.put("resultType","D");
+						defaultValue = sessionTemplate.selectOne("reportSqlMap.getSourceDefaultParamValues", defaultParam);
 						paramsCombo.setDefaultValue(defaultValue);
 						detailParamsComboDtos.add(paramsCombo);
 					}
