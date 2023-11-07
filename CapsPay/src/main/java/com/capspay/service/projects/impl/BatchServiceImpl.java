@@ -384,6 +384,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId, userId);
 		Calendar cal = Calendar.getInstance();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		commonDao.saveAPILog(methodName, "Save/Update Batch", "Arrival Time from getAutomateBatchDetails"+batchDto.getArrivalTime() ,userId.toString());
 		int arraivalTime = Integer.parseInt(batchDto.getArrivalTime().split(":")[0]);
 		try {
 			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
