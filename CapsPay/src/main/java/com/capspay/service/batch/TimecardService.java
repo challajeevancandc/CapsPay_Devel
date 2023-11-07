@@ -37,7 +37,7 @@ public interface TimecardService {
 	
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer isInternalUse,Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception;
 	

@@ -2226,7 +2226,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 			var batchId = batchCmb.getValue();
 			var batchType = batchCmb.getSelectedRecord().get('batchType');
-
+            var isInternalUse = Helper.isClientUser()?0:1;
 			var timecardGrid = me.lookupReference('timecardGrid');
 			var selectedIds = "";
 			var count = 0;
@@ -2253,6 +2253,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 			var targetBatchStore = moveTimecardViewController.getStore('targetedBatchComboList');
 			targetBatchStore.getProxy().setExtraParams({
+				'isInternalUse' : Helper.isClientUser()?0:1,
 				'projectId' : Helper.getProjectId(),
 				'batchId' : batchId,
 				'batchType' : batchType,
