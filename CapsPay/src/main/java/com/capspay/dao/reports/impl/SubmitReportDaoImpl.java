@@ -158,7 +158,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				sourceParam.put("reportCode",reportCode);
 				sourceParam.put("prmID",parameterId);
 				sourceParam.put("resultType","S");
-				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceDefaultParamValues", sourceParam);
+				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceParamValues", sourceParam);
 				
 				if (StringUtils.isNotBlank(defaultSql)) {
 					ParamsComboDto paramsCombo = new ParamsComboDto();
@@ -171,7 +171,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 						defaultParam.put("reportCode",reportCode);
 						defaultParam.put("prmID",parameterId);
 						defaultParam.put("resultType","D");
-						defaultValue = sessionTemplate.selectOne("reportSqlMap.getSourceDefaultParamValues", defaultParam);
+						defaultValue = sessionTemplate.selectOne("reportSqlMap.getDefaultParamValues", defaultParam);
 						paramsCombo.setDefaultValue(defaultValue);
 						detailParamsComboDtos.add(paramsCombo);
 					}
