@@ -152,6 +152,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			crewTimecardService.crewcardCalculationWithPresumedSalary(crewTimecardHeaderDto.getTimecardHeaderId());
 			Integer result = -1;
+			timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
