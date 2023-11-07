@@ -735,26 +735,13 @@ public class TimecardController extends ErrorHandlingController {
 		}	
 	}
 
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId,
-			String batchType, Long batchId) throws Exception {
-		logger.info("TimecardController -> getTargetBatchList");
-		try {
-			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
+@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer isInternalUse,Integer projectId, String batchType, Long batchId) throws Exception {
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(isInternalUse,projectId, batchType, batchId);
+			return timecardService.getTargetBatchList(isClientUser,projectId, batchType, batchId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
