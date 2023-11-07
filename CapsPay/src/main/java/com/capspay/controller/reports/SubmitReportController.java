@@ -1648,7 +1648,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			System.out.println("fileReferenceId : "  + fileReferenceId);
 			if(fileReferenceId == null) {
 				//generate report and get file ref id
-				fileReferenceId = escapeHtml(automateCheckStubService.processCheckstubGenerateAutomation(checkNumber, eorEmployeeId));
+				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(escapeHtml(checkNumber), eorEmployeeId);
 				if(fileReferenceId != null && fileReferenceId.contains(ApplicationConstants.CAPS_FILE)) {
 					result.put("isFMSFile", "false");
 					result.put("auditReportId", fileReferenceId.split("#")[1]);
