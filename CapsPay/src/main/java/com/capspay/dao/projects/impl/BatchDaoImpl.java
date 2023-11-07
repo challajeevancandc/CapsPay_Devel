@@ -456,16 +456,23 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<PayrollInputDataDto> getI9PayrollInputDataByBatchId(Long batchId) {
+	public List<PayrollInputDataDto> getI9PayrollInputDataForCreateRequest(Long batchId) {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
 		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9PayrollInputDataByBatchId", batchId);
 		return employeeFormDDData;
 	}
 	
 	@Override
-	public List<PayrollInputDataDto> getW9PayrollInputDataByBatchId(Long batchId) {
+	public List<PayrollInputDataDto> getW9PayrollInputDataForCreateRequest(Long batchId) {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
 		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9PayrollInputDataByBatchId", batchId);
+		return employeeFormDDData;
+	}
+		
+	@Override
+	public List<PayrollInputDataDto> getW9PayrollInputDataForUpdateRequest(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9PayrollInputDataForUpdateRequest", batchId);
 		return employeeFormDDData;
 	}
 }

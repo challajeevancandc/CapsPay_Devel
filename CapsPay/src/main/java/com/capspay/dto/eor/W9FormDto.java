@@ -28,6 +28,7 @@ public class W9FormDto implements Serializable{
 	private Integer isLOIReceived;
 	private Integer isLOISignature;
 	private Integer isIRSReceived;
+	private Integer is1065TRFReceived;
 	private String comments;
 	private OnboardingEorEmployeeCorporationDto onboardingEorEmployeeCorporationDto;
 
@@ -197,6 +198,14 @@ public class W9FormDto implements Serializable{
 
 	public void setIsIRSReceived(Integer isIRSReceived) {
 		this.isIRSReceived = isIRSReceived;
+	}
+
+	public Integer getIs1065TRFReceived() {
+		return is1065TRFReceived;
+	}
+
+	public void setIs1065TRFReceived(Integer is1065trfReceived) {
+		is1065TRFReceived = is1065trfReceived;
 	}
 
 	public String getComments() {
