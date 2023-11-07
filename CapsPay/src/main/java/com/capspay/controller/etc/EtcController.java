@@ -294,7 +294,7 @@ public class EtcController extends ErrorHandlingController {
 				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
 			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
-			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+etcReportParams.getCheckNumber()+".pdf");
+			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
 				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
 				fos.close();

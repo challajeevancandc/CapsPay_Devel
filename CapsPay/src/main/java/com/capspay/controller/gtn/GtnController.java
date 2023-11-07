@@ -953,7 +953,7 @@ public class GtnController  extends ErrorHandlingController {
 				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);				
 				fileName = zipFileName;
 			}
-			return fileName;
+			return escapeHtml(fileName);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception("Error while uploading file");
@@ -966,9 +966,9 @@ public class GtnController  extends ErrorHandlingController {
 		logger.debug("Inside  downloadFileInDrive");
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
-		}	
+		}
 		try { 
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName);
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			InputStream inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");

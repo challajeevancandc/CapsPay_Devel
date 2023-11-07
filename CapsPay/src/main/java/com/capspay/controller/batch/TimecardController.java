@@ -882,11 +882,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (!newFileName.matches(pattern)){
-				throw new Exception("File name is not Valid");
-			}
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + ".pdf");
 			resultFile.createNewFile();
 			final FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
@@ -1019,7 +1015,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + escapeHtml(zipFileName));
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
