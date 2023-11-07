@@ -3,7 +3,9 @@ GO
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
-(@P_Timecard_Header_Id BIGINT)
+@P_Batch_Id BIGINT,
+@P_Timecard_Header_Id BIGINT
+
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -18,7 +20,7 @@ BEGIN
                    ISNULL(sch.Occ_Code, '')
            END AS occCode,
            'ST' AS htgPayCode,
-           SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
+           SUM(ISNULL(tcg.G_Hours, 0)) AS [hours],
            SUM(ISNULL(tcg.G_Gross, 0)) AS gross
     FROM CapsPay.vw_Tc_Timecard_Gross tcg
         INNER JOIN CapsPay.Tc_Timecard_Header tch
