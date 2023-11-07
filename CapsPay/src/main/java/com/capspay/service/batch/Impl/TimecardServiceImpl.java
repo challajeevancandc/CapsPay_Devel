@@ -670,9 +670,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
+	public List<BatchComboDto> getTargetBatchList(Integer isInternalUse,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getTargetBatchList");
-		return timecardDao.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
+		return timecardDao.getTargetBatchList(isInternalUse,projectId, batchType, batchId);
 	}
 
 	@Override
