@@ -391,13 +391,21 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			commonDao.saveAPILog(methodName, "Save/Update Batch", "Parse error : "+batchDto.getBatchId() ,userId.toString());
 		}
 		int days;
-		if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY){
-			days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY ? 3 : 2;
-		}else {
-			if(arraivalTime>=16) {
-				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 4 : 2;
+		if(arraivalTime>=16) {
+			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
+				days=4;
+			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
+				days=3;
 			}else {
-				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 3 : 1;			
+				days=2;
+			}
+		}else {
+			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
+				days=3;
+			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
+				days=2;
+			}else {
+				days=1;
 			}
 		}
 		cal.add(Calendar.DATE, days);
