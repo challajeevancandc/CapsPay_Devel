@@ -406,7 +406,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			},
 			failure : function(response) {
 				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
+					//Ext.Msg.alert('Error', response.responseText);
+					Helper.showMessage('Error', response.responseText, null, Ext.MessageBox.ERROR);
 				} else {
 					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
