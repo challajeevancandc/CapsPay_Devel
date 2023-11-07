@@ -27,7 +27,8 @@ public class ErrorHandlingController {
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
-				|| ex.getMessage().toLowerCase().contains("unexpected")) {
+				|| ex.getMessage().toLowerCase().contains("unexpected")
+				|| ex.getMessage().contains("Required request parameter")) {
 			return ApplicationConstants.INTERNAL_ERROR;
 		}
 		return ex.getLocalizedMessage();
