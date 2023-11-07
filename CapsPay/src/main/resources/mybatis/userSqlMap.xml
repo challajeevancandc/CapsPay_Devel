@@ -570,10 +570,11 @@ SELECT
 	
 	</update>
 	<select id="getValidToken" parameterType="java.util.Map" resultType="java.util.Map">
-	select TOP 1 DATEDIFF(hour, Valid_From,GETUTCDATE()) AS hours,Property_Value AS token,External_App_Property_Id AS propertyId from CapsPay.External_App_Properties with(NOLOCK)
-	where External_App_Name =#{appName}
-	and External_App_Id =#{appId}
-	order by External_App_Property_Id desc;
+	SELECT  DATEDIFF(HOUR, Valid_From,GETUTCDATE()) AS hours,Property_Value AS token,External_App_Property_Id AS propertyId 
+	FROM CapsPay.External_App_Properties WITH(NOLOCK)
+	WHERE External_App_Name =#{appName}
+	AND	External_App_Id =#{appId}
+	AND is_deleted=0;
 	</select>
 	
 	<select id="getUserMappedRoles" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserRolesMappingDto">
