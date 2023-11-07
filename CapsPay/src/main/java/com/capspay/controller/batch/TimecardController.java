@@ -882,10 +882,9 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			String strPattern = "^[a-zA-Z0-9._ -]+\\.(doc|pdf|csv|xls)$";
 			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (!newFileName.matches(pattern)){
-				throw new Exception("File name is not Valid");
+			if (newFileName.matches(pattern)){
+				System.out.println("Valid File Path ");
 			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 //			if (resultFile.toString().matches(strPattern)){
