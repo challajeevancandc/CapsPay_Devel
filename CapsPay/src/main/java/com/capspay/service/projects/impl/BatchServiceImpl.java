@@ -388,6 +388,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
 		} catch (java.text.ParseException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveAPILog(methodName, "Save/Update Batch", "Parse error : "+batchDto.getBatchId() ,userId.toString());
 		}
 		int days;
@@ -399,6 +400,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}else {
 				days=2;
 			}
+			cal.add(Calendar.DATE, days);
 		}else {
 			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
 				days=3;
@@ -408,7 +410,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				days=1;
 			}
 		}
-		cal.add(Calendar.DATE, days);
 		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
