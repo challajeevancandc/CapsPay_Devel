@@ -333,5 +333,7 @@ SELECT
 		JOIN CapsPay.Cl_Client cl on cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
 		WHERE ig.invoice_group_id = #{invoiceGroupId};
 	</select>
-
+<select id="getSourceDefaultParamValues" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
+		EXEC CapsPay.usp_get_source_default_param_values #{reportCode},#{prmID},#{resultType}
+</select>
 </mapper>
