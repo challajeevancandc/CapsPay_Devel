@@ -190,6 +190,8 @@ public class ApplicationConstants {
 	public static final String INVALID_EMPLOYEETYPEID="employeeTypeId is invalid/not existing";
 	public static final String EOR_EMPLOYEE_FOUND=" EOR Employee with the combination ssn,eorId and employeeTypeId already exists";
 	public static final String invalidDateFormat = "EstimatedWrapDate should be in 'yyyy-MM-dd' format";
+	public static final String Source = "S";
+	public static final String Default = "D";
 	
 
 
