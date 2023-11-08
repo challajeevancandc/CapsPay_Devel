@@ -385,25 +385,28 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Calendar cal = Calendar.getInstance();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		int arraivalTime = Integer.parseInt(batchDto.getArrivalTime().split(":")[0]);
-
-		if(arraivalTime>=16) {
-			try {
-				cal.setTime(sdf.parse(batchDto.getArrivalDate()));
-			} catch (java.text.ParseException e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			}
-			int days;
-			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
-				days=3;
-			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
-				days=2;
-			}else {
-				days=1;
-			}
-			cal.add(Calendar.DATE, days);
-			batchDto.setDueDate(sdf.format(cal.getTime()));
+		try {
+			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
+		} catch (java.text.ParseException e) {
+			commonDao.saveAPILog(methodName, "Save/Update Batch", "Parse error : "+batchDto.getBatchId() ,userId.toString());
 		}
-		
+		int days;
+		if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY){
+			days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY ? 3 : 2;
+		}else {
+			if(arraivalTime>=16) {
+				if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.THURSDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY) {
+					days = 4;
+				}else {
+					days = 2;
+				}
+				
+			}else {
+				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 3 : 1;			
+			}
+		}
+		cal.add(Calendar.DATE, days);
+		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
