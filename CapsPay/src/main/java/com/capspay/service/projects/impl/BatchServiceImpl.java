@@ -4,8 +4,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -382,31 +380,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "BatchServiceImpl -> automateSaveOrUpdateBatch "+payrollId ,userId.toString());
 		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId, userId);
-		Calendar cal = Calendar.getInstance();
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		int arraivalTime = Integer.parseInt(batchDto.getArrivalTime().split(":")[0]);
-		try {
-			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
-		} catch (java.text.ParseException e) {
-			commonDao.saveAPILog(methodName, "Save/Update Batch", "Parse error : "+batchDto.getBatchId() ,userId.toString());
-		}
-		int days;
-		if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY){
-			days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY ? 3 : 2;
-		}else {
-			if(arraivalTime>=16) {
-				if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.THURSDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY) {
-					days = 4;
-				}else {
-					days = 2;
-				}
-				
-			}else {
-				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 3 : 1;			
-			}
-		}
-		cal.add(Calendar.DATE, days);
-		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
