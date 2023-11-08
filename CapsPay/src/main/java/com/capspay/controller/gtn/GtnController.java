@@ -31,6 +31,7 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
+import org.jfree.util.Log;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -969,7 +970,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		String pattern = "^[a-zA-Z0-9_-]*$";
 		if (fileName.matches(pattern)){
-			String s = "";
+			Log.info("Valid File Name");
 		}
 		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
