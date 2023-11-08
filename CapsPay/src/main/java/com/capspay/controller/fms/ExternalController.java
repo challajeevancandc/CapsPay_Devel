@@ -2537,6 +2537,7 @@ public class ExternalController extends ErrorHandlingController {
 					 eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto); 
 				 }else {
 					 batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee is skipped due to, there was no CORP information provided"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+					 return;
 				 }
 		    	 if(w9FormData.getIsLOIReceived() == 1) {
 		    		 eorEmployeeDataDto.setIsLOIReceived(1);
