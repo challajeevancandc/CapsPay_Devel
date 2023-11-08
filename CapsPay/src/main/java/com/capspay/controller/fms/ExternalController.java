@@ -1364,6 +1364,9 @@ public class ExternalController extends ErrorHandlingController {
 //									 			String i9SSNCheck = CommonUtil.checkSSNIsValidOrNot(i9FormData.getSsn());
 //									 			String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 //								 				ssnList.add(i9FormData.getSsn());										 			
+									 			if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+									 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+									 			}
 									 			if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpType()).equals(ApplicationConstants.EMPTY_STRING) ) {
 									 				this.createW9Employee(w9FormData, i9FormData, fileInputId, batchId);
 									 			}else {
@@ -1385,6 +1388,9 @@ public class ExternalController extends ErrorHandlingController {
 								 		w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 								 		packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
 								 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
+								 		if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+							 				batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+							 			}
 								 		if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
 								 			this.updateW9Employee(w9FormData, fileInputId, batchId);
 								 		}else {
@@ -4972,7 +4978,7 @@ try {
 				}				
 			 }			 
 		 }else if(w9EmpMappingDto == null){
-			 batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : CORP employee doesn't exist", batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+			 batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : CORP employee doesn't exist"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 		 }
 	}
 } 
