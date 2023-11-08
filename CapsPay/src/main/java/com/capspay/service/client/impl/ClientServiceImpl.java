@@ -183,6 +183,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "SOUC", "Entering into the client service"+clientDto.getClientId(),clientDto.getUpdateUser().toString());
 		try {
+			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
+			if(isAmCustomerNum == 0) {
+				throw new Exception("Client number already exists. Please enter another Client Number");
+				
+			}
 			Client client = new Client();
 			boolean clientNameChanged = false;
 			// check for Concurrency Control
@@ -263,11 +268,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setIsAllowSpecialCharacterTKValues(0);
 			} else {
 				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
-			}
-			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
-			if(isAmCustomerNum == 0) {
-				throw new Exception("Client number already exists. Please enter another Client Number");
-				
 			}
 			
 			client.setUpdateDatetime(new Date());
