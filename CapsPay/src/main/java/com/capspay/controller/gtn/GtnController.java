@@ -1022,7 +1022,6 @@ public class GtnController  extends ErrorHandlingController {
 		InputStream inputStream = null;
 		String pattern = "^[a-zA-Z0-9_-]*$";
 		if (fileName.matches(pattern)){
-			throw new Exception("Invalid File name");
 		}
 		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
