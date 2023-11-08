@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -122,7 +123,7 @@ public class UploadFileToS3Service {
 		try {
 			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
-				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+				URL url = new URL(StringEscapeUtils.escapeHtml(generatePreSignedURLResponseVO.getPresignedUrl()));
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
