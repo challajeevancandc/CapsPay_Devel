@@ -157,7 +157,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				Map<String,Object> sourceParam=new HashMap<String,Object>();
 				sourceParam.put("reportCode",reportCode);
 				sourceParam.put("prmID",parameterId);
-				sourceParam.put("resultType","S");
+				sourceParam.put("resultType",ApplicationConstants.Source);
 				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceParamValues", sourceParam);
 				
 				if (StringUtils.isNotBlank(defaultSql)) {
@@ -170,7 +170,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 						Map<String,Object> defaultParam=new HashMap<String,Object>();
 						defaultParam.put("reportCode",reportCode);
 						defaultParam.put("prmID",parameterId);
-						defaultParam.put("resultType","D");
+						defaultParam.put("resultType",ApplicationConstants.Default);
 						defaultValue = sessionTemplate.selectOne("reportSqlMap.getDefaultParamValues", defaultParam);
 						paramsCombo.setDefaultValue(defaultValue);
 						detailParamsComboDtos.add(paramsCombo);
