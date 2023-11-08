@@ -1052,6 +1052,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
 					//hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
+					var collectiveMeal = me.lookupReference('mp1Units').getValue() + "/" + me.lookupReference('mp2Units').getValue();
+					hourcardGross.set('isMealCon', collectiveMeal);
 
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
@@ -1312,12 +1314,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return false;
 		}
 		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399' &&  me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP==1){
-					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0 && me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 0) {
+					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0) {
 						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
 						me.lookupReference('mp1Units').focus();
+						return false;
+					}
+					if(me.lookupReference('mp2Units').getValue() == null || me.lookupReference('mp2Units').getValue() < 0){
+						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
 						me.lookupReference('mp2Units').focus();
 						return false;
-				}
+					}
 			}
 
 		if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
@@ -1439,6 +1445,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('calculateRateField').setValue(me.defaultPayRate);
 		me.lookupReference('expenseLocationField').hide();
 		me.lookupReference('expenseLocationField').setValue('');
+		me.lookupReference('mp1Units').hide();
+		me.lookupReference('mp2Units').hide();
+		
 	},
 	setDefaultValues : function(isUpdateClick, isSaveAsNewClick) {
 //		Helper.showProgressWin('Loading...', 'Please wait...');
@@ -2155,7 +2164,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('mp1Units').reset();
 							me.lookupReference('mp2Units').hide();
 							me.lookupReference('mp2Units').reset();
-					}
+						}
+						if(payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1){
+							me.lookupReference('mealPenalty').show();
+						}else{
+							me.lookupReference('mealPenalty').hide();
+						}
 
 						if (payTypeRecord[0].isShowLocation == 1) {
 							me.lookupReference('expenseLocationField').show();
