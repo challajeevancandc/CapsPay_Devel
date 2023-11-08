@@ -970,7 +970,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		String pattern = "^[a-zA-Z0-9_-]*$";
 		if (fileName.matches(pattern)){
-			Log.info("Valid File Name");
+			throw new Exception("valid File");
 		}
 		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
