@@ -4741,7 +4741,7 @@ try {
 					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
 
 					deleteTimecardResponse.setIsSuccess(
-							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 1 : 0);
+							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
 					deleteTimecardResponse
 							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
 									: "Timecards deleted successfully");
