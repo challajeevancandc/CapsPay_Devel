@@ -1942,8 +1942,7 @@ public class ExternalController extends ErrorHandlingController {
 			eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
 			eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
 			eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeType())) ? "" : i9FormData.getEmployeeType() );
-			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
-			eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
+			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());			
 			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
 			eorEmployeeDataDto.setGender(emptyString.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
 			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
@@ -1967,6 +1966,7 @@ public class ExternalController extends ErrorHandlingController {
 				eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
 				eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 				eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+				eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
 				eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
@@ -2053,6 +2053,9 @@ public class ExternalController extends ErrorHandlingController {
 				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
 				eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
+				if(!eorEmployeeDataDto.getSource().equals("TTCO")) {
+					eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
+				}
 				if(!eorEmployeeDataDto.getSource().equals("IPCP")) {
 					eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
 					eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
