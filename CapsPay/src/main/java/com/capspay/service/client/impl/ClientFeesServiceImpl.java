@@ -122,10 +122,10 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	} 
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(final Integer feeTypeId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(final Integer feeTypeId, Integer clientId) throws Exception {
 		try {
 			logger.info("ClientFeesServiceImpl -> getClientFeeEffectiveDateList");
-			return clientFeesDao.getClientEffectiveDateList(feeTypeId);
+			return clientFeesDao.getClientEffectiveDateList(feeTypeId,clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

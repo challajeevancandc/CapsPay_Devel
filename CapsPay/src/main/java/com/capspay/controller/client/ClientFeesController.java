@@ -87,10 +87,10 @@ public class ClientFeesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientFeesController/getClientFeeEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId) throws Exception {
+	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId, Integer clientId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeeEffectiveDateList");
 		try {
-			return clientFeesService.getClientFeeEffectiveDateList(feeTypeId);
+			return clientFeesService.getClientFeeEffectiveDateList(feeTypeId,clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

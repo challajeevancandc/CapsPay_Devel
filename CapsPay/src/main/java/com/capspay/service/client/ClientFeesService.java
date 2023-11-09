@@ -13,6 +13,6 @@ public interface ClientFeesService {
 	
 	ClientFeesDto getclientDetails(Integer feeTypeId, String effectiveDate) throws Exception;
 	
-	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId) throws Exception;	
+	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId, Integer clientId) throws Exception;	
 
 }

@@ -13,7 +13,7 @@ public interface ClientFeesDao {
 	
 	ClientFees saveOrUpdateClientFees(ClientFees clientFees); 
 	ClientFeesDto getclientDetails(Integer feeTypeId, Date effectiveDate);
-	List<RulesEffectiveDateComboDto> getClientEffectiveDateList(Integer feeTypeId);
+	List<RulesEffectiveDateComboDto> getClientEffectiveDateList(Integer feeTypeId, Integer clientId);
     ClientFeesDto getclientExistingEffectiveDate(Integer feeTypeId, String effectiveDate);
     void updateExistingExpDate(Integer feeTypeId, String effectiveDate, String expiryDate);
 

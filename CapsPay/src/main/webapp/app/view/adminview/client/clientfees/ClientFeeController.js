@@ -43,7 +43,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 			// Load effective dated rows combo store
 			var clientFeeEfectiveDateComboStore = me.getStore('clientEfectiveDateComboList');
 			clientFeeEfectiveDateComboStore.getProxy().setExtraParams({
-				feeTypeId : selectedRecord.get('feeTypeId')
+				feeTypeId : selectedRecord.get('feeTypeId'),
+				clientId : selectedRecord.get('clientId')
 			}); 
 			clientFeeEfectiveDateComboStore.load(function(records, operation, success) {
 				if (success) {

@@ -58,13 +58,14 @@
 
     </select>
     
-    <select id="getClientEffectiveDateList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+    <select id="getClientEffectiveDateList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
     	SELECT 
     		row_number() OVER (ORDER BY effective_date DESC) AS id,
     		fee_type_id AS feeTypeId,
        		effective_date AS effectiveDate
 		FROM   capspay.Cl_Client_Fee
 		WHERE  fee_type_id = #{feeTypeId}
+		       AND client_id = #{clientId} 
 		       AND is_deleted=0
 		       AND Effective_Date IS NOT NULL
 		ORDER  BY
