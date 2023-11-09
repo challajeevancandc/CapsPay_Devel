@@ -5,7 +5,7 @@ CREATE TABLE CapsPay.API_Log
     Step VARCHAR(1000) NULL,
     Msg VARCHAR(MAX) NULL,
     Created_On DATETIME NULL,
-    Created_By INT NULL
+    Created_By VARCHAR(50) NULL
 ) ON [PRIMARY];
 GO
 ALTER TABLE [CapsPay].[API_Log]
