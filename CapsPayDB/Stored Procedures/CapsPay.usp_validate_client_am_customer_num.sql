@@ -18,7 +18,7 @@ BEGIN
               AND
               (
                   Am_Customer_Num = @P_Am_Customer_Num
-                  OR Client_Id = @cl_client_id
+                 -- OR Client_Id = @cl_client_id
               )
               AND Is_Active = 1
     )
@@ -47,7 +47,7 @@ BEGIN
     BEGIN
 
         SELECT 0;
-        RETURN;
+        --RETURN;
     END;
 
     ELSE
