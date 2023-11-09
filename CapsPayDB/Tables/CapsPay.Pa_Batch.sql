@@ -383,7 +383,7 @@ AS
            dd.Payroll_Input_Id
     FROM Inserted id
         INNER JOIN Deleted dd
-            ON id.Batch_Id != dd.Batch_Id
+            ON id.Batch_Id = dd.Batch_Id
     WHERE (
               ISNULL(dd.Project_Id, 0) != ISNULL(id.Project_Id, 0)
               OR ISNULL(dd.Office_Id, 0) != ISNULL(id.Office_Id, 0)
