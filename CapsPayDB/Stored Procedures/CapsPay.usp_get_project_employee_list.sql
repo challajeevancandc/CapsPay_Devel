@@ -31,6 +31,15 @@ BEGIN
                           END
                          );
 
+        DECLARE @j BIT = (CASE
+                              WHEN @P_Ssn IS NOT NULL
+                                   AND LEN(@P_Ssn) > 6 THEN
+                                  1
+                              ELSE
+                                  0
+                          END
+                         );
+
 
 
         SELECT DISTINCT
@@ -57,39 +66,35 @@ BEGIN
               (
                   @i = 0
                   OR (
-                         @P_Ssn IS NULL
-                         OR clemp.Ssn = @P_Ssn
-                     ) --ssn
-                     AND
-                     (
                          @P_Project_Id IS NULL
                          OR projemp.Project_Id = @P_Project_Id
                      )
                      AND
                      (
                          @P_First_Name IS NULL
-                         OR
-                         (
-                             clemp.First_Name = @P_First_Name
-                             AND clemp.Last_Name = @P_Last_Name
-                         )
+                         OR (clemp.First_Name = @P_First_Name)
+                     )
+                     AND
+                     (
+                         @P_Last_Name IS NULL
+                         OR (clemp.Last_Name = @P_Last_Name)
                      )
                      AND
                      (
                          @P_Last_Name IS NULL
                          OR
                          (
-                             clemp.First_Name = @P_First_Name
-                             AND clemp.Last_Name = @P_Last_Name
+                             clemp.Last_Name = @P_Last_Name
+                             AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
                          )
                      )
-					 AND 
-					 (
-                         @P_Last_Name IS NULL
+                     AND
+                     (
+                         @j = 0
                          OR
                          (
-                             clemp.Last_Name = @P_Last_Name
-                             AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn,4)
+                             RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
+                             AND clemp.Ssn = @P_Ssn
                          )
                      )
               );
