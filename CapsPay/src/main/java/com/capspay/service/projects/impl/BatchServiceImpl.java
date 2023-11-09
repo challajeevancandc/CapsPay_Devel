@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -40,7 +41,6 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
-import com.ibm.icu.math.BigDecimal;
 
 
 @Service(value = "batchService")
@@ -460,17 +460,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
 		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
 	}
-	
+
 	@Override
 	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
 		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
 		BatchDto details=null;
 		 if(CollectionUtils.isEmpty(detailsList)){
-			 throw new Exception("User is not authorised to create Batch");
+			 batchDto.setIsErrored(1);
+			 batchDto.setErrorMessage("User is not authorised to create Batch");
+			 return batchDto;
 		 }
 		 else {
 			 details=detailsList.get(0);
 		 }
+		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
+		if(isClientActive == null || isClientActive == 0 ) {
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("Client is Inactive.");
+			return batchDto;
+		}
 		 if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
         	 batchDto.setIsExternalUser(1);
          }else {
@@ -491,17 +499,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(isExisting) {
 				if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
 						&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
-					throw new Exception("Batch status can be either 'Open' or 'Unclaimed'");
+					batchDto.setIsErrored(1);
+					batchDto.setErrorMessage("Batch status can be either 'Open' or 'Unclaimed'");
+					return batchDto;
 				}else {
 					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(),details.getProjectName())) {
 						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
 						batchDto.setBatchDescription("Unclaimed batch for "+details.getProjectName());
 					}else {
-						throw new Exception ("Unclaimed batch is already existed for this project");
+						batchDto.setIsErrored(1);
+						batchDto.setErrorMessage("Unclaimed batch is already existed for this project");
+						return batchDto;
 					}
 				}
 			}else {
-				throw new Exception ("Enter Valid Batch Status");
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("Enter Valid Batch Status");
+				return batchDto;
 			}	
 		}
 		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) { 
@@ -565,11 +579,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return batchDto;
 	}
 	@Override
-	public String batchServiceValidations(BatchDto batchDto) throws Exception {
+	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", batchDto.getUpdateUser().toString());
 		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			 return ApplicationConstants.EmptySource;
+		}
+		if(!SourceUtil.checkSource(batchDto.getSource())) {
+			return "Not a Valid Source";
 		}
 		if(CommonUtil.nullCheck(batchDto.getBatchId())!=0){
 			Batch batch =commonDao.getEntityById(Batch.class, batchDto.getBatchId());

@@ -3601,75 +3601,68 @@ try {
 			}
 			return getContractTypeComboList;
 		}
-	 
-	 @RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody
-		BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
-		 batchDto = encodeClass(BatchDto.class, batchDto);
-		 	logger.info("fmsController -> saveOrUpdateBatch");
-			ObjectMapper mapper = new ObjectMapper();
-			BatchResponse response = new BatchResponse();
-	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
-	         PayrollInput payrollInput = new PayrollInput();
-			try {
 
-		 		 Gson gson = new Gson();
-		 		 String projectLocationPayload = gson.toJson(batchDto);		 
-		 		 payrollInput.setPayrollInput(projectLocationPayload);								
-		 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		 payrollInput.setPayrollInputSource(source);
-		 		 payrollInput.setPayrollInputType("BatchCreation");
-		 		 payrollInput.setIsErrored(0);
-		 		 payrollInput.setIsProcessed(0);
-
-		 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-		 		 batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
-		 		
-		 		//Batch Validations
-		 		String validationMessage = batchService.batchServiceValidations(batchDto);
-				if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
-					commonDao.saveAPILog(methodName, source, validationMessage, batchDto.getUpdateUser().toString());
-					response.setIsSuccess(0);
-					response.setMessage(validationMessage);
-					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-					return response;
-				}
-				//Setting Batch Default
-		 		batchDto = batchService.SetBatchDefaults(batchDto);
-				
-				Integer isClientActive = CommonUtil.nullCheck(batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId()));
-				if(isClientActive == null || isClientActive == 0 ) {
-					batchDto.setMessage("Client is Inactive.");
-					response.setIsSuccess(0);
-					response.setMessage(batchDto.getMessage());
-					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-                    commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                    return response;
-				}
-				
-				batchDto = batchService.saveOrUpdateBatch(batchDto);
-				
-				if(batchDto.getMessage() != null) {
-					response.setIsSuccess(0);
-					response.setMessage(batchDto.getMessage());
-				}else {
-					String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
-					response.setIsSuccess(1);
-					response.setMessage(msg);
-					response.setBatchId(batchDto.getBatchId());
-				}
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-			} catch (Exception e) {
-				response.setIsSuccess(0);
-				response.setMessage(e.getMessage());
-				payrollInput.setException(mapper.writeValueAsString(response));
+	@RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
+		batchDto = encodeClass(BatchDto.class, batchDto);
+		logger.info("fmsController -> saveOrUpdateBatch");
+		ObjectMapper mapper = new ObjectMapper();
+		BatchResponse response = new BatchResponse();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
+		String step = "CreateBatch";
+		PayrollInput payrollInput = new PayrollInput();
+		try {
+			if(CommonUtil.nullCheck(batchDto.getBatchId())>0){
+				step="UpdateBatch";
 			}
+			Gson gson = new Gson();
+			String projectLocationPayload = gson.toJson(batchDto);
+			payrollInput.setPayrollInput(projectLocationPayload);
+			payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+			payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType(step);
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-            return response;
+			batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
+
+			//Batch Validations
+			String validationMessage = batchService.batchServiceValidations(batchDto, step);
+			if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
+				commonDao.saveAPILog(methodName, step, validationMessage, batchDto.getUpdateUser().toString());
+				throw new Exception(validationMessage);
+			}
+			//Setting Batch Default
+			batchDto = batchService.SetBatchDefaults(batchDto);
+			if(batchDto.getIsErrored()==1){
+				commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), batchDto.getUpdateUser().toString());
+				throw new Exception(batchDto.getErrorMessage());
+			}
+			//Save or Update Batch
+			batchDto = batchService.saveOrUpdateBatch(batchDto);
+
+			if(batchDto.getMessage() != null) {
+				response.setIsSuccess(0);
+				response.setMessage(batchDto.getMessage());
+			}else {
+				String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
+				response.setIsSuccess(1);
+				response.setMessage(msg);
+				response.setBatchId(batchDto.getBatchId());
+			}
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+		} catch (Exception e) {
+			response.setIsSuccess(0);
+			response.setMessage(ApplicationConstants.INTERNAL_ERROR);
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+			payrollInput.setException(e.getMessage());
 		}
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		return response;
+	}
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
