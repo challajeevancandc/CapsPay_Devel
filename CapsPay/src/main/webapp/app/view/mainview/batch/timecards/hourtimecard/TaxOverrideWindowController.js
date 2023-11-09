@@ -106,7 +106,7 @@
 						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
 				        listSelectedData.push(selectedData);
 				}else{
-				    if(gridData[i].data.taxOverrideAmount !=0){
+				    if(gridData[i].data.taxOverrideAmount !=null){
 						var selectedData = {};
 						selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
 						selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
