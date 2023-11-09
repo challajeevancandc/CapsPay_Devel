@@ -1893,7 +1893,8 @@ AS
              is_negative_adjustment,
              CONVERT(DECIMAL(18, 2), SUM(a.leg_edu)) AS leg_edu,
 			 contractId,
-		     unionId
+		     unionId,
+			 a.Timecard_Header_Id
       INTO   #tmp_ded
       FROM   (--fringes
              SELECT     inv.invoice_num,
@@ -1912,7 +1913,8 @@ AS
                         isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,
                         0 AS leg_edu,
 						ucon.Contract_Id AS contractId,
-						ucon.Union_Local_Id AS unionId
+						ucon.Union_Local_Id AS unionId,
+						tch.Timecard_Header_Id
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1978,8 +1980,8 @@ AS
                          isnull(tcha.is_negative_adjustment, 0),
                          iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
 						 isnull(ucon.Contract_Id, max_tcg_sched_occ.contract_id) AS contractId,
-                         isnull(ucon.Union_Local_Id, max_tcg_sched_occ.union_local_id) AS unionId
-
+                         isnull(ucon.Union_Local_Id, max_tcg_sched_occ.union_local_id) AS unionId,
+						 tch.Timecard_Header_Id
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -2052,7 +2054,8 @@ AS
         a.schedule_occupation_id,
         is_negative_adjustment,
 		contractId,
-		unionId
+		unionId,
+		a.Timecard_Header_Id
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2093,7 +2096,8 @@ AS
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
                          tcg.is_negative_adjustment,
                          tcg.contract_id,
-                         tcg.union_local_id
+                         tcg.union_local_id,
+						 tcg.timecard_header_id
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
                    tcg.invoice_num,
@@ -2117,8 +2121,10 @@ AS
                    tcg.rate_group,
                    tcg.is_negative_adjustment,
                    tcg.contract_id,
-                   tcg.union_local_id) gross
+                   tcg.union_local_id,
+				   tcg.timecard_header_id) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
+							   AND d.Timecard_Header_Id = gross.timecard_header_id
 	                           AND d.Eor_Employee_Id=gross.eor_employee_id
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
