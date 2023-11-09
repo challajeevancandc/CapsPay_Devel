@@ -135,7 +135,7 @@ public class AutomateDDService {
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {			
 			try {
 				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
-				if(directDepositAutomationDto.getSize() != 0 && directDepositAutomationDto.getSize() != null ) {
+				if(directDepositAutomationDto != null && directDepositAutomationDto.getSize() != null &&directDepositAutomationDto.getSize() != 0  ) {
 				Thread.sleep(2000);
 				if (directDepositAutomationDto != null) {
 				commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
@@ -166,7 +166,7 @@ public class AutomateDDService {
 		                message = "File "+ directDepositAutomationDto.getGeneratedFileName()+" has no data in it " ;
 	                }else {
 		                subject = "Errored : Direct Deposit file got errored "+ enivironment +" "+format.format(date) ;
-		                message = "File "+( "".equals(CommonUtil.nullCheck(directDepositAutomationDto.getGeneratedFileName())) ?  "not generated. " : directDepositAutomationDto.getGeneratedFileName() ) +" Generation failed due to  "+e.getMessage() ;
+		                message = "File "+( "".equals(CommonUtil.nullCheck(directDepositAutomationDto.getGeneratedFileName())) ?  "not generated. " : directDepositAutomationDto.getGeneratedFileName() ) +" Generation failed due to  "+e.toString();
 		                }
 	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);      	
 			} 

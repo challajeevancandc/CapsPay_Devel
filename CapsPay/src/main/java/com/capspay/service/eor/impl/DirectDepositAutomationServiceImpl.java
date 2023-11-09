@@ -279,10 +279,11 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				}*/
 				
 				// TODO : Email communication to group
-				Long bytes = sourceFileName.length();
-				directDepositAutomation.setSize(bytes);
-				directDepositAutomation.setGeneratedFileName(uniqueFileName);
+			
 				if (isSuccess) {
+					Long bytes = sourceFileName.length();
+					directDepositAutomation.setSize(bytes);
+					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setCheckCount(directDepositData.size());
