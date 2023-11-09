@@ -135,18 +135,18 @@ public class AutomateDDService {
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {			
 			try {
 				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
-				if(directDepositAutomationDto != null && directDepositAutomationDto.getSize() != null &&directDepositAutomationDto.getSize() != 0  ) {
-				Thread.sleep(2000);
-				if (directDepositAutomationDto != null) {
-				commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
-					// update aa_bank
-					directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
-					// update ps_payment
-					 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
-				}
-				}else {
-					throw new Exception("File has no data");
-				}
+				if(directDepositAutomationDto != null && directDepositAutomationDto.getSize() != null) {
+					if( directDepositAutomationDto.getSize() != 0  ) {
+						Thread.sleep(2000);
+						commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
+							// update aa_bank
+							directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+							// update ps_payment
+							 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+						}else {
+							throw new Exception("File has no data");
+							}	
+						}
 				}
 			catch(Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());        
@@ -169,7 +169,7 @@ public class AutomateDDService {
 		                message = "File "+( "".equals(CommonUtil.nullCheck(directDepositAutomationDto.getGeneratedFileName())) ?  "not generated. " : directDepositAutomationDto.getGeneratedFileName() ) +" Generation failed due to  "+e.toString();
 		                }
 	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);      	
-			} 
+			}
 			logger.debug("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
