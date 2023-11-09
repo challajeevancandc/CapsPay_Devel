@@ -1380,7 +1380,7 @@ public class ExternalController extends ErrorHandlingController {
 							 	}
 							 	if(!w9EmployeeUpdateData.isEmpty() && w9EmployeeUpdateData.size() > 0) {
 							 		automationTimecardService.updatedReviewLogForBatchFiles(batchId, "W9 Update Process Started", Integer.parseInt(userId.trim()));
-							 		for(PayrollInputDataDto w9FormList : w9EmployeeCreateData) {
+							 		for(PayrollInputDataDto w9FormList : w9EmployeeUpdateData) {
 							 			EmployeeFormDataDto onBoardingEmployeeDataDto = null;
 					 					PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
 					 					W9FormDto w9FormData = new W9FormDto();
@@ -4943,35 +4943,41 @@ try {
 			 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(w9FormData.getEorId(), w9EmpMappingDto.getEorEmployeeId());
 			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 			 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
-			 eorEmployeeDataDto.setCorporationType(w9FormData.getCorpType());
 			 List<EorEmployeeCorporationDto> corporationDtoList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeDataDto.getEorEmployeeCorporationId());
-			 if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") && corporationDtoList.get(0).getFedId().equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
-				// Comparing Existing Values With Payload Values For CORP Address
-				if(!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
-				   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))
-				   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getState()))
-				   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip()))){
-					eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress1(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1());
-					eorEmployeeDataDto.getEorEmployeeCorporationDto().setCity(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity());
-					eorEmployeeDataDto.getEorEmployeeCorporationDto().setState(w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
-					eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
-					eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());					
-					eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
-					try {
-						String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
-						if(!emptyString.equals(errorMessage)) {
-							batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| "+errorMessage+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-						}						
-						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-						batchDao.saveFileReviewLog(fileInputId, "W9 Update Completed:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-					} catch (Exception e) {
-						// TODO: handle exception
-						commonDao.saveAPILog(methodName, "Update W9 Employee", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),w9FormData.getUpdateUser().toString());
-					}
-				}				
-			 }			 
+			 if(!corporationDtoList.isEmpty() && corporationDtoList.size() > 0) {
+				 EorEmployeeCorporationDto employeeCorporationDto = corporationDtoList.get(0);
+				 eorEmployeeDataDto.setEorEmployeeCorporationDto(employeeCorporationDto);
+				 if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") && corporationDtoList.get(0).getFedId().equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
+					// Comparing Existing Values With Payload Values For CORP Address
+					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
+					   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))
+					   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getState()))
+					   || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip()))){
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress1(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1());
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setCity(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity());
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setState(w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());					
+						eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
+						try {
+							String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
+							if(!emptyString.equals(errorMessage)) {
+								batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| "+errorMessage+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+							}						
+							eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+							batchDao.saveFileReviewLog(fileInputId, "W9 Update Completed:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+						} catch (Exception e) {
+							// TODO: handle exception
+							commonDao.saveAPILog(methodName, "Update W9 Employee", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),w9FormData.getUpdateUser().toString());
+						}
+					}				
+				 } 
+			 }else {
+				 batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : CORP employee doesn't exist"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser()); 
+			 }
+			 			 
 		 }else if(w9EmpMappingDto == null){
-			 batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : CORP employee doesn't exist"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+			 batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : No CORP employee found"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 		 }
 	}
 } 
