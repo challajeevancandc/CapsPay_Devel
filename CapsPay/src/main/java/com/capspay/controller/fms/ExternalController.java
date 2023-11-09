@@ -2487,13 +2487,13 @@ public class ExternalController extends ErrorHandlingController {
 				 eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 				 eorEmployeeDataDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ? "" : i9FormData.getPhone1());
 				 eorEmployeeDataDto.setPhone2(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone2())) ? "" : i9FormData.getPhone2());				 
-				 eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeType())) ? "" : i9FormData.getEmployeeType());
-				 eorEmployeeDataDto.setEmployeeTypeId(w9FormData.getEmployeeTypeId());
+				 eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeType())) ? "CORP" : w9FormData.getEmployeeType());
+				 eorEmployeeDataDto.setEmployeeTypeId(CommonUtil.nullCheck(w9FormData.getEmployeeTypeId()) == 0 ? 2 : w9FormData.getEmployeeTypeId());
 				 eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());				 
 				 eorEmployeeDataDto.setFirstName(w9FormData.getFirstName().toUpperCase());
 				 eorEmployeeDataDto.setMiddleInitial(w9FormData.getMiddleInitial().toUpperCase());
 				 eorEmployeeDataDto.setLastName(w9FormData.getLastName().toUpperCase());
-				 eorEmployeeDataDto.setGender(i9FormData.getGender());
+				 eorEmployeeDataDto.setGender(emptyString.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
 				 eorEmployeeDataDto.setPayFrequency("W");				
 				 eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
 				 eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());				 
