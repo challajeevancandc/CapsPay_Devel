@@ -222,10 +222,7 @@
            vitch.EO_Tax_Withholding AS taxOverrideAmount,
            CONVERT(VARCHAR(10), vitch.Updated_By) AS updatedBy,
            CONVERT(VARCHAR(10), vitch.Ssn) AS ssn
-    FROM   CapsPay.Vi_Interface_Timecard vitch WITH (NOLOCK)
-           JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
-           ON projloc.Project_Location_Id = vitch.Project_Location_Id
-           AND projloc.Is_Deleted = 0
+    FROM   CapsPay.Vi_Interface_Timecard vitch WITH (NOLOCK)           
            JOIN CapsPay.Pr_Tax_Type pt WITH (NOLOCK)          
            ON pt.Is_Deleted = 0
            AND pt.Tax_Type LIKE '%-FIT-%'
