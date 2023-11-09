@@ -2217,7 +2217,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
 				{
 					throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
-				}else if(CommonUtil.nullCheck(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId())).isEmpty()) {
+				}else if(!"W2".equalsIgnoreCase(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId()))) {
 					throw new Exception(ApplicationConstants.INVALID_EMPLOYEETYPEID);
 				}
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {	
