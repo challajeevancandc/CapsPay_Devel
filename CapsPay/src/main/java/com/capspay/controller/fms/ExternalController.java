@@ -2457,7 +2457,7 @@ public class ExternalController extends ErrorHandlingController {
 		 if(eorEmpMappingDto == null) {
 			 // Create CORP Employee
 			   eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "" : w9FormData.getEmployeeStatus());
-			   eorEmployeeDataDto.setCorporationType(w9FormData.getCorpType());
+			   eorEmployeeDataDto.setCorpType(w9FormData.getCorpType());
 		    	 if(w9FormData.getCorpType().equalsIgnoreCase("C") || w9FormData.getCorpType().equalsIgnoreCase("S")) {
 		    		 if(CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 1) {
 			    		 eorEmployeeDataDto.setEmployeeStatus("P");
