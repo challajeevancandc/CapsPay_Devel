@@ -1054,7 +1054,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					//hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
 					var collectiveMeal = me.lookupReference('mp1Units').getValue() + "/" + me.lookupReference('mp2Units').getValue();
 					hourcardGross.set('isMealCon', collectiveMeal);
-
+					if(collectiveMeal=="null/null"){
+						hourcardGross.set('isMealCon', " ");
+					}
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
 					if (me.payTypeInformation.isExpense == 1 || me.payTypeInformation.isMisc == 1 || me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
