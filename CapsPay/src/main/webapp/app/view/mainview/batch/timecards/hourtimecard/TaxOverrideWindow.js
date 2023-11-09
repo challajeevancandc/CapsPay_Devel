@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			itemId : 'taxOverrideWindowGrid',
 			flex : 18,
 			autoScroll : true,	
+			columnLines: true,
 			store : Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowStore'),
 			reference: 'taxOverrideWindowGrid',
 			plugins : [{
