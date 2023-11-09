@@ -1084,9 +1084,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(eorEmployeeEmergencyContactDto != null) {
 					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
 					for(Integer empIds:eorEmployeeIds) {
-						if(empIds.equals(employeeId)) {
+						if(!empIds.equals(employeeId)) {
 					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
-					eorEmployeeEmergencyContact.setEorEmployeeId(empIds);
+					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
