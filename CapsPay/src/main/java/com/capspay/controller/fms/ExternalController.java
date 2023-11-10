@@ -1343,40 +1343,50 @@ public class ExternalController extends ErrorHandlingController {
 							 	List<PayrollInputDataDto> i9EmployeeCreateData = batchDao.getI9PayrollInputDataForCreateRequest(batchId);
 							 	List<PayrollInputDataDto> w9EmployeeCreateData = batchDao.getW9PayrollInputDataForCreateRequest(batchId);
 							 	List<PayrollInputDataDto> w9EmployeeUpdateData = batchDao.getW9PayrollInputDataForUpdateRequest(batchId);
-							 	
 //							 	Set<String> ssnList = new HashSet<String>();
 							 	if(!w9EmployeeCreateData.isEmpty()&& w9EmployeeCreateData.size() > 0 && !i9EmployeeCreateData.isEmpty() && i9EmployeeCreateData.size() > 0) {
-							 		automationTimecardService.updatedReviewLogForBatchFiles(batchId, "W9 Create Process Started", Integer.parseInt(userId.trim()));
-							 		for(PayrollInputDataDto i9FormList : i9EmployeeCreateData) {							 			
-						 				for(PayrollInputDataDto w9FormList : w9EmployeeCreateData) {
-						 					EmployeeFormDataDto onBoardingEmployeeDataDto = null;
-						 					EmployeeFormDataDto onBoardingEmployeeDataDto1 = null;
-						 					PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
-						 					I9FormDto i9FormData = new I9FormDto();
-						 					W9FormDto w9FormData = new W9FormDto();
-									 		onBoardingEmployeeDataDto = mapper.readValue(i9FormList.getPayrollInput(), EmployeeFormDataDto.class);
-									 		onBoardingEmployeeDataDto1 = mapper.readValue(w9FormList.getPayrollInput(), EmployeeFormDataDto.class);
-									 		i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
-									 		w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
-									 		packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
-									 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
-									 		if(i9FormData.getSsn().equals(w9FormData.getSsn())) {
-//									 			String i9SSNCheck = CommonUtil.checkSSNIsValidOrNot(i9FormData.getSsn());
-//									 			String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
-//								 				ssnList.add(i9FormData.getSsn());										 			
-									 			if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
-									 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-									 			}
-									 			if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING) ) {
-									 				this.createW9Employee(w9FormData, i9FormData, fileInputId, batchId);
-									 			}else {
-									 				// Update in TC Review Log									 				
-									 				batchDao.saveFileReviewLog(fileInputId, "W9 Is Skipped For Create:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-									 			}										 			
-									 		}
-						 				}
-							 		 }							 			
-							 		automationTimecardService.updatedReviewLogForBatchFiles(batchId, "W9 Create Process Completed", Integer.parseInt(userId.trim()));
+							 		for(PayrollInputDataDto i9FormList : i9EmployeeCreateData) {
+							 			EmployeeFormDataDto onBoardingEmployeeDataDto = null;
+							 			I9FormDto i9FormData = new I9FormDto();
+							 			onBoardingEmployeeDataDto = mapper.readValue(i9FormList.getPayrollInput(), EmployeeFormDataDto.class);
+							 			i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
+							 			if(i9FormData.getSsn().length() == 9) {
+							 				for(PayrollInputDataDto w9FormList : w9EmployeeCreateData) {							 					
+							 					EmployeeFormDataDto onBoardingEmployeeDataDto1 = null;
+							 					PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();							 					
+							 					W9FormDto w9FormData = new W9FormDto();										 		
+										 		onBoardingEmployeeDataDto1 = mapper.readValue(w9FormList.getPayrollInput(), EmployeeFormDataDto.class);										 		
+										 		w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
+										 		packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
+										 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
+										 		String ssnI9Length = CommonUtil.nullCheck(i9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
+										 		if(CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9) {
+										 			if(ssnI9Length.equalsIgnoreCase(w9FormData.getSsn()) && CommonUtil.nullCheck(i9FormData.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getFirstName())) && CommonUtil.nullCheck(i9FormData.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getLastName()))) {
+										 			   w9FormData.setSsn(i9FormData.getSsn());
+										 			}
+										 		}
+										 		if(i9FormData.getSsn().equals(w9FormData.getSsn())) {
+//										 			String i9SSNCheck = CommonUtil.checkSSNIsValidOrNot(i9FormData.getSsn());
+//									 				ssnList.add(i9FormData.getSsn());
+										 			String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
+										 			if(w9SSNCheck.isEmpty()) {
+										 				if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+											 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+											 			}
+											 			if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING) ) {
+											 				this.createW9Employee(w9FormData, i9FormData, fileInputId, batchId);
+											 			}else {
+											 				// Update in TC Review Log									 				
+											 				batchDao.saveFileReviewLog(fileInputId, "W9 Is Skipped For Create:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+											 			}
+										 			}else {
+										 				String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+														batchDao.saveFileReviewLog(fileInputId, "W9 Validation : "+w9SSNCheck+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+										 			}										 													 			
+										 		}
+							 				}
+							 			}
+							 		 }
 							 	}
 							 	if(!w9EmployeeUpdateData.isEmpty() && w9EmployeeUpdateData.size() > 0) {
 							 		automationTimecardService.updatedReviewLogForBatchFiles(batchId, "W9 Update Process Started", Integer.parseInt(userId.trim()));
