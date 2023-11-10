@@ -1367,7 +1367,7 @@ public class ExternalController extends ErrorHandlingController {
 									 			if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
 									 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 									 			}
-									 			if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpType()).equals(ApplicationConstants.EMPTY_STRING) ) {
+									 			if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING) ) {
 									 				this.createW9Employee(w9FormData, i9FormData, fileInputId, batchId);
 									 			}else {
 									 				// Update in TC Review Log									 				
@@ -2474,8 +2474,8 @@ public class ExternalController extends ErrorHandlingController {
 		 if(eorEmpMappingDto == null) {
 			 // Create CORP Employee
 			   eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "" : w9FormData.getEmployeeStatus());
-			   eorEmployeeDataDto.setCorpType(w9FormData.getCorpType());
-		    	 if(w9FormData.getCorpType().equalsIgnoreCase("C") || w9FormData.getCorpType().equalsIgnoreCase("S")) {
+			   eorEmployeeDataDto.setCorpType(w9FormData.getCorpTypeCombined());
+		    	 if((w9FormData.getCorpTypeCombined().equalsIgnoreCase("C") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("S")) && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
 		    		 if(CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 1) {
 			    		 eorEmployeeDataDto.setEmployeeStatus("P");
 			    	 }
@@ -2486,7 +2486,7 @@ public class ExternalController extends ErrorHandlingController {
 //			    		 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 //			    		 return;
 //			    	 }
-			     }else if(w9FormData.getCorpType().equalsIgnoreCase("P") || w9FormData.getCorpType().equalsIgnoreCase("K")) {
+			     }else if(w9FormData.getCorpTypeCombined().equalsIgnoreCase("P") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("K")) {
 		    		 if(w9FormData.getIs1065TRFReceived() == 1) {
 		    			 eorEmployeeDataDto.setEmployeeStatus("P");
 		    		 }

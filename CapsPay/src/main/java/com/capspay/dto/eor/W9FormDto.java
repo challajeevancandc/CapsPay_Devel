@@ -17,7 +17,8 @@ public class W9FormDto implements Serializable{
     private String middleInitial;
     private Integer employeeTypeId;
     private String employeeType = ApplicationConstants.EMPTY_STRING;
-    private String corpType;
+    private String corpTypeW9;
+    private String corpTypeCombined;    
     private String payFrequency;
     private Integer updateUser;
     private String source;
@@ -112,12 +113,20 @@ public class W9FormDto implements Serializable{
 		this.employeeType = employeeType;
 	}
 
-	public String getCorpType() {
-		return corpType;
+	public String getCorpTypeW9() {
+		return corpTypeW9;
 	}
 
-	public void setCorpType(String corpType) {
-		this.corpType = corpType;
+	public void setCorpTypeW9(String corpTypeW9) {
+		this.corpTypeW9 = corpTypeW9;
+	}
+
+	public String getCorpTypeCombined() {
+		return corpTypeCombined;
+	}
+
+	public void setCorpTypeCombined(String corpTypeCombined) {
+		this.corpTypeCombined = corpTypeCombined;
 	}
 
 	public String getPayFrequency() {
