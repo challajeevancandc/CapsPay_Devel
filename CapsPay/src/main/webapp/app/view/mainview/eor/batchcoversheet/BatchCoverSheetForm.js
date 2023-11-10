@@ -620,6 +620,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					maxLength : 1000,
 					height : 80,
 					vtype : 'alphaNemericWithSpecialChar',
+					readOnly : true,
 					reference : 'coverSheetNotes',
 					name : 'coverSheetNotes'
 				}]
