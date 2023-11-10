@@ -1955,7 +1955,7 @@ public class ExternalController extends ErrorHandlingController {
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
 		 String source = "", ssnCheck = "", employeeType = "", exceptionMessage = "", firstName = "", lastName = "", payrollInputType = "";
-		 Integer user = 0, eorId = 0, employeeTypeId = 0;
+		 Integer user = 0, eorId = 0, employeeTypeId = 0, fileInputId = 0;
 		 if(i9FormData != null || w4FormData!=null) {
 			 source= i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
 			 ssnCheck= i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
@@ -1994,6 +1994,7 @@ public class ExternalController extends ErrorHandlingController {
 		 String documentPageNumbers = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getDocumentPageNumbers() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getDocumentPageNumbers();
 		 String fileName = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileName() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getFileName();
 		 Integer clientId = trackingDetailsData == null ? 0 : trackingDetailsData.getClientId() == null ? 0  : trackingDetailsData.getClientId();
+		 String fileKeys = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys();
 	 	 // convert your data to json
 		 Gson gson = new Gson();
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
@@ -2010,53 +2011,22 @@ public class ExternalController extends ErrorHandlingController {
 			 return eorEmpMappingDto;
 		 }
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-		 
+		 if(!ApplicationConstants.EMPTY_STRING.equals(fileKeys)) {
+			 fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, Long.valueOf(capspayTrackingId));			  
+		 }
 		 String errMsg = "";
 		 if(!ApplicationConstants.EMPTY_STRING.equals(exceptionMessage)) {
 			 throw new Exception(exceptionMessage);
 		 }		 
 		 errMsg = CommonUtil.checkSSNIsValidOrNot(ssnCheck);		 
 		if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-			 	String toAddresses = ApplicationConstants.EMPTY_STRING;
-				String ccAddresses = ApplicationConstants.EMPTY_STRING;
-				StringBuilder msg = new StringBuilder();
-				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-				String serverEnvironment = resource.getString("serverEnvironment");
-				String environmentName = "";
-				if (!"PROD".equals(serverEnvironment)) {
-					toAddresses = environment.getProperty("NON_PROD_EMAILS");
-					environmentName = " in "+serverEnvironment;
-				}else if("PROD".equals(serverEnvironment)) {
-					List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
-					for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
-						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered",user.toString());
-						toAddresses = coordinator.getEmail();
-						environmentName = " in "+serverEnvironment;
-						String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
-						msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
-						msg.append("File Name : "+ fileName).append("\n\n");
-						msg.append("Batch Id : "+ capspayTrackingId).append("\n\n");
-						msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
-						msg.append("\nThanks\nCapsPay Team");
-						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent",user.toString());
-					}
-					eorEmpMappingDto.setExceptionMessage(errMsg);
-					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
-					return eorEmpMappingDto;
-				}
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered",user.toString());
-				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
-				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
-				msg.append("File Name : "+ fileName).append("\n\n");
-				msg.append("Batch Id : "+ capspayTrackingId).append("\n\n");
-				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
-				msg.append("\nThanks\nCapsPay Team");
-				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent",user.toString());
-				eorEmpMappingDto.setExceptionMessage(errMsg);
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
-				return eorEmpMappingDto;
+			if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+				String chkLengthSSN = CommonUtil.nullCheck(ssnCheck).length() < 9 ? CommonUtil.nullCheck(ssnCheck) : ssnCheck.substring(5, 9);
+				batchDao.saveFileReviewLog(fileInputId, "CREATE_EMPLOYEE: "+errMsg+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+			}
+			commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
+			eorEmpMappingDto.setExceptionMessage(errMsg);				
+			return eorEmpMappingDto; 	
 		 }
 		 if(StringUtils.isBlank(employeeType)) {
 			 errMsg += errMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
@@ -2067,6 +2037,9 @@ public class ExternalController extends ErrorHandlingController {
 			 errMsg += errMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		 }
 		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+			 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+				batchDao.saveFileReviewLog(fileInputId, "CREATE_EMPLOYEE: "+errMsg+" | "+"SSN : "+ssnCheck.substring(5, 9)+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+			 }
 			 eorEmpMappingDto.setExceptionMessage(errMsg);
 			 commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 			 return eorEmpMappingDto;
@@ -2103,8 +2076,10 @@ public class ExternalController extends ErrorHandlingController {
 						}
 					}else {
 						//tc review log when isSkipped 1
-						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-						batchDao.saveFileReviewLog(fileInputId, "I9_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+							batchDao.saveFileReviewLog(fileInputId, "I9_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						}						
+						eorEmpMappingDto.setExceptionMessage("I9_Create : isSkipped");
 						return eorEmpMappingDto;
 					}					
 				}				
@@ -2160,8 +2135,10 @@ public class ExternalController extends ErrorHandlingController {
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}else {
 						//tc review log when isSkipped 1
-						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-						batchDao.saveFileReviewLog(fileInputId, "W4_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+							batchDao.saveFileReviewLog(fileInputId, "W4_Create : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						}
+						eorEmpMappingDto.setExceptionMessage("W4_Create : isSkipped");
 						return eorEmpMappingDto;
 					}					
 				}				
@@ -2214,7 +2191,7 @@ public class ExternalController extends ErrorHandlingController {
 	 	 NoteDto noteDto = new NoteDto();
 	 	 ObjectMapper mapper = new ObjectMapper();
 	 	 String source = "", ssn = "", payrollInputType = "";
-		 Integer user = 0, eorId = 0, employeeTypeId = 0, eorEmployeeId =0;
+		 Integer user = 0, eorId = 0, employeeTypeId = 0, eorEmployeeId =0, fileInputId = 0;
 		 if(i9FormData != null || w4FormData!=null) {
 			 source= i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
 			 ssn= i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
@@ -2240,6 +2217,7 @@ public class ExternalController extends ErrorHandlingController {
 		 String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;	
 		 String capspayTrackingId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : ApplicationConstants.EMPTY_STRING;
 		 String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
+		 String fileKeys = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys();		 
 		 Gson gson = new Gson();
 	 	 // convert your data to json
 		 //String employeeFormDataList = gson.toJson(employeeFormDataDto);
@@ -2257,6 +2235,9 @@ public class ExternalController extends ErrorHandlingController {
 			 return eorEmpMappingDto;
 		 }else {
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+		 }
+		 if(!ApplicationConstants.EMPTY_STRING.equals(fileKeys)) {
+			 fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, Long.valueOf(capspayTrackingId));			  
 		 }
 //		 try {
 //				if(ddFormDto != null) {
@@ -2308,8 +2289,10 @@ public class ExternalController extends ErrorHandlingController {
 					}
 					else {
 						//tc review log when isSkipped 1
-						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-						 batchDao.saveFileReviewLog(fileInputId, "I9_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+							 batchDao.saveFileReviewLog(fileInputId, "I9_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+						 }						
+						 eorEmpMappingDto.setExceptionMessage("I9_Update : isSkipped");
 						 return eorEmpMappingDto;
 					}
 				}	
@@ -2379,8 +2362,10 @@ public class ExternalController extends ErrorHandlingController {
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}else {
 						//tc review log when isSkipped 1
-						 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(trackingDetailsData.getFileKeys(), Long.valueOf(capspayTrackingId));
-						 batchDao.saveFileReviewLog(fileInputId, "W4_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
+							 batchDao.saveFileReviewLog(fileInputId, "W4_Update : isSkipped", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+						 }						
+						 eorEmpMappingDto.setExceptionMessage("W4_Update : isSkipped");
 						 return eorEmpMappingDto;
 					}
 				}
