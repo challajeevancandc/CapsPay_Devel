@@ -3672,7 +3672,7 @@ try {
 			}
 			//Setting Batch Default
 			batchDto = batchService.SetBatchDefaults(batchDto);
-			if(batchDto.getIsErrored()==1){
+			if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
 				commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), batchDto.getUpdateUser().toString());
 				throw new Exception(batchDto.getErrorMessage());
 			}
