@@ -20,7 +20,7 @@ BEGIN
                   Am_Customer_Num = @P_Am_Customer_Num
                  -- OR Client_Id = @cl_client_id
               )
-              AND Is_Active = 1
+              --AND Is_Active = 1
     )
     BEGIN
         SELECT 1;
@@ -34,7 +34,7 @@ BEGIN
         FROM CapsPay.Cl_Client cl WITH (NOLOCK)
         WHERE cl.Am_Customer_Num = @P_Am_Customer_Num
               AND cl.Is_Deleted = 0
-              AND cl.Is_Active = 1
+              --AND cl.Is_Active = 1
               AND EXISTS
         (
             SELECT 1
