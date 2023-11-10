@@ -43,9 +43,9 @@ BEGIN
 
 
         SELECT DISTINCT
-               clemp.Eor_Employee_Id AS eoremployeeId,
+               clemp.Eor_Employee_Id AS eorEmployeeId,
                cl.Eor_Id AS eorId,
-               RIGHT(clemp.Ssn, 4) AS last4ssn,
+               RIGHT(clemp.Ssn, 4) AS last4Ssn,
                clemp.First_Name AS firstName,
                clemp.Last_Name AS lastName,
                emp.Employee_Type_Id AS employeeTypeId,
