@@ -47,17 +47,13 @@
 		
 	onClearBtnClick : function (){
 		var me = this;
-		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
+		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
 		me.lookupReference('netAmount').setValue(0.00);
-		if(gridData.getSelectionModel().getSelection().length == 0){
-			for(var i=0;i< gridData.store.data.items.length;i++){
-				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
+		for (var i=0;i<gridStore.length;i++){
+			if(gridStore.getAt(i).data.taxOverrideAmount !=null){
+			   gridStore.getAt(i).set('taxOverrideAmount',null);
 			}
-		}else{
-			for(var i = 0;i<gridData.getSelectionModel().getSelection().length;i++){
-		        gridData.getSelectionModel().getSelection()[i].set('taxOverrideAmount',0.00)
-		 }
-		}
+		}	
 	},
 		
 	  onRefreshBtnClick : function(){
