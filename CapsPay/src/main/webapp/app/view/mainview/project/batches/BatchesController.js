@@ -476,7 +476,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				onCopyProject.setDisabled(true);
 			}
 		}
-		
+		if(Helper.isClientUser()){
+			 me.lookupReference('tbUploadToFMSBtn').hide();
+		}
+  
 		if (uploadFMSBtn) {
 			onUploadFMS.setDisabled(true);
 		} else {
