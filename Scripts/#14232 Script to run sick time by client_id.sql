@@ -170,6 +170,51 @@ WHERE cl.Client_Id IS NOT NULL
 
 		--SELECT * FROM #tempsickhourdetails
 
+
+		INSERT INTO CapsPay.Sick_Time_Data
+		    (
+		        Client_Id,
+		        Eor_Employee_Id,
+		        Timecard_Gross_Id,
+		        Work_Start_Date,
+		        Work_End_Date,
+		        Total_Worked_Hours,
+		        Sick_Taken_Hours,
+		        Is_Negative_Adjustment,
+		        Days_Gap,
+		        Day_Work_Start,
+		        Is_Expired,
+		        Pay_Date,
+		        Pay_Year,
+		        Last_Run_Date,
+		        Is_Deleted,
+		        Is_Processed,
+		        Client_Sick_Time_Pool_Id,
+		        Created_On
+		    )
+		SELECT
+		        Client_Id,
+		        Eor_Employee_Id,
+		        Timecard_Gross_Id,
+		        Work_Start_Date,
+		        Work_End_Date,
+		        totalWorkedHours,
+		        totalSickTakenHours,
+		        0,
+		        Days_Gap,
+		        NULL,
+		        0,
+		        Pay_Date,
+		        YEAR(Pay_Date) AS Pay_Year,
+		        NULL,
+		        0 AS Is_Deleted,
+		        0 AS Is_Processed,
+		        NULL,
+		        GETDATE()
+				FROM #tempsickhourdetails
+
+
+
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
     t.rehire = 1
@@ -622,49 +667,53 @@ GROUP BY Client_Id,
               AND w.Rule_Id = a.Rule_Id
     );
 
---INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
---(
---    Client_Id,
---    Eor_Employee_Id,
---    Work_State,
---    City,
---    Total_Worked_Hours,
---    Total_Sick_Time_Availble,
---    Total_Sick_Time_Taken,
---    Last_Worked_Date,
---    Last_Paid_Date,
---    Rehire_Date,
---    Last_Run_Date,
---    Num_Worked_Days,
---    Is_Eligible,
---    prev_year_sick_time_available,
---    partial_hours,
---    rule_id,
---    is_deleted,
---    processed_week_number,
---    tmp_id,
---    All_Years_Worked_Hours,
---    First_Worked_Date
---)
 
-SELECT cl.Client_Id,
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+    (
+        Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        tmp_id,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+    )
+
+SELECT cl.Client_Sick_Time_Pool_Id,
        t.Eor_Employee_Id,
-       t.Rule_Id,
-       cl.Client_Name,
-       cl.Am_Customer_Num,
-       em.First_Name,
-       em.Last_Name,
-       RIGHT(em.SSN, 4) AS last4ssn,
-       t.paidYear,
-       t.totalWorkedHours,
-       t.totalAccruedHours,
-       t.totalSickTakenHours,
-       t.PYC,
-       rehi.rehireDate,
-	   wd.Work_Start_Date,
+	   NULL AS work_state,
+	   NULL AS city,
+	   t.totalWorkedHours,
+	   t.totalAccruedHours,
+	   t.totalSickTakenHours,
 	   wd.Work_End_Date,
-	   wd.Pay_Date,
-	   (IIF(eli.Eor_Employee_Id IS NOT NULL, 1, 0)) AS Is_Eligible
+	   NULL AS Last_Paid_Date,
+	   rehi.rehireDate,
+	   GETDATE(),
+	   0 AS Num_Worked_Days,
+	   IIF(eli.Eor_Employee_Id IS NOT NULL,1,0) AS Is_Eligible,
+	   t.PYC,
+	   NULL AS partial_hours,
+       t.Rule_Id,
+	   0 AS is_deleted,
+	   0 AS processed_week_number,
+	   0 AS  tmp_id,
+       0 AS All_Years_Worked_Hours,
+       wd.Work_Start_Date
 --SELECT 1,t.Client_Id
 FROM #tempsickhours t
     JOIN #maxpaidyear mp
@@ -693,8 +742,55 @@ FROM #tempsickhours t
     LEFT JOIN #rehiredate2 rehi
         ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
            AND rehi.Rule_Id = t.Rule_Id
+		 --WHERE 1=2
 --AND ee.Eor_Employee_Id=559934
 ORDER BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id;
 
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
+    (
+        Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+    )
+SELECT
+    Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+		FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data 
+		WHERE Last_Run_Date=CONVERT(DATE,GETDATE())
