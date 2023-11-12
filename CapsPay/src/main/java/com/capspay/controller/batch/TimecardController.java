@@ -522,6 +522,17 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
+	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
+		logger.info("TimecardController -> getTimecardHeaderDetails");
+		try {
+			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName,
 			String firstName, final Integer projectId, final int isVenue) throws Exception {
