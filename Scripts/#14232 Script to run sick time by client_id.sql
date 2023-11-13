@@ -668,9 +668,9 @@ GROUP BY Client_Id,
     );
 
 
-INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
     (
-        Client_Sick_Time_Pool_Id,
+        Client_Id,
         Eor_Employee_Id,
         Work_State,
         City,
@@ -690,10 +690,14 @@ INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
         processed_week_number,
         tmp_id,
         All_Years_Worked_Hours,
-        First_Worked_Date
+        First_Worked_Date,
+        Am_Customer_Num,
+        Is_Covid_Sick_Time,
+        Pay_Type_Id,
+        Employee_Work_Type,
+        Verbiage
     )
-
-SELECT cl.Client_Sick_Time_Pool_Id,
+SELECT cl.Client_Id,
        t.Eor_Employee_Id,
 	   NULL AS work_state,
 	   NULL AS city,
@@ -713,7 +717,12 @@ SELECT cl.Client_Sick_Time_Pool_Id,
 	   0 AS processed_week_number,
 	   0 AS  tmp_id,
        0 AS All_Years_Worked_Hours,
-       wd.Work_Start_Date
+       wd.Work_Start_Date,
+	   cl.Am_Customer_Num AS Am_Customer_Num,
+       0 AS Is_Covid_Sick_Time,
+       NULL AS Pay_Type_Id,
+       NULL AS  Employee_Work_Type,
+       NULL AS Verbiage
 --SELECT 1,t.Client_Id
 FROM #tempsickhours t
     JOIN #maxpaidyear mp
@@ -748,49 +757,63 @@ ORDER BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id;
 
-INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
-    (
-        Client_Sick_Time_Pool_Id,
-        Eor_Employee_Id,
-        Work_State,
-        City,
-        Total_Worked_Hours,
-        Total_Sick_Time_Availble,
-        Total_Sick_Time_Taken,
-        Last_Worked_Date,
-        Last_Paid_Date,
-        Rehire_Date,
-        Last_Run_Date,
-        Num_Worked_Days,
-        Is_Eligible,
-        prev_year_sick_time_available,
-        partial_hours,
-        rule_id,
-        is_deleted,
-        processed_week_number,
-        All_Years_Worked_Hours,
-        First_Worked_Date
-    )
-SELECT
-    Client_Sick_Time_Pool_Id,
-        Eor_Employee_Id,
-        Work_State,
-        City,
-        Total_Worked_Hours,
-        Total_Sick_Time_Availble,
-        Total_Sick_Time_Taken,
-        Last_Worked_Date,
-        Last_Paid_Date,
-        Rehire_Date,
-        Last_Run_Date,
-        Num_Worked_Days,
-        Is_Eligible,
-        prev_year_sick_time_available,
-        partial_hours,
-        rule_id,
-        is_deleted,
-        processed_week_number,
-        All_Years_Worked_Hours,
-        First_Worked_Date
-		FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data 
+
+	 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+  (
+		         Client_Id,
+		         Eor_Employee_Id,
+		         Work_State,
+		         City,
+		         Total_Worked_Hours,
+		         Total_Sick_Time_Availble,
+		         Total_Sick_Time_Taken,
+		         Last_Worked_Date,
+		         Last_Paid_Date,
+		         Rehire_Date,
+		         Last_Run_Date,
+		         Num_Worked_Days,
+		         Is_Eligible,
+		         prev_year_sick_time_available,
+		         partial_hours,
+		         rule_id,
+		         is_deleted,
+		         processed_week_number,
+		         All_Years_Worked_Hours,
+		         First_Worked_Date,
+		         Am_Customer_Num,
+		         Is_Covid_Sick_Time,
+		         Pay_Type_Id,
+		         Employee_Work_Type,
+		         Verbiage
+		     )
+		
+         SELECT
+                 Client_Id,
+		         Eor_Employee_Id,
+		         Work_State,
+		         City,
+		         Total_Worked_Hours,
+		         Total_Sick_Time_Availble,
+		         Total_Sick_Time_Taken,
+		         Last_Worked_Date,
+		         Last_Paid_Date,
+		         Rehire_Date,
+		         Last_Run_Date,
+		         Num_Worked_Days,
+		         Is_Eligible,
+		         prev_year_sick_time_available,
+		         partial_hours,
+		         rule_id,
+		         is_deleted,
+		         processed_week_number,
+		         All_Years_Worked_Hours,
+		         First_Worked_Date,
+		         Am_Customer_Num,
+		         Is_Covid_Sick_Time,
+		         Pay_Type_Id,
+		         Employee_Work_Type,
+		         Verbiage
+		FROM CapsPay.Sick_Time_Accrual_Processed_Data 
 		WHERE Last_Run_Date=CONVERT(DATE,GETDATE())
+
+
