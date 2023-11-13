@@ -181,7 +181,8 @@ AS
 					  proj.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation,
 					  proj.Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus,
                       NULL AS Offsetrecordcount,
-                      '01-details' AS Detail_type
+                      '01-details' AS Detail_type,
+					  ISNULL(proj.Is_Tax_Incentive_Project,0) AS isTaxIncentiveProject
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
       INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
@@ -565,7 +566,8 @@ SELECT DISTINCT projectLocationId1
 		   0 AS isPL1InUse,
 		   0 AS isPL2InUse,
 		   0 AS isPL3InUse,
-		   0 AS isPL4InUse
+		   0 AS isPL4InUse,
+		   0 AS isTaxIncentiveProject
       FROM   #tmp_pre_results;
 
       SELECT *
