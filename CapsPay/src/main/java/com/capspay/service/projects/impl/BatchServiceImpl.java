@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -63,6 +64,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	ExpenseDao expenseDao;
+
+	@Autowired
+	TimecardDao timecardDao;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -683,8 +687,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public String getBatchStatusByBatchId(Long batchId) throws Exception {
-		
+	public String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception {
+		StringBuilder timecards = new StringBuilder();
+
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
+		if (count != timecardHeaderIds.size()) {
+			return "No's of timecard is not matching";
+		}
 		String batchStatus = null;
 		batchStatus = batchDao.getBatchStatus(batchId);
 		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"

@@ -866,4 +866,9 @@
     <select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
     	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId};
     </select>
+
+	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+		EXEC CapsPay.usp_get_timecard_count_by_timecardheaderid #{batchId}, #{timecardHedaerIds};
+	</select>
+
 </mapper>

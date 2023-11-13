@@ -4769,7 +4769,7 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			
 			try {
-				if ((timecardHeaderIds != null & timecardHeaderIds.size() <= 0) || "".equals(CommonUtil.nullCheck(source))
+				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
 				}
@@ -4789,11 +4789,11 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
-				batchStatus = batchService.getBatchStatusByBatchId(batchId);
-
-				if (!"Open".equalsIgnoreCase(batchStatus)) {
-					deleteTimecardResponse.setIsSuccess(0);
-					deleteTimecardResponse.setMessage(batchStatus);
+				batchStatus = batchService.validateDeleteTimecard(batchId,timecardHeaderIds);
+				if(batchStatus!=null && batchStatus.contains("not matching")) {
+					throw new Exception(batchStatus);
+				}else if (!"Open".equalsIgnoreCase(batchStatus)) {
+					throw new Exception(batchStatus);
 				} else {
 					TimecardDto response = new TimecardDto();
 					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
@@ -4809,8 +4809,9 @@ public class ExternalController extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				deleteTimecardResponse.setIsSuccess(0);
-				deleteTimecardResponse.setMessage(e.getMessage());
+				deleteTimecardResponse.setMessage(ApplicationConstants.INTERNAL_ERROR);
 				payrollInput.setException(e.getMessage());
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
 			}
 			if(payrollInput.getPayrollInputId()!=null) {

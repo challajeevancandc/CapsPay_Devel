@@ -635,4 +635,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
 		return tcDetails;
 	}
+
+	@Override
+	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("timecardHedaerIds",timecardHedaerIds);
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
+
+	}
 }
