@@ -121,7 +121,7 @@ public class UploadFileToS3Service {
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 		try {
-			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
+			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(StringEscapeUtils.escapeHtml(generatePreSignedURLResponseVO.getPresignedUrl()));
 				// Create the connection and use it to upload the new object using the pre-signed URL.

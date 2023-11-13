@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -49,6 +50,7 @@ import com.capspay.utils.EmailService;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
+
 
 /**
  * 
@@ -328,8 +330,12 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(), fileDetailsVo.getInvoiceGroupId());
 				}
+				String regex = ".*[a-zA-Z].*";
+				if (!fileName.matches(regex)) {
+					throw new Exception("In valid File");
+				}
 
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), StringEscapeUtils.escapeHtml(fileName) + ".pdf");
 
 				// If report not found in directory generating again
 				if (!resultFile.exists() && !fileName.contains("Batch_Cover_Sheet") && reports != null) {

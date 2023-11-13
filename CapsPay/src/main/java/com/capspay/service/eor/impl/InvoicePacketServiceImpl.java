@@ -13,6 +13,7 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.CopyUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -53,6 +54,7 @@ import com.capspay.utils.reports.ReportUtil;
 import com.google.gson.Gson;
 
 import net.sf.jasperreports.engine.JasperExportManager;
+
 
 /**
  * 
@@ -649,7 +651,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			submitReportService.buildReport(parameters);
 			
 			preInvoiceAuditDto.setRpName(fileName);
-			fileDetails.setFileName(fileName);
+			fileDetails.setFileName(StringEscapeUtils.escapeHtml(fileName));
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			
