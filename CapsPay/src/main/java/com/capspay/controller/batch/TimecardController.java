@@ -882,13 +882,11 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (newFileName.matches(pattern)){
+			String pattern = ".*[a-zA-Z].*";
+			if(!newFileName.matches(pattern)){
+				throw new Exception("Invalid File name");
 			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
-//			if (resultFile.toString().matches(strPattern)){
-//				System.out.println("Valid File Path ");
-//			}
 			resultFile.createNewFile();
 			final FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
@@ -1011,6 +1009,10 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
+				String pattern = ".*[a-zA-Z].*";
+				if(result.toString().matches(pattern)){
+					throw new Exception("Invalid file name");
+				}
 				URL linkFile = new URL(escapeHtml(result));
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
@@ -1021,9 +1023,9 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				String pattern = "^[a-zA-Z0-9_-]*$";
-				if(zipFileName.matches(pattern)){
-
+				String pattern = ".*[a-zA-Z].*";
+				if(!zipFileName.matches(pattern)){
+					throw new Exception("Invalid File name");
 				}
 				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
 				ZipOutputStream zos = new ZipOutputStream(fos);

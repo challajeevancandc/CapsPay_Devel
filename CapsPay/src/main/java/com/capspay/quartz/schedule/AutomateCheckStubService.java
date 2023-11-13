@@ -4,6 +4,7 @@
 package com.capspay.quartz.schedule;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static org.apache.commons.lang.StringEscapeUtils.escapeHtml;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -260,9 +261,9 @@ public class AutomateCheckStubService {
 					if(jprintFile.exists()) {
 						jprintFile.delete();
 					}
-					return fileId;
+					return escapeHtml(fileId);
 				} else {
-					return ApplicationConstants.CAPS_FILE + "#" + reportMap.get("reportAuditId");
+					return escapeHtml(ApplicationConstants.CAPS_FILE + "#" + reportMap.get("reportAuditId"));
 				}
 
 			}
