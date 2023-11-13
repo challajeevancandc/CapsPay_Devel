@@ -26,7 +26,6 @@ AS
               OR @P_Timecard_Header_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
-
 			DROP TABLE IF EXISTS #tmp_gross_lines_one
           SELECT *		
           INTO   #tmp_gross_lines_one
@@ -54,9 +53,7 @@ AS
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
-
 							 scale_rate.Is_Presumed_Salary,
-
 							 scale_rate.Presumed_Salary,
 							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
@@ -69,8 +66,6 @@ AS
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-
-
                   INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                                 AND Scale_rate.is_deleted = 0 
 	  		  	  INNER JOIN Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
@@ -90,7 +85,6 @@ AS
                                                         AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
-
                                                            T2.scale_rate_id DESC)
                   UNION ALL
                   SELECT     DISTINCT
@@ -117,9 +111,7 @@ AS
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
-
 							 scale_rate.Is_Presumed_Salary,
-
 							 scale_rate.Presumed_Salary,
 							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -131,10 +123,7 @@ AS
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-
-
                   INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-
                                                                 AND Scale_rate.is_deleted = 0  
                    INNER JOIN Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                          AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -154,7 +143,6 @@ AS
                                                         AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
-
                                                            T2.scale_rate_id DESC)
 
 
@@ -185,9 +173,7 @@ AS
                              tce.pay_type_id,
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted,
-
 							 scale_rate.Is_Presumed_Salary,
-
 							 scale_rate.Presumed_Salary,
 							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tce.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -203,8 +189,6 @@ AS
                                                                    AND un.is_deleted = 0
                   INNER JOIN Capspay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                  AND exp_def.is_deleted = 0
-
-
                   INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tce.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                                 AND Scale_rate.is_deleted = 0
 				  INNER JOIN Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
@@ -216,7 +200,6 @@ AS
                                                                AND un_cont.is_deleted = 0
 		          INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
-
                              AND tch.is_deleted = 0
                  AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
@@ -225,7 +208,6 @@ AS
                                                         AND T2.effective_date <= Isnull(tce.Expense_Date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
-
                                                            T2.scale_rate_id DESC)
                   UNION ALL
                   SELECT     DISTINCT
@@ -252,9 +234,7 @@ AS
                              tco.pay_type_id,
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted,
-
 							 scale_rate.Is_Presumed_Salary,
-
 							 scale_rate.Presumed_Salary,
 							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tco.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -337,17 +317,14 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Taxable Gross' AS wageType,
-
                                   SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN 
-								  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+								  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
 						          ELSE
 						          tcg.Presumed_Salary	
 								  END
-
                                   ELSE 
-
-						           tcg.pay_amount END) AS payAmount
-
+						           tcg.pay_amount END) AS payAmount,
+								  cont_dedu.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -451,17 +428,14 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Gross' AS wageType,
-
                                   SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN 
-								  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+								  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
 						          ELSE
 						          tcg.Presumed_Salary
 								  END
-
                                   ELSE 
-
-						            tcg.pay_amount END) AS payAmount
-
+						            tcg.pay_amount END) AS payAmount,
+									cont_dedu.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -561,17 +535,16 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Gross 1X' AS wageType,
-
                                   SUM(CASE WHEN ptype.Pay_Type = '10'
 								  THEN 
 								  CASE WHEN                                   
 								  tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN 
-								  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+								  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
 						          ELSE
 						          tcg.Presumed_Salary
 								  END
-                                  ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount
-
+                                  ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount,
+								  cont_dedu.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -882,11 +855,10 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Pensionable Gross' AS wageType,
-
                                   SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
 								  CASE
 								  WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN 
-								  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+								  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
 						          ELSE
 						          tcg.Presumed_Salary
 								  END
@@ -894,8 +866,8 @@ AS
                                        Tcg.pay_amount END
                                   ELSE
                                         0.00
-                                  END) AS payAmount
-
+                                  END) AS payAmount,
+								  cont_dedu.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -997,20 +969,17 @@ AS
                                   END AS workPeriod,
                                   'Scale Gross' AS wageType,
                                   --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
-
                                   SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN 
-								 CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+								 CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
 						          ELSE
 						          tcg.Presumed_Salary
 								  END
-
                                     WHEN COALESCE((Tcg.hourly_scale_rate), 0.00) > 0 THEN
                                       CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.hourly_scale_rate, 0.00) * Tcg.pay_units * Tcg.scale, 2))
                                     ELSE
                                       CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.benefit_hourly_scale_rate, 0.00) * Tcg.pay_units * Tcg.scale, 2))
-
-                                  END) AS payAmount
-
+                                  END) AS payAmount,
+								  cont_dedu.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
