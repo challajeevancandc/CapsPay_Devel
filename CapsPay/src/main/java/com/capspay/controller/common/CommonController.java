@@ -1,13 +1,8 @@
 package com.capspay.controller.common;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -16,8 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.apache.http.entity.ByteArrayEntity;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.http.Header;
@@ -28,6 +21,7 @@ import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.FileEntity;
 import org.apache.http.entity.StringEntity;
@@ -55,7 +49,6 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -71,15 +64,14 @@ import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.common.CommonService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.capspay.utils.SourceUtil;
 /**
  * common controller is used to pupulate the combos
  * 
@@ -236,6 +228,7 @@ public class CommonController extends ErrorHandlingController {
 			if(tokenAndHrs == null || Integer.valueOf(hours)>23) {
 				String token="";
 			try {
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
@@ -245,9 +238,11 @@ public class CommonController extends ErrorHandlingController {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				
+				//check status code
 				token=authResponse.getAccessToken();
-				commonDao.saveScheduleJobLog(params, "ENCY-TOKEN",authResponse.getEncryptedAccessToken());
 				Long propertyUniqueId=0L;
 				if(!"".equals(propertyId)){
 				propertyUniqueId=Long.valueOf(propertyId);
@@ -257,10 +252,17 @@ public class CommonController extends ErrorHandlingController {
 				}
 				else{		
 				commonDao.updateToken("FMS", fmsId,token,propertyUniqueId);
+				
 				return authResponse;
 				}
+				}
+				else {
+					
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					return	authResponse=null;
+				}
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  :"+e.getMessage(), null);
 				throw e;
 			}
 			} else {
