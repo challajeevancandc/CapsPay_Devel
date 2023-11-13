@@ -1184,17 +1184,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		for(TaxOverrideDto taxOverrideDtoData : taxOverrideDto) { 
 			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) { 
 				TaxOverride taxOverrideData = null; 
-			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId()); 
-			if(taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount())!=0 ) { 
-					taxOverride.setIsDeleted(0);
-					taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
-					taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId()); 
-					taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId()); 
-					taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount()); 
-					taxOverride.setGtnTaxAmount(taxOverrideDtoData.getGtnTaxAmount());
-					taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser()); 
-					hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
-				} 
+			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId());
+            if( taxOverrideDtoData.getTaxOverrideAmount() == null || taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount()) != 0) {
+            	taxOverride.setIsDeleted(taxOverrideDtoData.getTaxOverrideAmount() == null ? 1 : 0);
+    			taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
+    			taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId());
+    			taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId());
+    			taxOverride.setTaxOverrideAmount(taxOverrideDtoData.getTaxOverrideAmount());
+    			taxOverride.setGtnTaxAmount(taxOverrideDtoData.getGtnTaxAmount());
+    			taxOverride.setUpdateUser(taxOverrideDtoData.getUpdateUser());
+    			hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
+            }
 			}else { 
 				if(taxOverrideDtoData.getTaxOverrideAmount() != null) { 
 					taxOverride.setIsDeleted(0);
