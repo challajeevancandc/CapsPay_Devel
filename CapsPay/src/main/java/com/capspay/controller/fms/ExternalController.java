@@ -23,7 +23,6 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -4479,7 +4478,7 @@ public class ExternalController extends ErrorHandlingController {
 
 
 	@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody MoveTimecardResponseDto moveTimecards(@NotNull @RequestBody Map<String, Object> moveTimecards)throws Exception {
+	public @ResponseBody MoveTimecardResponseDto moveTimecards( @RequestBody Map<String, Object> moveTimecards)throws Exception {
 		MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
 		MoveTimecardsParams[] valEnums = MoveTimecardsParams.values();
 		Set<String> vals =  moveTimecards.keySet();
