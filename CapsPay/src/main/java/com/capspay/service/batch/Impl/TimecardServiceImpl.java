@@ -1225,19 +1225,23 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
 		Map<String, Integer> result = new HashMap<String, Integer>();
 		StringBuilder message = new StringBuilder();
-		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId);
+		StringBuilder timecards = new StringBuilder();
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId, timecards.toString());
 		
 		Integer isTargetBatchIdValid = result.get("targetBatch");
 		Integer isSourceBatchIdValid = result.get("targetBatch");
-		Integer sourceTcCount = result.get("targetBatch");
+		Integer sourceTcCount = result.get("tcCount");
 		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
 			message.append("Target batch is not valid");
 		}
 		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
-			message.append(message.length()<=0 ? "":" | "+"Source batch is not valid");
+			message.append(message.length()<=0 ? "":" | ").append("Source batch is not valid");
 		}
 		if(timecardHeaderIds.size() != sourceTcCount) {
-			message.append(message.length()<=0 ? "":" | "+"No's of timecard is not matching");
+			message.append(message.length()<=0 ? "":" | ").append("No's of timecard is not matching");
 		}
 		 if(message.length()>0) {
 			 return message.toString();

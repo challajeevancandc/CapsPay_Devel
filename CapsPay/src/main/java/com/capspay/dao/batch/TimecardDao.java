@@ -114,7 +114,7 @@ public interface TimecardDao {
 
 	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
 
-	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId);
+	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds);
 
 	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
 }

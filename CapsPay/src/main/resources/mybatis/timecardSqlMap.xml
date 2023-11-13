@@ -860,29 +860,7 @@
 	</update>
 	
 	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
-    	;WITH targetBatch
-		AS
-		(SELECT 1 AS targetBatch
-		FROM CapsPay.Pa_Batch pb
-		WHERE pb.Batch_Id=#{targetBatchId}),
-		sourceBatch
-		AS
-		(SELECT 1 AS sourceBatch
-		FROM CapsPay.Pa_Batch pb
-		WHERE pb.Batch_Id=#{sourceBatchId}),
-		sourceBatchTCCount
-		AS
-		(SELECT COUNT(*) AS tcCount
-		FROM CapsPay.Tc_Timecard_Header tch
-		WHERE tch.Batch_Id=#{sourceBatchId}
-		AND tch.Is_Deleted=0)
-
-		SELECT ISNULL(s.sourceBatch,0) AS sourceBatch,
-		ISNULL(t.targetBatch,0) AS targetBatch,
-		ISNULL(tcCount,0) AS tcCount
-		FROM sourceBatch s
-		FULL OUTER JOIN targetBatch t ON 1=1
-		FULL OUTER JOIN sourceBatchTCCount ON 1=1
+		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
     </select>
     
     <select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">

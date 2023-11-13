@@ -616,11 +616,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Map<String, Integer>isBatchesValid(Long targetBatchId, Long sourceBatchId) {
+	public Map<String, Integer>isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		Map<String, Integer> result = new HashMap<String, Integer>();
 		params.put("targetBatchId", targetBatchId);
 		params.put("sourceBatchId", sourceBatchId);
+		params.put("timecardHeaderIds", timecardHeaderIds);
 		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
 		return result;
 	}
