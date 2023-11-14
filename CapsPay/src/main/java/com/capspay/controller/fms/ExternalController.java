@@ -3280,6 +3280,13 @@ public class ExternalController extends ErrorHandlingController {
 				commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 				//Save or Update Project Coordinator
 				responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+				if (responseListVo.get(0).getIsSuccess() == 1) {
+					String contactEmail = projectUser.get(0).getEmail();
+					String contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " "+ CommonUtil.nullCheck(projectUser.get(0).getLastName());
+					String contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
+					// Updating Contact Info for UI
+					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectUserList.getProjectId());
+				}
 				for (ProjectCoordinatorResponse projectCoordinatorResponse : responseListVo) {
 					if(projectCoordinatorResponse.getIsSuccess() == 0) {
 						exceptionErr.append(projectCoordinatorResponse.getMessage());
