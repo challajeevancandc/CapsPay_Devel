@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]
-     @P_Batch_Id BIGINT,
+      @P_Batch_Id BIGINT,
     @P_Employee_Type BIT, --0 -Onboarding Employess,1-Direct Depostit Employees
     @P_Output_Id INT
 AS
@@ -351,7 +351,7 @@ BEGIN
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0
 
-        SELECT DISTINCT CONCAT('XXX-XX-', emp.ssn) AS ssn,
+        SELECT DISTINCT CONCAT('XXX-XX-',IIF( LEN(emp.ssn)=4,emp.ssn,SUBSTRING(emp.ssn, 6, 4))) AS ssn,
                emp.lastName,
                emp.firstName,
                emp.middleInitial,
