@@ -104,7 +104,7 @@ BEGIN
                    1,
                    ''
                         )
-                  ) AS invoiceNumber,
+                  ) AS invoiceList,
            STUFF(
            (
                SELECT DISTINCT
@@ -148,7 +148,7 @@ BEGIN
                    1,
                    ''
                         )
-                  ) AS clientId,
+                  ) AS clientIds,
            STUFF(
            (
                SELECT DISTINCT
@@ -195,7 +195,7 @@ BEGIN
                    1,
                    ''
                         )
-                  ) AS parentClientId,
+                  ) AS parentClientIds,
            CONVERT(VARCHAR(4000),
                    STUFF(
                    (
@@ -256,7 +256,7 @@ BEGIN
                    1,
                    ''
                         )
-                  ) AS projectId,
+                  ) AS projectIds,
            (
                SELECT MAX(ISNULL(proj.Report_Group_Id, cl.Report_Group_Id))
                FROM CapsPay.Pr_Invoice_Group ing
