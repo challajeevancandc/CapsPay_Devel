@@ -1381,7 +1381,7 @@ public class ExternalController extends ErrorHandlingController {
 											 			}
 										 			}else {
 										 				String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
-														batchDao.saveFileReviewLog(fileInputId, "W9 Validation : "+w9SSNCheck+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+														batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : "+w9SSNCheck+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 										 			}										 													 			
 										 		}
 							 				}
@@ -1398,15 +1398,20 @@ public class ExternalController extends ErrorHandlingController {
 								 		w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 								 		packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
 								 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
-								 		if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
-							 				batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-							 			}
-								 		if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-								 			this.updateW9Employee(w9FormData, fileInputId, batchId);
+								 		String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
+								 		if(w9SSNCheck.isEmpty()) {
+								 			if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+								 				batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:"+w9FormData.getComments()+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+								 			}
+									 		if(CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
+									 			this.updateW9Employee(w9FormData, fileInputId, batchId);
+									 		}else {
+									 			batchDao.saveFileReviewLog(fileInputId, "W9 Is Skipped For Update:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+									 		}
 								 		}else {
-								 			batchDao.saveFileReviewLog(fileInputId, "W9 Is Skipped For Update:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-								 		}
-							 			
+								 			String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+											batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : "+w9SSNCheck+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+								 		}							 			
 							 		}
 							 		automationTimecardService.updatedReviewLogForBatchFiles(batchId, "W9 Update Process Completed", Integer.parseInt(userId.trim()));
 							 	}
@@ -2544,7 +2549,7 @@ public class ExternalController extends ErrorHandlingController {
 					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry())) ||
 					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))) {
 					 eorEmployeeDataDto.setEmployeeStatus("P");		
-					 batchDao.saveFileReviewLog(fileInputId, "W9_Create_Validation: CORP employee status changed to pending due to incomplete I9 address"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+					 batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee status changed to pending due to incomplete I9 address"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 				 }
 				 eorEmployeeDataDto.setIsW9Received(1);
 				 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
