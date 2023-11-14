@@ -4750,7 +4750,7 @@ public class ExternalController extends ErrorHandlingController {
 		@RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
 			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
-			
+			String errorMessage = null;
 			DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
 			Set<String> vals =  deleteTimecards.keySet();
 			for (String val : vals) {
@@ -4762,9 +4762,8 @@ public class ExternalController extends ErrorHandlingController {
 					}
 				}
 				if (!match){
-					deleteTimecardResponse.setIsSuccess(0);
-					deleteTimecardResponse.setMessage(val +" is incorrect Parameter");
-					return deleteTimecardResponse;
+					errorMessage = val +" is incorrect Parameter";
+					break;
 				}
 			}
 
@@ -4777,38 +4776,41 @@ public class ExternalController extends ErrorHandlingController {
 			Long batchId = null;
 			String source = null;
 			Integer updateUser = null;
-			
-			try{
-				timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
-				batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
-				updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
-				source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
-			}catch (Exception e) {
-				deleteTimecardResponse.setIsSuccess(0);
-				deleteTimecardResponse.setMessage("Incorrect values entered");
-				return deleteTimecardResponse;
+
+			if(errorMessage==null){
+				try{
+					timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+					batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+					updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+					source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+				}catch (Exception e) {
+					deleteTimecardResponse.setMessage("Incorrect values entered");
+				}
 			}
-			
 			try {
-				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
-						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
-				}
-				for (int i = 0; i < timecardHeaderIds.size(); i++) {
-					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
-				}
-
-				msg.append("timecardHeaderIds :").append(timecards.toString());
-				msg.append("\nsourceBatchId : ").append(batchId);
-				msg.append("\nsource : ").append(source);
-				msg.append("\nupdateUser : ").append(updateUser);
-
 				payrollInput.setPayrollInput(msg.toString());
 				payrollInput.setPayrollInputSource(source);
 				payrollInput.setPayrollInputType("DeleteTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+				if(errorMessage!=null){
+					throw new Exception(errorMessage);
+				}
+
+				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+				}
+
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+				}
+
+				if(!SourceUtil.checkSource(source)) {
+					throw new Exception("Not valid source");
+				}
 
 				batchStatus = batchService.validateDeleteTimecard(batchId,timecardHeaderIds);
 				if(batchStatus!=null && batchStatus.contains("not matching")) {
