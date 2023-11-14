@@ -26,10 +26,12 @@ BEGIN
 		projectName VARCHAR(45),
 		amCustomerNumber VARCHAR(15),
 		clientParentId INT,
-		clientParentName VARCHAR(100)
+		clientParentName VARCHAR(100),
+		projectOrgId int,
+		clientOrgId int,
+		parentClientOrgId int
     );
 
-	
     SET @sql
         = N'INSERT INTO #tmp_ig_list_all
         SELECT Ig.Invoice_Group_Id,
@@ -43,7 +45,10 @@ BEGIN
 			   proj.proj_name as projectName,
 			   cl.am_customer_num,
 			   pcl.client_id,
-			   pcl.client_name
+			   pcl.client_name,
+			   proj.Project_Org_Id as projectOrgId,
+			   cl.Client_Org_Id,
+			   cl.Parent_Client_Org_Id
         FROM CapsPay.Pr_Invoice_Group Ig 
 		     JOIN  CapsPay.Ax_Office Office
              ON Ig.Office_Id = Office.Office_Id
@@ -75,7 +80,10 @@ BEGIN
 			   proj.proj_name as projectName,
 			   cl.am_customer_num,
 			   pcl.client_id,
-			   pcl.client_name
+			   pcl.client_name,
+			   proj.Project_Org_Id as projectOrgId,
+			   cl.Client_Org_Id,
+			   cl.Parent_Client_Org_Id
         FROM CapsPay.Pr_Invoice_Group Ig
 		  JOIN  CapsPay.Ax_Office Office
              ON Ig.Office_Id = Office.Office_Id
@@ -141,7 +149,10 @@ BEGIN
 		   ig.payDate AS payDate,
            ig.eorId,
            ig.officeId,
-           ig.officeName
+           ig.officeName,
+		   ig.projectOrgId,
+		   ig.clientOrgId,
+		   ig.parentClientOrgId
     FROM #tmp_ig_list_all ig;
 END;
 GO
