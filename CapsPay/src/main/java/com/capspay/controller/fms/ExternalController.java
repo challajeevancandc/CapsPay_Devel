@@ -4501,6 +4501,7 @@ public class ExternalController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody MoveTimecardResponseDto moveTimecards( @RequestBody Map<String, Object> moveTimecards)throws Exception {
 		MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
+		String errorMessage = null;
 		MoveTimecardsParams[] valEnums = MoveTimecardsParams.values();
 		Set<String> vals =  moveTimecards.keySet();
 		for (String val : vals) {
@@ -4512,9 +4513,8 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match){
-				moveTimecardResponseDto.setIsSuccess(0);
-				moveTimecardResponseDto.setMessage(val +" is incorrect Parameter");
-				return moveTimecardResponseDto;
+				errorMessage = val +" is incorrect Parameter";
+				break;
 			}
 		}
 		StringBuilder timecards = new StringBuilder();
@@ -4528,59 +4528,42 @@ public class ExternalController extends ErrorHandlingController {
 		String source = null;
 		Integer updateUser = null;
 
-		try{
-			timecardHeaderIds = (List<Long>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString());
-			sourceBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.sourceBatchId.toString())).longValue();
-			targetBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.targetBatchId.toString())).longValue();
-			updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
-			source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
-		}catch (Exception e) {
-			moveTimecardResponseDto.setIsSuccess(0);
-			moveTimecardResponseDto.setMessage("Incorrect values entered");
-			return moveTimecardResponseDto;
+		if(errorMessage==null) {
+			try{
+				timecardHeaderIds = (List<Long>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString());
+				sourceBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.sourceBatchId.toString())).longValue();
+				targetBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.targetBatchId.toString())).longValue();
+				updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
+				source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
+			}catch (Exception e) {
+				errorMessage = "Incorrect values entered";
+			}
 		}
-
 		try {
-
-			if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
-					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
-					|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-				moveTimecardResponseDto.setIsSuccess(0);
-				moveTimecardResponseDto.setMessage(
-						"timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");
-				return moveTimecardResponseDto;
-			}
-			Boolean match =false;
-			Sources[] sources = Sources.values();
-			for(Sources src : sources) {
-				if(source.equalsIgnoreCase(src.getSource())) {
-					match= true;
-					break;
-				}
-			}
-
-			if(!match) {
-				moveTimecardResponseDto.setIsSuccess(0);
-				moveTimecardResponseDto.setMessage(source+" is invalid source");
-				return moveTimecardResponseDto;
-			}
-
-			for (int i = 0; i < timecardHeaderIds.size(); i++) {
-				timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
-			}
-
-			msg.append("timecardHeaderIds :").append(timecards.toString());
-			msg.append("\nsourceBatchId : ").append(sourceBatchId);
-			msg.append("\ntargetBatchId : ").append(targetBatchId);
-			msg.append("\nsource : ").append(source);
-			msg.append("\nupdateUser : ").append(updateUser);
-
-			payrollInput.setPayrollInput(msg.toString());
+			payrollInput.setPayrollInput(mapper.writeValueAsString(moveTimecards));
 			payrollInput.setPayrollInputSource(source);
 			payrollInput.setPayrollInputType("MoveTimecard");
 			payrollInput.setIsErrored(0);
 			payrollInput.setIsProcessed(0);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+			if(errorMessage!=null){
+				throw new Exception(errorMessage);
+			}
+			if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
+					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
+					|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+
+				throw new Exception("timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");
+
+			}
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
+
+			for (int i = 0; i < timecardHeaderIds.size(); i++) {
+				timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+			}
 
 			String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
 			if(!"".equals(CommonUtil.nullCheck(validation))) {
