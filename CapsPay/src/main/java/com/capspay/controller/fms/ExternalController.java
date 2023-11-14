@@ -2601,7 +2601,7 @@ public class ExternalController extends ErrorHandlingController {
 		    		 eorEmployeeDataDto.setIsW9Received(1);
 					 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
 					 eorEmployeeDataDto.setLoiUpdateDatetime(effectiveDate);
-					 eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser().toString());
+					 eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
 		    	 }							 
 			 try {
 				String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
