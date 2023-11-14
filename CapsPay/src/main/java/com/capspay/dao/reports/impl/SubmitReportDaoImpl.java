@@ -97,6 +97,10 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 			
 			if (StringUtils.isBlank(sourceSql)) {
+				List<ReportParamsDto> reportParamsDtos = this.getSubmitReportParams(reportCode);
+				for(ReportParamsDto reportParamsDto: reportParamsDtos) {
+				 if(reportParamsDto.getSourceTable()!=null && reportParamsDto.getSourceTable().equalsIgnoreCase(sourceTable) && reportParamsDto.getSourceReportValue()!=null && reportParamsDto.getSourceReportValue().equalsIgnoreCase(sourceReportValue) && 
+								reportParamsDto.getSourceDisplayValue()!=null && reportParamsDto.getSourceDisplayValue().equalsIgnoreCase(sourceDisplayValue)) {
 				String[] displayCols = sourceDisplayValue.split(",");
 				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
 				StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
@@ -150,7 +154,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
 					}
 				}
-				
+			 break;	
+			}
+		    }
 			} else {
 			//	ReportParamsDto params = new ReportParamsDto();
 			//	params.setSourceSql(sourceSql);
