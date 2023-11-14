@@ -1582,6 +1582,9 @@ public class ExternalController extends ErrorHandlingController {
 						responseListVo.setMessage(ApplicationConstants.EmptySource);
 						return responseListVo;*/
 			}
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
 			if ("".equals(CommonUtil.nullCheck(projectDto.getUpdateUser() + ""))) {
 				commonDao.saveAPILog(methodName, step, " 'UpdateUser' must be provided", updateUser);
 				throw new Exception(ApplicationConstants.Empty_UserId);
@@ -3221,6 +3224,9 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(responseVo.getMessage());
 				//return responseListVo;
 			}
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUserList.getProjectId()+""))){
 				commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
 				responseVo.setIsSuccess(0);
@@ -3348,6 +3354,9 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				msg = ApplicationConstants.EmptySource;
+			}
+			if(!SourceUtil.checkSource(source)) {
+				msg ="Not valid source";
 			}
 			commonDao.saveAPILog(methodName, step, msg, CommonUtil.nullCheck(projectLocationDtoList.getUpdateUser() + ""));
 			payrollInput.setException(msg);
