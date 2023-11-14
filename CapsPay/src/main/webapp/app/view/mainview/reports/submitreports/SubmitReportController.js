@@ -1758,14 +1758,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			// Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
 				if(me.tempParamList[i].get('parameterName') == 'pWorkState' && me.tempParamList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
-					params.add(name + '_from', me.lookupReference('cmbLookup' + i).getValue());
-				}else{
-					params.add(name, me.lookupReference('cmbLookup' + i).getValue());
-				}				
-			}
-			if (me.lookupReference('cmbLookup' + i) != null) {
-				if(me.tempParamList[i].get('parameterName') == 'pWorkState' && me.tempParamList[i].get('reportCode') == 'TJ_PRODTAX_STATE_EXCEL'){
-					params.add(name + '_from', me.lookupReference('cmbLookup' + i).getValue());
+					params.add(name , me.lookupReference('cmbLookup' + i).getValue());
 				}else{
 					params.add(name, me.lookupReference('cmbLookup' + i).getValue());
 				}				
@@ -1892,14 +1885,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Ext.Msg.alert('Error','Sick Report is a required field');
 					return;
 			}
-			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState_from != null){
+			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState != null){
 					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 			}else if(reportName == 'Production Tax Credit - STATE'){
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
 			}
-			if(reportName == 'Production Tax Credit - STATE(Excel)'&& currentForm.pWorkState_from != null){
+			if(reportName == 'Production Tax Credit - STATE(Excel)'&& currentForm.pWorkState!= null){
 					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 			}else if(reportName == 'Production Tax Credit - STATE(Excel)'){
