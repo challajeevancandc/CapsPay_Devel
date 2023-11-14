@@ -457,7 +457,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
 			}
 			if(obj.get("CHECK_DATE") != null) {
-				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getCheckDate());
+				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getPayDate());
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
@@ -473,13 +473,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
 			}
 			if(obj.get("CL_ID") != null) {
-				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientId());
+				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientIds());
 			}
 			if(obj.get("PROJ_NAME") != null) {
 				map.put(obj.get("PROJ_NAME").toString(), preInvoiceAuditDto.getProjectName());
 			}
 			if(obj.get("PROJ_ID") != null) {
-				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
+				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectIds());
 			}
 			if(obj.get("CATEGORY_NAME") != null) {
 				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
