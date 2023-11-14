@@ -4773,7 +4773,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			try {
-				payrollInput.setPayrollInput(msg.toString());
+				payrollInput.setPayrollInput(mapper.writeValueAsString(deleteTimecards));
 				payrollInput.setPayrollInputSource(source);
 				payrollInput.setPayrollInputType("DeleteTimecard");
 				payrollInput.setIsErrored(0);
