@@ -2546,11 +2546,11 @@ public class ExternalController extends ErrorHandlingController {
 				 eorEmployeeDataDto.setpZip(i9FormData.getZip());
 				 eorEmployeeDataDto.setpAddressType("P");				 
 				 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-				 if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1())) || 
-					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity())) || 
-					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpState())) || 
-					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry())) ||
-					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))) {
+				 if(emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1())) || 
+					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity())) || 
+					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpState())) || 
+					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry())) ||
+					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))) {
 					 eorEmployeeDataDto.setEmployeeStatus("P");		
 					 batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee status changed to pending due to incomplete I9 address"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 				 }
@@ -2599,7 +2599,9 @@ public class ExternalController extends ErrorHandlingController {
 					 String formatDate = df.format(nextYear);
 					 eorEmployeeDataDto.setIsLOIExpiryDate(formatDate);
 		    		 eorEmployeeDataDto.setIsW9Received(1);
-					 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);						 
+					 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
+					 eorEmployeeDataDto.setLoiUpdateDatetime(effectiveDate);
+					 eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser().toString());
 		    	 }							 
 			 try {
 				String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
@@ -5042,6 +5044,7 @@ public class ExternalController extends ErrorHandlingController {
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());					
 						eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
+						eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getLoiUpdatedBy());
 						try {
 							String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
 							if(!emptyString.equals(errorMessage)) {
