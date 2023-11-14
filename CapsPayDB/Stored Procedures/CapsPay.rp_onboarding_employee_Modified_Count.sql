@@ -153,7 +153,7 @@ BEGIN
                 --employeeStatus VARCHAR(10) '$.employeeStatus',
                 lastName VARCHAR(50) '$.lastName',
                 firstName VARCHAR(50) '$.firstName',
-                middleInitial VARCHAR(50) '$.middleInitial',
+                middleInitial VARCHAR(50) '$.middleName',
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isDDReviewRequired',
                 isSkipped INT '$.isDDSkipped'
@@ -351,11 +351,11 @@ BEGIN
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0
 
-        SELECT DISTINCT CONCAT('XXX-XX-', SUBSTRING(emp.ssn, 6, 4)) AS ssn,
+        SELECT DISTINCT CONCAT('XXX-XX-', emp.ssn) AS ssn,
                emp.lastName,
                emp.firstName,
                emp.middleInitial,
-               CONCAT(ISNULL(CONCAT(emp.lastName, ', '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')) AS Employee_Name,
+               CONCAT(ISNULL(CONCAT(emp.lastName, ' '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')) AS Employee_Name,
                CASE
                    WHEN
                    (
