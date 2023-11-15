@@ -291,7 +291,7 @@ public class UploadAPIService {
 			fileDataVO.setMetadata(meta);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3");
 			//LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
-			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+			String fileRefId = uploadFileToS3Service.upload(URLEncoder.encode(token), fileDataVO,  map);
 
 			if(fileRefId != null) {
 				// Call save file reference id in Rp_Report_Audit table

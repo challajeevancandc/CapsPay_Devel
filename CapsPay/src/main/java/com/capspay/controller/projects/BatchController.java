@@ -252,8 +252,8 @@ public class BatchController extends ErrorHandlingController {
 		 * fos.close();
 		 */
 		try {	
-			String params=batchId+"";
-			String jobType="PRBKP";
+			String params=escapeHtml(batchId+"");
+			String jobType=escapeHtml("PRBKP");
 			
 			
 		Integer fileInputId = timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy

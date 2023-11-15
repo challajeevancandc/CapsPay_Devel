@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,19 +73,19 @@ public class AutomateUploadPrintedCheckService {
 		 	//logger.info("invoice list size "+invoiceDetails.size());
 		 	
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
-				String params=invcDtls.getInvoiceGroupId()+"";
+				String params=StringEscapeUtils.escapeHtml(invcDtls.getInvoiceGroupId()+"");
 				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
-		 	String fileName = invcDtls.getInvoiceGroupId()+"_Checks.pdf";
+		    String fileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceGroupId()+"_Checks.pdf");
 		 	File checkFile = new File(orgnlPrntChkPath, fileName);
 			
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "File - "+checkFile.getAbsolutePath()+" exists? : "+checkFile.exists());
 			
 			if(checkFile.exists()) {
-			String token=ar.getAccessToken();
+			String token=URLEncoder.encode(ar.getAccessToken());
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
-				getTenantMetadata=commonController.getTenantMetadata(URLEncoder.encode(token),environment.getProperty("PCHK_TEMPLATE_ID"),"PCHK",params);
+				getTenantMetadata=commonController.getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"),"PCHK",params);
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commonController.prepareMetaDataForOriginalCheckUpload(invcDtls,"PCHK",params);
 				String metadataStr = commonController.prepareMetadata(getTenantMetadata, md,"PCHK",params);
@@ -115,16 +116,16 @@ public class AutomateUploadPrintedCheckService {
 			}*/
 			//Create Org structure on FMS for project
 			if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
-				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
+				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,StringEscapeUtils.escapeHtml("PCHK"),"");
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
 			}
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(URLEncoder.encode(token), "printedCheckUpload","PCHK",params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, StringEscapeUtils.escapeHtml("printedCheckUpload"),StringEscapeUtils.escapeHtml("PCHK"),params);
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,"PCHK",params);
+			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,StringEscapeUtils.escapeHtml("PCHK"),params);
 			if(!status) {
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
