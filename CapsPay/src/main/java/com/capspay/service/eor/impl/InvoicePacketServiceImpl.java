@@ -658,10 +658,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
-			commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Started for batch "+batchId);
+			commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Started for batch "+batchId);
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Completed for batch "+batchId);
+				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Completed for batch "+batchId);
 				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
 			}
 
