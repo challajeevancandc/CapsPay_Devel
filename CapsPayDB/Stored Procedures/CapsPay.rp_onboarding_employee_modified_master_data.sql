@@ -267,8 +267,7 @@ BEGIN
         WHERE (ISNULL(hemppay.Percent_Amount, 0) != COALESCE(cemppay.Percent_Amount, hemppay.Percent_Amount, 0));
 		
 		SELECT 
-		CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
-		SSN  AS unmaskSSN,
+		ssn AS ssn,
 		lastName,
 		firstName,
 		CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -3046,7 +3045,7 @@ SELECT
                AND e.Updated_On = cemp.Updated_On
     WHERE (ISNULL(hemp.Job_Pension_Total,0) != COALESCE(cemp.Job_Pension_Total, hemp.Job_Pension_Total,0))
 	SELECT * FROM (SELECT DISTINCT
-               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+               ssn AS ssn,
 		       lastName,
 			   firstName,
 			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -3060,7 +3059,7 @@ SELECT
         FROM #modifications
 		UNION ALL
         SELECT DISTINCT
-			   CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+			   ssn AS ssn,
 		       lastName,
 			   firstName,
 			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -3074,34 +3073,34 @@ SELECT
         FROM #modifications_master
 		UNION all
 	SELECT DISTINCT
-		   CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+			   ssn AS ssn,
 		   lastName,
 		   firstName,
 		   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
            eorEmployeeId,
            currentRecordTimeStamp,
            PreviousRecordTimeStamp AS previousRecordTimeStamp,
-           TableName AS tableName,
-           modifiedFieldName,
-           CurrentfieldValue AS currentFieldValue,
-           PreviousfieldValue AS previousFieldValue
-    FROM #modifications_address
-		UNION all
-	SELECT DISTINCT
-		   CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
-		   lastName,
-		   firstName,
-		   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
-           eorEmployeeId,
-           currentRecordTimeStamp,
-           PreviousRecordTimeStamp AS previousRecordTimeStamp,
-           TableName AS tableName,
-           modifiedFieldName,
-           CurrentfieldValue AS currentFieldValue,
-           PreviousfieldValue AS previousFieldValue
-    FROM #modifications_w4fed
-    ) AS a
-	ORDER BY a.ssn,a.tableName
+		       TableName AS tableName,
+		       modifiedFieldName,
+		       CurrentfieldValue AS currentFieldValue,
+		       PreviousfieldValue AS previousFieldValue
+		FROM #modifications_address
+			UNION all
+		SELECT DISTINCT
+			   ssn AS ssn,
+			   lastName,
+			   firstName,
+			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
+		       eorEmployeeId,
+		       currentRecordTimeStamp,
+		       PreviousRecordTimeStamp AS previousRecordTimeStamp,
+		       TableName AS tableName,
+		       modifiedFieldName,
+		       CurrentfieldValue AS currentFieldValue,
+		       PreviousfieldValue AS previousFieldValue
+		FROM #modifications_w4fed
+		) AS a
+		ORDER BY a.ssn,a.tableName
 
 	END;
 	IF (@P_OutPut=3)
@@ -3399,8 +3398,7 @@ SELECT
         WHERE (ISNULL(hempcorp.Zip, '') != COALESCE(cempcorp.Zip, hempcorp.Zip, ''))
 
 		SELECT 
-		CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
-		SSN  AS unmaskSSN,
+		SUBSTRING(ssn AS ssn,
 		lastName,
 		firstName,
 		CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,

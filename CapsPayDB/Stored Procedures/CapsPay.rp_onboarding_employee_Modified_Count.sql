@@ -226,7 +226,7 @@ BEGIN
     IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
         SELECT DISTINCT
-               CONCAT('XXX-XX-', SUBSTRING(ssn, 6, 4)) AS ssn,
+               ssn AS ssn,
                UPPER(lastName) AS lastName,
                UPPER(firstName) AS firstName,
                UPPER(middleInitial) AS middleInitial,
@@ -324,27 +324,6 @@ BEGIN
     END;
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
-	DROP TABLE IF EXISTS #tmp_modified
-	CREATE TABLE #tmp_modified
-	( 
-			ssn VARCHAR(12),
-			unmaskSSN VARCHAR(10),
-			lastName VARCHAR(50),
-			firstName VARCHAR(50),
-			employeeName VARCHAR(500),
-            eorEmployeeId INT,
-            currentRecordTimeStamp DATETIME,
-            PreviousRecordTimeStamp DATETIME,
-            TableName VARCHAR(200),
-            modifiedFieldName VARCHAR(200),
-            CurrentfieldValue VARCHAR(500),
-            PreviousfieldValue VARCHAR(500)
-        );
-
-		INSERT INTO #tmp_modified
-		EXEC CapsPay.rp_onboarding_employee_modified_master_data @P_Batch_Id , -- int
-		                                                         1    -- tinyint
-		
 	DROP TABLE IF EXISTS #tmp_DD
 	SELECT DISTINCT
 			pb.Batch_Id,
@@ -376,7 +355,7 @@ BEGIN
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0
 
-        SELECT DISTINCT CONCAT('XXX-XX-',IIF( LEN(emp.ssn)=4,emp.ssn,SUBSTRING(emp.ssn, 6, 4))) AS ssn,
+        SELECT DISTINCT emp.ssn  AS ssn,
                emp.lastName,
                emp.firstName,
                emp.middleInitial,
@@ -402,13 +381,17 @@ BEGIN
                    ELSE
                        'Y'
                END AS isSkipped,
-                IIF(tmpm.unmaskSSN=emp.ssn,'Y','N') AS updatedEmployee, 
+                CASE
+                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+							THEN
+                       'Y'
+                   ELSE
+                       'N'
+					   END AS updatedEmployee, 
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-			LEFT JOIN #tmp_modified tmpm
-			ON tmpm.unmaskSSN = emp.ssn
         WHERE emp.fileType = 'DD';
 
     END;
@@ -442,10 +425,6 @@ BEGIN
 	   WHERE emp.isReviewRequired = 0
 	   AND fileType IN ('DD');
 		 
-        --SELECT @DDsuccessfully_ingested = COUNT(Source_Id)
-        -- FROM CapsPay.File_Review_Log
-        --WHERE Source_Id = @P_Batch_Id
-        --      AND Process_Type like 'DD Completed%';
 
         SELECT @totalcount = COUNT(DISTINCT ssn)
         FROM #emp_list;
