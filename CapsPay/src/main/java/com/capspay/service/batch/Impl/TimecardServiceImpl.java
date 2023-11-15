@@ -1235,8 +1235,13 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		Integer isTargetBatchIdValid = result.get("targetBatch");
 		Integer isSourceBatchIdValid = result.get("targetBatch");
 		Integer sourceTcCount = result.get("tcCount");
+		Integer isSameProject = result.get("isSameProject");
+
+		if(CommonUtil.nullCheck(isSameProject)==0) {
+			message.append("Source and target batch are in different projects");
+		}
 		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
-			message.append("Target batch is not valid");
+			message.append(message.length()<=0 ? "":" | ").append("Target batch is not valid");
 		}
 		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
 			message.append(message.length()<=0 ? "":" | ").append("Source batch is not valid");

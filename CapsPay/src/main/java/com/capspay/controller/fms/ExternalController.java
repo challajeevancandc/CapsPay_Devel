@@ -4543,7 +4543,6 @@ public class ExternalController extends ErrorHandlingController {
 		StringBuilder msg = new StringBuilder();
 		PayrollInput payrollInput = new PayrollInput();
 		ObjectMapper mapper = new ObjectMapper();
-		String message = null;
 		List<Long> timecardHeaderIds = null;
 		Long sourceBatchId = null;
 		Long targetBatchId = null;
@@ -4591,11 +4590,9 @@ public class ExternalController extends ErrorHandlingController {
 			if(!"".equals(CommonUtil.nullCheck(validation))) {
 				throw new Exception(validation);
 			}
-			message = timecardService.moveTimecardsToOtherBatch(timecards.toString(), sourceBatchId, targetBatchId,
-					updateUser);
-			moveTimecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(message)) ? 1 : 0);
-			moveTimecardResponseDto.setMessage(
-					moveTimecardResponseDto.getIsSuccess() == 1 ? "Timecard moved successfully" : message);
+			timecardDao.moveTimecardsToOtherBatch(timecards.toString(), targetBatchId, updateUser);
+			moveTimecardResponseDto.setIsSuccess(1);
+			moveTimecardResponseDto.setMessage("Timecard moved successfully");
 
 			payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
 
