@@ -3402,7 +3402,7 @@ BEGIN
         WHERE (ISNULL(hempcorp.Zip, '') != COALESCE(cempcorp.Zip, hempcorp.Zip, ''))
 
 		SELECT 
-		SUBSTRING(ssn AS ssn,
+		ssn AS ssn,
 		lastName,
 		firstName,
 		CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
