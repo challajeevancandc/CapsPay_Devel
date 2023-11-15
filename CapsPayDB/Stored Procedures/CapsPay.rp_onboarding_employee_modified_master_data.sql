@@ -2,8 +2,8 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
-    @P_Batch_Id INT,
-   @P_OutPut TINYINT --1-Direct Depostit Employees,2 -Onboarding Employess
+     @P_Batch_Id INT,
+   @P_OutPut INT --1-Direct Depostit Employees,2 -Onboarding Employess,3 -W9 Employee
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3104,7 +3104,306 @@ SELECT
 	ORDER BY a.ssn,a.tableName
 
 	END;
-	
+	IF (@P_OutPut=3)
+	Begin
+	DROP TABLE IF EXISTS #tmp_W9
+	SELECT DISTINCT
+			pb.Batch_Id,
+               NULL AS Eor_Employee_id,
+               cpinp.Payroll_Input_Id,
+			   jsonarray.ddSSN AS ssn
+			   INTO  #tmp_W9
+        FROM CapsPay.Pa_Batch pb
+            JOIN CapsPay.Payroll_Input pinp
+                ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+                   AND pinp.Is_Deleted = 0
+            JOIN CapsPay.Payroll_Input cpinp
+                ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id
+		    CROSS APPLY
+            OPENJSON(cpinp.Payroll_Input)
+            WITH
+            (
+                ddSSN VARCHAR(10) '$.w9FormDto.ssn'
+            ) AS jsonarray
+        WHERE pb.Is_Deleted = 0
+			  AND cpinp.Payroll_Input_Type ='CREATE_W9_EMPLOYEE'
+              AND pb.Batch_Id = @P_Batch_Id
+			 
+             UPDATE t 
+			 SET t.Eor_employee_id=ISNULL(emp.Eor_Employee_Id,0)
+			 FROM  #tmp_W9 t
+			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON SUBSTRING(empm.ssn, 6, 4) = t.SSN AND empm.Is_Deleted=0
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0
+
+			  DROP TABLE IF EXISTS #effectivedate_w9from
+
+			  CREATE TABLE #effectivedate_w9from
+			  (Eor_Employee_Id INT,
+			   SSN VARCHAR(20),
+			   Last_Name VARCHAR(55),
+			   First_Name VARCHAR(55),
+               Updated_On DATETIME,
+			   Eor_Loan_Out_Corp_Id int )
+	  
+	  INSERT INTO #effectivedate_w9from
+        SELECT DISTINCT
+               emp.Eor_Employee_Id,
+			   mas.SSN,
+			   mas.Last_Name,
+			   mas.First_Name,
+			   empcorp.Updated_On AS Updated_On,
+			   empcorp.Eor_Loan_Out_Corp_Id
+      FROM #tmp_W9 t
+              JOIN CapsPay.Eo_Eor_Employee emp
+               ON emp.Eor_Employee_Id = t.eor_employee_id
+			   AND emp.Employee_Type_Id=2
+			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
+			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp empcorp
+			   ON empcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id;
+			   
+		
+	  INSERT INTO #effectivedate_w9from
+        SELECT DISTINCT
+               emp.Eor_Employee_Id,
+			   mas.SSN,
+			   mas.Last_Name,
+			   mas.First_Name,
+               hempcorp.Updated_On AS Updated_On,
+			   hempcorp.Eor_Loan_Out_Corp_Id
+        FROM #tmp_w9 t
+            JOIN CapsPay.Eo_Eor_Employee emp
+                ON emp.Eor_Employee_Id = t.eor_employee_id
+			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
+			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+			   JOIN CapsPay.Eo_Eor_Employee_Payment empm 
+			   ON empm.Eor_Employee_Id = emp.Eor_Employee_Id
+			   JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+			   ON hempcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+			   AND hempcorp.Last_Payroll_Input_Id = emp.Last_Payroll_Input_Id
+			   WHERE NOT EXISTS(SELECT 1
+			   FROM #effectivedate_w9from e
+			   WHERE e.eor_employee_id=t.Eor_Employee_id);
+		
+        DROP TABLE IF EXISTS #previousEffectiveDate_w9form;
+        SELECT t.Eor_Employee_Id,
+			   t.SSN,
+			   t.Last_Name,
+			   t.First_Name,
+               MAX(ISNULL(hempcorp.Updated_On, empcorp.Updated_On)) AS Updated_On
+        INTO #previousEffectiveDate_w9form
+       FROM #effectivedate_w9from t
+            JOIN CapsPay.Eo_Eor_Loan_Out_Corp empcorp
+			    ON empcorp.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = empcorp.Eor_Loan_Out_Corp_Id
+       WHERE t.Updated_On > ISNULL(hempcorp.Updated_On, empcorp.Updated_On)
+        GROUP BY t.Eor_Employee_Id,
+				 t.SSN,
+				 t.Last_Name,
+			     t.First_Name;
+		DROP TABLE IF EXISTS #modifications_w9form;
+        CREATE TABLE #modifications_w9form
+        ( 
+			ssn VARCHAR(10),
+			lastName VARCHAR(50),
+			firstName VARCHAR(50),
+            eorEmployeeId INT,
+            currentRecordTimeStamp DATETIME,
+            PreviousRecordTimeStamp DATETIME,
+            TableName VARCHAR(200),
+            modifiedFieldName VARCHAR(200),
+            CurrentfieldValue VARCHAR(500),
+            PreviousfieldValue VARCHAR(500)
+        );
+
+        INSERT INTO #modifications_w9form
+        (
+			ssn,
+			lastName,
+			firstName,
+            eorEmployeeId,
+            currentRecordTimeStamp,
+            PreviousRecordTimeStamp,
+            TableName,
+            modifiedFieldName,
+            CurrentfieldValue,
+            PreviousfieldValue
+        )
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Federal TIN/EIN' AS modifiedFieldName,
+                ISNULL(cempcorp.Fed_Id, hempcorp.Fed_Id) AS CurrentfieldValue,
+                hempcorp.Fed_Id AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.Fed_Id, '') != COALESCE(cempcorp.Fed_Id, hempcorp.Fed_Id, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Corporate Name' AS modifiedFieldName,
+                ISNULL(cempcorp.Corp_Name, hempcorp.Corp_Name) AS CurrentfieldValue,
+                hempcorp.Corp_Name AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.Corp_Name, '') != COALESCE(cempcorp.Corp_Name, hempcorp.Corp_Name, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Address 1' AS modifiedFieldName,
+                ISNULL(cempcorp.Addr_Line_1, hempcorp.Addr_Line_1) AS CurrentfieldValue,
+                hempcorp.Addr_Line_1 AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.Addr_Line_1, '') != COALESCE(cempcorp.Addr_Line_1, hempcorp.Addr_Line_1, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'City' AS modifiedFieldName,
+                ISNULL(cempcorp.City, hempcorp.City) AS CurrentfieldValue,
+                hempcorp.City AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.City, '') != COALESCE(cempcorp.City, hempcorp.City, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'State' AS modifiedFieldName,
+                ISNULL(cempcorp.State, hempcorp.State) AS CurrentfieldValue,
+                hempcorp.State AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.State, '') != COALESCE(cempcorp.State, hempcorp.State, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Country' AS modifiedFieldName,
+                ISNULL(cempcorp.Country, hempcorp.Country) AS CurrentfieldValue,
+                hempcorp.Country AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.Country, '') != COALESCE(cempcorp.Country, hempcorp.Country, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'ZIP' AS modifiedFieldName,
+                ISNULL(cempcorp.Zip, hempcorp.Zip) AS CurrentfieldValue,
+                hempcorp.Zip AS PreviousfieldValue
+        FROM #previousEffectiveDate_w9form p
+            JOIN #effectivedate_w9from e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp cempcorp
+				ON cempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND cempcorp.Updated_On = e.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
+				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+					AND p.Updated_On = e.Updated_On
+        WHERE (ISNULL(hempcorp.Zip, '') != COALESCE(cempcorp.Zip, hempcorp.Zip, ''))
+
+		SELECT 
+		CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+		SSN  AS unmaskSSN,
+		lastName,
+		firstName,
+		CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
+		eorEmployeeId,
+		currentRecordTimeStamp,
+		PreviousRecordTimeStamp AS previousRecordTimeStamp,
+		TableName AS tableName,
+		modifiedFieldName,
+		CurrentfieldValue  AS currentfieldValue,
+		PreviousfieldValue AS previousfieldValue
+		FROM #modifications_w9form
+		ORDER BY ssn,
+		TableName,
+		modifiedFieldName;
+
+	END;
 
     DROP TABLE IF EXISTS #tmp;
     DROP TABLE IF EXISTS #effectivedate;
@@ -3124,6 +3423,10 @@ SELECT
     DROP TABLE IF EXISTS #effectivedate_DDfrom;
     DROP TABLE IF EXISTS #previousEffectiveDate_DDform;
 	DROP TABLE IF EXISTS #modifications_DDform;
+	DROP TABLE IF EXISTS #tmp_W9;
+	DROP TABLE IF EXISTS #effectivedate_w9from;
+	DROP TABLE IF EXISTS #previousEffectiveDate_w4fed;
+	DROP TABLE IF EXISTS #modifications_w9form;
 
 	
 END;

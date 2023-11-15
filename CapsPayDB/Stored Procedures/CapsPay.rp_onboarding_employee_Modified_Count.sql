@@ -4,8 +4,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]
-      @P_Batch_Id BIGINT,
-    @P_Employee_Type BIT, --0 -Onboarding Employess,1-Direct Depostit Employees
+    @P_Batch_Id BIGINT,
+    @P_Employee_Type INT, --0 -Onboarding Employess,1-Direct Depostit Employees, 2 --W9 Employee 
     @P_Output_Id INT
 AS
 SET NOCOUNT ON;
@@ -157,7 +157,30 @@ BEGIN
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isDDReviewRequired',
                 isSkipped INT '$.isDDSkipped'
-            );
+            )
+		UNION ALL
+        SELECT ssn,
+               NULL AS employeeStatus,
+               lastName,
+               firstName,
+               middleInitial,
+               NULL AS eorEmployeeId,
+               isReviewRequired,
+               isSkipped,
+               'W9'
+        FROM
+            OPENJSON(@json, '$.w9FormDto')
+            WITH
+            (
+                ssn VARCHAR(20) '$.ssn',
+                --employeeStatus VARCHAR(10) '$.employeeStatus',
+                lastName VARCHAR(50) '$.lastName',
+                firstName VARCHAR(50) '$.firstName',
+                middleInitial VARCHAR(50) '$.middleInitial',
+                --eorEmployeeId INT '$.eorEmployeeId',
+                isReviewRequired INT '$.isReviewRequired',
+                isSkipped INT '$.isSkipped'
+            );	
 
         SET @j = @j + 1;
 
@@ -263,7 +286,7 @@ BEGIN
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
                 ON pdf.Id = emp.Id
-        WHERE emp.fileType != 'DD';
+        WHERE emp.fileType IN ('I9','W4');
 
     END;
 
@@ -275,11 +298,13 @@ BEGIN
         DECLARE @updatedEmployee INT;
 
         SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
-        FROM #emp_list;
+        FROM #emp_list
+		WHERE fileType IN ('I9','W4');
 
         SELECT @newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
-        WHERE eorEmployeeId IS NULL;
+        WHERE eorEmployeeId IS NULL
+		AND fileType IN ('I9','W4');
 
         SELECT @updatedEmployee = COUNT(*)
         FROM
@@ -442,6 +467,104 @@ BEGIN
 			   WHERE fileType ='DD';
 
     END;
+	IF (@P_Output_Id = 1 AND @P_Employee_Type = 2)
+    BEGIN
+	SELECT DISTINCT
+               ssn AS ssn,
+               UPPER(lastName) AS lastName,
+               UPPER(firstName) AS firstName,
+               UPPER(middleInitial) AS middleInitial,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(lastName, ', '), ''),
+                               ISNULL(firstName, ''),
+                               ISNULL(CONCAT(' ', middleInitial), '')
+                           )
+                    ) AS Employee_Name,
+               CASE
+                   WHEN
+                   (
+                       isReviewRequired IS NULL
+                       OR isReviewRequired = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS needReview,
+               emp.fileType,
+               CASE
+                   WHEN
+                   (
+                       isSkipped IS NULL
+                       OR isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS isSkipped,
+               CASE
+                   WHEN eorEmployeeId IS NULL THEN
+                       'Y'
+                   WHEN eorEmployeeId IS NULL
+                        AND ssn IN
+                            (
+                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NOT NULL
+                            ) THEN
+                       'Y'
+                   WHEN eorEmployeeId IS NOT NULL
+                        AND ssn IN
+                            (
+                                SELECT ssn FROM #emp_list WHERE eorEmployeeId IS NULL
+                            ) THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END AS newEmployee,
+               CASE
+                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+							THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END AS updatedEmployee,
+               pdf.pdfPageNumber AS pdfPageNumber
+        FROM #emp_list emp
+            JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id
+        WHERE emp.fileType = 'W9';
+	END;
+	IF (@P_Output_Id = 2 AND @P_Employee_Type = 2)
+    BEGIN
+	DECLARE @totalw9Employees INT;
+        DECLARE @w9newEmployee INT;
+        DECLARE @w9updatedEmployee INT;
+
+        SELECT @totalw9Employees = COUNT(DISTINCT ssn)
+        FROM #emp_list
+		WHERE fileType IN ('W9');
+
+        SELECT @w9newEmployee = COUNT(DISTINCT ssn)
+        FROM #emp_list
+        WHERE eorEmployeeId IS NULL
+		AND fileType IN ('W9');
+
+        SELECT @w9updatedEmployee = COUNT(*)
+        FROM
+        (
+             SELECT DISTINCT
+                   emp.lastName,
+                   emp.firstName,
+                   emp.ssn
+            FROM #emp_list emp
+            WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
+        ) a;
+        SELECT DISTINCT @totalw9Employees AS totalOnboardedEmployees,
+               @w9newEmployee AS newEmployee,
+               @w9updatedEmployee AS updatedEmployee
+			   FROM #emp_list
+			   WHERE fileType IN ('W9')
+		END;
+
+
 
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
