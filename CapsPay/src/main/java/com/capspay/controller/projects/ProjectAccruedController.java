@@ -170,7 +170,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 			//Write the workbook in file system
 			try {
-				if(!excelFile.exists() && !excelFile.isDirectory()) {
+				if(excelFile.exists() && excelFile.isDirectory()) {
 					FileOutputStream out = new FileOutputStream(excelFile);
 					workbook.write(out);
 					out.close();

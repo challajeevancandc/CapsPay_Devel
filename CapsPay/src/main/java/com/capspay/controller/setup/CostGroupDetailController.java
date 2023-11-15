@@ -254,7 +254,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			//Write the workbook in file system
 			try {
-				if(!excelFile.exists() && !excelFile.isDirectory()) {
+				if(excelFile.exists() && excelFile.isDirectory()) {
 					FileOutputStream out = new FileOutputStream(excelFile);
 					workbook.write(out);
 					out.close();
@@ -415,7 +415,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			File file = new File(filePath, filename);
 			try {
-				if(!file.exists() && !file.isDirectory()) {
+				if(file.exists() && file.isDirectory()) {
 					FileOutputStream fileOut = new FileOutputStream(file);
 					workbook.write(fileOut);
 					fileOut.close();
