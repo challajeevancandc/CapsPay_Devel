@@ -125,7 +125,7 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,"PCHK",params);
+			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,StringEscapeUtils.escapeHtml("PCHK"),params);
 			if(!status) {
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}

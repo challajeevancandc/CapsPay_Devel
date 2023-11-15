@@ -279,7 +279,7 @@ public class BatchController extends ErrorHandlingController {
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
-			fileDataVO.setFileName(escapeHtml(fileName));
+			fileDataVO.setFileName(StringEscapeUtils.escapeHtml(fileName));
 			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
@@ -303,7 +303,7 @@ public class BatchController extends ErrorHandlingController {
 			}
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload",jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
