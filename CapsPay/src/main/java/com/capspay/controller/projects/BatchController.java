@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.RandomStringUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -244,7 +245,7 @@ public class BatchController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
-		String fileName=escapeHtml(file.getOriginalFilename());
+		String fileName=StringEscapeUtils.escapeHtml((file.getOriginalFilename()));
 		/*
 		 * File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH")
 		 * +file.getOriginalFilename()); resultFile.createNewFile(); FileOutputStream
@@ -252,8 +253,8 @@ public class BatchController extends ErrorHandlingController {
 		 * fos.close();
 		 */
 		try {	
-			String params=escapeHtml(batchId+"");
-			String jobType=escapeHtml("PRBKP");
+			String params= StringEscapeUtils.escapeHtml((batchId+""));
+			String jobType=StringEscapeUtils.escapeHtml(("PRBKP"));
 			
 			
 		Integer fileInputId = timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
@@ -272,7 +273,7 @@ public class BatchController extends ErrorHandlingController {
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
-				fileDataVO.setMetadata(metadataStr);
+				fileDataVO.setMetadata(escapeHtml(metadataStr));
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
 			
 			FMSUploadUtilVO fMSUploadUtilVO;
