@@ -1757,11 +1757,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			// Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
-				if(me.tempParamList[i].get('parameterName') == 'pWorkState' && me.tempParamList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
-					params.add(name , me.lookupReference('cmbLookup' + i).getValue());
-				}else{
 					params.add(name, me.lookupReference('cmbLookup' + i).getValue());
-				}				
 			}
 			// Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
