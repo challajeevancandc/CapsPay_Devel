@@ -124,7 +124,7 @@ public class AutomateCheckStubService {
 							JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
 									resultFile.getAbsolutePath());
 							FileDataVO fileDetailsVo = new FileDataVO();
-							fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
+							fileDetailsVo.setFileName(escapeHtml(checkstubFmsDto.getCheckNumber().toString()));
 							fileDetailsVo.setProjectOrganizationId(
 									Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 							fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
