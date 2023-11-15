@@ -248,7 +248,7 @@ public class UploadAPIService {
 		MetadataResponseVO responseVO = null;
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			headers.put("Accept", "application/json");
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -368,7 +368,7 @@ public class UploadAPIService {
 		Map<String, String> headers = new HashMap<String,String>();
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL + "?fileId="+referenceId + "&expirationHours=24", headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -528,7 +528,7 @@ public class UploadAPIService {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 			commonDao.saveScheduleJobLog(paramId, jobType, "uploadInvoiceTabfile -> upload status" + httpResponse.getStatusLine().getStatusCode());
 			//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());

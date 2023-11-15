@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.util.Date;
@@ -276,7 +277,7 @@ public class EtcController extends ErrorHandlingController {
 			    json.put("SSN",CommonUtil.nullCheck(ssn));
 			    HttpEntity e = new StringEntity(json.toString());
 			    httpPost.setEntity(e);
-			    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+			    httpPost.setHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			    httpPost.setHeader("Content-type", "application/json");
 			    CloseableHttpResponse httpResponse = client.execute(httpPost);
 			    HttpEntity responseEntity  = httpResponse.getEntity();			   

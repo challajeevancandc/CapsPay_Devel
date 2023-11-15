@@ -3,6 +3,7 @@ package com.capspay.controller.projects;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -243,7 +244,7 @@ public class BatchController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
-		String fileName=file.getOriginalFilename();
+		String fileName=escapeHtml(file.getOriginalFilename());
 		/*
 		 * File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH")
 		 * +file.getOriginalFilename()); resultFile.createNewFile(); FileOutputStream
@@ -261,7 +262,7 @@ public class BatchController extends ErrorHandlingController {
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
-			String token=ar.getAccessToken();
+			String token=URLEncoder.encode(ar.getAccessToken());
 			if(!"".equals(CommonUtil.nullCheck(token))) {
 				commonDao.saveScheduleJobLog(params, jobType, "Before uploading PRBKP  in FMS  - "+token.substring(0,10));
 			}
@@ -301,7 +302,7 @@ public class BatchController extends ErrorHandlingController {
 			}
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(escapeHtml(token), "payRollBackUPUpload",jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload",jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

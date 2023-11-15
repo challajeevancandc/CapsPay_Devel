@@ -2,6 +2,7 @@ package com.capspay.quartz.schedule;
 
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +32,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 
 @Component
 public class CreateOrgService {
@@ -275,7 +277,7 @@ public class CreateOrgService {
 		}
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode((token)));
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
@@ -304,7 +306,7 @@ public class CreateOrgService {
 		
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode((token)));
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
 		//LOGGER.debug(httpResponse.getStatusLine().getStatusCode());
 		

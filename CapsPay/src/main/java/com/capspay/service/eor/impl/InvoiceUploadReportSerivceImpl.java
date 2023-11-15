@@ -1,6 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -287,7 +288,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
-			fileDetailsVo.setToken(authResponse.getAccessToken());
+			fileDetailsVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			String fileName = fileDetailsVo.getFileName();
 			
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
@@ -324,11 +325,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 				if (projectInfoVO.getClientOrgId() != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType,"Update Client Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(), fileDetailsVo.getInvoiceGroupId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), URLEncoder.encode(fileDetailsVo.getToken()),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(), fileDetailsVo.getInvoiceGroupId());
 				}
 				if (projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(), fileDetailsVo.getInvoiceGroupId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), URLEncoder.encode(fileDetailsVo.getToken()),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(), fileDetailsVo.getInvoiceGroupId());
 				}
 				String regex = ".*[a-zA-Z].*";
 				if (!fileName.matches(regex)) {
