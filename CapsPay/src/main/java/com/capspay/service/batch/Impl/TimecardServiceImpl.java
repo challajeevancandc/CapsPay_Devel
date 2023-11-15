@@ -1218,9 +1218,4 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	public String getBatchTypeByBatchId(Long batchId) throws Exception {
 		return this.batchDao.getBatchTypeByBatchId(batchId) ;
 	}
-	
-	@Override
-	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
-		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
-	}
 }

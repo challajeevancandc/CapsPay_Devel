@@ -13,24 +13,19 @@ import javax.jms.JMSException;
 import javax.jms.Message;
 import javax.jms.MessageListener;
 import javax.jms.TextMessage;
-import javax.mail.MessagingException;
+import javax.mail.Authenticator;
+import javax.mail.PasswordAuthentication;
 import javax.mail.Session;
 import javax.mail.Transport;
-import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
-import com.capspay.dao.common.CommonDao;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.EmailService;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -59,6 +54,7 @@ public class JMSMessageListener implements MessageListener {
 	public void onMessage(Message message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if (message instanceof TextMessage) {// we set the converter targetType to text
+			
 	        try {
 	        	logger.debug("Entry into onMessage " +message.getJMSMessageID());
 	        //	commonDao.saveAPILog(methodName, "msg_listener", "In JMSMessageListener with Message Id: "+message.getJMSMessageID(), null);
