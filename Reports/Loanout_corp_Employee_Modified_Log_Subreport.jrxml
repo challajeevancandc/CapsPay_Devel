@@ -11,7 +11,6 @@
 		<![CDATA[EXEC capsPay.rp_onboarding_employee_modified_master_data  $P{batchId},3]]>
 	</queryString>
 	<field name="ssn" class="java.lang.String"/>
-	<field name="unmaskSSN" class="java.lang.String"/>
 	<field name="lastName" class="java.lang.String"/>
 	<field name="firstName" class="java.lang.String"/>
 	<field name="employeeName" class="java.lang.String"/>
