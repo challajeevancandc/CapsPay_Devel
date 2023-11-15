@@ -93,7 +93,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			File file= new File(filename);
 			
 			try {
-				if(!file.exists() && !file.isDirectory()) {
+				if(file.exists() && file.isDirectory()) {
 					FileOutputStream fileOut = new FileOutputStream(file.getCanonicalPath());
 					workbook.write(fileOut);
 					fileOut.close();
