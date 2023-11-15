@@ -456,23 +456,44 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<PayrollInputDataDto> getI9PayrollInputDataForCreateRequest(Long batchId) {
+	public List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId) {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9PayrollInputDataByBatchId", batchId);
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9DataForCreateRequest", batchId);
 		return employeeFormDDData;
 	}
 	
 	@Override
-	public List<PayrollInputDataDto> getW9PayrollInputDataForCreateRequest(Long batchId) {
+	public List<PayrollInputDataDto> getW9DataForCreateRequest(Long batchId) {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9PayrollInputDataByBatchId", batchId);
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9DataForCreateRequest", batchId);
 		return employeeFormDDData;
 	}
 		
 	@Override
-	public List<PayrollInputDataDto> getW9PayrollInputDataForUpdateRequest(Long batchId) {
+	public List<PayrollInputDataDto> getW9DataForUpdateRequest(Long batchId) {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9PayrollInputDataForUpdateRequest", batchId);
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9DataForUpdateRequest", batchId);
+		return employeeFormDDData;
+	}
+	
+	@Override
+	public List<PayrollInputDataDto> getI9DataForUpdateRequest(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9DataForUpdateRequest", batchId);
+		return employeeFormDDData;
+	}
+	
+	@Override
+	public List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForCreateRequest", batchId);
+		return employeeFormDDData;
+	}
+	
+	@Override
+	public List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId) {
+		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
+		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForUpdateRequest", batchId);
 		return employeeFormDDData;
 	}
 }
