@@ -192,6 +192,7 @@ public class ApplicationConstants {
 	public static final String invalidDateFormat = "EstimatedWrapDate should be in 'yyyy-MM-dd' format";
 	public static final String Source = "S";
 	public static final String Default = "D";
+	public static final String VAR_EXPORT_DIR = "/var/export_dir";
 	
 
 
