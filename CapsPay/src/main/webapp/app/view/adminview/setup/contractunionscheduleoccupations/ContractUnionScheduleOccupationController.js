@@ -224,6 +224,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+		me.removedependentTabs();
 	},
 	isValidContent : function() {
 		if (this.lookupReference('contractUnionScheduleCombo').getValue() == null) {
@@ -308,6 +309,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			method : 'POST',
 			jsonData : formFieldValues,
 			success : function(response) {
+				me.removedependentTabs();
 				Ext.Msg.alert('Success', response.responseText);
 				me.onRefreshBtnClick();
 			},
@@ -319,4 +321,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			}
 		});
 	},
+	removedependentTabs : function(){
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var clientNotAllowedTitles = Ext.ComponentQuery.query('setup-clientnotallowedtitles', tabPanel)[0];
+		if(clientNotAllowedTitles != undefined){
+			tabPanel.remove(clientNotAllowedTitles);
+		}
+	}
 });
