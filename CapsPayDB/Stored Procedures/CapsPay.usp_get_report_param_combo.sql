@@ -1,0 +1,61 @@
+SET ANSI_NULLS ON;
+GO
+
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE PROCEDURE CapsPay.usp_get_report_param_combo
+    @P_Report_Id INT,
+    @P_Parameter_Id SMALLINT,
+    @P_Eor_Id TINYINT,
+    @P_Search_Value VARCHAR(8000)
+AS
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+BEGIN
+    DECLARE @sourceTable NVARCHAR(MAX);
+    DECLARE @sourceDisplayValue NVARCHAR(MAX);
+    DECLARE @sourceReportValue NVARCHAR(MAX);
+    DECLARE @where NVARCHAR(MAX)
+        = N' Where is_deleted=0 '
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+
+    DECLARE @filter NVARCHAR(MAX);
+    DECLARE @orderBy NVARCHAR(MAX);
+
+    DECLARE @sql NVARCHAR(MAX);
+
+    SELECT @sourceTable = par.Source_Table,
+           @sourceDisplayValue = par.Source_Display_Value,
+           @sourceReportValue = par.Source_Report_Value
+    FROM CapsPay.Rp_Report rpt
+        JOIN CapsPay.Rp_Report_Param rptparam
+            ON rptparam.Report_Id = rpt.Report_Id
+               AND rptparam.Is_Deleted = 0
+        JOIN CapsPay.Rp_Param par
+            ON par.Param_Id = rptparam.Param_Id
+               AND par.Is_Deleted = 0
+    WHERE rpt.Report_Name LIKE '%batch entry%'
+          AND rpt.Report_Id = @P_Report_Id
+          AND par.Param_Id = @P_Parameter_Id;
+
+    IF (CHARINDEX(',', @sourceDisplayValue, 1) > 0)
+    BEGIN
+        SET @sourceDisplayValue = REPLACE(@sourceDisplayValue, ',', ' - ');
+
+        SET @sourceDisplayValue
+            = N'CONCAT( ISNULL(' + SUBSTRING(@sourceDisplayValue, 1, CHARINDEX('-', @sourceDisplayValue, 1) - 2)
+              + N',''''), '' - '' , ISNULL('
+              + SUBSTRING(@sourceDisplayValue, CHARINDEX('-', @sourceDisplayValue, 1) + 1, LEN(@sourceDisplayValue))
+              + N',''''))';
+    END;
+    PRINT @sourceDisplayValue;
+    SET @orderBy = N' Order By ' + @sourceDisplayValue;
+
+    SET @sql
+        = N'Select top 10 ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+          + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
+
+    EXEC sp_executesql @sql;
+
+END;
