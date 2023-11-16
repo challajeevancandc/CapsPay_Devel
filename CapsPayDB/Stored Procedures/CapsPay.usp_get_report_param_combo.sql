@@ -1,13 +1,12 @@
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE CapsPay.usp_get_report_param_combo
     @P_Report_Id INT,
     @P_Parameter_Id SMALLINT,
     @P_Eor_Id TINYINT,
-    @P_Search_Value VARCHAR(8000)
+    @P_Search_Value VARCHAR(8000) --=6652
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -35,9 +34,10 @@ BEGIN
         JOIN CapsPay.Rp_Param par
             ON par.Param_Id = rptparam.Param_Id
                AND par.Is_Deleted = 0
-    WHERE rpt.Report_Name LIKE '%batch entry%'
-          AND rpt.Report_Id = @P_Report_Id
+    WHERE rpt.Report_Id = @P_Report_Id
           AND par.Param_Id = @P_Parameter_Id;
+
+
 
     IF (CHARINDEX(',', @sourceDisplayValue, 1) > 0)
     BEGIN
@@ -49,13 +49,55 @@ BEGIN
               + SUBSTRING(@sourceDisplayValue, CHARINDEX('-', @sourceDisplayValue, 1) + 1, LEN(@sourceDisplayValue))
               + N',''''))';
     END;
-    PRINT @sourceDisplayValue;
+
+
     SET @orderBy = N' Order By ' + @sourceDisplayValue;
+    IF (@sourceTable = 'pr_vendor')
+    BEGIN
 
-    SET @sql
-        = N'Select top 10 ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
-          + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
+        SET @where
+            = N' Where is_deleted=0 AND (' + CONVERT(VARCHAR(2), @P_Eor_Id) + N'IS NULL OR CONVERT(VARCHAR(2),Eor_Id)='
+              + CONVERT(VARCHAR(2), @P_Eor_Id) + N')'
+              + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+        SET @sql
+            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0 AND ('
+              + CONVERT(VARCHAR(2), @P_Eor_Id) + N' IS NULL OR CONVERT(VARCHAR(2),Eor_Id)='
+              + CONVERT(VARCHAR(2), @P_Eor_Id) + N')' + @orderBy;
 
-    EXEC sp_executesql @sql;
+
+
+        EXEC sp_executesql @sql;
+    END;
+    IF (@sourceTable = 'ax_office')
+    BEGIN
+
+        SET @sourceDisplayValue
+            = N'COALESCE(Office_abrev,' + N'''''' + N'),' + N''' - ''' + N',' + N'COALESCE(' + @sourceDisplayValue
+              + N',' + N'''''' + N')';
+
+        SET @orderBy
+            = N' Order By ' + REPLACE(REPLACE(@sourceDisplayValue, '''', ' '), ')', ''')') + N',' + @sourceReportValue;
+
+        SET @sql
+            = N'Select CONCAT(' + @sourceDisplayValue + N') as sourceDisplayValue, ' + @sourceReportValue
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0' + @orderBy;
+
+        EXEC sp_executesql @sql;
+
+    END;
+    ELSE
+    BEGIN
+
+        SET @sql
+            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0' + @orderBy;
+
+        PRINT @sql;
+        EXEC sp_executesql @sql;
+
+    END;
 
 END;
+
+
