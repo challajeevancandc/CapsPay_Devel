@@ -310,7 +310,7 @@ BEGIN
                 i9eorEmployeeId INT '$.i9FormDto.eorEmployeeId'
             ) AS jsonarray
         WHERE pb.Is_Deleted = 0
-              AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
+              AND cpinp.Payroll_Input_Type LIKE 'update_%'
               AND pb.Batch_Id = @P_Batch_Id;
 			
 			DROP TABLE IF EXISTS #effectivedate
@@ -1104,7 +1104,7 @@ BEGIN
                 i9eorEmployeeMasterId INT '$.i9FormDto.eorEmployeeMasterId'
             ) AS jsonarray
         WHERE pb.Is_Deleted = 0
-              AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
+              AND cpinp.Payroll_Input_Type LIKE 'update_%'
               AND pb.Batch_Id = @P_Batch_Id;
 
 
@@ -1816,7 +1816,7 @@ BEGIN
             i9eorEmployeeId INT '$.i9FormDto.eorEmployeeId'
         ) AS jsonarray
     WHERE pb.Is_Deleted = 0
-          AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
+          AND cpinp.Payroll_Input_Type LIKE 'update_%'
           AND pb.Batch_Id = @P_Batch_Id;
 
 	
@@ -2538,7 +2538,7 @@ BEGIN
             w4eorEmployeeId INT '$.w4FormDto.eorEmployeeId'
         ) AS jsonarray
     WHERE pb.Is_Deleted = 0
-          AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
+          AND cpinp.Payroll_Input_Type LIKE 'update_%'
           AND pb.Batch_Id = @P_Batch_Id;
 	
 	 DROP TABLE IF EXISTS #effectivedate_w4fed;
