@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -635,8 +636,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");
 					
-			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();
-			
+			fileName = URLEncoder.encode(reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId());
+			String pattern = ".*\\d+.*";
+			if(!fileName.toString().matches(pattern)){
+				throw new Exception("Invalid file name");
+			}
 			Map<String, String> parameters = new LinkedHashMap<String, String>();
 			parameters.put("Batch_Id", batchId);
 			parameters.put("reportId", reportID.toString());
@@ -649,7 +653,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			parameters.put("outputFileName", fileName);
 			
 			submitReportService.buildReport(parameters);
-			
+
 			preInvoiceAuditDto.setRpName(fileName);
 			fileDetails.setFileName(StringEscapeUtils.escapeHtml(fileName));
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
@@ -658,7 +662,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
-			commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+StringEscapeUtils.escapeHtml("Upload Started for batch ")+StringEscapeUtils.escapeHtml(batchId));
+			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml("Upload Started for batch ")+StringEscapeUtils.escapeHtml(batchId));
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Completed for batch "+batchId);

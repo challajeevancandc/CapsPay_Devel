@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -117,7 +118,7 @@ public class UploadAPIService {
 			}
 			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
 			fmsDataVo = new FMSDataVO();
-			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
 			responseMap.put("FMS-DATA", fmsDataVo);
 		} else {

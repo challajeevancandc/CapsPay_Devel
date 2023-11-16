@@ -245,7 +245,7 @@ public class BatchController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
-		String fileName=StringEscapeUtils.escapeHtml((file.getOriginalFilename()));
+		String fileName=URLEncoder.encode(file.getOriginalFilename());
 		/*
 		 * File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH")
 		 * +file.getOriginalFilename()); resultFile.createNewFile(); FileOutputStream
@@ -253,8 +253,8 @@ public class BatchController extends ErrorHandlingController {
 		 * fos.close();
 		 */
 		try {	
-			String params= StringEscapeUtils.escapeHtml((batchId+""));
-			String jobType=StringEscapeUtils.escapeHtml(("PRBKP"));
+			String params= StringEscapeUtils.escapeHtml(batchId+"");
+			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
 			
 			
 		Integer fileInputId = timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
@@ -279,13 +279,13 @@ public class BatchController extends ErrorHandlingController {
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
-			fileDataVO.setFileName(StringEscapeUtils.escapeHtml(fileName));
+			fileDataVO.setFileName(URLEncoder.encode(fileName));
 			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
-			fileDataVO.setClientName(uploadBatchFMSDto.getClientName());
+			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
+			fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
 			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
