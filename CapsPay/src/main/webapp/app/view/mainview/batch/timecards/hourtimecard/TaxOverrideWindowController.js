@@ -48,7 +48,6 @@
 	onClearBtnClick : function (){
 		var me = this;
 		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
-		me.lookupReference('netAmount').setValue(0.00);
 		for (var i=0;i<gridStore.length;i++){
 			if(gridStore.getAt(i).data.taxOverrideAmount !=null){
 			   gridStore.getAt(i).set('taxOverrideAmount',null);
@@ -73,6 +72,7 @@
 					    var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 						var taxOverrideGridStore = taxOverrideGrid.getStore();
 						taxOverrideGridStore.loadData(record);
+						me.lookupReference('netAmount').setValue(record[0].netAmount);
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();

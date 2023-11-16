@@ -81,9 +81,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			minWidth : 130,
 			dataIndex : 'taxWithHeld'
 		},*/],
-		listeners : {
-			itemclick  : 'onGridRecordSelect'
-		},
+		
 	},{
 	xtype : 'form',
 	flex : 1,
