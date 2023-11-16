@@ -1401,7 +1401,7 @@ import com.capspay.dao.common.CommonDao;
 		List<TaxOverrideAmountDto> taxOverrideList = gtnData.getTaxOverrideAmountList();
 		for (GtnCalculatedTaxData eorTaxList : calculatedTaxes) {
 			for(TaxOverrideAmountDto taxOverrideAmount : taxOverrideList) {
-				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO) {
+				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO.setScale(2)) {
 					if(CommonUtil.nullCheck(taxOverrideAmount.getTcTaxOverrideId()) != 0) {
 						TaxOverride taxOverrideTable = null;
 						taxOverrideTable = commonDao.getEntityById(TaxOverride.class, taxOverrideAmount.getTcTaxOverrideId());
