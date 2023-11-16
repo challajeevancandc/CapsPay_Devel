@@ -2245,18 +2245,14 @@ public class ExternalController extends ErrorHandlingController {
 					 return;
 				 }
 		    	 if(w9FormData.getIsLOIReceived() == 1) {
-		    		 eorEmployeeDataDto.setIsLOIReceived(1);
-		    		 eorEmployeeDataDto.setIsLOIReceivedDate(effectiveDate);
-//			    		 LocalDateTime date = LocalDateTime.now();
-//			    		 LocalDateTime dt = date.plusYears(1);
-		    		 Calendar cal = Calendar.getInstance();	
+		    		 Calendar cal = Calendar.getInstance();		    		 
+		    		 eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
+					 eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
 					 cal.add(Calendar.YEAR, 1);
-					 Date nextYear = cal.getTime();
-					 String formatDate = df.format(nextYear);
-					 eorEmployeeDataDto.setIsLOIExpiryDate(formatDate);
+					 eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+		    		 eorEmployeeDataDto.setIsLOIReceived(1);	    		 
 		    		 eorEmployeeDataDto.setIsW9Received(1);
-					 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
-					 eorEmployeeDataDto.setLoiUpdateDatetime(effectiveDate);
+					 eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);					 
 					 eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
 		    	 }							 
 			 try {
@@ -4661,10 +4657,7 @@ public class ExternalController extends ErrorHandlingController {
 		
 	public void updateW9Employee(W9FormDto w9FormData, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput) throws Exception {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-		 // Get the date today using Calendar object.
-		 Date today = Calendar.getInstance().getTime();
-		 String effectiveDate = df.format(today), emptyString = ApplicationConstants.EMPTY_STRING;
+		 String emptyString = ApplicationConstants.EMPTY_STRING;
 		 batchDao.saveFileReviewLog(fileInputId, "W9 Update Started:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto w9EmpMappingDto = new EorEmployeeMappingDataDto();
@@ -4691,14 +4684,13 @@ public class ExternalController extends ErrorHandlingController {
 						eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
 						eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getLoiUpdatedBy());
 					}
-					if(eorEmployeeDataDto.getIsLOIReceived() == 1 && w9FormData.getIsLOIReceived() == 1) {
-						 Calendar cal = Calendar.getInstance();	
-						 cal.add(Calendar.YEAR, 1);
-						 Date nextYear = cal.getTime();
-						 String formatDate = df.format(nextYear);
-						 eorEmployeeDataDto.setIsLOIExpiryDate(formatDate);
-						 eorEmployeeDataDto.setLoiUpdateDatetime(effectiveDate);
-						 eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
+					if(eorEmployeeDataDto.getIsLOIReceived() == 1 && w9FormData.getIsLOIReceived() == 1) {						 
+						Calendar cal = Calendar.getInstance();
+						eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
+						eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+						cal.add(Calendar.YEAR, 1);
+						eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+						eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
 					}
 					try {
 						String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
