@@ -2150,7 +2150,7 @@ public class ExternalController extends ErrorHandlingController {
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(w9FormData.getSsn(),w9FormData.getEorId(),w9FormData.getEmployeeTypeId());
-		 if(eorEmpMappingDto != null) {
+		 if(eorEmpMappingDto == null) {
 			 // Create CORP Employee
 			   eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "" : w9FormData.getEmployeeStatus());
 			   eorEmployeeDataDto.setCorpType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getCorpTypeCombined())) ? "" : w9FormData.getCorpTypeCombined());
