@@ -1407,7 +1407,7 @@ public class ExternalController extends ErrorHandlingController {
 							 			i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
 							 			for(String createSSN : ssnList) {
 							 				if(!i9FormData.getSsn().equals(createSSN)) {
-							 					this.createEmployee(onBoardingEmployeeDataDto, payrollInput);
+							 					this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
 							 				}
 							 			}							 			
 							 		}
@@ -1461,7 +1461,7 @@ public class ExternalController extends ErrorHandlingController {
 							 			PayrollInput payrollInputI9 = new PayrollInput();
 							 			onBoardingEmployeeDataDto = mapper.readValue(i9CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
 							 			payrollInputI9 = commonDao.getEntityById(PayrollInput.class, i9CreateFormList.getPayrollInputId());
-							 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9);
+							 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
 							 		}
 							 	}
 							 	if(!i9EmployeeUpdateData.isEmpty() && i9EmployeeUpdateData.size() > 0) {
@@ -1479,7 +1479,7 @@ public class ExternalController extends ErrorHandlingController {
 							 			PayrollInput payrollInputW4 = new PayrollInput();
 							 			onBoardingEmployeeDataDto = mapper.readValue(w4CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
 							 			payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4CreateFormList.getPayrollInputId());
-							 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4);
+							 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4, ApplicationConstants.EMPTY_STRING);
 							 		}
 							 	}
 							 	if(!w4EmployeeUpdateData.isEmpty() && w4EmployeeUpdateData.size() > 0) {
@@ -2078,7 +2078,7 @@ public class ExternalController extends ErrorHandlingController {
 			 return eorEmpMappingDto;
 		 }else {
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user); 
-			 eorEmpMappingDto = this.createEmployee(employeeFormDataDto, payrollInput);
+			 eorEmpMappingDto = this.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
 			 return eorEmpMappingDto;
 		 }
 	}
@@ -2150,28 +2150,32 @@ public class ExternalController extends ErrorHandlingController {
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(w9FormData.getSsn(),w9FormData.getEorId(),w9FormData.getEmployeeTypeId());
-		 if(eorEmpMappingDto == null) {
+		 if(eorEmpMappingDto != null) {
 			 // Create CORP Employee
 			   eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "" : w9FormData.getEmployeeStatus());
-			   eorEmployeeDataDto.setCorpType(w9FormData.getCorpTypeCombined());
+			   eorEmployeeDataDto.setCorpType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getCorpTypeCombined())) ? "" : w9FormData.getCorpTypeCombined());
 		    	 if((w9FormData.getCorpTypeCombined().equalsIgnoreCase("C") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("S")) && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
 		    		 if(CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 1) {
 			    		 eorEmployeeDataDto.setEmployeeStatus("P");
 			    	 }
 		    		 else if(CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 0) {
-			    		 i9FormData.setEmployeeStatus("D");
-			    		 employeeFormDataDto.setI9FormDto(i9FormData);
-			    		 this.createEmployee(employeeFormDataDto, i9PayrollInput);
+		    			 batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no IRS form received."+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+			    		 String isDraft = "D";
+//		    			 i9FormData.setEmployeeStatus("D");
+//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
+			    		 this.createEmployee(employeeFormDataDto, i9PayrollInput,isDraft);
 			    		 return;
 			    	 }
 			     }else if(w9FormData.getCorpTypeCombined().equalsIgnoreCase("P") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("K")) {
 		    		 if(w9FormData.getIs1065TRFReceived() == 1) {
 		    			 eorEmployeeDataDto.setEmployeeStatus("P");
 		    		 }
-		    		 else if(w9FormData.getIs1065TRFReceived() == 0) {		    			 
-		    			 i9FormData.setEmployeeStatus("D");
-			    		 employeeFormDataDto.setI9FormDto(i9FormData);
-			    		 this.createEmployee(employeeFormDataDto, i9PayrollInput);
+		    		 else if(w9FormData.getIs1065TRFReceived() == 0) {
+		    			 batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no 1065TRF form received "+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+		    			 String isDraft = "D";
+//		    			 i9FormData.setEmployeeStatus("D");
+//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
+			    		 this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
 			    		 return;
 		    		 }			    		 
 			     }else if (!Pattern.matches("C|S|L|K|P", w9FormData.getCorpTypeCombined())) { 
@@ -4716,7 +4720,7 @@ public class ExternalController extends ErrorHandlingController {
 		 }
 	}
 		
-	 public EorEmployeeMappingDataDto createEmployee( EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput) throws Exception {
+	 public EorEmployeeMappingDataDto createEmployee( EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput, String isDraft) throws Exception {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
@@ -4797,6 +4801,9 @@ public class ExternalController extends ErrorHandlingController {
 				if(i9FormData!=null) {
 					if(CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
 						eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto, fileInputId);
+						if(!ApplicationConstants.EMPTY_STRING.equals(isDraft)) {
+							eorEmployeeDataDto.setEmployeeStatus("D");
+						}
 						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
