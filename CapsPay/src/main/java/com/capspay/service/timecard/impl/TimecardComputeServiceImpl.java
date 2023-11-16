@@ -4153,7 +4153,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || (useMc && hours.compareTo(BigDecimal.ZERO) > 0)) {
 				// Calculate Daily Rate using OT Grid
-				if ()
 				HtgOtRule otRule = htgDetails.getOtRules().get(tcd.getGridDate());
 				List<OtRuleMultiplierDetailDto> otMultipliers = otRule.getOtRuleMultiplierDetailListFor1to5();
 				
