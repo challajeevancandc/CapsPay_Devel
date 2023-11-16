@@ -54,7 +54,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
                allowBlank: true,
                allowNegative: false,
                maxValue : 99999999.99,
-			   maxLength : 10 
+			   maxLength : 10,
+                listeners: {
+                    change: 'onAmountChange'
+                }
           }
 		},{
 			text : 'GTN Tax Amount',

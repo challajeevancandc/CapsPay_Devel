@@ -4,11 +4,10 @@
 		alias : 'controller.batch-taxOverridewindow-viewctrl',	
 		recquires : ['CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'],
 	timeacardHeaderId : null,
+	netAmount : 0,
+	newNetAmount : 0,
+	count : 0,
 	
-	onGridRecordSelect : function(view, selectedRecord, item, index, event){
-		var me = this;
-		me.lookupReference('netAmount').setValue(selectedRecord.data.netAmount);	
-	},
 	loadGridData : function(timecardHeaderId){
 	 	var me  = this;
 	 	me.timecardHeaderId = timecardHeaderId;
@@ -26,9 +25,9 @@
 				    var record = Ext.util.JSON.decode(response.responseText);
 					var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 					var taxOverrideGridStore = taxOverrideGrid.getStore();
-					taxOverrideGridStore.loadData(record);	
-					me.lookupReference('netAmount').setValue(record[0].netAmount);			
-				
+					taxOverrideGridStore.loadData(record);
+					me.netAmount = record[0].netAmount;	
+					me.lookupReference('netAmount').setValue(record[0].netAmount);
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
@@ -136,5 +135,16 @@
 					}
 				}
 		    });	
+		},
+	onAmountChange : function(field, newVal, oldVal){
+		var me = this;
+		var dif = newVal - oldVal;
+		if(me.count == 0){
+			me.newNetAmount = me.netAmount - dif ;
+		    me.count =1 ;
+		}else{
+			me.newNetAmount = me.newNetAmount - dif;
 		}
+		me.lookupReference('netAmount').setValue(me.newNetAmount);
+	}
 });
