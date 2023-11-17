@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-  @P_Invoice_Group_Id BIGINT,
+	 @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -420,6 +420,7 @@ IF ISNULL(@P_User_Id,0)=0
                      IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment, tcha.Is_Void_Check, tcha.Is_Negative_Adjustment),
                      #tmp_scr_keys_ps.is_adjustment
                  ) AS Is_negative,
+				 payment.Ps_Payment_Id,
            CASE
                WHEN payment.Payment_Type = 'C' THEN
                    ISNULL(payment.Amount, 0)
