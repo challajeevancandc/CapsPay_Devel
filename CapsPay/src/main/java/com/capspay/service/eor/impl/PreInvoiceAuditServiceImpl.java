@@ -831,7 +831,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				printJobDto.setBankId(bankId);
 				printJobDto.setUserId(updateUser);
 				printJobLst.add(printJobDto);
-				
+				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
 				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
 			}	
 	}
