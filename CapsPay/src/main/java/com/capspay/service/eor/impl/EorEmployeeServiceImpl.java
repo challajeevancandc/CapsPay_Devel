@@ -246,7 +246,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 			
 			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
-			
+			if(eorEmployeeIds.size()==0) {
+				eorEmployeeIds.add(employeeId);
+			}
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
 			if(eorEmployeeDataDto.getPaystubNotificationOptIn() == null) {
