@@ -182,8 +182,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				reference : 'capMonthAmount',
 				listeners: {
 				focus: 'onFocus',
-				//blur : 'onBlur'
-				}				
+				}
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Amt',
@@ -192,7 +191,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				reference : 'capYtdAmount',
 				listeners: {
 				focus: 'onFocus',
-				//blur : 'onBlur'
 				}
 			}, {
 				xtype : 'customnumberfield',

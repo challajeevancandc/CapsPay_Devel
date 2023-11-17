@@ -62,19 +62,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 			}
 		}
     },
-
- 		onBlur : function(field) {
-		// Get the updated value when the field loses focus
-		var updatedValue = field.getValue();
- 	if (this.initialValue !== updatedValue) {
-		if (updatedValue >0 ) {
-			Helper.showMessage('Warning', 'Important Note: This will override previously stored values for Cap amounts for every employee with this deduction type.', null, Ext.MessageBox.WARNING);
-		}else{
-			Helper.showMessage('Warning', 'Important Note: This will enable the Cap amount fields for editing and revert to previously stored amounts if applicable.', null, Ext.MessageBox.WARNING);
-		}
-		}
-	},
-
 	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -88,36 +75,28 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		if (me.initialValue_month !== capMonthAmount && me.initialValue_ytd !== capYtdAmount) {
 			if (capMonthAmount >0 && capYtdAmount >0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap Month and YTD amounts for every employee with this deduction type.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will override previously stored values for Cap Month Amt for every employee with this deduction type.');
-			}else if(capMonthAmount <=0 && capYtdAmount <= 0 ) {
+				}else if(capMonthAmount <=0 && capYtdAmount <= 0 ) {
 				alertQueue.push('Important Note: This will enable the Cap Month and Ytd amount fields for editing and revert to previously stored amounts if applicable.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will enable the Cap Month Amt fields for editing and revert to previously stored amounts if applicable.');
-			}
+				}
 			else if(capMonthAmount > 0 && capYtdAmount <= 0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap Month amounts for every employee and  enable the Cap Ytd amount fields for editing and revert to previously stored amounts if applicable.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will enable the Cap Month Amt fields for editing and revert to previously stored amounts if applicable.');
-			}
+				}
 			else if(capMonthAmount <= 0 && capYtdAmount > 0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap Ytd amounts for every employee and  enable the Cap Month amount fields for editing and revert to previously stored amounts if applicable.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will enable the Cap Month Amt fields for editing and revert to previously stored amounts if applicable.');
-			}
+				}
 		}
 		else if (me.initialValue_month !== capMonthAmount && me.initialValue_ytd === capYtdAmount) {
 			if (capMonthAmount >0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap Month amounts for every employee with this deduction type.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will override previously stored values for Cap YTD Amt for every employee with this deduction type.');
-			}else{
+				}else{
 				alertQueue.push('Important Note: This will enable the Cap Month amount fields for editing and revert to previously stored amounts if applicable.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will enable the Cap YTD Amt fields for editing and revert to previously stored amounts if applicable.');
-			}
+				}
 		}
 		else if (me.initialValue_ytd !== capYtdAmount && me.initialValue_month === capMonthAmount) {
 			if (capYtdAmount >0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap YTD amounts for every employee with this deduction type.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will override previously stored values for Cap YTD Amt for every employee with this deduction type.');
-			}else{
+				}else{
 				alertQueue.push('Important Note: This will enable the Cap YTD amount fields for editing and revert to previously stored amounts if applicable.');
-				//Ext.Msg.alert('Warning', 'Important Note: This will enable the Cap YTD Amt fields for editing and revert to previously stored amounts if applicable.');
 			}
 		}
 
