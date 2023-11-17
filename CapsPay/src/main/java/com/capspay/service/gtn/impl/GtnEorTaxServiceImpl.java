@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.CanadaTaxsDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
@@ -62,12 +63,17 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Autowired
 	Environment environment;
 	
+	@Autowired
+	CommonDao commonDao;
+	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
 			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updatedUser = updateUser+"";
 		logger.info("processEmployees - Started");
-		
+		commonDao.saveAPILog(methodName, "EORTax", "Process Employee Started for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 		STEPayrollCalculator ste = null;
 		
 		try {
@@ -113,19 +119,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR);
-				
-				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
-				commonDao.saveAPILog(methodName, "EORTax", eorEmployeeHandlingFeeList.size()+" EOR Employee Handling Fee loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
-				
-				for (GtnNonSymmetryTaxDataDto eorNonSymmetryTaxDto : eorNonSymmetryTaxList)
-		        {
-		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
-		            {
-		            	if(eorNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && eorNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
-		            		eorNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
-		            	}
-		            }
-		        }
 				
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
