@@ -34,6 +34,7 @@ import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
@@ -676,4 +677,68 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		
 		commonDao.saveScheduleJobLog(paramId, jobType, "upload batch cover sheet funtion ENDS");
 	}
+	//TODO : add BAE metadata 
+	private FileDataVO prepareBAEMetaData(BatchAuditEntryDto batchAuditEntryDto, FileDataVO fileDataVO) throws ParseException {
+		Map<String, Object> map = new HashMap<>();
+		JSONParser parser = new JSONParser();
+		
+		if(fileDataVO.getClientParentName() == null && batchAuditEntryDto.getClientParentId() != null) {
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(batchAuditEntryDto.getClientParentId());
+			if(clientDetails != null && !clientDetails.isEmpty()) {
+				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
+			}
+		}
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("INVOICE_META_DATA"));
+		for (int i = 0; i < json.size(); i++) {
+			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			if(obj.get("InvoiceGroupId") != null) {
+				map.put(obj.get("InvoiceGroupId").toString(), batchAuditEntryDto.getInvoiceGroupId());
+			}
+			if(obj.get("ClientName") != null) {
+				map.put(obj.get("ClientName").toString(), batchAuditEntryDto.getClientName());
+			}
+			if(obj.get("AmCustomerNumber") != null) {
+				map.put(obj.get("AmCustomerNumber").toString(), batchAuditEntryDto.getAmcustomerNumber());	
+			}
+			if(obj.get("ParentClientName") != null) {
+				map.put(obj.get("ParentClientName").toString(), fileDataVO.getClientParentName()); //parent clName
+			}
+			if(obj.get("ParentClientId") != null) {
+				map.put(obj.get("ParentClientId").toString(), batchAuditEntryDto.getClientParentId()); //parent clId
+			}
+			if(obj.get("InvoiceDate") != null) {
+				map.put(obj.get("InvoiceDate").toString(), batchAuditEntryDto.getPayDate());
+			}
+			if(obj.get("CheckDate") != null) {
+				map.put(obj.get("CheckDate").toString(), batchAuditEntryDto.getPayDate());
+			}
+			if(obj.get("BatchId") != null) {
+				map.put(obj.get("BatchId").toString(), batchAuditEntryDto.getBatchList());
+			}
+			if(obj.get("OfficeId") != null) {
+				map.put(obj.get("OfficeId").toString(), batchAuditEntryDto.getOfficeId());
+			}
+			if(obj.get("Office") != null) {
+				map.put(obj.get("Office").toString(), batchAuditEntryDto.getOfficeName());
+			}
+			if(obj.get("InvoiceNo") != null) {
+				map.put(obj.get("InvoiceNo").toString(), batchAuditEntryDto.getInvoiceNumber());
+			}
+			if(obj.get("ClientId") != null) {
+				map.put(obj.get("ClientId").toString(), batchAuditEntryDto.getClientId());
+			}
+			if(obj.get("ProjectName") != null) {
+				map.put(obj.get("ProjectName").toString(), batchAuditEntryDto.getProjectName());
+			}
+			if(obj.get("ProjectNumber") != null) {
+				map.put(obj.get("ProjectNumber").toString(), batchAuditEntryDto.getProjectId());
+			}
+			if(obj.get("ProjectId") != null) {
+				map.put(obj.get("ProjectId").toString(), batchAuditEntryDto.getProjectId());
+			}
+			}
+		fileDataVO.setInvoiceAuditMetadataMap(map);
+			return fileDataVO;
+	}
+	
 }
