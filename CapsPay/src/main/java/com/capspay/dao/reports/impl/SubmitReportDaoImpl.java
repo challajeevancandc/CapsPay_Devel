@@ -193,6 +193,74 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
 		return paramsComboDtos;
 	}
+	@Override
+	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
+		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
+		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
+		String defaultValue = null; 
+		try {
+			Map<String,Object> prm=new HashMap<String,Object>();
+			prm.put("reportId",reportId);
+			prm.put("parameterId",parameterId);
+
+			String sourceSql=null;
+			String defaultSql=null;
+			
+			List<DynamicQueries> sql=rptSessionTemplate.selectList("reportSqlMap.getSqlQuery", prm);
+		
+			if(sql.get(0)== null)
+			{
+				sourceSql = ApplicationConstants.EMPTY_STRING;
+				defaultSql= ApplicationConstants.EMPTY_STRING;
+			}
+			else
+			{
+				sourceSql=CommonUtil.nullCheck(sql.get(0).getSourceSql());
+				defaultSql=CommonUtil.nullCheck(sql.get(0).getDefaultSql());
+			}
+			if (StringUtils.isBlank(sourceSql)) {
+				if (searchValue.matches("[0-9()',]*")) {
+					Map<String, Object> params = new HashMap<String, Object>();
+			           params.put("reportId", reportId);
+			           params.put("searchValue", searchValue);
+			           params.put("parameterId", parameterId);
+			           params.put("eorId", eorId);
+			           paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getReportParamCombo", params);
+				}else {
+					throw new Exception("Internal Server Error");
+				}
+		           
+			} else {
+					Map<String,Object> sourceParam=new HashMap<String,Object>();
+					sourceParam.put("reportId",reportId);
+					sourceParam.put("parameterId",parameterId);
+					sourceParam.put("resultType",ApplicationConstants.Source);
+					paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceParamValues", sourceParam);
+					
+					if (StringUtils.isNotBlank(defaultSql)) {
+						ParamsComboDto paramsCombo = new ParamsComboDto();
+						for (ParamsComboDto paramsComboDto : paramsComboDtos) {
+							paramsCombo = new ParamsComboDto();
+							BeanUtils.copyProperties(paramsCombo, paramsComboDto);
+							Map<String,Object> defaultParam=new HashMap<String,Object>();
+							defaultParam.put("reportId",reportId);
+							defaultParam.put("parameterId",parameterId);
+							defaultParam.put("resultType",ApplicationConstants.Default);
+							defaultValue = sessionTemplate.selectOne("reportSqlMap.getDefaultParamValues", defaultParam);
+							paramsCombo.setDefaultValue(defaultValue);
+							detailParamsComboDtos.add(paramsCombo);
+						}
+						paramsComboDtos.removeAll(paramsComboDtos);
+						paramsComboDtos.addAll(detailParamsComboDtos);
+					}
+					
+				}
+	} catch (Exception e) {
+		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		throw e;
+	}
+		return paramsComboDtos;
+	}
 
 	@Override
 	public ReportComboDto getReportById(int reportId) {
