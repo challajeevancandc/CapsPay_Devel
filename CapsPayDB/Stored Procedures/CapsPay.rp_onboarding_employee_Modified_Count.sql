@@ -523,8 +523,9 @@ BEGIN
 
         SELECT @w9newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
-        WHERE eorEmployeeId IS NULL
+        WHERE eorEmployeeId IS NULL 
 		AND fileType IN ('W9');
+
 
         SELECT @w9updatedEmployee = COUNT(*)
         FROM
@@ -535,6 +536,7 @@ BEGIN
                    emp.ssn
             FROM #emp_list emp
             WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
+			AND emp.fileType IN ('W9')
         ) a;
         SELECT DISTINCT @totalw9Employees AS totalOnboardedEmployees,
                @w9newEmployee AS newEmployee,
