@@ -86,6 +86,15 @@ BEGIN
         EXEC sp_executesql @sql;
 
     END;
+	IF (@sourceTable = 'su_location')
+	BEGIN
+	 SET @sql
+            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0 AND loc_state != '''' ' + @orderBy;
+
+        PRINT @sql;
+        EXEC sp_executesql @sql;
+	END 
     ELSE
     BEGIN
 
@@ -99,5 +108,3 @@ BEGIN
     END;
 
 END;
-
-

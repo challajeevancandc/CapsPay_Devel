@@ -1,6 +1,6 @@
 CREATE PROCEDURE CapsPay.usp_get_source_default_param_values
 (
-    @P_Report_Code VARCHAR(100),
+    @P_Report_Id INT ,
     @P_Param_Id INT,
     @P_Result_Type CHAR(1)
 )
@@ -8,13 +8,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    DECLARE @V_Report_id INT =
-            (
-                SELECT Report_Id
-                FROM CapsPay.Rp_Report
-                WHERE Report_Code = @P_Report_Code
-                      AND Is_Deleted = 0
-            );
+
+           
     DECLARE @sourceSQL NVARCHAR(MAX);
     DECLARE @defaultSQL NVARCHAR(MAX);
 
@@ -27,7 +22,7 @@ BEGIN
         JOIN CapsPay.Rp_Param param
             ON param.Param_Id = rptparam.Param_Id
                AND param.Is_Deleted = 0
-    WHERE rpt.Report_Id = @V_Report_id
+    WHERE rpt.Report_Id = @P_Report_Id
           AND param.Param_Id = @P_Param_Id;
 
     IF (@P_Result_Type = 'S')
