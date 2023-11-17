@@ -52,6 +52,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dao.common.CommonDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
@@ -129,6 +131,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	@Autowired
 	ContractDao contractDao;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
@@ -335,6 +340,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 //		boolean prevWeekExist = false;
 		int firstDataEntryDay = -1;
 		int timecardDayCount = 0;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		
 		if (tch.getTimecardTypeId().equals(1) || htgDetails.getTimecardTypeId() == 1) {
 			timecardDayCount = tch.getTimecardDayList().size();
@@ -763,10 +769,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		if (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayRv() == 1) {
+
 			// Check for Rest violation rule
 			for (int i = 0; i < timecardDayCount; i++) {
 				tcd = tch.getTimecardDayList().get(i);
-				
+				commonDao.saveAPILog(methodName, "Rest Voilation","Start of Rest Violation Rule for date" +tcd.getGridDate(),tcd.getUpdatedBy()+"");
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
 				
@@ -1974,6 +1981,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private HtgRvRule loadRvRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, BigDecimal elapsedHours) {
 		HtgRvRule rvRule = null;
+		String methodName = "loadRvRuleDetails";
+		ObjectMapper mapper = new ObjectMapper();
+		commonDao.saveAPILog(methodName,"Rest Voilation", "Loading data from DB started",tcd.getUpdatedBy()+"");
 
 		if (((StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0))) {
 
@@ -2045,13 +2055,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("effectiveDate", tcd.getGridDate());
 
 			rvRule = htgCalculationDao.getRvRule(params);
+			try{
+				commonDao.saveAPILog(methodName,"Rest Voilation", "Loading data from DB params = "+mapper.writeValueAsString(params),tcd.getUpdatedBy()+"");
+				commonDao.saveAPILog(methodName,"Rest Voilation", "Data from SP = "+mapper.writeValueAsString(rvRule),tcd.getUpdatedBy()+"");
+			}catch (Exception e){
+				commonDao.saveAPILog(methodName,"Rest Voilation", "mapping params or data to string failed",tcd.getUpdatedBy()+"");
+			}
+
 			if (rvRule == null) {
 				rvRule = getRvDefaults();
 			}
 		} else {
 			rvRule = getRvDefaults();
 		}
-
 		tcd.setRvRuleId(rvRule.getRvRuleId());
 		tcd.setRvRuleName(rvRule.getRuleName());
 
@@ -2711,7 +2727,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private void checkForRestViolations(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, int i) {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"Rest Violations", "restVoilation checking started",tcd.getUpdatedBy()+"");
 		BigDecimal elapsedHours = BigDecimal.ZERO;
 		BigDecimal prevDayTimeout = BigDecimal.ZERO;
 		CrewTimecardDayDto prevTcd = null;
@@ -2763,6 +2780,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
 				prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
 			}
+			commonDao.saveAPILog(methodName,"Rest Violations", "checking Previous day details prevDayTimeout = "+prevDayTimeout+" prevDayMultiplier = "+prevDayMultiplier+" prevDayRate = "+prevDayRate,tcd.getUpdatedBy()+"");
 			if(prevTcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				try {
 					crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
@@ -2788,8 +2806,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		//Loading RV rule details
 
 		HtgRvRule rvRule = loadRvRuleDetails(tch, crewTimeCardHtgDetails, tcd, elapsedHours);
-		
-		
+		commonDao.saveAPILog(methodName,"Rest Violations", "Rule name = "+rvRule.getRuleName(),tcd.getUpdatedBy()+"");
 		
 		
 		if (STR_NONE.equalsIgnoreCase(rvRule.getRuleName())) {
@@ -2824,6 +2841,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// total rest time >= RV rules rest time
 		restTime = restTime.add(inTime);
+		commonDao.saveAPILog(methodName,"Rest Violations", "restTime = "+restTime+ " inTime " + inTime,tcd.getUpdatedBy()+"");
 		Date currentWorkDate = new Date();
 		try {
 			currentWorkDate = new SimpleDateFormat("yyyy-MM-dd").parse(tcd.getGridDate());
@@ -2863,6 +2881,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		//BigDecimal invadedHours = BigDecimal.ZERO;
 		if(!isWeeklyBandApplied) {
+			commonDao.saveAPILog(methodName,"Rest Violations", "weeklyBandDetails = "+weeklyBandDetails,tcd.getUpdatedBy()+"");
 			if(rvRule.getIsMultiBand()==1) {
 				
 			}else {
@@ -2887,7 +2906,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					band = "dailyBand1";
 				}
 			}
-			
+			commonDao.saveAPILog(methodName,"Rest Violations", "band  = "+band + "rulePaymentDaily = "+rulePaymentDaily + "ruleDurationDaily = "+ruleDurationDaily,tcd.getUpdatedBy()+"");
 			// If rule says no penalty
 			if (STR_NONE.equalsIgnoreCase(ruleDurationDaily) || "N/A".equalsIgnoreCase(ruleDurationDaily)) {
 				return;
@@ -2897,6 +2916,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
+		commonDao.saveAPILog(methodName,"Rest Violations", "invadedHours after subtracting restTime = "+invadedHours,tcd.getUpdatedBy()+"");
 		BigDecimal weeklyDuration = BigDecimal.ZERO;
 		if(isWeeklyBandApplied && weeklyBandDetails != null) {
 			ruleDurationDaily = weeklyBandDetails.get("DURATION");
@@ -2931,11 +2951,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				invadedHours = invadedHours.add(tcd.getRvHoursOverride().subtract(rvRule.getDailyBand1()));
 			}
 		}
-		
+		commonDao.saveAPILog(methodName,"Rest Violations", "invadedHours  = "+invadedHours + "rvOverrideBand1 = "+rvOverrideBand1,tcd.getUpdatedBy()+"");
 
 		// rvOverrideBand = rvRule.get
 
 		// Determine rate, multiplier
+		commonDao.saveAPILog(methodName,"Rest Violations", "determining rate and multiplier",tcd.getUpdatedBy()+"");
 		getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, prevDayMultiplier, prevDayRate, i);
 		crewTimeCardHtgDetails.setWeeklyBandApplied(isWeeklyBandApplied);
 		// Apply Penalty duration
@@ -2949,6 +2970,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// gross
 				// INVADEDD R - Penalty calculated on Invaded time rounded to full
 				// hour minus any paid gross
+
+				commonDao.saveAPILog(methodName,"Rest Violations", "INVADED - Penalty calculated on Invaded time \n\n\n INVADED R - Penalty calculated on Invaded time rounded to full hour \n\n\n" +
+						"INVADEDDIF - Penalty calculated on Invaded time minus any paid gross \n\n\n INVADEDD R - Penalty calculated on Invaded time rounded to full" +
+						" hour minus any paid gross ",tcd.getUpdatedBy()+"");
 
 				if (ruleDurationDaily.equalsIgnoreCase("INVADED R") || ruleDurationDaily.equalsIgnoreCase("INVADEDD R")) {
 					invadedHours = invadedHours.setScale(0, RoundingMode.UP);
@@ -2992,6 +3017,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} else {
 					// Use first rate of current day and rule's additional
 					// multiplier
+					commonDao.saveAPILog(methodName,"Rest Violations", "Use first rate of current day and rule's additional multiplier",tcd.getUpdatedBy()+"");
 
 					if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
 						additionalGross = invadedHours.multiply(tcd.getTimecardGrossList().get(0).getCalcPayRate()).multiply(additionalMultiplier);
@@ -3002,8 +3028,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				if (increment.compareTo(BigDecimal.ONE) != 0 || rvRule.getIsMultiBand() == 1) {
 					// Loop through in increments to calculate RV gross
+					commonDao.saveAPILog(methodName,"Rest Violations", "Loop through in increments to calculate RV gross",tcd.getUpdatedBy()+"");
 					invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
 				} else {
+					commonDao.saveAPILog(methodName,"Rest Violations", "Using actual invaded time",tcd.getUpdatedBy()+"");
 					// Use actual invaded time
 					if (rulePaymentDaily.length() >= 3 && rulePaymentDaily.substring(0, 3).equalsIgnoreCase("DAY")) {
 						invadedGross = rate;
@@ -3020,6 +3048,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				if (ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
 					// Only difference
+					commonDao.saveAPILog(methodName,"Rest Violations", "Invaded difference",tcd.getUpdatedBy()+"");
 					BigDecimal hourCount = BigDecimal.ZERO;
 					BigDecimal grossDiff = BigDecimal.ZERO;
 					BigDecimal multCap = BigDecimal.ZERO;
@@ -3063,16 +3092,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} else {
 					invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 				}
+				commonDao.saveAPILog(methodName,"Rest Violations", "invadedGross  = "+invadedGross + "additionalGross = "+additionalGross,tcd.getUpdatedBy()+"");
 			} else {
 				// REST - Penalty calculated on time until a rest period is received
 				// REST DIFF - Penalty calculated on time until a rest period is
 				// received minus any paid gross
+				commonDao.saveAPILog(methodName,"Rest Violations", "REST - Penalty calculated on time until a rest period is received" +
+						" REST DIFF - Penalty calculated on time until a rest period is received minus any paid gross",tcd.getUpdatedBy()+"");
 
 				if (!ruleDurationDaily.equalsIgnoreCase("REST") && !ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 					tch.getMessageList().add(new MessageDto(1, "Invalid Rest Violation Rule, contact System Support - No RV Penalty applied on " + tcd.getGridDate()));
+					commonDao.saveAPILog(methodName,"Rest Violations", "Invalid Rest Violation Rule, contact System Support - No RV Penalty applied on",tcd.getUpdatedBy()+"");
 					return;
 				}
 				if (rvRule.getInterval() > 0 || rvRule.getIsMultiBand() == 1) {
+					commonDao.saveAPILog(methodName,"Rest Violations", "Multiple Band",tcd.getUpdatedBy()+"");
 					// Interval specified, calculate based on increments
 					if(rvRule.getIsInterval3()==1 && rvRule.getInterval3()>0 && band.contentEquals("dailyBand3")) {
 						increment = new BigDecimal(rvRule.getInterval3()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
@@ -3154,6 +3188,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					}
 				} else {
+					commonDao.saveAPILog(methodName,"Rest Violations", "No Interval specified, calculate based on complete days",tcd.getUpdatedBy()+"");
 					// No Interval specified, calculate based on complete days
 					
 					invadedHours = tcd.getActaulHours();
@@ -3251,11 +3286,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 		} else {
+			commonDao.saveAPILog(methodName,"Rest Violations", "Calculating for weekly band",tcd.getUpdatedBy()+"");
 			crewTimeCardHtgDetails.setWorkedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
 			invadedGross = this.calcRvGrossForWeekly(crewTimeCardHtgDetails,ruleDurationDaily, rulePaymentDaily, flat, weeklyBandLegth, weeklyDuration);
 		}
-		
 
+		commonDao.saveAPILog(methodName,"Rest Violations", "Before setting Scale rates invadedHours = "+ invadedHours + " invadedGross = "+invadedGross,tcd.getUpdatedBy()+"");
 		if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
 			invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
 			invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
@@ -3266,6 +3302,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else {
 				tcd.setRvCalculatedGross(rvRule.getRvTotalCap());
 				tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty capped on " + tcd.getGridDate()));
+				commonDao.saveAPILog(methodName,"Rest Violations", "Rest Violation occurred, but penalty capped on " + tcd.getGridDate(),tcd.getUpdatedBy()+"");
 			}
 			
 			if (rvRule.getIsAllowOverrides() == 1) {
@@ -3283,6 +3320,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 		} else {
+			commonDao.saveAPILog(methodName,"Rest Violations", "Rest Violation occurred, but penalty calculated to zero or less on " + tcd.getGridDate(),tcd.getUpdatedBy()+"");
 			tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty calculated to zero or less on " + tcd.getGridDate()));
 			return;
 		}
@@ -3438,7 +3476,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			HtgRvRule rvRule, HtgOtRule otRule, String ruleDurationDaily, String rulePaymentDaily, String flat,
 			BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
 
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+
 		if ((rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) && !rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
+			commonDao.saveAPILog(methodName,"Rest Violations", "rulePaymentDaily not started with "+RULE_PAYMENT_DAILY_PREV,tcd.getUpdatedBy()+"");
 
 			if (rulePaymentDaily.length() > 3 && rulePaymentDaily.substring(0, 2).equals("OT")) {
 				// OT Multiplier - OT 0.3333X
@@ -3491,6 +3532,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = tcd.getHourlyPayRate();
 			}
 		} else if (rulePaymentDaily.endsWith("%")) {
+			commonDao.saveAPILog(methodName,"Rest Violations", "in percentage penality ",tcd.getUpdatedBy()+"");
 			// Percentage Penalty - e.g. MC 15%, NEG 15%
 			if (rulePaymentDaily.length() > 3 && rulePaymentDaily.substring(0, 2).equals("MC")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(3, rulePaymentDaily.length() - 1)).divide(NUMBER_100, 4, RoundingMode.HALF_UP);
@@ -3507,6 +3549,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				return;
 			}
 		} else if (rulePaymentDaily.equals("flat")) {
+			commonDao.saveAPILog(methodName,"Rest Violations", "in flat penality ",tcd.getUpdatedBy()+"");
 			// Penality is flat
 			multiplier = new BigDecimal("1.00");
 			
@@ -3535,6 +3578,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
+			commonDao.saveAPILog(methodName,"Rest Violations", "rule penality daily start with " + RULE_PAYMENT_DAILY_PREV,tcd.getUpdatedBy()+"");
+			//
 			// Get Last Rate/Multiplier from Previous Day
 			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
 				additionalMultiplier = new BigDecimal(rulePaymentDaily.substring(5, rulePaymentDaily.length() - 1));
@@ -3581,7 +3626,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// TODO: Error message
 			return;
 		}
-
+		commonDao.saveAPILog(methodName,"Rest Violations", "rate = " + rate + " multiplier =  "+ multiplier,tcd.getUpdatedBy()+"");
 		// Get interval information
 		if(rvRule.getIsInterval3()==1 && rvRule.getInterval3()>0 && band.contentEquals("dailyBand3")) {
 			increment = new BigDecimal(rvRule.getInterval3()).divide(new BigDecimal("60.00"), 4, RoundingMode.HALF_UP);
@@ -3627,6 +3672,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// + sdfmdy.format(tcd.getG_Date(i)), EMPTY_STRING, "Info", -1);
 			}
 		}
+		commonDao.saveAPILog(methodName,"Rest Violations", "increment = " + increment+" additionalMultiplier = "+ additionalMultiplier,tcd.getUpdatedBy()+"");
 	}
 
 	private BigDecimal getPremiumOTMultiplierExtended(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, BigDecimal multiplier, int i) {
