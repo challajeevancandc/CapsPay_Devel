@@ -81,7 +81,7 @@ BEGIN
 
         SET @sql
             = N'Select CONCAT(' + @sourceDisplayValue + N') as sourceDisplayValue, ' + @sourceReportValue
-              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0' + @orderBy;
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
         EXEC sp_executesql @sql;
 
@@ -90,9 +90,9 @@ BEGIN
 	BEGIN
 	 SET @sql
             = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
-              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0 AND loc_state != '''' ' + @orderBy;
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + @where+ 'AND loc_state != '''' ' + @orderBy;
 
-        PRINT @sql;
+      --  PRINT @sql;
         EXEC sp_executesql @sql;
 	END 
     ELSE
@@ -100,9 +100,9 @@ BEGIN
 
         SET @sql
             = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
-              + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0' + @orderBy;
+              + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
-        PRINT @sql;
+       -- PRINT @sql;
         EXEC sp_executesql @sql;
 
     END;
