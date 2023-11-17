@@ -219,7 +219,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				defaultSql=CommonUtil.nullCheck(sql.get(0).getDefaultSql());
 			}
 			if (StringUtils.isBlank(sourceSql)) {
-				if (searchValue.matches("[0-9()',]*")) {
+				if (searchValue.matches("[0-9',]*")) {
 					Map<String, Object> params = new HashMap<String, Object>();
 			           params.put("reportId", reportId);
 			           params.put("searchValue", searchValue);

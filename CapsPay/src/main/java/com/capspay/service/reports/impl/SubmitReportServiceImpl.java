@@ -254,7 +254,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
-		logger.info("SubmitReportServiceImpl -> populateReportParamCombo");
 		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
 		try {
 			paramsComboDtoList = this.submitReportDao.populateReportParam(reportId, searchValue, parameterId, eorId);

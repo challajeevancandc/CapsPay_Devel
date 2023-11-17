@@ -165,7 +165,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/populateReportParam", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
-		logger.info("SubmitReportController -> populateReportParamCombo");
 		
 		searchValue = escapeHtml(searchValue);			
 		
