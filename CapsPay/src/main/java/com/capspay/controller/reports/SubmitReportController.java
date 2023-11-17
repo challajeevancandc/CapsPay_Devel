@@ -132,7 +132,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return reportComboDtos;
 	}
 
-	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET,headers = "Accept=application/json")
+/*	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
@@ -144,7 +144,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		filter = escapeHtml(filter);	
 		sourceReportValue = escapeHtml(sourceReportValue);
 		sourceDisplayValue = escapeHtml(sourceDisplayValue);
-		/*validatiing sql injection*/
+		//validatiing sql injection
 		ExcludeSQLInjectionKeys[] avdSql = ExcludeSQLInjectionKeys.values();
 			for (ExcludeSQLInjectionKeys avdSqlInj : avdSql) {
 				String[] comb=avdSqlInj.excludeSQLInjectionKeys();
@@ -155,6 +155,26 @@ public class SubmitReportController extends ErrorHandlingController {
 				}
 				}
 		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, reportCode, filter, searchValue, parameterId, eorId);
+		return paramsComboDtos;
+	}*/
+	@RequestMapping(value = "/submitReportController/populateReportParam", method = RequestMethod.GET,headers = "Accept=application/json")
+	@ResponseBody
+	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
+		logger.info("SubmitReportController -> populateReportParamCombo");
+		
+		searchValue = escapeHtml(searchValue);			
+		
+		/*validatiing sql injection*/
+		ExcludeSQLInjectionKeys[] avdSql = ExcludeSQLInjectionKeys.values();
+			for (ExcludeSQLInjectionKeys avdSqlInj : avdSql) {
+				String[] comb=avdSqlInj.excludeSQLInjectionKeys();
+				if (searchValue.toUpperCase().contains(comb[0]) && searchValue.toUpperCase().contains(comb[1]))
+				{
+					List<ParamsComboDto> paramCombo =new ArrayList<ParamsComboDto>();
+					return paramCombo;
+				}
+				}
+		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParam(reportId, searchValue, parameterId, eorId);
 		return paramsComboDtos;
 	}
 
