@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -33,6 +34,7 @@ import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
@@ -384,7 +386,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		parameterMap.put("peor", "1");
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", "/var/export_dir");
+		parameterMap.put("userName", environment.getProperty("VAR_EXPORT_DIR"));
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("batchEntryFileName", preInvoiceAuditDto.getBatchEntryRpName());
 		return parameterMap;
@@ -451,7 +453,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("P_CL_ID").toString(), preInvoiceAuditDto.getClientParentId()); //parent clId
 			}
 			if(obj.get("JOB_ID") != null) {
-				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getJobId()); // job id
+				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getProjectId()); // job id
 			}
 			if(obj.get("INVOICE_DATE") != null) {
 				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
@@ -470,16 +472,16 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("OFC_NAME").toString(), preInvoiceAuditDto.getOfficeName());
 			}
 			if(obj.get("INV_NUM") != null) {
-				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
+				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceNumber());
 			}
 			if(obj.get("CL_ID") != null) {
-				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientIds());
+				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientId());
 			}
 			if(obj.get("PROJ_NAME") != null) {
 				map.put(obj.get("PROJ_NAME").toString(), preInvoiceAuditDto.getProjectName());
 			}
 			if(obj.get("PROJ_ID") != null) {
-				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectIds());
+				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
 			}
 			if(obj.get("CATEGORY_NAME") != null) {
 				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
@@ -635,8 +637,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");
 					
-			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();
-			
+			fileName = URLEncoder.encode(reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId());
+			String pattern = ".*\\d+.*";
+			if(!fileName.toString().matches(pattern)){
+				throw new Exception("Invalid file name");
+			}
 			Map<String, String> parameters = new LinkedHashMap<String, String>();
 			parameters.put("Batch_Id", batchId);
 			parameters.put("reportId", reportID.toString());
@@ -649,7 +654,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			parameters.put("outputFileName", fileName);
 			
 			submitReportService.buildReport(parameters);
-			
+
 			preInvoiceAuditDto.setRpName(fileName);
 			fileDetails.setFileName(StringEscapeUtils.escapeHtml(fileName));
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
@@ -658,10 +663,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
-			commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Started for batch "+batchId);
+			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml("Upload Started for batch ")+StringEscapeUtils.escapeHtml(batchId));
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Completed for batch "+batchId);
+				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Completed for batch "+batchId);
 				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
 			}
 
@@ -672,4 +677,68 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		
 		commonDao.saveScheduleJobLog(paramId, jobType, "upload batch cover sheet funtion ENDS");
 	}
+	//TODO : add BAE metadata 
+	private FileDataVO prepareBAEMetaData(BatchAuditEntryDto batchAuditEntryDto, FileDataVO fileDataVO) throws ParseException {
+		Map<String, Object> map = new HashMap<>();
+		JSONParser parser = new JSONParser();
+		
+		if(fileDataVO.getClientParentName() == null && batchAuditEntryDto.getClientParentId() != null) {
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(batchAuditEntryDto.getClientParentId());
+			if(clientDetails != null && !clientDetails.isEmpty()) {
+				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
+			}
+		}
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("INVOICE_META_DATA"));
+		for (int i = 0; i < json.size(); i++) {
+			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			if(obj.get("InvoiceGroupId") != null) {
+				map.put(obj.get("InvoiceGroupId").toString(), batchAuditEntryDto.getInvoiceGroupId());
+			}
+			if(obj.get("ClientName") != null) {
+				map.put(obj.get("ClientName").toString(), batchAuditEntryDto.getClientName());
+			}
+			if(obj.get("AmCustomerNumber") != null) {
+				map.put(obj.get("AmCustomerNumber").toString(), batchAuditEntryDto.getAmcustomerNumber());	
+			}
+			if(obj.get("ParentClientName") != null) {
+				map.put(obj.get("ParentClientName").toString(), fileDataVO.getClientParentName()); //parent clName
+			}
+			if(obj.get("ParentClientId") != null) {
+				map.put(obj.get("ParentClientId").toString(), batchAuditEntryDto.getClientParentId()); //parent clId
+			}
+			if(obj.get("InvoiceDate") != null) {
+				map.put(obj.get("InvoiceDate").toString(), batchAuditEntryDto.getPayDate());
+			}
+			if(obj.get("CheckDate") != null) {
+				map.put(obj.get("CheckDate").toString(), batchAuditEntryDto.getPayDate());
+			}
+			if(obj.get("BatchId") != null) {
+				map.put(obj.get("BatchId").toString(), batchAuditEntryDto.getBatchList());
+			}
+			if(obj.get("OfficeId") != null) {
+				map.put(obj.get("OfficeId").toString(), batchAuditEntryDto.getOfficeId());
+			}
+			if(obj.get("Office") != null) {
+				map.put(obj.get("Office").toString(), batchAuditEntryDto.getOfficeName());
+			}
+			if(obj.get("InvoiceNo") != null) {
+				map.put(obj.get("InvoiceNo").toString(), batchAuditEntryDto.getInvoiceNumber());
+			}
+			if(obj.get("ClientId") != null) {
+				map.put(obj.get("ClientId").toString(), batchAuditEntryDto.getClientId());
+			}
+			if(obj.get("ProjectName") != null) {
+				map.put(obj.get("ProjectName").toString(), batchAuditEntryDto.getProjectName());
+			}
+			if(obj.get("ProjectNumber") != null) {
+				map.put(obj.get("ProjectNumber").toString(), batchAuditEntryDto.getProjectId());
+			}
+			if(obj.get("ProjectId") != null) {
+				map.put(obj.get("ProjectId").toString(), batchAuditEntryDto.getProjectId());
+			}
+			}
+		fileDataVO.setInvoiceAuditMetadataMap(map);
+			return fileDataVO;
+	}
+	
 }

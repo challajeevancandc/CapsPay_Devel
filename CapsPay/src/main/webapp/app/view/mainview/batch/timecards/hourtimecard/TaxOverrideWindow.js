@@ -48,12 +48,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			renderer : Ext.util.Format.numberRenderer('00000000.00'),
 			dataIndex : 'taxOverrideAmount',
 			editor: {
-				xtype : 'customnumberfield',
+				xtype: 'numberfield',
+				hideTrigger : true,
 				decimalPrecision : 2,
                allowBlank: true,
                allowNegative: false,
                maxValue : 99999999.99,
-			   maxLength : 10 
+			   maxLength : 10,
+                listeners: {
+                    change: 'onAmountChange'
+                }
           }
 		},{
 			text : 'GTN Tax Amount',
@@ -80,9 +84,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			minWidth : 130,
 			dataIndex : 'taxWithHeld'
 		},*/],
-		listeners : {
-			itemclick  : 'onGridRecordSelect'
-		},
+		
 	},{
 	xtype : 'form',
 	flex : 1,

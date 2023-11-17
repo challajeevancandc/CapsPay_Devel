@@ -3,6 +3,7 @@ package com.capspay.upload.studioplus;
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -91,7 +92,7 @@ public class StudioPlusOrganizationService {
 		
 			//Call create organization API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
-					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
@@ -173,7 +174,7 @@ public class StudioPlusOrganizationService {
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			//Call file Upload API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
-					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
@@ -243,7 +244,7 @@ public class StudioPlusOrganizationService {
 			//Prepare file upload request
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName()+extn);
 			commonDao.saveAPILog(methodName, "Studio", "File to upload "+(fileDataVO.getFileName()+extn) ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
+
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+extn);
 
 			if(entity != null) {
@@ -269,7 +270,7 @@ public class StudioPlusOrganizationService {
 	
 	public FileUploadFinishResponseDto fileUploadFinish(String fileKey, FileDataVO fileDataVO) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String token   = fileDataVO.getStudioPlusToken();
+		String token   = URLEncoder.encode(fileDataVO.getStudioPlusToken());
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		FileUploadFinishInput input = new FileUploadFinishInput();
 		String entityContent = "";
@@ -289,8 +290,8 @@ public class StudioPlusOrganizationService {
 			varString = "{\"input\":"+varString+"}";
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
-					token, environment.getProperty("STUDIO_PLUS_URL"));
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString,
+					URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 			
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;

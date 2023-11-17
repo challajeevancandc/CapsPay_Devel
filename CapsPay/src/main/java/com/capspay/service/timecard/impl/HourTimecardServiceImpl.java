@@ -1185,8 +1185,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) { 
 				TaxOverride taxOverrideData = null; 
 			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId());
-            if( taxOverrideDtoData.getTaxOverrideAmount() == null || taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount()) != 0) {
-            	taxOverride.setIsDeleted(taxOverrideDtoData.getTaxOverrideAmount() == null ? 1 : 0);
+            if( taxOverrideData.getTaxOverrideAmount() == null || taxOverrideDtoData.getTaxOverrideAmount() == null || taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount()) != 0) {
+            	taxOverride.setIsDeleted(0);
     			taxOverride.setTcTaxOverrideId(taxOverrideDtoData.getTcTaxOverrideId());
     			taxOverride.setTaxTypeId(taxOverrideDtoData.getTaxTypeId());
     			taxOverride.setTimecardHeaderId(taxOverrideDtoData.getTimecardHeaderId());

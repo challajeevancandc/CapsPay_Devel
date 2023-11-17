@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -123,9 +124,9 @@ public class UploadFileToS3Service {
 		try {
 			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
-				URL url = new URL(StringEscapeUtils.escapeHtml(generatePreSignedURLResponseVO.getPresignedUrl()));
+				URL url = new URL(URLEncoder.encode(generatePreSignedURLResponseVO.getPresignedUrl()));
 				// Create the connection and use it to upload the new object using the pre-signed URL.
-				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
+				HttpPut putreq = new HttpPut(URI.create(URLEncoder.encode(url.toExternalForm())));
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
 				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
 							this.getFileContentType(file)));				
