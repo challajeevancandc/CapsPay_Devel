@@ -255,6 +255,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
+		logger.info("SubmitReportServiceImpl -> populateReportParamCombo");
+		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
+		try {
+			paramsComboDtoList = this.submitReportDao.populateReportParam(reportId, searchValue, parameterId, eorId);
+		} catch (BeansException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return paramsComboDtoList;
+	}
 
 	public Collection<ReportComboDto> getChildReportsRecursively(int reportId, Map<String, String> parameters) {
 		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();

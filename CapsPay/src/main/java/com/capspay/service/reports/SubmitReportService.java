@@ -96,4 +96,7 @@ public interface SubmitReportService {
 
 	public Map<String, String> fetchFileReferenceIdByCheckNum(String checkNumber);
 
+	List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId,
+			Integer eorId) throws Exception;
+
 }

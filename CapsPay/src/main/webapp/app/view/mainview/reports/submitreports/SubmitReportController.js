@@ -300,6 +300,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num1].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num1].get('sourceReportValue'),
 					reportCode : me.tempParamList[num1].get('reportCode'),
+					reportId : me.tempParamList[num1].get('reportId'),
 					parameterId: me.tempParamList[num1].get('parameterId'),
 					filter : me.tempParamList[num1].get('filter'),
 					searchValue : selectedClients,
@@ -319,6 +320,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num2].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num2].get('sourceReportValue'),
 					reportCode : me.tempParamList[num2].get('reportCode'),
+					reportId : me.tempParamList[num2].get('reportId'),
 					parameterId: me.tempParamList[num1].get('parameterId'),
 					filter : me.tempParamList[num2].get('filter'),
 					searchValue : selectedClients,
@@ -338,6 +340,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num3].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num3].get('sourceReportValue'),
 					reportCode : me.tempParamList[num3].get('reportCode'),
+					reportId : me.tempParamList[num3].get('reportId'),
 					parameterId: me.tempParamList[num1].get('parameterId'),
 					filter : me.tempParamList[num3].get('filter'),
 					searchValue : selectedClients,
@@ -1044,11 +1047,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	requestRadioGroupItems : function(record, radioGroupReference) {
 		var me = this;
-		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+		var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '',
 			parameterId : record.get('parameterId'),
@@ -1645,11 +1649,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 	populateStore : function(record) {
 
-		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+		var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '',			
 			parameterId : record.get('parameterId'),
@@ -1659,11 +1664,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	
 	projectComboList : function(record) {
-			var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+			var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '0',			
 			parameterId : record.get('parameterId'),
