@@ -2,6 +2,7 @@ package com.capspay.quartz.schedule;
 
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -173,7 +174,7 @@ public class CreateOrgServiceV2 {
 		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+input.getContent()+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization : Create org call to FMS");
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
@@ -221,7 +222,7 @@ public class CreateOrgServiceV2 {
 		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
 		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse.getStatusLine().getStatusCode() != 200) {
@@ -266,7 +267,7 @@ public class CreateOrgServiceV2 {
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
@@ -334,7 +335,7 @@ public class CreateOrgServiceV2 {
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		
 		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();

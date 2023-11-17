@@ -10,6 +10,7 @@ import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -968,7 +969,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		Map<String, String> headers = new HashMap<String,String>();
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper(); 
@@ -1060,7 +1061,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
 			httpPost.setHeader("Accept", "*/*");
 	        httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			httpPost.addHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("packageTrackingId", packageTrackingId);			
@@ -1234,8 +1235,13 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		Integer isTargetBatchIdValid = result.get("targetBatch");
 		Integer isSourceBatchIdValid = result.get("targetBatch");
 		Integer sourceTcCount = result.get("tcCount");
+		Integer isSameProject = result.get("isSameProject");
+
+		if(CommonUtil.nullCheck(isSameProject)==0) {
+			message.append("Source and target batch are in different projects");
+		}
 		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
-			message.append("Target batch is not valid");
+			message.append(message.length()<=0 ? "":" | ").append("Target batch is not valid");
 		}
 		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
 			message.append(message.length()<=0 ? "":" | ").append("Source batch is not valid");

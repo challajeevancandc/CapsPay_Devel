@@ -3808,6 +3808,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
 			
+			if(StringUtils.isBlank(eorEmployeeCorporationDto.getCountry())) {			
+				errorMsg += errorMsg.length()>0 ? " | 'Country' is a required field" : "'Country' is a required field";
+			}else if(eorEmployeeCorporationDto.getCountry().length()>2) {			
+				String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
+				if(iso != null) {
+					eorEmployeeCorporationDto.setCountry(iso);
+				}else {
+					eorEmployeeCorporationDto.setCountry("");
+				}				
+			}
+			
 			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry()) && eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("US") ) {				
 				if(!StringUtils.isBlank(eorEmployeeCorporationDto.getZip()) && 
 						(eorEmployeeCorporationDto.getZip().length() < 5 

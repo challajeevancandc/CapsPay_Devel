@@ -3,6 +3,7 @@ package com.capspay.upload.studioplus;
 
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
+import java.net.URLEncoder;
 import java.util.Map;
 
 import org.apache.http.HttpEntity;
@@ -70,7 +71,7 @@ public class StudioPlusUserService {
 				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				//Call create organization API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
-						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+						varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 				
 				if(entity != null) {
 					ObjectMapper objectMapper = CommonUtil.mapper;
@@ -115,7 +116,7 @@ public class StudioPlusUserService {
 			logger.info("RemoveUserRequest:"+varString);
 			//Call remove user API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
-					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

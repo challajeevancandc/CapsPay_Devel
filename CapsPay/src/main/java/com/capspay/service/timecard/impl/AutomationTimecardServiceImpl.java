@@ -294,7 +294,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		names.remove(names.size()-1);
 		//names.stream().forEach(str -> ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
 		
-		String [] projectArr = packageHeader.getString("Project").split("|");
+		String [] projectArr = packageHeader.getString("Project").split("\\|");
 		ProjEmpDto.setClientId(Integer.parseInt(projectArr[1].trim()));
 		ProjEmpDto.setProjectId(Integer.parseInt(projectArr[2].trim()));
 		ProjEmpDto.setUnion(timecards.getString("Union").trim());

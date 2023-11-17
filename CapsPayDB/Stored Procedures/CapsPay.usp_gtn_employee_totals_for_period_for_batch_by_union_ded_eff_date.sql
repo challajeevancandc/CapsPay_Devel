@@ -271,7 +271,7 @@ AS
 			(
 			    SELECT *
 			    FROM #tmp_gross_lines_one
-			    WHERE Work_Start_Date_Partition = 1 AND is_fringeable = 1
+			    WHERE Work_Start_Date_Partition = 1
 			    UNION ALL
 			    SELECT *
 			    FROM #tmp_gross_lines_one

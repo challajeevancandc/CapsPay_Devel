@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -117,7 +118,7 @@ public class UploadAPIService {
 			}
 			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
 			fmsDataVo = new FMSDataVO();
-			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
 			responseMap.put("FMS-DATA", fmsDataVo);
 		} else {
@@ -248,7 +249,7 @@ public class UploadAPIService {
 		MetadataResponseVO responseVO = null;
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			headers.put("Accept", "application/json");
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -291,7 +292,7 @@ public class UploadAPIService {
 			fileDataVO.setMetadata(meta);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3");
 			//LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
-			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+			String fileRefId = uploadFileToS3Service.upload(URLEncoder.encode(token), fileDataVO,  map);
 
 			if(fileRefId != null) {
 				// Call save file reference id in Rp_Report_Audit table
@@ -368,7 +369,7 @@ public class UploadAPIService {
 		Map<String, String> headers = new HashMap<String,String>();
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL + "?fileId="+referenceId + "&expirationHours=24", headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -528,7 +529,7 @@ public class UploadAPIService {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 			commonDao.saveScheduleJobLog(paramId, jobType, "uploadInvoiceTabfile -> upload status" + httpResponse.getStatusLine().getStatusCode());
 			//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());

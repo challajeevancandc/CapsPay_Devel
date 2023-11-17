@@ -97,7 +97,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		userDto.setQueueEnabled(queueStatus);
 		if(userDto.isLoginSuccess() == true) {
 			session = request.getSession(true);
-			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
+			session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(userDto.getSecuredToken()));
 			session.setAttribute(ApplicationConstants.USER_INFO, userDto);
 			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 		} else {
@@ -125,7 +125,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		
 		session = request.getSession(true);
-		session.setAttribute(ApplicationConstants.SECURED_TOKEN, accessToken);
+		session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(accessToken));
 		session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
 		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 		return userDto;
@@ -367,8 +367,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		String response = empty;
 	    int count = 0;
 	    
-	    MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
-			 		  sha1.update(hvibenpwned.getBytes("UTF-8"));
+	    MessageDigest sha1 = MessageDigest.getInstance("SHA-256");
+			 		  sha1.update(hvibenpwned.getBytes(StandardCharsets.UTF_8));
 			 		  hex = Hex.encodeHexString(sha1.digest()).toUpperCase();
 			 		  prefixHash = hex.substring(0, 5);
 	 							
