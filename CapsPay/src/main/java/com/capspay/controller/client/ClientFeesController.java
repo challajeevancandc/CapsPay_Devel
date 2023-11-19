@@ -73,11 +73,11 @@ public class ClientFeesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientFeesController/getclientDetails", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
+	ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate, Integer clientId) throws Exception {
 		logger.info("ClientFeesController -> getclientDetails");
 		try {
 			effectiveDate = escapeHtml(effectiveDate);
-			return clientFeesService.getclientDetails(feeTypeId, effectiveDate);
+			return clientFeesService.getclientDetails(feeTypeId, effectiveDate, clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

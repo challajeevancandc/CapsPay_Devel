@@ -11,7 +11,7 @@ public interface ClientFeesService {
 	
 	ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception; 
 	
-	ClientFeesDto getclientDetails(Integer feeTypeId, String effectiveDate) throws Exception;
+	ClientFeesDto getclientDetails(Integer feeTypeId, String effectiveDate, Integer clientId) throws Exception;
 	
 	List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(Integer feeTypeId, Integer clientId) throws Exception;	
 

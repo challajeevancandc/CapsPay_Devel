@@ -105,7 +105,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 	
 	@Override
-	public ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
+	public ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate, Integer clientId) throws Exception {
 		logger.info("ClientFeesServiceImpl -> getclientDetails");
 		try {
 			Date dbEffectiveDate = null;
@@ -114,7 +114,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				dbEffectiveDate = new Date();
 			}
-			return clientFeesDao.getclientDetails(feeTypeId, dbEffectiveDate);
+			return clientFeesDao.getclientDetails(feeTypeId, dbEffectiveDate, clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

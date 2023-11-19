@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 	onEffectiveSelectDate : function(combo, record, eOpts) {
 		var me = this;
 		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString());
+		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString(), selectedRecord.get('clientId'));
 	   me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 				if (success) {
 					if (records.length > 0) {
 						// load change of day rule detail
-						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), null);
+						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), null, selectedRecord.get('clientId'));
 					}else{
 						me.lookupReference('effectiveDateList').select();
 					}
@@ -59,17 +59,19 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		}
 	},
 	
-	fetchClientFeeDetail : function(feeTypeId, effectiveDate) {
+	fetchClientFeeDetail : function(feeTypeId, effectiveDate, clientId) {
 		var me = this;
 		var paramsObject = '';
 		if (effectiveDate == null) {
 			paramsObject = {
-				'feeTypeId' : feeTypeId
+				'feeTypeId' : feeTypeId,
+				'clientId' : clientId
 			};
 		} else {
 			paramsObject = {
 				'feeTypeId' : feeTypeId,
-				'effectiveDate' : effectiveDate
+				'effectiveDate' : effectiveDate,
+				'clientId' : clientId
 			};
 		}
 		//me.showProgressWindow('Updating, please wait...', 'Updating...');
