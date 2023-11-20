@@ -7,6 +7,7 @@ CREATE PROCEDURE CapsPay.usp_get_report_param_combo
     @P_Parameter_Id SMALLINT,
     @P_Eor_Id TINYINT,
     @P_Search_Value VARCHAR(8000) --=6652
+WITH  RECOMPILE
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -84,7 +85,7 @@ BEGIN
               + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
         EXEC sp_executesql @sql;
-
+		RETURN
     END;
 	IF (@sourceTable = 'su_location')
 	BEGIN
@@ -94,6 +95,8 @@ BEGIN
 
       --  PRINT @sql;
         EXEC sp_executesql @sql;
+		RETURN
+
 	END 
     ELSE
     BEGIN
@@ -104,6 +107,8 @@ BEGIN
 
        -- PRINT @sql;
         EXEC sp_executesql @sql;
+		RETURN
+
 
     END;
 
