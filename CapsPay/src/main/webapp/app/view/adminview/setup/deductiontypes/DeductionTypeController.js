@@ -52,12 +52,12 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
         // Get the initial value when the field receives focus
 		if(fieldName === 'capMonthAmount' ) {
 			me.initialValue_month = field.getValue();
-			if(me.initialValue_ytd == null || me.initialValue_ytd == '') {
+			if(me.initialValue_ytd === null || me.initialValue_ytd === '') {
 				me.initialValue_ytd = me.lookupReference('capYtdAmount').getValue();
 			}
 		}else if(fieldName === 'capYtdAmount' ) {
 			me.initialValue_ytd =field.getValue();
-			if(me.initialValue_month == null || me.initialValue_month == '') {
+			if(me.initialValue_month === null || me.initialValue_month === '') {
 				me.initialValue_month = me.lookupReference('capMonthAmount').getValue();
 			}
 		}
@@ -72,6 +72,12 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		formFieldValues.w2Code = me.lookupReference('deductionTypeClassCmb').getRawValue();
 		var capMonthAmount = me.lookupReference('capMonthAmount').getValue();
 		var capYtdAmount = me.lookupReference('capYtdAmount').getValue();
+		if(me.initialValue_month === null || me.initialValue_month === '') {
+			me.initialValue_month = me.lookupReference('capMonthAmount').getValue();
+		}
+		if(me.initialValue_ytd === null || me.initialValue_ytd === '') {
+			me.initialValue_ytd = me.lookupReference('capYtdAmount').getValue();
+		}
 		if (me.initialValue_month !== capMonthAmount && me.initialValue_ytd !== capYtdAmount) {
 			if (capMonthAmount >0 && capYtdAmount >0 ) {
 				alertQueue.push('Important Note: This will override previously stored values for Cap Month and YTD amounts for every employee with this deduction type.');
@@ -115,7 +121,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 						}
 					}
 				}, this);
+			}else{
+			me.initialValue_month ='';
+			me.initialValue_ytd ='';
+			// update the record
+			if (formFieldValues.deductionTypeId != null && formFieldValues.deductionTypeId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+		}
 
 
 	}
