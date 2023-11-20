@@ -106,5 +106,11 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		Integer isFinalized = preInvoiceAuditDao.getInvoiceGroupFinalizeStatus(invoiceGroupId);
 		return isFinalized; 
 	}
-	
+
+	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceGroupFinalizeStatusByBatchId", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId) throws Exception {
+		Integer isFinalized = preInvoiceAuditDao.getInvoiceGroupFinalizeStatusByBatchId(batchId);
+		return isFinalized;
+	}
 }

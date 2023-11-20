@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (selectedRecord != undefined) {
 			if(selectedRecord.getData().isActive == 1){
 				me.lookupReference('expenseReadOnlyCombo').hide();
@@ -62,11 +63,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 				me.lookupReference('deleteButton').enable();
 			}
-			if(me.lookupReference('saveButton').disabled){
-			me.lookupReference('saveCCButton').enable();
-			}
+
 			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(me.lookupReference('saveButton').disabled ){ 
+				if(me.lookupReference('saveButton').disabled && isFinalized == 1){
 					me.lookupReference('saveCCButton').enable(); 
 				} 
 			}

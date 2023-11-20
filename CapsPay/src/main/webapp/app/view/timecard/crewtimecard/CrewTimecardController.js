@@ -2214,6 +2214,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var retainTimesForNextTimecardButton = me.lookupReference('retainTimesForNextTimecardButton');
 		var saveOnlyButton = me.lookupReference('saveOnlyButton');
 		var recalculateFringeButton = me.lookupReference('recalculateFringeButton');
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (me.isOpen()) {
 			if (!Helper.isAccrualPayoutBatch(timecardHeaderRecord.get('batchType'))) {
 				computeAndSaveButton.enable();
@@ -2271,10 +2272,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			recalculateFringeButton.disable();
 		}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(!me.lookupReference('computeAndSaveButton').disabled){
-					me.lookupReference('saveCCButton').disable();
-				}else{
+				if(me.lookupReference('computeAndSaveButton').disabled && isFinalized == 1){
 					me.lookupReference('saveCCButton').enable();
+				}else{
+					me.lookupReference('saveCCButton').disable();
 				}
 			}else{
 				me.lookupReference('saveCCButton').hide();
@@ -6417,13 +6418,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	// timecard day grid code
 	beforeTimecardDayEdit : function(editor, context, eOpts) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		var field = context.field;
 		if (!me.isEditable) {
 			// dont allow user to edit if batch is not open state
 			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null)){
 				if((field =="tk1Value" || field =="tk2Value" || field =="tk3Value" || field =="tk4Value" || field =="tk5Value" 
 					|| field =="tk6Value" || field =="tk7Value" || field =="tk8Value" || field =="tk9Value" || field =="tk10Value") 
-						&& Helper.isInternalUser){
+						&& Helper.isInternalUser && isFinalized == 1){
 					return true;
 				}else{
 					return false;
@@ -7754,9 +7756,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var crewTimecardData = timecardHeaderDetail.getValues();
 		if(!me.validateFields()){
 			if (me.errorList != null && me.errorList.length > 0) {
-					me.showErrors(me.errorList);
-					return;
-				}
+				me.showErrors(me.errorList);
+			}
+			return;
 		}
 		var paramsObject = {
 			timecardHeaderId : crewTimecardData.timecardHeaderId,

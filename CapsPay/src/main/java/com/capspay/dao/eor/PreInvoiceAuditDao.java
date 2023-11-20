@@ -87,4 +87,6 @@ public interface PreInvoiceAuditDao {
 	public List<GtnInvoiceGroupTotalsDto> getInvoiceGroupTotalsByReport(Long invoiceGroupId, Integer updateUser);
 	
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception;
+
+	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId) throws Exception;
 }
