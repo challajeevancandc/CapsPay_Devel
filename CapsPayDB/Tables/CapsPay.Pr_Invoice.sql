@@ -5,13 +5,13 @@ CREATE TABLE [CapsPay].[Pr_Invoice]
 [Invoice_Group_Id] [bigint] NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Pr_Invoice_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Invoice_Update_Count] DEFAULT ((0)),
-[Created_On] [datetime] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL CONSTRAINT [DF_Pr_Invoice_Updated_By] DEFAULT ((0)),
-[Payment_Due_On] [datetime] NULL,
-[Is_Payment_On_Hold] [bit] NOT NULL CONSTRAINT [pr_invoice_is_payment_on_hold] DEFAULT ((0)),
-[Credit_Terms] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [pr_invoice_credit_terms] DEFAULT (''),
-[Invoice_Balance] [decimal] (18, 2) NOT NULL CONSTRAINT [pr_invoice_Invoice_Balance] DEFAULT ((0))
+[Created_On] [DATETIME] NULL,
+[Updated_On] [DATETIME] NULL,
+[Updated_By] [INT] NULL CONSTRAINT [DF_Pr_Invoice_Updated_By] DEFAULT ((0)),
+[Payment_Due_On] [DATETIME] NULL,
+[Is_Payment_On_Hold] [BIT] NOT NULL CONSTRAINT [pr_invoice_is_payment_on_hold] DEFAULT ((0)),
+[Credit_Terms] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [pr_invoice_credit_terms] DEFAULT (''),
+[Invoice_Balance] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [pr_invoice_Invoice_Balance] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
@@ -190,7 +190,7 @@ ON [CapsPay].[Pr_Invoice]
 AFTER UPDATE
 AS
   BEGIN
-  INSERT INTO CapsPay.Pr_Invoice_History
+  INSERT INTO HIST.Pr_Invoice
 (
     Invoice_Id,
     Invoice_Num,

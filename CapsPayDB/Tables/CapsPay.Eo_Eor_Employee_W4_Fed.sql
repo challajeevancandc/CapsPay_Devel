@@ -23,8 +23,23 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 [Dependent_Amounts] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Dependent_Amounts] DEFAULT ((0.00)),
 [Other_Income] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Other_Income] DEFAULT ((0.00)),
 [Deductions] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Deductions] DEFAULT ((0.00)),
-[Is_Current_W4_Federal] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Current_W4_Federal_In_Use] DEFAULT ((0))
+[Is_Current_W4_Federal] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Current_W4_Federal_In_Use] DEFAULT ((0)),
+[Include_GTL_Income_In_FIT] [bit]  NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Include_GTL_Income_In_FIT] DEFAULT ((0)),
+[Job_Pension_Total] [decimal] (16, 2)  NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Job_Pension_Total] DEFAULT ((0.00)),
+[Last_Payroll_Input_Id] [bigint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Eo_Eor_Employee_W4_Fed] PRIMARY KEY CLUSTERED 
+(
+	[Eor_Employee_W4_Fed_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_W4_Fed] )
+)
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_Fed] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_Fed_Id]) ON [PRIMARY]
 GO

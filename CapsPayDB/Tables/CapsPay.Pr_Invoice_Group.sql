@@ -162,7 +162,7 @@ AFTER UPDATE
 AS
   BEGIN
 
-INSERT INTO CapsPay.Pr_Invoice_Group_History
+INSERT INTO HIST.Pr_Invoice_Group
 (
     Invoice_Group_Id,
     Eor_Id,
