@@ -1,6 +1,5 @@
-CREATE TABLE [CapsPay].[Ps_Pay_Sheet_History]
+CREATE TABLE [HIST].[Ps_Pay_Sheet]
 (
-[Pay_Sheet_History_Id] [BIGINT] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Pay_Sheet_Id] [BIGINT] NOT NULL,
 [Invoice_Group_Id] [bigint] NULL,
 [Eor_Employee_Id] [int] NULL,
@@ -51,5 +50,5 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet_History]
 [Report_Group_Id] [smallint]  NULL
 ) ON [PRIMARY]
 GO	
-ALTER TABLE [CapsPay].[Ps_Pay_Sheet_History] ADD CONSTRAINT [PK_Ps_Pay_Sheet_History_Id] PRIMARY KEY CLUSTERED  ([Pay_Sheet_History_Id]) ON [PRIMARY]
+ALTER TABLE [HIST].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet_History_Id] PRIMARY KEY CLUSTERED  ([Pay_Sheet_History_Id]) ON [PRIMARY]
 GO

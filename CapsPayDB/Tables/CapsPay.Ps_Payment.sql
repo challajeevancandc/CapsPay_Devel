@@ -89,7 +89,7 @@ ON [CapsPay].[Ps_Payment]
 AFTER UPDATE
 AS
   BEGIN
-INSERT INTO CapsPay.Ps_Payment_History
+INSERT INTO HIST.Ps_Payment
 (	
 	Ps_Payment_Id,
     Pay_Sheet_Id,

@@ -114,7 +114,7 @@ ON [CapsPay].[Ps_Pay_Sheet]
 AFTER UPDATE
 AS
 BEGIN
-    INSERT INTO [CapsPay].[Ps_Pay_Sheet_History]
+    INSERT INTO [HIST].[Ps_Pay_Sheet]
     (
         Pay_Sheet_Id,
         Invoice_Group_Id,
