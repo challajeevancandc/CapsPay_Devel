@@ -23,8 +23,9 @@ BEGIN
                                   1
                               WHEN @P_Project_Id IS NOT NULL THEN
                                   1
-                              WHEN @P_Last_Name IS NOT NULL
-                                   AND @P_First_Name IS NOT NULL THEN
+                              WHEN @P_Last_Name IS NOT NULL THEN
+                                  1
+                              WHEN @P_First_Name IS NOT NULL THEN
                                   1
                               ELSE
                                   0
@@ -33,13 +34,23 @@ BEGIN
 
         DECLARE @j BIT = (CASE
                               WHEN @P_Ssn IS NOT NULL
-                                   AND LEN(@P_Ssn) > 6 THEN
+                                   AND @P_Last_Name IS NOT NULL
+                                   AND LEN(@P_Ssn) > 3 THEN
                                   1
                               ELSE
                                   0
                           END
                          );
 
+        DECLARE @k BIT = (CASE
+                              WHEN @P_Ssn IS NOT NULL
+                                   AND @P_Last_Name IS NULL
+                                   AND LEN(@P_Ssn) > 3 THEN
+                                  1
+                              ELSE
+                                  0
+                          END
+                         );
 
 
         SELECT DISTINCT
@@ -81,7 +92,7 @@ BEGIN
                      )
                      AND
                      (
-                         @P_Last_Name IS NULL
+                         @j = 0
                          OR
                          (
                              clemp.Last_Name = @P_Last_Name
@@ -90,12 +101,8 @@ BEGIN
                      )
                      AND
                      (
-                         @j = 0
-                         OR
-                         (
-                             RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
-                             AND clemp.Ssn = @P_Ssn
-                         )
+                         @k = 0
+                         OR (clemp.Ssn = @P_Ssn)
                      )
               );
 
