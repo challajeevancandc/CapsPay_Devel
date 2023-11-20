@@ -50,5 +50,3 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Report_Group_Id] [smallint]  NULL
 ) ON [PRIMARY]
 GO	
-ALTER TABLE [HIST].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
-GO
