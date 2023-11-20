@@ -273,7 +273,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					 commonDao.saveScheduleJobLog(paramId, jobType, "BEA exist in remote server");
 				 }
 				*/
-				
+				fileDetailsVo.setIsInvoiceReport(true);
 				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 				if(responseMap == null) {
 					responseMap = new HashMap<String, FMSDataVO>();
@@ -818,6 +818,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				 }else {
 					 commonDao.saveScheduleJobLog(paramId, jobType, "BEA exist in remote server");
 				 }
+				fileDetailsVo.setIsInvoiceReport(true);
 				fileDetailsVo=prepareBAEMetaData(batchAuditEntryDto, fileDetailsVo);
 				if(responseMap == null) {
 					responseMap = new HashMap<String, FMSDataVO>();

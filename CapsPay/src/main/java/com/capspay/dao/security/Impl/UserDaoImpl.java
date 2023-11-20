@@ -234,6 +234,6 @@ public class UserDaoImpl implements UserDao {
 
 	@Override
 	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
-		return sessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
+		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
 	}
 }
