@@ -42,13 +42,19 @@ BEGIN
                   AND fi.File_Type = 'TIMECARD_REVIEW'
                   AND frl.Source_Id = @P_Batch_Id
                   AND
-                  (
-                      frl.Process_Type = 'DD Process Completed'
-                      OR frl.Process_Type = 'DD Process Started'
-                      OR frl.Process_Type LIKE 'W9 Create Started%'
-                      OR frl.Process_Type LIKE 'W9 Create Completed%'
-                      OR frl.Process_Type LIKE 'W9 Update Started%'
-                      OR frl.Process_Type LIKE 'W9 Update Completed%'
+                  (frl.Process_Type NOT LIKE ('%DD Comments%')
+                  AND frl.Process_Type NOT LIKE ('%DD Review Required%')
+                  AND frl.Process_Type NOT LIKE ('%DD Skipped%')
+                  AND frl.Process_Type NOT LIKE ('%DD Validation%')
+                  AND frl.Process_Type NOT LIKE ('%Terminating DD%')
+                  AND frl.Process_Type NOT LIKE ('%DD Skipped%')
+                  AND frl.Process_Type NOT LIKE ('%DD Completed%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Create Comments%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Is Skipped For Create:%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Create Validation%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Update Comments%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Is Skipped For Update:%')
+				  AND frl.Process_Type NOT LIKE ('%W9 Update Validation%')
                   ))
         SELECT fl.Upload_File_Name AS Upload_File_Name,
                fl.step,
@@ -163,9 +169,11 @@ BEGIN
               AND
               (
                   fl.Process_Type LIKE ('%W9 Create Comments%')
+                  OR fl.Process_Type LIKE ('%W9 Is Skipped For Create:%')
                   OR fl.Process_Type LIKE ('%W9 Create Validation%')
                   OR fl.Process_Type LIKE ('%W9 Update Comments%')
                   OR fl.Process_Type LIKE ('%W9 Is Skipped For Update:%')
+				  OR fl.Process_Type LIKE ('%W9 Update Validation%')
               );
 
         SELECT Source_Id AS Batch_id,
@@ -179,3 +187,11 @@ BEGIN
 
 END;
 GO
+
+
+
+SELECT c.Eor_Loan_Out_Corp_Id,* FROM CapsPay.Eo_Eor_Employee_Master a
+JOIN CapsPay.Eo_Eor_Employee e ON e.Eor_Employee_Master_Id = a.Eor_Employee_Master_Id AND e.Is_Deleted=0
+JOIN CapsPay.Eo_Eor_Loan_Out_Corp c ON c.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+WHERE SSN='785215656'
+SELECT * FROM HIST.Eo_Eor_Loan_Out_Corp WHERE Eor_Loan_Out_Corp_Id=24845

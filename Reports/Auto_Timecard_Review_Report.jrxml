@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Auto_timecard_review" pageWidth="842" pageHeight="1155" whenNoDataType="BlankPage" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ca760365-af79-43dd-9277-45fa07ec3d41">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="980"/>
+	<property name="ireport.y" value="700"/>
 	<subDataset name="Review_log" whenResourceMissingType="Error" uuid="b5b7c53c-e632-4cdd-a965-fb963e24d921">
 		<parameter name="batchid" class="java.lang.String"/>
 		<queryString>
@@ -30,6 +30,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 	<field name="rework" class="java.lang.Integer"/>
 	<field name="reworkPercentage" class="java.math.BigDecimal"/>
 	<variable name="return_value" class="java.lang.String"/>
+	<variable name="DDCount" class="java.lang.Integer" resetType="None"/>
 	<title>
 		<band splitType="Stretch"/>
 	</title>
@@ -159,7 +160,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Timecard_Review_log_subreport.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
-		<band height="13" splitType="Stretch">
+		<band height="18" splitType="Stretch">
 			<textField>
 				<reportElement uuid="cdde46a7-a0cb-48b2-9c02-a5c175ca2db9" x="475" y="0" width="108" height="12"/>
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
@@ -189,12 +190,11 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				</textElement>
 				<text><![CDATA[Page number :]]></text>
 			</staticText>
-		</band>
-		<band height="3" splitType="Prevent">
 			<break>
-				<reportElement uuid="fdec9c0d-1d59-4698-b7a7-b2efdb145dd8" x="0" y="1" width="802" height="1"/>
+				<reportElement uuid="1a1d3900-5e2e-4316-8af1-64da682d97a0" x="0" y="12" width="802" height="1"/>
 			</break>
 		</band>
+		<band splitType="Prevent"/>
 		<band height="61" splitType="Prevent">
 			<subreport>
 				<reportElement uuid="c94f833f-e118-48f7-9b04-3f5729beebcf" x="0" y="0" width="553" height="61" isRemoveLineWhenBlank="true"/>
@@ -227,12 +227,13 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 			</subreport>
 		</band>
 		<band height="51" splitType="Prevent">
-			<subreport>
+			<subreport isUsingCache="false">
 				<reportElement uuid="5fad27d2-7565-4c50-a24a-c225d64a71d2" x="0" y="0" width="553" height="50" isRemoveLineWhenBlank="true"/>
 				<subreportParameter name="batchId">
 					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="DDCount" toVariable="DDCount"/>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_employee_review_log.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
@@ -269,16 +270,13 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 		</band>
 		<band height="52">
 			<subreport>
-				<reportElement uuid="83c4e7e1-ae9c-4ab6-9c9e-120bab62a274" x="0" y="2" width="553" height="50"/>
+				<reportElement uuid="83c4e7e1-ae9c-4ab6-9c9e-120bab62a274" x="0" y="1" width="553" height="50"/>
 				<subreportParameter name="batchId">
 					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Loanout_corp_employee_count__review_log.jasper"]]></subreportExpression>
 			</subreport>
-			<break>
-				<reportElement uuid="00177ebd-61fd-45dc-a808-b5359aac53e4" x="0" y="0" width="802" height="1"/>
-			</break>
 		</band>
 		<band height="51">
 			<subreport>

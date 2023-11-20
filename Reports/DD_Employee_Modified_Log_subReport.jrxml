@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="DD_Employee_Modified_Log_subReport" pageWidth="729" pageHeight="1152" whenNoDataType="BlankPage" columnWidth="729" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8bfa4dab-5d14-45e5-bf7e-5d908ce472c1">
 	<property name="ireport.zoom" value="1.464100000000001"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="78"/>
 	<property name="ireport.y" value="0"/>
 	<style name="style1"/>
 	<parameter name="batchId" class="java.lang.String">
@@ -187,7 +187,11 @@
 		</band>
 	</detail>
 	<columnFooter>
-		<band splitType="Stretch"/>
+		<band height="6" splitType="Stretch">
+			<break>
+				<reportElement uuid="7f098461-8a41-4a86-b816-245ad9d5b8a6" isPrintRepeatedValues="false" x="0" y="1" width="726" height="1" isRemoveLineWhenBlank="true"/>
+			</break>
+		</band>
 	</columnFooter>
 	<pageFooter>
 		<band splitType="Stretch"/>
@@ -196,6 +200,6 @@
 		<band splitType="Stretch"/>
 	</summary>
 	<noData>
-		<band height="2"/>
+		<band/>
 	</noData>
 </jasperReport>

@@ -1,8 +1,8 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
-     @P_Batch_Id INT,
+ALTER PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
+   @P_Batch_Id INT,
    @P_OutPut INT --1-Direct Depostit Employees,2 -Onboarding Employess,3 -W9 Employee
 AS
 BEGIN
@@ -3252,6 +3252,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Fed_Id, '') != COALESCE(cempcorp.Fed_Id, hempcorp.Fed_Id, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3273,6 +3274,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Corp_Name, '') != COALESCE(cempcorp.Corp_Name, hempcorp.Corp_Name, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3294,6 +3296,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Is_Active, 0) != COALESCE(cempcorp.Is_Active, hempcorp.Is_Active, 0))
 		UNION ALL
         SELECT DISTINCT
@@ -3315,6 +3318,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Addr_Line_1, '') != COALESCE(cempcorp.Addr_Line_1, hempcorp.Addr_Line_1, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3336,6 +3340,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.City, '') != COALESCE(cempcorp.City, hempcorp.City, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3357,6 +3362,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.State, '') != COALESCE(cempcorp.State, hempcorp.State, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3378,6 +3384,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Country, '') != COALESCE(cempcorp.Country, hempcorp.Country, ''))
 		UNION ALL
         SELECT DISTINCT
@@ -3399,6 +3406,7 @@ BEGIN
 					AND cempcorp.Updated_On = e.Updated_On
             LEFT JOIN HIST.Eo_Eor_Loan_Out_Corp hempcorp
 				ON hempcorp.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
+				AND hempcorp.Updated_On=p.Updated_On
         WHERE (ISNULL(hempcorp.Zip, '') != COALESCE(cempcorp.Zip, hempcorp.Zip, ''))
 
 		SELECT 
@@ -3446,3 +3454,4 @@ BEGIN
 	
 END;
 GO
+

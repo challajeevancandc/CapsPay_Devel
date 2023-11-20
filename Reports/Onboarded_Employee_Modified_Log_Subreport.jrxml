@@ -130,7 +130,7 @@
 		<band splitType="Stretch"/>
 	</columnHeader>
 	<detail>
-		<band height="15" splitType="Stretch">
+		<band height="17" splitType="Stretch">
 			<frame>
 				<reportElement uuid="8551bc7d-d48f-45b0-aa1c-fdfddd9868c1" mode="Opaque" x="0" y="0" width="729" height="14" isRemoveLineWhenBlank="true" backcolor="#E0E0E0">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{REPORT_COUNT} % 2) > 0))]]></printWhenExpression>
@@ -187,7 +187,11 @@
 		</band>
 	</detail>
 	<columnFooter>
-		<band splitType="Stretch"/>
+		<band height="7" splitType="Stretch">
+			<break>
+				<reportElement uuid="83dd1e37-9c10-4fb1-b3b9-c6364c2bb35b" isPrintRepeatedValues="false" x="0" y="2" width="726" height="1" isRemoveLineWhenBlank="true"/>
+			</break>
+		</band>
 	</columnFooter>
 	<pageFooter>
 		<band splitType="Stretch"/>
@@ -196,6 +200,6 @@
 		<band splitType="Stretch"/>
 	</summary>
 	<noData>
-		<band height="2"/>
+		<band/>
 	</noData>
 </jasperReport>
