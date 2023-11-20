@@ -93,6 +93,10 @@ public class ClientController extends ErrorHandlingController {
 		clientDto = encodeClass(ClientDto.class, clientDto);
 		ClientDto studioClientDto = null;
 		int updateCount;
+		
+		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1 && clientDto.getClientId()==8289){
+			throw new Exception("All external app service accounts are linked to this client, so this client deletion is not allowed");
+		}
 		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1) {
 			boolean status = clientService.checkClientHasChilds(clientDto);
 			if(status) {
