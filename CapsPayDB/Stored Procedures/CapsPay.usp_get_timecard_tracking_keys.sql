@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecard_tracking_keys
+ALTER PROCEDURE CapsPay.usp_get_timecard_tracking_keys 
 (
     @P_Timecard_Header_Id BIGINT,
     @P_Change_Type VARCHAR(10)
@@ -173,17 +173,17 @@ BEGIN
     BEGIN
         SELECT tch_tk.Timecard_Header_Id AS timecardHeaderId,
                tch_tk.Timecard_Expense_Id AS timecardExpenseId,
-               tch_tk.Tk1_Val,
-               tch_tk.Tk2_Val,
-               tch_tk.Tk3_Val,
-               tch_tk.Tk4_Val,
-               tch_tk.Tk5_Val,
-               tch_tk.Tk6_Val,
-               tch_tk.Tk7_Val,
-               tch_tk.Tk8_Val,
-               tch_tk.Tk9_Val,
-               tch_tk.Tk10_Val,
-               tch_tk.Updated_By,
+               tch_tk.Tk1_Val AS tk1Value,
+               tch_tk.Tk2_Val AS tk2Value,
+               tch_tk.Tk3_Val AS tk3Value,
+               tch_tk.Tk4_Val AS tk4Value,
+               tch_tk.Tk5_Val AS tk5Value,
+               tch_tk.Tk6_Val AS tk6Value,
+               tch_tk.Tk7_Val AS tk7Value,
+               tch_tk.Tk8_Val AS tk8Value,
+               tch_tk.Tk9_Val AS tk9Value,
+               tch_tk.Tk10_Val AS tk10Value,
+               tch_tk.Updated_By AS updatedBy,
                'expense' AS recordType
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN CapsPay.Tc_Expense tch_tk
@@ -198,17 +198,17 @@ BEGIN
     BEGIN
         SELECT tch_tk.Timecard_Header_Id AS timecardHeaderId,
                tch_tk.Timecard_Deduction_Id AS timecardDeductionId,
-               tch_tk.Tk1_Val,
-               tch_tk.Tk2_Val,
-               tch_tk.Tk3_Val,
-               tch_tk.Tk4_Val,
-               tch_tk.Tk5_Val,
-               tch_tk.Tk6_Val,
-               tch_tk.Tk7_Val,
-               tch_tk.Tk8_Val,
-               tch_tk.Tk9_Val,
-               tch_tk.Tk10_Val,
-               tch_tk.Updated_By,
+               tch_tk.Tk1_Val AS tk1Value,
+               tch_tk.Tk2_Val AS tk2Value,
+               tch_tk.Tk3_Val AS tk3Value,
+               tch_tk.Tk4_Val AS tk4Value,
+               tch_tk.Tk5_Val AS tk5Value,
+               tch_tk.Tk6_Val AS tk6Value,
+               tch_tk.Tk7_Val AS tk7Value,
+               tch_tk.Tk8_Val AS tk8Value,
+               tch_tk.Tk9_Val AS tk9Value,
+               tch_tk.Tk10_Val AS tk10Value,
+               tch_tk.Updated_By AS updatedBy,
                'deduction' AS recordType
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Timecard_Deduction tch_tk
@@ -224,17 +224,17 @@ BEGIN
     BEGIN
         SELECT tch_tk.Timecard_Header_Id,
                tch_tk.Timecard_Gross_Id,
-               tch_tk.Tk1_Val,
-               tch_tk.Tk2_Val,
-               tch_tk.Tk3_Val,
-               tch_tk.Tk4_Val,
-               tch_tk.Tk5_Val,
-               tch_tk.Tk6_Val,
-               tch_tk.Tk7_Val,
-               tch_tk.Tk8_Val,
-               tch_tk.Tk9_Val,
-               tch_tk.Tk10_Val,
-               tch_tk.Updated_By,
+               tch_tk.Tk1_Val AS tk1Value,
+               tch_tk.Tk2_Val AS tk2Value,
+               tch_tk.Tk3_Val AS tk3Value,
+               tch_tk.Tk4_Val AS tk4Value,
+               tch_tk.Tk5_Val AS tk5Value,
+               tch_tk.Tk6_Val AS tk6Value,
+               tch_tk.Tk7_Val AS tk7Value,
+               tch_tk.Tk8_Val AS tk8Value,
+               tch_tk.Tk9_Val AS tk9Value,
+               tch_tk.Tk10_Val AS tk10Value,
+               tch_tk.Updated_By AS updatedBy,
                'HourTc' AS recordType
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN CapsPay.Tc_Timecard_Gross tch_tk
