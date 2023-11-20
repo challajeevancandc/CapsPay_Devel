@@ -2156,7 +2156,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
@@ -2170,7 +2170,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal2UsedInterals=0;
 					k = 0;
@@ -2184,7 +2184,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
@@ -2319,8 +2319,13 @@ public class HtgServiceImpl implements HtgService
 		
 		if (otRule.getOtRuleMultiplierDetailList() != null && !otRule.getOtRuleMultiplierDetailList().isEmpty()) {
 			for (OtRuleMultiplierDetailDto otMultipler : otRule.getOtRuleMultiplierDetailList()) {
+				BigDecimal goldTime = otRule.getGoldTimeAfterHours();				
 				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) < 0) {
-					return otMultipler.getRuleMultiplier();
+					if(currentRunningTime.compareTo(goldTime) < 0) {
+						return otMultipler.getRuleMultiplier();
+					}else {
+						return otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
+					}
 				}
 			}
 		}
