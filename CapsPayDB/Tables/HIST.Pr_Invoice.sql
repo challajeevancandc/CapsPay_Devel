@@ -11,5 +11,6 @@ CREATE TABLE [HIST].[Pr_Invoice]
 [Payment_Due_On] [datetime] NULL,
 [Is_Payment_On_Hold] [bit] NOT NULL,
 [Credit_Terms] [varchar] (10),
-[Invoice_Balance] [decimal] (18, 2) NOT NULL
+[Invoice_Balance] [decimal] (18, 2) NOT NULL,
+[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pr_Invoice_Record_Inserted_Date] DEFAULT ((GETDATE()))
 )

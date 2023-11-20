@@ -47,6 +47,7 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Is_Override] [bit] NULL,
 [FMS_Upload_Initiated_On]  [datetime] NULL,
 [Report_Id] [int] NULL,
-[Report_Group_Id] [smallint]  NULL
-) ON [PRIMARY]
+[Report_Group_Id] [smallint]  NULL,
+[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Record_Inserted_Date] DEFAULT ((GETDATE()))
+) 
 GO	
