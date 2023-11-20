@@ -1755,7 +1755,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var name = me.tempParamList[i].get('parameterName');
 			// Lookup Range Combo
 			if (me.lookupReference('fromRange' + i) != null) {
-				if (me.lookupReference('fromRange' + i).getValue().length > 0) {
+				if (me.lookupReference('fromRange' + i).getRawValue().length > 0) {
 					params.add(name + '_from', me.lookupReference('fromRange' + i).getValue());
 				} else {
 					params.add(name + '_from', null);
