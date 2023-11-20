@@ -61,14 +61,13 @@ BEGIN
               + CONVERT(VARCHAR(2), @P_Eor_Id) + N')'
               + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
         SET @sql
-            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+            = N'Select DISTINCT ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
               + N' as sourceReportValue From CapsPay.' + @sourceTable + N' Where is_deleted=0 AND ('
               + CONVERT(VARCHAR(2), @P_Eor_Id) + N' IS NULL OR CONVERT(VARCHAR(2),Eor_Id)='
               + CONVERT(VARCHAR(2), @P_Eor_Id) + N')' + @orderBy;
 
-
-
         EXEC sp_executesql @sql;
+		RETURN
     END;
     IF (@sourceTable = 'ax_office')
     BEGIN
@@ -81,7 +80,7 @@ BEGIN
             = N' Order By ' + REPLACE(REPLACE(@sourceDisplayValue, '''', ' '), ')', ''')') + N',' + @sourceReportValue;
 
         SET @sql
-            = N'Select CONCAT(' + @sourceDisplayValue + N') as sourceDisplayValue, ' + @sourceReportValue
+            = N'Select DISTINCT CONCAT(' + @sourceDisplayValue + N') as sourceDisplayValue, ' + @sourceReportValue
               + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
         EXEC sp_executesql @sql;
@@ -90,7 +89,7 @@ BEGIN
 	IF (@sourceTable = 'su_location')
 	BEGIN
 	 SET @sql
-            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+            = N'Select DISTINCT ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
               + N' as sourceReportValue From CapsPay.' + @sourceTable + @where+ 'AND loc_state != '''' ' + @orderBy;
 
       --  PRINT @sql;
@@ -102,7 +101,7 @@ BEGIN
     BEGIN
 
         SET @sql
-            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+            = N'Select DISTINCT ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
               + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
        -- PRINT @sql;
