@@ -19,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -2204,8 +2205,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 if(!emptyString.equals(errMsg.trim())) {
 				 throw new Exception(errMsg);
 			 }
-			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
-				throw new Exception("Last Name and First name cannot be empty");
+			if(!SourceUtil.checkSource(eorEmployeeDataDto.getSource())) {
+				throw new Exception("Not valid source");
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
+				throw new Exception("First name cannot be empty or null");
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
+				throw new Exception("Last name cannot be empty or null");
+			}
+			if(eorEmployeeDataDto.getFirstName().length()>45){
+				throw new Exception("First name cannot be more than 45 characters");
+			}
+			if(eorEmployeeDataDto.getLastName().length()>45){
+				throw new Exception("Last name cannot be more than 45 characters");
 			}
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				throw new Exception(ApplicationConstants.EorId_validation);
