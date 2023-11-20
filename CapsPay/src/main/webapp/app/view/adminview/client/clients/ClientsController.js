@@ -320,12 +320,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDate = null;
-		if(selectedRecord.clientId=='8289'){
-			Helper.showMessage('Error', 'All external app service accounts are linked to this client, so this client deletion is not allowed', null, Ext.MessageBox.ERROR);
-		}else{
-			delete selectedRecord.trainingTrustLimitMet;
-			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
-		}
+		delete selectedRecord.trainingTrustLimitMet;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 
 	// common function to save/update the form
