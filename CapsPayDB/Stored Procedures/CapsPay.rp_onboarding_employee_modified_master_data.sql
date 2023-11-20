@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
+CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
    @P_Batch_Id INT,
    @P_OutPut INT --1-Direct Depostit Employees,2 -Onboarding Employess,3 -W9 Employee
 AS

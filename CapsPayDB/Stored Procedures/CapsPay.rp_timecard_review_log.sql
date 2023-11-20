@@ -188,10 +188,3 @@ BEGIN
 END;
 GO
 
-
-
-SELECT c.Eor_Loan_Out_Corp_Id,* FROM CapsPay.Eo_Eor_Employee_Master a
-JOIN CapsPay.Eo_Eor_Employee e ON e.Eor_Employee_Master_Id = a.Eor_Employee_Master_Id AND e.Is_Deleted=0
-JOIN CapsPay.Eo_Eor_Loan_Out_Corp c ON c.Eor_Loan_Out_Corp_Id = e.Eor_Loan_Out_Corp_Id
-WHERE SSN='785215656'
-SELECT * FROM HIST.Eo_Eor_Loan_Out_Corp WHERE Eor_Loan_Out_Corp_Id=24845
