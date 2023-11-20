@@ -31,6 +31,3 @@ CREATE TABLE [HIST].[Ps_Payment]
 [Sent_To_Bank_On] [DATETIME] NULL
 ) ON [PRIMARY]
 GO
-ALTER TABLE [HIST].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_History_Id]) ON [PRIMARY]
-GO
-
