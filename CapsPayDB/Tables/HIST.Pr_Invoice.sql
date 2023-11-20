@@ -13,5 +13,5 @@ CREATE TABLE [HIST].[Pr_Invoice]
 [Credit_Terms] [varchar] (10),
 [Invoice_Balance] [decimal] (18, 2) NOT NULL
 )
-ALTER TABLE [HIST].[Pr_Invoice] ADD CONSTRAINT [PK_Pr_Invoice_History] PRIMARY KEY CLUSTERED  ([Pr_Invoice_History_id]) ON [PRIMARY]
+ALTER TABLE [HIST].[Pr_Invoice] ADD CONSTRAINT [PK_Pr_Invoice] PRIMARY KEY CLUSTERED  ([Invoice_Id]) ON [PRIMARY]
 GO
