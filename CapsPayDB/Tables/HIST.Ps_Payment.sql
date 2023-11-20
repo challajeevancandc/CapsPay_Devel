@@ -28,6 +28,7 @@ CREATE TABLE [HIST].[Ps_Payment]
 [Dd_Batch_Num] [INT] NULL,
 [Stop_Payment_Status_Id] [INT] NULL,
 [Payment_Status_Id] [INT] NULL,
-[Sent_To_Bank_On] [DATETIME] NULL
-) ON [PRIMARY]
+[Sent_To_Bank_On] [DATETIME] NULL,
+[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Payment_Record_Inserted_Date] DEFAULT ((GETDATE()))
+) 
 GO

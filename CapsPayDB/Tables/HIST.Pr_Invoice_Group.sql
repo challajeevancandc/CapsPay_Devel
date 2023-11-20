@@ -82,6 +82,7 @@ CREATE TABLE [HIST].[Pr_Invoice_Group]
 [Is_Invoice_Total_Mismatch] BIT NULL,
 [Is_Approved] BIT NULL,
 [Approved_By] INT ,
-[Approved_on] DATETIME  NULL
-) ON [PRIMARY]
+[Approved_on] DATETIME  NULL,
+[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_Record_Inserted_Date] DEFAULT ((GETDATE()))
+)
 GO
