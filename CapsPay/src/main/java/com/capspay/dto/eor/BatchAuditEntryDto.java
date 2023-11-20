@@ -22,6 +22,8 @@ public class BatchAuditEntryDto {
 	private String invoiceDate;
 	private String parentClientName;
 	private String officeName;
+	private Integer reportGroupId;
+	private String batchEntryRpName;
 	
 	public String getParentClientName() {
 		return parentClientName;
@@ -188,5 +190,22 @@ public class BatchAuditEntryDto {
 	public void setOfficeName(String officeName) {
 		this.officeName = officeName;
 	}
+
+	public Integer getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(Integer reportGroupId) {
+		this.reportGroupId = reportGroupId;
+	}
+
+	public String getBatchEntryRpName() {
+		return batchEntryRpName;
+	}
+
+	public void setBatchEntryRpName(String batchEntryRpName) {
+		this.batchEntryRpName = batchEntryRpName;
+	}
+
 
 }

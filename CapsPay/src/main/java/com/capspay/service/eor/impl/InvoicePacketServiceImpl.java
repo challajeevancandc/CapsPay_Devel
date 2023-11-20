@@ -252,23 +252,27 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					submitReportService.generateReports(preAuditDtoForReports, true);
 					commonDao.saveScheduleJobLog(paramId, jobType, "INVP generated");
 				}				
-				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
+				//preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 				preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 				
-				File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+			/*	File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 				
 				//If file not available in Generate reports it will go to submit reports process
 				if(!batchEntryResultFile.exists()) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Not Exist");
 					//logger.info(preInvoiceAuditDto.getBatchEntryRpName()+" - File dont exist, its regenerating.");
+					fileDetailsVo.setIsInvoiceReport(true);			
+					BatchAuditEntryDto baeMetadata=new BatchAuditEntryDto();
+					//BeanUtils.copyProperties(baeMetadata, preInvoiceAuditDto);
+					fileDetailsVo=prepareBAEMetaData(baeMetadata, fileDetailsVo);
+					
 					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
 					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Generated");
 				 }else {
 					 commonDao.saveScheduleJobLog(paramId, jobType, "BEA exist in remote server");
 				 }
-				
-				fileDetailsVo.setIsInvoiceReport(true);			
+				*/
 				
 				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 				if(responseMap == null) {
@@ -298,9 +302,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	//				logger.debug("Status " + status);
 					if(status != null && status.equals("Y")) {
 	//					logger.debug("before deleting all files");
-						if(batchEntryResultFile.exists()) {
+						/*if(batchEntryResultFile.exists()) {
 							batchEntryResultFile.delete();
-						}
+						}*/
 						if(resultFile.exists()) {
 							resultFile.delete();
 						}
@@ -321,6 +325,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		return responseMap;
 	}
 	
+		
 	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) throws Exception {
 		String fileName = null;
 		try {
@@ -415,8 +420,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		return dto;
 	}
 
-
-	//TODO : add metadata 
 	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
@@ -688,7 +691,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
 			}
 		}
-		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("INVOICE_META_DATA"));
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("BAE_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("InvoiceGroupId") != null) {
@@ -740,5 +743,119 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		fileDataVO.setInvoiceAuditMetadataMap(map);
 			return fileDataVO;
 	}
-	
+	@Override
+	public Map<String, FMSDataVO> processBatchEntryAudit(BatchAuditEntryDto batchAuditEntryDto,
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
+			String paramId=batchAuditEntryDto.getInvoiceGroupId()+"";
+				   jobType="BAE";
+		//logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
+		commonDao.saveScheduleJobLog(paramId, jobType, "Process BatchAuditEntry start");
+		String errorMsg="";
+		try {
+			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(batchAuditEntryDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			String fileName = null;
+			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
+				fileName = getReportName(batchAuditEntryDto.getProjectId(), batchAuditEntryDto.getReportGroupId(), batchAuditEntryDto.getInvoiceGroupId(), batchAuditEntryDto.getClientName(), batchAuditEntryDto.getProjectName());
+			} else {
+				fileName = reportNameFromDB;
+			}
+			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, batchAuditEntryDto.getBatchList(), batchAuditEntryDto.getInvoiceGroupId());
+			FileDataVO fileDetailsVo = new FileDataVO();
+			
+			fileDetailsVo.setFileName(fileName);
+			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
+			//fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
+			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(batchAuditEntryDto.getProjectId(), batchAuditEntryDto.getReportGroupId());
+			
+			if(automationDetail == null) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Reports list is empty(automationDetail for project id "+batchAuditEntryDto.getProjectId()+" and report group id "+batchAuditEntryDto.getReportGroupId());
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, automationDetail.size()+"");
+			}
+			fileDetailsVo.setProjectId(batchAuditEntryDto.getProjectId());
+			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(batchAuditEntryDto.getProjectId());
+			String projectName = projectInfoVO.getProjectName();
+			fileDetailsVo.setProjectName(projectName);			
+			fileDetailsVo.setClientId(projectInfoVO.getClientId());
+			fileDetailsVo.setClientParentId(projectInfoVO.getParentClientId());
+			fileDetailsVo.setClientName(projectInfoVO.getClientName());
+			fileDetailsVo.setInvoiceGroupId(batchAuditEntryDto.getInvoiceGroupId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
+			fileDetailsVo.setDestinationSourceId(null);
+			fileDetailsVo.setStudioPlusRequest(true);
+			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
+			fileDetailsVo.setClientParentOrgId(projectInfoVO.getParentClientOrgId());
+			fileDetailsVo.setClientParentName(projectInfoVO.getParentClientName());
+
+			String FmsUrl = environment.getProperty("FMS_BASE_URL");
+			String userName = environment.getProperty("FMS_USER_NAME");
+			String pasword = environment.getProperty("FMS_USER_PWD");
+			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
+				//Create Org structure on FMS
+				if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationId() == 0) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
+					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+					commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completed");
+				}
+				if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Update Client Org in FMS");
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId(),fileDetailsVo.getInvoiceGroupId());
+				}
+				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Update Project Org in FMS");
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
+				}
+				batchAuditEntryDto.setBatchEntryRpName(batchEntryAuditFileName);
+				File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+						batchAuditEntryDto.getBatchEntryRpName() + ".pdf");
+				
+				//If file not available in Generate reports it will go to submit reports process
+				if(!batchEntryResultFile.exists()) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Not Exist");
+					PreInvoiceAuditDto	preInvoiceAuditDto=new PreInvoiceAuditDto();
+					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Generated");
+				 }else {
+					 commonDao.saveScheduleJobLog(paramId, jobType, "BEA exist in remote server");
+				 }
+				fileDetailsVo=prepareBAEMetaData(batchAuditEntryDto, fileDetailsVo);
+				if(responseMap == null) {
+					responseMap = new HashMap<String, FMSDataVO>();
+				}
+				//Token timeout last for 24 hrs, hence generating single token per scheduled call
+				if(authResponse==null || authResponse.getAccessToken() == null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
+					authResponse = commonController.fmsAuthentication("processInvoicePacket","");
+				}
+				
+				//Start file Upload to FMS
+				commonDao.saveScheduleJobLog(paramId, jobType, "BAE Upload File Started");
+				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
+				commonDao.saveScheduleJobLog(paramId, jobType, "BAE Upload File Completed");
+				
+				try {
+					String status = environment.getProperty("PROD_JOB_SERVER");
+//					logger.debug("Status " + status);
+					if(status != null && status.equals("Y")) {
+//						logger.debug("before deleting all files");
+						if(batchEntryResultFile.exists()) {
+							batchEntryResultFile.delete();
+						}
+						
+					}
+				} catch (Exception e) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Error while delete files "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				}
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Configuration is not available in this environment");
+			}
+			
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog(paramId, jobType, "Error while Processing"+batchAuditEntryDto.getInvoiceGroupId() +"due to"+ e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() );
+			throw new Exception("Error while processing " + batchAuditEntryDto.getInvoiceGroupId() + " Invoice group id due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+
+		return responseMap;
+	}
+
 }

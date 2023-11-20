@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.client.CodClientEmailDto;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -588,5 +589,14 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		prInvoiceList=sessionTemplate.selectList("invoiceSqlMap.getInvoiceDetails",parameters);		
 		return prInvoiceList;
 		
+	}
+
+	@Override
+	public List<BatchAuditEntryDto> getBatchAuditEntryDetails(Integer limit) {
+		List<BatchAuditEntryDto> baeEntryList=new ArrayList<BatchAuditEntryDto>();
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("limit", limit);		
+		baeEntryList=sessionTemplate.selectList("invoiceSqlMap.getBatchAuditEntryDetails",parameters);		
+		return baeEntryList;
 	}
 }

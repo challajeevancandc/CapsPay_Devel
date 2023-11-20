@@ -24,6 +24,7 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;	
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -85,12 +86,13 @@ public class AutomateInvoicePacketsService {
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			int iterationCount =1;
+			int bAEiterationCount =1;
+			
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			} 
 			String environmentName = "";
-			isCheckIntervalEnabled = 1;
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
@@ -141,6 +143,40 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
+				
+				List<BatchAuditEntryDto> batchAuditEntryDto=invoiceDao.getBatchAuditEntryDetails(limit);			
+
+				for(BatchAuditEntryDto bae:batchAuditEntryDto) {
+
+					try {
+						if(bae.getInvoiceGroupId() != null) {
+							if(duplicateInvoices.contains(bae.getInvoiceGroupId().intValue())) {
+								continue;
+							} else {
+								duplicateInvoices.add(bae.getInvoiceGroupId().intValue());
+								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Started, Interval "+interval+"Iteration :"+bAEiterationCount);
+								map = invoicePacketService.processBatchEntryAudit(bae, authResponse, map);
+								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Completed, Interval "+interval+"Iteration :"+bAEiterationCount);
+							}
+							bAEiterationCount++;
+						}
+
+					} catch (Exception e) {
+						commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "Exception Occured for "+bae.getInvoiceGroupId()+", Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						if (e.getMessage() != null && !e.getMessage().isEmpty()) {
+							errorMessagesList.append(e.getMessage()).append(" \n");
+							ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
+							if (bae.getInvoiceGroupId() != null) {
+								fmsErrorLog.setKeyValue(String.valueOf(bae.getInvoiceGroupId()));
+							}
+							fmsErrorLog.setErrorMessage(e.getMessage());
+							fmsErrorLog.setDeleted(0);
+							fmsErrorLog.setUpdateDatetime(new Date());
+							submitReportService.saveErrorLogData(fmsErrorLog, scheduleJob);
+						}
+					}
+				
+				}
 			
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");

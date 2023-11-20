@@ -510,4 +510,7 @@
 	<select id="getInvoiceDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
 	EXEC CapsPay.usp_invoice_packet_metadata_fms #{limit};
 	</select>
+	<select id="getBatchAuditEntryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchAuditEntryDto">
+	EXEC CapsPay.usp_batch_audit_entry_packet_metadata_fms #{limit};
+	</select>
 </mapper>
