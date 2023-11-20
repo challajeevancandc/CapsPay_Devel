@@ -2370,6 +2370,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	loadHourcardDetail : function(hourcardHeader) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		// initially enable all fields in timecardheader
 		me.enableDisableFields(false);
 		if (me.hourcardHeaderDetail == null) {
@@ -2443,13 +2444,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.createDynamicTabIndexes(true); // loadHourcardDetail
 		
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-			if(!me.lookupReference('saveHourcardButton').disabled){
-				me.lookupReference('saveCCButton').disable();
+			if(me.lookupReference('saveHourcardButton').disabled && isFinalized == 1){
+				me.lookupReference('saveCCButton').enable();
 			}else{
-					me.lookupReference('saveCCButton').enable();
+					me.lookupReference('saveCCButton').disable();
 			}
 			
-			if(me.lookupReference('saveAsNewButton').disabled && me.lookupReference('saveAsNewButton').disabled){
+			if(!me.lookupReference('saveCCButton').disabled){
 				me.lookupReference('updateCCButton').enable()
 			}else{
 				me.lookupReference('updateCCButton').disable()

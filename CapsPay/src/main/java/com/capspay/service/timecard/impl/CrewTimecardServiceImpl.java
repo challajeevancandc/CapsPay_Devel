@@ -21,6 +21,8 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
@@ -2779,15 +2781,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public String saveModifiedTkValues(String timecardTK) {
 		logger.info("CrewTimecardService -> saveModifiedTkValues");
 		String currentTkJson = timecardTK;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+
+			TimecardTrackingKeysDto timecardTrackingKeys = mapper.readValue(timecardTK, TimecardTrackingKeysDto.class);
 	
 			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){

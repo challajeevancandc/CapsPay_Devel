@@ -1130,7 +1130,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public String saveModifiedTkValues(String timecardTK) throws Exception{
 		logger.info("CrewTimecardService -> saveModifiedTkValues");
 		String currentTkJson = timecardTK;
-		Gson gson = new Gson();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		ObjectMapper mapper = new ObjectMapper();
@@ -1138,7 +1137,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		String updateUser="";
 		try {
 			
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+			TimecardTrackingKeysDto timecardTrackingKeys = mapper.readValue(timecardTK , TimecardTrackingKeysDto.class);
 			
 			List<HourTimecardTrackingKeysDto> hourTimecardTrackingKeys = timecardTrackingKeys.getHourTimecardTrackingKeys();
 			tcHeader=hourTimecardTrackingKeys.get(0).getTimecardHeaderId();
@@ -1146,7 +1145,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(tcHeader, "HourTc");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(tcHeader,"HourTc") != null){

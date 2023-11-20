@@ -1141,5 +1141,37 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return record;
+	},
+	getInvoiceGroupFinalizeStatusByBatchId : function(batchId){
+		var isFinalized = 0;
+		var paramsObject = {
+			batchId : batchId
+		};
+		Ext.Ajax.request({
+			url: 'preInvoiceAuditController/getInvoiceGroupFinalizeStatusByBatchId',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					isFinalized = Ext.util.JSON.decode(response.responseText);
+					return isFinalized;
+				} catch(ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				/*if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}*/
+			}
+		});
+		return isFinalized;
 	}
 });

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -163,15 +164,15 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public String saveModifiedTkValues(String params) {
 		String currentTkJson = params;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardDeductionTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardDeductionTrackingKeysDto.class);
+			TimecardDeductionTrackingKeysDto timecardTrackingKeys = mapper.readValue(params , TimecardDeductionTrackingKeysDto.class);
 			Long timecardHeaderId = timecardTrackingKeys.getTimecardHeaderId();
 			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardHeaderId,"Deduction");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Deduction") != null){

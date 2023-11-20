@@ -477,4 +477,11 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		}		
 		return invoiceGroupTotal;
 	}
+
+	@Override
+	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId){
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupFinalizeStatusWithBatchId");
+		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatusByBatchId", batchId);
+		return isFinalized;
+	}
 }
