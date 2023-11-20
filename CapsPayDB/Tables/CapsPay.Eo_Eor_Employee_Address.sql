@@ -37,8 +37,6 @@ WITH
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Address] )
 )
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Address] ADD CONSTRAINT [PK_Eo_Eor_Employee_Address] PRIMARY KEY CLUSTERED  ([Eor_Employee_Address_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX ix_Eo_Eor_Employee_Address_Is_Deleted ON CapsPay.Eo_Eor_Employee_Address ( Is_Deleted ASC )   INCLUDE ( Country , Eor_Employee_Id , State)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] (  Addr_Type ASC  , Is_Deleted ASC  , Is_Latest ASC  )   INCLUDE ( Country , Eor_Employee_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
