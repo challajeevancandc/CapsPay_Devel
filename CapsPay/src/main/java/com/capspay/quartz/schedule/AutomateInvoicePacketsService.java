@@ -143,17 +143,17 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-				
+				ArrayList<Integer> duplicateBae = new ArrayList<Integer>();
 				List<BatchAuditEntryDto> batchAuditEntryDto=invoiceDao.getBatchAuditEntryDetails(limit);			
 
 				for(BatchAuditEntryDto bae:batchAuditEntryDto) {
 
 					try {
 						if(bae.getInvoiceGroupId() != null) {
-							if(duplicateInvoices.contains(bae.getInvoiceGroupId().intValue())) {
+							if(duplicateBae.contains(bae.getInvoiceGroupId().intValue())) {
 								continue;
 							} else {
-								duplicateInvoices.add(bae.getInvoiceGroupId().intValue());
+								duplicateBae.add(bae.getInvoiceGroupId().intValue());
 								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Started, Interval "+interval+"Iteration :"+bAEiterationCount);
 								map = invoicePacketService.processBatchEntryAudit(bae, authResponse, map);
 								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Completed, Interval "+interval+"Iteration :"+bAEiterationCount);
