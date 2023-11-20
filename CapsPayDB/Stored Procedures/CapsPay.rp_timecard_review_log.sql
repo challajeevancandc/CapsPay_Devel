@@ -43,12 +43,12 @@ BEGIN
                   AND frl.Source_Id = @P_Batch_Id
                   AND
                   (
-                      frl.Process_Type != 'DD Process Completed'
-                      OR frl.Process_Type != 'DD Process Started'
-                      OR frl.Process_Type NOT LIKE 'W9 Create Started%'
-                      OR frl.Process_Type NOT LIKE 'W9 Create Completed%'
-                      OR frl.Process_Type NOT LIKE 'W9 Update Started%'
-                      OR frl.Process_Type NOT LIKE 'W9 Update Completed%'
+                      frl.Process_Type = 'DD Process Completed'
+                      OR frl.Process_Type = 'DD Process Started'
+                      OR frl.Process_Type LIKE 'W9 Create Started%'
+                      OR frl.Process_Type LIKE 'W9 Create Completed%'
+                      OR frl.Process_Type LIKE 'W9 Update Started%'
+                      OR frl.Process_Type LIKE 'W9 Update Completed%'
                   ))
         SELECT fl.Upload_File_Name AS Upload_File_Name,
                fl.step,
