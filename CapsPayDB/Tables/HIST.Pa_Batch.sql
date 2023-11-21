@@ -1,6 +1,5 @@
-CREATE TABLE CapsPay.Pa_Batch_History
+CREATE TABLE Hist.Pa_Batch
 (
-    [Batch_History_Id] [BIGINT] NOT NULL IDENTITY(1, 1)NOT FOR REPLICATION,
     [Batch_Id] [BIGINT] NOT NULL,
     [Project_Id] [INT] NULL,
     [Office_Id] [TINYINT] NULL,
@@ -113,8 +112,4 @@ CREATE TABLE CapsPay.Pa_Batch_History
     [Audit_Sent_Time] [VARCHAR](10) NULL,
     [Payroll_Input_Id] BIGINT NULL
 ) ON [PRIMARY];
-GO
-ALTER TABLE [CapsPay].[Pa_Batch_History]
-ADD CONSTRAINT [PK_Pa_Batch_History]
-    PRIMARY KEY CLUSTERED ([Batch_History_Id]) ON [PRIMARY];
 GO
