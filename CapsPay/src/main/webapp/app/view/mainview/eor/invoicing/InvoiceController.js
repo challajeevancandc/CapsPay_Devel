@@ -2607,7 +2607,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				    var count =0;
 				    var invGrpIdList = [{}];
 				    invGrpIdList.length = 0;
-					var errorMsg = "Cannot APPROVE batch(es) due to invalid statuses (Errored, Running, Queue, and Processed-CP), Auto Check Print batch(es), and/or Reissue batch(es)";
+					var errorMsg = "Cannot APPROVE batch(es) due to invalid statuses (Errored, Running, Queue, and Processed-CP), Auto Check Print batch(es), Approved batch(es), and/or Reissue batch(es).";
                     var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for(var i = 0; i < selectedRecord.length; i++){
 					if(selectedRecord[i].data.isAutoMode != 'Y' && selectedRecord[i].data.invoiceGroupStatus != 'Processed-cp(H)'&& selectedRecord[i].data.invoiceGroupStatus.toUpperCase() != "QUEUE" &&
