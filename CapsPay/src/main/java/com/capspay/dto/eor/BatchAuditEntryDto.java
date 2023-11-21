@@ -148,9 +148,6 @@ public class BatchAuditEntryDto {
 		this.invoiceNumber = invoiceNumber;
 	}
 
-	public void setBatchId(Long batchId) {
-		this.batchId = batchId;
-	}
 	public String getInvoiceDate() {
 		return invoiceDate;
 	}
@@ -205,6 +202,14 @@ public class BatchAuditEntryDto {
 
 	public void setBatchEntryRpName(String batchEntryRpName) {
 		this.batchEntryRpName = batchEntryRpName;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 
 

@@ -716,7 +716,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("CheckDate").toString(), batchAuditEntryDto.getPayDate());
 			}
 			if(obj.get("BatchId") != null) {
-				map.put(obj.get("BatchId").toString(), batchAuditEntryDto.getBatchList());
+				map.put(obj.get("BatchId").toString(), batchAuditEntryDto.getBatchId());
 			}
 			if(obj.get("OfficeId") != null) {
 				map.put(obj.get("OfficeId").toString(), batchAuditEntryDto.getOfficeId());
