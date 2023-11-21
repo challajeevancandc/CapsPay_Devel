@@ -773,7 +773,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Check for Rest violation rule
 			for (int i = 0; i < timecardDayCount; i++) {
 				tcd = tch.getTimecardDayList().get(i);
-				commonDao.saveAPILog(methodName, "Rest Voilation","Start of Rest Violation Rule for date" +tcd.getGridDate(),tcd.getUpdatedBy()+"");
+				commonDao.saveAPILog(methodName, "Rest Violations","Start of Rest Violation Rule for date" +tcd.getGridDate(),tcd.getUpdatedBy()+"");
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
 				
@@ -1983,7 +1983,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		HtgRvRule rvRule = null;
 		String methodName = "loadRvRuleDetails";
 		ObjectMapper mapper = new ObjectMapper();
-		commonDao.saveAPILog(methodName,"Rest Voilation", "Loading data from DB started",tcd.getUpdatedBy()+"");
+		commonDao.saveAPILog(methodName,"Rest Violations", "Loading data from DB started",tcd.getUpdatedBy()+"");
 
 		if (((StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0))) {
 
@@ -2056,10 +2056,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			rvRule = htgCalculationDao.getRvRule(params);
 			try{
-				commonDao.saveAPILog(methodName,"Rest Voilation", "Loading data from DB params = "+mapper.writeValueAsString(params),tcd.getUpdatedBy()+"");
-				commonDao.saveAPILog(methodName,"Rest Voilation", "Data from SP = "+mapper.writeValueAsString(rvRule),tcd.getUpdatedBy()+"");
+				commonDao.saveAPILog(methodName,"Rest Violations", "Loading data from DB params = "+mapper.writeValueAsString(params),tcd.getUpdatedBy()+"");
+				commonDao.saveAPILog(methodName,"Rest Violations", "Data from SP = "+mapper.writeValueAsString(rvRule),tcd.getUpdatedBy()+"");
 			}catch (Exception e){
-				commonDao.saveAPILog(methodName,"Rest Voilation", "mapping params or data to string failed",tcd.getUpdatedBy()+"");
+				commonDao.saveAPILog(methodName,"Rest Violations", "mapping params or data to string failed",tcd.getUpdatedBy()+"");
 			}
 
 			if (rvRule == null) {
@@ -2728,7 +2728,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private void checkForRestViolations(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, int i) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName,"Rest Violations", "restVoilation checking started",tcd.getUpdatedBy()+"");
+		commonDao.saveAPILog(methodName,"Rest Violations", "restViolations checking started",tcd.getUpdatedBy()+"");
 		BigDecimal elapsedHours = BigDecimal.ZERO;
 		BigDecimal prevDayTimeout = BigDecimal.ZERO;
 		CrewTimecardDayDto prevTcd = null;
@@ -2852,6 +2852,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
 			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
 			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
+			commonDao.saveAPILog(methodName,"Rest violations", " current Work Date's time "+currentWorkDate.getTime(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " previous Work Date's time "+crewTimeCardHtgDetails.getPrevWorkDate().getTime(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " previousWork date "+crewTimeCardHtgDetails.getPrevWorkDate(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " difference_In_Time "+difference_In_Time,tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " difference_In_Hours "+difference_In_Hours,tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " restTime After calculating previousworkdate  "+restTime,tcd.getUpdatedBy()+"");
 		}
 		boolean isWeeklyBandApplied = false;
 		//Check week start date and weekly band setup available then get weekly band details from below method
