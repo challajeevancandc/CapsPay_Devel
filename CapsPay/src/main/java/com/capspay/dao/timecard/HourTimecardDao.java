@@ -12,6 +12,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.PaySheet;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -87,6 +88,8 @@ public interface HourTimecardDao {
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception;
 	
 	public void saveOrUpdateTaxOverrideAmount(TaxOverride taxOverride ) throws Exception;
+
+	public void saveNetAmount(PaySheet paySheet) throws Exception;
 	
 	
 

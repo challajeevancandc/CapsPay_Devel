@@ -99,6 +99,8 @@
 						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
 						selectedData.updateUser = Helper.getLoginUserId();
 						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
+					    selectedData.netAmount = me.newNetAmount;
+						selectedData.paySheetId = gridData[i].data.paySheetId;
 				        listSelectedData.push(selectedData);
 				}else{
 				    if(gridData[i].data.taxOverrideAmount !=null){
@@ -109,6 +111,8 @@
 						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
 						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
 						selectedData.updateUser = Helper.getLoginUserId();
+						selectedData.netAmount = me.newNetAmount;
+						selectedData.paySheetId = gridData[i].data.paySheetId;
 						listSelectedData.push(selectedData);	
 				}
 				}

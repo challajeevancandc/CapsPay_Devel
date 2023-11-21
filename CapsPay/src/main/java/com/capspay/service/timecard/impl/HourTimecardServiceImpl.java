@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.model.batch.PaySheet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -1180,8 +1181,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {		
 	
 		TaxOverride taxOverride  = new TaxOverride();
-		for(TaxOverrideDto taxOverrideDtoData : taxOverrideDto) { 
-			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) { 
+		PaySheet paySheet = new PaySheet();
+		paySheet = getEntityById(PaySheet.class, taxOverrideDto.get(0).getPaySheetId());
+		paySheet.setNetAmount(taxOverrideDto.get(0).getNetAmount());
+		hourTimecardDao.saveNetAmount(paySheet);
+		for(TaxOverrideDto taxOverrideDtoData : taxOverrideDto) {
+			if(CommonUtil.nullCheck(taxOverrideDtoData.getTcTaxOverrideId()) != 0) {
 				TaxOverride taxOverrideData = null; 
 			taxOverrideData = commonDao.getEntityById(TaxOverride.class, taxOverrideDtoData.getTcTaxOverrideId());
             if( taxOverrideData.getTaxOverrideAmount() == null || taxOverrideDtoData.getTaxOverrideAmount() == null || taxOverrideData.getTaxOverrideAmount().compareTo(taxOverrideDtoData.getTaxOverrideAmount()) != 0) {

@@ -14,8 +14,15 @@ public class TaxOverrideDto implements Serializable{
 	private BigDecimal taxWithHeld;
 	private BigDecimal netAmount;
 	private BigDecimal gtnTaxAmount;
-	
-	
+	private Long paySheetId;
+
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+	public TaxOverrideDto setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
+		return this;
+	}
 	public Integer getTcTaxOverrideId() {
 		return tcTaxOverrideId;
 	}
