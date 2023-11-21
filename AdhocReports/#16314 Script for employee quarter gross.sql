@@ -1,85 +1,99 @@
+set nocount on;
+set transaction isolation level read uncommitted;
+
+DECLARE
+@StartDate DATE = '2022-01-01',
+@EndDate DATE = '2023-12-31'
+
 DROP TABLE IF EXISTS #grosslist;
-SELECT Eor_Employee_Id,
-       G_Gross,
-       Net_Amount
+SELECT Eor_Employee_Id, Eor_Id, qtr,
+    G_Gross as gross_wages,
+    yr
 INTO #grosslist
 FROM
-(
-    SELECT ps.Eor_Employee_Id,
-           tcg.G_Gross,
-           ps.Net_Amount
-    FROM CapsPay.Ps_Pay_Sheet ps
-        JOIN CapsPay.Pr_Invoice_Group ig
+    (
+                            SELECT ps.Eor_Employee_Id, ig.Eor_Id,
+            tcg.G_Gross,
+            DATEPART(QUARTER, ps.Pay_Date) AS Qtr,
+            YEAR(ps.pay_date) AS Yr
+        FROM CapsPay.Ps_Pay_Sheet ps
+            JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Header tch
+                AND ig.Is_Deleted = 0
+            JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-               AND tch.Is_Deleted = 0
-        JOIN CapsPay.Pa_Batch pb
+                AND tch.Is_Deleted = 0
+            JOIN CapsPay.Pa_Batch pb
             ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+                AND pb.Is_Deleted = 0
+            JOIN CapsPay.Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcg.Is_Deleted = 0
-    WHERE ps.Is_Deleted = 0
-          AND ig.Eor_Id = 1
-          AND ps.Pay_Date
-          BETWEEN '2022-10-01' AND '2023-12-31'
-          AND pb.Batch_Type NOT IN ( 'Adjustment', 'PensionOnly', 'Reissue-Checks', 'Accr-Payout' )
-          AND ig.Is_Sent_To_Accounting = 1
-    UNION
-    SELECT tch.Eor_Employee_Id,
-           tce.Expense_Amount,
-           0 AS Net_Amount
-    FROM CapsPay.Ps_Pay_Sheet ps
-        JOIN CapsPay.Pr_Invoice_Group ig
+                AND tcg.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+            AND ps.Pay_Date
+          BETWEEN @StartDate AND @EndDate
+            AND pb.Batch_Type NOT IN ( 'Adjustment', 'PensionOnly', 'Reissue-Checks', 'Accr-Payout' )
+            AND ig.Is_Sent_To_Accounting = 1
+    UNION ALL
+        SELECT tch.Eor_Employee_Id, ig.Eor_Id,
+            tcg.Expense_Amount,
+            DATEPART(QUARTER, ps.Pay_Date) AS Qtr,
+            YEAR(ps.pay_date) AS Yr
+        FROM CapsPay.Ps_Pay_Sheet ps
+            JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Header tch
+                AND ig.Is_Deleted = 0
+            JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-        JOIN CapsPay.Tc_Expense tce
-            ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tce.Is_Deleted = 0
-    WHERE ps.Is_Deleted = 0
-          AND ig.Eor_Id = 1
-          AND ps.Pay_Date
-          BETWEEN '2022-10-01' AND '2023-12-31'
-          AND ig.Is_Sent_To_Accounting = 1
-    UNION
-    SELECT tch.Eor_Employee_Id,
-           tco.Other_Pay_Total_Gross,
-           0 AS Net_Amount
-    FROM CapsPay.Ps_Pay_Sheet ps
-        JOIN CapsPay.Pr_Invoice_Group ig
+                AND tch.Is_Deleted = 0
+            JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+                AND pb.Is_Deleted = 0
+            JOIN CapsPay.tc_expense tcg
+            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                AND tcg.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+            AND ps.Pay_Date
+          BETWEEN @StartDate AND @EndDate
+            AND pb.Batch_Type NOT IN ( 'Adjustment', 'PensionOnly', 'Reissue-Checks', 'Accr-Payout' )
+            AND ig.Is_Sent_To_Accounting = 1
+    UNION ALL
+        SELECT tch.Eor_Employee_Id, ig.Eor_Id,
+            tcg.Other_Pay_Total_Gross,
+            DATEPART(QUARTER, ps.Pay_Date) AS Qtr,
+            YEAR(ps.pay_date) AS Yr
+        FROM CapsPay.Ps_Pay_Sheet ps
+            JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Header tch
+                AND ig.Is_Deleted = 0
+            JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-        JOIN CapsPay.Tc_Other_Pay tco
-            ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tco.Is_Deleted = 0
-    WHERE ps.Is_Deleted = 0
-          AND ig.Eor_Id = 1
-          AND ps.Pay_Date
-          BETWEEN '2022-10-01' AND '2023-12-31'
-          AND ig.Is_Sent_To_Accounting = 1
+                AND tch.Is_Deleted = 0
+            JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+                AND pb.Is_Deleted = 0
+            JOIN CapsPay.Tc_Other_Pay tcg
+            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                AND tcg.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+            AND ps.Pay_Date
+          BETWEEN @StartDate AND @EndDate
+            AND pb.Batch_Type NOT IN ( 'Adjustment', 'PensionOnly', 'Reissue-Checks', 'Accr-Payout' )
+            AND ig.Is_Sent_To_Accounting = 1
 ) a;
 
 
-SELECT AVG(Net_Amount) AS 'Average salary for Q4'
-FROM #grosslist;
+drop table if EXISTS #aggregatedGross
+select yr, eor_id, qtr, eor_employee_id, sum(gross_wages) AS gross_wages
+into #aggregatedGross
+from #grosslist
+group by eor_id,qtr,eor_employee_id,yr
 
 
-SELECT COUNT(DISTINCT Eor_Employee_Id) AS 'Count of employees under $5000 for Q4'
-FROM #grosslist
-WHERE G_Gross <= 5000;
 
-
-SELECT COUNT(DISTINCT Eor_Employee_Id) AS 'Count of employees lessthan $12500 for Q4'
-FROM #grosslist
-WHERE  G_Gross <= 12500;
-
-
-SELECT COUNT(DISTINCT Eor_Employee_Id) AS 'Count of employees greater than $12500 for Q4'
-FROM #grosslist
-WHERE G_Gross < 12500;
+SELECT yr, IIF(eor_id=1,'CAPS','PAI') AS EOR, concat('Quarter-',qtr) as Quarter,
+    sum(gross_wages)/count(distinct eor_employee_id) AS 'Average salary',
+    sum(iif(gross_wages<=5000,1,0)) AS 'Count of employees under $5000', sum(iif(gross_wages<=12500,1,0)) AS 'Count of employees lessthan $12500', sum(iif(gross_wages>12500,1,0)) AS 'Count of employees greater than $12500'
+FROM #aggregatedGross
+group by yr,IIF(eor_id=1,'CAPS','PAI'),qtr
+ORDER BY yr,IIF(eor_id=1,'CAPS','PAI'),qtr
