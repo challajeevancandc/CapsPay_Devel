@@ -142,11 +142,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			} else {
 				fileName = reportNameFromDB;
 			}
-			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
+			//String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
-			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
-			fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
+			//fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
+			//fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
 			if(automationDetail == null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Reports list is empty(automationDetail for project id "+preInvoiceAuditDto.getProjectId()+" and report group id "+preInvoiceAuditDto.getReportGroupId());
@@ -640,7 +640,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");
 					
-			fileName = URLEncoder.encode(reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId());
+			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();
 			String pattern = ".*\\d+.*";
 			if(!fileName.toString().matches(pattern)){
 				throw new Exception("Invalid file name");
@@ -764,7 +764,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
-			//fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
+			//fileDetailsVo.setBatchEntryFileRefId(batchAuditEntryDto.getBatchEntryFileRefId());
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(batchAuditEntryDto.getProjectId(), batchAuditEntryDto.getReportGroupId());
 			
 			if(automationDetail == null) {
