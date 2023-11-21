@@ -5400,7 +5400,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var jobTitleRecord = jobTitleList.getAt(jobTitleIndex);
 						timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
 						timecardDay.occupationId = jobTitleRecord.get('occupationId');
-						timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+						//timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+						timecardDay.jobTitle = jobTitleRecord.get('jobTitle') ? jobTitleRecord.get('jobTitle') : jobTitleRecord.get('description');
 						if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 							if (timecardDay.jobTitle.indexOf("FOREIGN") != -1) {
 								me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
