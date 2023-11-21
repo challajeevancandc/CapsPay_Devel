@@ -227,7 +227,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			           params.put("eorId", eorId);
 			           paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getReportParamCombo", params);
 				}else {
-					throw new Exception("Internal Server Error");
+					throw new Exception(ApplicationConstants.INTERNAL_ERROR);
 				}
 		           
 			} else {
