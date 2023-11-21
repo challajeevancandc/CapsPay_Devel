@@ -110,6 +110,7 @@ CREATE TABLE Hist.Pa_Batch
     [Is_Mail_Checks_Except_For_These_Names] [BIT] NULL,
     [Arrival_Time] [VARCHAR](10) NULL,
     [Audit_Sent_Time] [VARCHAR](10) NULL,
-    [Payroll_Input_Id] BIGINT NULL
+    [Payroll_Input_Id] BIGINT NULL,	
+    [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE()))
 ) ON [PRIMARY];
 GO
