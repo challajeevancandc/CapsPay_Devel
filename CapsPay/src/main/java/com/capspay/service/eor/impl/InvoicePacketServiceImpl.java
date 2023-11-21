@@ -813,6 +813,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				if(!batchEntryResultFile.exists()) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Not Exist");
 					PreInvoiceAuditDto	preInvoiceAuditDto=new PreInvoiceAuditDto();
+					BeanUtils.copyProperties(preInvoiceAuditDto, batchAuditEntryDto);
 					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
 					commonDao.saveScheduleJobLog(paramId, jobType, "BEA Generated");
 				 }else {
