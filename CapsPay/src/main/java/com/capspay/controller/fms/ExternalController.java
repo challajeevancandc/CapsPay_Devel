@@ -2208,7 +2208,7 @@ public class ExternalController extends ErrorHandlingController {
 			 user = w9FormData.getUpdateUser();
 			 payrollInputType = "UPDATE_W9_EMPLOYEE";
 		 }else if(ddFormDto != null) {
-			 source = ddFormDto.getUserId(); 
+			 source = ddFormDto.getUpdateUser().toString();
 			 user = ddFormDto.getUpdateUser();
 			 payrollInputType = "DD_BY_FORM";
 		 }
@@ -2227,7 +2227,7 @@ public class ExternalController extends ErrorHandlingController {
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
 		 // Saving to Payroll_Input Table
-		 if(source.equalsIgnoreCase("IPCP")) {
+		 if(source.equalsIgnoreCase("IPCP") || payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			 return eorEmpMappingDto;
 		 }else {
