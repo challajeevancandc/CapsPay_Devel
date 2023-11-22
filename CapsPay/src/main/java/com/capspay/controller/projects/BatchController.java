@@ -273,7 +273,7 @@ public class BatchController extends ErrorHandlingController {
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
-				fileDataVO.setMetadata(escapeHtml(metadataStr));
+				fileDataVO.setMetadata(metadataStr);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
 			
 			FMSUploadUtilVO fMSUploadUtilVO;
