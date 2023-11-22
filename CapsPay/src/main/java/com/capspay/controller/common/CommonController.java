@@ -367,6 +367,7 @@ public class CommonController extends ErrorHandlingController {
 					if(status == 200 ) {
 						return true;
 					} else {
+						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 :"+response.getStatusLine().getReasonPhrase());
 						return false;
 					}
 				} 
