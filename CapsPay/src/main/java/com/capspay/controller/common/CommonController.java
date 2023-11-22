@@ -353,9 +353,9 @@ public class CommonController extends ErrorHandlingController {
 	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
 			try {
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
-					URL url = new URL(URLEncoder.encode(generatePreSignedURLResponseVO.getPresignedUrl()));
+					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 					// Create the connection and use it to upload the new object using the pre-signed URL.
-					HttpPut putreq = new HttpPut(URI.create(URLEncoder.encode(url.toExternalForm())));
+					HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 					putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
 					putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
 								this.getFileContentType(file,jobType,params)));				
