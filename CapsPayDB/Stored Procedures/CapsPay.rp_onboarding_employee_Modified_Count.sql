@@ -303,7 +303,7 @@ BEGIN
 
         SELECT @newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
-        WHERE eorEmployeeId IS NULL
+        WHERE eorEmployeeId IS NULL AND isSkipped = 0
 		AND fileType IN ('I9','W4');
 
         SELECT @updatedEmployee = COUNT(*)
