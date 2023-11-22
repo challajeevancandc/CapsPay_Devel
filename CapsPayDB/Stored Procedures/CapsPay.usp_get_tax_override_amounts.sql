@@ -27,8 +27,10 @@ BEGIN
 
 
     DECLARE @Net_Amount DECIMAL(18, 2);
+	DECLARE @Pay_Sheet_Id BigInt;
 
-    SELECT @Net_Amount = ISNULL(ps.Net_Amount, 0.00)
+    SELECT @Net_Amount = ISNULL(ps.Net_Amount, 0.00),
+	        @Pay_Sheet_Id = ps.Pay_Sheet_Id
     FROM CapsPay.Tc_Timecard_Header tch
         JOIN CapsPay.Ps_Pay_Sheet ps
             ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -44,7 +46,8 @@ BEGIN
            overtc.Tax_Override_Amount AS taxOverrideAmount,
            ISNULL(overtc.Timecard_Header_Id, 0) AS timecardHeaderId,
            overtc.Calculated_Tax AS gtnTaxAmount,
-           @Net_Amount AS netAmount
+           @Net_Amount AS netAmount,
+		   @Pay_Sheet_Id As paySheetId
     FROM CapsPay.Tc_Tax_Override overtc
         JOIN CapsPay.Pr_Tax_Type tax
             ON tax.Tax_Type_Id = overtc.Tax_Type_Id
@@ -58,7 +61,9 @@ BEGIN
            NULL AS taxOverrideAmount,
            @P_Timecard_Header_Id AS timecardHeaderId,
            am.Amount AS gtnTaxAmount,
-           @Net_Amount AS netAmount
+           @Net_Amount AS netAmount,
+		   @Pay_Sheet_Id As paySheetId
+
     FROM CapsPay.Pr_Tax_Type tax
         LEFT JOIN #taxamount am
             ON tax.Tax_Type_Id = am.Tax_Type_Id
