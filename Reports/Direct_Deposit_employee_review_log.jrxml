@@ -97,13 +97,6 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{reviewRequired}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="97faa027-5074-445f-b4f0-a367d69b4173" x="18" y="1" width="82" height="12"/>
-				<textElement>
-					<font size="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{DDCount}]]></textFieldExpression>
-			</textField>
 		</band>
 	</detail>
 </jasperReport>
