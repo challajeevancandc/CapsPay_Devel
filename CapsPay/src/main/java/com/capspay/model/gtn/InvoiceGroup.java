@@ -136,8 +136,13 @@ public class InvoiceGroup implements Serializable {
 	
 	@Column(name = "Batch_Entry_Rpt_Name")
 	private String batchEntryRpName = ApplicationConstants.EMPTY_STRING;
-	
-	
+
+	@Column(name="is_net_calc_error")
+	private Integer isNetCalcError;
+
+	@Column(name="Is_Invoice_Total_Mismatch")
+	private Integer IsInvoiceTotalMismatch;
+
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -447,6 +452,22 @@ public class InvoiceGroup implements Serializable {
 
 	public void setApprovedOn(Date approvedOn) {
 		this.approvedOn = approvedOn;
+	}
+
+	public Integer getIsNetCalcError() {
+		return isNetCalcError;
+	}
+
+	public void setIsNetCalcError(Integer isNetCalcError) {
+		this.isNetCalcError = isNetCalcError;
+	}
+
+	public Integer getIsInvoiceTotalMismatch() {
+		return IsInvoiceTotalMismatch;
+	}
+
+	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
+		IsInvoiceTotalMismatch = isInvoiceTotalMismatch;
 	}
 	
 }
