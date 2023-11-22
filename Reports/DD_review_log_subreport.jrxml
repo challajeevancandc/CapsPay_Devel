@@ -4,6 +4,7 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
+	<parameter name="DDlog" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_timecard_review_log $P{batchId},1]]>
 	</queryString>
@@ -12,6 +13,9 @@
 	<field name="SSN" class="java.lang.String"/>
 	<field name="last_NAME" class="java.lang.String"/>
 	<field name="First_Name" class="java.lang.String"/>
+	<variable name="DDlog" class="java.lang.Integer" resetType="None" calculation="System">
+		<variableExpression><![CDATA[1]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>

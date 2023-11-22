@@ -7,6 +7,7 @@
 	<parameter name="batchId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
+	<parameter name="Onboardmodified" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC capsPay.rp_onboarding_employee_modified_master_data  $P{batchId},2]]>
 	</queryString>
@@ -21,6 +22,9 @@
 	<field name="modifiedFieldName" class="java.lang.String"/>
 	<field name="currentfieldValue" class="java.lang.String"/>
 	<field name="previousfieldValue" class="java.lang.String"/>
+	<variable name="Onboardmodified" class="java.lang.Integer" resetType="None" calculation="System">
+		<variableExpression><![CDATA[1]]></variableExpression>
+	</variable>
 	<group name="SSN1">
 		<groupExpression><![CDATA[$F{ssn}]]></groupExpression>
 		<groupHeader>
@@ -186,13 +190,6 @@
 			</textField>
 		</band>
 	</detail>
-	<columnFooter>
-		<band height="7" splitType="Stretch">
-			<break>
-				<reportElement uuid="83dd1e37-9c10-4fb1-b3b9-c6364c2bb35b" isPrintRepeatedValues="false" x="0" y="2" width="726" height="1" isRemoveLineWhenBlank="true"/>
-			</break>
-		</band>
-	</columnFooter>
 	<pageFooter>
 		<band splitType="Stretch"/>
 	</pageFooter>

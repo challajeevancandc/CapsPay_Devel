@@ -7,6 +7,7 @@
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
+	<parameter name="onboardtotal" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_onboarding_employee_Modified_Count
     $P{batchId},
@@ -24,6 +25,9 @@
 	<field name="newEmployee" class="java.lang.String"/>
 	<field name="updatedEmployee" class="java.lang.String"/>
 	<field name="pdfPageNumber" class="java.lang.String"/>
+	<variable name="Onboardlist" class="java.lang.Integer" resetType="None" calculation="System">
+		<variableExpression><![CDATA[1]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
