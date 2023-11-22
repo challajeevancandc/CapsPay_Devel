@@ -4804,7 +4804,6 @@ public class ExternalController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmail(!CommonUtil.nullCheck(eorEmployeeDataDto.getEmail()).equals(CommonUtil.nullCheck(i9FormData.getEmail())) ?  CommonUtil.nullCheck(i9FormData.getEmail()):eorEmployeeDataDto.getEmail());
 						eorEmployeeDataDto.setPhone1(!CommonUtil.nullCheck(eorEmployeeDataDto.getPhone1()).equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ?  CommonUtil.nullCheck(i9FormData.getPhone1()):eorEmployeeDataDto.getPhone1());
 						eorEmployeeDataDto.setPhone2(!CommonUtil.nullCheck(eorEmployeeDataDto.getPhone2()).equals(CommonUtil.nullCheck(i9FormData.getPhone2())) ?  CommonUtil.nullCheck(i9FormData.getPhone2()):eorEmployeeDataDto.getPhone2());
-						eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine1()))
 							   && CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine2()))
 							   && CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCity()))
