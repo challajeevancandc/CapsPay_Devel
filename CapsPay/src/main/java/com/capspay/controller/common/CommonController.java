@@ -417,8 +417,8 @@ public class CommonController extends ErrorHandlingController {
 						//InputStream inputStream = new ByteArrayInputStream(byteArr);
 						ByteArrayEntity entity = new ByteArrayEntity(byteArr);
 						if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
-						URL url = new URL(URLEncoder.encode(generatePreSignedURLResponseVO.getPresignedUrl()));
-						HttpPut putreq = new HttpPut(URI.create(URLEncoder.encode(url.toExternalForm())));
+						URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+						HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 						putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
 						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
 								"application/octet-stream"));
