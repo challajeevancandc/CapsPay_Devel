@@ -11,12 +11,6 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks5](@P_Invoice_Number_F
 AS
   BEGIN
       /*      
-	  SELECT * FROM capspay.rp_report where is_deleted = 0 and report_name like '%quick%'
-	  UPDATE capspay.rp_report 
-	  set report_formats = 'CSV,TXT'
-	  WHERE is_deleted = 0 and report_code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS5'
-	  AND report_formats NOT LIKE '%CSV%'
-
       EXEC [CapsPay].[rp_cost_code_export_quickbooks5]
         @P_Invoice_Number_From = '1000573276',
         @P_Invoice_Number_To = '1000573276',
@@ -55,7 +49,7 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      DECLARE @Swgv_Field_Delimiter VARCHAR(50), @Swgv_Column_Delimiter VARCHAR(50), @Swgv_Include_Column_Headers BIT;
+      DECLARE @Swgv_Field_Delimiter VARCHAR(8000)
       DECLARE @Swgv_Username VARCHAR(8000)
       DECLARE @Earnings_Record_Count BIGINT;
 
@@ -130,17 +124,9 @@ AS
         END
 
       IF UPPER(@P_Rpt_Format) = 'CSV'
-	  BEGIN
-	    SET @Swgv_Include_Column_Headers = 1;
-		SET @Swgv_Column_Delimiter ='"';
-        SET @Swgv_Field_Delimiter =',';
-	  END
-      ELSE
-	  BEGIN
-		SET @Swgv_Include_Column_Headers = 0;
-	    SET @Swgv_Column_Delimiter ='';
         SET @Swgv_Field_Delimiter ='|';
-	  END;
+      ELSE
+        SET @Swgv_Field_Delimiter ='|';
 
       SET @Swgv_Username = (SELECT isnull(first_name, '') + ' '
                                    + isnull(last_name, '')
@@ -355,7 +341,6 @@ AS
                    END) AS overhead_type_description
       FROM   #tworking;
 
-
       SELECT record_type,
              po_number,
              tk1_val,
@@ -470,73 +455,29 @@ AS
           SELECT 'Error in IF (@earnings_record_count < 1 )';
       END Catch;
 
-
       BEGIN Try
-		  IF @Swgv_Include_Column_Headers = 1
-		  BEGIN
           INSERT #texport
                  (record_order,
                   data_record,
                   social_security,
                   employee_name,
                   overhead_type_description)
-          SELECT 0 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, 'Job Number-Cost Code', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Job Number', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Cost Code', ' ', 'Occupation', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'C4', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'C5', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'C6', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'C7', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Employee Name', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Check Date', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-				 @Swgv_Column_Delimiter, 'Formatted Social Security', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Transaction Amount', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Check Number', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Invoice Number', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Occupation', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Employee Address 1', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Employee Address 2', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, 'Employee City', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Employee State', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'Employee Zip', @Swgv_Column_Delimiter
-				 ),
-                 '000000000' as social_security,
-                 SPACE(1) AS employee_name,
-                 SPACE(1) AS overhead_type_description
-		  END;
-
-	  	  IF @Swgv_Include_Column_Headers = 1
-		  BEGIN
-              INSERT #texport
-                 (record_order,
-                  data_record,
-                  social_security,
-                  employee_name,
-                  overhead_type_description)
           SELECT 1 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(po_number, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, concat(isnull(tk1_val, ''), ' ', isnull(UPPER(occupation), '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '2', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '1', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_name, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(formatted_social_security, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(CONVERT(VARCHAR, isnull(transaction_amount, 0)), '0'), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(check_number, '000000'), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(invoice_number, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(UPPER(occupation), ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_address1, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_address2, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_city, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_state, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_zip, ''), @Swgv_Column_Delimiter
-				 ),
+                 concat([CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), 16, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(concat(isnull(tk1_val, ''), ' ', isnull(UPPER(occupation), '')), 60, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_name, ''), 45, ' '), @Swgv_Field_Delimiter, (CASE
+                 WHEN check_date IS NULL THEN
+                   SPACE(8)
+                 ELSE
+                   format(check_date, 'MM/dd/yy')
+                 END), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].lpad(isnull(CONVERT(VARCHAR, isnull(transaction_amount, 0)), ''), 15, ' ')
+                 , @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(check_number, '000000'), 10, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(UPPER(occupation), ''), 30, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_address2, ''), 25, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_zip, ''), 5, ' ')),
                  social_security,
                  employee_name,
                  [CapsPay].rpad(isnull(UPPER(occupation), ''), 30, ' ') AS overhead_type_description
@@ -547,48 +488,6 @@ AS
             occupation,
             concat(isnull(po_number, ''), '-', isnull(tk1_val, '')),
             transaction_amount;
-		END
-		ELSE
-		BEGIN
-              INSERT #texport
-                 (record_order,
-                  data_record,
-                  social_security,
-                  employee_name,
-                  overhead_type_description)
-          SELECT 1 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), 16, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(tk1_val, ''), ' ', isnull(UPPER(occupation), '')), 60, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_name, ''), 45, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].lpad(isnull(CONVERT(VARCHAR, isnull(transaction_amount, 0)), ''), 15, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(check_number, '000000'), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(UPPER(occupation), ''), 30, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address2, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_zip, ''), 5, ' '), @Swgv_Column_Delimiter
-				 ),
-                 social_security,
-                 employee_name,
-                 [CapsPay].rpad(isnull(UPPER(occupation), ''), 30, ' ') AS overhead_type_description
-          FROM   #tresultearnings
-          ORDER  BY
-            invoice_number,
-            social_security,
-            occupation,
-            concat(isnull(po_number, ''), '-', isnull(tk1_val, '')),
-            transaction_amount;
-		END
       END Try
 
       BEGIN Catch
@@ -597,9 +496,6 @@ AS
 
       BEGIN Try
           /* 2014-12-04: add per diem deductions to output */
-
-	  	  IF @Swgv_Include_Column_Headers = 1
-		  BEGIN
           INSERT #texport
                  (record_order,
                   data_record,
@@ -607,27 +503,23 @@ AS
                   employee_name,
                   overhead_type_description)
           SELECT 1 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(po_number, ''), 10, @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, concat(isnull(tk1_val, ''), ' ', isnull(UPPER(overhead_type_description), '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '2', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '1', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, ISNULL(employee_name, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(formatted_social_security, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, CONVERT(VARCHAR, isnull(transaction_amount, 0)),@Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, CONVERT(VARCHAR, isnull(check_number, '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(invoice_number, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(overhead_type_description, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_address1, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_address2, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_city, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_state, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_zip, ''),@Swgv_Column_Delimiter
-				 ),
+                 concat([CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), 16, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(concat(isnull(tk1_val, ''), ' ', isnull(UPPER(overhead_type_description), '')), 60, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(employee_name, 45, ' '), @Swgv_Field_Delimiter, (CASE
+                 WHEN check_date IS NULL THEN
+                   SPACE(8)
+                 ELSE
+                   format(check_date, 'MM/dd/yy')
+                 END), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].lpad(CONVERT(VARCHAR, isnull(transaction_amount, 0)), 15, ' '),
+                 @Swgv_Field_Delimiter, [CapsPay].rpad(CONVERT(VARCHAR, isnull(check_number, '')), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(overhead_type_description, ''), 30, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(
+                 isnull(employee_address2, ''), 25, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_zip, ''), 5, ' ')),
                  social_security,
                  employee_name,
                  overhead_type_description
@@ -638,48 +530,6 @@ AS
             invoice_number,-- tk1_val_fringe, 
             concat(isnull(po_number, ''), '-', isnull(tk1_val, '')),
             transaction_amount;
-			END
-			ELSE
-			BEGIN
-          INSERT #texport
-                 (record_order,
-                  data_record,
-                  social_security,
-                  employee_name,
-                  overhead_type_description)
-          SELECT 1 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val, '')), 16, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(tk1_val, ''), ' ', isnull(UPPER(overhead_type_description), '')), 60, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(employee_name, 45, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].lpad(CONVERT(VARCHAR, isnull(transaction_amount, 0)), 15, ' '),@Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(CONVERT(VARCHAR, isnull(check_number, '')), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(overhead_type_description, ''), 30, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address2, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_zip, ''), 5, ' '),@Swgv_Column_Delimiter
-				 ),
-                 social_security,
-                 employee_name,
-                 overhead_type_description
-          FROM   #tresult
-          WHERE  isnull(record_type, '') <> 'Earnings'
-                 AND (#tresult.overhead_type_description LIKE '%PER DIEM%')
-          ORDER  BY
-            invoice_number,-- tk1_val_fringe, 
-            concat(isnull(po_number, ''), '-', isnull(tk1_val, '')),
-            transaction_amount;
-			END;
       END Try
 
       BEGIN Catch
@@ -687,76 +537,35 @@ AS
       END Catch;
 
       BEGIN Try
-	  	  	  IF @Swgv_Include_Column_Headers = 1
-		  BEGIN
           INSERT #texport
                  (record_order,
                   data_record,
                   overhead_type_description)
           SELECT 2 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, concat(isnull(po_number, ''), '-', isnull(tk1_val_fringe, '')), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(po_number, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, concat(isnull(tk1_val_fringe, ''), ' ', LTRIM(RTRIM(isnull(UPPER(overhead_type_description), '')))), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, '3', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '2', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, '1', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, 'FRINGES', @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(formatted_social_security, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, CONVERT(VARCHAR, isnull(transaction_amount, 0)), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(check_number, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(invoice_number, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, LTRIM(RTRIM(isnull(overhead_type_description, ''))), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_address1, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_address2, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, isnull(employee_city, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_state, ''), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, isnull(employee_zip, ''), @Swgv_Column_Delimiter 
-				 ),
+                 concat([CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val_fringe, '')), 16, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(concat(isnull(tk1_val_fringe, ''), ' ', isnull(UPPER(overhead_type_description), '')), 60, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad('', 3, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad('FRINGES', 45, ' '), @Swgv_Field_Delimiter,
+                 (CASE
+                 WHEN check_date IS NULL THEN
+                   SPACE(8)
+                 ELSE
+                   format(check_date, 'MM/dd/yy')
+                 END), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].lpad(CONVERT(VARCHAR, isnull(transaction_amount, 0)), 15, ' '),
+                 @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(check_number, ' '), 10, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(overhead_type_description, ''), 30, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_address2, ''), 25, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Field_Delimiter,
+                 [CapsPay].rpad(isnull(employee_zip, ''), 5, ' ')),
                  overhead_type_description
           FROM   #tresultfringes
           ORDER  BY
             invoice_number,
             concat(isnull(po_number, ''), '-', isnull(tk1_val_fringe, '')),
             transaction_amount;
-		END
-		ELSE
-		BEGIN
-          INSERT #texport
-                 (record_order,
-                  data_record,
-                  overhead_type_description)
-          SELECT 2 AS record_order,
-                 concat(
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(po_number, ''), '-', isnull(tk1_val_fringe, '')), 16, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(po_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(concat(isnull(tk1_val_fringe, ''), ' ', isnull(UPPER(overhead_type_description), '')), 60, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad('', 3, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad('', 1, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad('FRINGES', 45, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, (CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(formatted_social_security, ''), 11, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].lpad(CONVERT(VARCHAR, isnull(transaction_amount, 0)), 15, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(check_number, ' '), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(invoice_number, ''), 10, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(overhead_type_description, ''), 30, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address1, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_address2, ''), 25, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter, 
-				 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_city, ''), 20, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_state, ''), 2, ' '), @Swgv_Column_Delimiter, @Swgv_Field_Delimiter,
-                 @Swgv_Column_Delimiter, [CapsPay].rpad(isnull(employee_zip, ''), 5, ' '), @Swgv_Column_Delimiter 
-				 ),
-                 overhead_type_description
-          FROM   #tresultfringes
-          ORDER  BY
-            invoice_number,
-            concat(isnull(po_number, ''), '-', isnull(tk1_val_fringe, '')),
-            transaction_amount;
-		END
       END Try
 
       BEGIN Catch
