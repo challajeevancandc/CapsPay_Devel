@@ -33,7 +33,7 @@ BEGIN
         SELECT Ig.Invoice_Group_Id,  
       ig.Eor_id as eorId,  
       ig.Office_Id as officeId,  
-      Office.Process_Center_Name as officeName,  
+      Office.Office_Abrev as officeName,  
       Ig.Pay_Date AS Pay_Date,  
       ig.client_id as clientId,  
       ig.project_id as projectId,  
@@ -66,7 +66,7 @@ BEGIN
         SELECT Ig.Invoice_Group_Id,  
       ig.Eor_id as eorId,  
       ig.Office_Id as officeId,  
-      Office.Process_Center_Name as officeName,  
+      Office.Office_Abrev as officeName,  
       Ig.Pay_Date AS Pay_Date,  
       ig.client_id as clientId,  
       ig.project_id as projectId,  
@@ -114,6 +114,15 @@ BEGIN
                    ''
                         )
                   ) AS batchList,
+		    (
+               SELECT MAX(pb.Batch_Id)
+               FROM CapsPay.Pr_Invoice inv
+			   JOIN CapsPay.Pa_Batch pb 
+			   ON pb.Invoice_Id = inv.Invoice_Id
+			   AND pb.Is_Deleted=0
+               WHERE inv.Invoice_Group_Id = ig.invoiceGroupId
+                     AND inv.Is_Deleted = 0
+            ) AS batchId,
            (
                SELECT MAX(inv.Invoice_Num)
                FROM CapsPay.Pr_Invoice inv
