@@ -35,6 +35,7 @@ import com.capspay.model.gtn.InvoiceGroupTotals;
 
 
 @Repository
+@Transactional
 public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(PreInvoiceAuditDaoImpl.class);
