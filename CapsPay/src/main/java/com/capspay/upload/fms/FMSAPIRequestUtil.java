@@ -48,7 +48,7 @@ public class FMSAPIRequestUtil {
 		HttpEntity multipart = builder.build();		
 	*/
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
-		if(file.getName().contains("batch_entry_audit")) {
+		if(file.getName().contains("batch_entry_audit") || file.getName().contains("BATCHAUDIT")) {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
@@ -93,7 +93,7 @@ public class FMSAPIRequestUtil {
 		//builder.addBinaryBody("file", file, contentType, file.getName());
 		//HttpEntity multipart = builder.build();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
-		if(file.getName().contains("batch_entry_audit")) {
+		if(file.getName().contains("batch_entry_audit") || file.getName().contains("BATCHAUDIT")) {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
