@@ -22,4 +22,8 @@ public enum ParamsEnum {
 		batchIds, updateUser;
 	}
 
+	public enum GetHireLocationsParams {
+		projectId, unionId, locationId, updateUser, source;
+	}
+
 }

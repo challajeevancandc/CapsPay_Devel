@@ -453,4 +453,9 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("updateUser",updateUser);
 		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
 	}
+
+	@Override
+	public Integer getClientIdByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getClientIdByProjectId",projectId);
+	}
 }

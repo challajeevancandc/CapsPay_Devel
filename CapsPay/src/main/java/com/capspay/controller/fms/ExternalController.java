@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
+import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dto.combo.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -60,13 +62,6 @@ import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
-import com.capspay.dto.combo.ClientHeaderComboDto;
-import com.capspay.dto.combo.ContractTypeComboDto;
-import com.capspay.dto.combo.LocationComboDto;
-import com.capspay.dto.combo.TkOneSearchDto;
-import com.capspay.dto.combo.TrackingKey;
-import com.capspay.dto.combo.TrackingkeysDto;
-import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.CalculateTimecardDto;
 import com.capspay.dto.common.CalculateTimecardResponseDto;
@@ -168,6 +163,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
 import com.capspay.utils.ProcessTypeEnum;
@@ -299,6 +295,9 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	HireLocationDao	hireLocationDao;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -5345,4 +5344,75 @@ public class ExternalController extends ErrorHandlingController {
 			return eorEmpMappingDataDto;
 	 	 }
 	 }
+
+	@RequestMapping(value = "/externalController/getHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody List<HireLocationComboDto> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
+		List<HireLocationComboDto> responseHireLocations = new ArrayList<HireLocationComboDto>();
+		String errorMessage = null;
+		GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
+		Set<String> vals = hireLocation.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (GetHireLocationsParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
+				}
+			}
+			if (!match) {
+				errorMessage = val + " is incorrect Parameter";
+				break;
+			}
+		}
+		PayrollInput payrollInput = new PayrollInput();
+		ObjectMapper mapper = new ObjectMapper();
+		Integer clientId = null;
+		Integer projectId = null;
+		Integer lcoationId = null;
+		String unionId = null;
+		String source = null;
+		Integer updateUser = null;
+
+		if (errorMessage == null) {
+			try {
+				unionId = hireLocation.get(GetHireLocationsParams.unionId.toString()).toString();
+				lcoationId = (Integer) hireLocation.get(GetHireLocationsParams.locationId.toString());
+				projectId = (Integer) hireLocation.get(GetHireLocationsParams.projectId.toString());
+				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
+				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
+			} catch (Exception e) {
+				errorMessage = "Incorrect values entered";
+			}
+		}
+		try {
+			payrollInput.setPayrollInput(mapper.writeValueAsString(hireLocation));
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType("MoveTimecard");
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
+					|| CommonUtil.nullCheck(lcoationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+
+				throw new Exception("projectId, unionLocalId, lcoationId, source and updateUser are required fields");
+			}
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
+			clientId = projectDao.getClientIdByProjectId(projectId);
+			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, lcoationId, unionId);
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(responseHireLocations));
+
+		} catch (Exception e) {
+			payrollInput.setException(e.getMessage());
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(e.getMessage()));
+		}
+		if (payrollInput.getPayrollInputId() != null) {
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+		}
+		return responseHireLocations;
+	}
 } 

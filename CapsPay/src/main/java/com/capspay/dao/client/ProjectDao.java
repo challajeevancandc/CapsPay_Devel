@@ -104,4 +104,6 @@ public interface ProjectDao {
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
 	
 	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
+
+	Integer getClientIdByProjectId(Integer projectId);
 }
