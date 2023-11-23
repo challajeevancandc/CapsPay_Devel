@@ -41,7 +41,7 @@ BEGIN
     CREATE TABLE #pdfPageNumber
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
-		pagetype VARCHAR(10),
+		fileType VARCHAR(50),
         pdfPageNumber VARCHAR(15)
     );
 
@@ -202,41 +202,17 @@ BEGIN
 
         INSERT INTO #pdfPageNumber
         (
-			pagetype,
+			fileType,
             pdfPageNumber
         )
-        SELECT 'W4' AS pagetype,
+        SELECT  fileType,
 		pdfPageNumber
         FROM
             OPENJSON(@json2, '$.packageTrackingDetailsDto')
             WITH
-            (
+            (   fileType NVARCHAR(50) '$.fileName',
                 pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
-            )
-        UNION
-        SELECT 'i9' AS pagetype,
-		pdfPageNumber
-        FROM
-            OPENJSON(@json2, '$.packageTrackingDetailsDto')
-            WITH
-            (
-                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
-            )
-		UNION
-        SELECT  'DD' AS pagetype,
-		pdfPageNumber
-        FROM
-            OPENJSON(@json2, '$.ddFormDto.directDeposits')
-			--with
-			--(
-			-- directDeposits NVARCHAR(MAX) '$.directDeposits' AS JSON
-			--)
-			--CROSS APPLY
-			--OPENJSON(directDeposits)
-			with
-			(
-			pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
-			);
+            );
 
 
         SET @k = @k + 1;
@@ -304,8 +280,8 @@ BEGIN
                END AS updatedEmployee,
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
-            JOIN #pdfPageNumber pdf
-                ON pdf.Id = emp.Id
+             JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id 
         WHERE emp.fileType IN ('I9','W4');
 
     END;
