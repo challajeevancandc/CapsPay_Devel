@@ -51,7 +51,7 @@ public interface TimecardDao {
 	
 	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser);
 
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId);
 	

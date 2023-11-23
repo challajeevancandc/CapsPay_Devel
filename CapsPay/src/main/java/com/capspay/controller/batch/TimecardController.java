@@ -270,19 +270,6 @@ public class TimecardController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 	
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> auditReport");
-		Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
-		if(!result.containsKey("ERROR") && result.containsKey("reportName")) {
-			File report = submitReportService.displayReport(result.get("reportName"), userId, response);
-			return new FileSystemResource(report);
-		} else {
-			throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
-		}
-	}
-	
 	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
@@ -291,19 +278,6 @@ public class TimecardController extends ErrorHandlingController {
 		FileSystemResource fileSystemResource = new FileSystemResource(report);
 		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
 		return fileSystemResource;
-	}
-	
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
-		logger.info("TimecardController -> getTargetBatchList");
-		try {
-			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, batchType, batchId);
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
 	}
 	
 	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -565,42 +539,6 @@ public class TimecardController extends ErrorHandlingController {
 			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-	}
-
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response)
-			throws Exception {
-		logger.info("TimecardController -> displayReport");
-		reportName = escapeHtml(reportName);
-		reportName = unescapeHtml(reportName);
-		final File report = submitReportService.displayReport(reportName, userId, response);
-		return new FileSystemResource(report);
-	}
-
-	@RequestMapping(value = "/timecardController/generateAllocationTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> generateAllocationTcReport(String params) throws Exception {
-		logger.info("TimecardController -> generateAllocationTcReport");
-		try {
-			params = escapeHtml(params);
-			params = unescapeHtml(params);
-			final Map<String, String> parameter = new ObjectMapper().readValue(params,
-					new TypeReference<Map<String, String>>() {
-					});
-			final Map<String, String> results = timecardService.generateTcReport(parameter);
-
-			if (results.containsKey("ERROR") && results.get("ERROR") != null) {
-				throw new Exception();
-			}
-
-			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
-				results.put("fileName", parameter.get("reportName"));
-			}
-			return results;
-		} catch (final Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -984,31 +922,6 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> moveTimecardsToOtherBatch");
-		String responce = "";
-		try {
-			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-	}
-
-
-	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> pointZeroReport");
-		final File report = submitReportService.pointZeroReport(batchId, response);
-		final FileSystemResource fileSystemResource = new FileSystemResource(report);
-		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
-		return fileSystemResource;
-	}
 
 	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
 	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
