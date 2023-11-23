@@ -304,14 +304,12 @@ public class ConsumerProcessService {
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
-				InvoiceGroup invoiceGroupData =null;
 				InvoiceGroup invoiceGroup =null;
-				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				invoiceGroupData.setIsNetCalcError(null);
-				invoiceGroupData.setIsInvoiceTotalMismatch(null);
-				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+				preInvoiceAuditDao.updateNetCalcError(invoiceGroupId, null);
+				preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId, null);
+			//	preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				commonDao.saveAPILog(methodName, "GTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "GTN", "invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
 				commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id in the GTN Process"+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				//logger.debug("Completed Update Invoice Process Status :" + invoiceGroupId);
@@ -344,14 +342,12 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
 				invoiceGroupId = preInvoice.getInvoiceGroupId();
-				InvoiceGroup invoiceGroupData =null;
 				InvoiceGroup invoiceGroup =null;
-				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				invoiceGroupData.setIsNetCalcError(null);
-				invoiceGroupData.setIsInvoiceTotalMismatch(null);
-				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+				preInvoiceAuditDao.updateNetCalcError(invoiceGroupId, null);
+				preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId, null);
+			//	preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				commonDao.saveAPILog(methodName, "RERUNGTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "RPT", "invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
 				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUserId());
 				//new dao call
 				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);				
@@ -386,14 +382,12 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
-				InvoiceGroup invoiceGroupData =null;
 				InvoiceGroup invoiceGroup =null;
-				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				invoiceGroupData.setIsNetCalcError(null);
-				invoiceGroupData.setIsInvoiceTotalMismatch(null);
-				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+				preInvoiceAuditDao.updateNetCalcError(invoiceGroupId, null);
+				preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId, null);
+			//	preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				commonDao.saveAPILog(methodName, "RERUNGTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "RERUNGTN", "invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
 				commonDao.saveAPILog(methodName, "RERUNGTN", "Invoice Group Id in the Rerun Process " + invoiceGroupId,  invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());

@@ -433,14 +433,14 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getNetCalcDetails", parameters);
 	}
 	
-	public void updateNetCalcError(Long invoiceGrpId, int flag) {
+	public void updateNetCalcError(Long invoiceGrpId, Integer flag) {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGrpId", invoiceGrpId);
 		parameters.put("flag", flag);
 		sessionTemplate.update("preInvoiceAuditSqlMap.updateNetCalcError", parameters);
 	}
 	
-	public void updateInvoiceTotalMismatch(Long invoiceGrpId, int flag) {
+	public void updateInvoiceTotalMismatch(Long invoiceGrpId, Integer flag) {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGrpId", invoiceGrpId);
 		parameters.put("flag", flag);
