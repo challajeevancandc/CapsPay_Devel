@@ -1,4 +1,4 @@
-STE Version: 2.73.14.0-2023-R10c
+STE Version: 2.74.13.0-2023-R11
 .NET Assemblies: 1.37.0.0
 checks.dll: 1.1.1
 cjson.dll: 2.1.1
@@ -10,7 +10,7 @@ https.lua: 1.0.0+1
 lbase64.dll: 1.0.1
 lfs.dll: 1.0.2
 lmd5.dll: 1.0.1
-location.db: 2023-R6
+location.db: 2023-R11
 logging.lua: 1.0.4
 lrex.dll: 2.9.1+1
 ltn12.lua: 1.0.0
