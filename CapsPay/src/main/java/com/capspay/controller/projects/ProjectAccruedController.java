@@ -170,12 +170,13 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 			//Write the workbook in file system
 			try {
-				if(!excelFile.exists() && !excelFile.isDirectory()) {
-					FileOutputStream out = new FileOutputStream(excelFile);
-					workbook.write(out);
-					out.close();
-				} 
-
+				if (!excelFile.isDirectory()) {
+					if (!excelFile.exists()) {
+						FileOutputStream out = new FileOutputStream(excelFile);
+						workbook.write(out);
+						out.close();
+					}
+				}
 			} catch (Exception e) {
 				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
