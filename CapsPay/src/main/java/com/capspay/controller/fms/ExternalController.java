@@ -22,7 +22,9 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.*;
+import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -150,22 +152,14 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
 import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
+import com.capspay.utils.ParamsEnum.GetReimbursementParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
-import com.capspay.utils.ProcessTypeEnum;
-import com.capspay.utils.ResponseList;
-import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
@@ -294,6 +288,9 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	HireLocationDao	hireLocationDao;
+
+	@Autowired
+	ExpenseDao expenseDao;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -5461,5 +5458,61 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 		}
 		return responseHireLocations;
+	}
+
+	@RequestMapping(value = "/externalController/getReimbursementsList", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody List<Map<String, Object>> getReimbursementsList(@RequestBody Map<String, Object> reimbursements)throws Exception {
+		List<Map<String, Object>> responseReimbursementsList = new ArrayList<Map<String, Object>>();
+		String errorMessage = null;
+		GetReimbursementParams[] valEnums = GetReimbursementParams.values();
+		Set<String> vals = reimbursements.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (GetReimbursementParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
+				}
+			}
+			if (!match) {
+				errorMessage = val + " is incorrect Parameter";
+				break;
+			}
+		}
+		PayrollInput payrollInput = new PayrollInput();
+		ObjectMapper mapper = new ObjectMapper();
+		String searchParam = null;
+		String source = null;
+		Integer updateUser = null;
+
+		if (errorMessage == null) {
+			try {
+				if(reimbursements.get(GetReimbursementParams.searchParam.toString())!=null){
+					searchParam = reimbursements.get(GetReimbursementParams.searchParam.toString()).toString();
+				}
+				updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
+				source = reimbursements.get(GetReimbursementParams.source.toString()).toString();
+			} catch (Exception e) {
+				errorMessage = "Incorrect values entered";
+			}
+		}
+		try {
+			payrollInput.setPayrollInput(mapper.writeValueAsString(reimbursements));
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType("reiembursement");
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
+
+			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
+			return responseReimbursementsList;
+
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
+		}
 	}
 } 

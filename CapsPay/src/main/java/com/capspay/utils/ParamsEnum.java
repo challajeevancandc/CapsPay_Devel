@@ -30,4 +30,8 @@ public enum ParamsEnum {
 		batchId, timecardHeaderIds, updateUser, source;
 	}
 
+	public enum GetReimbursementParams {
+		 searchParam, updateUser, source;
+	}
+
 }
