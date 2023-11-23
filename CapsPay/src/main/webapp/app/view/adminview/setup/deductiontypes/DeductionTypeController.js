@@ -110,9 +110,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 			Ext.Msg.alert('Warning', alertQueue.join('<br>')
 				, function (btn) {
 					if (btn === 'ok') {
-						me.initialValue_month ='';
-						me.initialValue_ytd ='';
-						alertQueue = []; // Clear the alert queue
 						// update the record
 						if (formFieldValues.deductionTypeId != null && formFieldValues.deductionTypeId != '') {
 							me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -121,6 +118,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 						}
 					}
 				}, this);
+			me.initialValue_month ='';
+			me.initialValue_ytd ='';
+			alertQueue = []; // Clear the alert queue
 			}else{
 			me.initialValue_month ='';
 			me.initialValue_ytd ='';
