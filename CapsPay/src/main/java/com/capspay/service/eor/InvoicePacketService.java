@@ -19,7 +19,5 @@ public interface InvoicePacketService {
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> map) throws Exception;
 
 
-	public	Map<String, FMSDataVO> processBatchEntryAudit(BatchAuditEntryDto batchAuditEntryDto, AuthResponse authResponse,
-			Map<String, FMSDataVO> responseMap) throws Exception;
 
 }

@@ -53,6 +53,7 @@ public class FileDataVO {
 	private MultipartFile file;
 	
 	private Map<String, Object> invoiceAuditMetadataMap;
+	private Map<String, Object> batchAuditMetadataMap;
 	private String batchEntryAuditMetadata;
 	private String clientBatchEntryAuditMetadata;
 	private String preInvoiceAuditMetadata;
@@ -461,5 +462,11 @@ public class FileDataVO {
 	}
 	public void setCostCodeFileRefId(String costCodeFileRefId) {
 		this.costCodeFileRefId = costCodeFileRefId;
+	}
+	public Map<String, Object> getBatchAuditMetadataMap() {
+		return batchAuditMetadataMap;
+	}
+	public void setBatchAuditMetadataMap(Map<String, Object> batchAuditMetadataMap) {
+		this.batchAuditMetadataMap = batchAuditMetadataMap;
 	}
 }

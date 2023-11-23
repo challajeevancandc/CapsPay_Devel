@@ -143,41 +143,7 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-				ArrayList<Integer> duplicateBae = new ArrayList<Integer>();
-				List<BatchAuditEntryDto> batchAuditEntryDto=invoiceDao.getBatchAuditEntryDetails(limit);			
-
-				for(BatchAuditEntryDto bae:batchAuditEntryDto) {
-
-					try {
-						if(bae.getInvoiceGroupId() != null) {
-							if(duplicateBae.contains(bae.getInvoiceGroupId().intValue())) {
-								continue;
-							} else {
-								duplicateBae.add(bae.getInvoiceGroupId().intValue());
-								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Started, Interval "+interval+"Iteration :"+bAEiterationCount);
-								map = invoicePacketService.processBatchEntryAudit(bae, authResponse, map);
-								commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "INVP-BAE Completed, Interval "+interval+"Iteration :"+bAEiterationCount);
-							}
-							bAEiterationCount++;
-						}
-
-					} catch (Exception e) {
-						commonDao.saveScheduleJobLog(bae.getInvoiceGroupId()+"", "BAE", "Exception Occured for "+bae.getInvoiceGroupId()+", Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-						if (e.getMessage() != null && !e.getMessage().isEmpty()) {
-							errorMessagesList.append(e.getMessage()).append(" \n");
-							ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
-							if (bae.getInvoiceGroupId() != null) {
-								fmsErrorLog.setKeyValue(String.valueOf(bae.getInvoiceGroupId()));
-							}
-							fmsErrorLog.setErrorMessage(e.getMessage());
-							fmsErrorLog.setDeleted(0);
-							fmsErrorLog.setUpdateDatetime(new Date());
-							submitReportService.saveErrorLogData(fmsErrorLog, scheduleJob);
-						}
-					}
-				
-				}
-			
+							
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");

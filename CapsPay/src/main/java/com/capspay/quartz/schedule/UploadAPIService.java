@@ -113,6 +113,7 @@ public class UploadAPIService {
 				throw new AuthenticationException();
 			}
 			String templateId = environment.getProperty("TEMPLATE_ID");
+			
 			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
 			}
@@ -129,7 +130,12 @@ public class UploadAPIService {
 		
 		// convert metadata map to string
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
-
+		//BatchEntry Audit MeataData prep
+		String baeTemplateID=environment.getProperty("BAE_TEMPLATE_ID");	
+		MetadataResponseVO bAEmetadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), baeTemplateID);
+		String batchAuditMetaStr=this.prepareMetadata(bAEmetadataResponseVO, fileDetails.getBatchAuditMetadataMap());
+		fileDetails.setBatchEntryAuditMetadata(batchAuditMetaStr);
+		
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 			String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
@@ -459,7 +465,7 @@ public class UploadAPIService {
 			// Uploading Batch entry audit file
 			 String batchEntryAuditFileId = null; 
 			 try {
-				 fileDataVO.setBatchEntryAuditMetadata(meta);
+				 //fileDataVO.setBatchEntryAuditMetadata(meta);
 
 				 if(fileDataVO.getBatchEntryFileRefId() == null) {
 					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
@@ -566,7 +572,7 @@ public class UploadAPIService {
 		String fileRefId = null;
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
-				fileDataVO.setTemplateId(environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"));
+				fileDataVO.setTemplateId(environment.getProperty("BAE_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
 				if("".equals(CommonUtil.nullCheck(invOrgID))) {
 					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", jobType, ApplicationConstants.ProjectORGID_Null);
