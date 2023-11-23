@@ -26,4 +26,8 @@ public enum ParamsEnum {
 		projectId, unionId, locationId, updateUser, source;
 	}
 
+	public enum CalculateTimecardParams {
+		batchId, timecardHeaderIds, updateUser, source;
+	}
+
 }

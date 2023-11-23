@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -61,12 +60,9 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
-import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.common.BatchResponse;
-import com.capspay.dto.common.CalculateTimecardDto;
 import com.capspay.dto.common.CalculateTimecardResponseDto;
 import com.capspay.dto.common.ComputeTimecardDetailsDto;
-import com.capspay.dto.common.ComputeTimecardDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.MoveTimecardResponseDto;
@@ -163,13 +159,13 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
 import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
-import com.capspay.utils.Sources;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
@@ -4348,56 +4344,91 @@ public class ExternalController extends ErrorHandlingController {
 
 		return moveTimecardResponseDto;
 	}
-		
-		@RequestMapping(value = "/fmsController/calculateTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody
-		CalculateTimecardResponseDto calculateTimecards(CalculateTimecardDto calculateTimecardDto) throws Exception {
-			PayrollInput payrollInput = new PayrollInput();
-			ObjectMapper mapper = new ObjectMapper();
-			CalculateTimecardResponseDto calculateTimecardResponse = new CalculateTimecardResponseDto();
-			try {
-				calculateTimecardDto = encodeClass(CalculateTimecardDto.class, calculateTimecardDto);
-				if ("".equals(CommonUtil.nullCheck(calculateTimecardDto.getSource()))
-						|| CommonUtil.nullCheck(calculateTimecardDto.getUpdateUser()) == 0
-						|| CommonUtil.nullCheck(calculateTimecardDto.getBatchId()) == 0
-						|| calculateTimecardDto.getComputeTimecards() == null
-						|| calculateTimecardDto.getComputeTimecards().size()==0) {
-					throw new Exception("batchId, source, updateUser and computeTimecards are required fields.");		
+
+	@RequestMapping(value = "/externalController/calculateTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody CalculateTimecardResponseDto calculateTimecards( @RequestBody Map<String, Object> calculateTimecards)throws Exception {
+		CalculateTimecardResponseDto calculateTimecardResponse = new CalculateTimecardResponseDto();
+		String errorMessage = null;
+		CalculateTimecardParams[] valEnums = CalculateTimecardParams.values();
+		Set<String> vals =  calculateTimecards.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (CalculateTimecardParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
 				}
-				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
-					if(CommonUtil.nullCheck(computeTc.getTimecardHeaderId())==0 || CommonUtil.nullCheck(computeTc.getIsCompute())==0) {
-						throw new Exception("computeTimeCards require timecardHeaderId and isCompute flag.");
-					}
-				}
-				payrollInput.setPayrollInput(mapper.writeValueAsString(calculateTimecardDto));
-				payrollInput.setPayrollInputSource(calculateTimecardDto.getSource());
-				payrollInput.setPayrollInputType("ComputeTimecard");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
-				
-				//Write Compute Logic here onwards
-				
-				List<ComputeTimecardDetailsDto> computedTc = new ArrayList<ComputeTimecardDetailsDto>();
-				for(ComputeTimecardDto computeTc : calculateTimecardDto.getComputeTimecards()) {
-					if(computeTc.getIsCompute()==1) {
-						ComputeTimecardDetailsDto computeTimecardDetails = new ComputeTimecardDetailsDto();
-						computeTimecardDetails = crewTimecardService.calculateTimecards(calculateTimecardDto.getBatchId(), computeTc.getTimecardHeaderId(), calculateTimecardDto.getUpdateUser());
-						computedTc.add(computeTimecardDetails);
-					}
-				}
-				
-				calculateTimecardResponse.setIsSuccess(1);
-				calculateTimecardResponse.setMessage("Timecard Computed successfully");
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
-			}catch (Exception e) {
-				calculateTimecardResponse.setIsSuccess(0);
-				calculateTimecardResponse.setMessage(e.getMessage());
-				payrollInput.setException(e.getMessage());
 			}
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,calculateTimecardDto.getUpdateUser());
-			return calculateTimecardResponse;
+			if (!match){
+				errorMessage = val +" is incorrect Parameter";
+				break;
+			}
 		}
+		StringBuilder timecards = new StringBuilder();
+		StringBuilder msg = new StringBuilder();
+		PayrollInput payrollInput = new PayrollInput();
+		ObjectMapper mapper = new ObjectMapper();
+		List<Long> timecardHeaderIds = null;
+		Long batchId = null;
+		String source = null;
+		Integer updateUser = null;
+
+		if(errorMessage==null) {
+			try{
+				timecardHeaderIds = (List<Long>) calculateTimecards.get(CalculateTimecardParams.timecardHeaderIds.toString());
+				batchId = ((Integer) calculateTimecards.get(CalculateTimecardParams.batchId.toString())).longValue();
+				updateUser = (Integer) calculateTimecards.get(CalculateTimecardParams.updateUser.toString());
+				source = calculateTimecards.get(CalculateTimecardParams.source.toString()).toString();
+			}catch (Exception e) {
+				errorMessage = "Incorrect values entered";
+			}
+		}
+		try {
+			payrollInput.setPayrollInput(mapper.writeValueAsString(calculateTimecards));
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType("MoveTimecard");
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+			if(errorMessage!=null){
+				throw new Exception(errorMessage);
+			}
+			if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
+					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+
+				throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+
+			}
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
+
+			for (int i = 0; i < timecardHeaderIds.size(); i++) {
+				timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+			}
+
+			Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
+			if (count != timecardHeaderIds.size()) {
+				throw new Exception("No's of timecard is not matching in the given batch");
+			}
+			calculateTimecardResponse.setIsSuccess(1);
+			calculateTimecardResponse.setMessage("Timecard calculated successfully");
+
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
+
+		} catch (Exception e) {
+			calculateTimecardResponse.setIsSuccess(0);
+			payrollInput.setException(e.getMessage());
+			calculateTimecardResponse.setMessage("Timecard calculation failed");
+			payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
+		}
+		if(payrollInput.getPayrollInputId()!=null) {
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+		}
+
+		return calculateTimecardResponse;
+	}
 		
 		@RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
