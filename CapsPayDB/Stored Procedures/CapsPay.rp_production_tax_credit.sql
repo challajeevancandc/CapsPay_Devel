@@ -908,7 +908,7 @@ AS
            csex           VARCHAR(1000) NULL,
            caddress       VARCHAR(1000) NULL,
            cmarry         VARCHAR(1000) NULL,
-           nsallow        NUMERIC(2, 0) NULL,
+           nsallow        NUMERIC(5, 0) NULL,
            cempname       VARCHAR(1000) NULL,
            cworkstate     CHAR(2) NULL,
            cresstate      CHAR(2) NULL,
