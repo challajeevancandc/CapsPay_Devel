@@ -354,4 +354,20 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 		WHERE t1.Timecard_Header_Id=#{timecardHeaderId} 
 		AND t1.Is_Deleted=0 AND t2.Expense_Code = 'MIL')
 	</select>
+
+	<select id="getReimbursementsList" parameterType="java.lang.String" resultType="java.util.Map">
+		SELECT Expense_Definition_Id AS reimbursementId,
+			   Expense_Description AS reimbursementDescription,
+			   Is_taxable AS isTaxable
+		FROM CapsPay.As_Expense_Definition WITH (NOLOCK)
+		WHERE is_deleted = 0
+		  AND
+			(
+			Expense_Description LIKE '%' + #{searchString} + '%'
+		   OR Expense_Name LIKE '%' + #{searchString} + '%'
+		   OR #{searchString} IS NULL
+			)
+		  AND is_active = 1
+		ORDER BY Expense_Name
+	</select>
 </mapper>
