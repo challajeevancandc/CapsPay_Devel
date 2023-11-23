@@ -142,7 +142,7 @@
 		},
 	onAmountChange : function(field, newVal, oldVal){
 		var me = this;
-		var dif = newVal - oldVal;
+		var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
 		if(me.count == 0){
 			me.newNetAmount = me.netAmount - dif ;
 		    me.count =1 ;
