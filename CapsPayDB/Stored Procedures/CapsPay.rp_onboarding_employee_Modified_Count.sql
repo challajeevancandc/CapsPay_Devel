@@ -317,10 +317,6 @@ BEGIN
         DECLARE @newEmployee INT;
         DECLARE @updatedEmployee INT;
 
-        SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
-        FROM #emp_list
-		WHERE fileType IN ('I9','W4');
-
         SELECT @newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
         WHERE eorEmployeeId IS NULL AND isSkipped = 0
@@ -336,9 +332,12 @@ BEGIN
             FROM #emp_list emp
             WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
         ) a;
+
+		  SELECT @totalOnboardedEmployees = ISNULL(@newEmployee,0) + ISNULL(@updatedEmployee,0)
+
         SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
-               @newEmployee AS newEmployee,
-               @updatedEmployee AS updatedEmployee
+               ISNULL(@newEmployee,0) AS newEmployee,
+               ISNULL(@updatedEmployee,0) AS updatedEmployee
 			   FROM #emp_list
 			   WHERE fileType IN ('I9','W4')
     END;

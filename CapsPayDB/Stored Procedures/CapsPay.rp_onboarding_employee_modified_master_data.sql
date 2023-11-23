@@ -282,9 +282,8 @@ BEGIN
 		CurrentfieldValue  AS currentfieldValue,
 		PreviousfieldValue AS previousfieldValue
 		FROM #modifications_DDform
-		ORDER BY ssn,
-		TableName,
-		modifiedFieldName
+		ORDER BY lastName,
+		firstName
 		END;
 		ELSE IF (@P_OutPut=2)
         BEGIN
@@ -3104,7 +3103,8 @@ BEGIN
 		       PreviousfieldValue AS previousFieldValue
 		FROM #modifications_w4fed
 		) AS a
-		ORDER BY a.ssn,a.tableName
+		ORDER BY lastName,
+		firstName
 
 	END;
 	IF (@P_OutPut=3)
@@ -3422,9 +3422,8 @@ BEGIN
 		CurrentfieldValue  AS currentfieldValue,
 		PreviousfieldValue AS previousfieldValue
 		FROM #modifications_w9form
-		ORDER BY ssn,
-		TableName,
-		modifiedFieldName;
+		ORDER BY lastName,
+		firstName
 
 	END;
 
