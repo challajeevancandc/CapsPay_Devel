@@ -46,12 +46,20 @@
 		
 	onClearBtnClick : function (){
 		var me = this;
+		var netAmountOnClear = null;
 		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
 		for (var i=0;i<gridStore.length;i++){
 			if(gridStore.getAt(i).data.taxOverrideAmount !=null){
-			   gridStore.getAt(i).set('taxOverrideAmount',null);
+				netAmountOnClear = netAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount;
+			    gridStore.getAt(i).set('taxOverrideAmount',null);
 			}
-		}	
+		}	if(me.count == 0){
+			me.newNetAmount = me.netAmount + netAmountOnClear;
+			count++;
+		}else{
+			me.newNetAmount = me.newNetAmount + netAmountOnClear;
+		}
+		me.lookupReference('netAmount').setValue(me.newNetAmount);
 	},
 		
 	  onRefreshBtnClick : function(){
