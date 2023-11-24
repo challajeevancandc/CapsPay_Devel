@@ -1013,7 +1013,8 @@ public class TimecardController extends ErrorHandlingController {
 //				if(result.toString().matches(pattern)){
 //					throw new Exception("Invalid file name");
 //				}
-				URL linkFile = new URL(escapeHtml(result));
+
+				URL linkFile = new URL(result);
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
 				FileOutputStream fos = new FileOutputStream(resFile);
