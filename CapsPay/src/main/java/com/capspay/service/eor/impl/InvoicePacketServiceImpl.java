@@ -279,17 +279,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 					authResponse = commonController.fmsAuthentication("processInvoicePacket","");
 				}
-	//			logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
-				commonDao.saveScheduleJobLog(paramId, jobType, "invoice upload call starts");
-				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
+				
 				//Batch Cover sheet upload 
 				try {
 					this.uploadBatchCoverSheet(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse,preInvoiceAuditDto);
 				}catch(Exception e) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Batch Cover Sheet upload failed");
 				}
-				
-	
 				//Start file Upload to FMS
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
