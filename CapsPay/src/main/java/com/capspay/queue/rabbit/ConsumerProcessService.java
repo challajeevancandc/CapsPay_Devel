@@ -35,6 +35,7 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
