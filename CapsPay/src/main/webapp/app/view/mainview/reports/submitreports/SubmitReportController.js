@@ -321,7 +321,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceReportValue : me.tempParamList[num2].get('sourceReportValue'),
 					reportCode : me.tempParamList[num2].get('reportCode'),
 					reportId : me.tempParamList[num2].get('reportId'),
-					parameterId: me.tempParamList[num1].get('parameterId'),
+					parameterId: me.tempParamList[num2].get('parameterId'),
 					filter : me.tempParamList[num2].get('filter'),
 					searchValue : selectedClients,
 					eorId : Helper.getEorId()
