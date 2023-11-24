@@ -2220,7 +2220,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(eorEmployeeDataDto.getLastName().length()>45){
 				throw new Exception("Last name cannot be more than 45 characters");
 			}
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 3 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 1) {
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 3 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 1) {
 				throw new Exception("Not valid eor");
 			}
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {

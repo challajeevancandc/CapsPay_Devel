@@ -4104,6 +4104,7 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
 				draftEmployeeResponse.put("isSuccess", "1");
 				draftEmployeeResponse.put("message","Draft Employee Created Successfully");
+				draftEmployeeResponse.put("eorId",eorEmployeeDataDto.getEorId().toString());
 				draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId().toString());				
 				return draftEmployeeResponse;
 			} catch (Exception e) {
