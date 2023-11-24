@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count]
+CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count] 
     @P_Batch_Id BIGINT,
     @P_Employee_Type INT, --0 -Onboarding Employess,1-Direct Depostit Employees, 2 --W9 Employee 
     @P_Output_Id INT
@@ -386,7 +386,7 @@ BEGIN
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
-                ON  emp.fileType=pdf.pagetype
+                ON  emp.fileType=pdf.filetype
         WHERE emp.fileType = 'DD';
 
     END;
