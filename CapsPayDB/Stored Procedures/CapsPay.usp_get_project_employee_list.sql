@@ -83,19 +83,19 @@ BEGIN
                      AND
                      (
                          @P_First_Name IS NULL
-                         OR (clemp.First_Name = @P_First_Name)
+                         OR (clemp.First_Name LIKE CONCAT('%', @P_First_Name, '%'))
                      )
                      AND
                      (
                          @P_Last_Name IS NULL
-                         OR (clemp.Last_Name = @P_Last_Name)
+                         OR (clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%'))
                      )
                      AND
                      (
                          @j = 0
                          OR
                          (
-                             clemp.Last_Name = @P_Last_Name
+                             clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%')
                              AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
                          )
                      )
