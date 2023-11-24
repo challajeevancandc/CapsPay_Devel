@@ -288,12 +288,12 @@ BEGIN
 		  SET ig.Is_Invoice_Total_Mismatch=0
 		   FROM CapsPay.Pr_Invoice_Group ig
 		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id AND ig.Is_Deleted=0
-		  AND NOT EXISTS
-		  (
-		  SELECT DISTINCT t1.Invoice_Group_Id
-        FROM #tmpresult t1
-		WHERE t1.Invoice_Group_Id=ig.Invoice_Group_Id
-		  )
+		--  AND NOT EXISTS
+		--  (
+		--  SELECT DISTINCT t1.Invoice_Group_Id
+  --      FROM #tmpresult t1
+		--WHERE t1.Invoice_Group_Id=ig.Invoice_Group_Id
+		--  )
 
         COMMIT TRANSACTION Invoice_Group_Totals;
     END TRY
