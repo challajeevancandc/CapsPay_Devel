@@ -5434,7 +5434,6 @@ public class ExternalController extends ErrorHandlingController {
 				break;
 			}
 		}
-		PayrollInput payrollInput = new PayrollInput();
 		ObjectMapper mapper = new ObjectMapper();
 		Integer clientId = null;
 		Integer projectId = null;
@@ -5455,12 +5454,6 @@ public class ExternalController extends ErrorHandlingController {
 			}
 		}
 		try {
-			payrollInput.setPayrollInput(mapper.writeValueAsString(hireLocation));
-			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("MoveTimecard");
-			payrollInput.setIsErrored(0);
-			payrollInput.setIsProcessed(0);
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			if (errorMessage != null) {
 				throw new Exception(errorMessage);
 			}
@@ -5474,14 +5467,10 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			clientId = projectDao.getClientIdByProjectId(projectId);
 			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, lcoationId, unionId);
-			payrollInput.setPayrollInputSent(mapper.writeValueAsString(responseHireLocations));
 
 		} catch (Exception e) {
-			payrollInput.setException(e.getMessage());
-			payrollInput.setPayrollInputSent(mapper.writeValueAsString(e.getMessage()));
-		}
-		if (payrollInput.getPayrollInputId() != null) {
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			logger.info("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
 		}
 		return responseHireLocations;
 	}
