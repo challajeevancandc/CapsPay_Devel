@@ -100,7 +100,7 @@ public class FMSAPIRequestUtil {
 			.addParameter("templateId", environment.getProperty("BAE_TEMPLATE_ID"))
 			.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
-			.addParameter("filekey", fileDataVO.getFileRefId());
+			.addParameter("filekey", fileDataVO.getBatchEntryFileRefId());
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("metadefender", "bypass");
