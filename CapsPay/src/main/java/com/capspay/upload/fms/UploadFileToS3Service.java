@@ -135,11 +135,10 @@ public class UploadFileToS3Service {
 				CloseableHttpResponse response = httpclient.execute(putreq);
 				
 				int status  = response.getStatusLine().getStatusCode();
-				commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 - Status: "+status);
 				if(status == 200 ) {
 					return true;
 				} else {
-					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status);
+					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status+" and the reason ::: "+response.getStatusLine().getReasonPhrase());
 					return false;
 				}
 			} 
