@@ -31,7 +31,7 @@ AS
            category_name      VARCHAR(60),
            category           SMALLINT,
            category_order     SMALLINT,
-           fee_type           VARCHAR(10),
+           fee_type           VARCHAR(20),
            item_description   VARCHAR(100),
            state              VARCHAR(20),
            union_id           VARCHAR(20),
