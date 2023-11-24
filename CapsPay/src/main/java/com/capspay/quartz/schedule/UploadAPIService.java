@@ -99,6 +99,7 @@ public class UploadAPIService {
 			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
 		
 		MetadataResponseVO metadataResponseVO = null;
+
 		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
 		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
 		FMSDataVO fmsDataVo = null;
@@ -130,11 +131,7 @@ public class UploadAPIService {
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		}
-		//BatchEntry Audit MeataData prep
-		String baeTemplateID=environment.getProperty("BAE_TEMPLATE_ID");	
-		MetadataResponseVO bAEmetadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), baeTemplateID);
-		String batchAuditMetaStr=this.prepareMetadata(bAEmetadataResponseVO, fileDetails.getBatchAuditMetadataMap());
-		fileDetails.setBatchEntryAuditMetadata(batchAuditMetaStr);
+
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 			String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
@@ -434,7 +431,7 @@ public class UploadAPIService {
 				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 				if(fileRefId!=null) {
 					fileDataVO.setFileRefId(fileRefId);
-					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Completed");
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Completed : & refId :"+fileRefId);
 				}else {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet File refrenceId is null");
 				}
@@ -452,7 +449,7 @@ public class UploadAPIService {
 					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
 					if(costCodeAuditFileId!=null) {
 						fileDataVO.setCostCodeFileRefId(costCodeAuditFileId);
-						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed: & refId :"+costCodeAuditFileId);
 					}else {
 						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File refrenceId is null");
 					}
@@ -470,11 +467,17 @@ public class UploadAPIService {
 				 //fileDataVO.setBatchEntryAuditMetadata(meta);
 
 				 if(fileDataVO.getBatchEntryFileRefId() == null) {
+						//BatchEntry Audit MeataData prep
+					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit Metadata preparetion");
+						String baeTemplateID=environment.getProperty("BAE_TEMPLATE_ID");	
+						MetadataResponseVO bAEmetadataResponseVO = getTenantMetadata(fileDataVO.getToken(), baeTemplateID);
+						String batchAuditMetaStr=this.prepareMetadata(bAEmetadataResponseVO, fileDataVO.getBatchAuditMetadataMap());
+						fileDataVO.setBatchEntryAuditMetadata(batchAuditMetaStr);
 					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
-					 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+					 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, fileDataVO.getBatchAuditMetadataMap());
 					 if(batchEntryAuditFileId!=null) {
 						 fileDataVO.setBatchEntryFileRefId(batchEntryAuditFileId);
-						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed: & refId :"+batchEntryAuditFileId);
 					 }else {
 						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File refrenceId is null"); 
 					 }
@@ -489,11 +492,11 @@ public class UploadAPIService {
 			 
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
-				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
-				commonDao.saveScheduleJobLog(paramId, jobType, "invoice-fileRefId-"+fileRefId);
+				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileDataVO.getFileRefId(), fileDataVO.getBatchEntryFileRefId(), fileDataVO.getCostCodeFileRefId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "invoice-fileRefId : "+fileDataVO.getFileRefId());
 				return fileRefId;
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "cost code-fileRefId-"+costCodeAuditFileId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "cost code-fileRefId : "+fileDataVO.getCostCodeFileRefId());
 				return costCodeAuditFileId;
 			}
 		} else {
