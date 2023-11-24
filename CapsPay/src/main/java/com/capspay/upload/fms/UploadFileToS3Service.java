@@ -233,10 +233,14 @@ public class UploadFileToS3Service {
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started");
+				commonDao.saveScheduleJobLog(paramId, jobType, "One invoice meta data :::"+fileDataVO.getInvoiceAuditMetadataMap()+" &&&  invoice meta data :::"+fileDataVO.getBatchEntryAuditMetadata());
+				
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload to FMS Request Completed");
 			}else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started");
+
+				commonDao.saveScheduleJobLog(paramId, jobType, "Two invoice meta data :::"+fileDataVO.getInvoiceAuditMetadataMap()+" &&&  invoice meta data :::"+fileDataVO.getBatchEntryAuditMetadata());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed");
 			}
