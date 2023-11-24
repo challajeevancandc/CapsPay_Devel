@@ -155,7 +155,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
-				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 					if (result < 0) {
 						isFringeError = true;

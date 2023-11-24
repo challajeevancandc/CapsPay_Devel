@@ -720,7 +720,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 					codRule = loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i);
 					htgDetails.getCodRules().put(tcd.getGridDate(), codRule);
-					
+
 					// Load COD Rule for next day if time card is not One Day SAG
 					if (!tch.getTimecardTypeId().equals(1) && htgDetails.getTimecardTypeId() != 1 && i < 6) {
 						HtgCodRule codNextDayRule = loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1);
@@ -1110,7 +1110,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
 								htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i, htgLog);
 
-								if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
+								if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1) && !tch.getTimecardDayList().isEmpty()) {
 									List<TimecardGrossDto> grossList = tch.getTimecardDayList().get(0).getTimecardGrossList();
 									if (grossList != null && !grossList.isEmpty()) {
 										originalTch.getTimecardDayList().get(0).setTimecardGrossList(grossList);
