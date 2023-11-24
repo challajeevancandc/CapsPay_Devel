@@ -24,7 +24,7 @@ public class FileDataVO {
 	private Integer projectOrganizationEditsId;
 	private Integer projectOrganizationInvoicesId;
 	
-	
+	private String reportName;
 	private String ssn;
 	private String firstName;
 	private String lastName;
@@ -468,5 +468,11 @@ public class FileDataVO {
 	}
 	public void setBatchAuditMetadataMap(Map<String, Object> batchAuditMetadataMap) {
 		this.batchAuditMetadataMap = batchAuditMetadataMap;
+	}
+	public String getReportName() {
+		return reportName;
+	}
+	public void setReportName(String reportName) {
+		this.reportName = reportName;
 	}
 }
