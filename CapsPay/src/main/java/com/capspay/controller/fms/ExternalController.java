@@ -5501,11 +5501,10 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = val + " is incorrect Parameter";
+				errorMessage = "Incorrect Parameter";
 				break;
 			}
 		}
-		PayrollInput payrollInput = new PayrollInput();
 		ObjectMapper mapper = new ObjectMapper();
 		String searchParam = null;
 		String source = null;
@@ -5523,21 +5522,14 @@ public class ExternalController extends ErrorHandlingController {
 			}
 		}
 		try {
-			payrollInput.setPayrollInput(mapper.writeValueAsString(reimbursements));
-			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("reiembursement");
-			payrollInput.setIsErrored(0);
-			payrollInput.setIsProcessed(0);
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			if (errorMessage != null) {
 				throw new Exception(errorMessage);
 			}
-
 			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
 			return responseReimbursementsList;
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			logger.info("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 	}
