@@ -5518,7 +5518,7 @@ public class ExternalController extends ErrorHandlingController {
 			return responseReimbursementsList;
 
 		} catch (Exception e) {
-			logger.info("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 	}
