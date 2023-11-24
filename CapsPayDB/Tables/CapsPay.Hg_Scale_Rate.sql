@@ -23,10 +23,10 @@ CREATE TABLE [CapsPay].[Hg_Scale_Rate]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Presumed_Salary] [BIT]  NULL CONSTRAINT [DF_Hg_Scale_Rate_Is_Presumed_Salary] DEFAULT ((0)),
 [Presumed_Salary] [decimal] (9, 2) NULL
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Hg_Scale_Rate] PRIMARY KEY CLUSTERED
 (
 	[Scale_Rate_Id] ASC
