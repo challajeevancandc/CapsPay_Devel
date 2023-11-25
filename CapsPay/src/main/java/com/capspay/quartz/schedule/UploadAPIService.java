@@ -127,10 +127,9 @@ public class UploadAPIService {
 			fmsDataVo = responseMap.get("FMS-DATA");
 		}
 		String metadataStr="";
-		if(metadataResponseVO !=null) {
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		metadataStr = this.prepareMetadata(metadataResponseVO, map);
-		}
+		
 
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
@@ -409,7 +408,7 @@ public class UploadAPIService {
 			}
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
-			
+			commonDao.saveScheduleJobLog(paramId, jobType, "INVOCIE META :::::  "+meta);
 			// Upload Batch Cover Sheet
 			if(fileDataVO.getFileName().startsWith("Batch Cover Sheet")){
 				String batchCoverSheetRefId = null;
@@ -576,6 +575,7 @@ public class UploadAPIService {
 		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadBatchEntryAuditFile STARTS");
 		//LOGGER.debug("Inside uploadBatchEntryAuditFile method ");
 		String fileRefId = null;
+		fileDataVO.setReportName("BATCHAUDIT");
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
 				fileDataVO.setTemplateId(environment.getProperty("BAE_TEMPLATE_ID"));
