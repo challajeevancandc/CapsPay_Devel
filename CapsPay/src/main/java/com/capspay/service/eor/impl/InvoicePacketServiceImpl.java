@@ -451,6 +451,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(obj.get("JOB_ID") != null) {
 				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getProjectId()); // job id
 			}
+			if(obj.get("Job_Number") != null) {
+				map.put(obj.get("Job_Number").toString(), preInvoiceAuditDto.getProjectId()); // job id
+			}
 			if(obj.get("INVOICE_DATE") != null) {
 				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
 			}
@@ -462,7 +465,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					studioPlusMap.put("MetaAttributes", metaAttributes);
 			}if(obj.get("BATCH") != null) {
 				map.put(obj.get("BATCH").toString(), preInvoiceAuditDto.getBatchId());
-				studioPlusMap.put("MetaAttributes", metaAttributes);
 			}
 			if(obj.get("OFC_ID") != null) {
 				map.put(obj.get("OFC_ID").toString(), preInvoiceAuditDto.getOfficeId());
@@ -585,6 +587,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		
 		String paramId=fileDetailsVo.getInvoiceGroupId()+"";
 		commonDao.saveScheduleJobLog(paramId, jobType, "upload batch cover sheet funtion STARTS");
+		
+		String invCustNbr=preInvoiceAudit.getAmcustomerNumber();
+		String batchList=preInvoiceAudit.getBatchList();
+		Integer offcId=preInvoiceAudit.getOfficeId();
+		Integer projId=preInvoiceAudit.getProjectId();
+		Long batchIdd=preInvoiceAudit.getBatchId();
+		
 		FileDataVO fileDetails = new FileDataVO();
 		BeanUtils.copyProperties(fileDetails, fileDetailsVo);
 			
@@ -658,8 +667,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetails.setFileName(StringEscapeUtils.escapeHtml(fileName));
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
-			
+			commonDao.saveScheduleJobLog(paramId, jobType, "amCustnbr::: "+preInvoiceAudit.getAmcustomerNumber()+
+					" & batchList :::: "+preInvoiceAudit.getBatchList()+
+					" & batchID :::: "+preInvoiceAudit.getBatchId()+				
+					" & officeId ::: "+preInvoiceAudit.getOfficeId()+
+					" & projectId ::: "+preInvoiceAudit.getProjectId()
+					);
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
+			preInvoiceAuditDto.setAmcustomerNumber(invCustNbr);
+			preInvoiceAuditDto.setBatchList(batchList);
+			preInvoiceAuditDto.setBatchId(batchIdd);
+			preInvoiceAuditDto.setOfficeId(offcId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml("Upload Started for batch ")+StringEscapeUtils.escapeHtml(batchId));
