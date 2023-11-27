@@ -407,7 +407,7 @@ public class UploadAPIService {
 			//INVOICE MeataData prep
 		 commonDao.saveScheduleJobLog(paramId, jobType, "Upload INVOICE Metadata preparetion");
 			String invcTemplateID=environment.getProperty("INVOICE_TEMPLATE_ID");	
-			MetadataResponseVO invcmetadataResponseVO = getTenantMetadata(fileDataVO.getToken(), invcTemplateID);
+			MetadataResponseVO invcmetadataResponseVO = getTenantMetadata(token, invcTemplateID);
 			String invcMetaStr=this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
 			fileDataVO.setTemplateId(invcTemplateID);
 			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
