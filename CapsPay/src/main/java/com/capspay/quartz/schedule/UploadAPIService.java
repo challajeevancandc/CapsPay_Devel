@@ -127,6 +127,10 @@ public class UploadAPIService {
 			fmsDataVo = responseMap.get("FMS-DATA");
 		}
 		String metadataStr="";
+		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+		String	invcTemplateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), invcTemplateId);
+		}
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		
