@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-	 @P_Invoice_Group_Id BIGINT,
+	@P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -700,36 +700,36 @@ IF ISNULL(@P_User_Id,0)=0
     )
 
 
+    IF (EXISTS
+    (
+        SELECT DISTINCT
+               tmp.invoiceGroupId
+        FROM #tmpResults tmp
+        WHERE tmp.invoiceGroupId = @P_Invoice_Group_Id
+    )
+       )
+    BEGIN
+        UPDATE ig
+        SET ig.is_net_calc_error = 1
+        FROM CapsPay.Pr_Invoice_Group ig
+        WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    END;
+    ELSE
+    BEGIN
+        UPDATE ig
+        SET ig.is_net_calc_error = 0
+        FROM CapsPay.Pr_Invoice_Group ig
+        WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    END;
 
-	UPDATE ig
-	SET ig.is_net_calc_error=1
-	FROM CapsPay.Pr_Invoice_Group ig
-	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
-	AND EXISTS
-		  (
-		  SELECT 1
-        FROM #tmpResults t1
-		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
-		  )
-
-	UPDATE ig
-	SET ig.is_net_calc_error=0
-	FROM CapsPay.Pr_Invoice_Group ig
-	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
-	AND NOT EXISTS
-		  (
-		  SELECT 1
-        FROM #tmpResults t1
-		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
-		  )
 	COMMIT TRANSACTION Net_calc_Error;
 	
-         END TRY
-         BEGIN CATCH
-			 ROLLBACK TRANSACTION preDelete;
-             ROLLBACK TRANSACTION Net_calc_Error;
-             THROW;
-         END CATCH;
+    END TRY
+    BEGIN CATCH
+	     ROLLBACK TRANSACTION preDelete;
+         ROLLBACK TRANSACTION Net_calc_Error;
+         THROW;
+    END CATCH;
 
 	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
 	(
