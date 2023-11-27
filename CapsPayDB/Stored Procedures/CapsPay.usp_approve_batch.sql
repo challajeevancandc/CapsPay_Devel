@@ -894,30 +894,14 @@ AS
                                                    AND etype.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0;
-
-		IF EXISTS  (SELECT 1
-		FROM #tmp_Is_Allowed_For_Corp 
-	  WHERE Is_Allowed_For_Corp=0
-
-		)
-		BEGIN 
-            INSERT INTO @V_Error_Msg
+ 
+       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
                  Compute_Msg,
                  0
       FROM  #tmp_Is_Allowed_For_Corp
 	  WHERE Is_Allowed_For_Corp=0
-      IF EXISTS (SELECT 1
-                 FROM   @V_Error_Msg
-                 WHERE  iswarning = 0)
-        BEGIN
-            SELECT error_message
-            FROM   @V_Error_Msg;
-     
-        END;
-			 END 
-			 ELSE
-			 BEGIN
+			 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
                  CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
@@ -945,8 +929,13 @@ AS
 	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
 	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 )
 
+	  IF EXISTS  (SELECT 1
+		FROM #tmp_Is_Allowed_For_Corp 
+	  WHERE Is_Allowed_For_Corp=0
 
-      IF EXISTS (SELECT 1
+		)
+		      
+    IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
                  WHERE  iswarning = 0)
         BEGIN
@@ -955,7 +944,7 @@ AS
 
             RETURN;
         END;
-		  END 
+		   
       INSERT INTO @V_Error_Msg
       SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
              0
