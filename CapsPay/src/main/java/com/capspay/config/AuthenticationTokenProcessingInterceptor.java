@@ -71,8 +71,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/auth")) {
 			boolean isSecured = false;
 
-			//Validating ETC and Venue interface API's
-			Boolean apiAuthStatus = this.validateAPIFromEtcVenue(request, response);
+			//Validating API's
+			Boolean apiAuthStatus = this.validateAPITokens(request, response);
 			if(apiAuthStatus != null) {
 				return apiAuthStatus;
 			}
@@ -323,7 +323,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	 * @throws ParseException
 	 * @throws IOException
 	 */
-	private Boolean validateAPIFromEtcVenue(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
+	private Boolean validateAPITokens(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
 		if(request.getRequestURL().toString().contains("/venueInterfaceController/")
 				|| request.getRequestURL().toString().contains("/etcController/")
 				|| request.getRequestURL().toString().contains("/eorEmployeeController/getPSDCode")
@@ -343,7 +343,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
 			if(minutes >= 240) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(401, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} else {
 				return true;
