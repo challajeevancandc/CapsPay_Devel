@@ -1182,7 +1182,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 		TaxOverride taxOverride  = new TaxOverride();
 		PaySheet paySheet = new PaySheet();
-		if(taxOverrideDto.get(0).getPaySheetId() != null){
+		if(taxOverrideDto.get(0).getPaySheetId() != null && taxOverrideDto.get(0).getPaySheetId() != 0){
 			paySheet = getEntityById(PaySheet.class, taxOverrideDto.get(0).getPaySheetId());
 			paySheet.setNetAmount(taxOverrideDto.get(0).getNetAmount());
 		}
