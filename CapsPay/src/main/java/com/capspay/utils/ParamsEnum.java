@@ -33,5 +33,8 @@ public enum ParamsEnum {
 	public enum GetReimbursementParams {
 		 searchParam, updateUser, source;
 	}
+	public enum GetWorkZoneWorkStatusParams {
+		projectId, unionId, updateUser, source;
+	}
 
 }

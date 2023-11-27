@@ -361,5 +361,15 @@ WHERE proj.Project_Id = #{projectId}
 		AND Is_Deleted = 0;
 	</select>
 
+	<select id="getContractTypeByProjectId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT ISNULL(ct.Contract_Type, '') AS contractType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+		ON proj.contract_type_id = ct.contract_type_id
+			AND ct.is_deleted = 0
+		WHERE proj.is_deleted = 0
+		  AND proj.project_id = #{projectId};
+	</select>
+
 </mapper>
 

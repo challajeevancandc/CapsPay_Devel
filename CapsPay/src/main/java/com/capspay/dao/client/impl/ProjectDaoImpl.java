@@ -458,4 +458,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer getClientIdByProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.getClientIdByProjectId",projectId);
 	}
+
+	@Override
+	public String getContractTypeByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
+	}
 }
