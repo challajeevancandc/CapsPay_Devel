@@ -50,10 +50,10 @@ BEGIN
                   AND frl.Process_Type NOT LIKE ('%DD Skipped%')
                   AND frl.Process_Type NOT LIKE ('%DD Completed%')
                   AND frl.Process_Type NOT LIKE ('%W9 Create Comments%')
-                  AND frl.Process_Type NOT LIKE ('%W9 Is Skipped For Create:%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Create Skipped:%')
                   AND frl.Process_Type NOT LIKE ('%W9 Create Validation%')
                   AND frl.Process_Type NOT LIKE ('%W9 Update Comments%')
-                  AND frl.Process_Type NOT LIKE ('%W9 Is Skipped For Update:%')
+                  AND frl.Process_Type NOT LIKE ('%W9 Update Skipped:%')
 				  AND frl.Process_Type NOT LIKE ('%W9 Update Validation%')
                   ))
         SELECT fl.Upload_File_Name AS Upload_File_Name,
@@ -169,10 +169,10 @@ BEGIN
               AND
               (
                   fl.Process_Type LIKE ('%W9 Create Comments%')
-                  OR fl.Process_Type LIKE ('%W9 Is Skipped For Create:%')
+                  OR fl.Process_Type LIKE ('%W9 Create Skipped:%')
                   OR fl.Process_Type LIKE ('%W9 Create Validation%')
                   OR fl.Process_Type LIKE ('%W9 Update Comments%')
-                  OR fl.Process_Type LIKE ('%W9 Is Skipped For Update:%')
+                  OR fl.Process_Type LIKE ('%W9 Update Skipped:%')
 				  OR fl.Process_Type LIKE ('%W9 Update Validation%')
               );
 
