@@ -5539,11 +5539,11 @@ public class ExternalController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "/externalController/getWorkZoneWorkStatusByParams", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, Object> getWorkZoneWorkStatusByParams(@RequestBody Map<String, Object> reimbursements)throws Exception {
+	public @ResponseBody Map<String, Object> getWorkZoneWorkStatusByParams(@RequestBody Map<String, Object> WorkZoneWorkStatus)throws Exception {
 		Map<String, Object> responseWorkZoneWorkStatusList = new HashMap<>();
 		String errorMessage = null;
 		GetWorkZoneWorkStatusParams[] valEnums = GetWorkZoneWorkStatusParams.values();
-		Set<String> vals = reimbursements.keySet();
+		Set<String> vals = WorkZoneWorkStatus.keySet();
 		for (String val : vals) {
 			Boolean match = false;
 			for (GetWorkZoneWorkStatusParams valEnum : valEnums) {
@@ -5571,10 +5571,10 @@ public class ExternalController extends ErrorHandlingController {
 
 		if (errorMessage == null) {
 			try {
-				projectId = (Integer) reimbursements.get(GetWorkZoneWorkStatusParams.projectId.toString());
-				unionId = escapeHtml(reimbursements.get(GetWorkZoneWorkStatusParams.unionId.toString()).toString());
-				updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
-				source = reimbursements.get(GetReimbursementParams.source.toString()).toString();
+				projectId = (Integer) WorkZoneWorkStatus.get(GetWorkZoneWorkStatusParams.projectId.toString());
+				unionId = escapeHtml(WorkZoneWorkStatus.get(GetWorkZoneWorkStatusParams.unionId.toString()).toString());
+				updateUser = (Integer) WorkZoneWorkStatus.get(GetReimbursementParams.updateUser.toString());
+				source = WorkZoneWorkStatus.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
 				errorMessage = "Incorrect values entered";
 			}
