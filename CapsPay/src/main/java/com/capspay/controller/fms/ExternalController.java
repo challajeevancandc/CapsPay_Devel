@@ -5185,7 +5185,7 @@ public class ExternalController extends ErrorHandlingController {
 		 if(!ApplicationConstants.EMPTY_STRING.equals(ssnValidation)) {
 			 eorEmpMappingDto.setExceptionMessage(ssnValidation);
 			 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : "+ssnValidation+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : "+ssnValidation+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 			 }
 			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ssnValidation+" | "+eorEmployeeId,user.toString());
 			 return eorEmpMappingDto;
@@ -5203,7 +5203,7 @@ public class ExternalController extends ErrorHandlingController {
 		 employeeMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
 		 if(employeeMappingDto !=null && CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeMasterId())==0  ) {			 
 			 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : "+ApplicationConstants.EOR_MASTERID_NOTMATCHING+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : "+ApplicationConstants.EOR_MASTERID_NOTMATCHING+" | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 			 }
 			 employeeMappingDto.setExceptionMessage(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
 			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING,user.toString());
@@ -5225,7 +5225,7 @@ public class ExternalController extends ErrorHandlingController {
 					if(CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
 						if(i9FormData.getEmployeeStatus() == null) {
 							if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-								 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : 'employeeStatus' is a required field | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+								 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : 'employeeStatus' is a required field | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 							}
 							eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
 			 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,user.toString());
@@ -5233,26 +5233,26 @@ public class ExternalController extends ErrorHandlingController {
 						}
 						else if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
 							if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-								 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : Employee with 'Active' status cannot be updated with 'Draft' | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+								 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : Employee with 'Active' status cannot be updated with 'Draft' | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 							}
 							eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
 			 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
 			 				return eorEmpMappingDto; 
 			 			 }
 						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							batchDao.saveFileReviewLog(fileInputId, "I9 Update Started : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+							batchDao.saveFileReviewLog(fileInputId, "I9 Update Started : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						}
 						eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto, fileInputId);
 						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							batchDao.saveFileReviewLog(fileInputId, "I9 Update Completed : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+							batchDao.saveFileReviewLog(fileInputId, "I9 Update Completed : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						}
 					}
 					else {
 						//tc review log when isSkipped 1
 						 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : isSkipped | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+							 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : isSkipped | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						 }						
 						 eorEmpMappingDto.setExceptionMessage("I9_Update : isSkipped");
 						 return eorEmpMappingDto;
@@ -5319,18 +5319,18 @@ public class ExternalController extends ErrorHandlingController {
 				if(w4FormData!=null) {
 					if(CommonUtil.nullCheck(w4FormData.getIsSkipped()) == 0) {
 						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							batchDao.saveFileReviewLog(fileInputId, "W4 Update Started : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+							batchDao.saveFileReviewLog(fileInputId, "W4 Update Started : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						}
 						eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
 						eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							batchDao.saveFileReviewLog(fileInputId, "W4 Update Completed : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+							batchDao.saveFileReviewLog(fileInputId, "W4 Update Completed : | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						}
 					}else {
 						//tc review log when isSkipped 1
 						 if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-							 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : isSkipped | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), w4FormData.getUpdateUser());
+							 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : isSkipped | "+"SSN : "+chkLengthSSN+" | "+"LastName : "+lastName+" | "+"FirstName : "+firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 						 }						
 						 eorEmpMappingDto.setExceptionMessage("W4_Update : isSkipped");
 						 return eorEmpMappingDto;
@@ -5422,7 +5422,7 @@ public class ExternalController extends ErrorHandlingController {
 			return eorEmpMappingDto;								
 	 	 }else {
 	 		if(!CommonUtil.nullCheck(fileInputId).equals(0)) {
-				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : Employee Doesn't Exist", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), i9FormData.getUpdateUser());
+				 batchDao.saveFileReviewLog(fileInputId, employeeFormType+" : Employee Doesn't Exist", Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 			 }
 	 		EorEmployeeMappingDataDto eorEmpMappingDataDto = new EorEmployeeMappingDataDto();
 	 		eorEmpMappingDataDto.setExceptionMessage("Employee Doesn't Exist");
