@@ -157,6 +157,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());			
 			
 			String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
+
+			commonDao.saveScheduleJobLog(paramId, jobType, "costCodeFileName ::: "+costCodeFileName);
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 			fileDetailsVo.setCostCodeFileRefId(preInvoiceAuditDto.getCostCodeFileRefId());
 			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());

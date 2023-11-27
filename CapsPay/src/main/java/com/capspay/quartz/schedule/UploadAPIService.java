@@ -404,15 +404,20 @@ public class UploadAPIService {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";	
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
-			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
+			//INVOICE MeataData prep
+		 commonDao.saveScheduleJobLog(paramId, jobType, "Upload INVOICE Metadata preparetion");
+			String invcTemplateID=environment.getProperty("INVOICE_TEMPLATE_ID");	
+			MetadataResponseVO invcmetadataResponseVO = getTenantMetadata(fileDataVO.getToken(), invcTemplateID);
+			String invcMetaStr=this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
+			fileDataVO.setTemplateId(invcTemplateID);
 			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
 			if("".equals(CommonUtil.nullCheck(invOrgID))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 				return null;
 			}
 			fileDataVO.setDefaultOrganizationId(invOrgID);
-			fileDataVO.setMetadata(meta);
-			commonDao.saveScheduleJobLog(paramId, jobType, "INVOCIE META :::::  "+meta);
+			fileDataVO.setMetadata(invcMetaStr);
+			commonDao.saveScheduleJobLog(paramId, jobType, "INVOCIE META :::::  "+invcMetaStr);
 			// Upload Batch Cover Sheet
 			if(fileDataVO.getFileName().startsWith("Batch Cover Sheet")){
 				String batchCoverSheetRefId = null;
@@ -446,7 +451,7 @@ public class UploadAPIService {
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
-				fileDataVO.setCostCodeMetadata(meta);
+				fileDataVO.setCostCodeMetadata(invcMetaStr);
 				if(fileDataVO.getCostCodeFileRefId() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
