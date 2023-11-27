@@ -72,7 +72,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			boolean isSecured = false;
 
 			//Validating API's
-			Boolean apiAuthStatus = this.validateAPITokens(request, response);
+			Boolean apiAuthStatus = this.validateAPIToken(request, response);
 			if(apiAuthStatus != null) {
 				return apiAuthStatus;
 			}
@@ -323,7 +323,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	 * @throws ParseException
 	 * @throws IOException
 	 */
-	private Boolean validateAPITokens(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
+	private Boolean validateAPIToken(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
 		if(request.getRequestURL().toString().contains("/venueInterfaceController/")
 				|| request.getRequestURL().toString().contains("/etcController/")
 				|| request.getRequestURL().toString().contains("/eorEmployeeController/getPSDCode")
@@ -333,7 +333,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
 			if(authHeader == null) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(400, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			}
 			String token = authHeader.split(" ")[1];
