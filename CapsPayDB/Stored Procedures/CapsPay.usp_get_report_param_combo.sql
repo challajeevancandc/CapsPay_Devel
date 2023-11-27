@@ -101,7 +101,7 @@ BEGIN
     BEGIN
 
         SET @sql
-            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
+            = N'Select Distinct ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
               + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
 
        -- PRINT @sql;
