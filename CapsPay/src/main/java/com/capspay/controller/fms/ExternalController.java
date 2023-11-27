@@ -1801,7 +1801,7 @@ public class ExternalController extends ErrorHandlingController {
 						return responseListVo;*/
 			}
 			//Delete Project
-			if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && CommonUtil.nullCheck(projectDto.getProjectId())>0) {
+			if(CommonUtil.nullCheck(projectDto.getDeleted())==1) {
 				String isDeletd = ApplicationConstants.EMPTY_STRING;
 				isDeletd = projectService.deleteProject(projectDto.getProjectId(), projectDto.getUpdateUser());
 				if("Deleted".equals(isDeletd)) {
