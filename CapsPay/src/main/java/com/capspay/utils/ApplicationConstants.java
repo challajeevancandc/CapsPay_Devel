@@ -193,8 +193,8 @@ public class ApplicationConstants {
 	public static final String Source = "S";
 	public static final String Default = "D";
 	public static final String VAR_EXPORT_DIR = "/var/export_dir";
-	
 
+	public static final String INVALID_REQUEST = "Invalid Request";
 
 
 }
