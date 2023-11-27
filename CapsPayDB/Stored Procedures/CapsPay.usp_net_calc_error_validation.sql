@@ -449,20 +449,18 @@ IF ISNULL(@P_User_Id,0)=0
           );
 
     SELECT pay_sheet_id,
-           Is_negative,
            SUM(ISNULL(Check_amount,0)) AS Check_amount,
            SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
     INTO #tmp_scr_chk_dep
     FROM #tmp_scr_chk
-    GROUP BY pay_sheet_id,
-             Is_negative
+    GROUP BY pay_sheet_id
 
     --  Final resultset
     --  aggregate keys based on level of detail
     SELECT DISTINCT
            ps.Pay_Sheet_Id AS Idpay_sheet, 
            IIF(#tmp_scr_keys.is_negative = 1, 1, 0) AS Is_negative,
-           ig.Invoice_Group_Id AS Idinvoice_group,
+           #tmp_scr_keys.invoice_group_id AS Idinvoice_group,
            'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4) AS Ssn_masked,
            'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4) AS Employee_number,
            (ISNULL(CONCAT(ps.Last_Name, ', '), '')) + ISNULL((ps.First_Name), '')
@@ -475,32 +473,19 @@ IF ISNULL(@P_User_Id,0)=0
            ISNULL(Ded.Tax_local, 0) AS Tax_local,
            ISNULL(Ded.Tax_other, 0) AS Tax_other,
            ISNULL(Ded.Deduction_amount, 0) AS Deduction_amount,
-           CASE
-               WHEN chk.Is_negative = #tmp_scr_keys.is_negative THEN
-                   chk.Check_amount
-               ELSE
-                   0
-           END AS Check_amount,
-           CASE
-               WHEN chk.Is_negative = #tmp_scr_keys.is_negative THEN
-                   chk.Deposit_amount
-               ELSE
-                   0
-           END AS Deposit_amount
+		   chk.Check_amount,
+		   chk.Deposit_amount
     INTO #tmp_scr
     FROM #tmp_scr_keys
         LEFT JOIN
         (
             SELECT pay_sheet_id,
-                   Is_negative AS Is_negative,
                    SUM(ISNULL(Check_amount,0)) AS Check_amount,
                    SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
             FROM #tmp_scr_chk_dep
-            GROUP BY pay_sheet_id,
-                     Is_negative
+            GROUP BY pay_sheet_id
         ) chk
             ON #tmp_scr_keys.pay_sheet_id = chk.pay_sheet_id
-			AND chk.Is_negative = #tmp_scr_keys.is_negative
         LEFT JOIN #tmp_scr_gross
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_gross.Pay_Sheet_Id
                AND #tmp_scr_keys.is_negative = #tmp_scr_gross.Is_negative
@@ -563,19 +548,9 @@ IF ISNULL(@P_User_Id,0)=0
         ) Ded
             ON #tmp_scr_keys.pay_sheet_id = Ded.pay_sheet_id
                AND #tmp_scr_keys.is_negative = Ded.Is_negative
-        INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON #tmp_scr_keys.invoice_group_id = ig.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON #tmp_scr_keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-    WHERE (ISNULL(#tmp_scr_gross.Total_gross, 0) + CASE
-                                                       WHEN chk.Is_negative = #tmp_scr_keys.is_negative THEN
-        (ISNULL(chk.Check_amount,0) + ISNULL(chk.Deposit_amount,0))
-                                                       ELSE
-                                                           0
-                                                   END != 0
-          );
 
     DROP TABLE IF EXISTS #tmp_calc_net;
 
