@@ -311,7 +311,7 @@ public class ConsumerProcessService {
 				invoiceGroupData.setIsInvoiceTotalMismatch(null);
 				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				commonDao.saveAPILog(methodName, "GTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "GTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+" net calc: "+invoiceGroup.getIsNetCalcError()+" and invoice mismatch: "+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
 				commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id in the GTN Process"+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				//logger.debug("Completed Update Invoice Process Status :" + invoiceGroupId);
@@ -351,7 +351,7 @@ public class ConsumerProcessService {
 				invoiceGroupData.setIsInvoiceTotalMismatch(null);
 				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
-				commonDao.saveAPILog(methodName, "RERUNGTN", "updated invoice mismatch and net calc flags for "+invoiceGroupId+"net calc: "+invoiceGroup.getIsNetCalcError()+"and invoice mismatch:"+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "RPT", "updated invoice mismatch and net calc flags for "+invoiceGroupId+" net calc: "+invoiceGroup.getIsNetCalcError()+" and invoice mismatch: "+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
 				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUserId());
 				//new dao call
 				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);				

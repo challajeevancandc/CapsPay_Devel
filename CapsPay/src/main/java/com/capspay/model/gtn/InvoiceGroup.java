@@ -133,7 +133,7 @@ public class InvoiceGroup implements Serializable {
 	private Integer checkCount = 0;
 
 	@Column(name = "Sent_To_GL")
-	private Date sent_To_GL;
+	private Date sentToGL;
 
 	@Column(name = "Hold_Release_On")
 	private Date holdReleaseOn;
@@ -151,7 +151,7 @@ public class InvoiceGroup implements Serializable {
 	private Date achDebitDate;
 
 	@Column(name = "Checks_Printed_On")
-	private Date checks_Printed_On;
+	private Date checksPrintedOn;
 
 	@Column(name="Dd_Effective_Date")
 	private Date ddEffectiveDate;
@@ -172,7 +172,7 @@ public class InvoiceGroup implements Serializable {
 	private Integer isReadyToPushFms;
 	
 	@Column(name = "Batch_Entry_File_Reference_Id")
-	private String batch_Entry_File_Reference_Id;
+	private String batchEntryFileReferenceId;
 	
 	@Column(name = "Invoice_Rpt_Name")
 	private String invoiceRpName = ApplicationConstants.EMPTY_STRING;
@@ -565,12 +565,12 @@ public class InvoiceGroup implements Serializable {
 		this.checkCount = checkCount;
 	}
 
-	public Date getSent_To_GL() {
-		return sent_To_GL;
+	public Date getSentToGL() {
+		return sentToGL;
 	}
 
-	public void setSent_To_GL(Date sent_To_GL) {
-		this.sent_To_GL = sent_To_GL;
+	public void setSentToGL(Date sentToGL) {
+		this.sentToGL = sentToGL;
 	}
 
 	public Date getHoldReleaseOn() {
@@ -613,12 +613,12 @@ public class InvoiceGroup implements Serializable {
 		this.achDebitDate = achDebitDate;
 	}
 
-	public Date getChecks_Printed_On() {
-		return checks_Printed_On;
+	public Date getChecksPrintedOn() {
+		return checksPrintedOn;
 	}
 
-	public void setChecks_Printed_On(Date checks_Printed_On) {
-		this.checks_Printed_On = checks_Printed_On;
+	public void setChecksPrintedOn(Date checksPrintedOn) {
+		this.checksPrintedOn = checksPrintedOn;
 	}
 	
 	public Date getDdEffectiveDate() {
@@ -669,12 +669,12 @@ public class InvoiceGroup implements Serializable {
 		this.isReadyToPushFms = isReadyToPushFms;
 	}
 
-	public String getBatch_Entry_File_Reference_Id() {
-		return batch_Entry_File_Reference_Id;
+	public String getBatchEntryFileReferenceId() {
+		return batchEntryFileReferenceId;
 	}
 
-	public void setBatch_Entry_File_Reference_Id(String batch_Entry_File_Reference_Id) {
-		this.batch_Entry_File_Reference_Id = batch_Entry_File_Reference_Id;
+	public void setBatchEntryFileReferenceId(String batchEntryFileReferenceId) {
+		this.batchEntryFileReferenceId = batchEntryFileReferenceId;
 	}
     
 	public String getInvoiceRpName() {
