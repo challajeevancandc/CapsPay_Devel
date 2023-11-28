@@ -52,7 +52,7 @@ BEGIN
     END;
 
 
-    SET @orderBy = N' Order By ' + @sourceDisplayValue;
+    SET @orderBy = N' Order By  isnull(' + @sourceDisplayValue + N','''')'
     IF (@sourceTable = 'pr_vendor')
     BEGIN
 
@@ -89,20 +89,20 @@ BEGIN
 	IF (@sourceTable = 'su_location')
 	BEGIN
 	 SET @sql
-            = N'Select ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
-              + N' as sourceReportValue From CapsPay.' + @sourceTable + @where+ 'AND loc_state != '''' ' + @orderBy;
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              +N','''')  as sourceReportValue From CapsPay.' + @sourceTable + @where+ 'AND loc_state != '''' ' + @orderBy;
 
-      --  PRINT @sql;
+        --PRINT @sql;
         EXEC sp_executesql @sql;
 		RETURN
 
 	END 
     ELSE
     BEGIN
-
+	
         SET @sql
-            = N'Select Distinct ' + @sourceDisplayValue + N' as sourceDisplayValue, ' + @sourceReportValue
-              + N' as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy;
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
 
        -- PRINT @sql;
         EXEC sp_executesql @sql;
