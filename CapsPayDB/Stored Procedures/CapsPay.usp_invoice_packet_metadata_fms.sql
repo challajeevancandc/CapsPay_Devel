@@ -26,7 +26,8 @@ BEGIN
         clientParentName VARCHAR(100),
         projectOrgId INT,
         clientOrgId INT,
-        parentClientOrgId INT
+        parentClientOrgId INT,
+		isSentToAccounting BIT 
     );
     SET @sql
         = N'INSERT INTO #tmp_ig_list_all  
@@ -44,7 +45,8 @@ BEGIN
       pcl.client_name,  
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id  
+      cl.Parent_Client_Org_Id,
+	  ig.Is_Sent_To_Accounting as isSentToAccounting
         FROM CapsPay.Pr_Invoice_Group Ig   
        JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -77,7 +79,8 @@ BEGIN
       pcl.client_name,  
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id  
+      cl.Parent_Client_Org_Id,
+	  ig.Is_Sent_To_Accounting as isSentToAccounting	  
         FROM CapsPay.Pr_Invoice_Group Ig  
     JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -153,6 +156,7 @@ BEGIN
            ig.officeName,
            ig.projectOrgId,
            ig.clientOrgId,
-           ig.parentClientOrgId
+           ig.parentClientOrgId,
+		   ig.isSentToAccounting
     FROM #tmp_ig_list_all ig;
 END;
