@@ -133,7 +133,7 @@ public class InvoiceGroup implements Serializable {
 	private Integer checkCount = 0;
 
 	@Column(name = "Sent_To_GL")
-	private Date Sent_To_GL;
+	private Date sent_To_GL;
 
 	@Column(name = "Hold_Release_On")
 	private Date holdReleaseOn;
@@ -151,7 +151,7 @@ public class InvoiceGroup implements Serializable {
 	private Date achDebitDate;
 
 	@Column(name = "Checks_Printed_On")
-	private Date Checks_Printed_On;
+	private Date checks_Printed_On;
 
 	@Column(name="Dd_Effective_Date")
 	private Date ddEffectiveDate;
@@ -172,7 +172,7 @@ public class InvoiceGroup implements Serializable {
 	private Integer isReadyToPushFms;
 	
 	@Column(name = "Batch_Entry_File_Reference_Id")
-	private String Batch_Entry_File_Reference_Id;
+	private String batch_Entry_File_Reference_Id;
 	
 	@Column(name = "Invoice_Rpt_Name")
 	private String invoiceRpName = ApplicationConstants.EMPTY_STRING;
@@ -509,21 +509,6 @@ public class InvoiceGroup implements Serializable {
 	public void setIsAdjustedPreCloseW2(Integer isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
 	}
-	public Date getDdEffectiveDate() {
-		return ddEffectiveDate;
-	}
-
-	public void setDdEffectiveDate(Date ddEffectiveDate) {
-		this.ddEffectiveDate = ddEffectiveDate;
-	}
-
-	public Integer getIsInvoiceLockedForACHDebit() {
-		return isInvoiceLockedForACHDebit;
-	}
-
-	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
-		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
-	}
 
 	public Integer getIsAchDebit() {
 		return isAchDebit;
@@ -581,11 +566,11 @@ public class InvoiceGroup implements Serializable {
 	}
 
 	public Date getSent_To_GL() {
-		return Sent_To_GL;
+		return sent_To_GL;
 	}
 
 	public void setSent_To_GL(Date sent_To_GL) {
-		Sent_To_GL = sent_To_GL;
+		this.sent_To_GL = sent_To_GL;
 	}
 
 	public Date getHoldReleaseOn() {
@@ -629,11 +614,27 @@ public class InvoiceGroup implements Serializable {
 	}
 
 	public Date getChecks_Printed_On() {
-		return Checks_Printed_On;
+		return checks_Printed_On;
 	}
 
 	public void setChecks_Printed_On(Date checks_Printed_On) {
-		Checks_Printed_On = checks_Printed_On;
+		this.checks_Printed_On = checks_Printed_On;
+	}
+	
+	public Date getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(Date ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
+	}
+
+	public Integer getIsInvoiceLockedForACHDebit() {
+		return isInvoiceLockedForACHDebit;
+	}
+
+	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
+		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
 	}
 
 	public Date getInvoiceLockedDate() {
@@ -669,13 +670,37 @@ public class InvoiceGroup implements Serializable {
 	}
 
 	public String getBatch_Entry_File_Reference_Id() {
-		return Batch_Entry_File_Reference_Id;
+		return batch_Entry_File_Reference_Id;
 	}
 
 	public void setBatch_Entry_File_Reference_Id(String batch_Entry_File_Reference_Id) {
-		Batch_Entry_File_Reference_Id = batch_Entry_File_Reference_Id;
+		this.batch_Entry_File_Reference_Id = batch_Entry_File_Reference_Id;
+	}
+    
+	public String getInvoiceRpName() {
+		return invoiceRpName;
 	}
 
+	public void setInvoiceRpName(String invoiceRpName) {
+		this.invoiceRpName = invoiceRpName;
+	}
+
+	public String getClientBatchEntryRpName() {
+		return clientBatchEntryRpName;
+	}
+
+	public void setClientBatchEntryRpName(String clientBatchEntryRpName) {
+		this.clientBatchEntryRpName = clientBatchEntryRpName;
+	}
+
+	public String getBatchEntryRpName() {
+		return batchEntryRpName;
+	}
+
+	public void setBatchEntryRpName(String batchEntryRpName) {
+		this.batchEntryRpName = batchEntryRpName;
+	}
+	
 	public Integer getProcessStatus() {
 		return processStatus;
 	}
@@ -868,31 +893,22 @@ public class InvoiceGroup implements Serializable {
 		this.autoInvoiceReportSentOn = autoInvoiceReportSentOn;
 	}
 
-
-	public String getInvoiceRpName() {
-		return invoiceRpName;
+	public Integer getIsNetCalcError() {
+		return isNetCalcError;
 	}
 
-	public void setInvoiceRpName(String invoiceRpName) {
-		this.invoiceRpName = invoiceRpName;
+	public void setIsNetCalcError(Integer isNetCalcError) {
+		this.isNetCalcError = isNetCalcError;
 	}
 
-	public String getClientBatchEntryRpName() {
-		return clientBatchEntryRpName;
+	public Integer getIsInvoiceTotalMismatch() {
+		return IsInvoiceTotalMismatch;
 	}
 
-	public void setClientBatchEntryRpName(String clientBatchEntryRpName) {
-		this.clientBatchEntryRpName = clientBatchEntryRpName;
+	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
+		IsInvoiceTotalMismatch = isInvoiceTotalMismatch;
 	}
-
-	public String getBatchEntryRpName() {
-		return batchEntryRpName;
-	}
-
-	public void setBatchEntryRpName(String batchEntryRpName) {
-		this.batchEntryRpName = batchEntryRpName;
-	}
-
+	
 	public Integer getIsApproved() {
 		return isApproved;
 	}
@@ -916,21 +932,4 @@ public class InvoiceGroup implements Serializable {
 	public void setApprovedOn(Date approvedOn) {
 		this.approvedOn = approvedOn;
 	}
-
-	public Integer getIsNetCalcError() {
-		return isNetCalcError;
-	}
-
-	public void setIsNetCalcError(Integer isNetCalcError) {
-		this.isNetCalcError = isNetCalcError;
-	}
-
-	public Integer getIsInvoiceTotalMismatch() {
-		return IsInvoiceTotalMismatch;
-	}
-
-	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
-		IsInvoiceTotalMismatch = isInvoiceTotalMismatch;
-	}
-	
 }
