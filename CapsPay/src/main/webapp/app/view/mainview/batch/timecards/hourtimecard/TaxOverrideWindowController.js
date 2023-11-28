@@ -7,10 +7,12 @@
 	netAmount : 0,
 	newNetAmount : 0,
 	count : 0,
+	batchStatus : null,
 	
-	loadGridData : function(timecardHeaderId){
+	loadGridData : function(timecardHeaderId,batchStatus){
 	 	var me  = this;
 	 	me.timecardHeaderId = timecardHeaderId;
+		 me.batchStatus = batchStatus;
 		var paramsObject = {
 			timecardHeaderId : me.timecardHeaderId
 		};	
@@ -46,20 +48,23 @@
 		
 	onClearBtnClick : function (){
 		var me = this;
-		var netAmountOnClear = null;
+		var taxOverrideAmountOnClear = null;
 		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
-		for (var i=0;i<gridStore.length;i++){
-			if(gridStore.getAt(i).data.taxOverrideAmount !=null){
-				netAmountOnClear = netAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount;
-			    gridStore.getAt(i).set('taxOverrideAmount',null);
+		for (var i = 0; i < gridStore.length; i++) {
+			if (gridStore.getAt(i).data.taxOverrideAmount != null) {
+				taxOverrideAmountOnClear = (me.batchStatus != "Open" && me.batchStatus!= "Approved") ? taxOverrideAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount : null;
+				gridStore.getAt(i).set('taxOverrideAmount', null);
 			}
-		}	if(me.count == 0){
-			me.newNetAmount = me.netAmount + netAmountOnClear;
-			count++;
-		}else{
-			me.newNetAmount = me.newNetAmount + netAmountOnClear;
 		}
-		me.lookupReference('netAmount').setValue(me.newNetAmount);
+		if (me.batchStatus != "Open" && me.batchStatus!= "Approved" ){
+			if (me.count == 0) {
+				me.newNetAmount = me.netAmount + taxOverrideAmountOnClear;
+				me.count++;
+			} else {
+				me.newNetAmount = me.newNetAmount + taxOverrideAmountOnClear;
+			}
+			me.lookupReference('netAmount').setValue(me.newNetAmount);
+		}
 	},
 		
 	  onRefreshBtnClick : function(){
@@ -150,13 +155,15 @@
 		},
 	onAmountChange : function(field, newVal, oldVal){
 		var me = this;
-		var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
-		if(me.count == 0){
-			me.newNetAmount = me.netAmount - dif ;
-		    me.count =1 ;
-		}else{
-			me.newNetAmount = me.newNetAmount - dif;
+		if(me.batchStatus != "Open" && me.batchStatus!= "Approved" ) {
+			var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
+			if (me.count == 0) {
+				me.newNetAmount = me.netAmount - dif;
+				me.count = 1;
+			} else {
+				me.newNetAmount = me.newNetAmount - dif;
+			}
+			me.lookupReference('netAmount').setValue(me.newNetAmount);
 		}
-		me.lookupReference('netAmount').setValue(me.newNetAmount);
 	}
 });

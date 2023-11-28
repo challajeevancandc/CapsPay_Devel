@@ -3181,8 +3181,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onTaxOverrideBtnClick : function(){
 		var me = this;
 		var timecardHeaderId = me.timecardHeaderId;
+		var batchStatus = me.batchStatus;
 		var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
 		var taxOverrideWindowController = taxOverrideWindow.getController();
-		taxOverrideWindowController.loadGridData(timecardHeaderId);
+		taxOverrideWindowController.loadGridData(timecardHeaderId,batchStatus);
 	}
 });
