@@ -3481,6 +3481,7 @@ public class ExternalController extends ErrorHandlingController {
 	BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 		batchDto = encodeClass(BatchDto.class, batchDto);
 		logger.info("fmsController -> saveOrUpdateBatch");
+		String updateUser = CommonUtil.nullCheck(batchDto.getUpdateUser())==0 ? null : batchDto.getUpdateUser().toString();
 		ObjectMapper mapper = new ObjectMapper();
 		BatchResponse response = new BatchResponse();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
@@ -3506,13 +3507,13 @@ public class ExternalController extends ErrorHandlingController {
 			//Batch Validations
 			String validationMessage = batchService.batchServiceValidations(batchDto, step);
 			if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
-				commonDao.saveAPILog(methodName, step, validationMessage, batchDto.getUpdateUser().toString());
+				commonDao.saveAPILog(methodName, step, validationMessage, updateUser);
 				throw new Exception(validationMessage);
 			}
 			//Setting Batch Default
 			batchDto = batchService.SetBatchDefaults(batchDto);
 			if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
-				commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), batchDto.getUpdateUser().toString());
+				commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), updateUser);
 				throw new Exception(batchDto.getErrorMessage());
 			}
 			//Save or Update Batch

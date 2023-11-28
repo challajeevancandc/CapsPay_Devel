@@ -585,7 +585,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", batchDto.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
+		if(CommonUtil.nullCheck(batchDto.getUpdateUser())==0) {
+			return "updateUser is required field";
+		}
 		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			 return ApplicationConstants.EmptySource;
 		}
@@ -598,7 +601,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "'Batch Id' is invalid" ;	
 			}
 		}
-		
 		Integer locationId=expenseDao.getLocationId(batchDto.getProjectLocationId());
 		
 		if (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))
@@ -615,7 +617,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setLocationId(locationId);
 		}
 		if(CommonUtil.nullCheck(locationId)==0){
-			return "'locationId' is not found by projectLocationId :"+batchDto.getProjectLocationId() ;
+			return "'locationId' is not found by projectLocationId" ;
 		}
 		
 		if(CommonUtil.nullCheck(batchDto.getBatchDescription()).length() >255){
