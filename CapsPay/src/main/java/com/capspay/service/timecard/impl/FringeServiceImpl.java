@@ -1235,7 +1235,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("DAY"))
 				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG"))
 				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("COGST"))
-				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG+")))) {
+				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG+"))
+				  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("HOLPAY")))) {
 
 				if (fringeDetails.getPayTypeCode().equalsIgnoreCase("WEEK")) {
 
@@ -1307,7 +1308,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			  || (((fringeDetails.getPayTypeCode().equalsIgnoreCase("DAY"))
 			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG"))
 			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("COGST"))
-			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG+")))
+			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG+"))
+			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("HOLPAY")))
 			    && ((fringeDetails.getGuaranteeDays() == 0)
 			      || (fringeDetails.getGuaranteeDays() >= fringeDetails.getWorkDayNumber())))) {
 				
