@@ -4000,7 +4000,13 @@ public class ExternalController extends ErrorHandlingController {
 			TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
 			List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
 			try {
+				if(CommonUtil.nullCheck(projectId)==0){
+					throw new Exception("Project Id cannot be null or empty");
+				}
 				trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
+				if(trackingKeyDetails == null) {
+					throw new Exception("No Tracking Key Details Found.");
+				}
 				if(!"".equals(trackingKeyDetails.getTk1().getHeader())) {
 				tklist.add(trackingKeyDetails.getTk1());}
 				if(!"".equals(trackingKeyDetails.getTk2().getHeader())) {
