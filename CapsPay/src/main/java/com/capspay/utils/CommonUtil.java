@@ -317,8 +317,12 @@ public class CommonUtil {
 			cal.add(Calendar.DATE, after);
 	        Date afterDate = cal.getTime();	
 	        Calendar cal1 = Calendar.getInstance();
-	        cal1.add(Calendar.DATE, -before);
-	        Date beforeDate = cal1.getTime();        
+	        if(before.equals(6)) {
+	        	cal1.add(Calendar.MONTH, -before);
+	        }else {
+	        	cal1.add(Calendar.DATE, -before);
+	        }
+	        Date beforeDate = cal1.getTime();
 			if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
 				return false;
 			}else {
