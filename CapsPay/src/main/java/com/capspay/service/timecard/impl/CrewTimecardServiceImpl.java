@@ -538,9 +538,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
-		
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto,htgLog);
-		if(!crewTimecardDto.getMessageList().isEmpty()) {
+
+			CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto, htgLog);
+			if(!crewTimecardDto.getMessageList().isEmpty()) {
 			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
 				return crewTimecardDto;
 			}
@@ -1468,6 +1468,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
+
+			//To get state minimum call hours for the timecard
+			getStateMinCallHours(tch);
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
@@ -2967,6 +2970,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				throw new Exception("Timecard details can not be empty/null");
 			}
 		}
+	}
+
+	private void getStateMinCallHours(CrewTimecardHeaderDto crewTimecardDto) {
+		BigDecimal stateMinCallhours = crewTimecardDao.getStateminCallhours(crewTimecardDto.getUnionLocalId(), crewTimecardDto.getLocationId(), crewTimecardDto.getStartOfWeek());
+		crewTimecardDto.setMinCallHours(stateMinCallhours);
 	}
 
 }

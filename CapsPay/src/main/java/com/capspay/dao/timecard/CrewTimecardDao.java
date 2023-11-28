@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -83,5 +84,7 @@ public interface CrewTimecardDao {
 	void saveHtgLog(TcHtgLog tcHtgLog);
 
 	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
+
+	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String paymentDate);
 	
 }

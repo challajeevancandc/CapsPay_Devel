@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -340,5 +341,18 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser",updatedUser);
 		computeTimecardDetails = sessionTemplate.selectOne("crewTimecardSqlMap.getComputeTimecardDetails", params);
 		return computeTimecardDetails;
+	}
+
+	@Override
+	public BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String paymentDate) {
+		logger.info("CrewTimecardDaoImpl -> getStateminCallhours");
+		BigDecimal stateMinCallhours = BigDecimal.valueOf(0.0);
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("unionLocalId", unionLocalId);
+		params.put("locationId", locationId);
+		params.put("paymentDate", paymentDate);
+
+		stateMinCallhours = sessionTemplate.selectOne("crewTimecardSqlMap.getStateminCallhours", params);
+		return stateMinCallhours;
 	}
 }
