@@ -352,7 +352,7 @@ public class ConsumerProcessService {
 				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
 				commonDao.saveAPILog(methodName, "RPT", "updated invoice mismatch and net calc flags for "+invoiceGroupId+" net calc: "+invoiceGroup.getIsNetCalcError()+" and invoice mismatch: "+invoiceGroup.getIsInvoiceTotalMismatch() , invoiceGroup.getUpdatedBy().toString());
-				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUserId());
+				//commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUserId());
 				//new dao call
 				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);				
 				if(preInvoice.getProcessState() == 1) {
