@@ -435,67 +435,67 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("INVOICE_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
-			if(obj.get("INV_GRP_ID") != null) {
-				map.put(obj.get("INV_GRP_ID").toString(), preInvoiceAuditDto.getInvoiceGroupId());
+			if(obj.get("InvoiceGroupId") != null) {
+				map.put(obj.get("InvoiceGroupId").toString(), preInvoiceAuditDto.getInvoiceGroupId());
 			}
-			if(obj.get("CL_NAME") != null) {
-				map.put(obj.get("CL_NAME").toString(), preInvoiceAuditDto.getClientName());
+			if(obj.get("ClientName") != null) {
+				map.put(obj.get("ClientName").toString(), preInvoiceAuditDto.getClientName());
 			}
-			if(obj.get("AM_CUST_NUM") != null) {
-				map.put(obj.get("AM_CUST_NUM").toString(), preInvoiceAuditDto.getAmcustomerNumber());	
+			if(obj.get("AmCustomerNumber") != null) {
+				map.put(obj.get("AmCustomerNumber").toString(), preInvoiceAuditDto.getAmcustomerNumber());	
 			}
-			if(obj.get("P_CL_NAME") != null) {
-				map.put(obj.get("P_CL_NAME").toString(), fileDataVO.getClientParentName()); //parent clName
+			if(obj.get("ParentClientName") != null) {
+				map.put(obj.get("ParentClientName").toString(), fileDataVO.getClientParentName()); //parent clName
 			}
-			if(obj.get("P_CL_ID") != null) {
-				map.put(obj.get("P_CL_ID").toString(), preInvoiceAuditDto.getClientParentId()); //parent clId
+			if(obj.get("ParentClientId") != null) {
+				map.put(obj.get("ParentClientId").toString(), preInvoiceAuditDto.getClientParentId()); //parent clId
 			}
-			if(obj.get("JOB_ID") != null) {
+			/*if(obj.get("JOB_ID") != null) {
 				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getProjectId()); // job id
 			}
 			if(obj.get("Job_Number") != null) {
 				map.put(obj.get("Job_Number").toString(), preInvoiceAuditDto.getProjectId()); // job id
+			}*/
+			if(obj.get("InvoiceDate") != null) {
+				map.put(obj.get("InvoiceDate").toString(), preInvoiceAuditDto.getPayDate());
 			}
-			if(obj.get("INVOICE_DATE") != null) {
-				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
+			if(obj.get("CheckDate") != null) {
+				map.put(obj.get("CheckDate").toString(), preInvoiceAuditDto.getPayDate());
 			}
-			if(obj.get("CHECK_DATE") != null) {
-				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getPayDate());
-			}
-			if(obj.get("BATCH_ID") != null) {
-				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
+			if(obj.get("BatchId") != null) {
+				map.put(obj.get("BatchId").toString(), preInvoiceAuditDto.getBatchList());
 					studioPlusMap.put("MetaAttributes", metaAttributes);
-			}if(obj.get("BATCH") != null) {
-				map.put(obj.get("BATCH").toString(), preInvoiceAuditDto.getBatchId());
+			}if(obj.get("Batch") != null) {
+				map.put(obj.get("Batch").toString(), preInvoiceAuditDto.getBatchId());
 			}
-			if(obj.get("OFC_ID") != null) {
-				map.put(obj.get("OFC_ID").toString(), preInvoiceAuditDto.getOfficeId());
+			if(obj.get("OfficeId") != null) {
+				map.put(obj.get("OfficeId").toString(), preInvoiceAuditDto.getOfficeId());
 			}
-			if(obj.get("OFFICE") != null) {
-				map.put(obj.get("OFFICE").toString(), preInvoiceAuditDto.getOfficeId());
+			if(obj.get("Office") != null) {
+				map.put(obj.get("Office").toString(), preInvoiceAuditDto.getOfficeName());
 			}
-			if(obj.get("OFC_NAME") != null) {
-				map.put(obj.get("OFC_NAME").toString(), preInvoiceAuditDto.getOfficeName());
+			if(obj.get("InvoiceNo") != null) {
+				map.put(obj.get("InvoiceNo").toString(), preInvoiceAuditDto.getInvoiceNumber());
 			}
-			if(obj.get("INV_NUM") != null) {
-				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceNumber());
+			if(obj.get("ClientId") != null) {
+				map.put(obj.get("ClientId").toString(), preInvoiceAuditDto.getClientId());
 			}
-			if(obj.get("CL_ID") != null) {
-				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientId());
+			if(obj.get("ProjectNumber") != null) {
+				map.put(obj.get("ProjectNumber").toString(), preInvoiceAuditDto.getProjectId());
 			}
-			if(obj.get("PROJ_NAME") != null) {
-				map.put(obj.get("PROJ_NAME").toString(), preInvoiceAuditDto.getProjectName());
+			if(obj.get("ProjectName") != null) {
+				map.put(obj.get("ProjectName").toString(), preInvoiceAuditDto.getProjectName());
 			}
-			if(obj.get("PROJ_ID") != null) {
-				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
+			if(obj.get("ProjectId") != null) {
+				map.put(obj.get("ProjectId").toString(), preInvoiceAuditDto.getProjectId());
 			}
-			if(obj.get("CATEGORY_NAME") != null) {
-				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
+			if(obj.get("CategoryName") != null) {
+				map.put(obj.get("CategoryName").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
 			}
-			if(obj.get("INVOICE_TYPE")!=null) {
-				map.put(obj.get("INVOICE_TYPE").toString(), ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL);
+			if(obj.get("InvoiceFileType")!=null) {
+				map.put(obj.get("InvoiceFileType").toString(), ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL);
 			}
-			if(obj.get("WEEK_ENDING")!=null) {
+			if(obj.get("Weekending")!=null) {
 				try {
 					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
 				} catch (java.text.ParseException e) {
@@ -508,7 +508,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+""); //Month starts from 0
 				//building weekending date, in desired format mm-dd-yyyy
 				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
-				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
+				map.put(obj.get("Weekending").toString(), weekEnding);
 				
 			}
 			
