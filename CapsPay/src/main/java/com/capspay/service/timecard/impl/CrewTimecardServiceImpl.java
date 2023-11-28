@@ -1405,6 +1405,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
+
+			//To get state minimum call hours for the timecard
+			getStateMinCallHours(tch);
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
@@ -2680,5 +2683,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
 		crewTimecardDao.crewcardCalculationWithPresumedSalary(timecardHeaderId); 			
 	}
+
+	private void getStateMinCallHours(CrewTimecardHeaderDto crewTimecardDto) {
+		BigDecimal stateMinCallhours = crewTimecardDao.getStateminCallhours(crewTimecardDto.getUnionLocalId(), crewTimecardDto.getLocationId(), crewTimecardDto.getStartOfWeek());
+		crewTimecardDto.setMinCallHours(stateMinCallhours);
+	}
+
 
 }

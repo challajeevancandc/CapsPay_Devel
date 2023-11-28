@@ -154,6 +154,8 @@ public class HtgTimecardDayDto implements Serializable {
 	private String sohRuleName;
 	
 	private Integer sohRuleId;
+
+	private int isStateMinCallHours = 0;
 	
 
 	public Integer getContractUnionScheduleOccupationId() {
@@ -931,6 +933,14 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setIsMeal2Ignored(int isMeal2Ignored) {
 		this.isMeal2Ignored = isMeal2Ignored;
+	}
+
+    public int getIsStateMinCallHours() {
+		return isStateMinCallHours;
+	}
+
+	public void setIsStateMinCallHours(int isStateMinCallHours) {
+		this.isStateMinCallHours = isStateMinCallHours;
 	}
 
 	public BigDecimal getProdFee() {

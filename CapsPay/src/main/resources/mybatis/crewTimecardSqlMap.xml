@@ -528,4 +528,15 @@
 	        EXEC CapsPay.usp_crew_card_calculation_with_presumed_salary #{timecardHeaderId}
     </insert>
 
+	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
+		select top 1 Min_Call
+		from capspay.Hg_State_Min_Call
+		where Union_Local_Id = #{unionLocalId}
+		  and Location_Id = #{locationId}
+		  and <![CDATA[effective_Date < #{paymentDate}]]>
+		  and Is_deleted = 0
+		  and Is_Active = 1
+		order by effective_Date desc
+	</select>
+
 </mapper>

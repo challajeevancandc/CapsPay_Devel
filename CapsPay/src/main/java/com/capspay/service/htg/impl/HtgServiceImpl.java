@@ -465,7 +465,7 @@ public class HtgServiceImpl implements HtgService
 		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK_1X) && !cdRule.getPayCode().startsWith("WG")) 
 				|| (timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR) 
 						&& !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X)  && !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X_P))) {
-			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
+			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList,tch);
 		}
 		
 		// Check weekly OT Limit
@@ -939,13 +939,14 @@ public class HtgServiceImpl implements HtgService
 		return multiplier;
 	}
 	
-	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
+	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList, HtgTimecardHeaderDto tch) {
 		// find worked hours
 		
 		BigDecimal dailyMaxHours = hoursPerDay;
 		
 		if (dailyMaxHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 			dailyMaxHours = timecardDay.getMinimumCallHours();
+			timecardDay.setIsStateMinCallHours(1);
 			timecardDay.getMinimumCallHours();
 		}
 		
@@ -994,7 +995,13 @@ public class HtgServiceImpl implements HtgService
 				punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
 				
 				modifiedPunchList.add(punchData);
-
+				if(timecardDay.getIsStateMinCallHours()==1) {
+					try{
+						tch.getMessageList().add(new MessageDto(0, "The hours entered on " + sdfShort.format(sdf.parse(timecardDay.getGridDate()))+ " do not meet state requirements for minimum call hours, and have been adjusted to meet those requirements. Please contact CAPS with any questions. Thank you." ));
+					} catch(Exception e) {
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					}
+				}
 				// If not actual work, don't allocate through OT rule
 				// Check whether worked hours + punch time fit into the OT Grid row.,
 				if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
