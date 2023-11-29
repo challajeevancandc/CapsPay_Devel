@@ -44,6 +44,13 @@ BEGIN
 		fileType VARCHAR(50),
         pdfPageNumber VARCHAR(15)
     );
+	 DROP TABLE IF EXISTS #pdfPageNumberForDD;
+    CREATE TABLE #pdfPageNumberForDD
+    (
+        Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
+		ddpagetype VARCHAR(10),
+        ddpdfPageNumber VARCHAR(15)
+    );
 
     INSERT INTO #payroll_list
     (
@@ -350,6 +357,38 @@ BEGIN
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0
 
+			  DECLARE @count3 INT =
+            (
+                SELECT COUNT(1)FROM #payroll_list
+            );
+
+			  DECLARE @m INT = 1;
+    WHILE (@m <= @count3)
+    BEGIN
+        DECLARE @json3 VARCHAR(MAX) =
+                (
+                    SELECT Payroll_Input FROM #payroll_list WHERE Id = @m
+                );
+
+        INSERT INTO #pdfPageNumberForDD
+        (
+			ddpagetype,
+            ddpdfPageNumber
+        )
+        SELECT  'DD' AS ddpagetype,
+		ddpdfPageNumber
+        FROM
+            OPENJSON(@json2, '$.ddFormDto.directDeposits')
+			with
+			(
+			ddpdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
+			);
+
+
+        SET @m = @m + 1;
+
+    END;
+
         SELECT DISTINCT emp.ssn  AS ssn,
                emp.lastName,
                emp.firstName,
@@ -383,10 +422,10 @@ BEGIN
                    ELSE
                        'N'
 					   END AS updatedEmployee, 
-               pdf.pdfPageNumber AS pdfPageNumber
+               pdf.ddpdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
-            JOIN #pdfPageNumber pdf
-                ON  emp.fileType=pdf.filetype
+            JOIN #pdfPageNumberForDD pdf
+                ON  emp.fileType=pdf.ddpagetype
         WHERE emp.fileType = 'DD';
 
     END;
@@ -542,9 +581,9 @@ BEGIN
 
 
 
-    DROP TABLE IF EXISTS #payroll_list;
-    DROP TABLE IF EXISTS #emp_list;
-    DROP TABLE IF EXISTS #pdfPageNumber;
+    --DROP TABLE IF EXISTS #payroll_list;
+    --DROP TABLE IF EXISTS #emp_list;
+    --DROP TABLE IF EXISTS #pdfPageNumber;
 
 
 
