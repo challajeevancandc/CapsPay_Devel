@@ -16,6 +16,7 @@ BEGIN
     DECLARE @sourceTable NVARCHAR(MAX);
     DECLARE @sourceDisplayValue NVARCHAR(MAX);
     DECLARE @sourceReportValue NVARCHAR(MAX);
+    DECLARE @parameterName VARCHAR(50);
     DECLARE @where NVARCHAR(MAX)
         = N' Where is_deleted=0 '
           + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
@@ -27,7 +28,8 @@ BEGIN
 
     SELECT @sourceTable = par.Source_Table,
            @sourceDisplayValue = par.Source_Display_Value,
-           @sourceReportValue = par.Source_Report_Value
+           @sourceReportValue = par.Source_Report_Value,
+            @parameterName = par.Param_Name
     FROM CapsPay.Rp_Report rpt
         JOIN CapsPay.Rp_Report_Param rptparam
             ON rptparam.Report_Id = rpt.Report_Id
@@ -37,8 +39,6 @@ BEGIN
                AND par.Is_Deleted = 0
     WHERE rpt.Report_Id = @P_Report_Id
           AND par.Param_Id = @P_Parameter_Id;
-
-
 
     IF (CHARINDEX(',', @sourceDisplayValue, 1) > 0)
     BEGIN
@@ -96,7 +96,19 @@ BEGIN
         EXEC sp_executesql @sql;
 		RETURN
 
-	END 
+	END
+    else IF (@parameterName = 'pJob')
+	BEGIN
+        SET @where = N' Where is_deleted=0 and isnull(' + @sourceDisplayValue + N','''')!='''''
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+        SET @sql
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
+
+        --PRINT @sql;
+        EXEC sp_executesql @sql;
+		RETURN;
+    END
     ELSE
     BEGIN
 	
@@ -104,11 +116,10 @@ BEGIN
             = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
               + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
 
-       -- PRINT @sql;
+        --PRINT @sql;
         EXEC sp_executesql @sql;
-		RETURN
-
-
+		RETURN;
     END;
 
 END;
+
