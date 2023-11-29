@@ -3,6 +3,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Client_Id INT = 7867; -- 7867; --8499
 
+DECLARE @P_Rule_Id INT 
+SELECT  @P_Rule_Id=csr.Sick_Time_Rule_Id FROM CapsPay.Sick_Time_Accrual_Rule sr 
+JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
+ON csr.Sick_Time_Rule_Id = sr.Rule_Id
+AND csr.Is_Deleted=0 
+WHERE sr.Is_Deleted=0 AND csr.Client_Id=@P_Client_Id AND sr.Rule_Name='GENERAL SICK TIME' 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
@@ -30,7 +36,7 @@ SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id
+                                                                       psr.Sick_Time_Rule_Id
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
@@ -157,11 +163,11 @@ WHERE cl.Client_Id IS NOT NULL
           tcg.Is_Pay_Type_Sick_Time_Accrual = 1
           OR tcg.Is_Sick_Pay = 1
       )
-        AND sr.Rule_Id = 47;
+        AND sr.Rule_Id = @P_Rule_Id;
 
 		--SELECT * FROM #tempsickhourdetails
 
-
+		
 		INSERT INTO CapsPay.Sick_Time_Data
 		    (
 		        Client_Id,
@@ -183,7 +189,7 @@ WHERE cl.Client_Id IS NOT NULL
 		        Client_Sick_Time_Pool_Id,
 		        Created_On
 		    )
-		SELECT
+		SELECT DISTINCT
 		        Client_Id,
 		        Eor_Employee_Id,
 		        Timecard_Gross_Id,
@@ -202,9 +208,10 @@ WHERE cl.Client_Id IS NOT NULL
 		        0 AS Is_Processed,
 		        NULL,
 		        GETDATE()
-				FROM #tempsickhourdetails
+				FROM #tempsickhourdetails 
+				 
 
-
+				
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
     t.rehire = 1
@@ -529,6 +536,7 @@ GROUP BY Client_Id,
 		   MAX(std.Pay_Date) AS Pay_Date
     INTO #work_Dates
     FROM #tempsickhourdetails std
+	WHERE std.isDeleted=0
     --WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= csr.Wait_Period_Days
 	GROUP BY 
 	      std.Client_Id,
@@ -659,7 +667,7 @@ GROUP BY Client_Id,
               AND w.Eor_Employee_Id = a.Eor_Employee_Id
               AND w.Rule_Id = a.Rule_Id
     );
-
+	--/*
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
     (
@@ -745,12 +753,14 @@ FROM #tempsickhours t
         ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
            AND rehi.Rule_Id = t.Rule_Id
 		 --WHERE 1=2
+
+		 WHERE t.Rule_Id=@P_Rule_Id
 --AND ee.Eor_Employee_Id=559934
 ORDER BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id;
 
-
+		 	
 	 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
   (
 		         Client_Id,
@@ -807,6 +817,7 @@ ORDER BY t.Client_Id,
 		         Employee_Work_Type,
 		         Verbiage
 		FROM CapsPay.Sick_Time_Accrual_Processed_Data 
-		WHERE Last_Run_Date=CONVERT(DATE,GETDATE())
-
+		WHERE is_deleted=0 AND Last_Run_Date=CONVERT(DATE,GETDATE())
+	 
+	 --*/
 
