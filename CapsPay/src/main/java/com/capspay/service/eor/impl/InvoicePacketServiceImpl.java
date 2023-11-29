@@ -448,7 +448,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("ParentClientName").toString(), fileDataVO.getClientParentName()); //parent clName
 			}
 			if(obj.get("ParentClientId") != null) {
-				map.put(obj.get("ParentClientId").toString(), CommonUtil.nullCheck(preInvoiceAuditDto.getClientParentId())==0?" ":preInvoiceAuditDto.getClientParentId()); //parent clId
+				map.put(obj.get("ParentClientId").toString(), CommonUtil.nullCheck(preInvoiceAuditDto.getClientParentId())==0?"null":preInvoiceAuditDto.getClientParentId()); //parent clId
 			}
 			/*if(obj.get("JOB_ID") != null) {
 				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getProjectId()); // job id
@@ -710,7 +710,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("ParentClientName").toString(), fileDataVO.getClientParentName()); //parent clName
 			}
 			if(obj.get("ParentClientId") != null) {
-				map.put(obj.get("ParentClientId").toString(), CommonUtil.nullCheck(batchAuditEntryDto.getClientParentId())==0?" ":batchAuditEntryDto.getClientParentId()); //parent clId
+				map.put(obj.get("ParentClientId").toString(), CommonUtil.nullCheck(batchAuditEntryDto.getClientParentId())==0?"null":batchAuditEntryDto.getClientParentId()); //parent clId
 			}
 			if(obj.get("InvoiceDate") != null) {
 				map.put(obj.get("InvoiceDate").toString(), batchAuditEntryDto.getPayDate());
