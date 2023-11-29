@@ -351,7 +351,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				}
 			});
 		} else {
-			Helper.showMessage("Error", 'Please use any of the below parameters when the batch status is selected as "Sent to GL" or "Select All"<br><br>"Client"/"Project"/"Batch" or "From Due Date and To Due Date"', null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", 'Please use any of the below parameters when the batch status is selected as "Sent to GL" or "Unclaimed" or "Select All"<br><br>"Client"/"Project"/"Batch" or "From Due Date and To Due Date"', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
@@ -360,7 +360,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (!Ext.isEmpty(currentForm.clientId) || !Ext.isEmpty(currentForm.projectId) || !Ext.isEmpty(currentForm.batchId) || (!Ext.isEmpty(currentForm.fromDueDate) && !Ext.isEmpty(currentForm.toDueDate))) {
 			return true;
 		} else {
-			if ((currentForm.batchStatus.length == 1 && currentForm.batchStatus.includes("Sent to GL")) || currentForm.batchStatus.includes("All")) {
+			if ((currentForm.batchStatus.length > 0 && (currentForm.batchStatus.includes("Sent to GL") || currentForm.batchStatus.includes("Unclaimed"))) || currentForm.batchStatus.includes("All")) {
 				return false;
 			}
 		}
