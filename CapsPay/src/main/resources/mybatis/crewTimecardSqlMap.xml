@@ -529,7 +529,7 @@
     </insert>
 
 	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-		select top 1 Min_Call
+		select top 1 ISNULL(Min_Call,0.0)
 		from capspay.Hg_State_Min_Call
 		where Union_Local_Id = #{unionLocalId}
 		  and Location_Id = #{locationId}

@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -257,7 +258,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("paymentDate", paymentDate);
 
 		stateMinCallhours = sessionTemplate.selectOne("crewTimecardSqlMap.getStateminCallhours", params);
-		return stateMinCallhours;
+		return CommonUtil.nullCheck(stateMinCallhours);
 	}
 
 }
