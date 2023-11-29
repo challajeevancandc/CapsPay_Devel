@@ -296,8 +296,9 @@ public class EtcController extends ErrorHandlingController {
 				URL link = new URL(fileLink);			      
 			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
 			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
-				String pattern = "^[a-zA-Z0-9_-]*$";
-				if(resFile.toString().matches(pattern)){
+				String resFilePath = resFile.getCanonicalPath();
+				if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
+					throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
 				}
 				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);

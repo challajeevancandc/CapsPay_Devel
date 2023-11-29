@@ -82,6 +82,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		ld = encodeClass(LoginCredentialsDto.class, loginDetails);
 		ld.setPwrd(CommonUtil.Decrypt(ld.getPwrd()));
 		userDto = loginService.verifyUserCredentials(ld.getUserId(), ld.getPwrd());
+		userDto = encodeClass(UserDto.class, userDto);
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
