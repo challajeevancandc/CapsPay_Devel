@@ -170,6 +170,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			}, {
 				"statusId" : "Sent to GL",
 				"statusValue" : "Sent to GL"
+			}, {
+				"statusId" : "Unclaimed",
+				"statusValue" : "Unclaimed"
 			}]
 		},
 		
