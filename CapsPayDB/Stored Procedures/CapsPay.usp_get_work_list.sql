@@ -83,9 +83,9 @@ AS
                    pb.Due_Date AS dueDate,
 				   CASE
                         WHEN ofc.Office_Abrev = 'NY' THEN						
-                          format(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
+                          FORMAT(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
                         ELSE
-                          format(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
+                          FORMAT(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
                       END AS batchArrivalDate,
                    pb.Work_Start_Date AS workStartDate,
                    CASE WHEN 0 = 1
@@ -134,11 +134,11 @@ AS
                         WHEN ig.Approval_Status=2
                         THEN 'No Approval Required'
                         WHEN ig.Approval_Status=3
-                        Then 'Invoice Only'
+                        THEN 'Invoice Only'
                         ELSE '' 
-						END as approvalStatus,
-						ISNULL(Format(ig.Check_Print_Date, 'yyyy-MM-dd'),Format(ig.Checks_Printed_On, 'yyyy-MM-dd')) As checkPrintDate,
-	   				    ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
+						END AS approvalStatus,
+						ISNULL(FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd'),FORMAT(ig.Checks_Printed_On, 'yyyy-MM-dd')) AS checkPrintDate,
+	   				    ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
@@ -198,7 +198,7 @@ AS
       OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)  
       OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)  
                         OR pb.Due_Date <= @P_To_Due_Date )  
-                   AND ((@P_Batch_Status IS NULL AND pb.Batch_Type!='Unclaimed' AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
+                   AND ((@P_Batch_Status IS NULL AND pb.Batch_Status!='Unclaimed' AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
        OR @P_Batch_Status='All'  
        OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  
 	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted') 
@@ -232,9 +232,9 @@ AS
                    pb.Due_Date AS dueDate,
 				   CASE
                         WHEN ofc.Office_Abrev = 'NY' THEN						
-                          format(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
+                          FORMAT(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
                         ELSE
-                          format(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
+                          FORMAT(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
                       END AS batchArrivalDate,
                    pb.Work_Start_Date AS workStartDate,
                    CASE WHEN 0 = 1
@@ -283,12 +283,12 @@ AS
                         WHEN ig.Approval_Status=2
                         THEN 'No Approval Required'
                         WHEN ig.Approval_Status=3
-                        Then 'Invoice Only'
+                        THEN 'Invoice Only'
                         ELSE '' 
-						END as approvalStatus,
-						Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
+						END AS approvalStatus,
+						FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 					
-				   ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
+				   ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
@@ -348,7 +348,7 @@ AS
       OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)  
       OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)  
                         OR pb.Due_Date <= @P_To_Due_Date )  
-                   AND ((@P_Batch_Status IS NULL AND pb.Batch_Type!='Unclaimed' AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
+                   AND ((@P_Batch_Status IS NULL AND pb.Batch_Status!='Unclaimed' AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
        OR @P_Batch_Status='All'  
        OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  
 	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted') 
