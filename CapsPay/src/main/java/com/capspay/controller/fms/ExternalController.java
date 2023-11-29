@@ -1317,7 +1317,7 @@ public class ExternalController extends ErrorHandlingController {
 		public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         commonDao.saveAPILog(methodName,"Updating Batch Status", "fmsController->updateBatchStatus" + updateBatchDto.getBatchId()+" and Batch Status Recieved " +updateBatchDto.getBatchStatus()+" and update Status Recieved :"+updateBatchDto.getUpdateStatus(), null);		
+         commonDao.saveAPILog(methodName,"Updating Batch Status", "Batch Status Recieved " +updateBatchDto.getBatchStatus()+"for the batch: "+updateBatchDto.getBatchId(), updateBatchDto.getUserId());
  			 Long batchId=updateBatchDto.getBatchId();
 			 String batchStatus=updateBatchDto.getBatchStatus();
 			 String userId=updateBatchDto.getUserId();
@@ -1657,15 +1657,15 @@ public class ExternalController extends ErrorHandlingController {
 												}
 												String effectiveDate = ddDetailsList.getEffectiveDate();
 												String terminationDate = ddDetailsList.getTerminationDate();
-												if(terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+												if(terminationDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5, null, null)){
 													onBoardingDDDataDto3.setIsDirectDepositActive(0);
-												}else if(terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5)){
+												}else if(terminationDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, 5, null, null)){
 													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}
-												if(terminationDate == null && effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 6)){
+												if(terminationDate == null && effectiveDate != null && CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, null, null, 6)){
 													onBoardingDDDataDto3.setIsDirectDepositActive(1);								
-												}else if(terminationDate == null && effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5, 6)){
+												}else if(terminationDate == null && effectiveDate != null && !CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(effectiveDate), 5,null, null, 6)){
 													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Effective Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 													testSSN.add(onBoardingDDDataDto3.getSsn());
 												}

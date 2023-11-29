@@ -308,30 +308,49 @@ public class CommonUtil {
 		return errorSSNText;
 	}
 	
-	public static boolean beforeAndAfterDateCheck (String givenDate, Integer after, Integer before){
+	public static boolean beforeAndAfterDateCheck (String givenDate, Integer afterDate, Integer beforeDate, Integer afterMonth, Integer beforeMonth){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		Date givenDt = null;
+		Boolean value = false;
+		Date givenDt = null, checkAfterDate = null, checkBeforeDate = null, todaysDate = new Date();
 		try {
 			givenDt = sdf.parse(givenDate);
-			Calendar cal = Calendar.getInstance();								
-			cal.add(Calendar.DATE, after);
-	        Date afterDate = cal.getTime();	
-	        Calendar cal1 = Calendar.getInstance();
-	        if(before.equals(6)) {
-	        	cal1.add(Calendar.MONTH, -before);
-	        }else {
-	        	cal1.add(Calendar.DATE, -before);
-	        }
-	        Date beforeDate = cal1.getTime();
-			if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
-				return false;
-			}else {
-				return true;
+			if(afterDate != null){
+				Calendar cal = Calendar.getInstance();
+				cal.add(Calendar.DATE, afterDate);
+				checkAfterDate = cal.getTime();
 			}
+			if(beforeDate!= null){
+				Calendar cal1 = Calendar.getInstance();
+				cal1.add(Calendar.DATE, -beforeDate);
+				checkBeforeDate = cal1.getTime();
+			}
+			if(afterMonth != null){
+				Calendar cal = Calendar.getInstance();
+				cal.add(Calendar.MONTH, afterMonth);
+				checkAfterDate = cal.getTime();
+			}
+			if (beforeMonth != null) {
+				Calendar cal1 = Calendar.getInstance();
+				cal1.add(Calendar.MONTH, -beforeMonth);
+				checkBeforeDate = cal1.getTime();
+			}
+			if(givenDt.after(todaysDate)) {
+				if(givenDt.after(checkAfterDate)){
+					value = false;
+				}else {
+					value = true;
+				}
+			}else if(givenDt.before(todaysDate)) {
+				if(givenDt.before(checkBeforeDate)) {
+					value = false;
+				}else {
+					value = true;
+				}
+			}
+			return value;
 		} catch (ParseException e) {
 			// TODO Auto-generated catch block
-			return false;
+			return value;
 		}		
 	}
-	
 }
