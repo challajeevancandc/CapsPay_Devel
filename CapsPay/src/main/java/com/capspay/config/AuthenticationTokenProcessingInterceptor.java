@@ -332,7 +332,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
 			if(authHeader == null) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(400, ApplicationConstants.INVALID_REQUEST);
 				return false;
 			}
 			String token = authHeader.split(" ")[1];
