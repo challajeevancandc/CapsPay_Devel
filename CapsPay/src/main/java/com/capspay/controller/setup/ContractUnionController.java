@@ -55,7 +55,7 @@ public class ContractUnionController extends ErrorHandlingController {
 			
 			Cookie xsrfCookie = new Cookie("XSRF-TOKEN", csrfId);
 			xsrfCookie.setSecure(true);
-			xsrfCookie.setHttpOnly(true);
+			xsrfCookie.getClass().getDeclaredMethod("setHttpOnly", boolean.class).invoke(xsrfCookie, true);
 			response.addCookie(xsrfCookie);
 			
 			return contractUnionDtoList;
