@@ -961,21 +961,30 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public String getPreSignedURLByFileID(String fileId) throws Exception {
-logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
+		commonDao.saveAPILog("getPreSignedURLByFileID", "Authentication", "File ID :"+fileId,"");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
 		Map<String, String> headers = new HashMap<String,String>();
+		commonDao.saveAPILog("getPreSignedURLByFileID", "pre-signed url get call", "File ID :"+fileId,"");
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
 			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
+			if(httpResponse == null) {
+				throw new Exception("IPCP: presignedurl get call response is null");
+			}else if(httpResponse.getStatusLine().getStatusCode() != 200) {
+				commonDao.saveAPILog("getPreSignedURLByFileID", "get call Status", "File ID :"+fileId+" Status: "+httpResponse.getStatusLine().getStatusCode()+" Reason: "+httpResponse.getStatusLine().getReasonPhrase(),"");
+				throw new Exception("IPCP: presignedurl get call failed with the reason "+httpResponse.getStatusLine().getReasonPhrase());
+			}
 			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
+			ObjectMapper objectMapper = new ObjectMapper();
+
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
 			logger.debug(FileReferenceVO.getSuccess() + "");
+			commonDao.saveAPILog("getPreSignedURLByFileID", "End", "return results","");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
 			logger.debug("Error occurred in API : " + e.getMessage());

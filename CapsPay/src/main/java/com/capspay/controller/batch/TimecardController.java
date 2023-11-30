@@ -784,13 +784,14 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
     public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
-		logger.info("TimecardController -> getPayrollBatchUrl");
+		commonDao.saveAPILog("getPayrollBatchUrl", "Starting", "batchId: "+batchId,null);
         try {
             if (batchId != null) {
                 String fileId = null;
                 String url = null;
                 fileId = timecardService.getPayrollSourcePackageId(batchId);
                 if(!(StringUtils.isBlank(fileId))) {
+					commonDao.saveAPILog("getPayrollBatchUrl", "getPreSignedURLByFileID", "fileId: "+fileId,null);
                     url = timecardService.getPreSignedURLByFileID(fileId);
                 }
                 Map<String, Object> result = new HashMap<String, Object>();
@@ -798,6 +799,7 @@ public class TimecardController extends ErrorHandlingController {
                 if(StringUtils.isBlank(url)) {
                     return null;
                 }
+				commonDao.saveAPILog("getPayrollBatchUrl", "End", "returning url",null);
                 return result;
             }
             return null;
