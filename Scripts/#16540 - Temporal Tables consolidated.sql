@@ -123,7 +123,7 @@ VALUES
 ('Hg_Rule_Long_Day_Detail'),
 ('Hg_Scale_Rate'),
 ('Hg_Schedule'),
-('Hg_Schedule_Occupation'),
+--('Hg_Schedule_Occupation'),
 ('Hg_Spread_Of_Hours_Rule'),
 ('Hg_Spread_Of_Hours_Rule_Header'),
 ('Hg_State_Min_Wage'),
