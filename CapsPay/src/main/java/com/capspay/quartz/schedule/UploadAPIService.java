@@ -501,7 +501,10 @@ public class UploadAPIService {
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
 				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileDataVO.getFileRefId(), fileDataVO.getBatchEntryFileRefId(), fileDataVO.getCostCodeFileRefId());
-				commonDao.saveScheduleJobLog(paramId, jobType, "invoice-fileRefId : "+fileDataVO.getFileRefId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "invoice-fileRefId : "+fileDataVO.getFileRefId()+" &&& "+fileRefId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "cost code -fileRefId : "+fileDataVO.getCostCodeFileRefId()+" &&& "+costCodeAuditFileId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "batchaudit-fileRefId : "+fileDataVO.getBatchEntryFileRefId()+" &&& "+batchEntryAuditFileId);
+				
 				return fileRefId;
 			}else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "cost code-fileRefId : "+fileDataVO.getCostCodeFileRefId());
