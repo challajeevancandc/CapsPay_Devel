@@ -342,7 +342,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
 			if(minutes >= 240) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(401, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} else {
 				return true;
