@@ -18,8 +18,28 @@ BEGIN
                 (
                     SELECT Payroll_Input
                     FROM CapsPay.Payroll_Input
-                    WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+                    WHERE Payroll_Input_Id = 41342
                 );
+
+        DECLARE @batchId INT;
+        DECLARE @source VARCHAR(200);
+        DECLARE @updateUser INT;
+
+        SELECT @batchId = batchId,
+               @source = source,
+               @updateUser = updateUser
+        FROM
+            OPENJSON(@json)
+            WITH
+            (
+                batchId INT '$.batchId',
+                emptyFileKey VARCHAR(200) '$.emptyFileKey',
+                PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
+                payrollInputId VARCHAR(200) '$.PackageTrackingId',
+                payrollInputType VARCHAR(200) '$.PackageTrackingId',
+                source VARCHAR(200) '$.source',
+                updateUser VARCHAR(200) '$.updateUser'
+            );
 
         IF OBJECT_ID('tempdb..#timecard_details') IS NOT NULL
             DROP TABLE #timecard_details;
@@ -64,8 +84,10 @@ BEGIN
                 DEFAULT ((0)),
             hireLocationId INT NULL,
             negotiationRate DECIMAL(32, 6),
+            dmnegotiationRate DECIMAL(32, 6),
             rateUnit VARCHAR(1),
             guaranteeHours DECIMAL(18, 6),
+            dmguaranteeHours DECIMAL(18, 6),
             guaranteeDays INT,
             hourlyPayRate DECIMAL(1, 1),
             hourlyOTRate DECIMAL(1, 1),
@@ -94,6 +116,9 @@ BEGIN
             tk8value VARCHAR(20),
             tk9value VARCHAR(20),
             tk10value VARCHAR(20),
+            unPaidTravelHoursFrom VARCHAR(50),
+            unPaidTravelHoursTo VARCHAR(50),
+            travelHours VARCHAR(50),
             isNdb BIT NOT NULL
                 DEFAULT ((0)),
             isHalfDay BIT NOT NULL
@@ -111,6 +136,10 @@ BEGIN
             isApplyWrapPeriod BIT NOT NULL
                 DEFAULT ((0)),
             isWalkingMeal1 BIT NOT NULL
+                DEFAULT ((0)),
+            minimumCallHours DECIMAL(1, 1) NOT NULL
+                DEFAULT ((0)),
+            totalGross DECIMAL(1, 1) NOT NULL
                 DEFAULT ((0)),
             isdeleted BIT NOT NULL
                 DEFAULT ((0)),
@@ -152,7 +181,8 @@ BEGIN
             isfirstlastname BIT NOT NULL
                 DEFAULT ((0)),
             isMilitaryTime INT NOT NULL
-                DEFAULT ((0))
+                DEFAULT ((0)),
+            source VARCHAR(200),
         );
 
         INSERT INTO #timecard_details
@@ -193,8 +223,10 @@ BEGIN
             isClientUser,
             hireLocationId,
             negotiationRate,
+            dmnegotiationRate,
             rateUnit,
             guaranteeHours,
+            dmguaranteeHours,
             guaranteeDays,
             hourlyPayRate,
             hourlyOTRate,
@@ -218,6 +250,9 @@ BEGIN
             tk8value,
             tk9value,
             tk10value,
+            unPaidTravelHoursFrom,
+            unPaidTravelHoursTo,
+            travelHours,
             isNdb,
             isHalfDay,
             NDBTimeOut,
@@ -230,6 +265,8 @@ BEGIN
             isApplyGracePeriod2,
             isApplyWrapPeriod,
             isWalkingMeal1,
+            minimumCallHours,
+            totalGross,
             isdeleted,
             updateCount,
             updatedOn,
@@ -237,6 +274,7 @@ BEGIN
             timecardTrackingId,
             zipCode,
             tcDocumentPageNumbers,
+            jobTitle,
             employeeName,
             --expenseAcct,
             --expenseDate,
@@ -245,7 +283,8 @@ BEGIN
             --expenseRate,
             isMaskSSN,
             isfirstlastname,
-            isMilitaryTime
+            isMilitaryTime,
+            source
         )
         SELECT DISTINCT
                eorId,
@@ -264,7 +303,7 @@ BEGIN
                loanOutId AS taxId,
                loanOutName AS loanOutName,
                middleName AS middleName,
-               @P_Batch_Id AS batchId,
+               @batchId AS batchId,
                NULL AS batchStatus,
                NULL AS batchType,
                clientId AS clientId,
@@ -280,9 +319,10 @@ BEGIN
                unionId AS unionId,
                NULL AS contractType,
                occCode AS occupationCode,
-               updateUser updateUser,
+               @updateUser AS updateUser,
                0 AS isClientUser,
                hireLocationId AS hireLocationId,
+               negotiationRate AS negotiationRate,
                dmnegotiationRate AS negotiationRate,
                IIF(rateUnit IN ( 'HR', 'H' ),
                    'H',
@@ -297,6 +337,7 @@ BEGIN
                                    IIF(rateUnit = 'M',
                                     'M',
                                     IIF(rateUnit = 'Q', 'Q', IIF(rateUnit = 'SA', 'SA', IIF(rateUnit = 'A', 'A', NULL))))))))) AS rateUnit,
+               guaranteedHours AS guaranteeHours,
                dmGuaranteedHours AS guaranteeHours,
                dmGuaranteedDays AS guaranteeDays,
                0 AS hourlyPayRate,
@@ -332,6 +373,9 @@ BEGIN
                tk8value,
                tk9value,
                tk10value,
+               timecardDetailsUnPaidTravelHoursFrom AS unPaidTravelHoursFrom,
+               timecardDetailsUnPaidTravelHoursTo AS unPaidTravelHoursTo,
+               travelHours AS travelHours,
                timecardDetailsIsNdb AS isNdb,
                timecardDetailsIsHalfDay AS isHalfDay,
                NULL AS NDBTimeOut,
@@ -344,13 +388,16 @@ BEGIN
                timecardDetailsIsApplyGracePeriod2 AS isApplyGracePeriod2,
                timecardDetailsIsApplyWrapPeriod AS isApplyWrapPeriod,
                timecardDetailsIsWalkingMeal1 AS isWalkingMeal1,
+               0 AS minimumCallHours,
+               0 AS totalGross,
                0 AS isdeleted,
                0 AS updateCount,
                GETDATE() AS updatedOn,
-               updateUser AS updatedBy,
+               @updateUser AS updatedBy,
                timecardTrackingId,
                projectLocationId AS zipCode,
                tcDocumentPageNumbers,
+               jobtitle AS jobTitle,
                employeeName,
                --expenseAcct,
                --expenseDate,
@@ -364,20 +411,14 @@ BEGIN
                        0
                END AS isMaskSSN,
                0 AS isfirstlastname,
-               IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime
+               IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
+               @source AS source
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
             (
                 packageHeader NVARCHAR(MAX) '$.packageHeader' AS JSON,
-                timecards NVARCHAR(MAX) '$.timecards' AS JSON,
-                batchId INT '$.batchId',
-                PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
-                source VARCHAR(200) '$.source',
-                payrollInputId VARCHAR(200) '$.payrollInputId',
-                payrollInputType VARCHAR(200) '$.payrollInputType',
-                updateUser VARCHAR(200) '$.updateUser',
-                emptyFileKey VARCHAR(200) '$.emptyFileKey'
+                timecards NVARCHAR(MAX) '$.timecards' AS JSON
             )
             CROSS APPLY
             OPENJSON(timecards)
@@ -418,6 +459,13 @@ BEGIN
                 loanOutName VARCHAR(200) '$.loanOutName',
                 loanOutId VARCHAR(200) '$.loanOutId',
                 employeeName VARCHAR(200) '$.employeeName'
+            )
+            CROSS APPLY
+            OPENJSON(dealmemo)
+            WITH
+            (
+                guaranteedHours DECIMAL(18, 6) '$.guaranteedHours',
+                negotiationRate DECIMAL(32, 6) '$.negotiationRate'
             )
             CROSS APPLY
             OPENJSON(occupation)
@@ -1361,9 +1409,9 @@ BEGIN
                   cc.Contract_Id IS NOT NULL
                   OR prc.Contract_Id IS NOT NULL
               )
-              AND (s.Timecard_Type_Id != 5)
-        ORDER BY t2.Union_Id,
-                 t2.Description;
+              AND (s.Timecard_Type_Id != 5);
+        --ORDER BY t2.Union_Id,
+        --         t2.Description;
 
         UPDATE tc
         SET tc.unionLocalId = def.unionLocalId
@@ -2730,7 +2778,7 @@ BEGIN
                GETDATE() AS Updated_On,
                tc.updateUser AS Updated_By,
                NULL AS Eor_Employee_Id,
-               'Automation_Ingestion' AS Source,
+               tc.source AS Source,
                1 AS Is_Draft
         FROM #timecard_details tc
         WHERE tc.employeeId IS NULL;
@@ -2807,7 +2855,7 @@ BEGIN
                GETDATE() AS Updated_On,
                tc.updateUser AS Updated_By,
                NULL AS Department_Id,
-               'Automation_Ingestion' AS Source,
+               tc.source AS Source,
                NULL AS Notes,
                NULL AS Agent_Id,
                0 AS Is_Pay_To_Agent,
