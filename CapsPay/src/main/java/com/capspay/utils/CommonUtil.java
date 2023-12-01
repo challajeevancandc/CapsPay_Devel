@@ -308,40 +308,28 @@ public class CommonUtil {
 		return errorSSNText;
 	}
 	
-	public static boolean beforeAndAfterDateCheck (String givenDate, Integer afterDate, Integer beforeDate, Integer afterMonth, Integer beforeMonth){
+	public static boolean beforeAndAfterDateCheck (String givenDate, Integer dateDifference, String compareDifference){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		Boolean value = false;
-		Date givenDt = null, checkAfterDate = null, checkBeforeDate = null, todaysDate = new Date();
+		Date givenDt = null, checkDiffDate = null, todaysDate = new Date();
 		try {
 			givenDt = sdf.parse(givenDate);
-			if(afterDate != null){
-				Calendar cal = Calendar.getInstance();
-				cal.add(Calendar.DATE, afterDate);
-				checkAfterDate = cal.getTime();
-			}
-			if(beforeDate!= null){
-				Calendar cal1 = Calendar.getInstance();
-				cal1.add(Calendar.DATE, -beforeDate);
-				checkBeforeDate = cal1.getTime();
-			}
-			if(afterMonth != null){
-				Calendar cal = Calendar.getInstance();
-				cal.add(Calendar.MONTH, afterMonth);
-				checkAfterDate = cal.getTime();
-			}
-			if (beforeMonth != null) {
-				Calendar cal1 = Calendar.getInstance();
-				cal1.add(Calendar.MONTH, -beforeMonth);
-				checkBeforeDate = cal1.getTime();
+			Calendar cal = Calendar.getInstance();
+			if(compareDifference.equalsIgnoreCase("Month")){
+				cal.add(Calendar.MONTH, dateDifference);
+				checkDiffDate = cal.getTime();
+			}else if(compareDifference.equalsIgnoreCase("Date")){
+				cal.add(Calendar.DATE, dateDifference);
+				checkDiffDate = cal.getTime();
 			}
 			if(givenDt.after(todaysDate)) {
-				if(givenDt.after(checkAfterDate)){
+				if(givenDt.after(checkDiffDate)){
 					value = false;
 				}else {
 					value = true;
 				}
 			}else if(givenDt.before(todaysDate)) {
-				if(givenDt.before(checkBeforeDate)) {
+				if(givenDt.before(checkDiffDate)) {
 					value = false;
 				}else {
 					value = true;
