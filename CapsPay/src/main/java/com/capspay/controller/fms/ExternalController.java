@@ -4117,8 +4117,6 @@ public class ExternalController extends ErrorHandlingController {
 				 if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0) {		 		
 					 throw new Exception(ApplicationConstants.Empty_UserId); 
 				 }
-				eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
-				eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());		
 				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
 				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));

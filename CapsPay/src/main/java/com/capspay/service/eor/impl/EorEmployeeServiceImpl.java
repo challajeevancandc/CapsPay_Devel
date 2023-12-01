@@ -2225,14 +2225,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				throw new Exception(ApplicationConstants.EorId_validation);
-			} 
-			 if(eorEmployeeDataDto.getProjectId() !=null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) { 
-				  Integer eorId =  this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
-			     if(CommonUtil.nullCheck(eorId)==0) { 
-				   throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId+" "+eorEmployeeDataDto.getProjectId()); 
-				  } 
-			     eorEmployeeDataDto.setEorId(eorId); 
-			  }
+			}
+			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+
+			if (eorEmployeeDataDto.getProjectId() != null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
+				Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
+				if (CommonUtil.nullCheck(eorId) == 0) {
+					throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId + " " + eorEmployeeDataDto.getProjectId());
+				}
+				eorEmployeeDataDto.setEorId(eorId);
+			}
 			 if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
 				{
 					throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
