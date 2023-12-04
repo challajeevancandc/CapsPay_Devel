@@ -5771,7 +5771,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
 					break;
-
+				case 'DEPENDENT_EXEMPTIONS_FIRST_CLAIM':
+					fields = me.createNumberField(paramsList[i], i);
+					break;
+				case 'ADOPTION_EXEMPTIONS':
+					fields = me.createNumberField(paramsList[i], i);
+					break;
+				case 'MOST_RECENT_WH':
+					fields = me.createNumberField(paramsList[i], i);
+					break;
+				case 'RESIDENT_COUNTY_JAN_1':
+					fields = me.createCombo(paramsList[i], i);
+					break;
+				case 'ADDITIONALCOUNTYWITHHOLDING':
+					fields = me.createNumberField(paramsList[i], i);
+					break;
 				default:
 					console.log('REPORT PARAMETER NOT FOUND!');
 					break;
@@ -6448,7 +6462,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		if (parameterType == 'PREDOMINANT_CITY' || parameterType == 'PRINCIPALEMPLOYMENT') {
+		if (parameterType == 'PREDOMINANT_CITY' || parameterType == 'PRINCIPALEMPLOYMENT' || parameterType == 'RESIDENT_COUNTY_JAN_1') {
 			var listValues = record.get('listValues');
 			if (listValues) {
 				var data = listValues.split(',');
