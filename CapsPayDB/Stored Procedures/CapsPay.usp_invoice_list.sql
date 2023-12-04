@@ -246,7 +246,7 @@ AS
             GROUP BY tig.Invoice_group_id;
 
 			--Updating Number of batches By Invoice Group
-			DROP TABLE IF EXISTS #tmp_ig_details;
+			DROP TABLE IF EXISTS #batches;
 			SELECT ig.Invoice_group_id,
 			       STUFF(
 			       (
@@ -262,85 +262,15 @@ AS
 			       1,
 			       1,
 			       ''
-			            ) AS batchList,
-		    STUFF(
-			       (
-			           SELECT DISTINCT
-			                  CONCAT(',', inv.Invoice_Num)
-			           FROM CapsPay.Pr_Invoice inv
-			             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
-						 AND inv.Is_Deleted=0
-			           FOR XML PATH('')
-			       ),
-			       1,
-			       1,
-			       ''
-			            ) AS invoiceNum,
-			STUFF(
-			       (
-			           SELECT DISTINCT
-			                  CONCAT(',', cl.Client_Name)
-			           FROM CapsPay.Pr_Invoice inv
-			               JOIN CapsPay.Pa_Batch pb
-			                   ON pb.Invoice_Id = inv.Invoice_Id
-			                      AND pb.Is_Deleted = 0
-                           JOIN CapsPay.Cl_Project proj 
-						   ON proj.Project_Id = pb.Project_Id
-						   AND proj.Is_Deleted=0
-						   JOIN CapsPay.Cl_Client cl 
-						   ON cl.Client_Id = proj.Client_Id
-						   AND cl.Is_Deleted=0
-			           WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
-			           FOR XML PATH('')
-			       ),
-			       1,
-			       1,
-			       ''
-			       ) AS clientName,
-			STUFF(
-			       (
-			          SELECT DISTINCT
-			                  CONCAT(',', proj.Proj_Name)
-			           FROM CapsPay.Pr_Invoice inv
-			               JOIN CapsPay.Pa_Batch pb
-			                   ON pb.Invoice_Id = inv.Invoice_Id
-			                      AND pb.Is_Deleted = 0
-                           JOIN CapsPay.Cl_Project proj 
-						   ON proj.Project_Id = pb.Project_Id
-						   AND proj.Is_Deleted=0
-		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
-			           FOR XML PATH('')
-			       ),
-			       1,
-			       1,
-			       ''
-			       ) AS projectName,
-				   			STUFF(
-			       (
-			          SELECT DISTINCT
-			                  CONCAT(',', proj.Project_Id)
-			           FROM CapsPay.Pr_Invoice inv
-			               JOIN CapsPay.Pa_Batch pb
-			                   ON pb.Invoice_Id = inv.Invoice_Id
-			                      AND pb.Is_Deleted = 0
-                           JOIN CapsPay.Cl_Project proj 
-						   ON proj.Project_Id = pb.Project_Id
-						   AND proj.Is_Deleted=0
-		             WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
-			           FOR XML PATH('')
-			       ),
-			       1,
-			       1,
-			       ''
-			       ) AS projectId
-			INTO #tmp_ig_details
+			            ) AS batchList
+			INTO #batches
 			FROM #tmp_ig_list_all ig
 			WHERE @Is_Fms_Request = 1;
 			
 			UPDATE ig
 			SET ig.Batch_Id = b.batchList
 			FROM #tmp_ig_list_all ig
-			JOIN #tmp_ig_details b
+			JOIN #batches b
 	        ON b.Invoice_group_id = ig.Invoice_group_id;
 	
 
