@@ -1615,6 +1615,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
+						me.batchStatus = hourcardDetail.batchStatus;
 						if (hourcardDetail.hourTimecardGrossList != null) {
 							me.lookupReference('hourcardGrid').getStore().removeAll();
 							me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);

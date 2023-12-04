@@ -132,6 +132,7 @@
 			
 								
 			}
+			if(listSelectedData.length !=0 ){
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
 				url :'hourTimecardController/saveOrUpdateTaxOverrideAmount',
@@ -151,7 +152,8 @@
 						Ext.Msg.alert('Error', response.responseText);
 					}
 				}
-		    });	
+		    });
+			}
 		},
 	onAmountChange : function(field, newVal, oldVal){
 		var me = this;
