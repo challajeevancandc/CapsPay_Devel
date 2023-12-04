@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count] 
-    @P_Batch_Id BIGINT,
+	@P_Batch_Id BIGINT,
     @P_Employee_Type INT, --0 -Onboarding Employess,1-Direct Depostit Employees, 2 --W9 Employee 
     @P_Output_Id INT
 AS
@@ -48,6 +48,7 @@ BEGIN
     CREATE TABLE #pdfPageNumberForDD
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
+		DDSSN VARCHAR(20),
 		ddpagetype VARCHAR(10),
         ddpdfPageNumber VARCHAR(15)
     );
@@ -327,36 +328,7 @@ BEGIN
     ELSE IF (@P_Output_Id = 1 AND @P_Employee_Type = 1)
     BEGIN
 	DROP TABLE IF EXISTS #tmp_DD
-	SELECT DISTINCT
-			pb.Batch_Id,
-               NULL AS Eor_Employee_id,
-               cpinp.Payroll_Input_Id,
-			   jsonarray.ddSSN AS ssn
-			   INTO #tmp_DD
-        FROM CapsPay.Pa_Batch pb
-            JOIN CapsPay.Payroll_Input pinp
-                ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
-                   AND pinp.Is_Deleted = 0
-            JOIN CapsPay.Payroll_Input cpinp
-                ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id
-		    CROSS APPLY
-            OPENJSON(cpinp.Payroll_Input)
-            WITH
-            (
-                ddSSN VARCHAR(10) '$.ddFormDto.ssn'
-            ) AS jsonarray
-        WHERE pb.Is_Deleted = 0
-			  AND cpinp.Payroll_Input_Type ='DD_BY_FORM'
-              AND pb.Batch_Id = @P_Batch_Id
-					
-			 
-             UPDATE t 
-			 SET t.Eor_employee_id=emp.Eor_Employee_Id
-			 FROM #tmp_DD t
-			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
-			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
-			  AND emp.Is_Deleted=0
-
+	
 			  DECLARE @count3 INT =
             (
                 SELECT COUNT(1)FROM #payroll_list
@@ -371,15 +343,25 @@ BEGIN
                 );
 
         INSERT INTO #pdfPageNumberForDD
-        (
+        (	
+			DDSSN,
 			ddpagetype,
             ddpdfPageNumber
         )
-        SELECT  'DD' AS ddpagetype,
+        SELECT  DDSSN,
+		'DD' AS ddpagetype,
 		ddpdfPageNumber
         FROM
-            OPENJSON(@json2, '$.ddFormDto.directDeposits')
+
+            OPENJSON(@json3, '$.ddFormDto')
 			with
+			(
+			DDSSN VARCHAR(20) '$.ssn',
+			dddirectDeposits  NVARCHAR(max) '$.directDeposits' as JSON
+			)
+			CROSS APPLY
+			OPENJSON(dddirectDeposits)
+			WITH
 			(
 			ddpdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
 			);
@@ -425,8 +407,10 @@ BEGIN
                pdf.ddpdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumberForDD pdf
-                ON  emp.fileType=pdf.ddpagetype
-        WHERE emp.fileType = 'DD';
+				ON emp.ssn=pdf.ddssn
+					AND  emp.fileType=pdf.ddpagetype
+        WHERE emp.fileType = 'DD'
+		ORDER BY ddpdfPageNumber;
 
     END;
     IF (@P_Output_Id = 2 AND @P_Employee_Type = 1)
@@ -581,9 +565,10 @@ BEGIN
 
 
 
-    --DROP TABLE IF EXISTS #payroll_list;
-    --DROP TABLE IF EXISTS #emp_list;
-    --DROP TABLE IF EXISTS #pdfPageNumber;
+    DROP TABLE IF EXISTS #payroll_list;
+    DROP TABLE IF EXISTS #emp_list;
+    DROP TABLE IF EXISTS #pdfPageNumber;
+	DROP TABLE IF EXISTS #pdfPageNumberForDD:
 
 
 
