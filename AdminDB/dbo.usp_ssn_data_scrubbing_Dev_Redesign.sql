@@ -985,6 +985,7 @@ BEGIN
         --Em_Employee_History  
         UPDATE ps
         SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
+		    ps.Am_Employee_Num  = TRY_CONVERT(VARCHAR(10), empm.Random_SSN),
             ps.First_Name = empm.Random_First_Name,
             ps.Last_Name = empm.Random_Last_Name
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee_History ps
@@ -994,6 +995,7 @@ BEGIN
         --Em_Employee  
         UPDATE ps
         SET ps.Ssn = CONVERT(VARCHAR(10), empm.Random_SSN),
+			ps.Am_Employee_Num  = TRY_CONVERT(VARCHAR(10), empm.Random_SSN),
             ps.First_Name = empm.Random_First_Name,
             ps.Last_Name = empm.Random_Last_Name
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee ps
