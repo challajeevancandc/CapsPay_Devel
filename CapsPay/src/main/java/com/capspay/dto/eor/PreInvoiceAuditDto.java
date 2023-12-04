@@ -61,8 +61,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchType;
 	private String status;
 	private Integer reportAuditId;
-	private String projectIds;
-	private String clientIds;
+
 	private Integer hasOutstandingBalance;
 
 	private String errorMessage;
@@ -131,6 +130,28 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isInvoiceTotalMismatch=0;
 	private String rpName;
 	private Long reportId;
+
+	private String parentClientId;
+	private String parentClientName;
+	
+	public String getParentClientName() {
+		return parentClientName;
+	}
+
+	public void setParentClientName(String parentClientName) {
+		this.parentClientName = parentClientName;
+	}
+
+	public String getParentClientId() {
+		return parentClientId;
+	}
+
+	public void setParentClientId(String parentClientId) {
+		this.parentClientId = parentClientId;
+	}
+
+	
+
 	public String getBatchListType() {
 		return batchListType;
 	}
@@ -457,22 +478,6 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setReportAuditId(Integer reportAuditId) {
 		this.reportAuditId = reportAuditId;
-	}
-
-	public String getProjectIds() {
-		return projectIds;
-	}
-
-	public void setProjectIds(String projectIds) {
-		this.projectIds = projectIds;
-	}
-
-	public String getClientIds() {
-		return clientIds;
-	}
-
-	public void setClientIds(String clientIds) {
-		this.clientIds = clientIds;
 	}
 
 	public Integer getHasOutstandingBalance() {

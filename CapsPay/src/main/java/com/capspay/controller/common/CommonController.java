@@ -1,14 +1,11 @@
 package com.capspay.controller.common;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 
 import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -19,8 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.apache.http.entity.ByteArrayEntity;
 
 import org.apache.commons.io.FileUtils;
 import java.util.LinkedHashMap;
@@ -63,7 +58,6 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -86,7 +80,6 @@ import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.service.common.CommonService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.SourceUtil;
@@ -229,11 +222,28 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public  AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
+	 public   AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
+			Integer fmsId=SourceUtil.getValueBySource("FMS");
+			String hours="";
+			String dbToken="";
+			String propertyId="";
+			Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
+			if(tokenAndHrs != null) {
+			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
+			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
+			propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
+			if("".equals(hours)){
+				hours="-1";
+				}
+			}
+			
+			if(tokenAndHrs == null || Integer.valueOf(hours)>23) {
+				String token="";
 			try {
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
@@ -244,11 +254,37 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+
+				
+				//check status code
+				token=authResponse.getAccessToken();
+				Long propertyUniqueId=0L;
+				if(!"".equals(propertyId)){
+				propertyUniqueId=Long.valueOf(propertyId);
+				}
+				if("".equals(CommonUtil.nullCheck(token))) {
+					throw new Exception("EmptyToken");
+				}
+				else{		
+				commonDao.updateToken("FMS", fmsId,token,propertyUniqueId);
+				
+				return authResponse;
+				}
+				}
+				else {
+					
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					return	authResponse=null;
+				}
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  :"+e.getMessage(), null);
 				throw e;
 			}
-			return authResponse;
+			} else {
+			AuthResponse	authResponse2=new AuthResponse();
+			authResponse2.setAccessToken(dbToken);
+			return authResponse2;
+			}
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
@@ -259,10 +295,14 @@ public class CommonController extends ErrorHandlingController {
 				headers.put("Accept", "application/json");
 				HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
-
+				if(httpResponse.getStatusLine().getStatusCode() == 200) {
+				
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
+				}else {
+					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
 				throw e;
@@ -342,6 +382,7 @@ public class CommonController extends ErrorHandlingController {
 					if(status == 200 ) {
 						return true;
 					} else {
+						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 :"+response.getStatusLine().getReasonPhrase());
 						return false;
 					}
 				} 

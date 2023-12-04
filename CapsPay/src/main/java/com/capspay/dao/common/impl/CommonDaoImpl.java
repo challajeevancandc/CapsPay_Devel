@@ -1,5 +1,6 @@
 package com.capspay.dao.common.impl;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -219,28 +220,27 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
-	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
-		ExternalAppProperties tokenDetails=new ExternalAppProperties();
+	public Map<String,Object> validateToken(String appName,Integer appId) {
+		List<String>	tokenAndHours=null;
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
-		params.put("appId", appId);
-		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
-		return tokenDetails;
+		params.put("appId", appId);	
+		Map<String,Object> params2 = new HashMap<String, Object>();
+		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
+		return params2;
 	}
-	  
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
-		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
-		tokenDetails.setExternalAppPropertyId(propertyID);
-		tokenDetails.setExternalAppName(appName);
-		tokenDetails.setPropertyName("Token");
-		tokenDetails.setPropertyValue(token);
-		tokenDetails.setIsDeleted((byte)0);
-		tokenDetails.setExternalAppID(appId);
-		tokenDetails.setExpiryDateTime(expiryDateTime);
-        tokenDetails.setRequestedBy(requestedBy);
-		tokenDetails= entityManager.merge(tokenDetails);
-	}
+	  public void updateToken(String appName,Integer appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
+	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
+	  tokenDetails.setExternalAppPropertyId(propertyId);
+	  tokenDetails.setExternalAppID(appId);
+	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
+	  tokenDetails.setIsDeleted(b);
+	  tokenDetails.setUpdatedBy("");
+	  
+	  tokenDetails= entityManager.merge(tokenDetails); }
+	  
+	
 }

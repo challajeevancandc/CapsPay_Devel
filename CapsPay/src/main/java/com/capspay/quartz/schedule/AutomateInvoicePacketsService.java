@@ -23,9 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;	
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -33,6 +35,7 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -69,6 +72,9 @@ public class AutomateInvoicePacketsService {
 	@Autowired
 	SubmitReportService submitReportService;
 	
+	@Autowired
+	CommonController commonController;
+	
 	
 
 	public String processInvoiceReporstsAutomation() {
@@ -77,11 +83,14 @@ public class AutomateInvoicePacketsService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
+			Integer limit=50;
 			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			int iterationCount =1;
+			
+			
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
@@ -95,7 +104,8 @@ public class AutomateInvoicePacketsService {
 //			invoiceDao.updateFmsFlagForInterruptedInvoice();
 			commonDao.saveScheduleJobLog("", "invp", "updating FMS flag for Intrupted invoice"+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
-			AuthResponse authResponse = authenticate();
+			AuthResponse authResponse=commonController.fmsAuthentication("InvoicePackets", "");
+			
 			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
@@ -103,8 +113,9 @@ public class AutomateInvoicePacketsService {
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);
+			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
+					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoiceDetails(limit);			
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
@@ -135,8 +146,7 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-			
-			//logger.debug("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
+
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");
@@ -167,50 +177,6 @@ public class AutomateInvoicePacketsService {
 		}
 		return null;
 	}
-	
-	/**
-	 * Deleting all files after invoice schedule completed
-	 */
-	/*private void purgeDirectoryFiles() {
-		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
-		if (dir.listFiles() != null) {
-			logger.info("Number of files to delete: " + dir.listFiles().length);
-		    for (File file: dir.listFiles()) {
-		        if (!file.isDirectory()) {
-		            file.delete();
-		        }
-		    }
-	    } else {
-	    	logger.info("Number of files to delete: 0");
-	    }
-	}
-*/
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			//System.err.println("Error occurred in API : " + e.getMessage());
-			commonDao.saveScheduleJobLog("", "invp", "Exception Occured for , Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
+
 
 }

@@ -134,11 +134,10 @@ public class UploadFileToS3Service {
 				CloseableHttpResponse response = httpclient.execute(putreq);
 				
 				int status  = response.getStatusLine().getStatusCode();
-				commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 - Status: "+status);
 				if(status == 200 ) {
 					return true;
 				} else {
-					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status);
+					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status+" and the reason ::: "+response.getStatusLine().getReasonPhrase());
 					return false;
 				}
 			} 
@@ -229,14 +228,27 @@ public class UploadFileToS3Service {
 			}	
 			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success "+fileDataVO.getFileName());
 			fileDataVO.setFileName(file.getName());
+			if((environment.getProperty("BAE_TEMPLATE_ID")+"").equals(fileDataVO.getTemplateId()+"")) {
+				fileDataVO.setBatchEntryFileRefId(getPreSignedURLResponseVO.getFileKey());
+			}
+			else {
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
+			}
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started");
+				commonDao.saveScheduleJobLog(paramId, jobType, "inoivce templateId ::: "+fileDataVO.getTemplateId()+
+						"invoice metadata string ::: "+fileDataVO.getMetadata()
+						+"invoice file ref ::: "+fileDataVO.getFileRefId());
+				commonDao.saveScheduleJobLog(paramId, jobType, 
+						"BAE metadata string ::: "+fileDataVO.getBatchEntryAuditMetadata()
+						+"BAE file ref ::: "+fileDataVO.getBatchEntryFileRefId());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload to FMS Request Completed");
 			}else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started");
+
+				commonDao.saveScheduleJobLog(paramId, jobType, "Two invoice meta data :::"+fileDataVO.getInvoiceAuditMetadataMap()+" &&&  invoice meta data :::"+fileDataVO.getBatchEntryAuditMetadata());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed");
 			}

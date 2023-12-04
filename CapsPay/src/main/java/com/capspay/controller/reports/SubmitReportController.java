@@ -36,6 +36,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.common.CommonController;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.ReportComboDto;
@@ -124,6 +125,9 @@ public class SubmitReportController extends ErrorHandlingController {
 	@Autowired
 	AutomateCheckStubService automateCheckStubService;
 
+	@Autowired
+	CommonController commonController ;
+	
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
@@ -283,7 +287,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		checkNumber = escapeHtml(checkNumber);
 		sscn = escapeHtml(sscn);
 		try {
-				  AuthResponse authResponse = authenticate();
+				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport", checkNumber);
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -1747,25 +1751,5 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("reportName", "Batch Cover Sheet");
 		return this.submitReportService.buildReport(parameters);
 	}
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
+	
 }

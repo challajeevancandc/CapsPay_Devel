@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -44,6 +45,8 @@ public class CreateOrgService {
 	@Autowired
 	ProjectDao projectDao;
 	
+	@Autowired
+	CommonController commonController;
 	
 	/**
 	 * @author vyella
@@ -55,7 +58,7 @@ public class CreateOrgService {
 	 */
 	public  FileDataVO createOrg(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
 		if(authResponse == null) {
-			authResponse = authenticate();
+			authResponse = commonController.fmsAuthentication("CreateOrg","");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -309,31 +312,5 @@ public class CreateOrgService {
 			LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
 		} 
 	}	
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
 	
 }
