@@ -39,10 +39,8 @@ public interface CommonDao {
 	List<String> getFileFormatTypeList(String category);
 
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
-	Map<String,Object> validateToken(String appName,Integer appId);
-	void updateToken(String appName,Integer appId,String token,Long propertyID);
+	
+	ExternalAppProperties validateAuthToken(String appName, Integer appId);
 
-	ExternalAppProperties validateIPCPToken(String appName, Integer appId);
-
-	void updateIPCPToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
+	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }

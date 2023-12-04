@@ -212,18 +212,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		}
 		
 	}
+	
 	@Override
-	public Map<String,Object> validateToken(String appName,Integer appId) {
-		List<String>	tokenAndHours=null;
-		Map<String,Object> params = new HashMap<String, Object>();
-		params.put("appName", appName);
-		params.put("appId", appId);	
-		Map<String,Object> params2 = new HashMap<String, Object>();
-		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
-		return params2;
-	}
-	@Override
-	public ExternalAppProperties validateIPCPToken(String appName, Integer appId) {
+	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
@@ -231,22 +222,10 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
 		return tokenDetails;
 	}
-	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	@Override
-	  public void updateToken(String appName,Integer appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
-	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
-	  tokenDetails.setExternalAppPropertyId(propertyId);
-	  tokenDetails.setExternalAppID(appId);
-	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
-	  tokenDetails.setIsDeleted(b);
-	  tokenDetails.setRequestedBy("");
-	  
-	  tokenDetails= entityManager.merge(tokenDetails); }
 	  
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateIPCPToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
+	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
 		tokenDetails.setExternalAppPropertyId(propertyID);
 		tokenDetails.setExternalAppName(appName);
@@ -256,7 +235,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails.setExternalAppID(appId);
 		tokenDetails.setExpiryDateTime(expiryDateTime);
         tokenDetails.setRequestedBy(requestedBy);
-
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
 }
