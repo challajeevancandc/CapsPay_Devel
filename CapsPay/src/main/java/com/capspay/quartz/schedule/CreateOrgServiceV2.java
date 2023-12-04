@@ -70,7 +70,7 @@ public class CreateOrgServiceV2 {
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
 
-			authResponse = commonController.fmsAuthentication(paramId,jobType);						
+			authResponse = commonController.fmsAuthentication(jobType,paramId);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}

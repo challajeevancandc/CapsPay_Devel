@@ -43,6 +43,8 @@ public interface CommonDao {
 	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
 
 
-	Map<String,Object> validateToken(String appName,Integer appId);
-	void updateToken(String appName,Integer appId,String token,Long propertyID);
+	
+	ExternalAppProperties validateAuthToken(String appName, Integer appId);
+
+	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }
