@@ -8,7 +8,7 @@ CREATE TABLE CapsPay.External_App_Properties
     Is_Deleted BIT NOT NULL
         CONSTRAINT [DF_External_App_Properties_Is_Deleted]
             DEFAULT ((0)),
-    Requested_By INT,
+    Requested_By VARCHAR(100),
     Valid_From DATETIME2(7) GENERATED ALWAYS AS ROW START NOT NULL,
     Valid_To DATETIME2(7) GENERATED ALWAYS AS ROW END NOT NULL,
 	Expiry_Date_Time DATETIME
