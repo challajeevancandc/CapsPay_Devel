@@ -1,14 +1,15 @@
 package com.capspay.dao.common;
 
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.combo.EmployeeTypeComboDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
+import com.capspay.model.common.ExternalAppProperties;
 
 public interface CommonDao {
 
