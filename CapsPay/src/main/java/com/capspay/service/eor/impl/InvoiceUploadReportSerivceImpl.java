@@ -107,9 +107,9 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	@Autowired
 	CommonController commonController;
 	
+
 	String jobType = StringEscapeUtils.escapeHtml("UploadRpt");
-	
-	
+
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
 			Map<String, FMSDataVO> responseMap) throws Exception {
@@ -356,6 +356,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 
 					authResponse = commonController.fmsAuthentication("uploadToFMS");
+
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());

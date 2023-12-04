@@ -76,17 +76,20 @@ public class FileDataVO {
 	private String uploadFileName;
 	private Boolean isReviewFile;
 	private String fileExtn;
+
 	private String batchEntryFileRefId;
 	private String costCodeFileRefId;
 	private Integer officeId;
 	private String amcustomerNumber;
 	private String batchList;
 
+
 	private String jobType;
 
 	private boolean isClientRequest=false;
 
 	private boolean isProjectRequest=false;
+
 
 	public String getFileName() {
 		return fileName;
@@ -472,6 +475,7 @@ public class FileDataVO {
 	public void setCostCodeFileRefId(String costCodeFileRefId) {
 		this.costCodeFileRefId = costCodeFileRefId;
 	}
+
 	public Map<String, Object> getBatchAuditMetadataMap() {
 		return batchAuditMetadataMap;
 	}
@@ -503,6 +507,7 @@ public class FileDataVO {
 		this.batchList = batchList;
 	}
 
+
 	public String getJobType() {
 		return jobType;
 	}
@@ -526,4 +531,5 @@ public class FileDataVO {
 	public void setIsProjectRequest(boolean isProjectRequest) {
 		this.isProjectRequest = isProjectRequest;
 	}
+
 }

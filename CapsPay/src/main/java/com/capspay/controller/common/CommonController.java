@@ -12,6 +12,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.stream.Collectors;
+
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
@@ -211,122 +214,105 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public   AuthResponse fmsAuthentication(String requestedBy) throws Exception {
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		 	commonDao.saveAPILog(methodName,requestedBy ,"Enters into fmsAuthentication", null);
-			Map<String, String> headers = new HashMap<String,String>();
-			ResponseVO responseVO = null;
-			AuthResponse authResponse = new AuthResponse();
-			Integer appId=SourceUtil.getValueBySource("FMS");
-			String appName=SourceUtil.getSourceByValue(appId);
-			String resultToken="";
-			Long propertyId= 0L;
-			Date expiryTime = null;
-			String redisToken ="";
+
+
+	public AuthResponse fmsAuthentication(String jobType) throws Exception {
+
+		commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = new AuthResponse();
+		Integer appId=SourceUtil.getValueBySource("FMS");
+		String appName=SourceUtil.getSourceByValue(appId);
+		String resultToken="";
+		Long propertyId= 0L;
+		Date expiryTime = null;
+
+		ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
+		Date date = new Date();
+		if(externalAppProperties != null) {
+			resultToken=externalAppProperties.getPropertyValue();
+			propertyId= externalAppProperties.getExternalAppPropertyId();
+			expiryTime= externalAppProperties.getExpiryDateTime();
+		}
+		if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+			String token="";
 			try {
-			redisToken=redisDAO.getValueByKey(appName);
-			}catch(Exception e) {
-				commonDao.saveAPILog(methodName,requestedBy ,"Exception in getting redisToken", null);
-			}
-			commonDao.saveAPILog(methodName,requestedBy ,"after getValueByKey - "+redisToken, null);
-			if("".equals(CommonUtil.nullCheck(redisToken))) {
-			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);			
-			Date date = new Date();
-			if(externalAppProperties != null) {
-				resultToken=externalAppProperties.getPropertyValue();
-				propertyId= externalAppProperties.getExternalAppPropertyId();
-				expiryTime= externalAppProperties.getExpiryDateTime();
-			}
-			
-			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
-					String token="";
-			try {
-				if(("chkStub").equalsIgnoreCase(requestedBy) || ("PCHK").equalsIgnoreCase(requestedBy)) {
+				if(jobType=="chkStub" || jobType=="PCHK") {
 					Thread.sleep(120000);
 					externalAppProperties =commonDao.getAuthToken(appName,appId);
-					commonDao.saveAPILog("fmsAuthentication",requestedBy ,"wait completed", null);
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
 					authResponse.setAccessToken(externalAppProperties.getPropertyValue());
 					return authResponse;
 				}
-				commonDao.saveAPILog("fmsAuthentication",requestedBy ,"Regenerating Token", null);
-
-				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
+				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}");
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
 				headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
 				HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
-				ObjectMapper objectMapper = new ObjectMapper(); 
+				ObjectMapper objectMapper = new ObjectMapper();
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-				commonDao.saveAPILog(methodName,requestedBy , "Authentication API Response: " + httpResponse.getStatusLine().getStatusCode() +"with reason: "+httpResponse.getStatusLine().getReasonPhrase(), null);
 				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
-				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-				
-				//check status code
-				token=authResponse.getAccessToken();
-				if("".equals(CommonUtil.nullCheck(token))) {
-					throw new Exception("EmptyToken");
-				}
-				else{		
-					Integer expiryTimeSecs = authResponse.getExpireInSeconds();
-					if(expiryTimeSecs>3600) {
-						expiryTimeSecs = expiryTimeSecs-3600;
+					authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+
+					//check status code
+					token=authResponse.getAccessToken();
+					if("".equals(CommonUtil.nullCheck(token))) {
+						throw new Exception("EmptyToken");
 					}
-					Calendar cal = Calendar.getInstance();
-					cal.add(cal.SECOND, expiryTimeSecs);
-					ExternalAppProperties tokenDetails=new ExternalAppProperties();			
-					tokenDetails.setExternalAppPropertyId(propertyId);
-					tokenDetails.setExternalAppName(appName);
-					tokenDetails.setPropertyName("Token");
-					tokenDetails.setPropertyValue(token);
-					tokenDetails.setIsDeleted((byte)0);
-					tokenDetails.setExternalAppID(appId);
-					tokenDetails.setExpiryDateTime(cal.getTime());
-			        tokenDetails.setRequestedBy(requestedBy);					
-			        ExternalAppProperties latestDetails =commonDao.getAuthToken(appName,appId);			        
-			        if(externalAppProperties != null) {
-			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
-				        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
-				        commonDao.updateAuthToken(tokenDetails);
-				      }
-			        }else {
-			        	if(latestDetails!=null) {
-			        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
-				        	commonDao.updateAuthToken(tokenDetails);
-			        	}else {
-			        	tokenDetails.setUpdateCount(1);
-			        	commonDao.updateAuthToken(tokenDetails);
-			        	}
-			        }					
-					try {
-					redisDAO.setValueByKey(appName, token);
-					}catch(Exception e) {
-						commonDao.saveAPILog(methodName,requestedBy ,"Exception in getting redisToken", null);
+					else{
+						Integer expiryTimeSecs = authResponse.getExpireInSeconds();
+						if(expiryTimeSecs>3600) {
+							expiryTimeSecs = expiryTimeSecs-3600;
+						}
+						Calendar cal = Calendar.getInstance();
+						cal.add(cal.SECOND, expiryTimeSecs);
+						ExternalAppProperties tokenDetails=new ExternalAppProperties();
+						tokenDetails.setExternalAppPropertyId(propertyId);
+						tokenDetails.setExternalAppName(appName);
+						tokenDetails.setPropertyName("Token");
+						tokenDetails.setPropertyValue(token);
+						tokenDetails.setIsDeleted((byte)0);
+						tokenDetails.setExternalAppID(appId);
+						tokenDetails.setExpiryDateTime(cal.getTime());
+						tokenDetails.setRequestedBy(jobType);
+						ExternalAppProperties latestDetails =commonDao.getAuthToken(appName,appId);
+						if(externalAppProperties != null) {
+							if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+								tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+								commonDao.updateAuthToken(tokenDetails);
+							}
+						}else {
+							if(latestDetails!=null) {
+								tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+								commonDao.updateAuthToken(tokenDetails);
+							}else {
+								tokenDetails.setUpdateCount(1);
+								commonDao.updateAuthToken(tokenDetails);
+							}
+						}
+						return authResponse;
 					}
-					return authResponse;
-				}
 				}
 				else {
-					
-					commonDao.saveAPILog(methodName,requestedBy ,"Error in FMS Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
 					return	authResponse=null;
 				}
 			} catch (Exception e) {
-				commonDao.saveAPILog(methodName,requestedBy ,"Error in FMS Authentication  :"+e.getMessage(), null);
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  :"+e.getMessage(), null);
 				throw e;
 			}
-			} else {
-			//	commonDao.saveAPILog(methodName,requestedBy ,"in return resultToken - "+resultToken, null);
-				authResponse.setAccessToken(resultToken);
-				return authResponse;
-			}
-			}else{
-				commonDao.saveAPILog(methodName,requestedBy ,"in appproperties redisToken - "+redisToken, null);
-				authResponse.setAccessToken(redisToken);
-				return authResponse;
-			}
+		} else {
+			//	commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
+			authResponse.setAccessToken(resultToken);
+			return authResponse;
 		}
+
+	}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;
@@ -343,7 +329,9 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
 					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+
 					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+
 				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL because "+e.getMessage());
@@ -424,8 +412,10 @@ public class CommonController extends ErrorHandlingController {
 					if(status == 200 ) {
 						return true;
 					} else {
+
 						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 due to:"+response.getStatusLine().getReasonPhrase());
 						throw new Exception("unable to upload File to S3 due to:"+response.getStatusLine().getReasonPhrase());
+
 					}
 				} 
 

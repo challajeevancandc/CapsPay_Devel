@@ -144,6 +144,7 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonController commonController;
+
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -266,7 +267,9 @@ public class EtcController extends ErrorHandlingController {
 		}else {
             try { 
             	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
+
             	AuthResponse authResponse = commonController.fmsAuthentication("ETC");
+
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();

@@ -104,7 +104,9 @@ public class AutomateCheckStubService {
 					checkstubList = eorDao.fetchCheckstubEmpDetails(null);
 					
 					//Token timeout last for 24 hrs, hence generating single token per scheduled call
+
 					AuthResponse authResponse = commonController.fmsAuthentication("chkStub");
+
 					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
 						try {

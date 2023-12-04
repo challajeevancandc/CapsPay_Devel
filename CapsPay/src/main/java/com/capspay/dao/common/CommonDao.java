@@ -1,5 +1,13 @@
 package com.capspay.dao.common;
 
+
+
+import java.sql.Timestamp;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
@@ -41,6 +49,7 @@ public interface CommonDao {
 
 	List<String> getFileFormatTypeList(String category);
 
+
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
 	
 	ExternalAppProperties getAuthToken(String appName, Integer appId);
@@ -60,4 +69,8 @@ public interface CommonDao {
 	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
 
 	void jobStartedTime(String scheduleJob);
+
+	//Map<String,Object> validateToken(String appName,Integer appId);
+	//void updateToken(String appName,Integer appId,String token,Long propertyID);
+
 }

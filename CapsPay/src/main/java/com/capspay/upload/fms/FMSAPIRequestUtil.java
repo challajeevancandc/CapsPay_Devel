@@ -52,7 +52,9 @@ public class FMSAPIRequestUtil {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+
 			.addParameter("templateId", environment.getProperty("BEA_TEMPLATE_ID"))
+
 			.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
 			.addParameter("filekey", fileDataVO.getBatchEntryFileRefId());
@@ -97,7 +99,9 @@ public class FMSAPIRequestUtil {
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+
 			.addParameter("templateId", environment.getProperty("BEA_TEMPLATE_ID"))
+
 			.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
 			.addParameter("filekey", fileDataVO.getBatchEntryFileRefId());

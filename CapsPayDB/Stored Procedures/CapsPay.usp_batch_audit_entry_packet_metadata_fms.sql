@@ -40,11 +40,13 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
+
       iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_id) as clientParentId,  
       iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as clientParentName,  
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
       iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id
+
         FROM CapsPay.Pr_Invoice_Group Ig   
        JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -137,6 +139,7 @@ BEGIN
            ig.projectName AS projectName,
            ig.projectId AS projectId,
            (
+
                SELECT MAX(COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id))
                FROM CapsPay.Pr_Invoice_Group ing
                    JOIN CapsPay.Cl_Client cl
@@ -147,6 +150,7 @@ BEGIN
                           AND proj.Is_Deleted = 0
 						  JOIN CapsPay.Pa_Batch pb
 						  ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
+
                WHERE ing.Invoice_Group_Id = ig.invoiceGroupId
            ) AS Reportgroupid,
            ig.payDate AS payDate,

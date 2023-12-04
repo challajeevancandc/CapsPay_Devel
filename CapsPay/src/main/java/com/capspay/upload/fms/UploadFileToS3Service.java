@@ -123,6 +123,7 @@ public class UploadFileToS3Service {
 	}
 	
 
+
 	public String getFileContentType(File file ) {
 	    String fileType = "Undetermined";
 	    try
@@ -200,7 +201,9 @@ public class UploadFileToS3Service {
 			}	
 			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success for "+paramId+" : "+fileDataVO.getFileName());
 			fileDataVO.setFileName(file.getName());
+
 			if((environment.getProperty("BEA_TEMPLATE_ID")+"").equals(fileDataVO.getTemplateId()+"")) {
+
 				fileDataVO.setBatchEntryFileRefId(getPreSignedURLResponseVO.getFileKey());
 			}
 			else {
@@ -208,8 +211,10 @@ public class UploadFileToS3Service {
 			}
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
+
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started for org: "+fileDataVO.getProjectOrganizationId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "invoice templateId ::: "+fileDataVO.getTemplateId()+
+
 						"invoice metadata string ::: "+fileDataVO.getMetadata()
 						+"invoice file ref ::: "+fileDataVO.getFileRefId());
 				commonDao.saveScheduleJobLog(paramId, jobType, 
@@ -218,7 +223,9 @@ public class UploadFileToS3Service {
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload to FMS Request Completed for org: "+fileDataVO.getProjectOrganizationId());
 			}else {
+
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started for org: "+fileDataVO.getProjectOrganizationId());
+
 
 				commonDao.saveScheduleJobLog(paramId, jobType, "Two invoice meta data :::"+fileDataVO.getInvoiceAuditMetadataMap()+" &&&  invoice meta data :::"+fileDataVO.getBatchEntryAuditMetadata());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);

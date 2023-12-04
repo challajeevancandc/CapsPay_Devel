@@ -504,4 +504,10 @@
 	<select id="getJobSchedules" parameterType="java.util.Map"  resultType="java.lang.Integer">
 		Select Schedule_Job_Id as jobScheduleId from CapsPay.Schedule_Jobs WITH (NOLOCK) where Is_Deleted=0 and Schedule_Job = #{scheduleJob};
 	</select>
+	<select id="getInvoiceDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
+	EXEC CapsPay.usp_invoice_packet_metadata_fms #{limit};
+	</select>
+	<select id="getBatchAuditEntryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchAuditEntryDto">
+	EXEC CapsPay.usp_batch_audit_entry_packet_metadata_fms #{limit};
+	</select>
 </mapper>
