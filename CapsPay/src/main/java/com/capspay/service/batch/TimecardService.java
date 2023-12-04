@@ -86,7 +86,7 @@ public interface TimecardService {
 	
 	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy,String exceptionMessage) throws Exception;
 	
-	public  AuthResponse authenticate() throws Exception ;
+	public  AuthResponse authenticate(String requestedBy) throws Exception ;
 	
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 	

@@ -1,6 +1,5 @@
 package com.capspay.model.common;
 
-import java.sql.Timestamp;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -30,12 +29,15 @@ public class ExternalAppProperties {
 	@Column(name = "Is_Deleted")
 	Byte isDeleted;
 	
-	@Column(name = "Updated_By")
-	String updatedBy;
+	@Column(name = "Requested_By")
+	String requestedBy;
 	
 	@Column(name = "External_App_ID")
 	Integer externalAppID;
 	
+	@Column(name = "Expiry_Date_Time")
+	Date expiryDateTime;	
+
 	public Integer getExternalAppID() {
 		return externalAppID;
 	}
@@ -84,12 +86,20 @@ public class ExternalAppProperties {
 		this.isDeleted = isDeleted;
 	}
 
-	public String getUpdatedBy() {
-		return updatedBy;
+	public String getRequestedBy() {
+		return requestedBy;
 	}
 
-	public void setUpdatedBy(String updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setRequestedBy(String requestedBy) {
+		this.requestedBy = requestedBy;
+	}
+
+	public Date getExpiryDateTime() {
+		return expiryDateTime;
+	}
+
+	public void setExpiryDateTime(Date expiryDateTime) {
+		this.expiryDateTime = expiryDateTime;
 	}
 
 	

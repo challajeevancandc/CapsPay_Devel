@@ -1,17 +1,15 @@
 package com.capspay.dao.common;
 
-import java.sql.Timestamp;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
+import com.capspay.model.common.ExternalAppProperties;
 
 public interface CommonDao {
 
@@ -43,4 +41,8 @@ public interface CommonDao {
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
 	Map<String,Object> validateToken(String appName,Integer appId);
 	void updateToken(String appName,Integer appId,String token,Long propertyID);
+
+	ExternalAppProperties validateIPCPToken(String appName, Integer appId);
+
+	void updateIPCPToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }

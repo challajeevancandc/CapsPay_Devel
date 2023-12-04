@@ -645,7 +645,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				
 				if(auth == null || auth.getAccessToken() == null) {
 					try {
-						auth = timecardService.authenticate();
+						auth = timecardService.authenticate("sendBatchTimecardsToIpcp");
 					} catch (Exception e) {
 						throw new ConnectionFailureException(e.getMessage());
 					}

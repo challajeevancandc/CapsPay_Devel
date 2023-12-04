@@ -4,9 +4,10 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,6 +54,7 @@ import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
@@ -64,6 +66,7 @@ import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
@@ -105,6 +108,10 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectDao projectDao;
+	
+	
+	 @Autowired TimecardService timecardService;
+	 
 	
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -823,6 +830,71 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 		return getOrganizationsVOs;
+	}
+	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		AuthResponse response = null;
+		Integer ipcpId=SourceUtil.getValueBySource("IPCP");
+		String resultToken="";
+		Long propertyId= 0L;
+		Date expiryTime = null;
+		ExternalAppProperties externalAppProperties =commonDao.validateIPCPToken("IPCP",ipcpId);
+		if(externalAppProperties != null) {
+			resultToken=externalAppProperties.getPropertyValue();
+			propertyId= externalAppProperties.getExternalAppPropertyId();
+			expiryTime= externalAppProperties.getExpiryDateTime();
+		}
+		Date date = new Date(); 
+		if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+			String token="";
+			try {
+				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}");
+				input.setContentType("application/json");
+				headers.put("Content-Type", "application/json");
+				headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
+				logger.debug( "headers : " + headers + "");
+				logger.debug( "input : " + input + "");
+				logger.debug( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
+				logger.debug( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
+				HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+				HttpEntity responseEntity  = httpResponse.getEntity();
+				ObjectMapper objectMapper = new ObjectMapper();
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+				logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			//	authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
+					authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+
+					//check status code
+					token=authResponse.getAccessToken();
+				//	String validTo = authResponse.getExpireInSeconds();
+					if("".equals(CommonUtil.nullCheck(token))) {
+						throw new Exception("EmptyToken");
+					}
+					else{
+						Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+						Calendar cal = Calendar.getInstance();
+						cal.add(cal.SECOND, expiryTimeSecs);						
+						commonDao.updateIPCPToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
+						return authResponse;
+					}
+				}
+				else {
+					commonDao.saveAPILog("getIPCPAuthToken","ipcpAuthentication" ,"Error in IPCP Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					return	authResponse=null;
+				}
+			} catch (Exception e) {
+				logger.debug( "Error occurred in IPCP authenticate : " + e.getMessage());
+				throw e;
+			}
+		} else {
+			AuthResponse	authResponse2=new AuthResponse();
+			authResponse2.setAccessToken(resultToken);
+			return authResponse2;
+		}
 	}
 	
 	

@@ -40,6 +40,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.common.CommonDao;
@@ -165,6 +166,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	CommonController commonController;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -962,7 +966,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public String getPreSignedURLByFileID(String fileId) throws Exception {
 		commonDao.saveAPILog("getPreSignedURLByFileID", "Authentication", "File ID :"+fileId,"");
-		AuthResponse authResponse = authenticate();
+		AuthResponse authResponse = authenticate("getPreSignedURLByFileID");
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -999,31 +1003,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 * @throws Exception
 	 */
 	@Override
-	public  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
-			logger.debug( "headers : " + headers + "");
-			logger.debug( "input : " + input + "");
-			logger.debug( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
-			logger.debug( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-			
-		} catch (Exception e) {
-			logger.debug( "Error occurred in IPCP authenticate : " + e.getMessage());
-			throw e;
-		}
+	public  AuthResponse authenticate(String requestedBy) throws Exception {
+		AuthResponse authResponse = commonController.getIPCPAuthToken(requestedBy);
 		return authResponse;
 	}
 
@@ -1057,7 +1038,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public String cancelledTimecardReview(String packageTrackingId,Long batchId,Integer updateUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Package TrackingID :"+packageTrackingId,updateUser.toString());
-		AuthResponse authResponse = authenticate();
+		AuthResponse authResponse = authenticate("cancelledTimecardReview");
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
