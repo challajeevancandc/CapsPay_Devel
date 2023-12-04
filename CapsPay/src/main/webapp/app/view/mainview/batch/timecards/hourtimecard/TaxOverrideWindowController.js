@@ -167,5 +167,10 @@
 			}
 			me.lookupReference('netAmount').setValue(me.newNetAmount);
 		}
+	},
+		beforeClose : function(panel, eOpts){
+			var me = this;
+		//var gridStore =	me.lookupReference('taxOverrideWindowGrid').getStore();
+			me.lookupReference('taxOverrideWindowGrid').getStore().getData().removeAll();
 	}
 });
