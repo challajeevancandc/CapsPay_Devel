@@ -111,5 +111,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			reference : 'netAmount',
 			value : '0.00'
 			}],
-	}]
+	}],
+	listeners : {
+		beforeclose :'beforeClose'
+	}
 });
