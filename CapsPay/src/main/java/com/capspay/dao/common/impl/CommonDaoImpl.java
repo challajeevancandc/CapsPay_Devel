@@ -223,7 +223,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return params2;
 	}
 	@Override
-	public ExternalAppProperties validateIPCPToken(String appName, Integer appId) {
+	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
@@ -246,7 +246,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	  
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateIPCPToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
+	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
 		tokenDetails.setExternalAppPropertyId(propertyID);
 		tokenDetails.setExternalAppName(appName);
@@ -256,7 +256,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails.setExternalAppID(appId);
 		tokenDetails.setExpiryDateTime(expiryDateTime);
         tokenDetails.setRequestedBy(requestedBy);
-
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
 }

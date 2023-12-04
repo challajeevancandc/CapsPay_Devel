@@ -42,7 +42,7 @@ public interface CommonDao {
 	Map<String,Object> validateToken(String appName,Integer appId);
 	void updateToken(String appName,Integer appId,String token,Long propertyID);
 
-	ExternalAppProperties validateIPCPToken(String appName, Integer appId);
+	ExternalAppProperties validateAuthToken(String appName, Integer appId);
 
-	void updateIPCPToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
+	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }
