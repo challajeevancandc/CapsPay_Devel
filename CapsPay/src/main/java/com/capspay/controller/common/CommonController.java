@@ -755,7 +755,7 @@ public class CommonController extends ErrorHandlingController {
 		String resultToken="";
 		Long propertyId= 0L;
 		Date expiryTime = null;
-		ExternalAppProperties externalAppProperties =commonDao.validateIPCPToken("IPCP",ipcpId);
+		ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("IPCP",ipcpId);
 		if(externalAppProperties != null) {
 			resultToken=externalAppProperties.getPropertyValue();
 			propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -793,7 +793,7 @@ public class CommonController extends ErrorHandlingController {
 						Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
 						Calendar cal = Calendar.getInstance();
 						cal.add(cal.SECOND, expiryTimeSecs);						
-						commonDao.updateIPCPToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
+						commonDao.updateAuthToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
 						return authResponse;
 					}
 				}
