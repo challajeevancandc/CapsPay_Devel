@@ -290,7 +290,7 @@ FROM #tempsickhourdetails t
         ON r.Client_Id = t.Client_Id
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
            AND r.Rule_Id = t.Rule_Id
-           AND t.Work_End_Date <= r.rehireDate
+           AND t.Work_End_Date < r.rehireDate
            AND t.isDeleted = 0;
 
 DROP TABLE IF EXISTS #tempsickhours;
@@ -543,6 +543,20 @@ GROUP BY Client_Id,
            std.Eor_Employee_Id,
            std.Rule_Id
 
+
+		   		     DROP TABLE IF EXISTS #work_Dates_new;
+    SELECT DISTINCT
+           std.Client_Id,
+           std.Eor_Employee_Id,
+           std.Rule_Id,
+		   (std.Work_Start_Date) AS Work_Start_Date,
+		   (std.Work_End_Date) AS Work_End_Date,
+		   (std.Pay_Date) AS Pay_Date
+    INTO #work_Dates_new
+    FROM #tempsickhourdetails std
+	WHERE std.isDeleted=0 AND std.Rule_Id=@P_Rule_Id
+    --WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= csr.Wait_Period_Days
+
     DROP TABLE IF EXISTS #work_Days;
     SELECT DISTINCT
            wd.Client_Id,
@@ -550,7 +564,7 @@ GROUP BY Client_Id,
            DATEDIFF(DAY, wd.Work_Start_Date, wd.Work_End_Date) + 1 AS workdays,
            wd.Rule_Id
     INTO #work_Days
-    FROM #work_Dates wd;
+    FROM #work_Dates_new wd;
 
     DROP TABLE IF EXISTS #sum_Days;
     SELECT DISTINCT
@@ -587,7 +601,7 @@ GROUP BY Client_Id,
                std.Rule_Id
 			INTO #sumhours 
         FROM #tempsickhourdetails std
-        WHERE std.isDeleted = 0
+        WHERE std.isDeleted = 0 AND std.Rule_Id=@P_Rule_Id
         GROUP BY std.Client_Id,
                  std.Eor_Employee_Id,
                  std.Rule_Id
@@ -820,4 +834,6 @@ ORDER BY t.Client_Id,
 		WHERE is_deleted=0 AND Last_Run_Date=CONVERT(DATE,GETDATE())
 	 
 	 --*/
+
+
 
