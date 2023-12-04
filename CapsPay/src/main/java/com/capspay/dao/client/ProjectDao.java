@@ -105,7 +105,7 @@ public interface ProjectDao {
 	
 	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
 
-	Integer getClientIdByProjectId(Integer projectId);
+	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
 
 	String getContractTypeByProjectId(Integer projectId);
 }

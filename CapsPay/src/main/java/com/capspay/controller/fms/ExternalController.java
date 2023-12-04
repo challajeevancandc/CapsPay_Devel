@@ -28,6 +28,7 @@ import com.capspay.dao.system.WorkZoneDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.system.WorkZoneDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.utils.*;
@@ -120,11 +121,6 @@ import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
-import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.PayrollInputDto;
-import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.TcHtgLog;
@@ -166,6 +162,7 @@ import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
 import com.capspay.utils.ParamsEnum.GetReimbursementParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
+import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
 import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -5426,6 +5423,7 @@ public class ExternalController extends ErrorHandlingController {
 				break;
 			}
 		}
+		Map<String, Object> clientDetails = new HashMap<>();
 		ObjectMapper mapper = new ObjectMapper();
 		Integer clientId = null;
 		Integer projectId = null;
@@ -5457,7 +5455,10 @@ public class ExternalController extends ErrorHandlingController {
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
 			}
-			clientId = projectDao.getClientIdByProjectId(projectId);
+			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+			if(clientDetails!=null && clientDetails.size()>0)	{
+				clientId = (Integer) clientDetails.get("clientId");
+			}
 			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, lcoationId, unionId);
 
 		} catch (Exception e) {
@@ -5583,6 +5584,99 @@ public class ExternalController extends ErrorHandlingController {
 			responseWorkZoneWorkStatusList.put("workStatusList", workStatus.size()>0 ? workStatus : "No Work Status Found for this Union and project's contract type");
 
 			return responseWorkZoneWorkStatusList;
+
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody CrewTimeCardHtgDetails getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
+		String errorMessage = null;
+		getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
+		Set<String> vals = ContractAndScheduleInformation.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (getContractAndScheduleInformationParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
+				}
+			}
+			if (!match) {
+				errorMessage = "Incorrect Parameter";
+				break;
+			}
+		}
+		StringBuilder errorMsg = new StringBuilder();
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Integer projectId = null;
+		Integer clientId = null;
+		Integer hireLocationId = null;
+		String scheduleOccCode = null;
+		Integer locationId = null;
+		String unionId = null;
+		String source = null;
+		Integer updateUser = null;
+		String contractType = null;
+		String clientType = null;
+		Integer unionLocalId = null;
+		String workStartDate = null;
+
+		if (errorMessage == null) {
+			try {
+				hireLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.hireLocationId.toString());
+				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
+				locationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.locationId.toString());
+				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
+				unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
+				source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
+				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
+				workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
+			} catch (Exception e) {
+				errorMessage = "Incorrect values entered";
+			}
+		}
+		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(locationId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+				throw new Exception("projectId, unionLocalId, scheduleOccCode, locationId, source, workStratDate and updateUser are required fields");
+			}
+
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
+			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+			if(clientDetails!=null && clientDetails.size()>0)	{
+				clientType = (String) clientDetails.get("clientType");
+				clientId = (Integer) clientDetails.get("clientId");
+			}
+			contractType = projectDao.getContractTypeByProjectId(projectId);
+
+			tch.setProjectId(projectId);
+			tch.setClientId(clientId);
+			tch.setUnionId(unionId);
+			tch.setContractType(contractType);
+			tch.setClientType(clientType);
+			tch.setHireLocationId(hireLocationId);
+			tch.setOccupationCode(scheduleOccCode);
+			tch.setLocationId(locationId);
+			tch.setUnionLocalId(unionLocalId);
+			tch.setWorkStartDate(workStartDate);
+
+			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
+			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
+				throw new Exception(tch.getMessageList().get(0).getMessage());
+			}
+			return crewTimeCardHtgDetails;
 
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
