@@ -121,6 +121,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
+
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
 	
 	
 	@Autowired
@@ -747,6 +750,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
 					String ccAddresses = EMPTY_STRING;
+					List<TimeCardMessageDto> errMsg =preInvoiceAuditService.getMessagesOrWarnings(invoiceGroupId);
 					StringBuilder message = new StringBuilder();
 					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 					String serverEnvironment = resource.getString("serverEnvironment");
@@ -760,7 +764,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 					subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Finalize Process" );
-					message.append("\n\nThanks\nCapsPay Team");
+					for(TimeCardMessageDto msg :errMsg) {
+						message.append(msg.getComputeMessage()+", ");
+					}
+					message.append("\n\n\nThanks\nCapsPay Team");
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 				}
 			} catch (Exception e) {
