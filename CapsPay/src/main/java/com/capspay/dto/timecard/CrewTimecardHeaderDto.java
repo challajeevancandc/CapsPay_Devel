@@ -246,6 +246,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private BigDecimal minCallHours = BigDecimal.ZERO; // not use in ui but
 														// column in table
 
+	private BigDecimal stateMinCallHours = BigDecimal.ZERO;
+
 	// total property
 	private BigDecimal totalGross = BigDecimal.ZERO;
 
@@ -1411,6 +1413,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setMinCallHours(BigDecimal minCallHours) {
 		this.minCallHours = minCallHours;
+	}
+
+public BigDecimal getStateMinCallHours() {
+		return stateMinCallHours;
+	}
+
+public void setStateMinCallHours(BigDecimal stateMinCallHours) {
+		this.stateMinCallHours = stateMinCallHours;
 	}
 
 	public BigDecimal getTotalGross() {

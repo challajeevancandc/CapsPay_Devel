@@ -91,6 +91,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	// Minimum Call Setup
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
+
+	private BigDecimal stateMinimumCallHours = BigDecimal.ZERO;
 	private BigDecimal rpvMinCallHours = BigDecimal.ZERO;
 	private BigDecimal rpvMinCallMultiplier = BigDecimal.ZERO;
 
@@ -636,6 +638,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
+	}
+
+	public BigDecimal getStateMinimumCallHours() {
+		return stateMinimumCallHours;
+	}
+
+	public void setStateMinimumCallHours(BigDecimal stateMinimumCallHours) {
+		this.stateMinimumCallHours = stateMinimumCallHours;
 	}
 
 	public BigDecimal getRpvMinCallHours() {

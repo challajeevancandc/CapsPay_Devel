@@ -943,13 +943,17 @@ public class HtgServiceImpl implements HtgService
 		// find worked hours
 		
 		BigDecimal dailyMaxHours = hoursPerDay;
-		
+
 		if (dailyMaxHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 			dailyMaxHours = timecardDay.getMinimumCallHours();
-			timecardDay.setIsStateMinCallHours(1);
 			timecardDay.getMinimumCallHours();
 		}
-		
+
+		if (dailyMaxHours.compareTo(timecardDay.getStateMinimumCallHours()) < 0) {
+			dailyMaxHours = timecardDay.getStateMinimumCallHours();
+			timecardDay.setIsStateMinCallHours(1);
+		}
+
 		BigDecimal paidHours = BigDecimal.ZERO;
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {

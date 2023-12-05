@@ -205,6 +205,8 @@ public class CrewTimecardDayDto implements Serializable {
 
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 
+	private BigDecimal stateMinimumCallHours = BigDecimal.ZERO;
+
 	private String workState;
 
 	private int isPayProdFee = 0; // not in ui
@@ -1486,6 +1488,14 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
+	}
+
+	public BigDecimal getStateMinimumCallHours() {
+		return stateMinimumCallHours;
+	}
+
+	public void setStateMinimumCallHours(BigDecimal stateMinimumCallHours) {
+		this.stateMinimumCallHours = stateMinimumCallHours;
 	}
 
 	public Integer getIsWaiveMp1() {

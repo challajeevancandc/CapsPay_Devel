@@ -636,7 +636,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setWorkStatus(ApplicationConstants.EMPTY_STRING);
 					tcd.setWorkStatusDescription(ApplicationConstants.EMPTY_STRING);
 				}
-				
+				tcd.setStateMinimumCallHours(tch.getStateMinCallHours());
 				// Load minimum Call set up
 				getMinCallHours(tch, htgDetails, tcd);
 
@@ -879,6 +879,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tch.setGuaranteeDays(originalTch.getGuaranteeDays());
 			tch.setGuaranteeHours(originalTch.getGuaranteeHours());
 			tch.setMinCallHours(originalTch.getMinCallHours());
+			tch.setStateMinCallHours(originalTch.getStateMinCallHours());
 			tch.setTimecardType(originalTch.getTimecardType());
 			tch.setScaleRate(originalTch.getScaleRate());
 			tch.setScaleOtRate(originalTch.getScaleOtRate());

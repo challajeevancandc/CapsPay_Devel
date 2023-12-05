@@ -39,6 +39,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	private BigDecimal minCallHours = BigDecimal.ZERO;
 
+	private BigDecimal stateMinCallHours = BigDecimal.ZERO;
+
 	private int projectEmployeeId;
 
 	private BigDecimal hourlyOTRate = BigDecimal.ZERO;
@@ -174,6 +176,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setMinCallHours(BigDecimal minCallHours) {
 		this.minCallHours = minCallHours;
+	}
+
+	public BigDecimal getStateMinCallHours() {
+		return stateMinCallHours;
+	}
+
+	public void setStateMinCallHours(BigDecimal stateMinCallHours) {
+		this.stateMinCallHours = stateMinCallHours;
 	}
 
 	public int getProjectEmployeeId() {

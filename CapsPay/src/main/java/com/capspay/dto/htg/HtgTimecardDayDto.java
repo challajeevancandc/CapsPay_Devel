@@ -107,6 +107,8 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 
+	private BigDecimal stateMinimumCallHours = BigDecimal.ZERO;
+
 	private HtgCdRule cdRule;
 
 	private String workState;
@@ -717,6 +719,14 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
+	}
+
+	public BigDecimal getStateMinimumCallHours() {
+		return stateMinimumCallHours;
+	}
+
+	public void setStateMinimumCallHours(BigDecimal stateMinimumCallHours) {
+		this.stateMinimumCallHours = stateMinimumCallHours;
 	}
 
 	public HtgCdRule getCdRule() {

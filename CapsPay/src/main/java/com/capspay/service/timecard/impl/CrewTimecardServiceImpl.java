@@ -2686,7 +2686,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private void getStateMinCallHours(CrewTimecardHeaderDto crewTimecardDto) {
 		BigDecimal stateMinCallhours = crewTimecardDao.getStateminCallhours(crewTimecardDto.getUnionLocalId(), crewTimecardDto.getLocationId(), crewTimecardDto.getStartOfWeek());
-		crewTimecardDto.setMinCallHours(stateMinCallhours);
+		crewTimecardDto.setStateMinCallHours(stateMinCallhours);
 	}
 
 
