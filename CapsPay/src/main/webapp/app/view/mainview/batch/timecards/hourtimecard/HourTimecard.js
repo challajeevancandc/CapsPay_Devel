@@ -1165,11 +1165,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				hidden : true,
 				text : 'Tax Override',
 				handler : 'onTaxOverrideBtnClick'
-			},{
-				xtype : 'button',
-				reference : 'saveCCButton',
-				text : 'Save CC',
-				handler : 'onSaveCCBtnClick'
 			}, '->', {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',
