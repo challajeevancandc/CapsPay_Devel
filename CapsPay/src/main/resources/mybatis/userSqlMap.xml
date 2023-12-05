@@ -605,8 +605,6 @@ SELECT
 		AND usr.Is_Deleted=0 
 		AND usr.Is_Active=1;
     </select>
-	
-	</update>
 	<select id="getValidToken" parameterType="java.util.Map" resultType="java.util.Map">
 	SELECT  DATEDIFF(HOUR, Valid_From,GETUTCDATE()) AS hours,Property_Value AS token,External_App_Property_Id AS propertyId 
 	FROM CapsPay.External_App_Properties WITH(NOLOCK)
