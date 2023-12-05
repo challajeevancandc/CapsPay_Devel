@@ -528,13 +528,16 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         						String errMsg = isTaxOverride == 1 ? "reduce Deduction(s)/Tax Override(s) for Invoice Group" : "reduce Deduction(s) for Invoice Group";
     							gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
         								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
-        						return false;
+    							// Update Pay Sheet with Net
+    	        				updatePaySheetNet(prevPaySheetId, net, updateUser);
+    							return false;
         					}
         				} else if (net.compareTo(BigDecimal.ZERO) < 0) {
     						String errMsg = isTaxOverride == 1 ? "reduce Deduction(s)/Tax Override(s) for Invoice Group" : "reduce Deduction(s) for Invoice Group";
 							gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
     								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
-        					
+							// Update Pay Sheet with Net
+	        				updatePaySheetNet(prevPaySheetId, net, updateUser);
         					return false;
         				}
         				
