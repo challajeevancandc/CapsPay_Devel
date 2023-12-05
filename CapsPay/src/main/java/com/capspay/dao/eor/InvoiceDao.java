@@ -111,6 +111,8 @@ public interface InvoiceDao {
 	void updateFmsFlagForInterruptedInvoice();
 
 	public void saveApproved (InvoiceGroup invoiceGroup);
-	public List<PreInvoiceAuditDto> getInvoiceDetails(Integer limit);
-	public List<BatchAuditEntryDto> getBatchAuditEntryDetails(Integer limit);
+
+	public List<PreInvoiceAuditDto> getInvoicePacketUploadDetails(Integer limit);
+
+	
 }

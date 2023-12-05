@@ -582,21 +582,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public List<PreInvoiceAuditDto> getInvoiceDetails(Integer limit){
+	public List<PreInvoiceAuditDto> getInvoicePacketUploadDetails(Integer limit){
 		List<PreInvoiceAuditDto> prInvoiceList=new ArrayList<PreInvoiceAuditDto>();
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("limit", limit);		
-		prInvoiceList=sessionTemplate.selectList("invoiceSqlMap.getInvoiceDetails",parameters);		
+		prInvoiceList=sessionTemplate.selectList("invoiceSqlMap.getInvoicePacketUploadDetails",parameters);		
 		return prInvoiceList;
 		
 	}
 
-	@Override
-	public List<BatchAuditEntryDto> getBatchAuditEntryDetails(Integer limit) {
-		List<BatchAuditEntryDto> baeEntryList=new ArrayList<BatchAuditEntryDto>();
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("limit", limit);		
-		baeEntryList=sessionTemplate.selectList("invoiceSqlMap.getBatchAuditEntryDetails",parameters);		
-		return baeEntryList;
-	}
 }

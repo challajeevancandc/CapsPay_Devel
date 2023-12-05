@@ -215,7 +215,7 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public   AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
+	 public   AuthResponse fmsAuthentication(String jobType) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
@@ -695,7 +695,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		Integer clientOrgId  = null;
 		try {
 		if(authResponse == null) {
-			AuthResponse authresponse= fmsAuthentication(jobType,params);
+			AuthResponse authresponse= fmsAuthentication(jobType);
 			if(authresponse == null || authresponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
