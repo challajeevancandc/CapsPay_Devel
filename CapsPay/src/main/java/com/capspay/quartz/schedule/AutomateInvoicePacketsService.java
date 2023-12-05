@@ -104,7 +104,7 @@ public class AutomateInvoicePacketsService {
 //			invoiceDao.updateFmsFlagForInterruptedInvoice();
 			commonDao.saveScheduleJobLog("", "invp", "updating FMS flag for Intrupted invoice"+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
-			AuthResponse authResponse=commonController.fmsAuthentication("InvoicePackets", "");
+			AuthResponse authResponse=commonController.fmsAuthentication("InvoicePackets");
 			
 			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
@@ -115,7 +115,7 @@ public class AutomateInvoicePacketsService {
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoiceDetails(limit);			
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);			
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {

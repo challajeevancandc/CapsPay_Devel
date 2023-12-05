@@ -357,7 +357,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if (authResponse == null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
-					authResponse = commonController.fmsAuthentication("uploadToFMS", paramId);
+					authResponse = commonController.fmsAuthentication("uploadToFMS");
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());

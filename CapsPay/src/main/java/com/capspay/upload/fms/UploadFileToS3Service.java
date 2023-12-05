@@ -228,7 +228,7 @@ public class UploadFileToS3Service {
 			}	
 			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success "+fileDataVO.getFileName());
 			fileDataVO.setFileName(file.getName());
-			if((environment.getProperty("BAE_TEMPLATE_ID")+"").equals(fileDataVO.getTemplateId()+"")) {
+			if((environment.getProperty("BEA_TEMPLATE_ID")+"").equals(fileDataVO.getTemplateId()+"")) {
 				fileDataVO.setBatchEntryFileRefId(getPreSignedURLResponseVO.getFileKey());
 			}
 			else {

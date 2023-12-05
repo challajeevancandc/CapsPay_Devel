@@ -85,7 +85,7 @@ public class AutomateInvoiceUploadReportsService {
 			}
 			commonDao.saveScheduleJobLog("", jobType, "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
-			AuthResponse authResponse = commonController.fmsAuthentication(jobType,"");
+			AuthResponse authResponse = commonController.fmsAuthentication(jobType);
 			commonDao.saveScheduleJobLog("", jobType, "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {

@@ -287,7 +287,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		checkNumber = escapeHtml(checkNumber);
 		sscn = escapeHtml(sscn);
 		try {
-				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport", checkNumber);
+				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();

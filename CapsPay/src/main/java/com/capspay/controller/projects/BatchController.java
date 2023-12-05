@@ -259,12 +259,10 @@ public class BatchController extends ErrorHandlingController {
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
-			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
+			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
 			String token=ar.getAccessToken();
-			if(!"".equals(CommonUtil.nullCheck(token))) {
-				commonDao.saveScheduleJobLog(params, jobType, "Before uploading PRBKP  in FMS  - "+token.substring(0,10));
-			}
+			
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);

@@ -58,7 +58,7 @@ public class CreateOrgService {
 	 */
 	public  FileDataVO createOrg(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
 		if(authResponse == null) {
-			authResponse = commonController.fmsAuthentication("CreateOrg","");
+			authResponse = commonController.fmsAuthentication("CreateOrg");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}

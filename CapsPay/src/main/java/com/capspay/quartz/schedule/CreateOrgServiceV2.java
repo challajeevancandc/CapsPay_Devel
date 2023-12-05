@@ -70,7 +70,7 @@ public class CreateOrgServiceV2 {
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
 
-			authResponse = commonController.fmsAuthentication(jobType,paramId);						
+			authResponse = commonController.fmsAuthentication(jobType);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -80,11 +80,6 @@ public class CreateOrgServiceV2 {
 		fileDataVO.setToken(token);
 
 
-		if(!"".equals(CommonUtil.nullCheck(token))) {
-			commonDao.saveScheduleJobLog(paramId, "invp", "Token Before creating org in FMS for - "+token.substring(0,10));
-			commonDao.saveScheduleJobLog(paramId, "invp", "userId Before creating org in FMS for - "+userId);
-			
-			}
 		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
 		//	LOGGER.info("Creating Org for client parent");
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
@@ -321,7 +316,7 @@ public class CreateOrgServiceV2 {
 		String paramId=invceGrpId+"";
 		if(token == null) {
 			commonDao.saveScheduleJobLog(paramId, "invp", "Regenerating for create org - "+organizationId);
-			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization","invp");
+			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -338,9 +333,6 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 
-		if(!"".equals(CommonUtil.nullCheck(token))) {
-		commonDao.saveScheduleJobLog(paramId, "invp", "Before updating org in FMS for - "+token.substring(0,10));
-		}
 		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
