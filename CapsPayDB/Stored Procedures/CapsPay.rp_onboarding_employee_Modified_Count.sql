@@ -568,7 +568,7 @@ BEGIN
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
     DROP TABLE IF EXISTS #pdfPageNumber;
-	DROP TABLE IF EXISTS #pdfPageNumberForDD:
+	DROP TABLE IF EXISTS #pdfPageNumberForDD;
 
 
 
