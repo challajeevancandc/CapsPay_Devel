@@ -5596,7 +5596,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5629,7 +5629,7 @@ public class ExternalController extends ErrorHandlingController {
 				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
 				workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
@@ -5639,7 +5639,7 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
 					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(locationId) == 0
 					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
-				throw new Exception("projectId, unionLocalId, scheduleOccCode, locationId, source, workStratDate and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 
 			if (!SourceUtil.checkSource(source)) {
