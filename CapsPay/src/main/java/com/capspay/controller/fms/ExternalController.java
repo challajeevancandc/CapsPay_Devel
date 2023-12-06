@@ -4627,11 +4627,10 @@ public class ExternalController extends ErrorHandlingController {
 					}
 				}
 				if (!match) {
-					throw new Exception(val + " is incorrect Parameter");
+					throw new Exception("incorrect Parameter entered");
 				}
 			}
 			StringBuilder msg = new StringBuilder();
-			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
 			Long timecardHeaderId = null;
 			Long batchId = null;
@@ -4644,44 +4643,27 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
-				throw new Exception("Incorrect values entered");
+				throw new Exception("Invalid request parameter");
 			}
 
 			try {
 				if ("".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw new Exception("batchid, source and updateUser are required fields");
+					throw new Exception("Invalid request parameter");
 				}
 				if(!SourceUtil.checkSource(source)) {
 					throw new Exception("Not valid source");
 				}
-				
-				msg.append("batchId :").append(batchId);
-				msg.append("\ntimecardHeaderId :").append(timecardHeaderId);
-				msg.append("\nsource : ").append(source);
-				msg.append("\nupdateUser : ").append(updateUser);
-
-				payrollInput.setPayrollInput(msg.toString());
-				payrollInput.setPayrollInputSource(source);
-				payrollInput.setPayrollInputType("GetTimecardDetails");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
 				String details = null;
 				details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
 				timecardDetailsResponseDto.setIsSuccess(1);
 				timecardDetailsResponseDto.setTimecardDetails(details);
 
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardDetailsResponseDto));
-
 			} catch (Exception e) {
 				timecardDetailsResponseDto.setIsSuccess(0);
 				timecardDetailsResponseDto.setTimecardDetails(e.getMessage());
-				payrollInput.setException(e.getMessage());
 			}
-			
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			return timecardDetailsResponseDto;
 		}
 		
