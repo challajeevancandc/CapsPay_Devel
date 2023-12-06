@@ -5491,13 +5491,13 @@ public class ExternalController extends ErrorHandlingController {
 			}
 		}
 		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("Invalid request parameter");
 			}
 
-			if (errorMessage != null) {
-				throw new Exception(errorMessage);
-			}
 			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
 			return responseReimbursementsList;
 
