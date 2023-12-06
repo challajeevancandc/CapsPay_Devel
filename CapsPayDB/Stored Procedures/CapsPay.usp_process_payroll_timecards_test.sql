@@ -14,6 +14,7 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN TRY
+	   BEGIN TRANSACTION timecard_creation;
         DECLARE @json VARCHAR(MAX) =
                 (
                     SELECT Payroll_Input
@@ -400,7 +401,7 @@ BEGIN
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
                @source AS source,
-			   IIF(timecardTrackingId IS NULL,ROW_NUMBER()OVER(PARTITION BY ssn,eorEmployeeId ORDER BY startOfWeek),timecardTrackingId) AS tempId
+			   IIF(timecardTrackingId IS NULL,DENSE_RANK()OVER(PARTITION BY ssn,eorEmployeeId ORDER BY startOfWeek),timecardTrackingId) AS tempId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -533,7 +534,8 @@ BEGIN
             expenseDate DATE NULL,
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL
+            expenseRate DECIMAL(32, 6) NULL,
+			tempId int
         );
 
         INSERT INTO #timecard_expenses_details
@@ -543,14 +545,16 @@ BEGIN
             expenseDate,
             expenseId,
             expenseName,
-            expenseRate
+            expenseRate,
+			tempId
         )
         SELECT timecardHeaderId,
                expenseAcct,
                expenseDate,
                expenseId,
                expenseName,
-               expenseRate
+               expenseRate,
+			   IIF(timecardTrackingId IS NULL,DENSE_RANK()OVER(PARTITION BY ssn,eorEmployeeId ORDER BY startOfWeek),timecardTrackingId) AS tempId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -562,7 +566,13 @@ BEGIN
             WITH
             (
                 timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-                expenses NVARCHAR(MAX) '$.reimbursements' AS JSON
+                expenses NVARCHAR(MAX) '$.reimbursements' AS JSON,
+                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
+                startOfWeek DATE '$.startOfWeek',
+                employee NVARCHAR(MAX) '$.employee' AS JSON
+
+
+
             )
             CROSS APPLY
             OPENJSON(expenses)
@@ -573,8 +583,15 @@ BEGIN
                 expenseRate DECIMAL(32, 6) '$.expenseRate',
                 expenseDate DATE '$.expenseDate',
                 expenseAcct VARCHAR(20) '$.expenseAcct'
-            );
+            )
+			CROSS APPLY
+            OPENJSON(employee)
+            WITH
+            (
+                eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
+                ssn VARCHAR(20) '$.Code'
 
+            );
 
 		
 
@@ -3144,7 +3161,7 @@ WHERE  tc.firstname IS NULL
         SET tce.timecardHeaderId = tc.timecardHeaderId
         FROM #timecard_expenses_details tce
 		JOIN #timecard_details tc
-		ON tc.id = tce.id
+		ON tc.id = tce.id AND tc.tempId = tce.tempId
 
 
         DROP TABLE IF EXISTS #maxdatebytc;
@@ -3172,7 +3189,7 @@ WHERE  tc.firstname IS NULL
             JOIN #timecard_details tc
                 ON tc.timecardHeaderId = mtc.timecardHeaderId
             JOIN #timecard_expenses_details tce
-                ON tce.timecardHeaderId = tc.timecardHeaderId;
+                ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId;
 
         BEGIN TRY
 
@@ -3406,10 +3423,11 @@ WHERE  tc.firstname IS NULL
         SELECT *
         FROM #timecard_details tc
 		LEFT JOIN #timecard_expenses_details tce
-		ON tce.timecardHeaderId = tc.timecardHeaderId;
-
+		ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId;
+		COMMIT TRANSACTION timecard_creation;
     END TRY
     BEGIN CATCH
+	ROLLBACK TRANSACTION timecard_creation;
         THROW;
     END CATCH;	
 END;
