@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -133,7 +135,7 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setCheckNumber(checkstubFmsDto.getCheckNumber().toString());
 							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
 							Map<String, Object> map = null;
-							if(environmentName != null &&
+							/*if(environmentName != null &&
 									environmentName.equalsIgnoreCase("TEST")) {
 								map = prepareUploadMetaDataForQA(checkstubFmsDto);
 							} else if(environmentName != null &&
@@ -141,7 +143,8 @@ public class AutomateCheckStubService {
 								map = prepareUploadMetaDataStage(checkstubFmsDto);
 							} else {
 								map = prepareUploadMetaDataProd(checkstubFmsDto);
-							}
+							}*/
+							map=prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
 							String paramId = fileDetailsVo.getCheckNumber()== null ? escapeHtml(checkstubFmsDto.getCheckNumber().toString()) : escapeHtml(fileDetailsVo.getCheckNumber());
 							String jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
@@ -252,7 +255,8 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
 				fileDetailsVo.setIsInvoiceReport(false);
 				fileDetailsVo.setStudioPlusRequest(false);
-				Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
+				//Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
+				Map<String, Object> map =prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
 				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
 					String fileId = uploadAPIService.uploadCall(fileDetailsVo, map);
 					if(resultFile.exists()) {
@@ -299,7 +303,7 @@ public class AutomateCheckStubService {
 		params.put("exportDirectory", "1");
 		return this.submitReportService.buildReportForFMS(params);
 	}
-
+/*
 	private Map<String, Object> prepareUploadMetaData(CheckstubFmsDto checkstubFmsDto){
 		Map<String, Object> map = new HashMap<>();
 		map.put("SSN", checkstubFmsDto.getSsn());
@@ -439,5 +443,88 @@ public class AutomateCheckStubService {
 		map.put("58", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
 		return map;
 	}
+	*/
 
+	private Map<String, Object> prepareUploadEmployeeCheckMetaData(CheckstubFmsDto checkstubFmsDto) throws ParseException{
+		Map<String, Object> map = new HashMap<>();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+		String uploadedDate = formatter.format(new Date()); 
+		JSONParser parser = new JSONParser();
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("EMPCHK_META_DATA"));
+		for (int i = 0; i < json.size(); i++) {
+			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			if(obj.get("Batch") != null) {
+				map.put(obj.get("Batch").toString(), checkstubFmsDto.getBatchId());
+			}
+			if(obj.get("CheckGross") != null) {
+				map.put(obj.get("CheckGross").toString(), checkstubFmsDto.getCheckGross());
+			}
+			if(obj.get("CheckName") != null) {
+				map.put(obj.get("CheckName").toString(), checkstubFmsDto.getCheckName());
+			}
+			if(obj.get("CheckNumber") != null) {
+				map.put(obj.get("CheckNumber").toString(), checkstubFmsDto.getCheckNumber());
+			}
+			
+			if(obj.get("CheckStatus") != null) {
+				map.put(obj.get("CheckStatus").toString(), checkstubFmsDto.getCheckStatus());
+			}
+			if(obj.get("ClearDate") != null) {
+				map.put(obj.get("ClearDate").toString(), checkstubFmsDto.getClearDate());
+			}
+			if(obj.get("ClientId") != null) {
+				map.put(obj.get("ClientId").toString(), checkstubFmsDto.getClientId());
+			}			
+			if(obj.get("EmployeeId") != null) {
+				map.put(obj.get("EmployeeId").toString(), checkstubFmsDto.getEmployeeId());
+			}
+			if(obj.get("EmployeeName") != null) {
+				map.put(obj.get("EmployeeName").toString(), checkstubFmsDto.getEmployeeName());
+			}
+			if(obj.get("EORId") != null) {
+				map.put(obj.get("EORId").toString(), checkstubFmsDto.getEorId());
+			}
+			if(obj.get("FirstName") != null) {
+				map.put(obj.get("FirstName").toString(), checkstubFmsDto.getFirstName());
+			}
+			if(obj.get("LastName") != null) {
+				map.put(obj.get("LastName").toString(), checkstubFmsDto.getLastName());
+			}
+			if(obj.get("NetAmount") != null) {
+				map.put(obj.get("NetAmount").toString(), checkstubFmsDto.getCheckAmount());
+			}
+			if(obj.get("PayDate") != null) {
+				map.put(obj.get("PayDate").toString(), checkstubFmsDto.getPayDate());
+			}
+			if(obj.get("ProdCoName") != null) {
+				map.put(obj.get("ProdCoName").toString(), checkstubFmsDto.getProdcoName());
+			}
+			if(obj.get("ProjectId") != null) {
+				map.put(obj.get("ProjectId").toString(), checkstubFmsDto.getProjectId());
+			}
+			if(obj.get("ProjectName") != null) {
+				map.put(obj.get("ProjectName").toString(), checkstubFmsDto.getProjectTitle());
+			}
+			if(obj.get("SSNNumber") != null) {
+				map.put(obj.get("SSNNumber").toString(), checkstubFmsDto.getSsn());
+			}
+			if(obj.get("TaxYear") != null) {
+				map.put(obj.get("TaxYear").toString(), checkstubFmsDto.getTaxYear());
+			}
+			if(obj.get("UploadedDate") != null) {
+				map.put(obj.get("UploadedDate").toString(), uploadedDate);
+			}
+			if(obj.get("WeekEndingDate") != null) {
+				map.put(obj.get("WeekEndingDate").toString(), checkstubFmsDto.getWeekEndingDate());
+			}
+			if(obj.get("WorkEndDate") != null) {
+				map.put(obj.get("WorkEndDate").toString(), checkstubFmsDto.getWorkEndDate());
+			}
+			if(obj.get("WorkStartDate") != null) {
+				map.put(obj.get("WorkStartDate").toString(), checkstubFmsDto.getWorkStartDate());
+			}
+		
+		}
+		return map;
+	}
 }

@@ -113,7 +113,7 @@ public class UploadAPIService {
 				commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 				throw new AuthenticationException();
 			}
-			String templateId = environment.getProperty("TEMPLATE_ID");
+			String templateId = environment.getProperty("EMPCHK_TEMPLATE_ID");
 			
 			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
@@ -176,7 +176,7 @@ public class UploadAPIService {
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 			//metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("INVOICE_TAB_TEMPLATE_ID"));
 		} else {
-			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("TEMPLATE_ID"));
+			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("EMPCHK_TEMPLATE_ID"));
 			 metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		}
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
@@ -216,7 +216,7 @@ public class UploadAPIService {
 			commonDao.saveScheduleJobLog(null, null, e.getMessage());
 			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  prepareMetadata method ENDS");
+		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  prepareMetadata method ENDS");
 		return result;
 	}
 
@@ -244,7 +244,7 @@ public class UploadAPIService {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
-		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
+		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
 		return responseVO;
 	}
 
@@ -270,7 +270,7 @@ public class UploadAPIService {
 			commonDao.saveScheduleJobLog(null, "invp/chkstub", "Error in getTenantMetadata for UploadAPIService");
 			throw e;
 		}
-		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method ENDS");
+		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method ENDS");
 		return responseVO;
 	}
 
@@ -294,7 +294,7 @@ public class UploadAPIService {
 				return null;
 			}
 			fileDataVO.setDefaultOrganizationId(orgId);
-			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
+			fileDataVO.setTemplateId(environment.getProperty("EMPCHK_TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3");
 			//LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
@@ -337,7 +337,7 @@ public class UploadAPIService {
 		
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
 		uriBuilder.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID")  != null?environment.getProperty("ORGANIZATION_ID").toString():"0")
-		.addParameter("templateId", environment.getProperty("TEMPLATE_ID"))
+		.addParameter("templateId", environment.getProperty("EMPCHK_TEMPLATE_ID"))
 		.addParameter("fileKey", fileDataVO.getFileRefId());
 		headers.put("Authorization", "Bearer " + token);
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
@@ -347,7 +347,7 @@ public class UploadAPIService {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			// Call save IS_OVERRIDE flag to 0
 			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
-			commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
+			//commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
 			//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 			return null;
 		}
