@@ -18,7 +18,7 @@ BEGIN
                 (
                     SELECT Payroll_Input
                     FROM CapsPay.Payroll_Input
-                    WHERE Payroll_Input_Id = 41342
+                    WHERE Payroll_Input_Id = @P_Payroll_Input_Id
                 );
 
         DECLARE @batchId INT;
@@ -178,6 +178,7 @@ BEGIN
             isMilitaryTime INT NOT NULL
                 DEFAULT ((0)),
             source VARCHAR(200),
+			tempId int
         );
 
         INSERT INTO #timecard_details
@@ -274,7 +275,8 @@ BEGIN
             isMaskSSN,
             isfirstlastname,
             isMilitaryTime,
-            source
+            source,
+			tempId
         )
         SELECT DISTINCT
                eorId,
@@ -385,19 +387,20 @@ BEGIN
                GETDATE() AS updatedOn,
                ISNULL(@updateUser, @P_User_Id) AS updatedBy,
                timecardTrackingId,
-               projectLocationId AS zipCode,
+               NULL AS zipCode,
                tcDocumentPageNumbers,
                jobtitle AS jobTitle,
                employeeName,
                CASE
-                   WHEN TRY_PARSE(LEFT(ssn, 3)AS INT) IS NULL THEN
+                   WHEN (TRY_PARSE(LEFT(ssn, 3)AS INT) IS NULL OR LEN(ssn)<9) THEN
                        1
                    ELSE
                        0
                END AS isMaskSSN,
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
-               @source AS source
+               @source AS source,
+			   IIF(timecardTrackingId IS NULL,ROW_NUMBER()OVER(PARTITION BY ssn,eorEmployeeId ORDER BY startOfWeek),timecardTrackingId) AS tempId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -455,7 +458,7 @@ BEGIN
             OPENJSON(occupation)
             WITH
             (
-                occCode VARCHAR(200) '$.code',
+                occCode VARCHAR(200) '$.occCode',
                 jobtitle VARCHAR(500) '$.occDesc'
             )
             CROSS APPLY
@@ -523,7 +526,8 @@ BEGIN
         DROP TABLE IF EXISTS #timecard_expenses_details;
 
         CREATE TABLE #timecard_expenses_details
-        (
+        ( 
+			id INT IDENTITY(1, 1),
             timecardHeaderId BIGINT,
             expenseAcct VARCHAR(20) NULL,
             expenseDate DATE NULL,
@@ -572,11 +576,11 @@ BEGIN
             );
 
 
-
-
-
+		
 
         /*****eor id mapping******************************************************/
+
+		
         UPDATE tc
         SET tc.eorId = cl.Eor_Id
         FROM #timecard_details tc
@@ -584,6 +588,32 @@ BEGIN
                 ON tc.clientId = cl.Client_Id
                    AND cl.Is_Deleted = 0;
 
+				   UPDATE tc
+				   SET tc.clientId = cli.Client_Id,
+				   tc.eorId = cli.Eor_Id
+				 FROM #timecard_details tc
+				JOIN CapsPay.Cl_Project proj
+				on tc.projectID = proj.Project_Id
+				INNER JOIN CapsPay.Cl_Client cli
+				ON cli.Client_Id = proj.Client_Id AND cli.Is_Deleted = 0
+				WHERE  proj.Is_Deleted = 0
+				and tc.clientId is null  AND eorId IS NULL
+                
+		UPDATE tc SET tc.ssn=empm.SSN,
+		tc.isMaskSSN=0,
+		tc.employeeId = cl_emp.Employee_Id,
+		tc.firstName = ISNULL(tc.firstName,cl_emp.First_Name),
+		tc.lastName = ISNULL(tc.firstName,cl_emp.Last_Name)
+		FROM #timecard_details tc
+		JOIN CapsPay.Eo_Eor_Employee emp ON tc.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+		JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+		JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id AND empm.Is_Deleted = 0
+		 and cl_emp.Client_Id = tc.clientId
+		AND (tc.ssn IS NULL OR tc.isMaskSSN=1)
+
+	
+
+			
         UPDATE tc
         SET tc.ssn = cl_emp.Ssn,
             tc.isMaskSSN = 0,
@@ -920,7 +950,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -933,7 +963,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -948,7 +978,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -961,7 +991,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -976,7 +1006,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -989,7 +1019,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1011,7 +1041,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1024,7 +1054,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1049,7 +1079,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1062,7 +1092,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1093,7 +1123,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1106,7 +1136,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1139,7 +1169,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1152,7 +1182,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+           WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1186,7 +1216,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1199,7 +1229,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE tc.timecardTrackingId = itc.timecardTrackingId
+            WHERE ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(itc.timecardTrackingId,itc.tempId)
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1325,6 +1355,25 @@ BEGIN
                   OR LEFT(projloc.Zip, 5) = tc.zipCode
               );
 
+			    UPDATE tc
+        SET tc.projectLocationID = ISNULL(tc.projectLocationID, projloc.Project_Location_Id),
+            tc.locationId = projloc.Location_Id,
+            tc.geocode = projloc.Geocode,
+            tc.locationCode = loc.Loc_Code,
+			tc.zipCode = projloc.Zip
+        FROM #timecard_details tc
+            JOIN CapsPay.Cl_Project_Location projloc
+                ON tc.projectId = projloc.Project_Id
+                   AND projloc.Is_Deleted = 0
+            JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = projloc.Location_Id
+                   AND loc.Is_Deleted = 0
+        WHERE  tc.zipCode IS NULL 
+              
+				
+
+
+
         UPDATE tc
         SET tc.batchStatus = pb.Batch_Status,
             tc.batchType = pb.Batch_Type
@@ -1363,7 +1412,7 @@ BEGIN
                              + CONVERT(VARCHAR(50), tc.gridDate) + '; '
         FROM #timecard_details tc
             JOIN defaultLocationDetails defloc
-                ON tc.timecardTrackingId = defloc.timecardTrackingId
+                ON ISNULL(tc.timecardTrackingId,tc.projectLocationID) = ISNULL(defloc.timecardTrackingId,defloc.project_location_id)
         WHERE tc.projectLocationID IS NULL
               AND tc.gridDate IS NOT NULL;
 
@@ -1429,6 +1478,10 @@ BEGIN
         --ORDER BY t2.Union_Id,
         --         t2.Description;
 
+
+
+			
+		
         UPDATE tc
         SET tc.unionLocalId = def.unionLocalId
         FROM #timecard_details tc
@@ -1437,7 +1490,7 @@ BEGIN
                    AND def.projectLocationID = tc.projectLocationID
                    AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.unionId IS NOT NULL;
-
+	
         UPDATE tc
         SET tc.firstName = cl_emp.First_Name,
             tc.lastName = cl_emp.Last_Name,
@@ -1508,6 +1561,8 @@ BEGIN
         WHERE tc.clientId = cl_emp.Client_Id
               AND tc.employeeId IS NULL;
 
+			
+
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
             tc.eorEmployeeId = cl_emp.Eor_Employee_Id
@@ -1515,7 +1570,7 @@ BEGIN
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
                    AND cl_emp.Is_Deleted = 0
-                   AND tc.ssn = cl_emp.Ssn
+					AND tc.ssn = cl_emp.Ssn
                    AND tc.employeeId = cl_emp.Employee_Id
                    AND cl_emp.Is_Deleted = 0
                    AND ISNULL(tc.ssn, '') != ''
@@ -1524,6 +1579,20 @@ BEGIN
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0;
 
+				      UPDATE tc
+        SET tc.projectEmployeeId = projemp.Project_Employee_Id,
+            tc.eorEmployeeId = cl_emp.Eor_Employee_Id
+        FROM #timecard_details tc
+            JOIN CapsPay.Em_Employee cl_emp
+                ON tc.clientId = cl_emp.Client_Id
+                   AND cl_emp.Is_Deleted = 0
+                   AND tc.employeeId = cl_emp.Employee_Id
+                   AND cl_emp.Is_Deleted = 0
+            JOIN CapsPay.Em_Project_Employee projemp
+                ON cl_emp.Employee_Id = projemp.Employee_Id
+                   AND projemp.Project_Id = tc.projectId
+                   AND projemp.Is_Deleted = 0
+				   WHERE tc.projectEmployeeId IS NULL ;			
 
         UPDATE tc
         SET tc.firstName = empm.First_Name,
@@ -1616,7 +1685,7 @@ BEGIN
                   OR tc.employeeId IS NULL
               );
 
-
+			  
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
@@ -1856,23 +1925,23 @@ BEGIN
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id,
             tc.jobTitle = schedocc.Description
-        --SELECT schedocc.*  
         FROM #timecard_details tc
             JOIN #defaultUnions def
-                ON tc.timecardTrackingId = def.timecardTrackingId
+               ON ISNULL(tc.timecardTrackingId,tc.projectLocationID) = ISNULL(def.timecardTrackingId,def.projectLocationID)
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
                    AND schedocc.Is_Deleted = 0
             JOIN CapsPay.Em_Occupation em
                 ON em.Project_Employee_Id = tc.projectEmployeeId
-                   AND em.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+                   and em.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
                    AND em.Is_Deleted = 0
         WHERE (
                   tc.occupationCode = schedocc.Occ_Code
                   OR tc.occupationCode = schedocc.Description
               )
-              AND tc.unionLocalId = def.unionLocalId;
-
+              AND tc.unionLocalId = def.unionLocalId
+			  AND tc.contractUnionScheduleOccupationId IS NULL;			  
+			  
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
             tc.jobTitle = schedocc.Description
@@ -1905,6 +1974,14 @@ BEGIN
               AND tc.unionLocalId = def.unionLocalId
               AND tc.contractUnionScheduleOccupationId IS NULL;
 
+			  	    UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id
+		FROM #timecard_details tc
+		JOIN CapsPay.Em_Occupation em
+                ON em.Project_Employee_Id = tc.projectEmployeeId
+                   AND em.Is_Deleted = 0
+				   WHERE tc.contractUnionScheduleOccupationId is NULL 
+
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
@@ -1912,8 +1989,7 @@ BEGIN
             tc.unionId = defunion.unionId
         FROM #timecard_details tc
             JOIN #defaultUnions defunion
-                ON tc.timecardTrackingId = defunion.timecardTrackingId
-                   AND tc.projectLocationID = defunion.projectLocationID
+                ON ISNULL(tc.timecardTrackingId,tc.projectLocationID)  = ISNULL(defunion.timecardTrackingId,defunion.projectLocationID)
         WHERE tc.unionLocalId IS NULL;
 
         UPDATE tc
@@ -1923,8 +1999,7 @@ BEGIN
             tc.unionId = defunion.unionId
         FROM #timecard_details tc
             JOIN #defaultUnions defunion
-                ON tc.timecardTrackingId = defunion.timecardTrackingId
-                   AND tc.projectLocationID = defunion.projectLocationID
+                ON ISNULL(tc.timecardTrackingId,tc.projectLocationID)  = ISNULL(defunion.timecardTrackingId,defunion.projectLocationID)
         WHERE tc.unionId != defunion.unionId
               AND tc.unionId IS NULL;
 
@@ -1945,7 +2020,7 @@ BEGIN
                    AND tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
                    AND occ.Is_Deleted = 0;
 
-
+			
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = Hso.Schedule_Occupation_Id,
             tc.occupationId = Eo.Occupation_Id
@@ -2066,700 +2141,279 @@ BEGIN
               AND tc.lastName IS NULL
               AND tc.firstName IS NULL;
 
-        UPDATE tc
-        SET tc.firstName = (CONCAT(
-                                      PARSENAME(
-                                                   REPLACE(
-                                                              REPLACE(
-                                                                         REPLACE(
-                                                                                    REPLACE(
-                                                                                               REPLACE(
-                                                                                                          REPLACE(
-                                                                                                                     tc.employeeName,
-                                                                                                                     '.',
-                                                                                                                     ''
-                                                                                                                 ),
-                                                                                                          ',',
-                                                                                                          ' '
-                                                                                                      ),
-                                                                                               ' ',
-                                                                                               '<>'
-                                                                                           ),
-                                                                                    '><',
-                                                                                    ''
-                                                                                ),
-                                                                         '<>',
-                                                                         ' '
-                                                                     ),
-                                                              ' ',
-                                                              '.'
-                                                          ),
-                                                   LEN(REPLACE(
-                                                                  REPLACE(
-                                                                             REPLACE(
-                                                                                        REPLACE(
-                                                                                                   REPLACE(
-                                                                                                              REPLACE(
-                                                                                                                         tc.employeeName,
-                                                                                                                         '.',
-                                                                                                                         ''
-                                                                                                                     ),
-                                                                                                              ',',
-                                                                                                              ' '
-                                                                                                          ),
-                                                                                                   ' ',
-                                                                                                   '<>'
-                                                                                               ),
-                                                                                        '><',
-                                                                                        ''
-                                                                                    ),
-                                                                             '<>',
-                                                                             ' '
-                                                                         ),
-                                                                  ' ',
-                                                                  '.'
-                                                              )
-                                                      )
-                                                   - LEN(REPLACE(
-                                                                    REPLACE(
-                                                                               REPLACE(
-                                                                                          REPLACE(
-                                                                                                     REPLACE(
-                                                                                                                REPLACE(
-                                                                                                                           REPLACE(
-                                                                                                                                      tc.employeeName,
-                                                                                                                                      '.',
-                                                                                                                                      ''
-                                                                                                                                  ),
-                                                                                                                           ',',
-                                                                                                                           ' '
-                                                                                                                       ),
-                                                                                                                ' ',
-                                                                                                                '<>'
-                                                                                                            ),
-                                                                                                     '><',
-                                                                                                     ''
-                                                                                                 ),
-                                                                                          '<>',
-                                                                                          ' '
-                                                                                      ),
-                                                                               ' ',
-                                                                               '.'
-                                                                           ),
-                                                                    '.',
-                                                                    ''
-                                                                )
-                                                        )
-                                               ),
-                                      ' ',
-                                      PARSENAME(
-                                                   REPLACE(
-                                                              REPLACE(
-                                                                         REPLACE(
-                                                                                    REPLACE(
-                                                                                               REPLACE(
-                                                                                                          REPLACE(
-                                                                                                                     tc.employeeName,
-                                                                                                                     '.',
-                                                                                                                     ''
-                                                                                                                 ),
-                                                                                                          ',',
-                                                                                                          ' '
-                                                                                                      ),
-                                                                                               ' ',
-                                                                                               '<>'
-                                                                                           ),
-                                                                                    '><',
-                                                                                    ''
-                                                                                ),
-                                                                         '<>',
-                                                                         ' '
-                                                                     ),
-                                                              ' ',
-                                                              '.'
-                                                          ),
-                                                   LEN(REPLACE(
-                                                                  REPLACE(
-                                                                             REPLACE(
-                                                                                        REPLACE(
-                                                                                                   REPLACE(
-                                                                                                              REPLACE(
-                                                                                                                         tc.employeeName,
-                                                                                                                         '.',
-                                                                                                                         ''
-                                                                                                                     ),
-                                                                                                              ',',
-                                                                                                              ' '
-                                                                                                          ),
-                                                                                                   ' ',
-                                                                                                   '<>'
-                                                                                               ),
-                                                                                        '><',
-                                                                                        ''
-                                                                                    ),
-                                                                             '<>',
-                                                                             ' '
-                                                                         ),
-                                                                  ' ',
-                                                                  '.'
-                                                              )
-                                                      )
-                                                   - LEN(REPLACE(
-                                                                    REPLACE(
-                                                                               REPLACE(
-                                                                                          REPLACE(
-                                                                                                     REPLACE(
-                                                                                                                REPLACE(
-                                                                                                                           REPLACE(
-                                                                                                                                      tc.employeeName,
-                                                                                                                                      '.',
-                                                                                                                                      ''
-                                                                                                                                  ),
-                                                                                                                           ',',
-                                                                                                                           ' '
-                                                                                                                       ),
-                                                                                                                ' ',
-                                                                                                                '<>'
-                                                                                                            ),
-                                                                                                     '><',
-                                                                                                     ''
-                                                                                                 ),
-                                                                                          '<>',
-                                                                                          ' '
-                                                                                      ),
-                                                                               ' ',
-                                                                               '.'
-                                                                           ),
-                                                                    '.',
-                                                                    ''
-                                                                )
-                                                        ) - 1
-                                               ),
-                                      ' ',
-                                      PARSENAME(
-                                                   REPLACE(
-                                                              REPLACE(
-                                                                         REPLACE(
-                                                                                    REPLACE(
-                                                                                               REPLACE(
-                                                                                                          REPLACE(
-                                                                                                                     tc.employeeName,
-                                                                                                                     '.',
-                                                                                                                     ''
-                                                                                                                 ),
-                                                                                                          ',',
-                                                                                                          ' '
-                                                                                                      ),
-                                                                                               ' ',
-                                                                                               '<>'
-                                                                                           ),
-                                                                                    '><',
-                                                                                    ''
-                                                                                ),
-                                                                         '<>',
-                                                                         ' '
-                                                                     ),
-                                                              ' ',
-                                                              '.'
-                                                          ),
-                                                   LEN(REPLACE(
-                                                                  REPLACE(
-                                                                             REPLACE(
-                                                                                        REPLACE(
-                                                                                                   REPLACE(
-                                                                                                              REPLACE(
-                                                                                                                         tc.employeeName,
-                                                                                                                         '.',
-                                                                                                                         ''
-                                                                                                                     ),
-                                                                                                              ',',
-                                                                                                              ' '
-                                                                                                          ),
-                                                                                                   ' ',
-                                                                                                   '<>'
-                                                                                               ),
-                                                                                        '><',
-                                                                                        ''
-                                                                                    ),
-                                                                             '<>',
-                                                                             ' '
-                                                                         ),
-                                                                  ' ',
-                                                                  '.'
-                                                              )
-                                                      )
-                                                   - LEN(REPLACE(
-                                                                    REPLACE(
-                                                                               REPLACE(
-                                                                                          REPLACE(
-                                                                                                     REPLACE(
-                                                                                                                REPLACE(
-                                                                                                                           REPLACE(
-                                                                                                                                      tc.employeeName,
-                                                                                                                                      '.',
-                                                                                                                                      ''
-                                                                                                                                  ),
-                                                                                                                           ',',
-                                                                                                                           ' '
-                                                                                                                       ),
-                                                                                                                ' ',
-                                                                                                                '<>'
-                                                                                                            ),
-                                                                                                     '><',
-                                                                                                     ''
-                                                                                                 ),
-                                                                                          '<>',
-                                                                                          ' '
-                                                                                      ),
-                                                                               ' ',
-                                                                               '.'
-                                                                           ),
-                                                                    '.',
-                                                                    ''
-                                                                )
-                                                        ) - 2
-                                               )
-                                  )
-                           )
-        FROM #timecard_details tc
-        WHERE tc.firstName IS NULL
-              AND tc.isfirstlastname = 1;
+		
+       UPDATE tc
+SET    tc.firstname = ( Concat(Parsename(Replace(Replace(Replace(
+                                                                Replace(
+                                                                Replace(
+                                                 Replace(tc.employeename,
+                                                 '.',
+                                                 ''), ',', ' ')
+                                                 ,
+                                                         ' ', '<>')
+                                                         , '><', ''), '<>', ' ')
+                                         , ' ',
+                                                '.'),
+                               Len(Replace(Replace(
+                               Replace(Replace(Replace(
+                                       Replace(tc.employeename, '.',
+                                       '')
+                                               , ',', ' '),
+                                       ' ', '<>')
+                               , '><', ''), '<>', ' '), ' ', '.')) -
+                                      Len(Replace(Replace(
+                                          Replace(Replace(
+                                          Replace(Replace(
+                                          Replace(tc.employeename, '.'
+                               ,
+                               ''
+                               )
+                               , ',',
+                               ' '
+                               ),
+                               ' '
+                               , '<>')
+                               , '><', ''), '<>', ' '), ' ', '.'), '.', ''))),
+                        ' ',
+                                                Parsename(Replace(
+                                                Replace(Replace(Replace(Replace(
+                                                Replace(tc.employeename, '.',
+                        ''
+                        ), ',',
+                        ' '
+                        ),
+                        ' '
+                        , '<>')
+                        , '><', ''), '<>', ' '), ' ', '.'), Len(Replace(Replace(
+                                                                Replace
+                                                                        (
+                        Replace(Replace(
+                        Replace(tc.employeename,
+                        '.'
+                        , ''), ',', ' '),
+                        ' ', '<>')
+                        , '><', ''), '<>', ' '),
+                        ' ', '.')) - Len(
+                        Replace(
+                        Replace(
+                        Replace(Replace(Replace(
+                        Replace(
+                        Replace(tc.employeename, '.'
+                        ,
+                        ''
+                        )
+                        , ',',
+                        ' '
+                        ),
+                        ' '
+                        , '<>')
+                        , '><', ''), '<>', ' '), ' ', '.'), '.', '')
+                        ) - 1), ' ', Parsename(Replace(Replace(Replace(Replace(
+                                                               Replace(
+                                                       Replace(tc.employeename,
+                                                       '.',
+                                                                    ''),
+                                                               ',',
+                                                               ' '),
+                                                               ' ', '<>')
+                                                               , '><', ''), '<>'
+                                                       , ' '),
+                                               ' ', '.'),
+                                                  Len(Replace(Replace(
+                                     Replace(Replace(Replace(
+                                             Replace(tc.employeename,
+                                             '.',
+                                             ''),
+                                                     ',', ' '),
+                                             ' ', '<>')
+                                     , '><', ''), '<>', ' '), ' ', '.')) - Len(
+                                     Replace(Replace(Replace(Replace(Replace(
+                                                             Replace(
+                                             Replace(tc.employeename, '.'
+                                     ,
+                                     ''
+                                     )
+                                     , ',',
+                                     ' '
+                                     ),
+                                     ' '
+                                     , '<>')
+                                     , '><', ''), '<>', ' '), ' ', '.'), '.', ''
+                                     )) - 2)
+                               ) )
+FROM   #timecard_details tc
+WHERE  tc.firstname IS NULL
+       AND tc.isfirstlastname = 1; 
 
         UPDATE tc
-        SET tc.lastName = PARSENAME(
-                                       REPLACE(
-                                                  REPLACE(
-                                                             REPLACE(
-                                                                        REPLACE(
-                                                                                   REPLACE(
-                                                                                              REPLACE(
-                                                                                                         tc.employeeName,
-                                                                                                         '.',
-                                                                                                         ''
-                                                                                                     ),
-                                                                                              ',',
-                                                                                              ' '
-                                                                                          ),
-                                                                                   ' ',
-                                                                                   '<>'
-                                                                               ),
-                                                                        '><',
-                                                                        ''
-                                                                    ),
-                                                             '<>',
-                                                             ' '
-                                                         ),
-                                                  ' ',
-                                                  '.'
-                                              ),
-                                       LEN(REPLACE(
-                                                      REPLACE(
-                                                                 REPLACE(
-                                                                            REPLACE(
-                                                                                       REPLACE(
-                                                                                                  REPLACE(
-                                                                                                             tc.employeeName,
-                                                                                                             '.',
-                                                                                                             ''
-                                                                                                         ),
-                                                                                                  ',',
-                                                                                                  ' '
-                                                                                              ),
-                                                                                       ' ',
-                                                                                       '<>'
-                                                                                   ),
-                                                                            '><',
-                                                                            ''
-                                                                        ),
-                                                                 '<>',
-                                                                 ' '
-                                                             ),
-                                                      ' ',
-                                                      '.'
-                                                  )
-                                          )
-                                       - LEN(REPLACE(
-                                                        REPLACE(
-                                                                   REPLACE(
-                                                                              REPLACE(
-                                                                                         REPLACE(
-                                                                                                    REPLACE(
-                                                                                                               REPLACE(
-                                                                                                                          tc.employeeName,
-                                                                                                                          '.',
-                                                                                                                          ''
-                                                                                                                      ),
-                                                                                                               ',',
-                                                                                                               ' '
-                                                                                                           ),
-                                                                                                    ' ',
-                                                                                                    '<>'
-                                                                                                ),
-                                                                                         '><',
-                                                                                         ''
-                                                                                     ),
-                                                                              '<>',
-                                                                              ' '
-                                                                          ),
-                                                                   ' ',
-                                                                   '.'
-                                                               ),
-                                                        '.',
-                                                        ''
-                                                    )
-                                            ) + 1
-                                   )
-        FROM #timecard_details tc
-        WHERE tc.lastName IS NULL
-              AND tc.isfirstlastname = 1;
-
-        UPDATE tc
-        SET tc.lastName = (CONCAT(
-                                     PARSENAME(
-                                                  REPLACE(
-                                                             REPLACE(
-                                                                        REPLACE(
-                                                                                   REPLACE(
-                                                                                              REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    tc.employeeName,
-                                                                                                                    '.',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         ',',
-                                                                                                         ' '
-                                                                                                     ),
-                                                                                              ' ',
-                                                                                              '<>'
-                                                                                          ),
-                                                                                   '><',
-                                                                                   ''
-                                                                               ),
-                                                                        '<>',
-                                                                        ' '
-                                                                    ),
-                                                             ' ',
-                                                             '.'
-                                                         ),
-                                                  LEN(REPLACE(
-                                                                 REPLACE(
-                                                                            REPLACE(
-                                                                                       REPLACE(
-                                                                                                  REPLACE(
-                                                                                                             REPLACE(
-                                                                                                                        tc.employeeName,
-                                                                                                                        '.',
-                                                                                                                        ''
-                                                                                                                    ),
-                                                                                                             ',',
-                                                                                                             ' '
-                                                                                                         ),
-                                                                                                  ' ',
-                                                                                                  '<>'
-                                                                                              ),
-                                                                                       '><',
-                                                                                       ''
-                                                                                   ),
-                                                                            '<>',
-                                                                            ' '
-                                                                        ),
-                                                                 ' ',
-                                                                 '.'
-                                                             )
-                                                     )
-                                                  - LEN(REPLACE(
-                                                                   REPLACE(
-                                                                              REPLACE(
-                                                                                         REPLACE(
-                                                                                                    REPLACE(
-                                                                                                               REPLACE(
-                                                                                                                          REPLACE(
-                                                                                                                                     tc.employeeName,
-                                                                                                                                     '.',
-                                                                                                                                     ''
-                                                                                                                                 ),
-                                                                                                                          ',',
-                                                                                                                          ' '
-                                                                                                                      ),
-                                                                                                               ' ',
-                                                                                                               '<>'
-                                                                                                           ),
-                                                                                                    '><',
-                                                                                                    ''
-                                                                                                ),
-                                                                                         '<>',
-                                                                                         ' '
-                                                                                     ),
-                                                                              ' ',
-                                                                              '.'
-                                                                          ),
-                                                                   '.',
-                                                                   ''
-                                                               )
-                                                       )
-                                              ),
-                                     ' ',
-                                     PARSENAME(
-                                                  REPLACE(
-                                                             REPLACE(
-                                                                        REPLACE(
-                                                                                   REPLACE(
-                                                                                              REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    tc.employeeName,
-                                                                                                                    '.',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         ',',
-                                                                                                         ' '
-                                                                                                     ),
-                                                                                              ' ',
-                                                                                              '<>'
-                                                                                          ),
-                                                                                   '><',
-                                                                                   ''
-                                                                               ),
-                                                                        '<>',
-                                                                        ' '
-                                                                    ),
-                                                             ' ',
-                                                             '.'
-                                                         ),
-                                                  LEN(REPLACE(
-                                                                 REPLACE(
-                                                                            REPLACE(
-                                                                                       REPLACE(
-                                                                                                  REPLACE(
-                                                                                                             REPLACE(
-                                                                                                                        tc.employeeName,
-                                                                                                                        '.',
-                                                                                                                        ''
-                                                                                                                    ),
-                                                                                                             ',',
-                                                                                                             ' '
-                                                                                                         ),
-                                                                                                  ' ',
-                                                                                                  '<>'
-                                                                                              ),
-                                                                                       '><',
-                                                                                       ''
-                                                                                   ),
-                                                                            '<>',
-                                                                            ' '
-                                                                        ),
-                                                                 ' ',
-                                                                 '.'
-                                                             )
-                                                     )
-                                                  - LEN(REPLACE(
-                                                                   REPLACE(
-                                                                              REPLACE(
-                                                                                         REPLACE(
-                                                                                                    REPLACE(
-                                                                                                               REPLACE(
-                                                                                                                          REPLACE(
-                                                                                                                                     tc.employeeName,
-                                                                                                                                     '.',
-                                                                                                                                     ''
-                                                                                                                                 ),
-                                                                                                                          ',',
-                                                                                                                          ' '
-                                                                                                                      ),
-                                                                                                               ' ',
-                                                                                                               '<>'
-                                                                                                           ),
-                                                                                                    '><',
-                                                                                                    ''
-                                                                                                ),
-                                                                                         '<>',
-                                                                                         ' '
-                                                                                     ),
-                                                                              ' ',
-                                                                              '.'
-                                                                          ),
-                                                                   '.',
-                                                                   ''
-                                                               )
-                                                       ) - 1
-                                              ),
-                                     ' ',
-                                     PARSENAME(
-                                                  REPLACE(
-                                                             REPLACE(
-                                                                        REPLACE(
-                                                                                   REPLACE(
-                                                                                              REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    tc.employeeName,
-                                                                                                                    '.',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         ',',
-                                                                                                         ' '
-                                                                                                     ),
-                                                                                              ' ',
-                                                                                              '<>'
-                                                                                          ),
-                                                                                   '><',
-                                                                                   ''
-                                                                               ),
-                                                                        '<>',
-                                                                        ' '
-                                                                    ),
-                                                             ' ',
-                                                             '.'
-                                                         ),
-                                                  LEN(REPLACE(
-                                                                 REPLACE(
-                                                                            REPLACE(
-                                                                                       REPLACE(
-                                                                                                  REPLACE(
-                                                                                                             REPLACE(
-                                                                                                                        tc.employeeName,
-                                                                                                                        '.',
-                                                                                                                        ''
-                                                                                                                    ),
-                                                                                                             ',',
-                                                                                                             ' '
-                                                                                                         ),
-                                                                                                  ' ',
-                                                                                                  '<>'
-                                                                                              ),
-                                                                                       '><',
-                                                                                       ''
-                                                                                   ),
-                                                                            '<>',
-                                                                            ' '
-                                                                        ),
-                                                                 ' ',
-                                                                 '.'
-                                                             )
-                                                     )
-                                                  - LEN(REPLACE(
-                                                                   REPLACE(
-                                                                              REPLACE(
-                                                                                         REPLACE(
-                                                                                                    REPLACE(
-                                                                                                               REPLACE(
-                                                                                                                          REPLACE(
-                                                                                                                                     tc.employeeName,
-                                                                                                                                     '.',
-                                                                                                                                     ''
-                                                                                                                                 ),
-                                                                                                                          ',',
-                                                                                                                          ' '
-                                                                                                                      ),
-                                                                                                               ' ',
-                                                                                                               '<>'
-                                                                                                           ),
-                                                                                                    '><',
-                                                                                                    ''
-                                                                                                ),
-                                                                                         '<>',
-                                                                                         ' '
-                                                                                     ),
-                                                                              ' ',
-                                                                              '.'
-                                                                          ),
-                                                                   '.',
-                                                                   ''
-                                                               )
-                                                       ) - 2
-                                              )
-                                 )
-                          )
-        FROM #timecard_details tc
-        WHERE tc.lastName IS NULL
-              AND tc.isfirstlastname = 0;
-
-        UPDATE tc
-        SET tc.firstName = PARSENAME(
-                                        REPLACE(
-                                                   REPLACE(
-                                                              REPLACE(
-                                                                         REPLACE(
-                                                                                    REPLACE(
-                                                                                               REPLACE(
-                                                                                                          tc.employeeName,
-                                                                                                          '.',
-                                                                                                          ''
-                                                                                                      ),
-                                                                                               ',',
-                                                                                               ' '
-                                                                                           ),
-                                                                                    ' ',
-                                                                                    '<>'
-                                                                                ),
-                                                                         '><',
-                                                                         ''
-                                                                     ),
-                                                              '<>',
-                                                              ' '
-                                                          ),
-                                                   ' ',
-                                                   '.'
-                                               ),
-                                        LEN(REPLACE(
-                                                       REPLACE(
-                                                                  REPLACE(
-                                                                             REPLACE(
-                                                                                        REPLACE(
-                                                                                                   REPLACE(
-                                                                                                              tc.employeeName,
-                                                                                                              '.',
-                                                                                                              ''
-                                                                                                          ),
-                                                                                                   ',',
-                                                                                                   ' '
-                                                                                               ),
-                                                                                        ' ',
-                                                                                        '<>'
-                                                                                    ),
-                                                                             '><',
-                                                                             ''
-                                                                         ),
-                                                                  '<>',
-                                                                  ' '
-                                                              ),
-                                                       ' ',
-                                                       '.'
-                                                   )
-                                           )
-                                        - LEN(REPLACE(
-                                                         REPLACE(
-                                                                    REPLACE(
-                                                                               REPLACE(
-                                                                                          REPLACE(
-                                                                                                     REPLACE(
-                                                                                                                REPLACE(
-                                                                                                                           tc.employeeName,
-                                                                                                                           '.',
-                                                                                                                           ''
-                                                                                                                       ),
-                                                                                                                ',',
-                                                                                                                ' '
-                                                                                                            ),
-                                                                                                     ' ',
-                                                                                                     '<>'
-                                                                                                 ),
-                                                                                          '><',
-                                                                                          ''
-                                                                                      ),
-                                                                               '<>',
-                                                                               ' '
-                                                                           ),
-                                                                    ' ',
-                                                                    '.'
-                                                                ),
-                                                         '.',
-                                                         ''
-                                                     )
-                                             ) + 1
+SET    tc.lastname = Parsename(Replace(Replace(Replace(Replace(Replace(
+                                               Replace(tc.employeename,
+                                               '.',
+                                                             ''), ',',
+                                                               ' '),
+                                                               ' ',
+                                                             '<>')
+                                               , '><', ''), '<>', ' '), ' ', '.'
+                               ),
+                                          Len(Replace(Replace(
+                     Replace(Replace(Replace(
+                             Replace(tc.employeename,
+                             '.', ''), ',', ' '),
+                             ' ', '<>')
+                     , '><', ''), '<>', ' '), ' ', '.')) - Len(
+                     Replace(Replace(Replace(Replace(Replace(Replace(
+                                         Replace(tc.employeename, '.'
+                     ,
+                     ''
+                     )
+                     , ',',
+                     ' '
+                     ),
+                     ' '
+                     , '<>')
+                     , '><', ''), '<>', ' '), ' ', '.'), '.', '')) + 1)
+FROM   #timecard_details tc
+WHERE  tc.lastname IS NULL
+       AND tc.isfirstlastname = 1; 
+UPDATE tc
+SET    tc.lastname = ( Concat(Parsename(Replace(Replace(Replace(
+                                                                       Replace(
+                                                        Replace(
+                                                Replace(tc.employeename,
+                                                '.', ''
+                                                ), ',', ' '),
+                                                        ' ', '<>')
+                                                        , '><', ''), '<>', ' '),
+                                        ' ',
+                                               '.'),
+                                                            Len(Replace(Replace(
+                              Replace(Replace(Replace(
+                                      Replace(tc.employeename, '.',
+                                      ''),
+                                              ',', ' '),
+                                      ' ', '<>')
+                              , '><', ''), '<>', ' '), ' ', '.')) -
+                              Len(Replace(Replace
+                                  (
+                                  Replace(Replace
+                                  (
+                                  Replace(Replace
+                                  (
+                                          Replace(tc.employeename,
+                                          '.'
+                              ,
+                              ''
+                              )
+                              , ',',
+                              ' '
+                              ),
+                              ' '
+                              , '<>')
+                              , '><', ''), '<>', ' '), ' ', '.'), '.', ''))),
+                       ' ',
+                                              Parsename(Replace(Replace(
+                                                        Replace(Replace(
+                                                        Replace(
+                                              Replace(tc.employeename, '.',
+                       ''
+                       ), ',',
+                       ' '
+                       ),
+                       ' '
+                       , '<>')
+                       , '><', ''), '<>', ' '), ' ', '.'), Len(
+                                              Replace(Replace(Replace(
+                       Replace(Replace(
+                       Replace(tc.employeename,
+                       '.'
+                       , ''), ',', ' '),
+                       ' ', '<>')
+                       , '><', ''), '<>', ' '),
+                       ' ', '.')) - Len(
+                       Replace(
+                       Replace(
+                       Replace(Replace(Replace(
+                       Replace(
+                       Replace(tc.employeename, '.'
+                       ,
+                       ''
+                       )
+                       , ',',
+                       ' '
+                       ),
+                       ' '
+                       , '<>')
+                       , '><', ''), '<>', ' '), ' ', '.'), '.', '')
+                       ) - 1), ' ', Parsename(Replace(Replace(Replace(Replace(
+                                                              Replace(
+                                                      Replace(tc.employeename,
+                                                      '.',
+                                                                   ''),
+                                                              ',',
+                                                              ' '),
+                                                              ' ', '<>')
+                                                              , '><', ''), '<>',
+                                                      ' '),
+                                              ' ', '.'),
+                                                 Len(Replace(Replace(
+                                    Replace(Replace(Replace(
+                                            Replace(tc.employeename,
+                                            '.',
+                                            ''),
+                                                    ',', ' '),
+                                            ' ', '<>')
+                                    , '><', ''), '<>', ' '), ' ', '.')) - Len(
+                                    Replace(Replace(Replace(Replace(Replace(
+                                                            Replace(
+                                                        Replace(tc.employeename,
+                                                        '.'
+                                    ,
+                                    ''
                                     )
-        FROM #timecard_details tc
-        WHERE tc.firstName IS NULL
-              AND tc.isfirstlastname = 0;
+                                    , ',',
+                                    ' '
+                                    ),
+                                    ' '
+                                    , '<>')
+                                    , '><', ''), '<>', ' '), ' ', '.'), '.', '')
+                                                 ) - 2))
+                            )
+FROM   #timecard_details tc
+WHERE  tc.lastname IS NULL
+       AND tc.isfirstlastname = 0; 
 
+   UPDATE tc
+SET    tc.firstname = Parsename(Replace(Replace(Replace(Replace(Replace(
+                                                Replace(tc.employeename,
+                                                '.',
+                                                               ''), ','
+                                                       ,
+                                                                 ' '),
+                                                                 ' ',
+                                                               '<>')
+                                                , '><', ''), '<>', ' '), ' ',
+                                '.'),
+                                            Len(Replace(Replace(
+                      Replace(Replace(Replace(
+                              Replace(tc.employeename,
+                              '.', ''), ',', ' '),
+                              ' ', '<>')
+                      , '><', ''), '<>', ' '), ' ', '.')) - Len(
+                      Replace(Replace(Replace(Replace(Replace(Replace(
+                                          Replace(tc.employeename, '.'
+                      ,
+                      ''
+                      )
+                      , ',',
+                      ' '
+                      ),
+                      ' '
+                      , '<>')
+                      , '><', ''), '<>', ' '), ' ', '.'), '.', '')) + 1)
+FROM   #timecard_details tc
+WHERE  tc.firstname IS NULL
+       AND tc.isfirstlastname = 0; 
+	   	  	
         INSERT INTO CapsPay.Em_Employee
         (
             Client_Id,
@@ -2988,7 +2642,7 @@ BEGIN
                0 AS Is_Deleted,
                0 AS Update_Count,
                GETDATE() AS Updated_On,
-               ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
+              ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
         FROM #timecard_details tc
             JOIN CapsPay.Em_Project_Employee proj_emp
                 ON proj_emp.Employee_Id = tc.employeeId
@@ -3121,7 +2775,7 @@ BEGIN
                    NULL AS Pay_Sheet_Id,
                    MAX(CONVERT(INT, isDeductionCalculated)) AS Is_Deductions_Calced,
                    0 AS Is_Fringes_Calced,
-                   NULL AS Temp_Id,
+                   tc.tempId AS Temp_Id,
                    MAX(CONVERT(INT, isdeleted)) AS Is_Deleted,
                    MAX(updateCount) AS Update_Count,
                    MAX(updatedOn) AS Updated_On,
@@ -3169,7 +2823,8 @@ BEGIN
                      timecardTrackingId,
                      tc.ssn,
                      tc.firstName,
-                     tc.lastName
+                     tc.lastName,tc.tempId
+
             ORDER BY Eor_Employee_Id,
                      Project_Employee_Id,
                      Start_Of_Week,
@@ -3441,7 +3096,7 @@ BEGIN
                    updateCount AS Update_Count,
                    updatedOn AS Updated_On,
                    updatedBy AS Updated_By,
-                   NULL AS Temp_Id,
+                    tc.tempId AS Temp_Id,
                    NULL AS Sick_Or_Vacation,
                    0 AS Sick_Or_Vacation_Hrs,
                    NULL AS Ot_Rule_Id,
@@ -3456,8 +3111,8 @@ BEGIN
                    NULL AS Spread_Of_Hours_Rule_Id,
                    NULL AS SOH_Rule_Name
             FROM #timecard_details tc
-                JOIN CapsPay.Tc_Timecard_Header tch
-                    ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+               JOIN CapsPay.Tc_Timecard_Header tch
+                    ON ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id,tch.Temp_Id)
                        AND tch.Is_Deleted = 0
                        AND tch.Batch_Id = @P_Batch_Id
                        AND tc.gridDate IS NOT NULL;
@@ -3471,11 +3126,11 @@ BEGIN
         UPDATE tc
         SET tc.timecardHeaderId = tch.Timecard_Header_Id
         FROM #timecard_details tc
-            JOIN CapsPay.Tc_Timecard_Header tch
-                ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+             JOIN CapsPay.Tc_Timecard_Header tch
+                ON ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id,tch.Temp_Id)
                    AND tch.Is_Deleted = 0
         WHERE tch.Batch_Id = @P_Batch_Id;
-
+		
         UPDATE tc
         SET tc.timecardDayId = tcd.Timecard_Day_Id
         FROM #timecard_details tc
@@ -3483,6 +3138,14 @@ BEGIN
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
                    AND tc.gridDate = tcd.G_Date
                    AND tcd.Is_Deleted = 0;
+		
+
+				      UPDATE tce
+        SET tce.timecardHeaderId = tc.timecardHeaderId
+        FROM #timecard_expenses_details tce
+		JOIN #timecard_details tc
+		ON tc.id = tce.id
+
 
         DROP TABLE IF EXISTS #maxdatebytc;
 
@@ -3493,6 +3156,7 @@ BEGIN
         INTO #maxdatebytc
         FROM #timecard_details
         GROUP BY timecardHeaderId;
+
         DROP TABLE IF EXISTS #earnings;
         SELECT DISTINCT
                tc.timecardHeaderId,
@@ -3740,11 +3404,13 @@ BEGIN
 
 
         SELECT *
-        FROM #timecard_details tc;
+        FROM #timecard_details tc
+		LEFT JOIN #timecard_expenses_details tce
+		ON tce.timecardHeaderId = tc.timecardHeaderId;
 
     END TRY
     BEGIN CATCH
         THROW;
-    END CATCH;
+    END CATCH;	
 END;
 GO
