@@ -5522,7 +5522,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5545,20 +5545,20 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) workZoneWorkStatus.get(GetReimbursementParams.updateUser.toString());
 				source = workZoneWorkStatus.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
 					|| CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("projectId, unionLocalId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
-			}
-			if (errorMessage != null) {
-				throw new Exception(errorMessage);
 			}
 			contractType = projectDao.getContractTypeByProjectId(projectId);
 			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
