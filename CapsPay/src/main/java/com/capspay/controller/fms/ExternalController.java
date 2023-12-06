@@ -5406,7 +5406,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = val + " is incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5427,7 +5427,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
 				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
@@ -5437,7 +5437,7 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
 					|| CommonUtil.nullCheck(lcoationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("projectId, unionLocalId, lcoationId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
