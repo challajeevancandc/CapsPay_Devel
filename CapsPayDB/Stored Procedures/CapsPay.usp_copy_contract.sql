@@ -520,7 +520,7 @@ AS
                                 OR so.occ_code = newso.occ_code)
                           AND asg.is_deleted = 0
 
-          UPDATE Hg_Rest_Violation_Rule_Assignment
+          UPDATE CapsPay.Hg_Rest_Violation_Rule_Assignment
           SET    is_deleted = 1
           WHERE  contract_id = @P_Contract_Id_New
 
@@ -588,7 +588,7 @@ AS
                           AND asg.is_deleted = 0
 
           --
-          UPDATE Hg_Night_Premium_Assignment
+          UPDATE CapsPay.Hg_Night_Premium_Assignment
           SET    is_deleted = 1
           WHERE  contract_id = @P_Contract_Id_New
 
@@ -654,7 +654,7 @@ AS
                                 OR so.occ_code = newso.occ_code)
                           AND asg.is_deleted = 0
 
-          UPDATE Hg_Min_Call_Assignment
+          UPDATE CapsPay.Hg_Min_Call_Assignment
           SET    is_deleted = 1
           WHERE  contract_id = @P_Contract_Id_New
 
@@ -728,7 +728,7 @@ AS
                           AND asg.is_deleted = 0
 
           --
-          UPDATE Fr_Fringe_Rule_Assignment
+          UPDATE CapsPay.Fr_Fringe_Rule_Assignment
           SET    is_deleted = 1
           WHERE  contract_id = @P_Contract_Id_New
 
@@ -800,7 +800,7 @@ AS
                           AND asg.is_deleted = 0
 
           --
-          UPDATE Hg_Prod_Fee_Assignment
+          UPDATE CapsPay.Hg_Prod_Fee_Assignment
           SET    is_deleted = 1
           WHERE  contract_id = @P_Contract_Id_New
 
@@ -917,7 +917,7 @@ AS
                           0 AS update_count,
                           GETDATE() AS updated_on,
                           @P_User_Id AS updated_by
-          FROM            Hg_Min_Call_Assignment asg
+          FROM            CapsPay.Hg_Min_Call_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule sch ON asg.schedule_id = sch.schedule_id
@@ -947,7 +947,7 @@ AS
           INSERT INTO Capspay.Hg_Change_Of_Day_Rule_Assignment
                       (
           --Hg_Change_Of_Day_Rule_Assignment_Id
-          contract_id,
+                      contract_id,
                        work_status,
                        work_status_desc,
                        day_number,
@@ -995,7 +995,23 @@ AS
           --------------------------------------------------------------
           -- Benefits Copy
           --#3137
-          INSERT INTO Capspay.Hg_Union_Contract_Benefit_Group
+         
+		  INSERT INTO CapsPay.Hg_Union_Contract_Benefit_Group
+		  (
+		      Union_Contract_Id,
+		      Benefit_Group_Id,
+		      Effective_Date,
+		      Union_Code,
+		      Rate_Group,
+		      Production_Code,
+		      Created_On,
+		      Is_Deleted,
+		      Update_Count,
+		      Updated_On,
+		      Updated_By,
+		      Sag_Xml_Contract_Type_Id
+		  )
+		 
           SELECT nhgc.union_contract_id,
                  hucbg.benefit_group_id,
                  hucbg.effective_date,
@@ -1107,8 +1123,18 @@ AS
           --------------------------------------------------------------
           -- Expense Scale Rate Copy
           --#5947
-          INSERT INTO Capspay.As_Expense_Scale_Rate
-          SELECT expense_definition_id,
+         
+		  INSERT INTO CapsPay.As_Expense_Scale_Rate
+		  (
+		      Expense_Definition_Id,
+		      Contract_Id,
+		      Scale_Rate,
+		      Is_Deleted,
+		      Update_Count,
+		      Updated_On,
+		      Updated_By
+		  )
+		  SELECT expense_definition_id,
                  @P_Contract_Id_New,
                  scale_rate,
                  0,
