@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isClientOnboardedToStudioPlus :0,
 	isTimecardReview : 0,
 	isEtcBatch : 0,
+    status : null,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -2619,7 +2620,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(new Date(timecardDetail.createdDate), 'm/d/Y'));
 						//	me.lookupReference('dsppayrollSource').setValue(timecardDetail.payrollSourceId);
-							
+							if(me.status != null && me.status != timecardDetail.batchStatus){
+									var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+									var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
+									if(hourtimecard != undefined) {
+										tabPanel.remove(hourtimecard);
+									}
+							}else{
+								me.status = timecardDetail.batchStatus;
+							}
 						} else {
 							Ext.MessageBox.hide();
 							return;
