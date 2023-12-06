@@ -4267,7 +4267,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match){
-				errorMessage = val +" is incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -4289,7 +4289,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
 				source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
 			}catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameters";
 			}
 		}
 		try {
@@ -4307,7 +4307,7 @@ public class ExternalController extends ErrorHandlingController {
 					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
 					|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameters");
 
 			}
 			if(!SourceUtil.checkSource(source)) {
