@@ -5470,7 +5470,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5487,10 +5487,14 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
 				source = reimbursements.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
+				throw new Exception("Invalid request parameter");
+			}
+
 			if (errorMessage != null) {
 				throw new Exception(errorMessage);
 			}
