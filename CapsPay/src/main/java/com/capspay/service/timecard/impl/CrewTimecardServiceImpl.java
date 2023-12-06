@@ -14,7 +14,10 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.setup.ContractHireLocationDao;
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.*;
+import com.capspay.dto.setup.ContractHireLocationDto;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
@@ -123,7 +126,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	CommonDao commonDao;
-	
+
+	@Autowired
+	ContractHireLocationDao contractHireLocationDao;
+
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
 			Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -2915,6 +2921,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimeCardHtgDetails getContractAndScheduleInformation( CrewTimecardHeaderDto tch) throws Exception {
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
+		List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 		String firstWorkDate = null;
 		Contract contract = new Contract();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -3009,8 +3017,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
 		} else {
 			crewTimeCardHtgDetails = contractInfoList.get(0);
+			contractHireLocationList = contractHireLocationDao.getContractHireLocationsList((Integer) params.get("contractId"),0,tch.getUpdateUser());
+			for(ContractHireLocationDto contractHireLocation: contractHireLocationList){
+				HireLocationComboDto hireLocation = new HireLocationComboDto();
+				hireLocation.setHireLocationId(contractHireLocation.getHireLocationId());
+				hireLocation.setHireLocationName(contractHireLocation.getHireLocationName());
+				hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
+				hireLocationList.add(hireLocation);
+			}
+			crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
 		}
-
 		return crewTimeCardHtgDetails;
 	}
 

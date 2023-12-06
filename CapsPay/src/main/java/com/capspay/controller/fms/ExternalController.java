@@ -5605,7 +5605,9 @@ public class ExternalController extends ErrorHandlingController {
 				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
 				locationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.locationId.toString());
 				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
-				unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
+					unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				}
 				updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
 				source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
 				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
@@ -5636,7 +5638,7 @@ public class ExternalController extends ErrorHandlingController {
 
 			tch.setProjectId(projectId);
 			tch.setClientId(clientId);
-			tch.setUnionId(unionId);
+			tch.setUnionId("".equals(unionId)? null: unionId);
 			tch.setContractType(contractType);
 			tch.setClientType(clientType);
 			tch.setHireLocationId(hireLocationId);
@@ -5644,6 +5646,7 @@ public class ExternalController extends ErrorHandlingController {
 			tch.setLocationId(locationId);
 			tch.setUnionLocalId(unionLocalId);
 			tch.setWorkStartDate(workStartDate);
+			tch.setUpdateUser(updateUser);
 
 			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
 			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
