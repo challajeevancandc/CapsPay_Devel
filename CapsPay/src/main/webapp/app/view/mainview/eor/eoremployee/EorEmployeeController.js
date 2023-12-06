@@ -5568,130 +5568,55 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var fields = null;
 			switch (parameterType) {
 				case 'FILINGSTATUS':
-					fields = me.createCombo(paramsList[i], i);
-					break;
+				case 'RESIDENT_COUNTY_JAN_1':
 				case 'PERCENTSTATE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'SUPPLEMENTAL':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'WITHHOLDINGCODE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'RATETABLE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'ADDITIONALVETERAN':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'ALLOWANCEBASEDONSPECIALDEDUCTION':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'PREDOMINANT_CITY':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'PERSONALEXEMPTION':
+				case 'PRINCIPALEMPLOYMENT' :
 					fields = me.createCombo(paramsList[i], i);
 					break;
-				case 'PRINCIPALEMPLOYMENT':
-					fields = me.createCombo(paramsList[i], i);
-					break;
-
 				case 'BASICALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'ADDITIONALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'TOTALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'REGULARALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'DEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'DEPENDENTALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'TOTALDEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'WORKING_IN_NON_RECIPROCAL':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'TOTALEXEMPTIONAMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
-				case 'TOTALALLOWANCESNYC':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'NUMBERDEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'AGEANDBLINDNESSEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'PERSONALEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
+				case 'DEPENDENT_EXEMPTIONS_FIRST_CLAIM':
+				case 'ADOPTION_EXEMPTIONS':
+				case 'MOST_RECENT_WH':
+				case 'ADDITIONALALLOWANCES':
+				case 'TOTALALLOWANCES':
+				case 'REGULARALLOWANCES':
+				case 'DEPENDENTS':
+				case 'DEPENDENTALLOWANCES':
+				case 'TOTALDEPENDENTS':
+				case 'WORKING_IN_NON_RECIPROCAL':
+				case 'TOTALALLOWANCESNYC':
+				case 'NUMBERDEPENDENTS':
+				case 'AGEANDBLINDNESSEXEMPTIONS':
+				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
 				case 'PERSONALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'NUM_EMPLOYEES':
+				case 'ADDITIONALCOUNTYWITHHOLDING' :
 					fields = me.createNumberField(paramsList[i], i);
 					break;
-
 				case 'ADDITIONALWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCEDWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCED_WH_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-NYC':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-YONKERS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWHPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COUNTYPERCENT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'NONRESPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTS_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEDUCTIONS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'OTHER_INCOME':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ANNUAL_WAGES':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'HOURLY_RATE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COMPANY_WAGES_YTD':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
+				case 'TOTALEXEMPTIONAMT':
 				case 'QUARTERLY_GROSS_PAYROLL_AMT':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
@@ -5699,92 +5624,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createDateField(paramsList[i], i);
 					break;
 				case 'EXEMPT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;	
 				case 'LOWINCOMETAXRATES':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TEXARKANARESIDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'POLITICALSUBDIVISION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'NONRESCERTIFICATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'PERSONALBLINDNESS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'SPOUSEBLINDNESS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'HEADOFHOUSEHOLD':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'FULLTIMESTUDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'RESIDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'MINIMUMRATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'OPTIONALMARRIED':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TWOEARNERPERCENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case '2020_W4':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TWO_JOBS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'YOUTH_EXEMPTION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'NJ_2020_ORIGINAL_RATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'PA_RESIDENT_EXEMPTION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'DISABLE_PRORATION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'PRIMARY_EIT':
 					fields = me.createRadioField(paramsList[i], i);
-					break;			
+					break;	
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'SPOUSEEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'CHILDEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
 					break;
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
-					break;
-				case 'DEPENDENT_EXEMPTIONS_FIRST_CLAIM':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'ADOPTION_EXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'MOST_RECENT_WH':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
-				case 'RESIDENT_COUNTY_JAN_1':
-					fields = me.createCombo(paramsList[i], i);
-					break;
-				case 'ADDITIONALCOUNTYWITHHOLDING':
-					fields = me.createNumberField(paramsList[i], i);
 					break;
 				default:
 					console.log('REPORT PARAMETER NOT FOUND!');
