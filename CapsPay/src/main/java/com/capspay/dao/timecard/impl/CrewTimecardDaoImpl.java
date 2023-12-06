@@ -9,6 +9,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -355,5 +357,16 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 		stateMinCallhours = sessionTemplate.selectOne("crewTimecardSqlMap.getStateminCallhours", params);
 		return CommonUtil.nullCheck(stateMinCallhours);
+	}
+
+	@Override
+	public List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		response = sessionTemplate.selectList("crewTimecardSqlMap.saveOrUpdateCrewTimecardFromPayrollInput", params);
+		return response;
 	}
 }

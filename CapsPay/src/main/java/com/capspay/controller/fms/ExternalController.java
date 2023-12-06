@@ -5,18 +5,8 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -4176,6 +4166,7 @@ public class ExternalController extends ErrorHandlingController {
 			
 			PayrollInput payrollInput = new PayrollInput();
 			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
+			List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
 				payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
@@ -4184,25 +4175,22 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setPayrollInputType("SaveTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
-						timecardCreationDto.getUpdateUser());
-				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
 				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
-				
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-					Long tchId = (long) response.get("timecardHeaderId");
-					Object msg = response.get("errorMsg");
-					timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(tchId) != 0 ? 1 : 0);
-					timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard Created successfully"
-							: msg == null ? "Failed to create timecard" : msg.toString());
-					timecardResponseDto.setTimecardHeaderId(tchId==0?null:tchId);
+					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
+					String errorMessages = response.get("errorMessages") != null ? response.get("errorMessages").toString() : null;
+					String warningMessages = response.get("warningMessages") != null ? response.get("warningMessages").toString() : null;
+					timecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+					timecardResponseDto.setMessage("Timecard created " +
+									(timecardResponseDto.getIsSuccess()==0?"with errors \n" + errorMessages :
+											"".equals(warningMessages) ? "successfully." : "with warnings \n" + warningMessages));
+					timecardResponseDto.setTimecardHeaderId(tchId == 0 ? null : tchId);
 					timecardResponses.add(timecardResponseDto);
 				}
-				
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
-				
 				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
 			} catch (Exception e) {
 				TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
@@ -4213,7 +4201,6 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 			return timecardResponses;
-
 		}
 		  
 		@RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")

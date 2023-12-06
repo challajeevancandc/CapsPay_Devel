@@ -6,6 +6,8 @@ import java.util.Map;
 
 import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -86,5 +88,7 @@ public interface CrewTimecardDao {
 	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
 	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String paymentDate);
+
+	List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 	
 }
