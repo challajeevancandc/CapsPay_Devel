@@ -85,6 +85,7 @@
 						var taxOverrideGridStore = taxOverrideGrid.getStore();
 						taxOverrideGridStore.loadData(record);
 						me.lookupReference('netAmount').setValue(record[0].netAmount);
+						me.count=0;
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
