@@ -2845,20 +2845,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				} else if (param.getValueClass().equals(String.class)) {
 					fillParams.put(param.getName(), value);
 				} else {
-					if(reportName.equalsIgnoreCase("Monthly Union Report")) {
-						if(param.getName().equalsIgnoreCase("pShowAdjustment")) {
-							if("true".equalsIgnoreCase(value.trim())) {
-								value="1";
-							}else {
-								value="0";
-						}
-					}
-						
-				}
 					fillParams.put(param.getName(), ReportUtil.typeParameter(param.getValueClass(), param.getName(), value));
 				}
-			
-		}
+			}
 
 			logger.info("Jasper started for " + reportName);
 			
