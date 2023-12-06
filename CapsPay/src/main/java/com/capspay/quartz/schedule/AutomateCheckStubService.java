@@ -457,7 +457,7 @@ public class AutomateCheckStubService {
 				map.put(obj.get("Batch").toString(), checkstubFmsDto.getBatchId());
 			}
 			if(obj.get("CheckGross") != null) {
-				map.put(obj.get("CheckGross").toString(), checkstubFmsDto.getCheckGross());
+				map.put(obj.get("CheckGross").toString(), checkstubFmsDto.getCheckGross() == null ? 0 : checkstubFmsDto.getCheckGross());
 			}
 			if(obj.get("CheckName") != null) {
 				map.put(obj.get("CheckName").toString(), checkstubFmsDto.getCheckName());
@@ -470,7 +470,7 @@ public class AutomateCheckStubService {
 				map.put(obj.get("CheckStatus").toString(), checkstubFmsDto.getCheckStatus());
 			}
 			if(obj.get("ClearDate") != null) {
-				map.put(obj.get("ClearDate").toString(), checkstubFmsDto.getClearDate());
+				map.put(obj.get("ClearDate").toString(), checkstubFmsDto.getClearDate() == null ? "" : checkstubFmsDto.getClearDate());
 			}
 			if(obj.get("ClientId") != null) {
 				map.put(obj.get("ClientId").toString(), checkstubFmsDto.getClientId());
@@ -479,16 +479,17 @@ public class AutomateCheckStubService {
 				map.put(obj.get("EmployeeId").toString(), checkstubFmsDto.getEmployeeId());
 			}
 			if(obj.get("EmployeeName") != null) {
-				map.put(obj.get("EmployeeName").toString(), checkstubFmsDto.getEmployeeName());
+				map.put(obj.get("EmployeeName").toString(),
+			checkstubFmsDto.getEmployeeName()== null? checkstubFmsDto.getFirstName() + " , " + checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName():checkstubFmsDto.getEmployeeName());
 			}
 			if(obj.get("EORId") != null) {
 				map.put(obj.get("EORId").toString(), checkstubFmsDto.getEorId());
 			}
 			if(obj.get("FirstName") != null) {
-				map.put(obj.get("FirstName").toString(), checkstubFmsDto.getFirstName());
+				map.put(obj.get("FirstName").toString(), checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName());
 			}
 			if(obj.get("LastName") != null) {
-				map.put(obj.get("LastName").toString(), checkstubFmsDto.getLastName());
+				map.put(obj.get("LastName").toString(), checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
 			}
 			if(obj.get("NetAmount") != null) {
 				map.put(obj.get("NetAmount").toString(), checkstubFmsDto.getCheckAmount());
@@ -515,7 +516,7 @@ public class AutomateCheckStubService {
 				map.put(obj.get("UploadedDate").toString(), uploadedDate);
 			}
 			if(obj.get("WeekEndingDate") != null) {
-				map.put(obj.get("WeekEndingDate").toString(), checkstubFmsDto.getWeekEndingDate());
+				map.put(obj.get("WeekEndingDate").toString(), checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
 			}
 			if(obj.get("WorkEndDate") != null) {
 				map.put(obj.get("WorkEndDate").toString(), checkstubFmsDto.getWorkEndDate());
@@ -523,7 +524,9 @@ public class AutomateCheckStubService {
 			if(obj.get("WorkStartDate") != null) {
 				map.put(obj.get("WorkStartDate").toString(), checkstubFmsDto.getWorkStartDate());
 			}
-		
+			if(obj.get("PaymentStatus") != null) {
+				map.put(obj.get("PaymentStatus").toString(), checkstubFmsDto.getIsVoided() == null?0: checkstubFmsDto.getIsVoided());
+			}
 		}
 		return map;
 	}
