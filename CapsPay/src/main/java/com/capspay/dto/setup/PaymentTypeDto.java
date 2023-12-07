@@ -50,6 +50,7 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isSDIExempt;
 	private Integer isSickPay;
 	private Integer isMealPenalty;
+	private Integer isNondiscretionary;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -387,4 +388,11 @@ public class PaymentTypeDto implements Serializable {
 		this.isMealPenalty = isMealPenalty;
 	}
 
+	public Integer getIsNondiscretionary() {
+		return isNondiscretionary;
+	}
+
+	public void setIsNondiscretionary(Integer isNondiscretionary) {
+		this.isNondiscretionary = isNondiscretionary;
+	}
 }
