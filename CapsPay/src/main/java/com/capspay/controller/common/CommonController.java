@@ -848,11 +848,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}");
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
-				headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
-				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Headers: "+headers, null);
-				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Input : " + input, null);
-				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") , null);
-				commonDao.saveAPILog(methodName,"ipcpAuthentication" , "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL, null);
+				headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));				
 				HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
 				ObjectMapper objectMapper = new ObjectMapper();
