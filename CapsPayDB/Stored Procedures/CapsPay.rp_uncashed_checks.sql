@@ -465,6 +465,7 @@ GO
     Bank_Id bigint,
     Payment_Type varchar(1),
     Payment_Status varchar(1),
+	Stop_Payment_Status_Id int,
     Amount decimal(18, 2),
     Check_Number bigint,
     Created_On datetime,
@@ -487,6 +488,7 @@ GO
   Bank_Id,
   Payment_Type,
   Payment_Status,
+  Stop_Payment_Status_Id,
   Amount,
   Check_Number,
   Created_On,
@@ -508,6 +510,7 @@ GO
       COALESCE(ig.bank_id, pay.Bank_Id),
       pay.Payment_Type,
       pay.Payment_Status,
+	  pay.Stop_Payment_Status_Id,
       pay.Amount,
       pay.Check_Number,
       pay.Created_On,
@@ -604,7 +607,7 @@ GO
         ELSE 'Y'
       END AS DirectDeposit,
       CASE
-        WHEN ISNULL(pay.Payment_Type, '') = 'C' THEN 'Y'
+        WHEN ISNULL(pay.Payment_Type, '') = 'C' AND pay.Payment_Status <> 'V' AND pay.Stop_Payment_Status_Id <> 3 THEN 'Y'  -- cashable if not stopped or voided
         ELSE 'N'
       END AS Cashable,
       CASE
