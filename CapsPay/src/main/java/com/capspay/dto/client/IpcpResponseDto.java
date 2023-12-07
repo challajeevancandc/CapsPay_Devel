@@ -1,9 +1,9 @@
 package com.capspay.dto.client;
-
+import org.apache.http.client.methods.CloseableHttpResponse;
 public class IpcpResponseDto {
 	
 	private ActualResponce result;
-	
+	private CloseableHttpResponse response;
 	public static class ActualResponce {
 		private Boolean isSuccess;
 		private String responseMessage;
@@ -46,5 +46,11 @@ public class IpcpResponseDto {
 		this.result = result;
 	}
 
-	
+	public CloseableHttpResponse getResponse() {
+		return response;
+	}
+
+	public void setResponse(CloseableHttpResponse response) {
+		this.response = response;
+	}
 }
