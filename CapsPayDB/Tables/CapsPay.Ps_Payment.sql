@@ -28,7 +28,8 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Dd_Batch_Num] [int] NULL,
 [Stop_Payment_Status_Id] [int] NULL,
 [Payment_Status_Id] [int] NULL,
-[Sent_To_Bank_On] [datetime] NULL
+[Sent_To_Bank_On] [datetime] NULL,
+[Is_Nondiscretionary] [bit] NOT NULL DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
@@ -184,3 +185,4 @@ SELECT 	dd.Ps_Payment_Id,
     OR isnull(id.Sent_To_Bank_On,'')			!=Isnull(dd.Sent_To_Bank_On,''))
 
 END;
+
