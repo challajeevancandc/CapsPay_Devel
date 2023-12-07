@@ -1113,7 +1113,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					readOnly : true,
 					reference : 'companyIdField',
 					name : 'companyId'
-				}]
+				},]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -1130,6 +1130,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Original Setup Date',
 					maxWidth : 270,
 					name : 'originalSetupDate'
+				},{
+					xtype : 'checkbox',
+					labelWidth : 327,
+					width : 340,
+					labelAlign : 'right',
+					fieldLabel : 'Use nondiscretionary paycodes for MP and OT rules',
+					checked : true,
+					name : 'isUseNondiscretionaryPaycodes',
+					inputValue : 1,
+					uncheckedValue : 0
 				}]
 			},{
 				xtype : 'fieldcontainer',
