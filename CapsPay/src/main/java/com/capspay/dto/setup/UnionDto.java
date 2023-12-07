@@ -29,6 +29,7 @@ public class UnionDto implements Serializable {
 	private Integer updateUser;
 	private String message = "";
 	private String updateUserId; //Login name
+	private Integer isUseNondiscretionaryPaycodes;
 
 	
 	public Integer getUnionLocalId() {
@@ -207,5 +208,11 @@ public class UnionDto implements Serializable {
 		this.updateUserId = updateUserId;
 	}
 
-	
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

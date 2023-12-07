@@ -61,6 +61,12 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'allowOtPremium'
+	},{
+		xtype : 'checkbox',
+		fieldLabel : 'Use nondiscretionary paycodes for MP and OT rules',
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isUseNondiscretionaryPaycodes'
 	}, {
 		fieldLabel : 'Address 1',
 		maxLength : 40,

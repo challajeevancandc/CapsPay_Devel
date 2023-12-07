@@ -150,6 +150,13 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			minWidth : 100,
 			hidden : true,
 			flex : 1
+		}, {
+			text : 'Use nondiscretionary paycodes for MP and OT rules',
+			dataIndex : 'isUseNondiscretionaryPaycodes',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			filterField : true
 		}],
 		region : 'center',
 		bind : {
