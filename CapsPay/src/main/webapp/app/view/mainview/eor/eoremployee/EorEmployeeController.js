@@ -3987,6 +3987,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('deleteEorEmployeeDeduction').disable();
 		me.lookupReference('calculateByCmb').disable();
+		me.lookupReference('nfCapYtdAmount').enable();
+		me.lookupReference('nfCapMonthAmount').enable();
 		me.clientSearch = false;
 		me.lookupReference('clientCombo').reset();
 		me.refreshClientList();

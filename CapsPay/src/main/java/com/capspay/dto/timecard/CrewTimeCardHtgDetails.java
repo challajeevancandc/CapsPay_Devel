@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMpRule;
@@ -195,6 +196,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
 
 	private Map<String, HtgOtRule> otRuleByCd = new HashMap<String, HtgOtRule>();
+	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 
 	// OT details
 	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
@@ -1270,5 +1272,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
 		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
-	
+
+	public List<HireLocationComboDto> getHireLocationList() {
+		return hireLocationList;
+	}
+	public void setHireLocationList(List<HireLocationComboDto> hireLocationList) {
+		this.hireLocationList = hireLocationList;
+	}
 }

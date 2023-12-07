@@ -23,7 +23,7 @@ BEGIN
            ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,  
            ISNULL(pcl.Client_Id,0)                   AS parentClientId,  
            Concat(COALESCE(pcl.Client_Name, ''), ' - ', COALESCE(pcl.am_customer_num, ''))               AS parentClientName,  
-     proj.Project_Org_Id as projectOrgId  
+           proj.Project_Org_Id as projectOrgId  
     FROM CapsPay.Pr_Invoice_Group ig  WITH (NOLOCK)
         JOIN CapsPay.Cl_Project proj  WITH (NOLOCK)
             ON proj.Project_Id = ig.Project_Id  
@@ -34,7 +34,7 @@ BEGIN
   LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK) ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0  
     WHERE ig.Printed_Checks_File_Reference_Id IS NULL  
           AND ig.Is_Sent_To_Accounting = 1  
-          AND ig.Is_Deleted = 0  
+          AND ig.Is_Deleted = 0  AND ig.File_Reference_Id IS NOT NULL
           AND ig.Hold_Release_On >= DATEADD(DAY, -1, DATEDIFF(DAY, 0, GETDATE()))  
     ORDER BY invoiceGroupId;  
   

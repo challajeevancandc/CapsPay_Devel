@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number VARCHAR(100)
+CREATE PROCEDURE CapsPay.usp_checkstub_upload_metadata_fms @P_Check_Number VARCHAR(100)
 WITH RECOMPILE
 AS
   BEGIN
@@ -46,7 +46,10 @@ AS
 		   parentClientId INT NULL,
 		   clientName VARCHAR(500) null,
 		   parentClientOrgId INT NULL,
-		   parentClientName VARCHAR(500) null
+		   parentClientName VARCHAR(500) NULL,
+		   batchId BIGINT
+
+
         );
       IF (@P_Check_Number IS NOT NULL)
         BEGIN
@@ -84,7 +87,8 @@ AS
 					   cl.client_parent_id as parentClientId,
 					   cl.client_name as clientName,
 					   cl.parent_client_org_id as parentClientOrgId,
-					   pcl.client_name as parentClientName
+					   pcl.client_name as parentClientName,
+					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -144,7 +148,8 @@ AS
 					   ISNULL(cl.client_parent_id,0) as parentClientId,
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
 					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
-					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName
+					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
+					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -203,7 +208,8 @@ AS
 					   ISNULL(cl.client_parent_id,0) as parentClientId,
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
 					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
-					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName
+					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
+					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id

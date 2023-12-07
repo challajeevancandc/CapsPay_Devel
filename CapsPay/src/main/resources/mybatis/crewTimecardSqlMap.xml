@@ -523,4 +523,8 @@
 		order by effective_Date desc
 	</select>
 
+	<select id="saveOrUpdateCrewTimecardFromPayrollInput" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProcessTimecardDto">
+		EXEC CapsPay.usp_process_payroll_timecards_test #{payrollInputId}, #{batchId}, #{updateUser};
+	</select>
+
 </mapper>

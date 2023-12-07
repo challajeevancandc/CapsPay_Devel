@@ -279,7 +279,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				//Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if(authResponse==null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
-					authResponse = commonController.fmsAuthentication("processInvoicePacket","");
+					authResponse = commonController.fmsAuthentication("processInvoicePacket");
 				}
 				
 				//Batch Cover sheet upload 
@@ -694,7 +694,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
 			}
 		}
-		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("BAE_META_DATA"));
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("BEA_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("InvoiceGroupId") != null) {

@@ -20,6 +20,7 @@ CREATE TABLE [CapsPay].[Ax_Union_Local]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
+[Is_Use_Nondiscretionary_Paycodes] [bIT] NOT NULL DEFAULT((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Ax_Union_Local] PRIMARY KEY CLUSTERED 
@@ -34,3 +35,4 @@ WITH
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Ax_Union_Local] )
 )
 GO
+

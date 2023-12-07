@@ -9,6 +9,9 @@ CREATE TABLE [CapsPay].[Pr_Tax_States]
 [Created_On] [datetime] NULL CONSTRAINT [DF__Pr_Tax_St__Creat__60613BFF] DEFAULT (getdate()),
 [Updated_On] [datetime] NULL CONSTRAINT [DF__Pr_Tax_St__Updat__61556038] DEFAULT (getdate()),
 [Updated_By] [int] NULL,
+[Is_Nondiscretionary] [BIT] NOT NULL DEFAULT((0)),
+[Is_Affects_MP_Rule] [BIT] NOT NULL DEFAULT((0)),
+[Is_Affects_OT_Rule] [BIT] NOT NULL DEFAULT((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Tax_States] PRIMARY KEY CLUSTERED

@@ -5,18 +5,8 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -4176,6 +4166,7 @@ public class ExternalController extends ErrorHandlingController {
 			
 			PayrollInput payrollInput = new PayrollInput();
 			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
+			List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
 				payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
@@ -4184,25 +4175,22 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setPayrollInputType("SaveTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
-						timecardCreationDto.getUpdateUser());
-				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
 				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
-				
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-					Long tchId = (long) response.get("timecardHeaderId");
-					Object msg = response.get("errorMsg");
-					timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(tchId) != 0 ? 1 : 0);
-					timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard Created successfully"
-							: msg == null ? "Failed to create timecard" : msg.toString());
-					timecardResponseDto.setTimecardHeaderId(tchId==0?null:tchId);
+					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
+					String errorMessages = response.get("errorMessages") != null ? response.get("errorMessages").toString() : null;
+					String warningMessages = response.get("warningMessages") != null ? response.get("warningMessages").toString() : null;
+					timecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+					timecardResponseDto.setMessage("Timecard created " +
+									(timecardResponseDto.getIsSuccess()==0?"with errors \n" + errorMessages :
+											"".equals(warningMessages) ? "successfully." : "with warnings \n" + warningMessages));
+					timecardResponseDto.setTimecardHeaderId(tchId == 0 ? null : tchId);
 					timecardResponses.add(timecardResponseDto);
 				}
-				
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
-				
 				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
 			} catch (Exception e) {
 				TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
@@ -4213,7 +4201,6 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 			return timecardResponses;
-
 		}
 		  
 		@RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -4280,7 +4267,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match){
-				errorMessage = val +" is incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -4302,7 +4289,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
 				source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
 			}catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameters";
 			}
 		}
 		try {
@@ -4320,7 +4307,7 @@ public class ExternalController extends ErrorHandlingController {
 					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
 					|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("timecardHeaderIds, sourceBatchId, targetBatchId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameters");
 
 			}
 			if(!SourceUtil.checkSource(source)) {
@@ -4544,7 +4531,7 @@ public class ExternalController extends ErrorHandlingController {
 					}
 				}
 				if (!match){
-					errorMessage = val +" is incorrect Parameter";
+					errorMessage = "Incorrect Parameter entered";
 					break;
 				}
 			}
@@ -4566,7 +4553,7 @@ public class ExternalController extends ErrorHandlingController {
 					updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
 					source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
 				}catch (Exception e) {
-					deleteTimecardResponse.setMessage("Incorrect values entered");
+					deleteTimecardResponse.setMessage("Invalid request parameters");
 				}
 			}
 			try {
@@ -4583,7 +4570,7 @@ public class ExternalController extends ErrorHandlingController {
 
 				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-					throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
+					throw new Exception("Invalid request parameters");
 				}
 
 				for (int i = 0; i < timecardHeaderIds.size(); i++) {
@@ -4640,11 +4627,10 @@ public class ExternalController extends ErrorHandlingController {
 					}
 				}
 				if (!match) {
-					throw new Exception(val + " is incorrect Parameter");
+					throw new Exception("incorrect Parameter entered");
 				}
 			}
 			StringBuilder msg = new StringBuilder();
-			PayrollInput payrollInput = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
 			Long timecardHeaderId = null;
 			Long batchId = null;
@@ -4657,44 +4643,27 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
-				throw new Exception("Incorrect values entered");
+				throw new Exception("Invalid request parameter");
 			}
 
 			try {
 				if ("".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw new Exception("batchid, source and updateUser are required fields");
+					throw new Exception("Invalid request parameter");
 				}
 				if(!SourceUtil.checkSource(source)) {
 					throw new Exception("Not valid source");
 				}
-				
-				msg.append("batchId :").append(batchId);
-				msg.append("\ntimecardHeaderId :").append(timecardHeaderId);
-				msg.append("\nsource : ").append(source);
-				msg.append("\nupdateUser : ").append(updateUser);
-
-				payrollInput.setPayrollInput(msg.toString());
-				payrollInput.setPayrollInputSource(source);
-				payrollInput.setPayrollInputType("GetTimecardDetails");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
 				String details = null;
 				details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
 				timecardDetailsResponseDto.setIsSuccess(1);
 				timecardDetailsResponseDto.setTimecardDetails(details);
 
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardDetailsResponseDto));
-
 			} catch (Exception e) {
 				timecardDetailsResponseDto.setIsSuccess(0);
 				timecardDetailsResponseDto.setTimecardDetails(e.getMessage());
-				payrollInput.setException(e.getMessage());
 			}
-			
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			return timecardDetailsResponseDto;
 		}
 		
@@ -5419,7 +5388,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = val + " is incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5440,7 +5409,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
 				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
@@ -5450,7 +5419,7 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
 					|| CommonUtil.nullCheck(lcoationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("projectId, unionLocalId, lcoationId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
@@ -5483,7 +5452,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5500,13 +5469,17 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
 				source = reimbursements.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
 			if (errorMessage != null) {
 				throw new Exception(errorMessage);
 			}
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
+				throw new Exception("Invalid request parameter");
+			}
+
 			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
 			return responseReimbursementsList;
 
@@ -5531,7 +5504,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5554,20 +5527,20 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) workZoneWorkStatus.get(GetReimbursementParams.updateUser.toString());
 				source = workZoneWorkStatus.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
 					|| CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("projectId, unionLocalId, source and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
-			}
-			if (errorMessage != null) {
-				throw new Exception(errorMessage);
 			}
 			contractType = projectDao.getContractTypeByProjectId(projectId);
 			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
@@ -5605,7 +5578,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter";
+				errorMessage = "Incorrect Parameter entered";
 				break;
 			}
 		}
@@ -5632,13 +5605,15 @@ public class ExternalController extends ErrorHandlingController {
 				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
 				locationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.locationId.toString());
 				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
-				unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
+					unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				}
 				updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
 				source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
 				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
 				workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Incorrect values entered";
+				errorMessage = "Invalid request parameter";
 			}
 		}
 		try {
@@ -5648,7 +5623,7 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
 					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(locationId) == 0
 					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
-				throw new Exception("projectId, unionLocalId, scheduleOccCode, locationId, source, workStratDate and updateUser are required fields");
+				throw new Exception("Invalid request parameter");
 			}
 
 			if (!SourceUtil.checkSource(source)) {
@@ -5663,7 +5638,7 @@ public class ExternalController extends ErrorHandlingController {
 
 			tch.setProjectId(projectId);
 			tch.setClientId(clientId);
-			tch.setUnionId(unionId);
+			tch.setUnionId("".equals(unionId)? null: unionId);
 			tch.setContractType(contractType);
 			tch.setClientType(clientType);
 			tch.setHireLocationId(hireLocationId);
@@ -5671,6 +5646,7 @@ public class ExternalController extends ErrorHandlingController {
 			tch.setLocationId(locationId);
 			tch.setUnionLocalId(unionLocalId);
 			tch.setWorkStartDate(workStartDate);
+			tch.setUpdateUser(updateUser);
 
 			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
 			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){

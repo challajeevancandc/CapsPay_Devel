@@ -184,3 +184,4 @@ SELECT 	dd.Ps_Payment_Id,
     OR isnull(id.Sent_To_Bank_On,'')			!=Isnull(dd.Sent_To_Bank_On,''))
 
 END;
+
