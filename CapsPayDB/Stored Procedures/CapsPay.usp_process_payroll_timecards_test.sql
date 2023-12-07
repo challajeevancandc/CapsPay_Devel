@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_test
+CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -596,6 +596,12 @@ BEGIN
 		
 
         /*****eor id mapping******************************************************/
+
+			UPDATE tc
+		SET tc.timecardDayId = tc.timecardDayId
+		FROM #timecard_details tc
+		JOIN CapsPay.Tc_Timecard_Day tcd
+		ON tc.timecardHeaderId = tcd.Timecard_Header_Id AND tcd.Is_Deleted = 0 AND tc.gridDate = tcd.G_Date
 
 		
         UPDATE tc
@@ -2847,6 +2853,48 @@ WHERE  tc.firstname IS NULL
                      Start_Of_Week,
                      Tc_Automation_Tracking_Id;
 
+					 UPDATE tch
+SET tch.Location_Id = tk.locationId,
+    tch.Project_Location_Id = tk.projectLocationID,
+    tch.Created_By = tk.updatedBy,
+    tch.Start_Of_Week = tk.startOfWeek,
+    tch.Contract_Id = tk.contractID,
+    tch.Occupation_Id = tk.occupationId,
+    tch.Pay_Rate = tk.negotiationRate,
+    tch.Rate_Units = tk.rateUnit,
+    tch.Hourly_Pay_Rate = tk.hourlyPayRate,
+    tch.Is_Pay_Premium_Ot = tk.isPayPremiumOt,
+    tch.Hourly_Ot_Rate = tk.hourlyOTRate,
+    tch.Guarantee_Hours = tk.guaranteeHours,
+    tch.Guarantee_Days = tk.guaranteeDays,
+    tch.Min_Call_Hrs = tk.minimumCallHours,
+    tch.Total_Gross = tk.totalGross,
+    tch.Estimated_Gross = tk.estimatedGross,
+    tch.Hire_Location_Id = tk.hireLocationId,
+    tch.Is_Allow_Partial_Work_Week = tk.isAllowPartialWorkWeek,
+    tch.Is_Deductions_Calced = tk.isDeductionCalculated,
+    tch.Temp_Id = tk.tempId,
+    tch.Is_Deleted = tk.isdeleted,
+    tch.Update_Count = tk.updateCount,
+    tch.Updated_On = tk.updatedOn,
+    tch.Updated_By = tk.updatedBy,
+    tch.Batch_Id = tk.batchId,
+    tch.Project_Employee_Id = tk.projectEmployeeId,
+    tch.Eor_Employee_Id = tk.eorEmployeeId,
+    tch.Union_Local_Id = tk.unionLocalId,
+    tch.Timecard_Type_Id = tk.timecardTypeId,
+    tch.Is_Calc_Error = tk.isErrored,
+    tch.Created_On = tk.updatedOn,
+    tch.Tc_Automation_Tracking_Id = tk.timecardTrackingId,
+    tch.Tc_Doc_Page_Num = tk.tcDocumentPageNumbers,
+    tch.SSN = tk.SSN,
+    tch.First_Name = tk.firstName,
+    tch.Last_Name = tk.lastName
+	FROM CapsPay.Tc_Timecard_Header tch
+    JOIN #timecard_details tk
+        ON tk.timecardHeaderId = tch.Timecard_Header_Id
+           AND tch.Is_Deleted = 0;
+
             INSERT INTO CapsPay.Tc_Timecard_Day
             (
                 Timecard_Header_Id,
@@ -3132,7 +3180,52 @@ WHERE  tc.firstname IS NULL
                     ON ISNULL(tc.timecardTrackingId,tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id,tch.Temp_Id)
                        AND tch.Is_Deleted = 0
                        AND tch.Batch_Id = @P_Batch_Id
-                       AND tc.gridDate IS NOT NULL;
+                       AND tc.gridDate IS NOT NULL
+					   AND tc.timecardDayId IS NOT null;
+
+					   UPDATE tcd
+SET tcd.Timecard_Header_Id = tk.timecardHeaderId,
+    tcd.G_Grid_Index = tk.gridIndex,
+    tcd.Tk1_Val = UPPER(tk.tk1value),
+    tcd.Tk2_Val = UPPER(tk.tk2value),
+    tcd.Tk3_Val = UPPER(tk.tk3value),
+    tcd.Tk4_Val = UPPER(tk.tk4value),
+    tcd.Tk5_Val = UPPER(tk.tk5value),
+    tcd.Tk6_Val = UPPER(tk.tk6value),
+    tcd.Tk7_Val = UPPER(tk.tk7value),
+    tcd.Tk8_Val = UPPER(tk.tk8value),
+    tcd.Tk9_Val = UPPER(tk.tk9value),
+    tcd.Tk10_Val =UPPER(tk.tk10value),
+    tcd.Location_Id = tk.locationId,
+    tcd.Project_Location_Id = tk.projectLocationID,
+    tcd.Occupation_Id = tk.occupationId,
+    tcd.G_Date = tk.gridDate,
+    tcd.G_Day_Of_Week = tk.gridIndex,
+    tcd.Pay_Rate = Dayrate,
+    tcd.Hourly_Pay_Rate = hourlyPayRate,
+    tcd.Hourly_Ot_Rate = hourlyOTRate,
+    tcd.G_Guarantee_Hours = guaranteeHours,
+    tcd.G_Time_In = mTimeIn,
+    tcd.G_Is_Ndb = isNdb,
+    tcd.G_Time_Ndb_In = tk.mNDBTimeIn,
+    tcd.G_Time_Ndb_Out = tk.mNDBTimeOut,
+    tcd.G_Time_M1_Out = tk.mMeal1TimeOut,
+    tcd.G_Time_M1_In = tk.mMeal1TimeIn,
+    tcd.G_Time_M2_Out = tk.mMeal2TimeOut,
+    tcd.G_Time_M2_In = tk.mMeal2TimeIn,
+    tcd.G_Time_Out = tk.mTimeOut,
+    tcd.Is_Deleted = tk.IsDeleted,
+    tcd.Update_Count = tk.updateCount,
+    tcd.Updated_On = tk.updatedOn,
+    tcd.Updated_By = tk.updatedBy,
+    tcd.Temp_Id = tk.tempId
+FROM #timecard_details tk
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Day_Id = tk.timecardDayId
+           AND tcd.Is_Deleted = 0
+           AND tk.gridDate IS NOT NULL
+           AND tk.timecardDayId IS NOT NULL;
+
             COMMIT TRANSACTION timecard;
 
         END TRY
@@ -3420,10 +3513,48 @@ WHERE  tc.firstname IS NULL
         END CATCH;
 
 
-        SELECT *
+        SELECT DISTINCT *
         FROM #timecard_details tc
 		LEFT JOIN #timecard_expenses_details tce
 		ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId;
+
+		SELECT DISTINCT tch.Timecard_Header_Id,*
+        FROM #timecard_details tc
+		LEFT JOIN #timecard_expenses_details tce
+		ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId
+		LEFT JOIN CapsPay.Tc_Timecard_Header tch
+		ON tch.Batch_Id = tc.batchId   AND tch.Is_Deleted = 0
+
+	
+		--SELECT TOP 222
+		--    Tc_Automation_Tracking_Id,
+		--    Batch_Id,
+		--   Timecard_Header_Id,
+		--    Start_Of_Week,
+		--    SSN,
+		--    Eor_Employee_Id,
+		--	First_Name,
+		--    Last_Name,
+		--    Project_Location_Id,
+		--    Location_Id,
+		--    Union_Local_Id,
+		--    @updateUser,
+		--    Rate_Units,
+		--    Estimated_Gross,
+		--    gridIndex,
+		--    timeIn,
+		--    timeOut,
+		--    tk1value,
+		--    travelHours,
+		--    meal1TimeOut,
+		--    meal1TimeIn,
+		--    meal2TimeOut,
+		--    meal2TimeIn,
+		--    totalGross,
+		--FROM CapsPay.Tc_Timecard_Header
+		--WHERE Batch_Id = 1476039 AND Is_Deleted = 0
+
+
 		COMMIT TRANSACTION timecard_creation;
     END TRY
     BEGIN CATCH
