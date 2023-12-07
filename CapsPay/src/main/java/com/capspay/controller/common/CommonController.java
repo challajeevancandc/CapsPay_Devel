@@ -870,7 +870,10 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 						throw new Exception("EmptyToken");
 					}
 					else{
-						Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+						Integer expiryTimeSecs = authResponse.getExpireInSeconds();
+						if(expiryTimeSecs>3600) {
+							expiryTimeSecs = expiryTimeSecs-3600;
+						}
 						Calendar cal = Calendar.getInstance();
 						cal.add(cal.SECOND, expiryTimeSecs);						
 						commonDao.updateAuthToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
