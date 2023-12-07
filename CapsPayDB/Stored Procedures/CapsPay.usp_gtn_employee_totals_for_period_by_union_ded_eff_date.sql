@@ -288,22 +288,6 @@ AS
 			    WHERE Work_Start_Date_Partition = 0
 			) AS presumedsalarypartation;
 			
-			DROP TABLE IF EXISTS #tmp_Contract_Deduction;
-			SELECT DISTINCT
-			       cont_ded.Is_Calc_On_Presumed_Sal,
-			       cont_ded.Union_Contract_Id
-			INTO #tmp_Contract_Deduction
-			FROM CapsPay.Tc_Timecard_Header tch
-			    INNER JOIN #tmp_gross_lines tcg
-			        ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-			           AND tcg.Is_Deleted = 0
-			    INNER JOIN CapsPay.Hg_Union_Contract un_cont
-			        ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
-			           AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
-			           AND un_cont.Is_Deleted = 0
-			    INNER JOIN CapsPay.Hg_Union_Contract_Deduction cont_ded
-			        ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id
-			           AND cont_ded.Is_Deleted = 0;
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
@@ -373,7 +357,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-                  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id
+                  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
 				  WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -480,7 +464,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-                  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id 
+                  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
 				  WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -593,7 +577,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-                  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id
+                  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
 				  WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -697,7 +681,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-				  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id 
+				  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
                   WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -800,7 +784,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-				  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id
+				  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
                   WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -913,7 +897,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-                  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = Un_cont.Union_Contract_Id
+                  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = Un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
 				  WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -1025,7 +1009,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-                  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = Un_cont.Union_Contract_Id
+                  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = Un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
 				  WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -1129,7 +1113,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-				  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id
+				  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
                   WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -1231,7 +1215,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-				  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id 
+				  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
                   WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
@@ -1333,7 +1317,7 @@ AS
                                                                        AND Emp_type.is_deleted = 0
 				  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                              AND 0 = Proj.is_deleted
-				  INNER JOIN  #tmp_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id
+				  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_dedu  ON cont_dedu.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_dedu.Is_Deleted = 0
                   WHERE           Ig.is_deleted = 0
                                   AND Ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND Tcg.timecard_header_id = @P_Timecard_Header_Id
