@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number VARCHAR(100)
+CREATE PROCEDURE CapsPay.usp_checkstub_upload_metadata_fms @P_Check_Number VARCHAR(100)
 WITH RECOMPILE
 AS
   BEGIN
@@ -47,7 +47,7 @@ AS
 		   clientName VARCHAR(500) null,
 		   parentClientOrgId INT NULL,
 		   parentClientName VARCHAR(500) NULL,
-		   batchId BIGINT
+		   batch BIGINT
 
 
         );
@@ -88,7 +88,7 @@ AS
 					   cl.client_name as clientName,
 					   cl.parent_client_org_id as parentClientOrgId,
 					   pcl.client_name as parentClientName,
-					   tch.Batch_Id as batchId
+					   tch.Batch_Id as batch
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -149,7 +149,7 @@ AS
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
 					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
 					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
-					   tch.Batch_Id as batchId
+					   tch.Batch_Id as batch
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -209,7 +209,7 @@ AS
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
 					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
 					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
-					   tch.Batch_Id as batchId
+					   tch.Batch_Id as batch
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
