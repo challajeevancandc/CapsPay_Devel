@@ -84,7 +84,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [IPCP_Assessment_Type] [tinyint] NULL DEFAULT ((0)),
 [Is_White_Listed_In_IPCP] [bit] NULL,
-[IPCP_Project_Id]  [INT] NULL
+[IPCP_Project_Id]  [INT] NULL,
+[Is_Use_Nondiscretionary_Paycodes] [BIT] NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((0))
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
