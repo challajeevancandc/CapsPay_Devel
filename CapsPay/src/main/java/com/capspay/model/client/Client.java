@@ -249,8 +249,12 @@ public class Client implements Serializable {
 	
 	@Column(name = "Is_AICP_401K")
 	private Integer  isAicp401k;
+	
 	@Column(name = "Project_Category_Id")
 	private Integer projectCategoryId;
+
+	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
+	private Integer isUseNondiscretionaryPaycodes;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -870,5 +874,13 @@ public class Client implements Serializable {
 
 	public void setIsAicp401k(Integer isAicp401k) {
 		this.isAicp401k = isAicp401k;
+	}
+
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
 	}
 }

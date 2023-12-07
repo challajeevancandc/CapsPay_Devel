@@ -388,6 +388,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'autoInvoiceReportGroupId'
+		},{
+			text : 'Use nondiscretionary paycodes for MP and OT rules',
+			hidden : true,
+			dataIndex : 'IsUseNondiscretionaryPaycodes'
 		}],
 		bind : {
 			store : '{clientList}'
