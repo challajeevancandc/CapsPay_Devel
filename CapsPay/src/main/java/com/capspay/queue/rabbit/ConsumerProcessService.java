@@ -300,7 +300,7 @@ public class ConsumerProcessService {
 		}
 		
 		try {
-			commonDao.saveAPILog(methodName, "startConsumerProcessByType", "Invoice Group Id with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName, "startConsumerProcessByType", "Invoice Group Id "+invGrpDto.getInvoiceGroupId()+ " with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
 			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) || type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {			
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
@@ -481,7 +481,7 @@ public class ConsumerProcessService {
 					throw new Exception("Invoice is in "+invGrpDto.getStatus());	
 				}				
 			}
-			commonDao.saveAPILog(methodName, "endConsumerProcessByType", "Invoice Group Id with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName, "endConsumerProcessByType", "Invoice Group Id "+invGrpDto.getInvoiceGroupId()+ " with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
 		} catch (Exception e) {
 			if(message != null) {
 				commonDao.saveAPILog(methodName, "GTN", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
