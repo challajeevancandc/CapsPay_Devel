@@ -824,13 +824,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 	
 	IpcpResponseDto updateOnboardingDetailsToIpcp(IpcpProjectDto ipcpProjectDto) throws Exception {
-		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse auth = timecardService.authenticate("updateOnboardingDetailsToIpcp");
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.UPDATE_PROJECT_WHITELISTING_ON_IPCP; 
 		IpcpResponseDto responseDetails=null;
 		String jsonStr="";
 		ObjectMapper objectMapper=CommonUtil.mapper;
-		int result=0;
 		try {
 			CloseableHttpClient client = HttpClients.createDefault();
 			HttpPost httpPost = new HttpPost(url);
@@ -843,8 +842,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			jsonObj.put("projectDto", new JSONObject(jsonStr));
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
 			//System.out.println(jsonObj.toString());
-            CloseableHttpResponse response = client.execute(httpPost);
-			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+            CloseableHttpResponse response = client.execute(httpPost);			
+			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -854,10 +853,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			} else {
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
-		} catch (Exception e) {
-			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp\n" + e.getMessage());
-					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+		} catch (Exception e) {			
+					commonDao.saveAPILog("getPreSignedURLByFileID", "Exception", "Error occurred in API : updateOnboardingDetailsToIpcp :"+ e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),"");
 			throw e;
 		}
 	}

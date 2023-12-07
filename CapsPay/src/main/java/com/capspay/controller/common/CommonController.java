@@ -827,10 +827,10 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		return getOrganizationsVOs;
 	}
 	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
-		AuthResponse response = null;
 		Integer ipcpId=SourceUtil.getValueBySource("IPCP");
 		String resultToken="";
 		Long propertyId= 0L;
@@ -849,16 +849,16 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
 				headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
-				logger.debug( "headers : " + headers + "");
-				logger.debug( "input : " + input + "");
-				logger.debug( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
-				logger.debug( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Headers: "+headers, null);
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Input : " + input, null);
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") , null);
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" , "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL, null);
 				HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
 				HttpEntity responseEntity  = httpResponse.getEntity();
 				ObjectMapper objectMapper = new ObjectMapper();
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-				logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" , "Authentication API : " + httpResponse.getStatusLine().getStatusCode() , null);
 			//	authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
 					authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
@@ -881,15 +881,16 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 					}
 				}
 				else {
-					commonDao.saveAPILog("getIPCPAuthToken","ipcpAuthentication" ,"Error in IPCP Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Error in IPCP Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
 					return	authResponse=null;
 				}
-			} catch (Exception e) {
-				logger.debug( "Error occurred in IPCP authenticate : " + e.getMessage());
+			} catch (Exception e) {				
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Error occurred in IPCP authenticate : "+e.getMessage(), null);
+				
 				throw e;
 			}
 		} else {
-			AuthResponse	authResponse2=new AuthResponse();
+			AuthResponse authResponse2=new AuthResponse();
 			authResponse2.setAccessToken(resultToken);
 			return authResponse2;
 		}
