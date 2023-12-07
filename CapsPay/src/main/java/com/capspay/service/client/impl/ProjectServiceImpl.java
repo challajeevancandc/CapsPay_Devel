@@ -745,7 +745,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception{
-		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus");
+		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus for project id : "+projectDto.getProjectId());
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
@@ -774,7 +774,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 				} else {
 					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
-								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation");
+								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
 			}
@@ -783,7 +783,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
-						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
+						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP for project id : "+projectDto.getProjectId());
 						Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
 						assessmentTypeMap.put(1, 4);
 						assessmentTypeMap.put(2, 5);
@@ -794,36 +794,41 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 						
 						responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+						logger.info("updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId());
+
 						ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 						ipcpProjectDto.setProjectAssessmentType(assesmentType);
 						
 						if(responseDto.getResult().getIsSuccess()) {
 							ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-							logger.info(projectDto.getProjectId()+" - White Listing on IPCP completed");
+							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
 						}else {
+							logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResponse().getStatusLine().getStatusCode()
+									+" and message "+responseDto.getResponse().getStatusLine().getReasonPhrase());
 							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
 							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-								logger.info("Error contacting ipcp for whitelisting");
+								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
 							}
 						}
 							
 					}
 				}else {
 					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) == 1 && projectInfo.getIsIpcpFolderCreated() == 0 ) {
-						throw new Exception("Client is not Enabled for Automation");
+						throw new Exception("Client is not Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
 			}
 			
 		}else {
-			logger.info("Studio Plus Properties are not configured");
+			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
 		}
 		
 		return projectDto;
 	}
 	
 	IpcpResponseDto updateOnboardingDetailsToIpcp(IpcpProjectDto ipcpProjectDto) throws Exception {
+		logger.info("ProjectServiceImpl --> sendBatchTimecardsToIpcp - Entered for project id : "+ipcpProjectDto.getProjectNumber());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse auth = timecardService.authenticate("updateOnboardingDetailsToIpcp");
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.UPDATE_PROJECT_WHITELISTING_ON_IPCP; 
@@ -844,6 +849,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			//System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);			
 			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
+			responseDetails.setResponse(response);
+			logger.info("status for project id : "+ipcpProjectDto.getProjectNumber()+"  is -" +response.getStatusLine().getStatusCode());
+
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -853,9 +861,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			} else {
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
-		} catch (Exception e) {			
-					commonDao.saveAPILog("getPreSignedURLByFileID", "Exception", "Error occurred in API : updateOnboardingDetailsToIpcp :"+ e.getStackTrace()[1].getClassName() + " and Method : "
+		} catch (Exception e) {
+			commonDao.saveAPILog("getPreSignedURLByFileID", "Exception", "Error occurred in API : updateOnboardingDetailsToIpcp :"+ e.getStackTrace()[1].getClassName() + " and Method : "
 							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),"");
+			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp for project id : "+ipcpProjectDto.getProjectNumber() +"\n"+ e.getMessage());
+
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName()+" for project id : "+ipcpProjectDto.getProjectNumber()  + " :\n" + e.getMessage());
+
 			throw e;
 		}
 	}
