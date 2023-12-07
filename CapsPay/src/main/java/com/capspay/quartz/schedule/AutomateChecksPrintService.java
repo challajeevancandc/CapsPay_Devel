@@ -165,6 +165,7 @@ public class AutomateChecksPrintService {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						//logger.debug("Inserting Checkprint-list into Checksprint queue");
 						commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Checkprint-list into Checksprint queue");
+						submitReportService.updateInvoiceStatusAsRunning(finalizeGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
 						boolean status = false;
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : checkPrintList) {
