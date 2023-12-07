@@ -25,7 +25,8 @@
 				t1.update_count AS updateCount,
 				t1.updated_on AS updateDatetime,
 				t1.updated_by AS updateUser,
-				su.user_id AS updateUserId
+				su.user_id AS updateUserId,
+				t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes
 		FROM capspay.ax_union_local t1
 		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
 		WHERE t1.is_deleted = 0
