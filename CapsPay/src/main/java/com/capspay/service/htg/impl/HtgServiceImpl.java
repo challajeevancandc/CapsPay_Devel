@@ -1033,6 +1033,7 @@ public class HtgServiceImpl implements HtgService
 				if(timecardDay.getIsStateMinCallHours()==1) {
 					try{
 						tch.getMessageList().add(new MessageDto(0, "The hours entered on " + sdfShort.format(sdf.parse(timecardDay.getGridDate()))+ " do not meet state requirements for minimum call hours, and have been adjusted to meet those requirements. Please contact CAPS with any questions. Thank you." ));
+						timecardDay.setIsStateMinCallHours(0);
 					} catch(Exception e) {
 						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
