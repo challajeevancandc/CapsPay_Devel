@@ -785,18 +785,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 						
 						responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+						commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId(), null);
 						logger.info("updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId());
 
 						ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 						ipcpProjectDto.setProjectAssessmentType(assesmentType);
-						
+						commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","assesmenttype seting for project id : "+projectDto.getProjectId(), null);
 						if(responseDto.getResult().getIsSuccess()) {
 							ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+							commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","White Listing on IPCP completed for project id : "+projectDto.getProjectId(), null);
 							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
 						}else {
 							/*logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResponse().getStatusLine().getStatusCode()
 									+" and message "+responseDto.getResponse().getStatusLine().getReasonPhrase());*/
+							commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","fail because of "+responseDto.getResult().getResponseMessage()+" for project id : "+projectDto.getProjectId(), null);
 							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
 							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
 								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
@@ -842,12 +845,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
 			//responseDetails.setResponse(response);
 			if(response.getStatusLine().getStatusCode() == 200) {
+				commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Inside if block after success for project id"+ipcpProjectDto.getProjectNumber(), null);
 				if(response.getEntity()!=null) {
+					commonDao.saveAPILog(methodName, "updateDetailsToIpcp","entity is not null and ready to for project id"+ipcpProjectDto.getProjectNumber(), null);
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					commonDao.saveAPILog(methodName, "updateDetailsToIpcp"," DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES for project id"+ipcpProjectDto.getProjectNumber(), null);
 					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), IpcpResponseDto.class);
+					commonDao.saveAPILog(methodName, "updateDetailsToIpcp","responseDetails after reading values "+objectMapper.writeValueAsString(responseDetails)+" project id"+ipcpProjectDto.getProjectNumber(), null);
 				}
+				commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Sending response details "+objectMapper.writeValueAsString(responseDetails)+" project id"+ipcpProjectDto.getProjectNumber(), null);
 				return responseDetails;
 			} else {
+				commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Inside else block after faliure for project id"+ipcpProjectDto.getProjectNumber(), null);
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
