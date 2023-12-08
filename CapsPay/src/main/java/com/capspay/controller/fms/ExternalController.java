@@ -125,6 +125,7 @@ import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.BeanUtil;
@@ -2583,7 +2584,7 @@ public class ExternalController extends ErrorHandlingController {
 			   throw e;
 		   }
 		 }
-	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
+@RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		 List<ContractTypeComboDto>  getContractTypeList(@RequestParam Integer clientId) throws Exception {
 		 
@@ -2603,15 +2604,31 @@ public class ExternalController extends ErrorHandlingController {
 			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				throw new Exception(ApplicationConstants.EmptySource);
 			}
-			if("CapsPayOne".equalsIgnoreCase(source)) {
+			
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("Not a Valid Source");
+			}
+			
+			if(CommonUtil.nullCheck(projectId)==0){
+				throw new Exception("Project Id cannot be null or empty");
+			}
+			if(SourceUtil.getSourceByValue(7).equalsIgnoreCase(source)) {
 				isExternalUser = 1;
 	         }else {
 	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
 	         }
+			if(CommonUtil.nullCheck(projectLocationId)==0) {
+				projectLocationId = null;
+			}
 			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
 			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
 			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId,isExternalUser);
-			return projectLocationDtoList;
+			if(projectLocationDtoList != null && projectLocationDtoList.size()>0) {
+				return projectLocationDtoList;
+			}else {
+				throw new Exception("No Locations Avaliable");
+			}
+			
 		}
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
      public @ResponseBody
