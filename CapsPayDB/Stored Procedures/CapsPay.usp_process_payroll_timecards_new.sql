@@ -13,8 +13,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    BEGIN TRY
-        BEGIN TRANSACTION timecard_creation;
         DECLARE @json VARCHAR(MAX) =
                 (
                     SELECT Payroll_Input
@@ -644,7 +642,7 @@ BEGIN
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                    AND empm.Is_Deleted = 0
-            JOIN CapsPay.Em_Employee cl_emp
+          LEFT	  JOIN CapsPay.Em_Employee cl_emp
                 ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                    AND empm.Is_Deleted = 0
                    AND cl_emp.Client_Id = tc.clientId
@@ -2262,8 +2260,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         WHERE tc.employeeId IS NULL;
 
         UPDATE tc
-        SET tc.employeeId = cl_emp.Employee_Id
-        FROM #timecard_details tc
+       SET tc.employeeId = cl_emp.Employee_Id
+       FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
                 ON cl_emp.Ssn = tc.ssn
                    AND cl_emp.Is_Draft = 1
@@ -2364,7 +2362,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 
         UPDATE tc
         SET tc.projectEmployeeId = proj_emp.Project_Employee_Id
-        FROM #timecard_details tc
+      FROM #timecard_details tc
             JOIN CapsPay.Em_Project_Employee proj_emp
                 ON proj_emp.Employee_Id = tc.employeeId
                    AND proj_emp.Project_Id = tc.projectId
@@ -2964,8 +2962,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0 AS Paid_All_Hours,
                    0 AS Is_Hourcard_Day,
                    0 AS Is_Deleted,
-                   updateCount AS Update_Count,
-                   updatedOn AS Updated_On,
+                   0 AS Update_Count,
+                   GETDATE() AS Updated_On,
                    updatedBy AS Updated_By,
                    tc.tempId AS Temp_Id,
                    NULL AS Sick_Or_Vacation,
@@ -2984,6 +2982,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             FROM #timecard_details tc
                 JOIN CapsPay.Tc_Timecard_Header tch
                     ON ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id, tch.Temp_Id)
+                    --ON tch.Timecard_Header_Id = tc.timecardHeaderId
                        AND tch.Is_Deleted = 0
                        AND tch.Batch_Id = @P_Batch_Id
                        AND tc.gridDate IS NOT NULL
@@ -3027,7 +3026,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.Temp_Id = tk.tempId
             FROM #timecard_details tk
                 JOIN CapsPay.Tc_Timecard_Day tcd
-                    ON tcd.Timecard_Day_Id = tk.timecardDayId
+                    ON tcd.Timecard_Header_Id= tk.timecardHeaderId
                        AND tcd.Is_Deleted = 0
                        AND tk.gridDate IS NOT NULL
             WHERE tk.timecardDayId IS NOT NULL;
@@ -3254,28 +3253,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         BEGIN TRY
             BEGIN TRANSACTION defaultmessages;
 
-            UPDATE tc
-            SET tc.isexpense = 1,
-                tc.defaultMsgs = CONCAT(defaultMsgs, '  EXPENSES -- ' + 'Review expenses and recalculate the timecard;')
-            FROM #earnings e
-                JOIN #timecard_details tc
-                    ON tc.timecardHeaderId = e.timecardHeaderId
-            WHERE (ISNULL(e.expenseRate, 0) != 0);
-
-            UPDATE tc
-            SET tc.isexpense = 1,
-                tc.defaultMsgs = CONCAT(
-                                           defaultMsgs,
-                                           ' '
-                                           + IIF(ISNULL(e.expenseRate, 0) != 0,
-                                                 'Timecard automation not added  expenses;',
-                                                 '')
-                                       )
-            FROM #earnings e
-                JOIN #timecard_details tc
-                    ON tc.timecardHeaderId = e.timecardHeaderId
-            WHERE (ISNULL(e.expenseRate, 0) != 0);
-
             INSERT INTO CapsPay.Tc_Timecard_Msgs
             (
                 Batch_Id,
@@ -3360,7 +3337,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         --ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId
         --LEFT JOIN CapsPay.Tc_Timecard_Header tch
         --ON tch.Batch_Id = tc.batchId   AND tch.Is_Deleted = 0
-
+		
 
         DROP TABLE IF EXISTS #tmp_final_result;
         CREATE TABLE #tmp_final_result
@@ -3444,7 +3421,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
             expenseRate DECIMAL(32, 6) NULL,
-            tempId INT
+            tempId INT,
+			defaultMsgs VARCHAR(8000) NULL
         );
 
         INSERT INTO #tmp_final_result
@@ -3516,7 +3494,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             mMeal2TimeOut,
             mMeal2TimeIn,
             source,
-            tempId
+            tempId,
+			defaultMsgs
         )
         SELECT DISTINCT
                'Timecard Header Created' AS SourceTable,
@@ -3586,7 +3565,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                mMeal2TimeOut,
                mMeal2TimeIn,
                source,
-               tc.tempId
+               tc.tempId,
+			   defaultMsgs
         FROM #timecard_details tc;
 
         INSERT INTO #tmp_final_result
@@ -3669,15 +3649,10 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         SELECT DISTINCT
                *
         FROM #tmp_final_result
-		ORDER BY sourceTable;
+		ORDER BY sourceTable desc;
 		
 
-        COMMIT TRANSACTION timecard_creation;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION timecard_creation;
-        THROW;
-    END CATCH;
+  
 END;
 
 GO
