@@ -1,0 +1,122 @@
+package com.capspay.dto.eor;
+
+import java.util.Date;
+import java.util.List;
+
+public class OnboardingEorEmployeeCorporationDto {
+	
+	private Integer eorEmployeeCorporationId;
+	private Integer eorId;
+	private String corpName;
+	private String fedId;
+	private String address1;
+	private String address2;
+	private String city;
+	private String state;
+	private String zip;
+	private String country;
+	private Integer isActive;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
+	private Integer updateUser;
+	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
+	
+	public Integer getEorEmployeeCorporationId() {
+		return eorEmployeeCorporationId;
+	}
+	public void setEorEmployeeCorporationId(Integer eorEmployeeCorporationId) {
+		this.eorEmployeeCorporationId = eorEmployeeCorporationId;
+	}
+	public Integer getEorId() {
+		return eorId;
+	}
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+	public String getCorpName() {
+		return corpName;
+	}
+	public void setCorpName(String corpName) {
+		this.corpName = corpName;
+	}
+	public String getFedId() {
+		return fedId;
+	}
+	public void setFedId(String fedId) {
+		this.fedId = fedId;
+	}
+	public String getAddress1() {
+		return address1;
+	}
+	public void setAddress1(String address1) {
+		this.address1 = address1;
+	}
+	public String getAddress2() {
+		return address2;
+	}
+	public void setAddress2(String address2) {
+		this.address2 = address2;
+	}
+	public String getCity() {
+		return city;
+	}
+	public void setCity(String city) {
+		this.city = city;
+	}
+	public String getState() {
+		return state;
+	}
+	public void setState(String state) {
+		this.state = state;
+	}
+	public String getZip() {
+		return zip;
+	}
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+	public String getCountry() {
+		return country;
+	}
+	public void setCountry(String country) {
+		this.country = country;
+	}
+	public Integer getIsActive() {
+		return isActive;
+	}
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+	public Integer getDeleted() {
+		return deleted;
+	}
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateDtoList() {
+		return eorEmployeeCorporationStateDtoList;
+	}
+	public void setEorEmployeeCorporationStateDtoList(
+			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList) {
+		this.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+	}
+}

@@ -93,4 +93,16 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
 	
 	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
+	
+	List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId);
+	
+	List<PayrollInputDataDto> getW9DataForCreateRequest(Long batchId);
+	
+	List<PayrollInputDataDto> getW9DataForUpdateRequest(Long batchId);
+	
+	List<PayrollInputDataDto> getI9DataForUpdateRequest(Long batchId);
+	
+	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
+	
+	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
 }
