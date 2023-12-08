@@ -5,8 +5,7 @@ CREATE TABLE CapsPay.External_App_Properties
 	External_App_Id SMALLINT,
     Property_Name VARCHAR(50),
     Property_Value VARCHAR(MAX),
-    Is_Deleted BIT NOT NULL
-        CONSTRAINT ,
+    Is_Deleted BIT NOT NULL,
     Requested_By VARCHAR(100),
     Valid_From DATETIME2(7) GENERATED ALWAYS AS ROW START NOT NULL,
     Valid_To DATETIME2(7) GENERATED ALWAYS AS ROW END NOT NULL,
