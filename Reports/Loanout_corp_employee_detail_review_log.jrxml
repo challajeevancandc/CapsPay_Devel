@@ -8,7 +8,7 @@
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_onboarding_employee_Modified_Count
+		<![CDATA[EXEC CapsPay.rp_onboarding_employee_modified_count
     $P{batchId},
     2,
     1]]>

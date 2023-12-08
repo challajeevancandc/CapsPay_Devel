@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_Modified_Count] 
+CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_count] 
 	@P_Batch_Id BIGINT,
     @P_Employee_Type INT, --0 -Onboarding Employess,1-Direct Depostit Employees, 2 --W9 Employee 
     @P_Output_Id INT
@@ -230,9 +230,9 @@ BEGIN
     IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
         SELECT DISTINCT
-               ssn AS ssn,
                UPPER(lastName) AS lastName,
                UPPER(firstName) AS firstName,
+               ssn AS ssn,
                UPPER(middleInitial) AS middleInitial,
                UPPER(CONCAT(
                                ISNULL(CONCAT(lastName, ', '), ''),
@@ -371,10 +371,11 @@ BEGIN
 
     END;
 
-        SELECT DISTINCT emp.ssn  AS ssn,
+        SELECT DISTINCT 
                emp.lastName,
                emp.firstName,
                emp.middleInitial,
+			   emp.ssn  AS ssn,
                CONCAT(ISNULL(CONCAT(emp.lastName, ' '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')) AS Employee_Name,
                CASE
                    WHEN
@@ -467,10 +468,11 @@ BEGIN
 	IF (@P_Output_Id = 1 AND @P_Employee_Type = 2)
     BEGIN
 	SELECT DISTINCT
-               ssn AS ssn,
+               
                UPPER(lastName) AS lastName,
                UPPER(firstName) AS firstName,
                UPPER(middleInitial) AS middleInitial,
+			   ssn AS ssn,
                UPPER(CONCAT(
                                ISNULL(CONCAT(lastName, ', '), ''),
                                ISNULL(firstName, ''),

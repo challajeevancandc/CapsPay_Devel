@@ -9,7 +9,7 @@
 	</parameter>
 	<parameter name="onboardtotal" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_onboarding_employee_Modified_Count
+		<![CDATA[EXEC CapsPay.rp_onboarding_employee_modified_count
     $P{batchId},
     0,
     1]]>
