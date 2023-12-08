@@ -2914,7 +2914,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 			}
-
 		}
 
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
@@ -2929,7 +2928,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			spResponse.stream().filter(o -> o.getTimecardHeaderId().equals(tcId)).forEach(p -> {
 				if (p.getIsErrored() == 1) {
 					errorMessages.append(p.getDefaultMsgs()).append(" on ").append(p.getGridDate()).append("\n");
-				} else if (!(p.getDefaultMsgs().length() <= 15)) {
+				} else if (!(CommonUtil.nullCheck(p.getDefaultMsgs()).length() <= 15)) {
 					warningMessages.append(p.getDefaultMsgs()).append(" on ").append(p.getGridDate()).append("\n");
 				}
 			});
