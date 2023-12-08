@@ -147,7 +147,7 @@ public class AutomateDDService {
 							throw new Exception("File has no data");
 							}	
 						}else {
-							throw new Exception("generateDDFile did return any data");
+							throw new Exception("generateDDFile did not return any data");
 						}
 				}
 			catch(Exception e) {
