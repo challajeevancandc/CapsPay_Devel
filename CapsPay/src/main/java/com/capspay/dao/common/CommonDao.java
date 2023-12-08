@@ -38,4 +38,8 @@ public interface CommonDao {
 
 	List<String> getFileFormatTypeList(String category);
 	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
+	
+	ExternalAppProperties validateAuthToken(String appName, Integer appId);
+
+	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }

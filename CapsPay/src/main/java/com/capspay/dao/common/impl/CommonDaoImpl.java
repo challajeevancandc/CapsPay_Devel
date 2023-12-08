@@ -28,6 +28,7 @@ import com.capspay.dto.eor.UploadBatchFMSDto;
 
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
+import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.model.common.ScheduleJobLog;
 
 import com.capspay.model.common.UploadReportsFileReference;
