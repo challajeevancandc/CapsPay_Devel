@@ -878,4 +878,26 @@
 		AND	External_App_Id =#{appId}
 		AND is_deleted=0;
 	</select>
+
+	<select id="getTimecardDayIdByTimecardHeaderId" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT Timecard_Day_Id AS timecardDayId,
+			   G_Date AS gridDate
+		FROM CapsPay.Tc_Timecard_Day WITH(NOLOCK)
+		WHERE Timecard_Header_Id =#{timecardHeaderId}
+		  AND Is_Deleted=0;
+	</select>
+
+	<select id="getTimecardGrossIdByTimecardHeaderId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT Timecard_Gross_Id AS timecardGrossId
+		FROM CapsPay.Tc_Timecard_Gross WITH(NOLOCK)
+		WHERE Timecard_Header_Id =#{timecardHeaderId}
+		  AND Is_Deleted=0;
+	</select>
+
+	<select id="getTimecardExpenseIdByTimecardHeaderId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT  Timecard_Expense_Id AS timecardExpenseId
+		FROM CapsPay.Tc_Expense WITH(NOLOCK)
+		WHERE Timecard_Header_Id =#{timecardHeaderId}
+		  AND Is_Deleted=0;
+	</select>
 </mapper>

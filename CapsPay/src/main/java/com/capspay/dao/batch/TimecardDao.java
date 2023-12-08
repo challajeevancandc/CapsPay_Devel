@@ -119,4 +119,10 @@ public interface TimecardDao {
 	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
 
 	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
+
+	List<Map<String, Object>> getTimecardDayIdByTimecardHeaderId(Long timecardHedaerId);
+
+	List<Long> getTimecardGrossIdByTimecardHeaderId(Long timecardHedaerId);
+
+	List<Long> getTimecardExpenseIdByTimecardHeaderId(Long timecardHedaerId);
 }
