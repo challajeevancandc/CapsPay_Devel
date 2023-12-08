@@ -498,13 +498,13 @@
 			<artifactId>jrcerom</artifactId>
 			<version>1.0</version>
 		</dependency>
-
+<!-- 
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>XMLConnector</artifactId>
 			<version>1.0</version>
 		</dependency>
-		<!-- End of crystal -->
+		End of crystal -->
 
 		<!-- https://mvnrepository.com/artifact/com.jcraft/jsch -->
 		<dependency>
