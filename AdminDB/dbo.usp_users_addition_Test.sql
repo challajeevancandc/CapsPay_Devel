@@ -1,4 +1,4 @@
-CREATE PROCEDURE [dbo].[usp_users_addition_Dev]  
+CREATE PROCEDURE [dbo].[usp_users_addition_test]  
 AS  
 BEGIN  
   
