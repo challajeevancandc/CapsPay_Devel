@@ -4178,7 +4178,7 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
 				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
-				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
+				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto, 0);
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
 					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
@@ -4221,19 +4221,21 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setPayrollInputType("updateTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,
-						timecardCreationDto.getUpdateUser());
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 
-				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto);
+				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto , 1);
 				for(Map<String,Object> response : responses) {
 					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-					Long tchId = (long) response.get("timecardHeaderId");
-					Object msg = response.get("errorMsg");
-					timecardResponseDto.setIsSuccess(CommonUtil.nullCheck(tchId) != 0 ? 1 : 0);
-					timecardResponseDto.setMessage(timecardResponseDto.getIsSuccess() == 1 ? "Timecard updated successfully"
-							: msg == null ? "Failed to update timecard" : msg.toString());
-					timecardResponseDto.setTimecardHeaderId(tchId==0?null:tchId);
+					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
+					String errorMessages = response.get("errorMessages") != null ? response.get("errorMessages").toString() : null;
+					String warningMessages = response.get("warningMessages") != null ? response.get("warningMessages").toString() : null;
+					timecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+					timecardResponseDto.setMessage("Timecard Updated " +
+							(timecardResponseDto.getIsSuccess()==0?"with errors \n" + errorMessages :
+									"".equals(warningMessages) ? "successfully." : "with warnings \n" + warningMessages));
+					timecardResponseDto.setTimecardHeaderId(tchId == 0 ? null : tchId);
 					timecardResponses.add(timecardResponseDto);
 				}
 				

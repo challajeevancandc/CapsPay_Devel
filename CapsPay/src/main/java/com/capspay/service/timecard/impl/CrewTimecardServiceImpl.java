@@ -15,9 +15,13 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.setup.ContractHireLocationDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.*;
 import com.capspay.dto.setup.ContractHireLocationDto;
+import com.capspay.model.projects.ProjectLocation;
+import com.capspay.model.timecard.Expense;
+import com.capspay.model.timecard.TimecardGross;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
@@ -129,6 +133,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	ContractHireLocationDao contractHireLocationDao;
+
+	@Autowired
+	ExpenseDao expenseDao;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -2854,7 +2861,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto) throws Exception {
+	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
 		List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
@@ -2863,6 +2870,52 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		StringBuilder warningMessages = new StringBuilder();
 
 		this.timecardValidations(timecardCreationDto);
+
+		if(isUpdateRequest==1){
+			distinctTimecardHeaderIds = timecardCreationDto.getTcPayrollInput().getTimecards().stream().map(o -> o.getTimecardHeaderId()).distinct().collect(Collectors.toList());
+			for(Long tcId: distinctTimecardHeaderIds ) {
+				List<Map<String, Object>> timecardDayDetils = timecardDao.getTimecardDayIdByTimecardHeaderId(tcId);
+				List<Long> timecardGrossIds = timecardDao.getTimecardGrossIdByTimecardHeaderId(tcId);
+				List<Long> timecardExpenseIds = timecardDao.getTimecardExpenseIdByTimecardHeaderId(tcId);
+				List<String> timecardDayGridDatesOld = timecardDayDetils.stream().map(o -> o.get("gridDate").toString()).collect(Collectors.toList());
+				List<String> timecardDayGridDatesNew;
+				for(PayrollInputCrewTimecardDto tc : timecardCreationDto.getTcPayrollInput().getTimecards()) {
+					if(tc.getTimecardHeaderId().equals(tcId)) {
+						timecardDayGridDatesNew = tc.getTimecardDetails().stream().map(o -> o.getGridDate()).collect(Collectors.toList());
+						timecardDayGridDatesOld.removeAll(timecardDayGridDatesNew);
+					}
+				}
+				List<Long> timecardDayIds = timecardDayDetils.stream().filter(o -> timecardDayGridDatesOld.contains(o.get("gridDate").toString())).map(o -> Long.parseLong(o.get("timecardDayId").toString())).collect(Collectors.toList());
+				if(timecardExpenseIds !=null &&  !timecardExpenseIds.isEmpty()){
+					for (Long timecardExpenseId : timecardExpenseIds) {
+						Expense timecardExpense = new Expense();
+						timecardExpense = getEntityById(Expense.class, timecardExpenseId);
+						timecardExpense.setDeleted(1);
+						timecardExpense.setUpdateUser(timecardCreationDto.getUpdateUser());
+						timecardExpense = expenseDao.saveOrUpdateExpense(timecardExpense);
+					}
+				}
+				if(timecardGrossIds !=null &&  !timecardGrossIds.isEmpty()){
+					for (Long timecardGrossId : timecardGrossIds) {
+						TimecardGross timecardGross = new TimecardGross();
+						timecardGross = getEntityById(TimecardGross.class, timecardGrossId);
+						timecardGross.setDeleted(1);
+						timecardGross.setUpdateUser(timecardCreationDto.getUpdateUser());
+						timecardGross = hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+					}
+				}
+				if(timecardDayIds !=null &&  !timecardDayIds.isEmpty()){
+					for (Long timecardDayId : timecardDayIds) {
+						TimecardDay timecardDay = new TimecardDay();
+						timecardDay = getEntityById(TimecardDay.class, timecardDayId);
+						timecardDay.setDeleted(1);
+						timecardDay.setUpdateUser(timecardCreationDto.getUpdateUser());
+						timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+					}
+				}
+			}
+
+		}
 
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
 		Long batchId = timecardCreationDto.getBatchId();

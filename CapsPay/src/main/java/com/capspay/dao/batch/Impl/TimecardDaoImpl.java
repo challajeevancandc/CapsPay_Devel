@@ -59,6 +59,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Autowired
 	CommonDao commonDao;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams) {
 		logger.info("TimecardDaoImpl -> getTimecardsList");
@@ -643,5 +646,20 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("timecardHedaerIds",timecardHedaerIds);
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
 
+	}
+
+	@Override
+	public List<Map<String, Object>> getTimecardDayIdByTimecardHeaderId(Long timecardHedaerId) {
+		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardDayIdByTimecardHeaderId", timecardHedaerId);
+	}
+
+	@Override
+	public List<Long> getTimecardGrossIdByTimecardHeaderId(Long timecardHedaerId) {
+		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardGrossIdByTimecardHeaderId", timecardHedaerId);
+	}
+
+	@Override
+	public List<Long> getTimecardExpenseIdByTimecardHeaderId(Long timecardHedaerId) {
+		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardExpenseIdByTimecardHeaderId", timecardHedaerId);
 	}
 }
