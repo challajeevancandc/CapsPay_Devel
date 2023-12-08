@@ -795,8 +795,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
 						}else {
-							logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResponse().getStatusLine().getStatusCode()
-									+" and message "+responseDto.getResponse().getStatusLine().getReasonPhrase());
+							/*logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResponse().getStatusLine().getStatusCode()
+									+" and message "+responseDto.getResponse().getStatusLine().getReasonPhrase());*/
 							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
 							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
 								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
@@ -840,6 +840,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			//System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);			
 			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
+			//responseDetails.setResponse(response);
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
