@@ -35,7 +35,8 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [phone] [varchar] (15) NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Is_External_For_All_Clients] BIT NULL DEFAULT((0))
+[Is_External_For_All_Clients] BIT NULL DEFAULT((0)),
+[Last_Login_Time] [datetime] NULL
 CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED
 (
 	[Security_User_Id] ASC
