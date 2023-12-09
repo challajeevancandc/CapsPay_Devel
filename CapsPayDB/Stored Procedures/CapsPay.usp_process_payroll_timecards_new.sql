@@ -599,16 +599,10 @@ BEGIN
 
 
         /*****eor id mapping******************************************************/
+
+
+
 	
-        UPDATE tc
-        SET tc.timecardDayId = tc.timecardDayId
-        FROM #timecard_details tc
-            JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tc.timecardHeaderId = tcd.Timecard_Header_Id
-                   AND tcd.Is_Deleted = 0
-                   AND tc.gridDate = tcd.G_Date;
-
-
         UPDATE tc
         SET tc.eorId = cl.Eor_Id
         FROM #timecard_details tc
@@ -2699,6 +2693,30 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                        AND tch.Is_Deleted = 0
             WHERE tk.timecardHeaderId IS NOT NULL;
 
+				UPDATE tc
+			SET tc.timecardHeaderId = tch.Timecard_Header_Id
+			FROM #timecard_details tc
+			    JOIN CapsPay.Tc_Timecard_Header tch
+			        ON COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID, tc.locationId) = COALESCE(
+			                                                                                                         tch.Tc_Automation_Tracking_Id,
+			                                                                                                         tch.Temp_Id,
+			                                                                                                         tch.Project_Location_Id,
+			                                                                                                         tch.Location_Id
+			                                                                                                     )
+			           AND tch.Is_Deleted = 0
+			           AND COALESCE(tc.projectEmployeeId, tc.ssn) = COALESCE(tch.Project_Employee_Id, tch.SSN)
+			WHERE tch.Batch_Id = @P_Batch_Id
+			      AND tc.timecardHeaderId IS NULL;
+		
+					UPDATE tc
+			SET tc.timecardDayId = tcd.Timecard_Day_Id
+			FROM #timecard_details tc
+			    JOIN CapsPay.Tc_Timecard_Day tcd
+			        ON tc.timecardHeaderId = tcd.Timecard_Header_Id
+			           AND tcd.G_Date = tc.gridDate
+			           AND tcd.Is_Deleted = 0
+			WHERE tc.timecardHeaderId IS NOT NULL;
+
             INSERT INTO CapsPay.Tc_Timecard_Day
             (
                 Timecard_Header_Id,
@@ -3038,13 +3056,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ROLLBACK TRANSACTION timecard;
             THROW;
         END CATCH;
-        UPDATE tc
-        SET tc.timecardHeaderId = tch.Timecard_Header_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Tc_Timecard_Header tch
-                ON ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id, tch.Temp_Id)
-                   AND tch.Is_Deleted = 0
-        WHERE tch.Batch_Id = @P_Batch_Id;
+       
 
         UPDATE tc
         SET tc.timecardDayId = tcd.Timecard_Day_Id
@@ -3052,7 +3064,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
                    AND tc.gridDate = tcd.G_Date
-                   AND tcd.Is_Deleted = 0;
+                   AND tcd.Is_Deleted = 0
+				   where tc.timecardDayId is null;
 
 
         UPDATE tce
@@ -3240,9 +3253,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                   AND a.timecardHeaderId IS NOT NULL
                   AND tce.Is_Deleted = 0;
 
-
-
-
             COMMIT TRANSACTION expenses;
         END TRY
         BEGIN CATCH
@@ -3324,20 +3334,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ROLLBACK TRANSACTION worklistcheckbox;
             THROW;
         END CATCH;
-
-
-        --      SELECT DISTINCT *
-        --      FROM #timecard_details tc
-        --LEFT JOIN #timecard_expenses_details tce
-        --ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId;
-
-        --SELECT DISTINCT tch.Timecard_Header_Id,*
-        --      FROM #timecard_details tc
-        --LEFT JOIN #timecard_expenses_details tce
-        --ON tce.timecardHeaderId = tc.timecardHeaderId AND tce.tempId = tc.tempId
-        --LEFT JOIN CapsPay.Tc_Timecard_Header tch
-        --ON tch.Batch_Id = tc.batchId   AND tch.Is_Deleted = 0
-		
 
         DROP TABLE IF EXISTS #tmp_final_result;
         CREATE TABLE #tmp_final_result
@@ -3568,22 +3564,106 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tc.tempId,
 			   defaultMsgs
         FROM #timecard_details tc;
-
+				
         INSERT INTO #tmp_final_result
         (
             SourceTable,
-            timecardHeaderId,
-            batchId,
-            expenseAcct,
-            expenseDate,
-            expenseId,
-            expenseName,
-            expenseRate
+			   eorId,
+               clientId,
+               projectId,
+               timecardTrackingId,
+               batchId,
+               timecardHeaderId,
+               timecardType,
+               startOfWeek,
+               ssn,
+               eorEmployeeId,
+               employeeId,
+               firstName,
+               lastName,
+               middleName,
+               loanOutId,
+               loanOutName,
+               batchStatus,
+               batchType,
+               clientType,
+               projectLocationID,
+               locationId,
+               workStatus,
+               workZone,
+               geocode,
+               locationCode,
+               unionLocalId,
+               unionId,
+               contractType,
+               occupationCode,
+               updateUser,
+               tk1value,
+               updatedOn,
+               updatedBy,
+               zipCode,
+               isErrored,
+               projectEmployeeId,
+               occupationId,
+               contractUnionScheduleOccupationId,
+               jobTitle,
+               employeeName,
+               isexpense,
+               source,
+               tc.tempId,
+			   defaultMsgs,
+			   expenseAcct,
+			   expenseDate,
+			   expenseId,
+			   expenseName,
+			   expenseRate
         )
         SELECT DISTINCT
                'Timecard Expenses' AS SourceTable,
-               tce.timecardHeaderId,
+			   final.eorId,
+               final.clientId,
+               final.projectId,
+               final.timecardTrackingId,
                final.batchId,
+               tce.timecardHeaderId,
+               final.timecardType,
+               final.startOfWeek,
+               final.ssn,
+               final.eorEmployeeId,
+               final.employeeId,
+               final.firstName,
+               final.lastName,
+               final.middleName,
+               final.loanOutId,
+               final.loanOutName,
+               final.batchStatus,
+               final.batchType,
+               final.clientType,
+               final.projectLocationID,
+               final.locationId,
+               final.workStatus,
+               final.workZone,
+               final.geocode,
+               final.locationCode,
+               final.unionLocalId,
+               final.unionId,
+               final.contractType,
+               final.occupationCode,
+               final.updateUser,
+               final.tk1value,
+               final.updatedOn,
+               final.updatedBy,
+               final.zipCode,
+               final.isErrored,
+               final.projectEmployeeId,
+               final.occupationId,
+               final.contractUnionScheduleOccupationId,
+               final.jobTitle,
+               final.employeeName,
+               final.isexpense,
+               final.source,
+               tce.tempId,
+			   final.defaultMsgs,
                tce.expenseAcct,
                tce.expenseDate,
                tce.expenseId,
@@ -3591,66 +3671,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseRate
         FROM #timecard_expenses_details tce
             JOIN #tmp_final_result final
-                ON final.tempId = tce.tempId;
+                ON final.tempId= tce.tempId ;
 
-        --INSERT INTO #tmp_final_result
-        --(
-        --    SourceTable,
-        --    timecardTrackingId,
-        --    batchId,
-        --    timecardHeaderId,
-        --    startOfWeek,
-        --    ssn,
-        --    eorEmployeeId,
-        --    firstName,
-        --    lastName,
-        --    projectLocationID,
-        --    locationId,
-        --    unionLocalId,
-        --    updateUser,
-        --    rateUnit,
-        --    estimatedGross,
-        --    totalGross,
-        --    isdeleted,
-        --    updatedOn,
-        --    updatedBy,
-        --    projectEmployeeId,
-        --    occupationId
-        --)
-        --SELECT DISTINCT
-        --       'Timecards Available in a Batch' AS SourceTable,
-        --       Tc_Automation_Tracking_Id,
-        --       Batch_Id,
-        --       Timecard_Header_Id,
-        --       Start_Of_Week,
-        --       tch.SSN,
-        --       Eor_Employee_Id,
-        --       First_Name,
-        --       Last_Name,
-        --       Project_Location_Id,
-        --       Location_Id,
-        --       Union_Local_Id,
-        --       @updateUser,
-        --       Rate_Units,
-        --       Estimated_Gross,
-        --       Total_Gross,
-        --       Is_Deleted,
-        --       Updated_On,
-        --       Updated_By,
-        --       Project_Employee_Id,
-        --       Occupation_Id
-        --FROM CapsPay.Tc_Timecard_Header tch
-        --WHERE tch.Is_Deleted = 0
-        --      AND tch.Batch_Id IN
-        --          (
-        --              SELECT batchId FROM #tmp_final_result
-        --          );
 
+	
         SELECT DISTINCT
                *
         FROM #tmp_final_result
 		ORDER BY sourceTable desc;
-		
 
   
 END;
