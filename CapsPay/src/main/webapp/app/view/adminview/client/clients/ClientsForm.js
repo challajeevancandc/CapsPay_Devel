@@ -1113,7 +1113,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					readOnly : true,
 					reference : 'companyIdField',
 					name : 'companyId'
-				},]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
