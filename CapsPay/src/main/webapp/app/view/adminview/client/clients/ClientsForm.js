@@ -1139,7 +1139,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					checked : true,
 					name : 'isUseNondiscretionaryPaycodes',
 					inputValue : 1,
-					uncheckedValue : 0
+					uncheckedValue : 0,
+					reference : 'isUseNondiscretionaryPaycodes'
 				}]
 			},{
 				xtype : 'fieldcontainer',
