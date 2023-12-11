@@ -216,7 +216,7 @@
 		          t4.tk10_name AS tk10Name,
 		          t4.is_tk10_allow AS tk10Allow,
 		          t4.is_tk10_req AS tk10Req,
-				  t2.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes
+				  ISNULL(t2.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes
 		FROM      Capspay.Cl_Client t2 WITH (NOLOCK) 
 		LEFT JOIN Capspay.Su_Tracking_Key_Set t4  WITH (NOLOCK) ON t2.tracking_key_set_id = t4.tracking_key_set_id
 		                                            AND t4.is_deleted = 0
