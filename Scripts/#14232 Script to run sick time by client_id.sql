@@ -527,7 +527,7 @@ GROUP BY Client_Id,
          Rule_Id;
 
 		     DROP TABLE IF EXISTS #work_Dates;
-    SELECT DISTINCT
+    SELECT 
            std.Client_Id,
            std.Eor_Employee_Id,
            std.Rule_Id,
@@ -545,7 +545,7 @@ GROUP BY Client_Id,
 
 
 		   		     DROP TABLE IF EXISTS #work_Dates_new;
-    SELECT DISTINCT
+    SELECT 
            std.Client_Id,
            std.Eor_Employee_Id,
            std.Rule_Id,
@@ -558,7 +558,7 @@ GROUP BY Client_Id,
     --WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= csr.Wait_Period_Days
 
     DROP TABLE IF EXISTS #work_Days;
-    SELECT DISTINCT
+    SELECT 
            wd.Client_Id,
            wd.Eor_Employee_Id,
            DATEDIFF(DAY, wd.Work_Start_Date, wd.Work_End_Date) + 1 AS workdays,
@@ -567,7 +567,7 @@ GROUP BY Client_Id,
     FROM #work_Dates_new wd;
 
     DROP TABLE IF EXISTS #sum_Days;
-    SELECT DISTINCT
+    SELECT 
            wd.Client_Id,
            wd.Eor_Employee_Id,
            SUM(wd.workdays) AS sumworkdays,
@@ -581,7 +581,7 @@ GROUP BY Client_Id,
 
 			 
     DROP TABLE IF EXISTS #mini_workdays_qualified_list;
-    SELECT DISTINCT
+    SELECT 
            sd.Client_Id,
            sd.Eor_Employee_Id,
            sumworkdays,
@@ -594,7 +594,7 @@ GROUP BY Client_Id,
     WHERE sd.sumworkdays >= csr.Employee_Min_Work_Days
 
 	DROP TABLE IF EXISTS #sumhours
-	        SELECT DISTINCT
+	        SELECT 
                std.Client_Id,
                std.Eor_Employee_Id,
                SUM(ISNULL(std.totalWorkedHours,0)) AS Total_Worked_Hours,
