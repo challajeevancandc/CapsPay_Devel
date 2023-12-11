@@ -3,14 +3,13 @@ package com.capspay.service.login.impl;
 
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
 import java.util.ResourceBundle;
 
+import com.capspay.controller.login.LoginController;
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -60,11 +59,15 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Autowired
 	Environment environment;
-	
+
 	public static String oktaExpireDate;
-	
-	
-	
+
+	@Autowired
+	CommonDao commonDao;
+
+	@Autowired
+	LoginController loginController;
+
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
 		UserDto userDto = loginDao.getUserByUserName(userName);
@@ -126,8 +129,6 @@ public class LoginServiceImpl implements LoginService {
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
 		try {
 		logger.info("loginServiceImpl -> verifyUserOktaCredentials");
-		logger.info("acessToken in verifyUserOktaCredentials" +acessToken);
-		System.out.println("acessToken :  " +  acessToken);
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String issuer = resource.getString("issuer");
 		//CapsPayCache.securedTokenCache.clear();
@@ -137,23 +138,17 @@ public class LoginServiceImpl implements LoginService {
         		.setConnectionTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
         		.setRetryMaxElapsed(Duration.ofSeconds(1)) // defaults to 1000ms
         		.build();
-        logger.info("jwtVerifier in verifyUserOktaCredentials" + jwtVerifier);
         Jwt jwt = jwtVerifier.decode(acessToken);
-        logger.info("JWT in verifyUserOktaCredentials : " + jwt);
-        logger.info("JWT in verifyUserOktaCredentials : " + jwt.getTokenValue());
         oktaExpireDate = jwt.getExpiresAt().toString();
         logger.info("oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate );
         String oktaUserId = (String) jwt.getClaims().get("sub");
-        logger.info("oktaUserId in verifyUserOktaCredentials : " + oktaUserId);
         List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
-        logger.info("userList in verifyUserOktaCredentials" + usersList);
         List<UserDto> usersdataList = new ArrayList<UserDto>();
         UserDto userDto = new UserDto();
         int errorCount = 0;
         Boolean isInvoiceDataToFMS = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
         boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
-		logger.info("queueStatus in verifyUserOktaCredentials : " + queueStatus);
-        
+
 		if(usersList!=null && usersList.size()>0) {
 			for (String ut : usersList) {
         		userDto = loginDao.getUserByUserName(ut);
@@ -462,5 +457,13 @@ public class LoginServiceImpl implements LoginService {
 			securables.add(userSecurablesDto.getSecurableId());
 		}
 		return securables;
+	}
+
+	@Override
+	public void updateLastLoginTime(Integer securityUserId) {
+		User user = null;
+		user = commonDao.getEntityById(User.class,securityUserId);
+		user.setLastLoginTime(new Date());
+		userDao.saveOrUpdateUser(user);
 	}
 }

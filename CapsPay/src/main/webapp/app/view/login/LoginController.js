@@ -40,6 +40,8 @@ Ext.define('CapsPay.view.login.LoginController', {
 						//localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
+						// set LastLogin Date time
+						Helper.setLastLoginDateTime(result.securityUserId);
 						// for permission
 						if (result.userSecurables) {
 							Permission.setUserSecurablesList(result.userSecurables);

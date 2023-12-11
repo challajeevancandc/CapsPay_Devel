@@ -20,6 +20,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.UserDao;
+import com.capspay.model.security.User;
+import com.capspay.service.login.impl.LoginServiceImpl;
 import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,7 +73,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	
 	@Autowired
 	Environment environment;
-	
+	@Autowired
+	CommonDao commonDao;
+
+	@Autowired
+	UserDao userDao;
+
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
@@ -317,6 +326,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> addUserInfo");
 		if(userDto != null && userDto.getSecuredToken() != null) {
 			request.getSession().setAttribute(ApplicationConstants.USER_INFO, userDto);
+			updateLastLoginTime(userDto.getSecurityUserId());
 		} else {
 			logger.info("Error in request");
 		}
@@ -420,5 +430,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				return response;
 	}
 
-	
+	@RequestMapping(value = "/loginController/updateLastLoginTime", method = RequestMethod.GET,headers = "Accept=application/json")
+	public void updateLastLoginTime(Integer userSecurityId) throws Exception {
+		loginService.updateLastLoginTime(userSecurityId);
+	}
 }

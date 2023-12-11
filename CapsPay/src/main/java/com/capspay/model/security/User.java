@@ -142,6 +142,9 @@ public class User implements Serializable {
 	@Column(name="Is_Forgot_Pwd_Link_Expired")
 	Integer isForgotPwdLinkExpired;
 
+	@Column(name = "Last_Login_Time")
+	private Date lastLoginTime;
+
 	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
@@ -404,5 +407,13 @@ public class User implements Serializable {
 
 	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
 		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+
+	public Date getLastLoginTime() {
+		return lastLoginTime;
+	}
+
+	public void setLastLoginTime(Date lastLoginTime) {
+		this.lastLoginTime = lastLoginTime;
 	}
 }
