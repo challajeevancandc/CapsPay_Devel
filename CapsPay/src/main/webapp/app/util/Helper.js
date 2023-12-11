@@ -1173,5 +1173,23 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return isFinalized;
+	},
+	setLastLoginDateTime : function(userSecurityId) {
+		var paramsObject = {
+			userSecurityId : userSecurityId
+		};
+		Ext.Ajax.request({
+			url : 'loginController/updateLastLoginTime',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(conn, response, options, eOpts) {
+				console.log("Last login date time updated");
+			},
+			failure : function(conn, response, options, eOpts) {
+				console.log("Last login date time updated fail");
+			}
+		});
 	}
 });
