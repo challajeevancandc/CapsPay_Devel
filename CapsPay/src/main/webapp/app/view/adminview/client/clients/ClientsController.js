@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.lookupReference('autoInvoiceReportGroupId').hide();
 		}
 
+		Helper.isUserHasRole("Admin")?me.lookupReference('isUseNondiscretionaryPaycodes').show():me.lookupReference('isUseNondiscretionaryPaycodes').disable();
 	},
 
 	onClientGridSelected : function() {
