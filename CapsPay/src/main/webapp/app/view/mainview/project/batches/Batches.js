@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 	},
 	items : [{
 		xtype : 'customgrid',
+        itemId : 'batchGridItemId',
 		enableGridFilter : true,
 		viewConfig : {
 			// based upon adjustment change the row
