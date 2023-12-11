@@ -1304,12 +1304,24 @@ public class ExternalController extends ErrorHandlingController {
 		public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         commonDao.saveAPILog(methodName,"Updating Batch Status", "Batch Status Recieved " +updateBatchDto.getBatchStatus()+"for the batch: "+updateBatchDto.getBatchId(), updateBatchDto.getUserId());
- 			 Long batchId=updateBatchDto.getBatchId();
-			 String batchStatus=updateBatchDto.getBatchStatus();
-			 String userId=updateBatchDto.getUserId();
-			 String rtnStatus=ApplicationConstants.EMPTY_STRING;					 
+			PayrollInput payrollInputID = new PayrollInput();
+				ObjectMapper map = new ObjectMapper();		    
+				
+				payrollInputID.setPayrollInput(map.writeValueAsString(updateBatchDto));	
+				payrollInputID.setPayrollInputSource(null);
+				payrollInputID.setPayrollInputType("updateBatchStatus");
+				payrollInputID.setIsErrored(0);
+				payrollInputID.setIsProcessed(0);
+				payrollInputID = payrollInputDao.saveOrUpdatePayrollInput(payrollInputID, null);
+				String errorMessage = "";
+			
+				 commonDao.saveAPILog(methodName,"Updating Batch Status", "Batch Status Recieved " +updateBatchDto.getBatchStatus()+"for the batch: "+updateBatchDto.getBatchId(), updateBatchDto.getUserId());
+				 Long batchId=updateBatchDto.getBatchId();
+				 String batchStatus=updateBatchDto.getBatchStatus();
+				 String userId=updateBatchDto.getUserId();
+				 String rtnStatus=ApplicationConstants.EMPTY_STRING;					 
 			 
+		try {
 			 if(batchId !=null && (batchStatus !=null && !batchStatus.isEmpty())  && (userId !=null && !userId.isEmpty())) 
 			 {	
 				 Boolean isExisting=false;
@@ -1717,11 +1729,17 @@ public class ExternalController extends ErrorHandlingController {
 				 else 
 					return ApplicationConstants.BatchING_Status_Error;
 					
+			 	}else {
+			 		return ApplicationConstants.BatchING_Params_NULL;
 			 	}
-			 	else 
-				   	return ApplicationConstants.BatchING_Params_NULL;
-			 
-			 		return rtnStatus;
+			 	return rtnStatus;
+			 	}catch(Exception e) {
+			 		errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			 		payrollInputID.setException(errorMessage);
+			 		payrollInputID = payrollInputDao.saveOrUpdatePayrollInput(payrollInputID, null);
+					throw e;
+			 	}
+				   	
 		 }
 
 	@RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
