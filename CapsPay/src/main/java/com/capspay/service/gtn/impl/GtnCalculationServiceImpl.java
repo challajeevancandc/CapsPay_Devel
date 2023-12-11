@@ -1231,7 +1231,7 @@ import com.capspay.dao.common.CommonDao;
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
 		//logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Invoice Group Id "+invoiceGroupId, "Status"+status,null);
+		commonDao.saveAPILog(methodName,"updateInvoiceStatus", "Update Invoice Group Id "+invoiceGroupId+" with Status"+status,null);
 		try {
 			gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
 		}catch(Exception e) {

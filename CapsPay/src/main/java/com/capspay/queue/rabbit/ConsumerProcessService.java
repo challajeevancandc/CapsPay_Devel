@@ -471,21 +471,21 @@ public class ConsumerProcessService {
 				
 			} 
 			if(message != null) {
-				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type"+ message.getJMSMessageID() ,null);
+				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" "+ message.getJMSMessageID() ,null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 				message.acknowledge();
 			}
 			}
 			else {
-				if(invGrpDto!=null && invGrpDto.getStatus()!=null) {
-					throw new Exception("Invoice is in "+invGrpDto.getStatus());	
+				if(invGrpDto!=null && invGrpDto.getInvoiceGroupId()!=null && invGrpDto.getStatus()!=null) {
+					throw new Exception("Invoice "+invGrpDto.getInvoiceGroupId()+" is in "+invGrpDto.getStatus());	
 				}				
 			}
 		} catch (Exception e) {
 			if(message != null) {
-				commonDao.saveAPILog(methodName, "GTN", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception for id "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId) +" due to : "+e.getMessage(), null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
-				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type"+ message.getJMSMessageID() ,null);
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is "+ message.getJMSMessageID() ,null);
 				message.acknowledge();
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
@@ -529,7 +529,7 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
 				//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				 commonDao.saveAPILog(methodName, "GTN", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+				 commonDao.saveAPILog(methodName, "GTN", "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			}
 		}
 		
