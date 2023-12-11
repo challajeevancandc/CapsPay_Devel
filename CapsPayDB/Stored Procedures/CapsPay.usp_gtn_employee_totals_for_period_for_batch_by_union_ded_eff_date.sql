@@ -1,5 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-
 GO
 
 SET ANSI_NULLS ON
@@ -24,16 +22,19 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
         DROP TABLE #tmp_union_cont_ded
-
-      BEGIN TRY
+		 BEGIN TRY
           IF @P_Batch_Id IS NULL
               OR @P_Timecard_Header_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
-			DROP TABLE IF EXISTS #tmp_gross_lines_one
+
+			DROP TABLE IF EXISTS #tmp_gross_lines
           SELECT *		
-          INTO   #tmp_gross_lines_one
-          FROM   (SELECT     DISTINCT
+          INTO   #tmp_gross_lines
+          FROM   (
+		  SELECT     DISTINCT
+							cont_ded.Is_Calc_On_Presumed_Sal, 
+							cont_ded.Union_Contract_Deduction_Id,
 							IIF(cont_ded.Is_Calc_On_Presumed_Sal=1 AND scale_rate.Is_Presumed_Salary = 1,NULL,tcg.Timecard_Gross_Id) AS Timecard_Gross_Id,
 							 NULL AS Timecard_Expense_Id,
 							 NULL AS Timecard_Other_Pay_Id,
@@ -54,9 +55,9 @@ AS
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
-							 scale_rate.Is_Presumed_Salary,
 							 scale_rate.Presumed_Salary,
-							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
+							scale_rate.Is_Presumed_Salary
+						--	 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -87,8 +88,11 @@ AS
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
-                  UNION ALL
+
+				 UNION ALL
                   SELECT     DISTINCT 
+				  			cont_ded.Is_Calc_On_Presumed_Sal, 
+							cont_ded.Union_Contract_Deduction_Id,
 							 IIF(cont_ded.Is_Calc_On_Presumed_Sal=1 AND scale_rate.Is_Presumed_Salary = 1,NULL,tcg.Timecard_Gross_Id) AS Timecard_Gross_Id,
 							 NULL,
 							 NULL,
@@ -110,8 +114,8 @@ AS
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary,
-							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
+							 scale_rate.Presumed_Salary
+							-- IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tcg.is_pensionable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
 
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
@@ -143,8 +147,10 @@ AS
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
-                  UNION ALL
+														     UNION ALL
                   SELECT     DISTINCT
+				  			cont_ded.Is_Calc_On_Presumed_Sal, 
+							cont_ded.Union_Contract_Deduction_Id,
 				             NULL,
 							 IIF(cont_ded.Is_Calc_On_Presumed_Sal=1 AND scale_rate.Is_Presumed_Salary = 1,NULL,tce.Timecard_Expense_Id) AS Timecard_Expense_Id,
 							 NULL,
@@ -166,8 +172,8 @@ AS
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary,
-							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tce.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
+							 scale_rate.Presumed_Salary
+							 --IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tce.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
 
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
@@ -202,8 +208,10 @@ AS
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
-                  UNION ALL
+														    UNION ALL
                   SELECT     DISTINCT
+				  			cont_ded.Is_Calc_On_Presumed_Sal, 
+							cont_ded.Union_Contract_Deduction_Id,
 				             NULL,
 				             NULL,
 							 IIF(cont_ded.Is_Calc_On_Presumed_Sal=1 AND scale_rate.Is_Presumed_Salary = 1,NULL,tco.Timecard_Other_Pay_Id) AS Timecard_Other_Pay_Id,
@@ -225,8 +233,8 @@ AS
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary,
-							 IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tco.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
+							 scale_rate.Presumed_Salary
+							-- IIF(ISNULL(cont_ded.Is_Calc_On_Presumed_Sal,0)=1 AND ISNULL(scale_rate.Is_Presumed_Salary,0) = 1,(ROW_NUMBER() OVER(PARTITION BY tcg.Work_Start_Date ORDER BY tco.is_fringeable DESC, tcg.Work_Start_Date  )),0) AS Work_Start_Date_Partition
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -263,20 +271,6 @@ AS
                                                            T2.scale_rate_id DESC)
 																		) AS tmp_tcg 
 
-			--Calculating deduction per day wise for presumed salary---
-			DROP TABLE IF EXISTS #tmp_gross_lines;
-			SELECT *
-			INTO #tmp_gross_lines
-			FROM
-			(
-			    SELECT *
-			    FROM #tmp_gross_lines_one
-			    WHERE Work_Start_Date_Partition = 1
-			    UNION ALL
-			    SELECT *
-			    FROM #tmp_gross_lines_one
-			    WHERE Work_Start_Date_Partition = 0
-			) AS presumedsalarypartation;
 
 
           CREATE TABLE #tmp_gross_by_work_start_date
@@ -314,7 +308,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Taxable Gross' AS wageType,
-                           SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+                           (CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
 						   CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
@@ -396,8 +390,15 @@ AS
             END,
             tcg.timecard_header_id,
             tcg.work_start_date,
-			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			cont_ded.Is_Calc_On_Presumed_Sal,
+			(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						   CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
+						   ELSE
+						   tcg.Presumed_Salary
+						   END
+                           ELSE 
+						    tcg.pay_amount END)
+         UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -421,7 +422,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross' AS wageType,
-						  SUM(CASE 
+						  (CASE 
 						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
 						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
 						  ELSE
@@ -481,31 +482,7 @@ AS
                                 OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A'
                                     AND work_period_a = @P_Work_Period)
                                 OR (work_period_w = @P_Work_Period))
-          GROUP           BY
-            CASE
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'D' THEN
-                work_period_d
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'W' THEN
-                work_period_w
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'BW' THEN
-                work_period_bw
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SM' THEN
-                work_period_sm
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'M' THEN
-                work_period_m
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'Q' THEN
-                work_period_q
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SA' THEN
-                work_period_sa
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A' THEN
-                work_period_a
-              ELSE
-                work_period_w
-            END,
-            tcg.timecard_header_id,
-            tcg.work_start_date,
-			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -529,7 +506,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
-                          SUM(CASE WHEN ptype.Pay_Type = '10'
+                          (CASE WHEN ptype.Pay_Type = '10'
 						  THEN 
 						  CASE WHEN 
 						    tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN
@@ -592,31 +569,7 @@ AS
                                 OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A'
                                     AND work_period_a = @P_Work_Period)
                                 OR (work_period_w = @P_Work_Period))
-          GROUP           BY
-            CASE
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'D' THEN
-                work_period_d
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'W' THEN
-                work_period_w
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'BW' THEN
-                work_period_bw
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SM' THEN
-                work_period_sm
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'M' THEN
-                work_period_m
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'Q' THEN
-                work_period_q
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SA' THEN
-                work_period_sa
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A' THEN
-                work_period_a
-              ELSE
-                work_period_w
-            END,
-            tcg.timecard_header_id,
-            tcg.work_start_date,
-			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -720,7 +673,7 @@ AS
             tcg.timecard_header_id,
             tcg.work_start_date,
 			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			 UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -822,7 +775,7 @@ AS
             tcg.timecard_header_id,
             tcg.work_start_date,
 			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -846,23 +799,13 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Pensionable Gross' AS wageType,
-                          --Ticket --2224 - PS 12/13/2013 
-                          ----  SUM(round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2)) AS payAmount
-                          ----  SUM(CASE WHEN substring(tcg.pay_type_code, 1, 3) != 'FR-' THEN round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2) 
-                          ----       ELSE tcg.pay_amount * tcg.is_fringeable
-                          ----       END) AS payAmount
-                          SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
-						  CASE
-						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
+                          (CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						   CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
 						   END
-                          ELSE
-                            Tcg.pay_amount END
-                          ELSE
-                            0.00
-                          END) AS payAmount,
+                           ELSE 
+						    tcg.pay_amount END) AS payAmount,
 						  cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
@@ -916,31 +859,7 @@ AS
                                 OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A'
                                     AND work_period_a = @P_Work_Period)
                                 OR (work_period_w = @P_Work_Period))
-          GROUP           BY
-            CASE
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'D' THEN
-                work_period_d
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'W' THEN
-                work_period_w
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'BW' THEN
-                work_period_bw
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SM' THEN
-                work_period_sm
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'M' THEN
-                work_period_m
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'Q' THEN
-                work_period_q
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SA' THEN
-                work_period_sa
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A' THEN
-                work_period_a
-              ELSE
-                work_period_w
-            END,
-            tcg.timecard_header_id,
-            tcg.work_start_date,
-			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -964,8 +883,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Scale Gross' AS wageType,
-                          --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
-						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						  (CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
 						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
@@ -1027,31 +945,7 @@ AS
                                 OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A'
                                     AND work_period_a = @P_Work_Period)
                                 OR (work_period_w = @P_Work_Period))
-          GROUP           BY
-            CASE
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'D' THEN
-                work_period_d
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'W' THEN
-                work_period_w
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'BW' THEN
-                work_period_bw
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SM' THEN
-                work_period_sm
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'M' THEN
-                work_period_m
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'Q' THEN
-                work_period_q
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'SA' THEN
-                work_period_sa
-              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) = 'A' THEN
-                work_period_a
-              ELSE
-                work_period_w
-            END,
-            tcg.timecard_header_id,
-            tcg.work_start_date,
-			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+			 UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -1153,7 +1047,7 @@ AS
             tcg.timecard_header_id,
             tcg.work_start_date,
 			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+       UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -1255,7 +1149,7 @@ AS
             tcg.timecard_header_id,
             tcg.work_start_date,
 			cont_ded.Is_Calc_On_Presumed_Sal
-          UNION ALL
+  UNION ALL
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           tcg.work_start_date,
                           CASE
@@ -1390,15 +1284,15 @@ AS
                      AND cont_ded.is_active = 1
 
           --SELECT * FROM #tmp_union_cont_ded
-          SELECT     ded.contract_id,
+          SELECT     DISTINCT ded.contract_id,
                      ded.deduction_type_id,
                      tcg.timecardheaderid,
                      tcg.workperiod,
                      tcg.wagetype,
                      ded.effective_date AS effectiveDate,
-                     SUM(tcg.payamount) AS payAmount,
+                     tcg.payamount AS payAmount,
 					 tcg.IsCalculatedOnPresumedSalary
-          FROM       #tmp_union_cont_ded ded
+					          FROM       #tmp_union_cont_ded ded
           INNER JOIN #tmp_gross_by_work_start_date tcg ON tcg.work_start_date < ded.next_effective_date
                                                           AND ded.effective_date <= tcg.work_start_date
                                                           AND ISNULL(ded.effective_date, '2001-01-01') = @P_Effective_Date
@@ -1409,6 +1303,7 @@ AS
             tcg.workperiod,
             tcg.wagetype,
             ded.effective_date,
+			tcg.payamount ,
 			tcg.IsCalculatedOnPresumedSalary
 
           IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
