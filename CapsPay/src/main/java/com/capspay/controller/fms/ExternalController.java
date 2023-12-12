@@ -5499,7 +5499,9 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("Invalid request parameter");
 			}
-
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
 			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
 			return responseReimbursementsList;
 
