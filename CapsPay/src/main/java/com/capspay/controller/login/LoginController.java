@@ -432,6 +432,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 
 	@RequestMapping(value = "/loginController/updateLastLoginTime", method = RequestMethod.GET,headers = "Accept=application/json")
 	public void updateLastLoginTime(Integer userSecurityId) throws Exception {
+		logger.info("LoginController -> updateLastLoginTime : start");
 		loginService.updateLastLoginTime(userSecurityId);
 	}
 }

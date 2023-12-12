@@ -461,8 +461,8 @@ public class LoginServiceImpl implements LoginService {
 
 	@Override
 	public void updateLastLoginTime(Integer securityUserId) {
-		User user = null;
-		user = commonDao.getEntityById(User.class,securityUserId);
+		logger.info("LoginServiceImpl -> updateLastLoginTime");
+		User user = commonDao.getEntityById(User.class,securityUserId);
 		user.setLastLoginTime(new Date());
 		userDao.saveOrUpdateUser(user);
 	}
