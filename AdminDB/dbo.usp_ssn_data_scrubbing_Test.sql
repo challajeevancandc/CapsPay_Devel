@@ -1161,6 +1161,13 @@ BEGIN
    END CATCH;  
 
 					--Truncating Payroll Input Table--
+
+					BEGIN TRY
+    BEGIN TRAN payrolltable;
+
+    UPDATE Caps_Pay_Payroll_Test.CapsPay.Pa_Batch
+    SET Payroll_Input_Id = NULL;
+
      
 	ALTER TABLE [Caps_Pay_Payroll_Test].[CapsPay].[Pa_Batch] DROP CONSTRAINT [FK_Pa_Batch_Payroll_Input_Id_Payroll_Input]
 
@@ -1168,7 +1175,12 @@ BEGIN
 
 	ALTER TABLE [Caps_Pay_Payroll_Test].[CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Payroll_Input_Id_Payroll_Input] FOREIGN KEY ([Payroll_Input_Id]) REFERENCES [Caps_Pay_Payroll_Test].[CapsPay].[Payroll_Input] ([Payroll_Input_Id])
      
-  
+      COMMIT TRAN payrolltable;
+		END TRY
+		BEGIN CATCH
+		    ROLLBACK TRAN payrolltable;
+		    THROW;
+		END CATCH;
         ----------------------------------------------------------------------------------------------------    
         -------------------------------------ETC Tables-----------------------------------------------------    
         ----------------------------------------------------------------------------------------------------    
