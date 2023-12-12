@@ -849,7 +849,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			//System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);			
 			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
-			responseDetails.setResponse(response);
+			//responseDetails.setResponse(response);
 			logger.info("status for project id : "+ipcpProjectDto.getProjectNumber()+"  is -" +response.getStatusLine().getStatusCode());
 
 			if(response.getStatusLine().getStatusCode() == 200) {

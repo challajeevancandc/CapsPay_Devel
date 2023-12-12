@@ -1160,14 +1160,15 @@ BEGIN
        THROW;  
    END CATCH;  
 
-					--Truncating Payroll Input Table--
+					--Updating Payroll Input Table--
      
-	ALTER TABLE [Caps_Pay_Payroll_Test].[CapsPay].[Pa_Batch] DROP CONSTRAINT [FK_Pa_Batch_Payroll_Input_Id_Payroll_Input]
-
-	TRUNCATE TABLE Caps_Pay_Payroll_Test.CapsPay.payroll_input
-
-	ALTER TABLE [Caps_Pay_Payroll_Test].[CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Payroll_Input_Id_Payroll_Input] FOREIGN KEY ([Payroll_Input_Id]) REFERENCES [Caps_Pay_Payroll_Test].[CapsPay].[Payroll_Input] ([Payroll_Input_Id])
-     
+				UPDATE [Caps_Pay_Payroll_Test].CapsPay.Payroll_Input
+			SET Payroll_Input = NULL
+			WHERE Payroll_Input IS NOT NULL 
+			
+			UPDATE [Caps_Pay_Payroll_Test].CapsPay.Payroll_Input
+			SET Payroll_Input_Sent = NULL
+			WHERE Payroll_Input_Sent IS NOT NULL
   
         ----------------------------------------------------------------------------------------------------    
         -------------------------------------ETC Tables-----------------------------------------------------    

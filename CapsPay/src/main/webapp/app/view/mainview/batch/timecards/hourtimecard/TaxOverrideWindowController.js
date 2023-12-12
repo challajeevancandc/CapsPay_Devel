@@ -6,7 +6,7 @@
 	timeacardHeaderId : null,
 	netAmount : 0,
 	newNetAmount : 0,
-	count : 0,
+	isNetAmountChanged : false,
 	batchStatus : null,
 	
 	loadGridData : function(timecardHeaderId,batchStatus){
@@ -57,9 +57,9 @@
 			}
 		}
 		if (me.batchStatus != "Open" && me.batchStatus!= "Approved" ){
-			if (me.count == 0) {
+			if (!me.isNetAmountChanged) {
 				me.newNetAmount = me.netAmount + taxOverrideAmountOnClear;
-				me.count++;
+				me.isNetAmountChanged = true;
 			} else {
 				me.newNetAmount = me.newNetAmount + taxOverrideAmountOnClear;
 			}
@@ -85,7 +85,7 @@
 						var taxOverrideGridStore = taxOverrideGrid.getStore();
 						taxOverrideGridStore.loadData(record);
 						me.lookupReference('netAmount').setValue(record[0].netAmount);
-						me.count=0;
+						me.isNetAmountChanged = false;
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
@@ -160,9 +160,9 @@
 		var me = this;
 		if(me.batchStatus != "Open" && me.batchStatus!= "Approved" ) {
 			var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
-			if (me.count == 0) {
+			if (!me.isNetAmountChanged) {
 				me.newNetAmount = me.netAmount - dif;
-				me.count = 1;
+				me.isNetAmountChanged = true ;
 			} else {
 				me.newNetAmount = me.newNetAmount - dif;
 			}
