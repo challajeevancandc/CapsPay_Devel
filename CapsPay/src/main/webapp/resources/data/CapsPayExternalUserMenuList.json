@@ -143,7 +143,9 @@
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatus',securableName : "SuWorkStatus", categoryName : 'system-category', isHelpFile : true},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemapping',securableName : "SuGrossMapping", categoryName : 'system-category', isHelpFile : true},
 	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category', isHelpFile : false},
-	
+	{'text':"Tax States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstates',securableName : "", categoryName : 'system-category', isHelpFile : true},
+
+
 	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenance',securableName : "AaEor", categoryName : 'eor-category', isHelpFile : false},
 	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccount',isEorHeaderDependent : true,securableName : "AaBankAccount", categoryName : 'eor-category', isHelpFile : false},
 	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-sui',isEorHeaderDependent : true,securableName : "AaEorSui", categoryName : 'eor-category', isHelpFile : false},
