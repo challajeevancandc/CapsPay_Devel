@@ -5513,6 +5513,10 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("Invalid request parameter");
 			}
+			User user = clientCoordinatorDao.getUserById(updateUser);
+			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+				throw new Exception(INVALID_USER);
+			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
 			}
