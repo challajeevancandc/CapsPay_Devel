@@ -534,7 +534,6 @@ Ext.define('CapsPay.Application', {
         			    						}
         			    						var counter = 0;
         			    						me.checkSessionTimeout(counter);
-												me.setLastLoginDateTime(result[0].securityUserId);
 												Helper.setLastLoginDateTime(result[0].securityUserId);
         			    					} else if (result[0].systemDown == true) {
         		    							Ext.Msg.show({
@@ -990,25 +989,5 @@ Ext.define('CapsPay.Application', {
 
     onAppUpdate: function () {
     	window.location.reload();
-    },
-	setLastLoginDateTime : function(userSecurityId) {
-		var paramsObject = {
-			userSecurityId : userSecurityId
-		};
-		Ext.Ajax.request({
-			url : 'loginController/updateLastLoginTime',
-			timeout : 6000000, // 120 seconds
-			method : 'GET',
-			async : false,
-			params : paramsObject,
-			success : function(conn, response, options, eOpts) {
-				console.log("Last login date time updated");
-				console.log("Inside Application JS setLastLoginDateTime");
-			},
-			failure : function(conn, response, options, eOpts) {
-				console.log("Last login date time updated fail");
-				console.log("Failed -- Inside Application JS setLastLoginDateTime");
-			}
-		});
-	}
+    }
 });
