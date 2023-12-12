@@ -212,8 +212,8 @@ BEGIN
                p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
-                IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','Current') AS CurrentfieldValue,
-               IIF( hemppay.Acct_Type='S','Savings','Current') AS PreviousfieldValue
+                IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','CHECKING') AS CurrentfieldValue,
+               IIF( hemppay.Acct_Type='S','Savings','CHECKING') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
