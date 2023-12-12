@@ -538,8 +538,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
-
-			CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto, htgLog);
+			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+            try{
+				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto, htgLog);
+			}catch (Exception e) {
+				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
 			if(!crewTimecardDto.getMessageList().isEmpty()) {
 			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
 				return crewTimecardDto;
@@ -1486,9 +1492,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
-		
-		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
-		
+			try{
+				crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
+			}catch (Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw new Exception(e.getMessage());
+			}
+
+
 		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
 			tch.setIsOnProducerWeek(1);
 		}else {
@@ -1756,10 +1767,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// This happens for Feature clients, get contract information by loading project employee's schedule Id
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+			if(crewTimeCardHtgDetails==null){
+				throw new Exception("Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled.");
+			}
 		} else {
 			crewTimeCardHtgDetails = contractInfoList.get(0);
 		}
-		
 		tch.setUnionLocalId(crewTimeCardHtgDetails.getUnionLocalId());
 		tch.setContractId(contractIds.get(0));
 		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());

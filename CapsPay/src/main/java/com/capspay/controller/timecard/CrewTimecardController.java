@@ -219,6 +219,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
 				log.setHeaderId(headerId);
+				if(log.getCreatedOn()==null){
+					log.setCreatedOn(new Date());
+				}
 				this.crewTimecardDao.saveHtgLog(log);
 			}
 			return crewTimecardHeaderDto;
@@ -257,6 +260,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
 					log.setHeaderId(headerId);
+					if(log.getCreatedOn()==null){
+						log.setCreatedOn(new Date());
+					}
 					this.crewTimecardDao.saveHtgLog(log);
 				}
 			
