@@ -169,7 +169,8 @@
 	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workzone',securableName : "SuWorkZone", categoryName : 'system-category', isHelpFile : true},
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatus',securableName : "SuWorkStatus", categoryName : 'system-category', isHelpFile : true},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemapping',securableName : "SuGrossMapping", categoryName : 'system-category', isHelpFile : true},
-	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category', isHelpFile : false}
+	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category', isHelpFile : false},
+	{'text':"Tax States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstates',securableName : "", categoryName : 'system-category', isHelpFile : true}
 	]
 },
 {'text':"EOR Admin",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'eor-category',
