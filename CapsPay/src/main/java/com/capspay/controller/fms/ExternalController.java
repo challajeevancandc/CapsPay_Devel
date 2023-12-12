@@ -13,12 +13,14 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 import com.businessobjects.visualization.common.exceptions.VisualizationInternalException;
+import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.system.WorkZoneDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.security.User;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.utils.*;
@@ -158,6 +160,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 
+import static com.capspay.utils.ApplicationConstants.INVALID_USER;
+
 @RestController
 public class ExternalController extends ErrorHandlingController {
 
@@ -291,6 +295,9 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	WorkStatusService workStatusService;
+
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
 
     
 	@Bean
@@ -4596,7 +4603,10 @@ public class ExternalController extends ErrorHandlingController {
 				for (int i = 0; i < timecardHeaderIds.size(); i++) {
 					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
 				}
-
+				User user = clientCoordinatorDao.getUserById(updateUser);
+				if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+					throw new Exception(INVALID_USER);
+				}
 				if(!SourceUtil.checkSource(source)) {
 					throw new Exception("Not valid source");
 				}
