@@ -534,8 +534,8 @@ Ext.define('CapsPay.Application', {
         			    						}
         			    						var counter = 0;
         			    						me.checkSessionTimeout(counter);
-												me.setLastLoginDateTime(result.securityUserId);
-												Helper.setLastLoginDateTime(result.securityUserId);
+												me.setLastLoginDateTime(result[0].securityUserId);
+												Helper.setLastLoginDateTime(result[0].securityUserId);
         			    					} else if (result[0].systemDown == true) {
         		    							Ext.Msg.show({
         		    								title : 'Error',
