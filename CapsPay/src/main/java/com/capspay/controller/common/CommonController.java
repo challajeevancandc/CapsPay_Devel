@@ -48,6 +48,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
@@ -110,9 +111,11 @@ public class CommonController extends ErrorHandlingController {
 	@Autowired
 	ProjectDao projectDao;
 	
-	
-	 @Autowired TimecardService timecardService;
-	 
+	@Autowired 
+	TimecardService timecardService;
+
+	@Autowired
+	RedisDAO redisDAO;	 
 	
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -224,6 +227,9 @@ public class CommonController extends ErrorHandlingController {
 			String resultToken="";
 			Long propertyId= 0L;
 			Date expiryTime = null;
+			String redisToken =redisDAO.getValueByKey("FMS");
+			
+			if("".equals(CommonUtil.nullCheck(redisToken))) {
 			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("FMS",fmsId);
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
@@ -257,6 +263,7 @@ public class CommonController extends ErrorHandlingController {
 					Calendar cal = Calendar.getInstance();
 					cal.add(cal.SECOND, expiryTimeSecs);						
 					commonDao.updateAuthToken("FMS", fmsId,token,propertyId,cal.getTime(),jobType);
+					redisDAO.setValueByKey("FMS", token);
 					return authResponse;
 				}
 				}
@@ -270,9 +277,13 @@ public class CommonController extends ErrorHandlingController {
 				throw e;
 			}
 			} else {
-			AuthResponse	authResponse2=new AuthResponse();
-			authResponse2.setAccessToken(resultToken);
-			return authResponse2;
+				authResponse.setAccessToken(resultToken);
+				return authResponse;
+			}
+			}else{
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"redis Token"+redisToken.substring(0,10), null);
+				authResponse.setAccessToken(redisToken);
+				return authResponse;
 			}
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {

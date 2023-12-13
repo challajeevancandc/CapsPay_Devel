@@ -170,4 +170,28 @@ public class RedisDAOImpl implements RedisDAO {
     }
 
 
+	@Override
+	public void setValueByKey(String key, String value) {
+		try {
+			template.afterPropertiesSet();
+			//pop a specified number of items from a queue
+			List<Object> results = template.executePipelined(
+					new RedisCallback<Object>() {
+						public Object doInRedis(RedisConnection connection) throws DataAccessException {
+							StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
+								stringRedisConn.del(key);
+								stringRedisConn.set(key, value);
+								stringRedisConn.expire(key, 82800);
+								stringRedisConn.close();
+							return null;
+						}
+					});
+		} catch (Exception e) {
+			logger.info("From Redis - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage());
+		} finally {
+			this.closeConnection(template);
+		}
+	}
+
+
 }
