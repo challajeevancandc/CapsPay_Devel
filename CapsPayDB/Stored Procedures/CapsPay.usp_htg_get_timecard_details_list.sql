@@ -364,7 +364,7 @@ AS
                 ON tch_txt.Parent_Key = tch.Timecard_Header_Id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = ISNULL(tch.Eor_Employee_Id,emp.eor_employee_id)
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ISNULL(cl_emp.eor_employee_id,tch.Eor_Employee_Id)
                                                          AND emp.is_deleted = 0
 		  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master mas ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND mas.Is_Deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
@@ -442,8 +442,8 @@ SELECT          DISTINCT
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
                           COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
-                          COALESCE(mas.last_name,cl_emp.last_name,tch.last_name) AS lastName,
-                          COALESCE(mas.First_name,cl_emp.first_name,tch.first_name) AS firstName,
+                          COALESCE(emp_m.last_name,cl_emp.last_name,tch.last_name) AS lastName,
+                          COALESCE(emp_m.First_name,cl_emp.first_name,tch.first_name) AS firstName,
                           ISNULL(cl_emp.ssn,tch.ssn) AS ssn,
                           emp_type.employee_type AS employeeTypeName,
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
@@ -756,9 +756,9 @@ SELECT          DISTINCT
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = ISNULL(tch.Eor_Employee_Id,emp.eor_employee_id)
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ISNULL(cl_emp.eor_employee_id,tch.Eor_Employee_Id)
                                                          AND emp.is_deleted = 0
-		     LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master mas ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND mas.Is_Deleted = 0
+		  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted = 0  
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
