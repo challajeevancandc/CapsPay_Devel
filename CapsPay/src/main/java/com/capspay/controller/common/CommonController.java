@@ -224,19 +224,20 @@ public class CommonController extends ErrorHandlingController {
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
 			Integer fmsId=SourceUtil.getValueBySource("FMS");
+			String tokenName=SourceUtil.getSourceByValue(-1);
 			String resultToken="";
 			Long propertyId= 0L;
 			Date expiryTime = null;
-			String redisToken =redisDAO.getValueByKey("FMS");
+			String redisToken =redisDAO.getValueByKey(tokenName);
 			
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
-			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("FMS",fmsId);
+			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken(tokenName,fmsId);
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
 				expiryTime= externalAppProperties.getExpiryDateTime();
 			}
-			Date date = new Date(); 
+			Date date = new Date();
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
@@ -262,8 +263,8 @@ public class CommonController extends ErrorHandlingController {
 					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
 					Calendar cal = Calendar.getInstance();
 					cal.add(cal.SECOND, expiryTimeSecs);						
-					commonDao.updateAuthToken("FMS", fmsId,token,propertyId,cal.getTime(),jobType);
-					redisDAO.setValueByKey("FMS", token);
+					commonDao.updateAuthToken(tokenName, fmsId,token,propertyId,cal.getTime(),jobType);
+					redisDAO.setValueByKey(tokenName, token);
 					return authResponse;
 				}
 				}
@@ -281,7 +282,7 @@ public class CommonController extends ErrorHandlingController {
 				return authResponse;
 			}
 			}else{
-				commonDao.saveAPILog("fmsAuthentication",jobType ,"redis Token"+redisToken.substring(0,10), null);
+				commonDao.saveAPILog(tokenName,jobType ,"redis Token"+redisToken.substring(0,10), null);
 				authResponse.setAccessToken(redisToken);
 				return authResponse;
 			}

@@ -19,6 +19,7 @@ import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.security.URLInfoDTO;
 
@@ -30,7 +31,8 @@ public class RedisDAOImpl implements RedisDAO {
 	@Autowired
 	private RedisTemplate< String, String > template;
 
-
+	@Autowired
+	CommonDao commonDao;
 
 	public final static ObjectMapper mapper = new ObjectMapper();
 
@@ -181,12 +183,13 @@ public class RedisDAOImpl implements RedisDAO {
 							StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
 								stringRedisConn.del(key);
 								stringRedisConn.set(key, value);
-								stringRedisConn.expire(key, 82800);
+								stringRedisConn.expire(key, 1800);
 								stringRedisConn.close();
 							return null;
 						}
 					});
 		} catch (Exception e) {
+			commonDao.saveAPILog(key,key ,"redis Token Exception: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage(), null);
 			logger.info("From Redis - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage());
 		} finally {
 			this.closeConnection(template);
