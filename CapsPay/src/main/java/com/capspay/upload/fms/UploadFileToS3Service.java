@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.amazonaws.services.s3.Headers;
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
@@ -49,6 +50,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class UploadFileToS3Service {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadFileToS3Service.class);
 
+	@Autowired
+	CommonController commonController;
 
 	@Autowired
 	Environment environment;
@@ -118,40 +121,7 @@ public class UploadFileToS3Service {
 		return headers;
 	}
 	
-	
-	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		try {
-			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
-			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
-				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
-				// Create the connection and use it to upload the new object using the pre-signed URL.
-				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
-				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
-				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-							this.getFileContentType(file)));				
-				putreq.setEntity(new FileEntity(file));
-				CloseableHttpClient httpclient = HttpClients.createDefault();
-				CloseableHttpResponse response = httpclient.execute(putreq);
-				
-				int status  = response.getStatusLine().getStatusCode();
-				if(status == 200 ) {
-					return true;
-				} else {
-					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status+" and the reason ::: "+response.getStatusLine().getReasonPhrase());
-					return false;
-				}
-			} 
 
-		} catch (Exception e) {
-			// The call was transmitted successfully, but Amazon S3 couldn't process 
-			// it, so it returned an error response.
-			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
-			return false;
-		} 
-		return false;
-	}
-	
 	public String getFileContentType(File file ) {
 	    String fileType = "Undetermined";
 	    try
@@ -220,7 +190,7 @@ public class UploadFileToS3Service {
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());
-			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
+			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO,jobType,paramId);
 			
 			if(!status) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed "+fileDataVO.getFileName());								

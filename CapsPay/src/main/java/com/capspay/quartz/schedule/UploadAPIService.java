@@ -118,7 +118,7 @@ public class UploadAPIService {
 			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
 			}
-			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), templateId,jobType,paramId);
 			fmsDataVo = new FMSDataVO();
 			fmsDataVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
@@ -129,7 +129,7 @@ public class UploadAPIService {
 		String invoiceMetadataStr="";
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 		String	invcTemplateId = environment.getProperty("INVOICE_TEMPLATE_ID");
-			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), invcTemplateId);
+			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), invcTemplateId,jobType,paramId);
 		}
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		invoiceMetadataStr = this.prepareMetadata(metadataResponseVO, map);
@@ -176,7 +176,7 @@ public class UploadAPIService {
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 			//metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("INVOICE_TAB_TEMPLATE_ID"));
 		} else {
-			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("EMPCHK_TEMPLATE_ID"));
+			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("EMPCHK_TEMPLATE_ID"),jobType,paramId);
 			 metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		}
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
@@ -247,33 +247,6 @@ public class UploadAPIService {
 		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
 		return responseVO;
 	}
-
-	private  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
-		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method STARTS");
-		Map<String, String> headers = new HashMap<String,String>();
-		MetadataResponseVO responseVO = null;
-		try {
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
-			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
-			headers.put("Accept", "application/json");
-			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
-			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
-			//MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
-			//LOGGER.debug(responseVO.getSuccess());
-		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
-			commonDao.saveScheduleJobLog(null, "invp/chkstub", "Error in getTenantMetadata for UploadAPIService");
-			throw e;
-		}
-		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method ENDS");
-		return responseVO;
-	}
-
 
 	/**
 	 * 
@@ -405,7 +378,7 @@ public class UploadAPIService {
 			//INVOICE MeataData prep
 		 commonDao.saveScheduleJobLog(paramId, jobType, "Upload INVOICE Metadata preparetion");
 			String invcTemplateID=environment.getProperty("INVOICE_TEMPLATE_ID");	
-			MetadataResponseVO invcmetadataResponseVO = getTenantMetadata(token, invcTemplateID);
+			MetadataResponseVO invcmetadataResponseVO = commonController.getTenantMetadata(token, invcTemplateID,jobType,paramId);
 			String invcMetaStr=this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
 			fileDataVO.setTemplateId(invcTemplateID);
 			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
@@ -475,7 +448,7 @@ public class UploadAPIService {
 						//BatchEntry Audit MeataData prep
 					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit Metadata preparetion");
 						String baeTemplateID=environment.getProperty("BEA_TEMPLATE_ID");	
-						MetadataResponseVO bAEmetadataResponseVO = getTenantMetadata(fileDataVO.getToken(), baeTemplateID);
+						MetadataResponseVO bAEmetadataResponseVO = commonController.getTenantMetadata(fileDataVO.getToken(), baeTemplateID,jobType,paramId);
 						String batchAuditMetaStr=this.prepareMetadata(bAEmetadataResponseVO, fileDataVO.getBatchAuditMetadataMap());
 						fileDataVO.setBatchEntryAuditMetadata(batchAuditMetaStr);
 					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
@@ -645,7 +618,7 @@ public class UploadAPIService {
 			}
 			// We are using invoice template id for uploadPreInvoiceCall
 			String templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
-			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), templateId,jobType,paramId);
 			fmsDataVo = new FMSDataVO();
 			fmsDataVo.setToken(authResponse.getAccessToken());
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
