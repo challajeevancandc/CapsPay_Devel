@@ -4087,7 +4087,7 @@ try {
 					}
 					if(e.getMessage().contains("I9-A")) {
 						noteDto.setParentTable("EOREM");
-						noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+						noteDto.setParentKey(eorEmployeeId.longValue());
 						noteDto.setNote(e.getMessage());
 						noteDto.setUpdateDatetime(effectiveDate);
 						noteDto.setUpdateUser(user);
@@ -4097,7 +4097,7 @@ try {
 						return eorEmpMappingDto;
 					}
 					noteDto.setParentTable("EOREM");
-					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+					noteDto.setParentKey(eorEmployeeId.longValue());
 					noteDto.setNote(noteMsg);
 					noteDto.setUpdateDatetime(effectiveDate);
 					noteDto.setUpdateUser(user);
@@ -4158,7 +4158,7 @@ try {
 						return eorEmpMappingDto;
 					}else if(e.getMessage().contains("W4-A")) {
 						noteDto.setParentTable("EOREM");
-						noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+						noteDto.setParentKey(eorEmployeeId.longValue());
 						noteDto.setNote(e.getMessage());
 						noteDto.setUpdateDatetime(effectiveDate);
 						noteDto.setUpdateUser(user);
@@ -4171,7 +4171,7 @@ try {
 						return eorEmpMappingDto;
 					}
 					noteDto.setParentTable("EOREM");
-					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+					noteDto.setParentKey(eorEmployeeId.longValue());
 					noteDto.setNote(noteMsg);
 					noteDto.setUpdateDatetime(effectiveDate);
 					noteDto.setUpdateUser(user);
