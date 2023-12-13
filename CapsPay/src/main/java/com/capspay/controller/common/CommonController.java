@@ -220,6 +220,7 @@ public class CommonController extends ErrorHandlingController {
 
 
 	 public   AuthResponse fmsAuthentication(String jobType) throws Exception {
+		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
@@ -228,8 +229,13 @@ public class CommonController extends ErrorHandlingController {
 			String resultToken="";
 			Long propertyId= 0L;
 			Date expiryTime = null;
-			String redisToken =redisDAO.getValueByKey(tokenName);
-			
+			String redisToken ="";
+			try {
+			redisToken=redisDAO.getValueByKey(tokenName);
+			}catch(Exception e) {
+				commonDao.saveAPILog("fmsAuthentication","RedisGetCall" ,"Exception in getting redisToken", null);
+			}
+			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey", null);
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
 			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken(tokenName,fmsId);
 			if(externalAppProperties != null) {
@@ -264,7 +270,11 @@ public class CommonController extends ErrorHandlingController {
 					Calendar cal = Calendar.getInstance();
 					cal.add(cal.SECOND, expiryTimeSecs);						
 					commonDao.updateAuthToken(tokenName, fmsId,token,propertyId,cal.getTime(),jobType);
+					try {
 					redisDAO.setValueByKey(tokenName, token);
+					}catch(Exception e) {
+						commonDao.saveAPILog("fmsAuthentication","RedisSetCall" ,"Exception in getting redisToken", null);
+					}
 					return authResponse;
 				}
 				}
