@@ -1132,7 +1132,7 @@ public class ExternalController extends ErrorHandlingController {
 			ObjectMapper mapper = new ObjectMapper();
 			
 			payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));	
-			payrollInputData.setPayrollInputSource(null);
+			payrollInputData.setPayrollInputSource("IPCP");
 			payrollInputData.setPayrollInputType("updateBatchStatus");
 			payrollInputData.setIsErrored(0);
 			payrollInputData.setIsProcessed(0);
@@ -1458,13 +1458,21 @@ public class ExternalController extends ErrorHandlingController {
 							 		Set<String> ssnCreateI9List = new HashSet<String>();
 							 		for(PayrollInputDataDto i9CreateFormList : i9EmployeeCreateData) {
 							 			EmployeeFormDataDto onBoardingEmployeeDataDto = null;
+							 			PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
 							 			I9FormDto createI9Data = new I9FormDto(); 
 							 			PayrollInput payrollInputI9 = new PayrollInput();
 							 			onBoardingEmployeeDataDto = mapper.readValue(i9CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
 							 			createI9Data = onBoardingEmployeeDataDto.getI9FormDto();
+							 			packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
+							 			Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
 							 			payrollInputI9 = commonDao.getEntityById(PayrollInput.class, i9CreateFormList.getPayrollInputId());
-							 			ssnCreateI9List.add(createI9Data.getSsn());
-							 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+							 			String ssnI9Length = CommonUtil.nullCheck(createI9Data.getSsn()).length() < 9 ? CommonUtil.nullCheck(createI9Data.getSsn()) : createI9Data.getSsn().substring(5, 9);
+							 			if(CommonUtil.nullCheck(createI9Data.getIsSkipped()) == 1) {
+							 				batchDao.saveFileReviewLog(fileInputId, "Create I9 Employee : isSkipped"+" | "+"SSN : "+ssnI9Length+" | "+"LastName : "+createI9Data.getLastName()+" | "+"FirstName : "+createI9Data.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), createI9Data.getUpdateUser());
+							 			}else {
+							 				ssnCreateI9List.add(createI9Data.getSsn());
+								 			this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+							 			}
 							 		}
 							 		for(PayrollInputDataDto w4CreateFormList : w4EmployeeCreateData) {
 							 			EmployeeFormDataDto onBoardingEmployeeDataDto = null;
@@ -4016,17 +4024,18 @@ try {
 				 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING,user.toString());
 				 return employeeMappingDto;		
 			 }
-			 eorEmployeeId = eorEmployeeId != null ? eorEmployeeId : employeeMappingDto.getEorEmployeeId();
-			 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
-			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-			 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+			 
 			 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 			// Get the date today using Calendar object.
 			 Date today = Calendar.getInstance().getTime();
 			 String effectiveDate = df.format(today);
 			 // when eorEmpMappingDto is not null
 		 	 if(employeeMappingDto!= null ) {
-		 		 // when I9 is not null	 		
+		 		 // when I9 is not null
+		 		 eorEmployeeId = eorEmployeeId != null ? eorEmployeeId : CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeId());
+				 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+				 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+				 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 				try {
 					if(i9FormData!=null) {
 						if(i9FormData.getEmployeeStatus() == null) {
