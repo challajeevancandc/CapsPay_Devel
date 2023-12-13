@@ -153,10 +153,10 @@ FROM CapsPay.Ps_Pay_Sheet ps
 		   AND '07-01-2015' <= tcg.Work_Start_Date
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 1
-           AND sr.Effective_Date <= tcg.Work_Start_Date
+           AND psr.Effective_Date <= tcg.Work_Start_Date
 WHERE cl.Client_Id IS NOT NULL
         AND cl.Client_Id = @P_Client_Id
-      --AND ps.Eor_Employee_Id=559934
+      --AND ps.Eor_Employee_Id=1752665 --AND tch.Batch_Id=758922 
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
@@ -242,56 +242,6 @@ FROM #tempsickhourdetails t
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
            AND r.Rule_Id = t.Rule_Id
            AND t.Work_End_Date < r.rehireDate;
-
-DROP TABLE IF EXISTS #rehiredList2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Rule_Id,
-       MAX(t.Work_End_Date) AS lastWorkedDate
-INTO #rehiredList2
-FROM #tempsickhourdetails t
-    JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
-        ON sr.Sick_Time_Rule_Id = t.Rule_Id
-WHERE t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
-
-
-
-UPDATE t
-SET t.rehireDate = lastWorkedDate,
-    t.rehire = 1
-FROM #tempsickhourdetails t
-    JOIN #rehiredList2 r
-        ON r.Rule_Id = t.Rule_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Client_Id = t.Client_Id;
-
-DROP TABLE IF EXISTS #rehiredate2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Rule_Id,
-       MAX(t.rehireDate) AS rehireDate
-INTO #rehiredate2
-FROM #tempsickhourdetails t
-WHERE t.rehire = 1
-      AND t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Rule_Id;
-
-
-UPDATE t
-SET t.isDeleted = 1
-FROM #tempsickhourdetails t
-    JOIN #rehiredate2 r
-        ON r.Client_Id = t.Client_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Rule_Id = t.Rule_Id
-           AND t.Work_End_Date < r.rehireDate
-           AND t.isDeleted = 0;
 
 DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
