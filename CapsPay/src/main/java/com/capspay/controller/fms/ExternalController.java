@@ -5360,7 +5360,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 				if(e.getMessage().contains("I9-A")) {
 					noteDto.setParentTable("EOREM");
-					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+					noteDto.setParentKey(eorEmployeeId.longValue());
 					noteDto.setNote(e.getMessage());
 					noteDto.setUpdateDatetime(effectiveDate);
 					noteDto.setUpdateUser(user);
@@ -5370,7 +5370,7 @@ public class ExternalController extends ErrorHandlingController {
 					return eorEmpMappingDto;
 				}
 				noteDto.setParentTable("EOREM");
-				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+				noteDto.setParentKey(eorEmployeeId.longValue());
 				noteDto.setNote(noteMsg);
 				noteDto.setUpdateDatetime(effectiveDate);
 				noteDto.setUpdateUser(user);
@@ -5440,7 +5440,7 @@ public class ExternalController extends ErrorHandlingController {
 					return eorEmpMappingDto;
 				}else if(e.getMessage().contains("W4-A")) {
 					noteDto.setParentTable("EOREM");
-					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+					noteDto.setParentKey(eorEmployeeId.longValue());
 					noteDto.setNote(e.getMessage());
 					noteDto.setUpdateDatetime(effectiveDate);
 					noteDto.setUpdateUser(user);
@@ -5453,7 +5453,7 @@ public class ExternalController extends ErrorHandlingController {
 					return eorEmpMappingDto;
 				}
 				noteDto.setParentTable("EOREM");
-				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+				noteDto.setParentKey(eorEmployeeId.longValue());
 				noteDto.setNote(noteMsg);
 				noteDto.setUpdateDatetime(effectiveDate);
 				noteDto.setUpdateUser(user);
