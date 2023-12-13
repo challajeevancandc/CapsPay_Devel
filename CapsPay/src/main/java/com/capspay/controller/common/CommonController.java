@@ -223,7 +223,7 @@ public class CommonController extends ErrorHandlingController {
 		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
-			AuthResponse authResponse = null;
+			AuthResponse authResponse = new AuthResponse();
 			Integer fmsId=SourceUtil.getValueBySource("FMS");
 			String tokenName=SourceUtil.getSourceByValue(-1);
 			String resultToken="";
