@@ -1185,10 +1185,8 @@ checkTimeBefore5pm : function(dt) {
 			async : false,
 			params : paramsObject,
 			success : function(conn, response, options, eOpts) {
-				console.log("Last login date time updated");
 			},
 			failure : function(conn, response, options, eOpts) {
-				console.log("Last login date time updated fail");
 			}
 		});
 	}
