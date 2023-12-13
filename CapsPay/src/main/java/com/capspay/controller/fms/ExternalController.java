@@ -5285,18 +5285,18 @@ public class ExternalController extends ErrorHandlingController {
 			 employeeMappingDto.setExceptionMessage(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
 			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING,user.toString());
 			 return employeeMappingDto;		
-		 }
-		 eorEmployeeId = eorEmployeeId != null ? eorEmployeeId : CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeId());
-		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
-		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-		 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+		 }		 
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 		// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
 		 // when eorEmpMappingDto is not null
 	 	 if(employeeMappingDto!= null ) {
-	 		 // when I9 is not null	 		
+	 		 // when I9 is not null
+	 		 eorEmployeeId = eorEmployeeId != null ? eorEmployeeId : CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeId());
+			 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+			 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 			try {
 				if(i9FormData!=null) {
 					if(CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
