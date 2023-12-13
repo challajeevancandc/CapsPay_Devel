@@ -235,13 +235,14 @@ public class CommonController extends ErrorHandlingController {
 			}catch(Exception e) {
 				commonDao.saveAPILog("fmsAuthentication","RedisGetCall" ,"Exception in getting redisToken", null);
 			}
-			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey", null);
+			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey - "+redisToken, null);
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
 			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken(tokenName,fmsId);
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
 				expiryTime= externalAppProperties.getExpiryDateTime();
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
 			}
 			Date date = new Date();
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
@@ -288,11 +289,12 @@ public class CommonController extends ErrorHandlingController {
 				throw e;
 			}
 			} else {
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
 				authResponse.setAccessToken(resultToken);
 				return authResponse;
 			}
 			}else{
-				commonDao.saveAPILog(tokenName,jobType ,"redis Token"+redisToken.substring(0,10), null);
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties redisToken - "+redisToken, null);
 				authResponse.setAccessToken(redisToken);
 				return authResponse;
 			}
