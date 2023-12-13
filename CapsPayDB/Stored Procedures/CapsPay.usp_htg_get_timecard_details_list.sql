@@ -9,7 +9,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id   BIGINT,
                                                                @P_Batch_Id BIGINT
 WITH RECOMPILE
-AS
+AS                                                           
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -18,7 +18,7 @@ AS
           IF @P_Tch_Id = 0
              AND @P_Batch_Id = 0
             RETURN;
-
+			
           -----Results
           SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
@@ -36,8 +36,8 @@ AS
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
                           COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
-                          ISNULL(cl_emp.last_name,tch.last_name) AS lastName,
-                          ISNULL(cl_emp.first_name,tch.first_name) AS firstName,
+                          COALESCE(mas.last_name,cl_emp.last_name,tch.last_name) AS lastName,
+                          COALESCE(mas.First_name,cl_emp.first_name,tch.first_name) AS firstName,
                           ISNULL(cl_emp.ssn,tch.ssn) AS ssn,
                           emp_type.employee_type AS employeeTypeName,
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
@@ -272,7 +272,7 @@ AS
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
-                          tch.eor_employee_id AS eorEmployeeId,
+                          COALESCE(tch.Eor_Employee_Id,cl_emp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
@@ -364,8 +364,9 @@ AS
                 ON tch_txt.Parent_Key = tch.Timecard_Header_Id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = ISNULL(tch.Eor_Employee_Id,emp.eor_employee_id)
                                                          AND emp.is_deleted = 0
+		  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master mas ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND mas.Is_Deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
@@ -423,8 +424,8 @@ AS
                                                                                 AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                 iscale_rate.effective_date DESC)))
-     UNION ALL
+                                                                 iscale_rate.effective_date DESC)))																 
+     UNION ALL	
 SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
                           tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
@@ -441,8 +442,8 @@ SELECT          DISTINCT
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
                           COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
-                          ISNULL(cl_emp.last_name,tch.last_name) AS lastName,
-                          ISNULL(cl_emp.first_name,tch.first_name) AS firstName,
+                          COALESCE(mas.last_name,cl_emp.last_name,tch.last_name) AS lastName,
+                          COALESCE(mas.First_name,cl_emp.first_name,tch.first_name) AS firstName,
                           ISNULL(cl_emp.ssn,tch.ssn) AS ssn,
                           emp_type.employee_type AS employeeTypeName,
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
@@ -677,7 +678,7 @@ SELECT          DISTINCT
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
-                          tch.eor_employee_id AS eorEmployeeId,
+                          COALESCE(tch.Eor_Employee_Id,cl_emp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
@@ -755,8 +756,9 @@ SELECT          DISTINCT
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = ISNULL(tch.Eor_Employee_Id,emp.eor_employee_id)
                                                          AND emp.is_deleted = 0
+		     LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master mas ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND mas.Is_Deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
@@ -814,7 +816,7 @@ SELECT          DISTINCT
                                                                                 AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                 iscale_rate.effective_date DESC)))
+                                                                 iscale_rate.effective_date DESC)))																
       END TRY
 
       BEGIN CATCH
