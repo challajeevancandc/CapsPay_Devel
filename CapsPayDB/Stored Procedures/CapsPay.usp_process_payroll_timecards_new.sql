@@ -596,8 +596,8 @@ BEGIN
                 eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
                 ssn VARCHAR(20) '$.Code'
             );
-
-
+	
+			
         /*****eor id mapping******************************************************/
 
 
@@ -622,7 +622,7 @@ BEGIN
         WHERE proj.Is_Deleted = 0
               AND tc.clientId IS NULL
               AND eorId IS NULL;
-
+			 			
         UPDATE tc
         SET tc.ssn = empm.SSN,
             tc.isMaskSSN = 0,
@@ -645,9 +645,7 @@ BEGIN
                        tc.ssn IS NULL
                        OR tc.isMaskSSN = 1
                    );
-
-
-
+				  
 
         UPDATE tc
         SET tc.ssn = cl_emp.Ssn,
@@ -1519,11 +1517,11 @@ BEGIN
         WHERE tc.clientId = cl_emp.Client_Id
               AND tc.employeeId IS NULL;
 
-
+			
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id)
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
@@ -1539,7 +1537,7 @@ BEGIN
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id)
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee cl_emp
                 ON tc.clientId = cl_emp.Client_Id
@@ -1564,7 +1562,7 @@ BEGIN
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id,
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id),
             tc.employeeId = cl_emp.Employee_Id,
             tc.firstName = cl_emp.First_Name,
             tc.lastName = cl_emp.Last_Name,
@@ -1647,7 +1645,7 @@ BEGIN
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id,
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id),
             tc.employeeId = cl_emp.Employee_Id,
             tc.firstName = cl_emp.First_Name,
             tc.lastName = cl_emp.Last_Name,
@@ -1732,7 +1730,7 @@ BEGIN
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Client Employee SSN is masked;'),
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id,
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id),
             tc.employeeId = cl_emp.Employee_Id,
             tc.firstName = cl_emp.First_Name,
             tc.lastName = cl_emp.Last_Name,
@@ -1806,7 +1804,7 @@ BEGIN
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Client Employee SSN is masked;'),
-            tc.eorEmployeeId = cl_emp.Eor_Employee_Id,
+            tc.eorEmployeeId = ISNULL(tc.eorEmployeeId,cl_emp.Eor_Employee_Id),
             tc.employeeId = cl_emp.Employee_Id,
             tc.firstName = cl_emp.First_Name,
             tc.lastName = cl_emp.Last_Name,
@@ -1879,7 +1877,7 @@ BEGIN
                    )
                    AND cl_emp.Is_Deleted = 0
         WHERE tc.employeeId IS NULL;
-
+					
         DROP TABLE IF EXISTS #defaultUnions;
 
         SELECT DISTINCT
@@ -1900,7 +1898,7 @@ BEGIN
         INTO #defaultUnions
         FROM #timecard_details tc
             INNER JOIN CapsPay.Cl_Project_Location projloc
-                ON (
+				ON (
                        projloc.Zip = tc.zipCode
                        OR LEFT(projloc.Zip, 5) = tc.zipCode
                    )
@@ -2063,7 +2061,7 @@ BEGIN
                 ON tc.unionId = aul.Union_Id
         WHERE tc.unionLocalId IS NULL;
 
-
+	
         UPDATE tc
         SET tc.occupationId = occ.Occupation_Id
         FROM #timecard_details tc
@@ -2155,14 +2153,14 @@ BEGIN
                 ON tc.occupationCode = defschedocc.Occ_Code
         WHERE contractUnionScheduleOccupationId IS NULL;
 
-        UPDATE tc
-        SET tc.isErrored = 1,
-            tc.defaultMsgs = CONCAT(
-                                       defaultMsgs,
-                                       'There is no occupation mapping for given project employee and occupation code; '
-                                   )
-        FROM #timecard_details tc
-        WHERE tc.occupationId IS NULL;
+        --UPDATE tc
+        --SET tc.isErrored = 1,
+        --    tc.defaultMsgs = CONCAT(
+        --                               defaultMsgs,
+        --                               'There is no occupation mapping for given project employee and occupation code; '
+        --                           )
+        --FROM #timecard_details tc
+        --WHERE tc.occupationId IS NULL;
 
         UPDATE tc
         SET tc.isErrored = 1,
@@ -2479,10 +2477,10 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             JOIN CapsPay.Em_Occupation OCC
                 ON OCC.Project_Employee_Id = tc.projectEmployeeId
                    AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
-                   AND OCC.Is_Deleted = 0;
+                   AND OCC.Is_Deleted = 0;						
 
         BEGIN TRY
-            BEGIN TRANSACTION timecard;
+        BEGIN TRANSACTION timecard;
 
             INSERT INTO CapsPay.Tc_Timecard_Header
             (
@@ -2649,7 +2647,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                      Project_Employee_Id,
                      Start_Of_Week,
                      Tc_Automation_Tracking_Id;
-
+					   
             UPDATE tch
             SET tch.Location_Id = tk.locationId,
                 tch.Project_Location_Id = tk.projectLocationID,
@@ -2695,19 +2693,20 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 
 				UPDATE tc
 			SET tc.timecardHeaderId = tch.Timecard_Header_Id
-			FROM #timecard_details tc
+		FROM #timecard_details tc
 			    JOIN CapsPay.Tc_Timecard_Header tch
-			        ON COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID, tc.locationId) = COALESCE(
+				ON tch.Eor_Employee_Id = tc.EorEmployeeId
+				and COALESCE(tc.ssn,tc.projectEmployeeId) = COALESCE(tch.SSN,tch.Project_Employee_Id)
+			        AND	 COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID, tc.locationId) = COALESCE(
 			                                                                                                         tch.Tc_Automation_Tracking_Id,
 			                                                                                                         tch.Temp_Id,
 			                                                                                                         tch.Project_Location_Id,
 			                                                                                                         tch.Location_Id
 			                                                                                                     )
 			           AND tch.Is_Deleted = 0
-			           AND COALESCE(tc.projectEmployeeId, tc.ssn) = COALESCE(tch.Project_Employee_Id, tch.SSN)
 			WHERE tch.Batch_Id = @P_Batch_Id
 			      AND tc.timecardHeaderId IS NULL;
-		
+	
 					UPDATE tc
 			SET tc.timecardDayId = tcd.Timecard_Day_Id
 			FROM #timecard_details tc
