@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.eor.TaxPaymentDto;
 import com.capspay.dto.system.TaxStatesDto;
 import com.capspay.service.system.TaxStatesService;
 import com.fasterxml.jackson.core.type.TypeReference;

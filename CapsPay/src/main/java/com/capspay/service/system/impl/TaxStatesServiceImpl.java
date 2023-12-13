@@ -6,8 +6,6 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.model.common.State;
-import com.capspay.model.system.Location;
-import com.capspay.model.system.TaxStates;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.system.TaxStatesDao;
-import com.capspay.dto.eor.TaxPaymentDto;
 import com.capspay.dto.system.TaxStatesDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 

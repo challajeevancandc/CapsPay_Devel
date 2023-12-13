@@ -7,7 +7,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.model.common.State;
-import com.capspay.model.system.TaxStates;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Repository;
 
 
 @Repository
-
 public class TaxStatesDaoImpl implements TaxStatesDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(TaxStatesDaoImpl.class);
