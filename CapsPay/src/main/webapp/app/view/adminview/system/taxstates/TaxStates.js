@@ -33,12 +33,6 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStates', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'Update Count',
-			dataIndex : 'updateCount',
-			minWidth : 100,
-			flex : 1,
-			hidden : true
-		}, {
 			text : 'State Code',
 			dataIndex : 'state',
 			minWidth : 200,
@@ -63,20 +57,20 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStates', {
 			flex : 1,
 			filterField : true
 		}, {
-			text : 'Non discretionary',
+			text : 'Nondiscretionary',
 			dataIndex : 'isNondiscretionary',
 			hidden : true,
 			minWidth : 200,
 			flex : 1,
 			filterField : true
 		}, {
-			text : 'Affects MPRule',
+			text : 'Affects MP Rule',
 			dataIndex : 'isAffectsMpRule',
 			hidden : true,
 			minWidth : 100,
 			flex : 1
 		}, {
-			text : 'Affects OTRule',
+			text : 'Affects OT Rule',
 			dataIndex : 'isAffectsOTRule',
 			hidden : true,
 			minWidth : 100,
