@@ -69,7 +69,7 @@ SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -80,7 +80,7 @@ SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -90,7 +90,7 @@ SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * psr.Accrual_Rate) = 0,
                               0,
                               IIF(psr.Accrual_Min_Hours > 0,
@@ -103,7 +103,7 @@ SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -124,6 +124,9 @@ FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
+   JOIN CapsPay.Pr_Pay_Type pt 
+   ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+   AND pt.Is_Deleted=0
     JOIN CapsPay.Pa_Batch pb
         ON pb.Batch_Id = tch.Batch_Id
            AND pb.Is_Deleted = 0
@@ -160,7 +163,7 @@ WHERE cl.Client_Id IS NOT NULL
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+          pt.Is_Sicktime_Accrual = 1
           OR tcg.Is_Sick_Pay = 1
       )
         AND sr.Rule_Id = @P_Rule_Id;
