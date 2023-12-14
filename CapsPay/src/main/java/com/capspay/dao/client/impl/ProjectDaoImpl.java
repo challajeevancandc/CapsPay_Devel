@@ -250,7 +250,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatus(Integer projectId, int status) {
-		logger.info("updateStudioPlusOrgStatus with projectId"+projectId);
+		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatus");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("status", status);

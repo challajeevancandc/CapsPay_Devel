@@ -67,9 +67,6 @@ public class StudioPlusOrganizationService {
 	
 	@Autowired
 	CommonDao commonDao;
-	
-	@Autowired
-	GraphQLUtil grphUtil;
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -96,22 +93,20 @@ public class StudioPlusOrganizationService {
 			commonDao.saveAPILog(methodName, "Studio", "Request Params "+varString, CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 		
 			//Call create organization API
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);				
+				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);
+				////System.out.println(response);
 				String	errMsg = gSon.toJson(createOrgResponse.getErrors());
-				String	response = gSon.toJson(createOrgResponse.getData());
 				if(createOrgResponse.getErrors()!= null) {
-					commonDao.saveAPILog(methodName, "Studio", "Error Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-				} 
-				else {
-					  commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+response,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+"")); 
-			    }
-					 
+						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				}
+				//System.out.println(response);
+
 				return createOrgResponse;
 			}else {
 				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
@@ -184,7 +179,7 @@ public class StudioPlusOrganizationService {
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 
 			//Call file Upload API
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
@@ -301,7 +296,7 @@ public class StudioPlusOrganizationService {
 			varString = "{\"input\":"+varString+"}";
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
 					token, environment.getProperty("STUDIO_PLUS_URL"));
 			
 			if(entity != null) {
