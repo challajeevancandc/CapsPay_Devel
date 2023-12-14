@@ -1174,6 +1174,7 @@ public class ExternalController extends ErrorHandlingController {
 							 	List<PayrollInputDataDto> w9EmployeeUpdateData = batchDao.getW9DataForUpdateRequest(batchId);
 							 	
 							 	Set<String> ssnList = new HashSet<String>();
+							 	Set<String> w9SSNList = new HashSet<String>();
 							 	// W9 Create and I9 Create
 							 	if(!w9EmployeeCreateData.isEmpty()&& !i9EmployeeCreateData.isEmpty()) {
 							 		for(PayrollInputDataDto i9CreateFormList : i9EmployeeCreateData) {
@@ -1202,6 +1203,7 @@ public class ExternalController extends ErrorHandlingController {
 										 		}
 										 		if(i9FormData.getSsn().equals(w9FormData.getSsn())) {
 									 				ssnList.add(i9FormData.getSsn());
+									 				w9SSNList.add(i9FormData.getSsn().substring(5, 9));
 										 			String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 										 			if(w9SSNCheck.isEmpty()) {
 										 				if(!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
@@ -1221,23 +1223,20 @@ public class ExternalController extends ErrorHandlingController {
 							 				}
 							 			}
 							 		 }
-							 		// Checking CORP mismatch employee
-								 	for(String ssn : ssnList) {
-								 		String checkSSN = ssn.substring(5, 9);
-								 		for(PayrollInputDataDto w9CreateFormList : w9EmployeeCreateData) {							 					
-							 				EmployeeFormDataDto onBoardingEmployeeDataDto1 = null;
-							 				PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
-							 				W9FormDto w9FormData = new W9FormDto();
-									 		onBoardingEmployeeDataDto1 = mapper.readValue(w9CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
-									 		w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
-									 		packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
-									 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
-									 		String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
-								 			if(!checkSSN.equals(ssnW9Length)) {
-								 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : SSN is mismatch"+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-									 		}
-								 		}
-					 				}
+							 		// Checking CORP mismatch employee							 		
+							 		for(PayrollInputDataDto w9CreateFormList : w9EmployeeCreateData) {
+						 				EmployeeFormDataDto onBoardingEmployeeDataDto1 = null;
+						 				PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
+						 				W9FormDto w9FormData = new W9FormDto();
+								 		onBoardingEmployeeDataDto1 = mapper.readValue(w9CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
+								 		w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
+								 		packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
+								 		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), batchId);
+								 		String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+							 			if(!w9SSNList.contains(ssnW9Length)) {
+							 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : SSN is mismatch"+" | "+"SSN : "+ssnW9Length+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+								 		}	
+							 		}
 								 	// Creating I9 Employee
 							 		for(PayrollInputDataDto i9CreateFormList : i9EmployeeCreateData) {
 							 			EmployeeFormDataDto onBoardingEmployeeDataDto = null;
