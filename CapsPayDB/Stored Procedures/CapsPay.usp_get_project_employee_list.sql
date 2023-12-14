@@ -60,7 +60,8 @@ BEGIN
                clemp.First_Name AS firstName,
                clemp.Last_Name AS lastName,
                emp.Employee_Type_Id AS employeeTypeId,
-               projemp.Project_Id AS projectId
+               projemp.Project_Id AS projectId,
+               MAX(ps.Pay_Date) AS lastPayDate
         FROM CapsPay.Em_Project_Employee projemp
             JOIN CapsPay.Em_Employee clemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -71,6 +72,9 @@ BEGIN
             LEFT JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id
                    AND emp.Is_Deleted = 0
+            JOIN CapsPay.Ps_Pay_Sheet ps
+                ON ps.Eor_Employee_Id = clemp.Eor_Employee_Id
+                   AND ps.Is_Deleted = 0
         WHERE projemp.Is_Deleted = 0
               AND cl.Client_Id = @P_Client_Id
               AND
@@ -104,7 +108,14 @@ BEGIN
                          @k = 0
                          OR (clemp.Ssn = @P_Ssn)
                      )
-              );
+              )
+        GROUP BY RIGHT(clemp.Ssn, 4),
+                 clemp.Eor_Employee_Id,
+                 cl.Eor_Id,
+                 clemp.First_Name,
+                 clemp.Last_Name,
+                 emp.Employee_Type_Id,
+                 projemp.Project_Id;
 
     END TRY
     BEGIN CATCH
