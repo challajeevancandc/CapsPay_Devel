@@ -1406,9 +1406,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
 
-			//To get state minimum call hours for the timecard
-			getStateMinCallHours(tch);
-		
+
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
 		// Delete messages 
@@ -2677,16 +2675,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" for given reason:- "+e.getMessage(),null);
 			return emailStatus;
 		}
-	}
-
-	@Override
-	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
-		crewTimecardDao.crewcardCalculationWithPresumedSalary(timecardHeaderId); 			
-	}
-
-	private void getStateMinCallHours(CrewTimecardHeaderDto crewTimecardDto) {
-		BigDecimal stateMinCallhours = crewTimecardDao.getStateminCallhours(crewTimecardDto.getUnionLocalId(), crewTimecardDto.getLocationId(), crewTimecardDto.getStartOfWeek());
-		crewTimecardDto.setStateMinCallHours(stateMinCallhours);
 	}
 
 

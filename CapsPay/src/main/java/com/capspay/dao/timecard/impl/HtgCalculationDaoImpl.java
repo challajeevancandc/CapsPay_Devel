@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -259,4 +260,17 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		String expenses = sessionTemplate.selectOne("htgCalculationSqlMap.checkExpenseDefinitionActiveorNot", expenseDefinitionId);
 		return expenses;
 	}
+
+	public BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate) {
+		logger.info("CrewTimecardDaoImpl -> getStateminCallhours");
+		BigDecimal stateMinCallhours = BigDecimal.valueOf(0.0);
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("unionLocalId", unionLocalId);
+		params.put("locationId", locationId);
+		params.put("workDate", workDate);
+
+		stateMinCallhours = sessionTemplate.selectOne("htgCalculationSqlMap.getStateminCallhours", params);
+		return CommonUtil.nullCheck(stateMinCallhours);
+	}
+
 }

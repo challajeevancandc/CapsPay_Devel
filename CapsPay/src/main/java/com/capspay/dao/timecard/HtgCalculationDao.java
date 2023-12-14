@@ -98,4 +98,7 @@ public interface HtgCalculationDao {
 	String checkExpensesActiveorNot(Long timecardHeaderId);
 	
 	String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId);
+	
+	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate);
+
 }

@@ -64,8 +64,6 @@ public interface CrewTimecardDao {
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 
-	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String paymentDate);
-
 	
 	
 }
