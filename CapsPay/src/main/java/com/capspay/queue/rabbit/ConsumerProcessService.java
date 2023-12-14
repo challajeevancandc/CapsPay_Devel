@@ -171,7 +171,7 @@ public class ConsumerProcessService {
 		Long invGroupId=0L;
 		Long payrollInputId = 0L;
 		String updatedUser =null;
-		Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
+		Integer userId = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 			PreInvoiceBatchDataVO preInvoiceData = mapper.readValue(messageStr, PreInvoiceBatchDataVO.class);
 			invGroupId = preInvoiceData.getResult().getInvoiceGroupId();	
