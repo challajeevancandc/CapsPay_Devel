@@ -38,7 +38,7 @@ WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
 		   isFinalized BIT, 
 		   payDate DATE, 
 		   isAutoMode VARCHAR(1),
-		   approvalStatus BIT, 
+		   approvalStatus TINYINT, 
 		   checkPrintDate DATE, 
 		   bankId INT, 
 		   officeId INT,
