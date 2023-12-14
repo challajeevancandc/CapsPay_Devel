@@ -278,7 +278,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							if (prevEorEmployeeId != paymentData.getEorEmployeeId() || prevAdjustmentType.equalsIgnoreCase(ADJUSTMENT_TYPE_WRONG_EMPLOYEE)) {
 								// Moving across EOR Employees
 								voidedReturnedNet = voidedReturnedNet.add(paymentData.getEmployeeVoidedNet());
-							} else if (paymentData.getEmployeeVoidedNet().compareTo(BigDecimal.ZERO) < 0 && net.compareTo(BigDecimal.ZERO) > 0) {
+							} else if (paymentData.getEmployeeVoidedNet().compareTo(BigDecimal.ZERO) < 0) {
 								net = net.subtract(paymentData.getEmployeeVoidedNet());
 							}
 						} else if (paymentData.getRowType() == 5) {
@@ -569,12 +569,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				// Insert Calculated Payment
         				checkForPayments(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevPaySheetId, prevIsPayExpenseSepCheck, net, updateUser, isFinalized);
         			} else if (net.compareTo(BigDecimal.ZERO) < 0 && !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
-        				String errMsg = isTaxOverride == 1 ? "reduce Deduction(s)/Tax Override(s) for Invoice Group" : "reduce Deduction(s) for Invoice Group";
-						gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
-								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
-        				
-        				return false;
-        			} else if (net.compareTo(BigDecimal.ZERO) < 0 ) {
         				String errMsg = isTaxOverride == 1 ? "reduce Deduction(s)/Tax Override(s) for Invoice Group" : "reduce Deduction(s) for Invoice Group";
 						gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
 								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
