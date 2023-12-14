@@ -272,7 +272,7 @@ public class ConsumerProcessService {
 		Long batchId = null;
 		Long payrolInptId = 0L;
 		String updatedUser =null;
-		Integer user = Integer.parseInt(environment.getProperty("IPCP_USER"));
+		Integer user = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type == null) {
 			throw new Exception("Queue Type is Empty/Null");
 		} 
@@ -410,7 +410,7 @@ public class ConsumerProcessService {
 					//logger.debug("Porcess start for TC creation");
 					commonDao.saveAPILog(methodName, "TIMECARD", "Porcess start for TC creation", null);
 					Long payrolInputId = Long.parseLong(messageData.trim());
-					Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
+					Integer userId = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 					try {
 						if(payrolInputId!=null && payrolInputId>0) {
 							commonDao.saveAPILog(methodName, "TIMECARD", "Creating batch for Json on"+payrolInputId ,null);
