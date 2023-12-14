@@ -266,6 +266,9 @@ public class Project implements Serializable {
 	 */
 	 @Column(name = "Estimated_Wrap_Date")
 	 private Date estimatedWrapDate;
+
+	 @Column(name = "Is_Use_Nondiscretionary_Paycodes")
+	 private Integer isUseNondiscretionaryPaycodes;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -918,5 +921,11 @@ public class Project implements Serializable {
 		this.estimatedWrapDate = estimatedWrapDate;
 	}
 
-	
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }
