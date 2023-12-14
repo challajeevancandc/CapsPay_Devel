@@ -233,7 +233,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 								net = net.subtract(paymentData.getEmployeeDeductions());
 								deductions = deductions.add(paymentData.getEmployeeDeductions());
 										
-							} else if(paymentData.getIsZeroNet() == 1 && net.compareTo(BigDecimal.ZERO) > 0){
+							} else {
 								// Zero net deductions
 								zeroNetDeduction = true;
 								prevNetZeroTimecardHeaderId = paymentData.getTimecardHeaderId();
