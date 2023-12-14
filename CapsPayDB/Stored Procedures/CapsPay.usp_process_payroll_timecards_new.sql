@@ -148,6 +148,7 @@ BEGIN
                 DEFAULT ((GETDATE())),
             updatedBy INT,
             timecardTrackingId VARCHAR(300) NULL,
+			timecardDayTrackingId VARCHAR(300) NULL,
             zipCode VARCHAR(20) NULL,
             tcDocumentPageNumbers VARCHAR(20),
             defaultMsgs VARCHAR(8000) NULL,
@@ -269,6 +270,7 @@ BEGIN
             updatedOn,
             updatedBy,
             timecardTrackingId,
+			timecardDayTrackingId,
             zipCode,
             tcDocumentPageNumbers,
             jobTitle,
@@ -388,6 +390,7 @@ BEGIN
                GETDATE() AS updatedOn,
                ISNULL(@updateUser, @P_User_Id) AS updatedBy,
                timecardTrackingId,
+			   timecardDayTrackingId,
                NULL AS zipCode,
                tcDocumentPageNumbers,
                jobtitle AS jobTitle,
@@ -480,6 +483,7 @@ BEGIN
             WITH
             (
                 timecardDetailsTimecardDayId INT '$.timecardDayId',
+				timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
                 timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
                 timecardDetailsGridDate VARCHAR(50) '$.gridDate',
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
@@ -599,10 +603,10 @@ BEGIN
 
 			
         /*****eor id mapping******************************************************/
+		
 
 	
 
-	
         UPDATE tc
         SET tc.eorId = cl.Eor_Id
         FROM #timecard_details tc
@@ -1372,24 +1376,7 @@ BEGIN
                 ON tc.batchId = pb.Batch_Id;
 
         UPDATE tc
-        SET tc.projectLocationID = ISNULL(tc.projectLocationID, projloc.Project_Location_Id),
-            tc.locationId = projloc.Location_Id,
-            tc.geocode = projloc.Geocode,
-            tc.locationCode = loc.Loc_Code
-        FROM #timecard_details tc
-            JOIN CapsPay.Cl_Project_Location projloc
-                ON tc.projectId = projloc.Project_Id
-                   AND projloc.Is_Deleted = 0
-            JOIN CapsPay.Su_Location loc
-                ON loc.Location_Id = projloc.Location_Id
-                   AND loc.Is_Deleted = 0
-        WHERE (
-                  projloc.Zip = tc.zipCode
-                  OR LEFT(projloc.Zip, 5) = tc.zipCode
-              );
-
-        UPDATE tc
-        SET tc.projectLocationID = ISNULL(tc.projectLocationID, projloc.Project_Location_Id)
+        SET tc.projectLocationID =  ISNULL(tc.projectLocationID,projloc.Project_Location_Id)
         FROM #timecard_details tc
             JOIN CapsPay.Cl_Project_Location projloc
                 ON tc.projectId = projloc.Project_Id
@@ -1413,7 +1400,6 @@ BEGIN
             JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = projloc.Location_Id
                    AND loc.Is_Deleted = 0
-        WHERE  tc.projectLocationID IS NOT NULL;
 
         UPDATE tc
         SET tc.batchStatus = pb.Batch_Status,
@@ -2491,8 +2477,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             JOIN CapsPay.Em_Occupation OCC
                 ON OCC.Project_Employee_Id = tc.projectEmployeeId
                    AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
-                   AND OCC.Is_Deleted = 0;						
-
+                   AND OCC.Is_Deleted = 0;		
+				   
         BEGIN TRY
         BEGIN TRANSACTION timecard;
 
@@ -2719,16 +2705,16 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			                                                                                                     )
 			           AND tch.Is_Deleted = 0
 			WHERE tch.Batch_Id = @P_Batch_Id
-			      AND tc.timecardHeaderId IS NULL;
+			      AND tc.timecardHeaderId IS NULL;				
 	
-					UPDATE tc
-			SET tc.timecardDayId = tcd.Timecard_Day_Id
-			FROM #timecard_details tc
-			    JOIN CapsPay.Tc_Timecard_Day tcd
-			        ON tc.timecardHeaderId = tcd.Timecard_Header_Id
-			           AND tcd.G_Date = tc.gridDate
-			           AND tcd.Is_Deleted = 0
-			WHERE tc.timecardHeaderId IS NOT NULL;
+			--		UPDATE tc
+			--SET tc.timecardDayId = tcd.Timecard_Day_Id
+			--FROM #timecard_details tc
+			--    JOIN CapsPay.Tc_Timecard_Day tcd
+			--        ON tc.timecardHeaderId = tcd.Timecard_Header_Id
+			--           AND tcd.G_Date = tc.gridDate
+			--           AND tcd.Is_Deleted = 0
+			--WHERE tc.timecardHeaderId IS NOT NULL;
 
             INSERT INTO CapsPay.Tc_Timecard_Day
             (
@@ -3018,7 +3004,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                        AND tch.Batch_Id = @P_Batch_Id
                        AND tc.gridDate IS NOT NULL
             WHERE tc.timecardDayId IS NULL;
-
+				
             UPDATE tcd
             SET tcd.Timecard_Header_Id = tk.timecardHeaderId,
                 tcd.G_Grid_Index = tk.gridIndex,
@@ -3035,12 +3021,18 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.Location_Id = tk.locationId,
                 tcd.Project_Location_Id = tk.projectLocationID,
                 tcd.Occupation_Id = tk.occupationId,
+				tcd.Schedule_Occupation_Id = tk.contractUnionScheduleOccupationId,
                 tcd.G_Date = tk.gridDate,
                 tcd.G_Day_Of_Week = tk.gridIndex,
+				tcd.Work_Status = tk.workStatus,
                 tcd.Pay_Rate = Dayrate,
                 tcd.Hourly_Pay_Rate = hourlyPayRate,
                 tcd.Hourly_Ot_Rate = hourlyOTRate,
                 tcd.G_Guarantee_Hours = guaranteeHours,
+				tcd.G_Is_Apply_Grace_Period_1 = tk.isApplyGracePeriod1,
+				tcd.G_Is_Apply_Grace_Period_2 = tk.isApplyGracePeriod2,
+				tcd.G_Is_Apply_Wrap_Period = tk.isApplyWrapPeriod,
+				tcd.G_Is_Walking_M1 = tk.isWalkingMeal1,
                 tcd.G_Time_In = mTimeIn,
                 tcd.G_Is_Ndb = isNdb,
                 tcd.G_Time_Ndb_In = tk.mNDBTimeIn,
@@ -3052,24 +3044,24 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.G_Time_Out = tk.mTimeOut,
                 tcd.Is_Deleted = tk.isdeleted,
                 tcd.Update_Count = tk.updateCount,
-                tcd.Updated_On = tk.updatedOn,
+                tcd.Updated_On = GETDATE(),
                 tcd.Updated_By = tk.updatedBy,
-                tcd.Temp_Id = tk.tempId
+                tcd.Temp_Id = TRY_CONVERT(INT,ISNULL(tk.timecardDayTrackingId,tempId))
             FROM #timecard_details tk
                 JOIN CapsPay.Tc_Timecard_Day tcd
                     ON tcd.Timecard_Header_Id= tk.timecardHeaderId
+					AND tcd.Timecard_Day_Id = tk.timecardDayId
                        AND tcd.Is_Deleted = 0
-                       AND tk.gridDate IS NOT NULL
             WHERE tk.timecardDayId IS NOT NULL;
 
-            COMMIT TRANSACTION timecard;
+           COMMIT TRANSACTION timecard;
 
         END TRY
         BEGIN CATCH
-            ROLLBACK TRANSACTION timecard;
-            THROW;
+          ROLLBACK TRANSACTION timecard;
+         THROW;
         END CATCH;
-       
+      
 
         UPDATE tc
         SET tc.timecardDayId = tcd.Timecard_Day_Id
@@ -3079,7 +3071,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND tc.gridDate = tcd.G_Date
                    AND tcd.Is_Deleted = 0
 				   where tc.timecardDayId is null;
-
+				 
 
         UPDATE tce
         SET tce.timecardHeaderId = tc.timecardHeaderId
