@@ -409,7 +409,12 @@ BEGIN
         SET @m = @m + 1;
 
     END;
-
+	UPDATE t 
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id
+			 FROM #emp_list t
+			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0
         SELECT DISTINCT 
 			   emp.ssn  AS ssn,
                emp.lastName,
