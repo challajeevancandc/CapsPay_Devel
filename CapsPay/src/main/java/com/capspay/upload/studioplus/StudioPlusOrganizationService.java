@@ -68,8 +68,8 @@ public class StudioPlusOrganizationService {
 	@Autowired
 	CommonDao commonDao;
 	
-	@Autowired
-	GraphQLUtil grphUtil;
+	GraphQLUtil graphQLUtil =new GraphQLUtil();
+	
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -96,7 +96,7 @@ public class StudioPlusOrganizationService {
 			commonDao.saveAPILog(methodName, "Studio", "Request Params "+varString, CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 		
 			//Call create organization API
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
+			HttpEntity entity = graphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
@@ -184,7 +184,7 @@ public class StudioPlusOrganizationService {
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 
 			//Call file Upload API
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
+			HttpEntity entity = graphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
@@ -301,7 +301,7 @@ public class StudioPlusOrganizationService {
 			varString = "{\"input\":"+varString+"}";
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
+			HttpEntity entity = graphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
 					token, environment.getProperty("STUDIO_PLUS_URL"));
 			
 			if(entity != null) {
