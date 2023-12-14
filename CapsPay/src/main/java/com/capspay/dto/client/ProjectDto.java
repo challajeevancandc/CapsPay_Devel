@@ -168,6 +168,9 @@ public class ProjectDto implements Serializable {
 	private List<LocationDto> projectLocationList;
 	private Integer eorId;
 
+
+	private Integer isUseNondiscretionaryPaycodes;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1296,4 +1299,12 @@ public class ProjectDto implements Serializable {
 		this.eorId = eorId;
 	}
 	
+
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

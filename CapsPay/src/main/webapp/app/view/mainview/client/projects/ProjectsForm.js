@@ -830,6 +830,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'costGroupCmb',
 				name : 'costGroupId'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Use nondiscretionary paycodes for MP and OT rules',
+				labelWidth : 280,
+				maxWidth : 220,
+				inputValue : 1,
+				uncheckedValue : 0,
+				checked : true,
+				width : '20%',
+				margin : '0 0 0 10',
+				reference : 'isUseNondiscretionaryPaycodes',
+				name : 'isUseNondiscretionaryPaycodes'
 			}]
 		}, {
 			xtype : 'fieldcontainer',

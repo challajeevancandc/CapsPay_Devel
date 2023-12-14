@@ -262,6 +262,9 @@ public class Project implements Serializable {
 	 * 
 	 * @Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
 	 */
+
+	 @Column(name = "Is_Use_Nondiscretionary_Paycodes")
+	 private Integer isUseNondiscretionaryPaycodes;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -898,4 +901,12 @@ public class Project implements Serializable {
 	 * public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 	 * this.ipcpAssessmentType = ipcpAssessmentType; }
 	 */
+
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

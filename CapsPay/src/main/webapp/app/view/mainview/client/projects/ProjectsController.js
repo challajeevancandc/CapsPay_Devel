@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
 		
 	
-		if (Helper.isClientUser()) {
+		if (!Helper.isClientUser()) {
 			me.lookupReference('projectForm2').setVisible(false);
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				turnOffPMLogonBtn.disable();
 			}
 			me.lookupReference('isExcludeFromWCompValidation').hide();
+			me.lookupReference('isUseNondiscretionaryPaycodes').hide();
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -77,13 +78,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			} else {
 				me.lookupReference('isExcludeFromWCompValidation').hide();
 			}
+
+			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('UseNondiscretionaryPaycodes_RW', null)) {
+				me.lookupReference('isUseNondiscretionaryPaycodes').show();
+			} else {
+				me.lookupReference('isUseNondiscretionaryPaycodes').disable();
+			}
 		}
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
 			me.lookupReference('productLineCmb').disable();
 		}
 		if (!Permission.isUserAuthorized('ClProject_Credit_Terms', null)) {
 			me.lookupReference('txtCreditTerms').disable();
-		}		
+		}
+
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
@@ -151,7 +159,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		
+
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -914,6 +922,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			isIgnorePremiumOTCb.setDisabled(true);
 			isIgnorePremiumOTCb.setValue(true);
 		}
+		if (Helper.getCurrentClientData().isUseNondiscretionaryPaycodes != null && Helper.getCurrentClientData().isUseNondiscretionaryPaycodes == 1) {
+			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(true);
+		} else {
+			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
+		}
 	},
 
 	clearFields : function() {
@@ -1282,6 +1295,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				onBoardToIPCP.disable();
 				assessmentType.disable();	
 			}
+
 		}		
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
