@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
 		
 	
-		if (!Helper.isClientUser()) {
+		if (Helper.isClientUser()) {
 			me.lookupReference('projectForm2').setVisible(false);
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
@@ -90,8 +90,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (!Permission.isUserAuthorized('ClProject_Credit_Terms', null)) {
 			me.lookupReference('txtCreditTerms').disable();
-		}
-
+		}		
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
@@ -159,7 +158,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-
+		
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -1295,7 +1294,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				onBoardToIPCP.disable();
 				assessmentType.disable();	
 			}
-
 		}		
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
