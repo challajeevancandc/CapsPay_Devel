@@ -4120,7 +4120,7 @@ public class ExternalController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
 	    @ResponseBody
-		public List<EorEmployeeDto> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+		public List<Map<String, Object>> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
 			try {
 				searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
@@ -4129,8 +4129,8 @@ public class ExternalController extends ErrorHandlingController {
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
 					searchProjectEmployeeDto.setProjectId(null);
 				}
-				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
-				return ProjectEmpolyeeSerach;
+				List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
+				return projectEmpolyeeSerach;
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;

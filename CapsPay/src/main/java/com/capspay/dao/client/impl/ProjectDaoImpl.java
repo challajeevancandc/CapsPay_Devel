@@ -411,7 +411,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 	@Override
-	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
+	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("clientId", searchProjectEmployeeDto.getClientId());
 		param.put("projectId", searchProjectEmployeeDto.getProjectId());

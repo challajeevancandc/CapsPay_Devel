@@ -312,29 +312,31 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
     <select id="getTrackingKeyDetailsByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TrackingkeysDto">
 	    EXEC CapsPay.usp_get_tracking_key_set_list #{projectId};
 	 </select>
-	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
+	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="java.util.Map">
 	  EXEC CapsPay.usp_get_project_employee_list #{clientId},#{projectId},#{ssn},#{firstName},#{lastName};
 	 </select>
-	 	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
-SELECT DISTINCT
-       proj.Client_Id AS clientId,
-       con.Contract_Type AS contractType,
-       projloc.Location_Id AS locationId,
-       ulocal.Union_Id AS unionId
-FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-    INNER JOIN CapsPay.Hg_Contract_Type con WITH (NOLOCK)
-        ON con.Contract_Type_Id = proj.Contract_Type_Id
-           AND con.Is_Deleted = 0
-    INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
-        ON projloc.Project_Id = proj.Project_Id
-           AND projloc.Is_Deleted = 0
-    LEFT JOIN CapsPay.Ax_Union_Local ulocal WITH (NOLOCK)
-        ON 1 = 1
-           AND ulocal.Union_Local_Id = #{unionLocalId}
-           AND ulocal.Is_Deleted = 0
-WHERE proj.Project_Id = #{projectId}
-      AND proj.Is_Deleted = 0
-      AND projloc.Project_Location_Id = #{projectLocationId};
+	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT DISTINCT proj.Client_Id      AS clientId,
+							con.Contract_Type   AS contractType,
+							projloc.Location_Id AS locationId,
+							ulocal.Union_Id     AS unionId
+			FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    		INNER JOIN CapsPay.Hg_Contract_Type con
+			WITH (NOLOCK)
+			ON con.Contract_Type_Id = proj.Contract_Type_Id
+				AND con.Is_Deleted = 0
+				INNER JOIN CapsPay.Cl_Project_Location projloc
+			WITH (NOLOCK)
+			ON projloc.Project_Id = proj.Project_Id
+				AND projloc.Is_Deleted = 0
+				LEFT JOIN CapsPay.Ax_Union_Local ulocal
+			WITH (NOLOCK)
+			ON 1 = 1
+				AND ulocal.Union_Local_Id = #{unionLocalId}
+				AND ulocal.Is_Deleted = 0
+			WHERE proj.Project_Id = #{projectId}
+			  AND proj.Is_Deleted = 0
+			  AND projloc.Project_Location_Id = #{projectLocationId};
 	</select>
 	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
 	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};

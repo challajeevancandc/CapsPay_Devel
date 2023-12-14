@@ -95,7 +95,7 @@ public interface ProjectDao {
 	
 	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
 	
-	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
+	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
 	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
 
