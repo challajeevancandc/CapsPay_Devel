@@ -4187,13 +4187,15 @@ public class ExternalController extends ErrorHandlingController {
 		 try {
 			 ObjectMapper mapper = new ObjectMapper();
 			 //capture payload into payrollInput
-
+			 String ssn = eorEmployeeDataDto.getSsn();
+			 eorEmployeeDataDto.setSsn(eorEmployeeDataDto.getSsn().substring(5, 9));
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
 			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
-			 payrollInput.setPayrollInputType("DraftData");
+			 payrollInput.setPayrollInputType("DraftEmployee");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+			 eorEmployeeDataDto.setSsn(ssn);
 			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
 				 throw new Exception(ApplicationConstants.EmptySource);
 			 }
