@@ -121,6 +121,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, StudioPlusFileUploadVO uploadVO) throws Exception{
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("PreInvoicePacketServiceImpl -> processInvoicePacket");
 		String errorMsg="";
 		boolean status=false;
@@ -200,7 +201,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							errorMsg = errorMsg+"Error contacting Studio+ for Invoice group ID "+preInvoiceAuditDto.getInvoiceGroupId();
 		//					logger.error(errorMsg);
 							for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-								logger.error(createOrgResponse.getErrors()[i].getMessage());
+							//	logger.error(createOrgResponse.getErrors()[i].getMessage());
+								commonDao.saveAPILog(methodName, "Studio", "Error contacting Studio+ for Invoice group ID"+createOrgResponse.getErrors()[i].getMessage() ,"");
 							}
 							throw new Exception(errorMsg);
 						}

@@ -31,18 +31,27 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.amazonaws.services.s3.Headers;
+import com.capspay.dao.common.CommonDao;
 
 /**
  * @author vyella
  *
  */
+
 public class GraphQLUtil {
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	public static final Logger logger = LoggerFactory.getLogger(GraphQLUtil.class);
 	
-	public static HttpEntity callPostAPI(String schema, String variables, String token, String url) throws Exception {
+	public HttpEntity callPostAPI(String schema, String variables, String token, String url) throws Exception {
+		//saveApILog with schema,variables
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Studio", "Entered into Studio+ PostAPI with schema: "+schema+" and variables: "+variables ,"");
 		CloseableHttpClient client = HttpClients.createDefault();
 		HttpPost httpPost = new HttpPost(url);
 		List<NameValuePair> postParameters =new  ArrayList<NameValuePair>();
@@ -51,13 +60,14 @@ public class GraphQLUtil {
 		httpPost.addHeader("Authorization", "Basic " + token);
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
-		logger.info(url);
 		CloseableHttpResponse response = client.execute(httpPost);
 		//String responseq =  EntityUtils.toString();
-		logger.info("status - "+response.getStatusLine().getStatusCode()); 
+		commonDao.saveAPILog(methodName, "Studio", "POST Api response: "+response.getStatusLine().getStatusCode()+" with url: "+url,"");
+		
 		if(response.getStatusLine().getStatusCode() == 200) {
-			return response.getEntity();
+			return response.getEntity();			
 		} else {
+			commonDao.saveAPILog(methodName, "Studio", "Error with Studio+ postAPI for Invoice group ID with Status: "+response.getStatusLine().getStatusCode()+" and reason: "+response.getStatusLine().getReasonPhrase() ,"");
 			return null;
 		}
 	}

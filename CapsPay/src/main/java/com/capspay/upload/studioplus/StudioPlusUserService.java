@@ -41,6 +41,9 @@ public class StudioPlusUserService {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	GraphQLUtil grphUtil;
 
 	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -64,7 +67,7 @@ public class StudioPlusUserService {
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
 				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				//Call create organization API
-				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
+				HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
 						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 				
 				if(entity != null) {
@@ -109,7 +112,7 @@ public class StudioPlusUserService {
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			logger.info("RemoveUserRequest:"+varString);
 			//Call remove user API
-			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
+			HttpEntity entity = grphUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
