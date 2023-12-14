@@ -7,12 +7,10 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 		if (selectedRecord != undefined) {
 			var me = this;
 			// Getting the current form object
+			me.lookupReference('tbSaveBtn').enable();
 			me.currentForm = me.lookupReference('taxStatesForm');
-			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			//me.enableButtonsOnRecordSelection(me.currentForm);
+			
 		}
 	},
 	afterViewRender : function() {
@@ -30,6 +28,8 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 		for (var i = 0; i < count; i++ ) {
 			var formFieldValues = me.lookupReference('taxStatesForm').getValues();
 			formFieldValues.updateUser = Helper.getLoginUserId();
+			formFieldValues.isAffectsMpRule= me.lookupReference('isAffectsMpRule').getValue() ? 1 : 0;
+			formFieldValues.isAffectsOtRule=me.lookupReference('isAffectsOtRule').getValue() ? 1 : 0;
 			taxStateDto.push(formFieldValues);
 		}
 			if (formFieldValues.taxStateId != 0) {
@@ -80,12 +80,24 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('taxStatesForm'));
+		me.lookupReference('tbSaveBtn').disable();
 	},
 
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('taxStatesGrid'), me.lookupReference('taxStatesForm'));
+	},
+	onNonDiscretionary :function(){
+		var me = this;
+		var formFieldValues = me.currentForm.getValues();
+			if (formFieldValues.isNondiscretionary == 0) {
+					me.lookupReference('isAffectsMpRule').setValue(0);
+					me.lookupReference('isAffectsOtRule').setValue(0);
+			}else if(formFieldValues.isNondiscretionary == 1){
+					  me.lookupReference('isAffectsMpRule').setValue(1);
+					  me.lookupReference('isAffectsOtRule').setValue(1);
+			}
 	},
 	
 });

@@ -45,14 +45,21 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		name : 'taxStateId',
 		hidden : true,
 		width : '50%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount'
 	},
 	/* end */
 	{
+		xtype : 'checkbox',
+		fieldLabel : 'Nondiscretionary',
+		inputValue : 1,
+		uncheckedValue : 0,
+		maxWidth:350,
+		maxLength : 10,
+		name : 'isNondiscretionary',
+		reference:'isNondiscretionary',
+		listeners : {
+			change : 'onNonDiscretionary'
+		}
+	},{
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -62,30 +69,31 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		defaults : {
 			labelWidth : 130
 		},
-	 },{
-		xtype : 'checkbox',
-		fieldLabel : 'Non discretionary',
-		inputValue : 1,
-		uncheckedValue : 0,
-		maxWidth:350,
-		maxLength : 10,
-		name : 'isNondiscretionary'
 	}, {
 		xtype : 'checkbox',
-		fieldLabel : 'Affects MPRule',
+		fieldLabel : 'Affects MP Rule',
 		maxWidth:350,
 		inputValue : 1,
 		uncheckedValue : 0,
 		maxLength : 10,
-		name : 'isAffectsMpRule'
+		name : 'isAffectsMpRule',
+		reference:'isAffectsMpRule',
+		bind : {
+			disabled : '{!isNondiscretionary.checked}'
+		}
+		
 	}, {
 		xtype : 'checkbox',
-		fieldLabel : 'Affects OTRule',
+		fieldLabel : 'Affects OT Rule',
 		maxWidth:350,
 		maxLength : 10,
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'isAffectsOtRule'
+		name : 'isAffectsOtRule',
+		reference:'isAffectsOtRule',
+		bind : {
+		disabled : '{!isNondiscretionary.checked}'
+		}
 	}]
 	
 });
