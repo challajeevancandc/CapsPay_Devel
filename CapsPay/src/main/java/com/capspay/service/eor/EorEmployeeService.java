@@ -29,6 +29,7 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
+import com.capspay.model.client.ClientEmployee;
 
 public interface EorEmployeeService {
 
@@ -167,5 +168,7 @@ public interface EorEmployeeService {
 	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId) throws Exception;
 	
 	String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception;
+
+	ClientEmployee createDraftClientEmployeeFromEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
 }

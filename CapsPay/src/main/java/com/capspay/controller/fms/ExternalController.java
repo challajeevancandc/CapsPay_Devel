@@ -4181,43 +4181,44 @@ public class ExternalController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
 	    Map<String, String> saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		    eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);			
-			Map<String, String> draftEmployeeResponse = new LinkedHashMap<String, String>();
-			PayrollInput payrollInput = new PayrollInput();
-			try {
-				ObjectMapper mapper = new ObjectMapper();		    
-				//capture payload into payrollInput
-				 
-				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
-				 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
-				 payrollInput.setPayrollInputType("DraftData");
-				 payrollInput.setIsErrored(0);
-				 payrollInput.setIsProcessed(0);
-				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
-				 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {					 
-						throw new Exception(ApplicationConstants.EmptySource);						
-				}
-				 if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0) {		 		
-					 throw new Exception(ApplicationConstants.Empty_UserId); 
-				 }
-				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());		
-				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
-				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
-				draftEmployeeResponse.put("isSuccess", "1");
-				draftEmployeeResponse.put("message","Draft Employee Created Successfully");
-				draftEmployeeResponse.put("eorId",eorEmployeeDataDto.getEorId().toString());
-				draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId().toString());				
-				return draftEmployeeResponse;
-			} catch (Exception e) {
-				draftEmployeeResponse.put("isSuccess", "0");
-				draftEmployeeResponse.put("message",e.getMessage());
-				draftEmployeeResponse.put("eorEmployeeId",null);	
-				payrollInput.setException(e.getMessage());
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());				
-				return draftEmployeeResponse;				
-			}
-		}
+		 eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
+		 Map<String, String> draftEmployeeResponse = new LinkedHashMap<String, String>();
+		 PayrollInput payrollInput = new PayrollInput();
+		 try {
+			 ObjectMapper mapper = new ObjectMapper();
+			 //capture payload into payrollInput
+
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
+			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
+			 payrollInput.setPayrollInputType("DraftData");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
+				 throw new Exception(ApplicationConstants.EmptySource);
+			 }
+			 if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0) {
+				 throw new Exception(ApplicationConstants.Empty_UserId);
+			 }
+			 eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+			 eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
+			 draftEmployeeResponse.put("isSuccess", "1");
+			 draftEmployeeResponse.put("message","".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMessage())) ? "Draft Employee Created Successfully" : eorEmployeeDataDto.getMessage());
+			 draftEmployeeResponse.put("eorId",eorEmployeeDataDto.getEorId().toString());
+			 draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId().toString());
+			 draftEmployeeResponse.put("clientEmployeeId",eorEmployeeDataDto.getClientEmployeeId().toString());
+			 payrollInput.setPayrollInputSent(mapper.writeValueAsString(draftEmployeeResponse));
+		 } catch (Exception e) {
+			 draftEmployeeResponse.put("isSuccess", "0");
+			 draftEmployeeResponse.put("message",e.getMessage());
+			 draftEmployeeResponse.put("eorId",null);
+			 draftEmployeeResponse.put("eorEmployeeId",null);
+			 draftEmployeeResponse.put("clientEmployeeId",null);
+			 payrollInput.setException(e.getMessage());
+		 }
+		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+		 return draftEmployeeResponse;
+	 }
 	 @RequestMapping(value = "/fmsController/getCostCodeByParam", method = RequestMethod.POST,headers = "Accept=application/json")
 	    @ResponseBody
 		public List<TkOneSearchDto> getCostCodeByParam(Integer projectId, String tk1Value,String searchString) throws Exception {

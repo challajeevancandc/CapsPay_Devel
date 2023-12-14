@@ -193,6 +193,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpState;
 	private String corpZip;
 	private String corpCountry;
+
+	private Integer clientEmployeeId;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1524,4 +1526,13 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setCorporationType(String corporationType) {
 		this.corporationType = corporationType;
 	}
+
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
+	}
+
 }
