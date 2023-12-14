@@ -596,11 +596,11 @@ BEGIN
                 eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
                 ssn VARCHAR(20) '$.Code'
             );
-	
+
 			
         /*****eor id mapping******************************************************/
 
-
+	
 
 	
         UPDATE tc
@@ -1389,11 +1389,7 @@ BEGIN
               );
 
         UPDATE tc
-        SET tc.projectLocationID = ISNULL(tc.projectLocationID, projloc.Project_Location_Id),
-            tc.locationId = projloc.Location_Id,
-            tc.geocode = projloc.Geocode,
-            tc.locationCode = loc.Loc_Code,
-            tc.zipCode = projloc.Zip
+        SET tc.projectLocationID = ISNULL(tc.projectLocationID, projloc.Project_Location_Id)
         FROM #timecard_details tc
             JOIN CapsPay.Cl_Project_Location projloc
                 ON tc.projectId = projloc.Project_Id
@@ -1401,7 +1397,24 @@ BEGIN
             JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = projloc.Location_Id
                    AND loc.Is_Deleted = 0
-        WHERE tc.zipCode IS NULL;
+
+		
+        UPDATE tc
+        SET 
+            tc.locationId = ISNULL(projloc.Location_Id,loc.Location_Id),
+            tc.geocode = ISNULL(projloc.Geocode,loc.Geocode),
+            tc.locationCode = loc.Loc_Code,
+            tc.zipCode = ISNULL(projloc.Zip,loc.Zip)
+        FROM #timecard_details tc
+            JOIN CapsPay.Cl_Project_Location projloc
+                ON tc.projectId = projloc.Project_Id
+				AND tc.projectLocationID = projloc.Project_Location_Id
+                   AND projloc.Is_Deleted = 0
+            JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = projloc.Location_Id
+                   AND loc.Is_Deleted = 0
+        WHERE  tc.projectLocationID IS NOT NULL;
+
         UPDATE tc
         SET tc.batchStatus = pb.Batch_Status,
             tc.batchType = pb.Batch_Type
@@ -1877,7 +1890,7 @@ BEGIN
                    )
                    AND cl_emp.Is_Deleted = 0
         WHERE tc.employeeId IS NULL;
-					
+						
         DROP TABLE IF EXISTS #defaultUnions;
 
         SELECT DISTINCT
@@ -1904,6 +1917,7 @@ BEGIN
                    )
                    AND tc.projectId = projloc.Project_Id
                    AND projloc.Is_Deleted = 0
+				   AND projloc.Project_Location_Id = tc.projectLocationID
             INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
                 ON projloc.Location_Id = contworkloc.Location_Id
                    AND contworkloc.Is_Deleted = 0
@@ -1918,9 +1932,9 @@ BEGIN
                 ON co.Contract_Id = t1.Contract_Id
                    AND co.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
-                ON s.Union_Contract_Id = t1.Union_Contract_Id
+                ON s.Union_Contract_Id = t1.Union_Contract_Id  
                    AND s.Is_Deleted = 0
-				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0 
+				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
 				   AND schedocc.Is_Active= 1 
 				   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)
             LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
@@ -3679,7 +3693,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         FROM #tmp_final_result
 		ORDER BY sourceTable desc;
 
-  
+
 END;
 
 GO
