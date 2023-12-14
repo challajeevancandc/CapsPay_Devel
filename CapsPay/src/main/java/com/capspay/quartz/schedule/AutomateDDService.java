@@ -147,7 +147,7 @@ public class AutomateDDService {
 							throw new Exception("File has no data");
 							}	
 						}else {
-							throw new Exception("generateDDFile did not return any data");
+							throw new Exception("Empty data returned");
 						}
 				}
 			catch(Exception e) {
@@ -163,13 +163,13 @@ public class AutomateDDService {
 	                if(!"PROD".equals(serverEnvironment)) {
 	                	enivironment = serverEnvironment;
 	                }
-	                if(e.equals("File has no data")) {
+	                if(e != null && "File has no data".equals(e.getMessage())) {
 		                subject = "Errored : Direct Deposit files generated with no data "+ enivironment +" "+format.format(date) ;
 		                message = "File "+ directDepositAutomationDto.getGeneratedFileName()+" has no data in it " ;
 	                }else {
 		                subject = "Errored : Direct Deposit file got errored "+ enivironment +" "+format.format(date) ;
-		                message = "File "+( "".equals(CommonUtil.nullCheck(directDepositAutomationDto.getGeneratedFileName())) ?  "not generated. " : directDepositAutomationDto.getGeneratedFileName() ) +" Generation failed due to  "+e.toString();
-		                }
+						message = "File "+( "".equals((directDepositAutomationDto != null && directDepositAutomationDto.getGeneratedFileName() != null ? directDepositAutomationDto.getGeneratedFileName() : "")) ?  "not generated." :  directDepositAutomationDto.getGeneratedFileName())+" Generation failed due to  " +("Empty data returned".equals((e != null ? e.getMessage() : "") ) ? "Empty data returned" : e );
+						}
 	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);      	
 			}
 			logger.debug("status :" + status);
