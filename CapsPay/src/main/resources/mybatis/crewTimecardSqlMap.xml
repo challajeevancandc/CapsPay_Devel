@@ -512,17 +512,6 @@
 			EXEC CapsPay.get_compute_timecard_details #{batchId}, #{timecardHeaderId}, #{updatedUser};
 	</select>
 
-	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-		select top 1 ISNULL(Min_Call,0.0)
-		from capspay.Hg_State_Min_Call
-		where Union_Local_Id = #{unionLocalId}
-		  and Location_Id = #{locationId}
-		  and <![CDATA[effective_Date < #{workDate}]]>
-		  and Is_deleted = 0
-		  and Is_Active = 1
-		order by effective_Date desc
-	</select>
-
 	<select id="saveOrUpdateCrewTimecardFromPayrollInput" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProcessTimecardDto">
 		EXEC CapsPay.usp_process_payroll_timecards_new #{payrollInputId}, #{batchId}, #{updateUser};
 	</select>

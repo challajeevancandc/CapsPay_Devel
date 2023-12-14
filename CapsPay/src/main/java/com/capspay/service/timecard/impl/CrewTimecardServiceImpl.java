@@ -1475,9 +1475,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
 
-			//To get state minimum call hours for the timecard
-			getStateMinCallHours(tch);
-		
+
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
 		// Delete messages 
@@ -2976,12 +2974,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 	}
-
-	private void getStateMinCallHours(CrewTimecardHeaderDto crewTimecardDto) {
-		BigDecimal stateMinCallhours = crewTimecardDao.getStateminCallhours(crewTimecardDto.getUnionLocalId(), crewTimecardDto.getLocationId(), crewTimecardDto.getStartOfWeek());
-		crewTimecardDto.setStateMinCallHours(stateMinCallhours);
-	}
-
 
 	@Override
 	public CrewTimeCardHtgDetails getContractAndScheduleInformation( CrewTimecardHeaderDto tch) throws Exception {

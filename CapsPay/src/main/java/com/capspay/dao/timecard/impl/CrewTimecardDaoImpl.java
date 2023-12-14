@@ -347,19 +347,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate) {
-		logger.info("CrewTimecardDaoImpl -> getStateminCallhours");
-		BigDecimal stateMinCallhours = BigDecimal.valueOf(0.0);
-		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("unionLocalId", unionLocalId);
-		params.put("locationId", locationId);
-		params.put("workDate", workDate);
-
-		stateMinCallhours = sessionTemplate.selectOne("crewTimecardSqlMap.getStateminCallhours", params);
-		return CommonUtil.nullCheck(stateMinCallhours);
-	}
-
-	@Override
 	public List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
 		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
 		Map<String, Object> params  = new HashMap<String, Object>();

@@ -87,8 +87,6 @@ public interface CrewTimecardDao {
 
 	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
-	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String paymentDate);
-
 	List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 	
 }

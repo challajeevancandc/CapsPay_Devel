@@ -684,7 +684,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setWorkStatus(ApplicationConstants.EMPTY_STRING);
 					tcd.setWorkStatusDescription(ApplicationConstants.EMPTY_STRING);
 				}
-				tcd.setStateMinimumCallHours(tch.getStateMinCallHours());
+
+				tcd.setStateMinimumCallHours(getStateMinCallHours(tch.getUnionLocalId(), tch.getLocationId(), tcd.getGridDate()));
+				tch.setStateMinCallHours(tcd.getStateMinimumCallHours());
 				// Load minimum Call set up
 				getMinCallHours(tch, htgDetails, tcd);
 
@@ -4240,6 +4242,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 		return null;
+	}
+
+	private BigDecimal getStateMinCallHours(Integer unionLocalId, Integer locationId, String workDate) {
+		BigDecimal stateMinCallhours = htgCalculationDao.getStateminCallhours(unionLocalId, locationId, workDate);
+		return CommonUtil.nullCheck(stateMinCallhours);
 	}
 
 	public void setHtgService(HtgService htgService) {
