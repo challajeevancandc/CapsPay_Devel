@@ -804,9 +804,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
 						}else {
-							logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResponse().getStatusLine().getStatusCode()
-									+" and message "+responseDto.getResponse().getStatusLine().getReasonPhrase());
-							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
+							if (responseDto != null && responseDto.getResult() != null) {
+								logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResult().getResponseMessage());
+							}
 							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
 								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
 							}
