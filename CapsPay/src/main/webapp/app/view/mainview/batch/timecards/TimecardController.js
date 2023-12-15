@@ -1080,7 +1080,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									} else {
 										me.enableOrDisableAllButtons(true);
 										me.approveBatch(process);
-										me.removedependentTabs();
 									}								
 							} else {
 								return;
@@ -1272,7 +1271,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						uploadBtn.enable();
 						me.enableOrDisableAllButtons(true);
 						me.batchStatusUpdate(process, null);
-						me.removedependentTabs();
 					} else {
 						return;
 					}
@@ -3681,8 +3679,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 						}
 					}
-					me.removedependentTabs();
-					
+					me.removeHourtimecardTab();
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -3720,7 +3717,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							// consolidate invoice
 							me.unConsolidateInvoiceGroup(me);
 							me.enableOrDisableAllButtons(null);
-							me.removedependentTabs();
 						} else {
 							return;
 						}
@@ -3818,6 +3814,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 								});
 							}
+							me.removeHourtimecardTab();
 
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
@@ -4186,7 +4183,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			return;
 		}	
 	},
-	removedependentTabs: function(){
+	removeHourtimecardTab: function(){
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
 		if(hourtimecard != undefined) {
