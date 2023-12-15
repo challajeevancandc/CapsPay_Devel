@@ -45,6 +45,7 @@ public class CheckstubFmsDto {
 	private Integer parentClientId;	
 	private String parentClientName;
 	private Integer parentClientOrgId;
+	private Long batchId;
 	
 	
 	public Long getCheckNumber() {
@@ -249,4 +250,10 @@ public class CheckstubFmsDto {
 	}
 	
 	
+	public Long getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}	
 }
