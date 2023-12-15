@@ -447,7 +447,7 @@ public class BatchDaoImpl implements BatchDao {
 	
 	@Override
 	public Boolean isUnclaimedBatchExist(Integer projectId, String projectName) {
-		String batchDesc = "Unclaimed batch for";
+		String batchDesc = "Unclaimed batch for "+projectName;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchDesc", batchDesc);
 		params.put("projectId", projectId);
