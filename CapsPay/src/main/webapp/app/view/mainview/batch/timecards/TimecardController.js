@@ -1080,6 +1080,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									} else {
 										me.enableOrDisableAllButtons(true);
 										me.approveBatch(process);
+										me.removedependentTabs();
 									}								
 							} else {
 								return;
@@ -1254,6 +1255,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		var batchInformation = Helper.getCurrentBatchData();
 		var batchStatus = batchInformation.batchStatus;
+
 		if (me.checkBatchSelectedOrNot()) {
 			var process = "ReOpen";
 		if (me.checkStatusToReopen()) {
@@ -1270,6 +1272,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						uploadBtn.enable();
 						me.enableOrDisableAllButtons(true);
 						me.batchStatusUpdate(process, null);
+						me.removedependentTabs();
 					} else {
 						return;
 					}
@@ -1470,12 +1473,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								workListController.onRefreshBtnClick();
 							}
 						}
-						var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-						var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
-						if(hourtimecard != undefined) {
-							tabPanel.remove(hourtimecard);
-						}
-
 					}
 				}
 			}
@@ -3684,6 +3681,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 						}
 					}
+					me.removedependentTabs();
 					
 				} catch (ex) {
 					Ext.MessageBox.hide();
@@ -3722,6 +3720,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							// consolidate invoice
 							me.unConsolidateInvoiceGroup(me);
 							me.enableOrDisableAllButtons(null);
+							me.removedependentTabs();
 						} else {
 							return;
 						}
@@ -4186,5 +4185,12 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
 		}	
+	},
+	removedependentTabs: function(){
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
+		if(hourtimecard != undefined) {
+			tabPanel.remove(hourtimecard);
+		}
 	}
 });
