@@ -5730,9 +5730,8 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> clientDetails = new HashMap<String, Object>();
 		Integer projectId = null;
 		Integer clientId = null;
-		Integer hireLocationId = null;
 		String scheduleOccCode = null;
-		Integer locationId = null;
+		Integer projectLocationId = null;
 		String unionId = null;
 		String source = null;
 		Integer updateUser = null;
@@ -5743,9 +5742,8 @@ public class ExternalController extends ErrorHandlingController {
 
 		if (errorMessage == null) {
 			try {
-				hireLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.hireLocationId.toString());
 				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
-				locationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.locationId.toString());
+				projectLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectLocationId.toString());
 				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
 				if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
 					unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
@@ -5763,7 +5761,7 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(errorMessage);
 			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
-					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(locationId) == 0
+					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
 					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
 				throw new Exception("Invalid request parameter");
 			}
@@ -5783,9 +5781,8 @@ public class ExternalController extends ErrorHandlingController {
 			tch.setUnionId("".equals(unionId)? null: unionId);
 			tch.setContractType(contractType);
 			tch.setClientType(clientType);
-			tch.setHireLocationId(hireLocationId);
 			tch.setOccupationCode(scheduleOccCode);
-			tch.setLocationId(locationId);
+			tch.setProjectLocationId(projectLocationId);
 			tch.setUnionLocalId(unionLocalId);
 			tch.setWorkStartDate(workStartDate);
 			tch.setUpdateUser(updateUser);

@@ -2985,7 +2985,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", tch.getProjectId());
 		params.put("clientId", tch.getClientId());
-		params.put("locationId", tch.getLocationId());
+		params.put("locationId", expenseDao.getLocationId(tch.getProjectLocationId()));
 		params.put("unionLocalId", tch.getUnionLocalId());
 		params.put("scheduleOccCode", tch.getOccupationCode());
 		params.put("contractType", tch.getContractType());
