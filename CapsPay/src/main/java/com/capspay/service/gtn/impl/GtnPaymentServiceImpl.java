@@ -103,6 +103,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			int prevEmployeeTypeId = 0;
 			BigDecimal prevEmployeeNet = BigDecimal.ZERO;
 			Integer isTaxOverride = 0;
+			Integer isNetCheck = 0;
 			
 			while (paymentData != null) {
 				
@@ -220,7 +221,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							// Taxes
 							net = net.subtract(paymentData.getEmployeeTaxes());
 							employeeTaxes = employeeTaxes.add(paymentData.getEmployeeTaxes());
-							
+							isNetCheck = isTaxOverride == 0 ? isTaxOverride : net.compareTo(BigDecimal.ZERO) > 0 ? 0 : 1;
 						} else if (paymentData.getRowType() == 3) {
 							// Garnishments & MTFs
 							net = net.subtract(paymentData.getEmployeeGarnishmentMtf());
@@ -233,7 +234,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 								net = net.subtract(paymentData.getEmployeeDeductions());
 								deductions = deductions.add(paymentData.getEmployeeDeductions());
 										
-							} else if(paymentData.getIsZeroNet() == 1 && net.compareTo(BigDecimal.ZERO) > 0){
+							} else if(paymentData.getIsZeroNet() == 1 &&  isNetCheck == 0){
 								// Zero net deductions
 								zeroNetDeduction = true;
 								prevNetZeroTimecardHeaderId = paymentData.getTimecardHeaderId();
@@ -278,7 +279,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							if (prevEorEmployeeId != paymentData.getEorEmployeeId() || prevAdjustmentType.equalsIgnoreCase(ADJUSTMENT_TYPE_WRONG_EMPLOYEE)) {
 								// Moving across EOR Employees
 								voidedReturnedNet = voidedReturnedNet.add(paymentData.getEmployeeVoidedNet());
-							} else if (paymentData.getEmployeeVoidedNet().compareTo(BigDecimal.ZERO) < 0 && net.compareTo(BigDecimal.ZERO) > 0) {
+							} else if (paymentData.getEmployeeVoidedNet().compareTo(BigDecimal.ZERO) < 0 && isNetCheck == 0) {
 								net = net.subtract(paymentData.getEmployeeVoidedNet());
 							}
 						} else if (paymentData.getRowType() == 5) {
@@ -571,7 +572,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
         				
         				return false;
-        			} else if (net.compareTo(BigDecimal.ZERO) < 0 ) {
+        			} else if (net.compareTo(BigDecimal.ZERO) < 0 && isTaxOverride == 1) {
         				String errMsg = isTaxOverride == 1 ? "reduce Deduction(s)/Tax Override(s) for Invoice Group" : "reduce Deduction(s) for Invoice Group";
 						gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
 								"Employee - " + prevName + " SSN " + prevSsn.replace(prevSsn.substring(0, 5), "XXX-XX-") + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), "+errMsg+" " + invoiceGroupId);
