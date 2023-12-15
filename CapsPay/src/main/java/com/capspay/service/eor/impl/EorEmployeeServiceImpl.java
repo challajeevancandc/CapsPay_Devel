@@ -2249,11 +2249,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			} else if (!"W2".equalsIgnoreCase(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId()))) {
 				throw new Exception(ApplicationConstants.INVALID_EMPLOYEETYPEID);
 			}
-			Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(eorEmployeeDataDto.getProjectId());
+			/*Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(eorEmployeeDataDto.getProjectId());
 			if(clientDetails!=null && clientDetails.size()>0)	{
 				Integer clientId = (Integer) clientDetails.get("clientId");
 				eorEmployeeDataDto.setClientId(clientId);
-			}
+			}*/
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null && eorEmployeeDataDto.getSsn() != null) {
 				EorEmployeeMappingDataDto eorEmpMappingDtoData = new EorEmployeeMappingDataDto();
 				eorEmpMappingDtoData = getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
@@ -2264,15 +2264,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setEorId(eorEmpMappingDtoData.getEorId());
 
 					clientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
-					if(clientEmployeeDto.getClientEmployeeId() == null){
+                    if(clientEmployeeDto!=null && clientEmployeeDto.getClientEmployeeId()!=null){
+						eorEmployeeDataDto.setClientEmployeeId(clientEmployeeDto.getClientEmployeeId());
+					}
+                   /* if(clientEmployeeDto.getClientEmployeeId() == null){
 						ClientEmployee clientEmployee = new ClientEmployee();
 						clientEmployee = this.createDraftClientEmployeeFromEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 						eorEmployeeDataDto.setMessage("Eor Employee already exists and Draft Client Employee Created");
 					}else{
-						eorEmployeeDataDto.setClientEmployeeId(clientEmployeeDto.getClientEmployeeId());
-						eorEmployeeDataDto.setMessage("Employee already exists");
-					}
+						eorEmployeeDataDto.setMessage("Eor Employee already exists");
+					}*/
+					eorEmployeeDataDto.setMessage("Eor Employee already exists");
 					return eorEmployeeDataDto;
 				}
 			}
@@ -2748,11 +2751,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 				BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 			}
-			if(eorEmployeeDataDto.getClientEmployeeId() == null){
+			/*if(eorEmployeeDataDto.getClientEmployeeId() == null){
 				ClientEmployee clientEmployee = new ClientEmployee();
 				clientEmployee = this.createDraftClientEmployeeFromEorEmployeeData(eorEmployeeDataDto);
 				eorEmployeeDataDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
-			}
+			}*/
 			return eorEmployeeDataDto;
 
 		} catch (Exception e) {
@@ -4074,20 +4077,4 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}		
 	}
 
-	@Override
-	public ClientEmployee createDraftClientEmployeeFromEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		ClientEmployee clientEmployee = new ClientEmployee();
-		clientEmployee.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-		clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
-		clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
-		clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
-		clientEmployee.setUpdateDatetime(new Date());
-		clientEmployee.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-		clientEmployee.setSource(eorEmployeeDataDto.getSource());
-		clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
-		clientEmployee.setIsCEDraft(1);
-		clientEmployee.setUpdateCount(0);
-		clientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
-		return clientEmployee;
-	}
 }

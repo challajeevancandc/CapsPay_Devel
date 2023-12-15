@@ -4206,9 +4206,9 @@ public class ExternalController extends ErrorHandlingController {
 			 eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
 			 draftEmployeeResponse.put("isSuccess", "1");
 			 draftEmployeeResponse.put("message","".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMessage())) ? "Draft Employee Created Successfully" : eorEmployeeDataDto.getMessage());
-			 draftEmployeeResponse.put("eorId",eorEmployeeDataDto.getEorId().toString());
-			 draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId().toString());
-			 draftEmployeeResponse.put("clientEmployeeId",eorEmployeeDataDto.getClientEmployeeId().toString());
+			 draftEmployeeResponse.put("eorId",eorEmployeeDataDto.getEorId() != null ? eorEmployeeDataDto.getEorId().toString() : null);
+			 draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId() != null ? eorEmployeeDataDto.getEorEmployeeId().toString() : null);
+			 draftEmployeeResponse.put("clientEmployeeId",eorEmployeeDataDto.getClientEmployeeId() != null ? eorEmployeeDataDto.getClientEmployeeId().toString() : null);
 			 payrollInput.setPayrollInputSent(mapper.writeValueAsString(draftEmployeeResponse));
 		 } catch (Exception e) {
 			 draftEmployeeResponse.put("isSuccess", "0");

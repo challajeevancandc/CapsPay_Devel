@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.model.client.ClientEmployee;
 
 public interface ClientEmployeeService {
 	
@@ -14,5 +16,7 @@ public interface ClientEmployeeService {
 	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) throws Exception;
 	
 	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String sscn, Integer eorId) throws Exception;
+
+	ClientEmployee createDraftClientEmployeeFromEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
 }

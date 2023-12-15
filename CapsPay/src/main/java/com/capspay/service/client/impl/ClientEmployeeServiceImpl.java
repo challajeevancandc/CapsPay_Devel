@@ -3,6 +3,7 @@ package com.capspay.service.client.impl;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -109,6 +110,23 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public ClientEmployee createDraftClientEmployeeFromEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		ClientEmployee clientEmployee = new ClientEmployee();
+		clientEmployee.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+		clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
+		clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
+		clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
+		clientEmployee.setUpdateDatetime(new Date());
+		clientEmployee.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+		clientEmployee.setSource(eorEmployeeDataDto.getSource());
+		clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
+		clientEmployee.setIsCEDraft(1);
+		clientEmployee.setUpdateCount(0);
+		clientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
+		return clientEmployee;
 	}
 	
 	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
