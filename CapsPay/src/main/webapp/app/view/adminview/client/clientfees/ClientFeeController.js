@@ -19,8 +19,10 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 	
 	onEffectiveSelectDate : function(combo, record, eOpts) {
 		var me = this;
+		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientId = clientHeaderCmb.getValue();
 		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString(), selectedRecord.get('clientId'));
+		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString(), clientId);
 	   me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	

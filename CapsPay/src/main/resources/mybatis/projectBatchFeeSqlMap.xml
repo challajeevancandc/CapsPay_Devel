@@ -58,7 +58,8 @@
 		        AND t1.project_id = #{projectId}
 		        AND t1.Effective_Date=(SELECT MAX(fee.Effective_Date) FROM CapsPay.Cl_Project_Batch_Fee fee 
                 WHERE  fee.Fee_Type_Id=cfft.Fee_Type_Id
-                AND fee.Is_Deleted=0)
+                AND fee.Is_Deleted=0
+                AND fee.effective_date <![CDATA[<= ]]> GETDATE())
 		ORDER BY cfft.fee_type;	
 		
     </select>

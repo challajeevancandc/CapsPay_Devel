@@ -50,7 +50,8 @@
 		  from capspay.cl_client_fee clfee
 		  where t1.client_id=clfee.client_id
 		  and t1.fee_type_id=clfee.fee_type_id
-		  and clfee.is_deleted=0)
+		  and clfee.is_deleted=0
+		  AND clfee.Effective_Date<![CDATA[<= ]]>GETDATE())
        ORDER BY
           feeType,
           rate,
