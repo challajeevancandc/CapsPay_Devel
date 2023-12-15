@@ -4138,7 +4138,7 @@ public class ExternalController extends ErrorHandlingController {
 			
 		} 
 	 @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST,headers = "Accept=application/json")
-		List<UnionComboDto> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
+	 List<Map<String, Object>> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
 		    try {
 			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
 				throw new Exception("projectId and projectLocationId are required fields "); 
@@ -4147,10 +4147,19 @@ public class ExternalController extends ErrorHandlingController {
 			Integer clientId = inputParams.get("clientId");
 			String contractType = inputParams.get("contractType")+""; 
 			Integer locationId = inputParams.get("locationId");
-			
+			List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
 			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
-				return unionComboDtoList;
+				unionComboDtoList.stream().forEach(
+						unionComboDto -> {
+							Map<String, Object> unionMap = new HashMap<String, Object>();
+							unionMap.put("unionId", unionComboDto.getUnionId());
+							unionMap.put("unionDescription", unionComboDto.getDescription());
+							unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
+							response.add(unionMap);
+						}
+				);
+				return response;
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
