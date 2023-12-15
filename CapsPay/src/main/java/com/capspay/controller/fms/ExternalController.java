@@ -5532,7 +5532,8 @@ public class ExternalController extends ErrorHandlingController {
 		ObjectMapper mapper = new ObjectMapper();
 		Integer clientId = null;
 		Integer projectId = null;
-		Integer lcoationId = null;
+		Integer projectLocationId = null;
+		Integer locationId = null;
 		String unionId = null;
 		String source = null;
 		Integer updateUser = null;
@@ -5540,7 +5541,7 @@ public class ExternalController extends ErrorHandlingController {
 		if (errorMessage == null) {
 			try {
 				unionId = hireLocation.get(GetHireLocationsParams.unionId.toString()).toString();
-				lcoationId = (Integer) hireLocation.get(GetHireLocationsParams.locationId.toString());
+				projectLocationId = (Integer) hireLocation.get(GetHireLocationsParams.projectLocationId.toString());
 				projectId = (Integer) hireLocation.get(GetHireLocationsParams.projectId.toString());
 				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
 				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
@@ -5553,7 +5554,7 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(errorMessage);
 			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
-					|| CommonUtil.nullCheck(lcoationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					|| CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
 				throw new Exception("Invalid request parameter");
 			}
@@ -5564,7 +5565,8 @@ public class ExternalController extends ErrorHandlingController {
 			if(clientDetails!=null && clientDetails.size()>0)	{
 				clientId = (Integer) clientDetails.get("clientId");
 			}
-			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, lcoationId, unionId);
+			locationId = expenseDao.getLocationId(projectLocationId);
+			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
 
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());

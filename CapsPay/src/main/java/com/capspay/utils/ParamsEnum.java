@@ -23,7 +23,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetHireLocationsParams {
-		projectId, unionId, locationId, updateUser, source;
+		projectId, unionId, projectLocationId, updateUser, source;
 	}
 
 	public enum CalculateTimecardParams {
