@@ -263,7 +263,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("isClientUser", isClientUser);
 		params.put("projectId", projectId);
-		params.put("lockedClientId", lockedClientId);
+
 		params.put("batchType", batchType);
 		params.put("batchId", batchId);
 		return sessionTemplate.selectList("timecardSqlMap.getTargetBatchList", params);
