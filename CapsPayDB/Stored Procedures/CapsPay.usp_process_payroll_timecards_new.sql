@@ -178,7 +178,6 @@ BEGIN
             isMilitaryTime INT NOT NULL
                 DEFAULT ((0)),
             source VARCHAR(200),
-            tempId INT,
 			unionContractId INT,
 			scheduleId INT
         );
@@ -278,8 +277,7 @@ BEGIN
             isMaskSSN,
             isfirstlastname,
             isMilitaryTime,
-            source,
-            tempId
+            source
         )
         SELECT DISTINCT
                eorId,
@@ -407,10 +405,7 @@ BEGIN
                END AS isMaskSSN,
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
-               @source AS source,
-               IIF(timecardTrackingId IS NULL,
-                   DENSE_RANK() OVER (PARTITION BY ssn, eorEmployeeId ORDER BY startOfWeek),
-                   timecardTrackingId) AS tempId
+               @source AS source
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -544,8 +539,7 @@ BEGIN
             expenseDate DATE NULL,
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL,
-            tempId INT
+            expenseRate DECIMAL(32, 6) NULL
         );
 
         INSERT INTO #timecard_expenses_details
@@ -555,18 +549,14 @@ BEGIN
             expenseDate,
             expenseId,
             expenseName,
-            expenseRate,
-            tempId
+            expenseRate
         )
         SELECT timecardHeaderId,
                expenseAcct,
                expenseDate,
                expenseId,
                expenseName,
-               expenseRate,
-               IIF(timecardTrackingId IS NULL,
-                   DENSE_RANK() OVER (PARTITION BY ssn, eorEmployeeId ORDER BY startOfWeek),
-                   timecardTrackingId) AS tempId
+               expenseRate
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -603,7 +593,7 @@ BEGIN
 
 			
         /*****eor id mapping******************************************************/
-		
+
 
 	
 
@@ -987,7 +977,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1000,7 +990,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1015,7 +1005,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1028,7 +1018,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1043,7 +1033,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1056,7 +1046,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1078,7 +1068,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1091,7 +1081,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1116,7 +1106,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1129,7 +1119,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1160,7 +1150,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1173,7 +1163,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1206,7 +1196,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1219,7 +1209,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1253,7 +1243,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1266,7 +1256,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecard_details itc
-            WHERE ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(itc.timecardTrackingId, itc.tempId)
+            WHERE tc.timecardTrackingId = itc.timecardTrackingId
                   AND itc.isMilitaryTime = 1
         );
 
@@ -1408,15 +1398,15 @@ BEGIN
             JOIN CapsPay.Pa_Batch pb
                 ON tc.batchId = pb.Batch_Id;
         WITH minProjectLocation
-        AS (SELECT tc.timecardTrackingId,tc.tempId,
+        AS (SELECT tc.timecardTrackingId,
                    MIN(projloc.Project_Location_Id) AS project_location_id
             FROM #timecard_details tc
                 JOIN CapsPay.Cl_Project_Location projloc
                     ON tc.projectId = projloc.Project_Id
                        AND projloc.Is_Deleted = 0
-            GROUP BY tc.timecardTrackingId,tc.tempId),
+            GROUP BY tc.timecardTrackingId),
              defaultLocationDetails
-        AS (SELECT mprojloc.timecardTrackingId,mprojloc.tempId,
+        AS (SELECT mprojloc.timecardTrackingId,
                    mprojloc.project_location_id,
                    projloc.Location_Id,
                    loc.Loc_State,
@@ -1439,8 +1429,8 @@ BEGIN
                              + CONVERT(VARCHAR(50), tc.gridDate) + '; '
         FROM #timecard_details tc
             JOIN defaultLocationDetails defloc
-                ON COALESCE(tc.timecardTrackingId,tc.tempId, tc.projectLocationID) = COALESCE(
-                                                                                   defloc.timecardTrackingId,defloc.tempId,
+                ON ISNULL(tc.timecardTrackingId, tc.projectLocationID) = ISNULL(
+                                                                                   defloc.timecardTrackingId,
                                                                                    defloc.project_location_id
                                                                                )
         WHERE tc.projectLocationID IS NULL
@@ -1891,7 +1881,6 @@ BEGIN
                s.Schedule_Id,
                s.Union_Contract_Id,
                tc.timecardTrackingId,
-			   tc.tempId,
 			   schedocc.Schedule_Occupation_Id,
 			   t1.Contract_Id
         INTO #defaultUnions
@@ -1951,7 +1940,7 @@ BEGIN
             JOIN #defaultUnions def
                 ON tc.unionId = def.unionId
                    AND def.projectLocationID = tc.projectLocationID
-                   AND ISNULL(def.timecardTrackingId,def.tempId) = ISNULL(tc.timecardTrackingId,tc.tempId)
+                   AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.unionId IS NOT NULL;
 
         UPDATE tc
@@ -1960,7 +1949,7 @@ BEGIN
             JOIN #defaultUnions def
                 ON tc.unionId = def.unionId
                    AND def.projectLocationID = tc.projectLocationID
-                   AND ISNULL(def.timecardTrackingId,def.tempId) = ISNULL(tc.timecardTrackingId,tc.tempId)
+                   AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.contractUnionScheduleOccupationId IS NULL;
 
         UPDATE tc
@@ -1968,10 +1957,7 @@ BEGIN
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
             JOIN #defaultUnions def
-                ON COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID) = COALESCE(
-                                                                                   def.timecardTrackingId,def.tempId,
-                                                                                   def.projectLocationID
-                                                                               )
+                ON def.timecardTrackingId = tc.timecardTrackingId
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
                    AND schedocc.Is_Deleted = 0
@@ -1991,7 +1977,7 @@ BEGIN
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
             JOIN #defaultUnions def
-                ON ISNULL(def.timecardTrackingId,def.tempId) = ISNULL(tc.timecardTrackingId,tc.tempId)
+                ON def.timecardTrackingId = tc.timecardTrackingId
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
                    AND schedocc.Is_Deleted = 0
@@ -2007,7 +1993,7 @@ BEGIN
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
             JOIN #defaultUnions def
-                ON ISNULL(def.timecardTrackingId,def.tempId) = ISNULL(tc.timecardTrackingId,tc.tempId)
+                ON def.timecardTrackingId = tc.timecardTrackingId
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
                    AND schedocc.Is_Deleted = 0
@@ -2029,28 +2015,22 @@ BEGIN
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
-            tc.unionLocalId = defunion.unionLocalId,
-            tc.unionId = defunion.unionId
+            tc.unionLocalId = def.unionLocalId,
+            tc.unionId = def.unionId
         FROM #timecard_details tc
-            JOIN #defaultUnions defunion
-                ON COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID) = COALESCE(
-                                                                                   defunion.timecardTrackingId, defunion.tempId,
-                                                                                   defunion.projectLocationID
-                                                                               )
+            JOIN #defaultUnions def
+                ON def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.unionLocalId IS NULL;
 
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
-            tc.unionLocalId = defunion.unionLocalId,
-            tc.unionId = defunion.unionId
+            tc.unionLocalId = def.unionLocalId,
+            tc.unionId = def.unionId
         FROM #timecard_details tc
-            JOIN #defaultUnions defunion
-                ON COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID) = COALESCE(
-                                                                                   defunion.timecardTrackingId, defunion.tempId,
-                                                                                   defunion.projectLocationID
-                                                                               )
-        WHERE tc.unionId != defunion.unionId
+            JOIN #defaultUnions def
+                ON def.timecardTrackingId = tc.timecardTrackingId
+        WHERE tc.unionId != def.unionId
               AND tc.unionId IS NULL;
 
         UPDATE tc
@@ -2519,7 +2499,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 Pay_Sheet_Id,
                 Is_Deductions_Calced,
                 Is_Fringes_Calced,
-                Temp_Id,
                 Is_Deleted,
                 Update_Count,
                 Updated_On,
@@ -2592,7 +2571,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS Pay_Sheet_Id,
                    MAX(CONVERT(INT, isDeductionCalculated)) AS Is_Deductions_Calced,
                    0 AS Is_Fringes_Calced,
-                   tc.tempId AS Temp_Id,
                    MAX(CONVERT(INT, isdeleted)) AS Is_Deleted,
                    MAX(updateCount) AS Update_Count,
                    MAX(updatedOn) AS Updated_On,
@@ -2641,8 +2619,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                      timecardTrackingId,
                      tc.ssn,
                      tc.firstName,
-                     tc.lastName,
-                     tc.tempId
+                     tc.lastName
             ORDER BY Eor_Employee_Id,
                      Project_Employee_Id,
                      Start_Of_Week,
@@ -2668,7 +2645,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tch.Hire_Location_Id = tk.hireLocationId,
                 tch.Is_Allow_Partial_Work_Week = tk.isAllowPartialWorkWeek,
                 tch.Is_Deductions_Calced = tk.isDeductionCalculated,
-                tch.Temp_Id = tk.tempId,
                 tch.Is_Deleted = tk.isdeleted,
                 tch.Update_Count = tk.updateCount,
                 tch.Updated_On = tk.updatedOn,
@@ -2697,12 +2673,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			    JOIN CapsPay.Tc_Timecard_Header tch
 				ON tch.Eor_Employee_Id = tc.EorEmployeeId
 				and COALESCE(tc.ssn,tc.projectEmployeeId) = COALESCE(tch.SSN,tch.Project_Employee_Id)
-			        AND	 COALESCE(tc.timecardTrackingId, tc.tempId, tc.projectLocationID, tc.locationId) = COALESCE(
-			                                                                                                         tch.Tc_Automation_Tracking_Id,
-			                                                                                                         tch.Temp_Id,
-			                                                                                                         tch.Project_Location_Id,
-			                                                                                                         tch.Location_Id
-			                                                                                                     )
+			        AND	 tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
 			           AND tch.Is_Deleted = 0
 			WHERE tch.Batch_Id = @P_Batch_Id
 			      AND tc.timecardHeaderId IS NULL;				
@@ -2842,7 +2813,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 Update_Count,
                 Updated_On,
                 Updated_By,
-                Temp_Id,
                 Sick_Or_Vacation,
                 Sick_Or_Vacation_Hrs,
                 Ot_Rule_Id,
@@ -2982,7 +2952,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0 AS Update_Count,
                    GETDATE() AS Updated_On,
                    updatedBy AS Updated_By,
-                   tc.tempId AS Temp_Id,
                    NULL AS Sick_Or_Vacation,
                    0 AS Sick_Or_Vacation_Hrs,
                    NULL AS Ot_Rule_Id,
@@ -2998,7 +2967,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS SOH_Rule_Name
             FROM #timecard_details tc
                 JOIN CapsPay.Tc_Timecard_Header tch
-                    ON ISNULL(tc.timecardTrackingId, tc.tempId) = ISNULL(tch.Tc_Automation_Tracking_Id, tch.Temp_Id)
+                    ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                     --ON tch.Timecard_Header_Id = tc.timecardHeaderId
                        AND tch.Is_Deleted = 0
                        AND tch.Batch_Id = @P_Batch_Id
@@ -3045,8 +3014,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.Is_Deleted = tk.isdeleted,
                 tcd.Update_Count = tk.updateCount,
                 tcd.Updated_On = GETDATE(),
-                tcd.Updated_By = tk.updatedBy,
-                tcd.Temp_Id = TRY_CONVERT(INT,ISNULL(tk.timecardDayTrackingId,tempId))
+                tcd.Updated_By = tk.updatedBy
             FROM #timecard_details tk
                 JOIN CapsPay.Tc_Timecard_Day tcd
                     ON tcd.Timecard_Header_Id= tk.timecardHeaderId
@@ -3073,12 +3041,11 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 				   where tc.timecardDayId is null;
 				 
 
-        UPDATE tce
+        UPDATE tce --sai
         SET tce.timecardHeaderId = tc.timecardHeaderId
         FROM #timecard_expenses_details tce
             JOIN #timecard_details tc
                 ON tc.id = tce.id
-                   AND tc.tempId = tce.tempId;
 
 
         DROP TABLE IF EXISTS #maxdatebytc;
@@ -3107,7 +3074,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 ON tc.timecardHeaderId = mtc.timecardHeaderId
             JOIN #timecard_expenses_details tce
                 ON tce.timecardHeaderId = tc.timecardHeaderId
-                   AND tce.tempId = tc.tempId;
 
         BEGIN TRY
 
@@ -3137,7 +3103,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 Update_Count,
                 Updated_On,
                 Updated_By,
-                Temp_Id,
                 Expense_Location,
                 Project_Location_Id,
                 Is_Split,
@@ -3188,7 +3153,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    1 AS Update_Count,
                    GETDATE() AS Updated_On,
                    @P_User_Id AS Updated_By,
-                   NULL AS Temp_Id,
                    NULL AS Expense_Location,
                    a.projectLocationID AS Project_Location_Id,
                    NULL AS Is_Split,
@@ -3246,7 +3210,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tce.Update_Count = 1,
                 tce.Updated_On = GETDATE(),
                 tce.Updated_By = @P_User_Id,
-                tce.Temp_Id = tc.tempId,
                 tce.Project_Location_Id = tc.projectLocationID
             FROM #earnings a
                 JOIN CapsPay.Tc_Expense tce
@@ -3422,7 +3385,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
             expenseRate DECIMAL(32, 6) NULL,
-            tempId INT,
 			defaultMsgs VARCHAR(8000) NULL
         );
 
@@ -3495,7 +3457,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             mMeal2TimeOut,
             mMeal2TimeIn,
             source,
-            tempId,
 			defaultMsgs
         )
         SELECT DISTINCT
@@ -3566,7 +3527,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                mMeal2TimeOut,
                mMeal2TimeIn,
                source,
-               tc.tempId,
 			   defaultMsgs
         FROM #timecard_details tc;
 				
@@ -3615,7 +3575,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                employeeName,
                isexpense,
                source,
-               tc.tempId,
 			   defaultMsgs,
 			   expenseAcct,
 			   expenseDate,
@@ -3667,7 +3626,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                final.employeeName,
                final.isexpense,
                final.source,
-               tce.tempId,
 			   final.defaultMsgs,
                tce.expenseAcct,
                tce.expenseDate,
@@ -3676,7 +3634,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseRate
         FROM #timecard_expenses_details tce
             JOIN #tmp_final_result final
-                ON final.tempId= tce.tempId ;
+              ON final.timecardHeaderId= tce.timecardHeaderId;
 
 
 	
@@ -3684,7 +3642,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                *
         FROM #tmp_final_result
 		ORDER BY sourceTable desc;
-
 
 END;
 
