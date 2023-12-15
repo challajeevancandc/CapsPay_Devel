@@ -40,8 +40,6 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Fica_And_Med_Exempt] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Fica_And_Med_Exempt] DEFAULT ((0)),
 [Is_SDI_Exempt] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_SDI_Exempt] DEFAULT ((0)),
 [Is_Sick_Pay] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Sick_Pay] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Meal_Penalty] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Meal_Penalty] DEFAULT ((0)),
 [Is_Nondiscretionary] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Nondiscretionary] DEFAULT ((0))
 )
