@@ -3315,7 +3315,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         DROP TABLE IF EXISTS #tmp_final_result;
         CREATE TABLE #tmp_final_result
         (
-            SourceTable VARCHAR(200),
+            sourceTable VARCHAR(200),
             eorId TINYINT,
             clientId INT,
             projectId INT,
@@ -3394,12 +3394,17 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
             expenseRate DECIMAL(32, 6) NULL,
-			defaultMsgs VARCHAR(8000) NULL
+			defaultMsgs VARCHAR(8000) NULL,
+			timecardExpenseId BIGINT,
+			timecardDayTrackingId VARCHAR(300) NULL,
+			expenseTrackingId VARCHAR(300) NULL
+
+
         );
 
         INSERT INTO #tmp_final_result
         (
-            SourceTable,
+            sourceTable,
             eorId,
             clientId,
             projectId,
@@ -3466,10 +3471,11 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             mMeal2TimeOut,
             mMeal2TimeIn,
             source,
-			defaultMsgs
+			defaultMsgs,
+			timecardDayTrackingId
         )
         SELECT DISTINCT
-               'Timecard Header Created' AS SourceTable,
+               'Timecard Header Created' AS sourceTable,
                eorId,
                clientId,
                projectId,
@@ -3536,12 +3542,13 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                mMeal2TimeOut,
                mMeal2TimeIn,
                source,
-			   defaultMsgs
+			   defaultMsgs,
+			   timecardDayTrackingId
         FROM #timecard_details tc;
 				
         INSERT INTO #tmp_final_result
         (
-            SourceTable,
+               sourceTable,			
 			   eorId,
                clientId,
                projectId,
@@ -3589,10 +3596,12 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   expenseDate,
 			   expenseId,
 			   expenseName,
-			   expenseRate
+			   expenseRate,
+			   timecardExpenseId,
+			   expenseTrackingId
         )
         SELECT DISTINCT
-               'Timecard Expenses' AS SourceTable,
+               'Timecard Expenses' AS sourceTable,
 			   final.eorId,
                final.clientId,
                final.projectId,
@@ -3640,7 +3649,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseDate,
                tce.expenseId,
                tce.expenseName,
-               tce.expenseRate
+               tce.expenseRate,
+			   tce.timecardExpenseId,
+			   tce.expenseTrackingId
         FROM #timecard_expenses_details tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
