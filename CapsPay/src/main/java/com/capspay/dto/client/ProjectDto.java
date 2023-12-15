@@ -180,7 +180,7 @@ public class ProjectDto implements Serializable {
 	
 	private String source;
 
-	private Integer isUseNondiscretionaryPaycodes;
+	private Integer isUseNondiscretionaryPaycodes=1;
 
 	public Integer getProjectId() {
 		return projectId;
