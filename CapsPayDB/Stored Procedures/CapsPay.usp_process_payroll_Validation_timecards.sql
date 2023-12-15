@@ -1,0 +1,345 @@
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+(
+    @P_Payroll_Input_Id BIGINT,
+    @P_Batch_Id BIGINT,
+    @P_User_Id INT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    DECLARE @json VARCHAR(MAX) =
+            (
+                SELECT Payroll_Input
+                FROM CapsPay.Payroll_Input
+                WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+            );
+
+    DECLARE @batchId INT;
+    DECLARE @source VARCHAR(200);
+    DECLARE @updateUser INT;
+
+    SELECT @batchId = batchId,
+           @source = source,
+           @updateUser = updateUser
+    FROM
+        OPENJSON(@json)
+        WITH
+        (
+            batchId INT '$.batchId',
+            PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
+            source VARCHAR(200) '$.source',
+            updateUser VARCHAR(200) '$.updateUser'
+        );
+
+    DROP TABLE IF EXISTS #timecard_details_gross;
+
+    CREATE TABLE #timecard_details_gross
+    (
+        id INT IDENTITY(1, 1),
+        timecardHeaderId BIGINT,
+        startOfWeek DATE,
+        eorEmployeeId INT,
+        batchId BIGINT,
+        projectId INT,
+        CreatedUser INT,
+        CreatedOn DATETIME NOT NULL
+            DEFAULT ((GETDATE())),
+        timecardTrackingId VARCHAR(300) NULL,
+        timecardDayTrackingId VARCHAR(300) NULL,
+        source VARCHAR(200),
+        projectLocationID INT,
+        rateUnit VARCHAR(10),
+        occupationCode VARCHAR(250),
+        jobtitle VARCHAR(500),
+        negotiationRate DECIMAL(32, 6),
+        unionId VARCHAR(50),
+        unionLocalId VARCHAR(50),
+        timecardDetailsGridDate VARCHAR(50),
+        isValidationFailed BIT NOT NULL
+            DEFAULT ((0)),
+        Msgs VARCHAR(8000) NOT NULL
+            DEFAULT (('')),
+    );
+
+    INSERT INTO #timecard_details_gross
+    (
+        timecardHeaderId,
+        startOfWeek,
+        eorEmployeeId,
+        batchId,
+        projectId,
+        CreatedUser,
+        CreatedOn,
+        timecardTrackingId,
+        timecardDayTrackingId,
+        source,
+        projectLocationID,
+        rateUnit,
+        occupationCode,
+        jobtitle,
+        negotiationRate,
+        unionId,
+        unionLocalId,
+        timecardDetailsGridDate
+    )
+    SELECT DISTINCT
+           timecardHeaderId AS timecardheaderId,
+           startOfWeek,
+           eorEmployeeId AS eorEmployeeId,
+           @batchId AS batchId,
+           projectId AS projectId,
+           ISNULL(@updateUser, @P_User_Id) AS CreatedUser,
+           GETDATE() AS CreatedOn,
+           timecardTrackingId,
+           timecardDayTrackingId,
+           @source AS source,
+           projectLocationId AS projectLocationId,
+           IIF(rateUnit IN ( 'HR', 'H' ),
+               'H',
+               IIF(rateUnit IN ( 'DAY', 'D' ),
+                   'D',
+                   IIF(rateUnit IN ( 'WEEK', 'W' ),
+                       'W',
+                       IIF(rateUnit = 'BW',
+                           'BW',
+                           IIF(rateUnit = 'SM',
+                               'SM',
+                               IIF(rateUnit = 'M',
+                                'M',
+                                IIF(rateUnit = 'Q', 'Q', IIF(rateUnit = 'SA', 'SA', IIF(rateUnit = 'A', 'A', NULL))))))))) AS rateUnit,
+           occCode AS occupationCode,
+           jobtitle AS jobTitle,
+           negotiationRate AS negotiationRate,
+           unionId AS unionId,
+           unionLocalId AS unionlocalId,
+           timecardDetailsGridDate
+    FROM
+        OPENJSON(@json, '$.tcPayrollInput')
+        WITH
+        (
+            packageHeader NVARCHAR(MAX) '$.packageHeader' AS JSON,
+            timecards NVARCHAR(MAX) '$.timecards' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(timecards)
+        WITH
+        (
+            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+            timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
+            startOfWeek DATE '$.startOfWeek',
+            clientId VARCHAR(200) '$.clientId',
+            projectId VARCHAR(200) '$.projectId',
+            employee NVARCHAR(MAX) '$.employee' AS JSON,
+            timecardDetails NVARCHAR(MAX) '$.timecardDetails' AS JSON,
+            projectLocationId VARCHAR(30) '$.projectLocationId',
+            rateUnit VARCHAR(3) '$.rateUnit',
+            occupation NVARCHAR(MAX) '$.occupation' AS JSON,
+            [union] NVARCHAR(MAX) '$.union' AS JSON,
+            dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(employee)
+        WITH
+        (
+            eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
+            ssn VARCHAR(20) '$.Code',
+            firstName VARCHAR(200) '$.firstName',
+            lastName VARCHAR(200) '$.lastName'
+        )
+        CROSS APPLY
+        OPENJSON(dealmemo)
+        WITH
+        (
+            negotiationRate DECIMAL(32, 6) '$.negotiationRate'
+        )
+        CROSS APPLY
+        OPENJSON([union])
+        WITH
+        (
+            unionId VARCHAR(50) '$.unionId',
+            unionLocalId VARCHAR(50) '$.unionLocalId'
+        )
+        CROSS APPLY
+        OPENJSON(occupation)
+        WITH
+        (
+            occCode VARCHAR(200) '$.occCode',
+            jobtitle VARCHAR(500) '$.occDesc'
+        )
+        CROSS APPLY
+        OPENJSON(timecardDetails)
+        WITH
+        (
+            timecardDetailsTimecardDayId INT '$.timecardDayId',
+            timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
+            timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+            timecardDetailsGridDate VARCHAR(50) '$.gridDate'
+        );
+
+    DROP TABLE IF EXISTS #timecard_expenses_details_gross;
+
+    CREATE TABLE #timecard_expenses_details_gross
+    (
+        eorEmployeeId INT,
+        id INT IDENTITY(1, 1),
+        timecardHeaderId BIGINT,
+        timecardExpenseId VARCHAR(20) NULL,
+        timecardExpenseTrackingId VARCHAR(200)
+    --,reimbursementItemId
+    );
+
+    INSERT INTO #timecard_expenses_details_gross
+    (
+        eorEmployeeId,
+        timecardHeaderId,
+        timecardExpenseId
+    )
+    SELECT eorEmployeeId,
+           timecardHeaderId,
+           timecardExpenseId
+    FROM
+        OPENJSON(@json, '$.tcPayrollInput')
+        WITH
+        (
+            timecards NVARCHAR(MAX) '$.timecards' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(timecards)
+        WITH
+        (
+            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+            expenses NVARCHAR(MAX) '$.reimbursements' AS JSON,
+            employee NVARCHAR(MAX) '$.employee' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(employee)
+        WITH
+        (
+            eorEmployeeId VARCHAR(20) '$.eorEmployeeId'
+        )
+        CROSS APPLY
+        OPENJSON(expenses)
+        WITH
+        (
+            timecardExpenseId VARCHAR(3) '$.expenseId',
+            timecardexpenseIsDeleted VARCHAR(3) '$.isDeleted',
+            expenseDate DATE '$.expenseDate'
+        --,reimbursementItemId VARCHAR(100) '$.reimbursementItemId'
+        );
+
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid start Week')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.startOfWeek, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid project details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.projectId, 0) = 0;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid timecard Tracking key details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.timecardTrackingId, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid project Location details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.projectLocationID, 0) = 0;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid Rate Unit details')
+    FROM #timecard_details_gross tc
+    WHERE (
+              ISNULL(tc.rateUnit, '') = ''
+              OR tc.rateUnit NOT IN ( 'H', 'D', 'W', 'BW', 'SM', 'M', 'Q', 'SA', 'A' )
+          );
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid employee Id')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.eorEmployeeId, 0) = 0;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid occupation details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.occupationCode, '') = ''
+          AND ISNULL(tc.jobtitle, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid negotiation Rate')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.negotiationRate, 0) > 0;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid Union details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.unionLocalId, 0) = 0
+          AND ISNULL(unionId, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid DayTracking details')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.timecardDayTrackingId, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid Grid Date')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.timecardDetailsGridDate, '') = '';
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense defination')
+    FROM #timecard_expenses_details_gross tcd
+        JOIN #timecard_details_gross tc
+            ON tc.eorEmployeeId = tcd.eorEmployeeId
+    WHERE ISNULL(tcd.timecardExpenseId, '') = '';
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense Tracking key details')
+    FROM #timecard_expenses_details_gross tcd
+        JOIN #timecard_details_gross tc
+            ON tc.eorEmployeeId = tcd.eorEmployeeId
+    WHERE ISNULL(tcd.timecardExpenseTrackingId, '') = '';
+
+    SELECT *
+    FROM #timecard_details_gross
+    WHERE isValidationFailed = 1;
+
+END;
+
+
+
+
+
+
