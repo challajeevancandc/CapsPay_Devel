@@ -169,7 +169,7 @@ public class ProjectDto implements Serializable {
 	private Integer eorId;
 
 
-	private Integer isUseNondiscretionaryPaycodes;
+	private Integer isUseNondiscretionaryPaycodes=1;
 
 	public Integer getProjectId() {
 		return projectId;
