@@ -48,18 +48,6 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 	},
 	/* end */
 	{
-		xtype : 'checkbox',
-		fieldLabel : 'Nondiscretionary',
-		inputValue : 1,
-		uncheckedValue : 0,
-		maxWidth:350,
-		maxLength : 10,
-		name : 'isNondiscretionary',
-		reference:'isNondiscretionary',
-		listeners : {
-			change : 'onNonDiscretionary'
-		}
-	},{
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -69,12 +57,25 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		defaults : {
 			labelWidth : 130
 		},
+	},{
+		xtype : 'checkbox',
+		fieldLabel : 'Nondiscretionary',
+		inputValue : 1,
+		uncheckedValue : 0,
+		maxWidth:350,
+		maxLength : 10,
+		name : 'isNondiscretionary',
+		reference:'isNondiscretionary',
+		listeners : {
+			change : 'onNonDiscretionaryClick'
+		}
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Affects MP Rule',
 		maxWidth:350,
 		inputValue : 1,
 		uncheckedValue : 0,
+		padding : '5 5 0 0',
 		maxLength : 10,
 		name : 'isAffectsMpRule',
 		reference:'isAffectsMpRule',
@@ -89,11 +90,33 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		maxLength : 10,
 		inputValue : 1,
 		uncheckedValue : 0,
+		padding : '5 5 0 0',
 		name : 'isAffectsOtRule',
 		reference:'isAffectsOtRule',
 		bind : {
 		disabled : '{!isNondiscretionary.checked}'
 		}
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		items : [{
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'displayfield',
+			name : 'userId'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
+			name : 'updateDatetime'
+		}]
 	}]
 	
 });

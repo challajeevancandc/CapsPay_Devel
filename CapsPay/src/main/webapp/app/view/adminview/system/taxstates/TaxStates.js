@@ -75,18 +75,6 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStates', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1
-		}, {
-			text : 'Update User',
-			dataIndex : 'updateUser',
-			hidden : true,
-			minWidth : 100,
-			flex : 1
-		}, {
-			text : 'Update DateTime',
-			dataIndex : 'updateDatetime',
-			flex : 1,
-			hidden : true,
-			minWidth : 150
 		}],
 		bind : {
 			store : '{systemTaxStates}'

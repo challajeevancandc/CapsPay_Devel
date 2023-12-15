@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 		var me = this;
 		me.reloadGrid(me.lookupReference('taxStatesGrid'), me.lookupReference('taxStatesForm'));
 	},
-	onNonDiscretionary :function(){
+	onNonDiscretionaryClick :function(){
 		var me = this;
 		var formFieldValues = me.currentForm.getValues();
 			if (formFieldValues.isNondiscretionary == 0) {
