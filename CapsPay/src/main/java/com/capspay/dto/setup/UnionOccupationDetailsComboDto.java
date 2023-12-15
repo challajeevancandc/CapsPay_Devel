@@ -17,6 +17,9 @@ public class UnionOccupationDetailsComboDto {
 	private String rateUnit;
 	private BigDecimal guaranteeHours;
 	private List<Map<String,Object>> workDates;
+	private Integer contractId;
+	private Integer scheduleId;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -70,5 +73,21 @@ public class UnionOccupationDetailsComboDto {
 	}
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public Integer getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(Integer scheduleId) {
+		this.scheduleId = scheduleId;
 	}
 }
