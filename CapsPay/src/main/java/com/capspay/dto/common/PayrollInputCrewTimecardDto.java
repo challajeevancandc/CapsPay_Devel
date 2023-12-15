@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 public class PayrollInputCrewTimecardDto {
 
     private Long timecardHeaderId;
-    private String timecardTrackingId;
+    private String headerItemId;
     private String tcDocumentPageNumbers;
     private String startOfWeek;
     private Integer clientId;
@@ -213,8 +213,7 @@ public class PayrollInputCrewTimecardDto {
     public static class TimecardDetailsDto {
         private Long timecardDayId;
         private Long timecardHeaderId;
-
-		private String timecardDayTrackingId;
+		private String lineItemId;
         private String gridDate;
         private Integer isHalfDay = 0;
         private BigDecimal timeIn = BigDecimal.ZERO;
@@ -534,12 +533,12 @@ public class PayrollInputCrewTimecardDto {
             this.isWalkingMeal1 = isWalkingMeal1;
         }
 
-		public String getTimecardDayTrackingId() {
-			return timecardDayTrackingId;
+		public String getLineItemId() {
+			return lineItemId;
 		}
 
-		public void setTimecardDayTrackingId(String timecardDayTrackingId) {
-			this.timecardDayTrackingId = timecardDayTrackingId;
+		public void setLineItemId(String lineItemId) {
+			this.lineItemId = lineItemId;
 		}
 
 		public Integer getIsDeleted() {
@@ -554,16 +553,31 @@ public class PayrollInputCrewTimecardDto {
 
     public static class ReimbursementDto {
 		private Long timecardExpenseId;
-
-		private String timecardExpenseTrackingId;
+		private String expenseItemId;
         private String expenseName;
-        private Integer expenseId;
+        private Integer expenseDefId;
         private BigDecimal expenseRate;
         private String expenseDate;
-        private String expenseAcct;
+        private String expenseTK1;
         private Integer isDeleted;
 
         public ReimbursementDto() {
+        }
+
+        public Long getTimecardExpenseId() {
+            return timecardExpenseId;
+        }
+
+        public void setTimecardExpenseId(Long timecardExpenseId) {
+            this.timecardExpenseId = timecardExpenseId;
+        }
+
+        public String getExpenseItemId() {
+            return expenseItemId;
+        }
+
+        public void setExpenseItemId(String expenseItemId) {
+            this.expenseItemId = expenseItemId;
         }
 
         public String getExpenseName() {
@@ -574,12 +588,12 @@ public class PayrollInputCrewTimecardDto {
             this.expenseName = expenseName;
         }
 
-        public Integer getExpenseId() {
-            return expenseId;
+        public Integer getExpenseDefId() {
+            return expenseDefId;
         }
 
-        public void setExpenseId(Integer expenseId) {
-            this.expenseId = expenseId;
+        public void setExpenseDefId(Integer expenseDefId) {
+            this.expenseDefId = expenseDefId;
         }
 
         public BigDecimal getExpenseRate() {
@@ -598,29 +612,13 @@ public class PayrollInputCrewTimecardDto {
             this.expenseDate = expenseDate;
         }
 
-        public String getExpenseAcct() {
-            return expenseAcct;
+        public String getExpenseTK1() {
+            return expenseTK1;
         }
 
-        public void setExpenseAcct(String expenseAcct) {
-            this.expenseAcct = expenseAcct;
+        public void setExpenseTK1(String expenseTK1) {
+            this.expenseTK1 = expenseTK1;
         }
-
-		public Long getTimecardExpenseId() {
-			return timecardExpenseId;
-		}
-
-		public void setTimecardExpenseId(Long timecardExpenseId) {
-			this.timecardExpenseId = timecardExpenseId;
-		}
-
-		public String getTimecardExpenseTrackingId() {
-			return timecardExpenseTrackingId;
-		}
-
-		public void setTimecardExpenseTrackingId(String timecardExpenseTrackingId) {
-			this.timecardExpenseTrackingId = timecardExpenseTrackingId;
-		}
 
         public Integer getIsDeleted() {
             return isDeleted;
@@ -629,7 +627,7 @@ public class PayrollInputCrewTimecardDto {
         public void setIsDeleted(Integer isDeleted) {
             this.isDeleted = isDeleted;
         }
-	}
+    }
 
 
     public Long getTimecardHeaderId() {
@@ -640,12 +638,12 @@ public class PayrollInputCrewTimecardDto {
         this.timecardHeaderId = timecardHeaderId;
     }
 
-    public String getTimecardTrackingId() {
-        return timecardTrackingId;
+    public String getHeaderItemId() {
+        return headerItemId;
     }
 
-    public void setTimecardTrackingId(String timecardTrackingId) {
-        this.timecardTrackingId = timecardTrackingId;
+    public void setHeaderItemId(String headerItemId) {
+        this.headerItemId = headerItemId;
     }
 
     public String getTcDocumentPageNumbers() {
