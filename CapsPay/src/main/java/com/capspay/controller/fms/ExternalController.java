@@ -5858,7 +5858,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("Not valid source");
 			}
 			User user = clientCoordinatorDao.getUserById(Integer.valueOf(userId));
-			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+			if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+					(CommonUtil.nullCheck(user.getClientId()) > 0 && CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
 				throw new Exception(INVALID_USER);
 			}
 			Boolean isExisting = false;
