@@ -15,13 +15,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN  
     BEGIN TRY  
   
-        IF ISNULL(@P_Eor_Employee_Id, 0) = 0  
-           AND ISNULL(@P_Client_Id, 0) = 0  
-           AND ISNULL(@P_last4SSN, '') = ''  
-        BEGIN  
-            RETURN;  
-        END;  
-  
+        IF @P_last4SSN = 'null' 
+           set @P_last4SSN = NULL
   
         SELECT DISTINCT
                clemp.First_Name AS firstName,  
@@ -40,7 +35,7 @@ BEGIN
         WHERE clemp.Is_Deleted = 0  
               AND clemp.Client_Id = @P_Client_Id  
               AND clemp.Eor_Employee_Id = @P_Eor_Employee_Id  
-              AND (@P_last4SSN IS NULL OR RIGHT(clemp.Ssn, 4) = @P_last4SSN);  
+              AND (ISNULL(@P_last4SSN,'')='' OR RIGHT(clemp.Ssn, 4) = ISNULL(@P_last4SSN,''));
     END TRY  
     BEGIN CATCH  
         THROW;  
