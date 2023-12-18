@@ -23,7 +23,7 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Temp_Id] [bigint] NULL,
+[Temp_Id] Varchar(100) NULL,
 [Expense_Location] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Project_Location_Id] [int] NULL,
 [Is_Split] [bit] SPARSE NULL,
