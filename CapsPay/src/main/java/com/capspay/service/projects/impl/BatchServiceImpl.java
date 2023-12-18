@@ -6,12 +6,13 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.model.security.User;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -67,6 +68,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	TimecardDao timecardDao;
+
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+
+	@Autowired
+	ProjectDao projectDao;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -491,7 +498,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 
 		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
 			batchDto.setBatchStatus("Open");
-		} else {
+		} else if(!BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())){
 			Boolean isExisting = false;
 			BatchStatus[] batchstatus = BatchStatus.values();
 			for (BatchStatus bStatus : batchstatus) {
@@ -506,7 +513,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setIsErrored(1);
 					batchDto.setErrorMessage("Batch status can be either 'Open' or 'Unclaimed'");
 					return batchDto;
-				}else {
+				}else if(BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
 					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(),details.getProjectName())) {
 						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
 						batchDto.setBatchDescription("Unclaimed batch for "+details.getProjectName());
@@ -585,9 +592,24 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Integer clientId = null;
 		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
+		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
+			return "'ProjectId' is required field" ;
+		}
 		if(CommonUtil.nullCheck(batchDto.getUpdateUser())==0) {
 			return "updateUser is required field";
+		}
+		User user = clientCoordinatorDao.getUserById(batchDto.getUpdateUser());
+		clientDetails = projectDao.getClientDetailsByProjectId(batchDto.getProjectId());
+		if(clientDetails!=null && clientDetails.size()>0)	{
+			clientId = (Integer) clientDetails.get("clientId");
+		}
+		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+				(CommonUtil.nullCheck(user.getClientId()) > 0 && !CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))
+						&& CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
+			return "Invalid Credentials";
 		}
 		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			 return ApplicationConstants.EmptySource;
@@ -606,9 +628,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))
 				&& !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
 			return  "'BatchDescription' is a required field and can not null/empty";
-		}
-		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
-			return "'ProjectId' is required field" ;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
 			return "'ProjectLocationId' is required field"; 
