@@ -4178,6 +4178,7 @@ public class ExternalController extends ErrorHandlingController {
 							unionMap.put("unionId", unionComboDto.getUnionId());
 							unionMap.put("unionDescription", unionComboDto.getDescription());
 							unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
+							unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
 							response.add(unionMap);
 						}
 				);
