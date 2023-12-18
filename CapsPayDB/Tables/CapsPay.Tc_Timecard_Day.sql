@@ -125,7 +125,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Temp_Id] VARCHAR(100) NULL,
+[Temp_Id] [bigint] NULL,
 [Sick_Or_Vacation] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Sick_Or_Vacation_Hrs] [decimal] (9, 2) NULL CONSTRAINT [DF_Tc_Timecard_Day_Sick_Or_Vacation_Hrs] DEFAULT ('0.00'),
 [Ot_Rule_Id] [smallint] NULL,
