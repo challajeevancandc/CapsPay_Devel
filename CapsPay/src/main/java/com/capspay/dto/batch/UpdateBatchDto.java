@@ -15,17 +15,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	Long batchId;
 	@JsonProperty("batchStatus")
 	String batchStatus;
-	@JsonProperty("updateStatus")
-	String updateStatus;
 	@JsonProperty("source")
 	String source;
 	
-	public String getUpdateStatus() {
-		return updateStatus;
-	}
-	public void setUpdateStatus(String updateStatus) {
-		this.updateStatus = updateStatus;
-	}
 	public String getUserId() {
 		return userId;
 	}
