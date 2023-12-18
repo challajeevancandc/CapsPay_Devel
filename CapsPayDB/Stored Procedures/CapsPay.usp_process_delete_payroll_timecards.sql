@@ -37,10 +37,10 @@ BEGIN
             updateUser VARCHAR(200) '$.updateUser'
         );
 
-    IF OBJECT_ID('tempdb..#timecard_details_gross') IS NOT NULL
-        DROP TABLE #timecard_details_gross;
+    IF OBJECT_ID('tempdb..#timecard_details') IS NOT NULL
+        DROP TABLE #timecard_details;
 
-    CREATE TABLE #timecard_details_gross
+    CREATE TABLE #timecard_details
     (
         id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
@@ -64,7 +64,7 @@ BEGIN
         source VARCHAR(200)
     );
 
-    INSERT INTO #timecard_details_gross
+    INSERT INTO #timecard_details
     (
         timecardHeaderId,
         timecardDayId,
@@ -77,7 +77,6 @@ BEGIN
         clientId,
         projectId,
         updateUser,
-        isdeleted,
         updatedOn,
         updatedBy,
         timecardTrackingId,
@@ -95,7 +94,6 @@ BEGIN
            @batchId AS batchId,
            clientId AS clientId,
            projectId AS projectId,
-           timecardDetailsIsDeleted AS isdeleted,
            ISNULL(@updateUser, @P_User_Id) AS updateUser,
            GETDATE() AS updatedOn,
            ISNULL(@updateUser, @P_User_Id) AS updatedBy,
@@ -137,14 +135,13 @@ BEGIN
             timecardDetailsTimecardDayId INT '$.timecardDayId',
             timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
             timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardDetailsGridDate VARCHAR(50) '$.gridDate',
-            timecardDetailsIsDeleted VARCHAR(3) '$.isDeleted'
+            timecardDetailsGridDate VARCHAR(50) '$.gridDate'
         );
 
 
-    DROP TABLE IF EXISTS #timecard_expenses_details_gross;
+    DROP TABLE IF EXISTS #timecard_expenses_details;
 
-    CREATE TABLE #timecard_expenses_details_gross
+    CREATE TABLE #timecard_expenses_details
     (
         id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
@@ -153,15 +150,13 @@ BEGIN
             DEFAULT ((0)),
     );
 
-    INSERT INTO #timecard_expenses_details_gross
+    INSERT INTO #timecard_expenses_details
     (
         timecardHeaderId,
-        timecardExpenseId,
-        timecardexpenseIsDeleted
+        timecardExpenseId
     )
     SELECT timecardHeaderId,
-           timecardExpenseId,
-           timecardexpenseIsDeleted
+           timecardExpenseId
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -179,37 +174,23 @@ BEGIN
         OPENJSON(expenses)
         WITH
         (
-            timecardExpenseId VARCHAR(3) '$.timecardExpenseId',
-            timecardexpenseIsDeleted VARCHAR(3) '$.isDeleted'
+            timecardExpenseId VARCHAR(3) '$.timecardExpenseId'
         );
 
-
-
-    DROP TABLE IF EXISTS #timecard_details;
-    SELECT *
-    INTO #timecard_details
-    FROM #timecard_details_gross
-    WHERE ISNULL(isdeleted, 0) = 1;
-
-    DROP TABLE IF EXISTS #timecard_expenses_details;
-    SELECT *
-    INTO #timecard_expenses_details
-    FROM #timecard_expenses_details_gross
-    WHERE ISNULL(timecardexpenseIsDeleted, 0) = 1;
+  
 
     BEGIN TRY
 
         BEGIN TRANSACTION deletion;
 
         UPDATE tcd
-        SET tcd.Is_Deleted = tc.isdeleted
+        SET tcd.Is_Deleted = 1
         FROM #timecard_details tc
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
                    AND tcd.Timecard_Day_Id = tc.timecardDayId
                    AND tcd.Is_Deleted = 0
-        WHERE tc.timecardDayId IS NOT NULL
-              AND tc.isdeleted = 1;
+        WHERE tc.timecardDayId IS NOT NULL;
 
         DROP TABLE IF EXISTS #timecard_grossdetails;
         SELECT tcg.Timecard_Gross_Id AS timecardGrossId
@@ -220,8 +201,9 @@ BEGIN
                    AND tcg.Timecard_Day_Id = tc.timecardDayId
                    AND tcg.Is_Deleted = 0
         WHERE tc.timecardHeaderId IS NOT NULL
-              AND tc.timecardDayId IS NOT NULL
-              AND tc.isdeleted = 1;
+              AND tc.timecardDayId IS NOT NULL;
+
+
 
         UPDATE tcg
         SET tcg.Is_Deleted = 1
@@ -232,13 +214,12 @@ BEGIN
               );
 
         UPDATE tce
-        SET tce.Is_Deleted = tc.timecardexpenseIsDeleted
+        SET tce.Is_Deleted = 1
         FROM CapsPay.Tc_Expense tce
             JOIN #timecard_expenses_details tc
-                ON tc.timecardHeaderId = tce.Timecard_Header_Id
-                   AND tc.timecardExpenseId = tce.Timecard_Expense_Id
-        WHERE tce.Is_Deleted = 0
-              AND tc.timecardexpenseIsDeleted = 1;
+                ON tc.timecardExpenseId = tce.Timecard_Expense_Id
+        WHERE tce.Is_Deleted = 0;
+
 
         COMMIT TRANSACTION deletion;
     END TRY
