@@ -1,4 +1,4 @@
-STE Version: 2.76.12.0-2023-R12a
+STE Version: 2.79.4.0-2024-R1a
 .NET Assemblies: 1.37.0.0
 checks.dll: 1.1.1
 cjson.dll: 2.1.1
