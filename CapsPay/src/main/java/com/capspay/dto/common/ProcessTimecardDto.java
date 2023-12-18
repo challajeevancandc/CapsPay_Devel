@@ -89,7 +89,7 @@ public class ProcessTimecardDto {
     private Integer updateCount;
     private Date updatedOn;
     private Integer updatedBy;
-    private Integer timecardTrackingId;
+    private String timecardTrackingId;
     private String zipCode;
     private Integer tcDocumentPageNumbers;
     private String defaultMsgs;
@@ -119,6 +119,11 @@ public class ProcessTimecardDto {
     private Integer isfirstlastname;
     private Integer isMilitaryTime;
     private String source;
+    private Long timecardExpenseId;
+    private String sourceTable;
+    private String timecardDayTrackingId;
+    private String expenseTrackingId;
+    private Integer isValidationFailed;
 
     public Integer getId() {
         return id;
@@ -800,11 +805,11 @@ public class ProcessTimecardDto {
         this.updatedBy = updatedBy;
     }
 
-    public Integer getTimecardTrackingId() {
+    public String getTimecardTrackingId() {
         return timecardTrackingId;
     }
 
-    public void setTimecardTrackingId(Integer timecardTrackingId) {
+    public void setTimecardTrackingId(String timecardTrackingId) {
         this.timecardTrackingId = timecardTrackingId;
     }
 
@@ -1038,5 +1043,45 @@ public class ProcessTimecardDto {
 
     public void setSource(String source) {
         this.source = source;
+    }
+
+    public Long getTimecardExpenseId() {
+        return timecardExpenseId;
+    }
+
+    public void setTimecardExpenseId(Long timecardExpenseId) {
+        this.timecardExpenseId = timecardExpenseId;
+    }
+
+    public String getSourceTable() {
+        return sourceTable;
+    }
+
+    public void setSourceTable(String sourceTable) {
+        this.sourceTable = sourceTable;
+    }
+
+    public String getTimecardDayTrackingId() {
+        return timecardDayTrackingId;
+    }
+
+    public void setTimecardDayTrackingId(String timecardDayTrackingId) {
+        this.timecardDayTrackingId = timecardDayTrackingId;
+    }
+
+    public String getExpenseTrackingId() {
+        return expenseTrackingId;
+    }
+
+    public void setExpenseTrackingId(String expenseTrackingId) {
+        this.expenseTrackingId = expenseTrackingId;
+    }
+
+    public Integer getIsValidationFailed() {
+        return isValidationFailed;
+    }
+
+    public void setIsValidationFailed(Integer isValidationFailed) {
+        this.isValidationFailed = isValidationFailed;
     }
 }

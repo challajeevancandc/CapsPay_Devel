@@ -560,6 +560,7 @@ public class PayrollInputCrewTimecardDto {
         private String expenseDate;
         private String expenseTK1;
         private Integer isDeleted;
+        private BigDecimal expenseQuantity;
 
         public ReimbursementDto() {
         }
@@ -626,6 +627,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setIsDeleted(Integer isDeleted) {
             this.isDeleted = isDeleted;
+        }
+
+        public BigDecimal getExpenseQuantity() {
+            return expenseQuantity;
+        }
+
+        public void setExpenseQuantity(BigDecimal expenseQuantity) {
+            this.expenseQuantity = expenseQuantity;
         }
     }
 

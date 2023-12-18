@@ -4328,11 +4328,9 @@ public class ExternalController extends ErrorHandlingController {
 		
 		@RequestMapping(value = "/fmsController/saveTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 		@ResponseBody
-		public List<TimecardResponseDto> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
+		public List<Map<String,Object>> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
 			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-			
 			PayrollInput payrollInput = new PayrollInput();
-			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
 			List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
@@ -4346,28 +4344,17 @@ public class ExternalController extends ErrorHandlingController {
 				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
 				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto, 0);
-				for(Map<String,Object> response : responses) {
-					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
-					String errorMessages = response.get("errorMessages") != null ? response.get("errorMessages").toString() : null;
-					String warningMessages = response.get("warningMessages") != null ? response.get("warningMessages").toString() : null;
-					timecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
-					timecardResponseDto.setMessage("Timecard created " +
-									(timecardResponseDto.getIsSuccess()==0?"with errors \n" + errorMessages :
-											"".equals(warningMessages) ? "successfully." : "with warnings \n" + warningMessages));
-					timecardResponseDto.setTimecardHeaderId(tchId == 0 ? null : tchId);
-					timecardResponses.add(timecardResponseDto);
-				}
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
 			} catch (Exception e) {
-				TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-				timecardResponseDto.setIsSuccess(0);
-				timecardResponseDto.setMessage(e.getMessage());
-				timecardResponses.add(timecardResponseDto);
+				Map<String,Object> timecardResponse = new HashMap<String,Object>();
+				timecardResponse.put("isSuccess", 0);
+				timecardResponse.put("message", "Timecard creation failed");
+				responses.add(timecardResponse);
 				payrollInput.setException(e.getMessage());
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-			return timecardResponses;
+			return responses;
 		}
 		  
 		@RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")

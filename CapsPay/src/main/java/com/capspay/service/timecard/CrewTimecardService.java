@@ -63,7 +63,7 @@ public interface CrewTimecardService {
 
 	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
 
-	void timecardValidations(TimecardCreationDto timecardCreationDto)throws Exception;
+	List<Map<String, Object>> timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
 
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch) throws Exception;
 }

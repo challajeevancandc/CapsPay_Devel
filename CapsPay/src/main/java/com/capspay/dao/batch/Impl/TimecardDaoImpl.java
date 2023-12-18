@@ -647,19 +647,4 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
 
 	}
-
-	@Override
-	public List<Map<String, Object>> getTimecardDayIdByTimecardHeaderId(Long timecardHedaerId) {
-		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardDayIdByTimecardHeaderId", timecardHedaerId);
-	}
-
-	@Override
-	public List<Long> getTimecardGrossIdByTimecardHeaderId(Long timecardHedaerId) {
-		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardGrossIdByTimecardHeaderId", timecardHedaerId);
-	}
-
-	@Override
-	public List<Long> getTimecardExpenseIdByTimecardHeaderId(Long timecardHedaerId) {
-		return externalRSessionTemplate.selectList("timecardSqlMap.getTimecardExpenseIdByTimecardHeaderId", timecardHedaerId);
-	}
 }

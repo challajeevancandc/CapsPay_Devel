@@ -88,5 +88,9 @@ public interface CrewTimecardDao {
 	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
 	List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
+
+	void deleteTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
+
+	List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 	
 }
