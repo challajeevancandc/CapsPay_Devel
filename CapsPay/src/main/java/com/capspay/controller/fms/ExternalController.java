@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ClientEmployeeDao;
@@ -297,6 +298,9 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	ClientEmployeeDao clientEmployeeDao;
+	
+	@Autowired
+	CrewTimecardController crewTimecardController;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -5880,5 +5884,60 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
 		return updateBatchresponse;
+	}
+	@RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<Map<String,Object>> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {	
+		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
+		List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
+		Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
+		Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
+		String source = crewTimeCardInput.get("source");
+		ObjectMapper mapper = new ObjectMapper();
+		 PayrollInput payrollInput = new PayrollInput();
+		 try {
+		if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+			throw new Exception("timecardHeaderId, source and updateUser are required fields");
+
+		}
+		if(!SourceUtil.checkSource(source)) {
+			throw new Exception("Not valid source");
+		}		
+		User user = clientCoordinatorDao.getUserById(updateUser);		
+		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+		       CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+			throw new Exception("Invalid Credentials");
+		}	
+		 timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
+		 payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));	
+		 payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
+		 payrollInput.setPayrollInputType("CalculateTimeCard");
+		 payrollInput.setIsErrored(0);
+		 payrollInput.setIsProcessed(0);
+		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);		
+		 if(timecardHeaderDto!=null) {
+			 timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+			 Map<String,Object> timecardResponse = new HashMap<String,Object>();
+				Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
+				String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;	
+				timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+				timecardResponse.put("message", "Timecard computed " +
+								(!"".equals(CommonUtil.nullCheck(errorMessages))?"with errors \n" + errorMessages : "successfully." ));
+				timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+				timecardResponses.add(timecardResponse);
+				 				
+		} 
+		 payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
+		 }catch (Exception e) {
+			 Map<String,Object> timecardResponse = new HashMap<String,Object>();
+				timecardResponse.put("isSuccess", 0);
+				timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
+				timecardResponses.add(timecardResponse);
+				payrollInput.setIsErrored(1);
+				payrollInput.setIsProcessed(0);
+				payrollInput.setException(e.getMessage());
+			}
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			return timecardResponses;		
 	}
 } 
