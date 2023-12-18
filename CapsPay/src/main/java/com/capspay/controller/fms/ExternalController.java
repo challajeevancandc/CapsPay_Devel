@@ -12,10 +12,8 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.businessobjects.visualization.common.exceptions.VisualizationInternalException;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.system.HireLocationDao;
-import com.capspay.dao.system.WorkZoneDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.system.WorkZoneDto;
@@ -64,7 +62,6 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.CalculateTimecardResponseDto;
-import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.MoveTimecardResponseDto;
@@ -75,14 +72,12 @@ import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.common.TimecardDetailsResponseDto;
-import com.capspay.dto.common.TimecardResponseDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -4360,12 +4355,11 @@ public class ExternalController extends ErrorHandlingController {
 		@RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 
 		@ResponseBody
-		public List<TimecardResponseDto> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
+		public List<Map<String,Object>> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
 				throws Exception {
 			timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-
 			PayrollInput payrollInput = new PayrollInput();
-			List<TimecardResponseDto> timecardResponses = new ArrayList<TimecardResponseDto>();
+			List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
 			ObjectMapper mapper = new ObjectMapper();
 			try {
 				
@@ -4377,33 +4371,21 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setIsProcessed(0);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
 				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
-				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
+
 
 				responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto , 1);
-				for(Map<String,Object> response : responses) {
-					TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-					Long tchId = response.get("timecardHeaderId") != null ? (long) response.get("timecardHeaderId") : 0;
-					String errorMessages = response.get("errorMessages") != null ? response.get("errorMessages").toString() : null;
-					String warningMessages = response.get("warningMessages") != null ? response.get("warningMessages").toString() : null;
-					timecardResponseDto.setIsSuccess("".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
-					timecardResponseDto.setMessage("Timecard Updated " +
-							(timecardResponseDto.getIsSuccess()==0?"with errors \n" + errorMessages :
-									"".equals(warningMessages) ? "successfully." : "with warnings \n" + warningMessages));
-					timecardResponseDto.setTimecardHeaderId(tchId == 0 ? null : tchId);
-					timecardResponses.add(timecardResponseDto);
-				}
-				
-				payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
+
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
 			} catch (Exception e) {
-				TimecardResponseDto timecardResponseDto = new TimecardResponseDto();
-				timecardResponseDto.setIsSuccess(0);
-				timecardResponseDto.setMessage(e.getMessage());
-				timecardResponses.add(timecardResponseDto);
+				Map<String,Object> timecardResponse = new HashMap<String,Object>();
+				timecardResponse.put("isSuccess", 0);
+				timecardResponse.put("message", "Timecard update failed");
+				responses.add(timecardResponse);
 				payrollInput.setException(e.getMessage());
 
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-			return timecardResponses;
+			return responses;
 		}
 
 
