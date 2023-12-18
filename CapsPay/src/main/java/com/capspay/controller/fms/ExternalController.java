@@ -5815,22 +5815,20 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> clientEmployeeResult=new HashMap<String, Object>();
 		
 		Integer clientId= null;
-		Integer employeeId= null;
-		String ssn="";
+		Integer eorEmployeeId= null;
+		
 		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId")+""))	) {
 			clientId=Integer.valueOf(eorEmpInput.get("clientId")+"");
 		}
-		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("employeeId")+""))	) {
-			employeeId=Integer.valueOf(eorEmpInput.get("employeeId")+"");
+		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
+			eorEmployeeId=Integer.valueOf(eorEmpInput.get("eorEmployeeId")+"");
 		}
-			ssn=eorEmpInput.get("ssn")+"";
-		
-			
-		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,employeeId,ssn);
+					
+		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,eorEmpInput.get("last4ssn"));
 		
 		return clientEmployeeResult;
 	}
-
+	
 	@RequestMapping(value="/externalController/updateBatchStatusByBatchId",method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, Object>  updateBatchStatusByBatchId(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception {
 		updateBatchDto = encodeClass(UpdateBatchDto.class, updateBatchDto);
