@@ -17,6 +17,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	String batchStatus;
 	@JsonProperty("updateStatus")
 	String updateStatus;
+	@JsonProperty("source")
+	String source;
 	
 	public String getUpdateStatus() {
 		return updateStatus;
@@ -42,7 +44,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	public void setBatchStatus(String batchStatus) {
 		this.batchStatus = batchStatus;
 	}
-	
-	
-	
+	public String getSource() {
+		return source;
+	}
+	public void setSource(String source) {
+		this.source = source;
+	}
 }

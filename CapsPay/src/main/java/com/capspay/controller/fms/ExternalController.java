@@ -1314,12 +1314,13 @@ public class ExternalController extends ErrorHandlingController {
 		 	Long batchId=updateBatchDto.getBatchId();
 			String batchStatus=updateBatchDto.getBatchStatus();
 			String userId=updateBatchDto.getUserId();
-			String rtnStatus=ApplicationConstants.EMPTY_STRING;	
+			String rtnStatus=ApplicationConstants.EMPTY_STRING;
+			String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
 			PayrollInput payrollInputData = new PayrollInput();
 			ObjectMapper mapper = new ObjectMapper();
 			
 			payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));	
-			payrollInputData.setPayrollInputSource("IPCP");
+			payrollInputData.setPayrollInputSource(source);
 			payrollInputData.setPayrollInputType("updateBatchStatus");
 			payrollInputData.setIsErrored(0);
 			payrollInputData.setIsProcessed(0);
