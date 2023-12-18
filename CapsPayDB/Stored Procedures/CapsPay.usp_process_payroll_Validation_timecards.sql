@@ -42,6 +42,7 @@ BEGIN
     CREATE TABLE #timecard_details_gross
     (
         id INT IDENTITY(1, 1),
+        sourceTable VARCHAR(100),
         timecardHeaderId BIGINT,
         startOfWeek DATE,
         eorEmployeeId INT,
@@ -63,8 +64,10 @@ BEGIN
         timecardDetailsGridDate VARCHAR(50),
         isValidationFailed BIT NOT NULL
             DEFAULT ((0)),
-        Msgs VARCHAR(8000) NOT NULL
+        timecardMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
+			 timecardDayMsgs VARCHAR(8000) NOT NULL
+            DEFAULT ((''))
     );
 
     INSERT INTO #timecard_details_gross
@@ -186,22 +189,29 @@ BEGIN
     CREATE TABLE #timecard_expenses_details_gross
     (
         id INT IDENTITY(1, 1),
+        sourceTable VARCHAR(100),
         eorEmployeeId INT,
         timecardHeaderId BIGINT,
         timecardExpenseDefId VARCHAR(20) NULL,
         timecardExpenseTrackingId VARCHAR(200),
-        expenseDate DATE
+        expenseDate DATE,
+        isValidationFailed BIT NOT NULL
+            DEFAULT ((0)),
+        expenseMsgs VARCHAR(8000) NOT NULL
+            DEFAULT ((''))
     );
 
     INSERT INTO #timecard_expenses_details_gross
     (
+        sourceTable,
         eorEmployeeId,
         timecardHeaderId,
         timecardExpenseDefId,
         timecardExpenseTrackingId,
         expenseDate
     )
-    SELECT eorEmployeeId,
+    SELECT 'Timecard Expenses' AS sourceTable,
+           eorEmployeeId,
            timecardHeaderId,
            timecardExpenseDefId,
            timecardExpenseTrackingId,
@@ -236,38 +246,54 @@ BEGIN
         );
 
 
+    --UPDATE tc
+    --SET tc.startOfWeek = ''
+    --FROM #timecard_details_gross tc;
+
+	
+    --UPDATE tc
+    --SET tc.timecardDayTrackingId = ''
+    --FROM #timecard_details_gross tc;
+	
+    --UPDATE tc
+    --SET tc.expenseDate = ''
+    --FROM #timecard_expenses_details_gross tc;
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid start Week')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.startOfWeek, '') = '';
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid project details')
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.projectId, 0) = 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid timecard Tracking key details')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid timecard Tracking key details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardTrackingId, '') = '';
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid project Location details')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.projectLocationID, 0) = 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Rate Unit details')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Rate Unit details')
     FROM #timecard_details_gross tc
     WHERE (
               ISNULL(tc.rateUnit, '') = ''
@@ -277,13 +303,15 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid employee Id')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid employee Id')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.eorEmployeeId, 0) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid occupation details')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid occupation details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.occupationCode, '') = ''
           AND ISNULL(tc.jobtitle, '') = '';
@@ -291,14 +319,16 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid negotiation Rate')
+        tc.sourceTable = 'Timecard day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid negotiation Rate')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.negotiationRate, 0) <= 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Union details')
+        tc.sourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Union details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.unionLocalId, 0) = 0
           AND ISNULL(unionId, '') = '';
@@ -306,47 +336,79 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid DayTracking details')
+        tc.sourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid DayTracking details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardDayTrackingId, '') = '';
 
 
     UPDATE tc
     SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Grid Date')
+        tc.sourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Grid Date')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardDetailsGridDate, '') = '';
 
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense defination')
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense defination')
     FROM #timecard_expenses_details_gross tcd
         JOIN #timecard_details_gross tc
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.timecardExpenseDefId, '') = '';
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense Tracking key details')
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense Tracking key details')
     FROM #timecard_expenses_details_gross tcd
         JOIN #timecard_details_gross tc
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.timecardExpenseTrackingId, '') = '';
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense date')
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense date')
     FROM #timecard_expenses_details_gross tcd
         JOIN #timecard_details_gross tc
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.expenseDate, '') = '';
 
-
-
-    SELECT *
-    FROM #timecard_details_gross
-    WHERE isValidationFailed = 1;
+  SELECT * FROM 
+  (SELECT DISTINCT
+           id,
+		   isValidationFailed,
+		   expenseMsgs,
+           sourceTable,
+           eorEmployeeId,
+           timecardExpenseTrackingId AS trackingKeyId,
+           expenseDate AS date,
+           timecardExpenseDefId
+    FROM #timecard_expenses_details_gross
+	UNION all
+	SELECT DISTINCT
+	        id,
+		   isValidationFailed,
+		   timecardMsgs,
+           sourceTable,
+           eorEmployeeId,
+           timecardTrackingId AS trackingKeyId,
+           null,
+           null
+	FROM #timecard_details_gross
+	UNION all
+	SELECT DISTINCT
+	        id,
+		   isValidationFailed,
+		   timecardDayMsgs,
+           sourceTable,
+           eorEmployeeId,
+           timecardDayTrackingId AS trackingKeyId,
+           timecardDetailsGridDate AS date,
+		   NULL
+	FROM #timecard_details_gross
+	)a
+	ORDER BY a.sourceTable 
 
 END;
 
