@@ -131,7 +131,7 @@ BEGIN
         WITH
         (
             timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardTrackingId VARCHAR(100) '$.headerItemId',
+            timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
             startOfWeek DATE '$.startOfWeek',
             clientId VARCHAR(200) '$.clientId',
             projectId VARCHAR(200) '$.projectId',
@@ -176,7 +176,8 @@ BEGIN
         OPENJSON(timecardDetails)
         WITH
         (
-            timecardDayTrackingId VARCHAR(100) '$.lineItemId',
+            timecardDetailsTimecardDayId INT '$.timecardDayId',
+            timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
             timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
             timecardDetailsGridDate VARCHAR(50) '$.gridDate'
         );
@@ -185,27 +186,23 @@ BEGIN
 
     CREATE TABLE #timecard_expenses_details_gross
     (
-        id INT IDENTITY(1, 1),
         eorEmployeeId INT,
+        id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
-        timecardExpenseDefId VARCHAR(20) NULL,
-        timecardExpenseTrackingId VARCHAR(200),
-        expenseDate DATE
+        timecardExpenseId VARCHAR(20) NULL,
+        timecardExpenseTrackingId VARCHAR(200)
+    --,reimbursementItemId
     );
 
     INSERT INTO #timecard_expenses_details_gross
     (
         eorEmployeeId,
         timecardHeaderId,
-        timecardExpenseDefId,
-        timecardExpenseTrackingId,
-        expenseDate
+        timecardExpenseId
     )
     SELECT eorEmployeeId,
            timecardHeaderId,
-           timecardExpenseDefId,
-           timecardExpenseTrackingId,
-           expenseDate
+           timecardExpenseId
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -230,9 +227,10 @@ BEGIN
         OPENJSON(expenses)
         WITH
         (
-            timecardExpenseTrackingId VARCHAR(200) '$.expenseItemId',
-            timecardExpenseDefId VARCHAR(20) '$.expenseDefId',
+            timecardExpenseId VARCHAR(3) '$.expenseId',
+            timecardexpenseIsDeleted VARCHAR(3) '$.isDeleted',
             expenseDate DATE '$.expenseDate'
+        --,reimbursementItemId VARCHAR(100) '$.reimbursementItemId'
         );
 
 
@@ -293,7 +291,7 @@ BEGIN
     SET isValidationFailed = 1,
         Msgs = CONCAT(Msgs, ' | ', 'Invalid negotiation Rate')
     FROM #timecard_details_gross tc
-    WHERE ISNULL(tc.negotiationRate, 0) <= 0;
+    WHERE ISNULL(tc.negotiationRate, 0) > 0;
 
 
     UPDATE tc
@@ -324,7 +322,7 @@ BEGIN
     FROM #timecard_expenses_details_gross tcd
         JOIN #timecard_details_gross tc
             ON tc.eorEmployeeId = tcd.eorEmployeeId
-    WHERE ISNULL(tcd.timecardExpenseDefId, '') = '';
+    WHERE ISNULL(tcd.timecardExpenseId, '') = '';
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -333,16 +331,6 @@ BEGIN
         JOIN #timecard_details_gross tc
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.timecardExpenseTrackingId, '') = '';
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        Msgs = CONCAT(Msgs, ' | ', 'Invalid Expense date')
-    FROM #timecard_expenses_details_gross tcd
-        JOIN #timecard_details_gross tc
-            ON tc.eorEmployeeId = tcd.eorEmployeeId
-    WHERE ISNULL(tcd.expenseDate, '') = '';
-
-
 
     SELECT *
     FROM #timecard_details_gross
