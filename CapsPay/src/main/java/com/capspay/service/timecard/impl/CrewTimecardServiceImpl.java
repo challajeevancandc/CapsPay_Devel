@@ -2986,7 +2986,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			clientId = (Integer) clientDetails.get("clientId");
 		}
 		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-				!CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+				(CommonUtil.nullCheck(user.getClientId()) > 0 && !CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))
+						&& CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
 			response.put("isSuccess", 0);
 			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
 			response.put("message", "Invalid Credentials");
