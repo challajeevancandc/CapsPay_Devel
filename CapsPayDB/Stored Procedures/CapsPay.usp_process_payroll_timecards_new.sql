@@ -3414,7 +3414,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			timecardExpenseId BIGINT,
 			timecardDayTrackingId VARCHAR(300) NULL,
 			expenseTrackingId VARCHAR(300) NULL,
-			expenseQuantity DECIMAL(32, 6) NULL
+			expenseQuantity DECIMAL(32, 6) NULL,
+			hireLocationId INT NULL
 
 
         );
@@ -3489,7 +3490,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             mMeal2TimeIn,
             source,
 			defaultMsgs,
-			timecardDayTrackingId
+			timecardDayTrackingId,
+			hireLocationId
         )
         SELECT DISTINCT
                'Timecard Day' AS sourceTable,
@@ -3560,7 +3562,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                mMeal2TimeIn,
                source,
 			   defaultMsgs,
-			   timecardDayTrackingId
+			   timecardDayTrackingId,
+			   hireLocationId
         FROM #timecard_details tc;
 				
         INSERT INTO #tmp_final_result
