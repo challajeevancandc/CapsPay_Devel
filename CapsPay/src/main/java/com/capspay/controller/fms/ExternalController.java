@@ -4147,6 +4147,12 @@ public class ExternalController extends ErrorHandlingController {
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
 					throw new Exception("clientId is a required field");
 				}
+				if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getLast4ssn()))){
+					throw new Exception("last4ssn is a required field");
+				}
+				if(searchProjectEmployeeDto.getLast4ssn().length()<4){
+					throw new Exception("last4ssn should be atleast 4 digits");
+				}
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
 					searchProjectEmployeeDto.setProjectId(null);
 				}
