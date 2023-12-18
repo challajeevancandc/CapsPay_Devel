@@ -47,6 +47,7 @@ import org.springframework.web.client.RestTemplate;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
@@ -298,7 +299,9 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	ClientCoordinatorDao clientCoordinatorDao;
-
+	
+	@Autowired
+	ClientEmployeeDao clientEmployeeDao;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -5835,5 +5838,26 @@ public class ExternalController extends ErrorHandlingController {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/externalController/getEmployeeByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, Object>  getEmployeeByEorEmployeeId(@RequestBody Map<String, Object> eorEmpInput) throws Exception {
+		Map<String, Object> clientEmployeeResult=new HashMap<String, Object>();
+		
+		Integer clientId= null;
+		Integer employeeId= null;
+		String ssn="";
+		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId")+""))	) {
+			clientId=Integer.valueOf(eorEmpInput.get("clientId")+"");
+		}
+		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("employeeId")+""))	) {
+			employeeId=Integer.valueOf(eorEmpInput.get("employeeId")+"");
+		}
+			ssn=eorEmpInput.get("ssn")+"";
+		
+			
+		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,employeeId,ssn);
+		
+		return clientEmployeeResult;
 	}
 } 
