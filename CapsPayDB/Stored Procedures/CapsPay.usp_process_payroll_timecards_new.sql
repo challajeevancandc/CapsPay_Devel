@@ -418,7 +418,7 @@ BEGIN
             WITH
             (
                 timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
+                timecardTrackingId VARCHAR(100) '$.headerItemId',
                 tcDocumentPageNumbers NVARCHAR(10) '$.tcDocumentPageNumbers',
                 startOfWeek DATE '$.startOfWeek',
                 clientId VARCHAR(200) '$.clientId',
@@ -478,7 +478,7 @@ BEGIN
             WITH
             (
                 timecardDetailsTimecardDayId INT '$.timecardDayId',
-				timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
+				timecardDayTrackingId VARCHAR(100) '$.lineItemId',
                 timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
                 timecardDetailsGridDate VARCHAR(50) '$.gridDate',
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
@@ -534,29 +534,42 @@ BEGIN
         CREATE TABLE #timecard_expenses_details
         (
             id INT IDENTITY(1, 1),
+			timecardExpenseId BIGINT,
             timecardHeaderId BIGINT,
             expenseAcct VARCHAR(20) NULL,
             expenseDate DATE NULL,
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL
+            expenseRate DECIMAL(32, 6) NULL,
+			expenseTrackingId VARCHAR(200) NULL,
+			eorEmployeeId BIGINT,
+			expenseQuantity DECIMAL(32, 6) NULL
         );
 
         INSERT INTO #timecard_expenses_details
         (
+			timecardExpenseId,
             timecardHeaderId,
             expenseAcct,
             expenseDate,
             expenseId,
             expenseName,
-            expenseRate
+            expenseRate,
+			expenseTrackingId,
+			eorEmployeeId,
+			expenseQuantity
+
         )
-        SELECT timecardHeaderId,
+        SELECT timecardExpenseId,
+			   timecardHeaderId,
                expenseAcct,
                expenseDate,
                expenseId,
                expenseName,
-               expenseRate
+               expenseRate,
+			   expenseTrackingId,
+			   eorEmployeeId,
+			   expenseQuantity
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -566,22 +579,22 @@ BEGIN
             CROSS APPLY
             OPENJSON(timecards)
             WITH
-            (
+            (				
                 timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
                 expenses NVARCHAR(MAX) '$.reimbursements' AS JSON,
-                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
-                startOfWeek DATE '$.startOfWeek',
                 employee NVARCHAR(MAX) '$.employee' AS JSON
             )
             CROSS APPLY
             OPENJSON(expenses)
             WITH
-            (
+            (   timecardExpenseId VARCHAR(100) '$.timecardExpenseId',
+				expenseTrackingId VARCHAR(200) '$.expenseItemId',
                 expenseName VARCHAR(200) '$.expenseName',
-                expenseId VARCHAR(20) '$.expenseId',
+                expenseId VARCHAR(20) '$.expenseDefId',
                 expenseRate DECIMAL(32, 6) '$.expenseRate',
                 expenseDate DATE '$.expenseDate',
-                expenseAcct VARCHAR(20) '$.expenseAcct'
+                expenseAcct VARCHAR(20) '$.expenseTK1',
+				expenseQuantity DECIMAL(32, 6) '$.expenseQuantity'
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -589,7 +602,7 @@ BEGIN
             (
                 eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
                 ssn VARCHAR(20) '$.Code'
-            );
+            );	
 
 			
         /*****eor id mapping******************************************************/
@@ -1317,7 +1330,7 @@ BEGIN
             SET @j = @j + 1;
         END;
         UPDATE tc
-        SET defaultMsgs = CONCAT('xxx-xx-', RIGHT(tc.ssn, 4), ' ', tc.employeeName, ' : ')
+        SET defaultMsgs = ''
         FROM #timecard_details tc;
         UPDATE tc
         SET tc.isErrored = 1,
@@ -3041,39 +3054,46 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 				   where tc.timecardDayId is null;
 				 
 
-        UPDATE tce --sai
-        SET tce.timecardHeaderId = tc.timecardHeaderId
-        FROM #timecard_expenses_details tce
-            JOIN #timecard_details tc
-                ON tc.id = tce.id
+  --     			UPDATE tc
+		--	SET tc.timecardExpenseId = tce.Timecard_Expense_Id
+		--FROM #timecard_expenses_details tc
+		--	    JOIN CapsPay.Tc_Expense tce
+		--		ON tc.timecardHeaderId = tce.Timecard_Header_Id
+		--		and COALESCE(tc.ssn,tc.projectEmployeeId) = COALESCE(tch.SSN,tch.Project_Employee_Id)
+		--	        AND	 tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+		--	           AND tch.Is_Deleted = 0
+		--	WHERE tch.Batch_Id = @P_Batch_Id
+		--	      AND tc.timecardHeaderId IS NULL;
 
 
         DROP TABLE IF EXISTS #maxdatebytc;
 
         SELECT timecardHeaderId,
-               MAX(gridDate) AS gridDate,
                MAX(projectLocationID) AS projectLocationID,
-               MAX(locationId) AS locationId
+               MAX(locationId) AS locationId,
+			   eorEmployeeId
         INTO #maxdatebytc
         FROM #timecard_details
-        GROUP BY timecardHeaderId;
+        GROUP BY timecardHeaderId,eorEmployeeId;
 
         DROP TABLE IF EXISTS #earnings;
         SELECT DISTINCT
-               tc.timecardHeaderId,
-               mtc.gridDate AS expenseDate,
+               tce.timecardExpenseId,
+               tce.expenseDate AS expenseDate,
                tce.expenseAcct,
                tce.expenseId,
                tce.expenseName,
                tce.expenseRate,
                mtc.projectLocationID,
-               mtc.locationId
+               mtc.locationId,
+			   tce.eorEmployeeId,
+			   mtc.timecardHeaderId,
+			   tce.expenseTrackingId,
+			   tce.expenseQuantity
         INTO #earnings
         FROM #maxdatebytc mtc
-            JOIN #timecard_details tc
-                ON tc.timecardHeaderId = mtc.timecardHeaderId
             JOIN #timecard_expenses_details tce
-                ON tce.timecardHeaderId = tc.timecardHeaderId
+                ON  mtc.eorEmployeeId =tce.eorEmployeeId
 
         BEGIN TRY
 
@@ -3182,20 +3202,30 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS project_employee_expense_id
             FROM
             (
-                SELECT e.timecardHeaderId,
+                SELECT e.timecardExpenseId,
                        e.expenseDate,
                        e.expenseAcct tk1Val,
                        e.expenseRate expenseRate,
                        expdef.Expense_Definition_Id AS expenseDefinitionId,
                        e.projectLocationID,
-                       e.locationId
+                       e.locationId,
+					   tc.timecardHeaderId
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
                         ON e.expenseId = expdef.Expense_Definition_Id
+						JOIN #timecard_details tc
+						ON tc.projectLocationID = e.projectLocationID AND tc.locationId = e.locationId AND	tc.eorEmployeeId = e.eorEmployeeId
                 WHERE expdef.Is_Active = 1
-                      AND e.timecardHeaderId IS NULL
+                      AND e.timecardExpenseId IS NULL
                       AND ISNULL(e.expenseRate, 0) != 0
             ) AS a;
+
+			UPDATE e
+			SET e.timecardHeaderId = tce.Timecard_Header_Id
+			FROM #earnings e
+			JOIN CapsPay.Tc_Expense tce
+			ON e.timecardExpenseId = tce.Timecard_Expense_Id
+			WHERE tce.Is_Deleted = 0
 
             UPDATE tce
             SET tce.Expense_Definition_Id = a.expenseId,
@@ -3204,21 +3234,16 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tce.Expense_Date = a.expenseDate,
                 tce.Expense_Rate = a.expenseRate,
                 tce.Location_Id = a.locationId,
-                tce.Expense_Quantity = 1,
-                tce.Expense_Amount = a.expenseRate,
+                tce.Expense_Quantity = a.expenseQuantity,
                 tce.Is_Deleted = 0,
                 tce.Update_Count = 1,
                 tce.Updated_On = GETDATE(),
                 tce.Updated_By = @P_User_Id,
-                tce.Project_Location_Id = tc.projectLocationID
+                tce.Project_Location_Id = a.projectLocationID
             FROM #earnings a
                 JOIN CapsPay.Tc_Expense tce
-                    ON a.expenseId = tce.Expense_Definition_Id
-                       AND tce.Timecard_Header_Id = a.timecardHeaderId
-                JOIN #timecard_details tc
-                    ON tc.timecardHeaderId = a.timecardHeaderId
-            WHERE a.expenseId IS NOT NULL
-                  AND a.timecardHeaderId IS NOT NULL
+                      ON  tce.Timecard_Expense_Id = a.timecardExpenseId
+            WHERE a.timecardExpenseId IS NOT NULL
                   AND tce.Is_Deleted = 0;
 
             COMMIT TRANSACTION expenses;
@@ -3388,7 +3413,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			defaultMsgs VARCHAR(8000) NULL,
 			timecardExpenseId BIGINT,
 			timecardDayTrackingId VARCHAR(300) NULL,
-			expenseTrackingId VARCHAR(300) NULL
+			expenseTrackingId VARCHAR(300) NULL,
+			expenseQuantity DECIMAL(32, 6) NULL
 
 
         );
@@ -3466,7 +3492,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			timecardDayTrackingId
         )
         SELECT DISTINCT
-               'Timecard Header Created' AS sourceTable,
+               'Timecard Day' AS sourceTable,
                eorId,
                clientId,
                projectId,
@@ -3589,7 +3615,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   expenseName,
 			   expenseRate,
 			   timecardExpenseId,
-			   expenseTrackingId
+			   expenseTrackingId,
+			   expenseQuantity
         )
         SELECT DISTINCT
                'Timecard Expenses' AS sourceTable,
@@ -3642,17 +3669,20 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseName,
                tce.expenseRate,
 			   tce.timecardExpenseId,
-			   tce.expenseTrackingId
-        FROM #timecard_expenses_details tce
+			   tce.expenseTrackingId,
+			   tce.expenseQuantity
+        FROM #earnings tce
             JOIN #tmp_final_result final
-              ON final.timecardHeaderId= tce.timecardHeaderId;
+              ON final.timecardHeaderId= tce.timecardHeaderId
+			  AND final.eorEmployeeId = tce.eorEmployeeId;
 
 
 	
         SELECT DISTINCT
-               *
+            *
         FROM #tmp_final_result
-		ORDER BY sourceTable desc;
+		ORDER BY sourceTable asc;
+	
 
 END;
 
