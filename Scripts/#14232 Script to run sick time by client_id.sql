@@ -250,7 +250,7 @@ DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Id,
        t.Rule_Id,
-       YEAR(t.Pay_Date) AS paidYear,
+       YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -268,7 +268,7 @@ GROUP BY t.Eor_Employee_Id,
          t.Client_Id,
          t.Rule_Id,
          ISNULL(t.isCurrentYear, 0),
-         YEAR(t.Pay_Date);
+         YEAR(t.Work_Start_Date);
 
 
 
@@ -716,7 +716,7 @@ FROM #tempsickhours t
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
-    LEFT JOIN #rehiredate2 rehi
+    LEFT JOIN #rehiredate rehi
         ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
            AND rehi.Rule_Id = t.Rule_Id
 		 --WHERE 1=2
