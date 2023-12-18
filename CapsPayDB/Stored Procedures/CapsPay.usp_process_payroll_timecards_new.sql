@@ -2547,7 +2547,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 Tc_Doc_Page_Num,
                 SSN,
                 First_Name,
-                Last_Name
+                Last_Name,
+				source
             )
             SELECT MAX(locationId) AS Location_Id,
                    MAX(projectLocationID) AS Project_Location_Id,
@@ -2619,7 +2620,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num,
                    tc.ssn AS ssn,
                    tc.firstName AS First_Name,
-                   tc.lastName AS Last_Name
+                   tc.lastName AS Last_Name,
+				   LEFT(tc.source,10)
             FROM #timecard_details tc
                 LEFT JOIN CapsPay.Em_Occupation OCC
                     ON OCC.Project_Employee_Id = tc.projectEmployeeId
@@ -2632,11 +2634,13 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                      timecardTrackingId,
                      tc.ssn,
                      tc.firstName,
-                     tc.lastName
+                     tc.lastName,
+					 tc.source
             ORDER BY Eor_Employee_Id,
                      Project_Employee_Id,
                      Start_Of_Week,
                      Tc_Automation_Tracking_Id;
+					 
 					   
             UPDATE tch
             SET tch.Location_Id = tk.locationId,
