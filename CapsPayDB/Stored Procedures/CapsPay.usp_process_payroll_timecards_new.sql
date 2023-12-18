@@ -418,7 +418,7 @@ BEGIN
             WITH
             (
                 timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-                timecardTrackingId VARCHAR(100) '$.headerItemId',
+                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
                 tcDocumentPageNumbers NVARCHAR(10) '$.tcDocumentPageNumbers',
                 startOfWeek DATE '$.startOfWeek',
                 clientId VARCHAR(200) '$.clientId',
@@ -478,7 +478,7 @@ BEGIN
             WITH
             (
                 timecardDetailsTimecardDayId INT '$.timecardDayId',
-				timecardDayTrackingId VARCHAR(100) '$.lineItemId',
+				timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
                 timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
                 timecardDetailsGridDate VARCHAR(50) '$.gridDate',
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
@@ -534,39 +534,29 @@ BEGIN
         CREATE TABLE #timecard_expenses_details
         (
             id INT IDENTITY(1, 1),
-			timecardExpenseId BIGINT,
             timecardHeaderId BIGINT,
             expenseAcct VARCHAR(20) NULL,
             expenseDate DATE NULL,
             expenseId VARCHAR(20) NULL,
             expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL,
-			expenseTrackingId VARCHAR(200) NULL,
-			eorEmployeeId BIGINT
+            expenseRate DECIMAL(32, 6) NULL
         );
 
         INSERT INTO #timecard_expenses_details
         (
-			timecardExpenseId,
             timecardHeaderId,
             expenseAcct,
             expenseDate,
             expenseId,
             expenseName,
-            expenseRate,
-			expenseTrackingId,
-			eorEmployeeId
-
+            expenseRate
         )
-        SELECT timecardExpenseId,
-			   timecardHeaderId,
+        SELECT timecardHeaderId,
                expenseAcct,
                expenseDate,
                expenseId,
                expenseName,
-               expenseRate,
-			   expenseTrackingId,
-			   eorEmployeeId
+               expenseRate
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -576,21 +566,22 @@ BEGIN
             CROSS APPLY
             OPENJSON(timecards)
             WITH
-            (				
+            (
                 timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
                 expenses NVARCHAR(MAX) '$.reimbursements' AS JSON,
+                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
+                startOfWeek DATE '$.startOfWeek',
                 employee NVARCHAR(MAX) '$.employee' AS JSON
             )
             CROSS APPLY
             OPENJSON(expenses)
             WITH
-            (   timecardExpenseId VARCHAR(100) '$.timecardExpenseId',
-				expenseTrackingId VARCHAR(200) '$.expenseItemId',
+            (
                 expenseName VARCHAR(200) '$.expenseName',
-                expenseId VARCHAR(20) '$.expenseDefId',
+                expenseId VARCHAR(20) '$.expenseId',
                 expenseRate DECIMAL(32, 6) '$.expenseRate',
                 expenseDate DATE '$.expenseDate',
-                expenseAcct VARCHAR(20) '$.expenseTK1'				
+                expenseAcct VARCHAR(20) '$.expenseAcct'
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -598,7 +589,7 @@ BEGIN
             (
                 eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
                 ssn VARCHAR(20) '$.Code'
-            );	
+            );
 
 			
         /*****eor id mapping******************************************************/
@@ -3654,8 +3645,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   tce.expenseTrackingId
         FROM #timecard_expenses_details tce
             JOIN #tmp_final_result final
-              ON final.timecardHeaderId= tce.timecardHeaderId
-			  AND final.eorEmployeeId = tce.eorEmployeeId;
+              ON final.timecardHeaderId= tce.timecardHeaderId;
 
 
 	
@@ -3663,7 +3653,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                *
         FROM #tmp_final_result
 		ORDER BY sourceTable desc;
-	
 
 END;
 
