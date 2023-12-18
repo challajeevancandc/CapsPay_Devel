@@ -34,7 +34,7 @@ BEGIN
 
         DECLARE @j BIT = (CASE
                               WHEN @P_Ssn IS NOT NULL
-                                   AND @P_Last_Name IS NOT NULL
+                                   AND (@P_Last_Name IS NOT NULL OR @P_First_Name IS NOT NULL)
                                    AND LEN(@P_Ssn) > 3 THEN
                                   1
                               ELSE
@@ -42,10 +42,11 @@ BEGIN
                           END
                          );
 
+
         DECLARE @k BIT = (CASE
                               WHEN @P_Ssn IS NOT NULL
-                                   AND @P_Last_Name IS NULL
-                                   AND LEN(@P_Ssn) > 3 THEN
+                                   AND ( @P_Last_Name IS NULL OR @P_First_Name IS NULL)
+                                   AND LEN(@P_Ssn) > 4 THEN
                                   1
                               ELSE
                                   0
@@ -61,7 +62,9 @@ BEGIN
                clemp.Last_Name AS lastName,
                emp.Employee_Type_Id AS employeeTypeId,
                projemp.Project_Id AS projectId,
-               MAX(ps.Pay_Date) AS lastPayDate
+               MAX(ps.Pay_Date) AS lastPayDate,
+			   emp_type.Employee_Type AS employeeType,
+			   eor.Corp_Name AS corpName
         FROM CapsPay.Em_Project_Employee projemp
             JOIN CapsPay.Em_Employee clemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -72,6 +75,10 @@ BEGIN
             LEFT JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id
                    AND emp.Is_Deleted = 0
+				   JOIN CapsPay.Aa_Employee_Type emp_type
+				   ON emp_type.Employee_Type_Id = emp.Employee_Type_Id AND emp_type.Is_Deleted = 0
+				LEFT  JOIN CapsPay.vi_interface_employee eor
+				   ON eor.Eor_Employee_Id = emp.Eor_Employee_Id and emp_type.is_deleted = 0
             JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ps.Eor_Employee_Id = clemp.Eor_Employee_Id
                    AND ps.Is_Deleted = 0
@@ -99,7 +106,10 @@ BEGIN
                          @j = 0
                          OR
                          (
-                             clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%')
+                             clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%') 
+                             AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
+								 OR
+                             clemp.First_Name LIKE CONCAT('%', @P_First_Name, '%') 
                              AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_Ssn, 4)
                          )
                      )
@@ -115,7 +125,9 @@ BEGIN
                  clemp.First_Name,
                  clemp.Last_Name,
                  emp.Employee_Type_Id,
-                 projemp.Project_Id;
+                 projemp.Project_Id,
+				 emp_type.Employee_Type,
+				 Corp_Name;
 
     END TRY
     BEGIN CATCH
