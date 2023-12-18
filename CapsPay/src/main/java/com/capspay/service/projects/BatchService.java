@@ -48,4 +48,6 @@ public interface BatchService {
 	String batchServiceValidations(BatchDto batchDto, String step) throws Exception;
 
 	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
+
+	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
 }

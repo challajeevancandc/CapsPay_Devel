@@ -496,4 +496,8 @@ public class BatchDaoImpl implements BatchDao {
 		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForUpdateRequest", batchId);
 		return employeeFormDDData;
 	}
+	@Override
+	public Batch getBatchDetailsByBatchId(Long batchId) {
+		return entityManager.find(Batch.class, batchId);
+	}
 }

@@ -106,5 +106,7 @@ public interface BatchDao {
 	
 	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
 	
-	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);	
+	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
+
+	Batch getBatchDetailsByBatchId(Long batchId);
 }

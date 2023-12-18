@@ -5830,4 +5830,57 @@ public class ExternalController extends ErrorHandlingController {
 		
 		return clientEmployeeResult;
 	}
+
+	@RequestMapping(value="/externalController/updateBatchStatusByBatchId",method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, Object>  updateBatchStatusByBatchId(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception {
+		updateBatchDto = encodeClass(UpdateBatchDto.class, updateBatchDto);
+		Long batchId = updateBatchDto.getBatchId();
+		String batchStatus = updateBatchDto.getBatchStatus();
+		String userId = updateBatchDto.getUserId();
+		String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
+		PayrollInput payrollInputData = new PayrollInput();
+		ObjectMapper mapper = new ObjectMapper();
+		Map<String, Object> updateBatchresponse	= new LinkedHashMap<String, Object>();
+
+		payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));
+		payrollInputData.setPayrollInputSource(source);
+		payrollInputData.setPayrollInputType("updateBatchStatus");
+		payrollInputData.setIsErrored(0);
+		payrollInputData.setIsProcessed(0);
+		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+		try {
+			if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
+				throw new Exception("Invalid request parameter");
+			}
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Not valid source");
+			}
+			User user = clientCoordinatorDao.getUserById(Integer.valueOf(userId));
+			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+				throw new Exception(INVALID_USER);
+			}
+			Boolean isExisting = false;
+			BatchStatus[] ingStatus = BatchStatus.values();
+			for (BatchStatus ibs : ingStatus) {
+				if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
+			}
+			if (!isExisting) {
+				throw new Exception("Invalid Batch Status");
+			}
+			if (CommonUtil.nullCheck(timecardService.validateBatch(batchId)) == 0) {
+				throw new Exception(ApplicationConstants.BatchING_Not_Exist);
+			}
+			batchService.updateBatchStatusByBatchId(batchId, batchStatus, Integer.valueOf(userId),source);
+
+			updateBatchresponse.put("isSuccess", 1);
+			updateBatchresponse.put("message", "Batch Status Updated Successfully");
+			payrollInputData.setPayrollInputSent(mapper.writeValueAsString(updateBatchresponse));
+		} catch (Exception e) {
+			updateBatchresponse.put("isSuccess", 0);
+			updateBatchresponse.put("message", e.getMessage());
+			payrollInputData.setException(e.getMessage());
+		}
+		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+		return updateBatchresponse;
+	}
 } 
