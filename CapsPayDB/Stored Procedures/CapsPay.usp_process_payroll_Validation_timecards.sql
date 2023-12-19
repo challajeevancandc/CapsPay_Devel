@@ -10,6 +10,12 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
+
+----CapsPay.usp_process_payroll_Validation_timecards  44112, 1476550,null
+
+--DECLARE @P_Payroll_Input_Id BIGINT = 44112,
+--        @P_Batch_Id BIGINT = 1476550,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -42,7 +48,8 @@ BEGIN
     CREATE TABLE #timecard_details_gross
     (
         id INT IDENTITY(1, 1),
-        sourceTable VARCHAR(100),
+        headersourceTable VARCHAR(50),
+        daysourceTable VARCHAR(50),
         timecardHeaderId BIGINT,
         startOfWeek DATE,
         eorEmployeeId INT,
@@ -66,7 +73,7 @@ BEGIN
             DEFAULT ((0)),
         timecardMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
-			 timecardDayMsgs VARCHAR(8000) NOT NULL
+        timecardDayMsgs VARCHAR(8000) NOT NULL
             DEFAULT ((''))
     );
 
@@ -189,7 +196,7 @@ BEGIN
     CREATE TABLE #timecard_expenses_details_gross
     (
         id INT IDENTITY(1, 1),
-        sourceTable VARCHAR(100),
+        sourceTable VARCHAR(50),
         eorEmployeeId INT,
         timecardHeaderId BIGINT,
         timecardExpenseDefId VARCHAR(20) NULL,
@@ -250,18 +257,18 @@ BEGIN
     --SET tc.startOfWeek = ''
     --FROM #timecard_details_gross tc;
 
-	
+
     --UPDATE tc
     --SET tc.timecardDayTrackingId = ''
     --FROM #timecard_details_gross tc;
-	
+
     --UPDATE tc
     --SET tc.expenseDate = ''
     --FROM #timecard_expenses_details_gross tc;
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.startOfWeek, '') = '';
@@ -276,7 +283,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid timecard Tracking key details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardTrackingId, '') = '';
@@ -284,7 +291,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.projectLocationID, 0) = 0;
@@ -292,7 +299,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Rate Unit details')
     FROM #timecard_details_gross tc
     WHERE (
@@ -303,14 +310,14 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid employee Id')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.eorEmployeeId, 0) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid occupation details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.occupationCode, '') = ''
@@ -319,7 +326,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard day',
+        tc.daysourceTable = 'Timecard day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid negotiation Rate')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.negotiationRate, 0) <= 0;
@@ -327,7 +334,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Header',
+        tc.daysourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Union details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.unionLocalId, 0) = 0
@@ -336,7 +343,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Day',
+        tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid DayTracking details')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardDayTrackingId, '') = '';
@@ -344,7 +351,7 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.sourceTable = 'Timecard Day',
+        tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Grid Date')
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.timecardDetailsGridDate, '') = '';
@@ -374,41 +381,78 @@ BEGIN
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.expenseDate, '') = '';
 
-  SELECT * FROM 
-  (SELECT DISTINCT
-           id,
-		   isValidationFailed,
-		   expenseMsgs,
-           sourceTable,
-           eorEmployeeId,
-           timecardExpenseTrackingId AS trackingKeyId,
-           expenseDate AS date,
-           timecardExpenseDefId
-    FROM #timecard_expenses_details_gross
-	UNION all
-	SELECT DISTINCT
-	        id,
-		   isValidationFailed,
-		   timecardMsgs,
-           sourceTable,
-           eorEmployeeId,
-           timecardTrackingId AS trackingKeyId,
-           null,
-           null
-	FROM #timecard_details_gross
-	UNION all
-	SELECT DISTINCT
-	        id,
-		   isValidationFailed,
-		   timecardDayMsgs,
-           sourceTable,
-           eorEmployeeId,
-           timecardDayTrackingId AS trackingKeyId,
-           timecardDetailsGridDate AS date,
-		   NULL
-	FROM #timecard_details_gross
-	)a
-	ORDER BY a.sourceTable 
+    DROP TABLE IF EXISTS #result;
+    SELECT *
+    INTO #result
+    FROM
+    (
+        SELECT DISTINCT
+               'Validation Passed' AS message,
+               tcd.timecardHeaderId,
+               tcd.isValidationFailed
+        FROM #timecard_expenses_details_gross tcd
+        WHERE tcd.isValidationFailed = 0
+        UNION
+        SELECT DISTINCT
+               'Validation Passed' AS message,
+               tc.timecardHeaderId,
+               tc.isValidationFailed
+        FROM #timecard_details_gross tc
+        WHERE tc.isValidationFailed = 0
+    ) result;
+
+    IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 0)
+    BEGIN
+        SELECT message,
+               timecardHeaderId,
+               isValidationFailed
+        FROM #result;
+    END;
+    ELSE
+        SELECT a.id,
+               a.sourceTable,
+               a.trackingKeyId AS trackingId,
+               a.gridDate,
+               a.defaultMsgs,
+               a.isValidationFailed,
+               a.timecardHeaderId
+        FROM
+        (
+            SELECT DISTINCT
+                   id,
+                   isValidationFailed,
+                   expenseMsgs AS defaultMsgs,
+                   sourceTable AS sourceTable,
+                   eorEmployeeId,
+                   timecardExpenseTrackingId AS trackingKeyId,
+                   expenseDate AS gridDate,
+                   timecardHeaderId
+            FROM #timecard_expenses_details_gross
+            UNION ALL
+            SELECT DISTINCT
+                   id,
+                   isValidationFailed,
+                   timecardMsgs AS defaultMsgs,
+                   headersourceTable AS sourceTable,
+                   eorEmployeeId,
+                   timecardTrackingId AS trackingKeyId,
+                   NULL,
+                   timecardHeaderId
+            FROM #timecard_details_gross
+            UNION ALL
+            SELECT DISTINCT
+                   id,
+                   isValidationFailed,
+                   timecardDayMsgs AS defaultMsgs,
+                   daysourceTable AS sourceTable,
+                   eorEmployeeId,
+                   timecardDayTrackingId AS trackingKeyId,
+                   timecardDetailsGridDate AS gridDate,
+                   timecardHeaderId
+            FROM #timecard_details_gross
+        ) a
+        WHERE a.isValidationFailed = 1
+        ORDER BY a.sourceTable;
 
 END;
 
