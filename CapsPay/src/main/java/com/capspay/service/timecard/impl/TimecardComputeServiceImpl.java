@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -684,8 +685,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setWorkStatus(ApplicationConstants.EMPTY_STRING);
 					tcd.setWorkStatusDescription(ApplicationConstants.EMPTY_STRING);
 				}
-
-				tcd.setStateMinimumCallHours(getStateMinCallHours(tch.getUnionLocalId(), tch.getLocationId(), tcd.getGridDate()));
+				//Load state minimum call hours
+				tcd.setStateMinimumCallHours(getStateMinCallHours(tch.getUnionLocalId(),
+						Optional.ofNullable(tcd.getLocationId()).orElse(tch.getLocationId()),
+						Optional.ofNullable(tcd.getWorkState()).filter(workState -> !workState.equals("")).orElse(tch.getWorkState()), tcd.getGridDate()));
 				tch.setStateMinCallHours(tcd.getStateMinimumCallHours());
 				// Load minimum Call set up
 				getMinCallHours(tch, htgDetails, tcd);
@@ -4244,8 +4247,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return null;
 	}
 
-	private BigDecimal getStateMinCallHours(Integer unionLocalId, Integer locationId, String workDate) {
-		BigDecimal stateMinCallhours = htgCalculationDao.getStateminCallhours(unionLocalId, locationId, workDate);
+	private BigDecimal getStateMinCallHours(Integer unionLocalId, Integer locationId,String workState, String workDate) {
+		BigDecimal stateMinCallhours = htgCalculationDao.getStateminCallhours(unionLocalId, locationId, workState, workDate);
 		return CommonUtil.nullCheck(stateMinCallhours);
 	}
 

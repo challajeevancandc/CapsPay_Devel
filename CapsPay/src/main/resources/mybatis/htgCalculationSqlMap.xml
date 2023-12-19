@@ -1480,14 +1480,7 @@
     </select>
 
 	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-		select top 1 ISNULL(Min_Call,0.0)
-		from capspay.Hg_State_Min_Call
-		where Union_Local_Id = #{unionLocalId}
-		  and Location_Id = #{locationId}
-		  and <![CDATA[effective_Date <= #{workDate}]]>
-		  and Is_deleted = 0
-		  and Is_Active = 1
-		order by effective_Date desc
+		EXEC [CapsPay].[usp_get_state_min_call_hours] #{unionLocalId}, #{locationId}, #{workState}, #{workDate}
 	</select>
     
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">

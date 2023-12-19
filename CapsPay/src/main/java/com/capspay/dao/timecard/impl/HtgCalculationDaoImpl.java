@@ -302,12 +302,13 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getPrevWeekMaxConsecDay", params);
 	}
 
-	public BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate) {
+	public BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId,String workState, String workDate) {
 		logger.info("CrewTimecardDaoImpl -> getStateminCallhours");
 		BigDecimal stateMinCallhours = BigDecimal.valueOf(0.0);
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("unionLocalId", unionLocalId);
 		params.put("locationId", locationId);
+		params.put("workState", workState);
 		params.put("workDate", workDate);
 
 		stateMinCallhours = sessionTemplate.selectOne("htgCalculationSqlMap.getStateminCallhours", params);

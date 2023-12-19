@@ -108,5 +108,5 @@ public interface HtgCalculationDao {
 	
 	Integer getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek);
 
-	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate);
+	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workState, String workDate);
 }
