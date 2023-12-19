@@ -5853,7 +5853,8 @@ public class ExternalController extends ErrorHandlingController {
 		{
 			throw new Exception("last4ssn is a required field");
 		}			
-		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,eorEmpInput.get("last4ssn"));
+
+		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,last4Ofssn.trim());
 		
 		return clientEmployeeResult;
 	}

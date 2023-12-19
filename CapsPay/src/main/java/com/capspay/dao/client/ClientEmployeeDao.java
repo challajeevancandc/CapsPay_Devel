@@ -39,7 +39,7 @@ public interface ClientEmployeeDao {
 	
 	public void deleteProjectEmployeeByClientEmployee(Integer clientEmployeeId, Integer updateUser);
 
-	Map<String, Object> getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId, Object last4ssn);
+	Map<String, Object> getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId, String ssn);
 	
 	
 }

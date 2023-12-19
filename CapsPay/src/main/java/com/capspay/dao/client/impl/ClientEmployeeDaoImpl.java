@@ -233,7 +233,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public Map<String, Object>  getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId,Object last4ssn) {
+	public Map<String, Object>  getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId,String last4ssn) {
 		ClientEmployeeDto clientEmployee=new ClientEmployeeDto();
 		Map<String, Object> result = new HashMap<String, Object>();
 		Map<String, Object> params = new HashMap<String, Object>();
