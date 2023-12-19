@@ -10,6 +10,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
     @P_User_Id INT
 )
 AS
+
+--DECLARE @P_Payroll_Input_Id BIGINT = 44112,
+       -- @P_Batch_Id BIGINT = 1476550,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -608,7 +612,7 @@ BEGIN
         /*****eor id mapping******************************************************/
 
 
-	
+
 
         UPDATE tc
         SET tc.eorId = cl.Eor_Id
@@ -3225,6 +3229,13 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ) AS a;
 
 			UPDATE e
+			SET e.timecardExpenseId = tce.Timecard_Expense_Id
+			FROM #earnings e
+			JOIN CapsPay.Tc_Expense tce
+			ON e.timecardHeaderId = tce.Timecard_Header_Id
+			WHERE tce.Is_Deleted = 0
+
+			UPDATE e
 			SET e.timecardHeaderId = tce.Timecard_Header_Id
 			FROM #earnings e
 			JOIN CapsPay.Tc_Expense tce
@@ -3630,7 +3641,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   final.eorId,
                final.clientId,
                final.projectId,
-               final.timecardTrackingId,
+               NULL AS timecardTrackingId,
                final.batchId,
                tce.timecardHeaderId,
                final.timecardType,
@@ -3684,12 +3695,89 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			  AND final.eorEmployeeId = tce.eorEmployeeId;
 
 
-	
-        SELECT DISTINCT
-            *
-        FROM #tmp_final_result
-		ORDER BY sourceTable asc;
-	
+							SELECT DISTINCT
+			       id,
+			       sourceTable,
+			       eorId,
+			       clientId,
+			       projectId,
+			       batchId,
+			       eorEmployeeId,
+			       ssn,
+			       employeeId,
+			       firstName,
+			       lastName,
+			       middleName,
+			       timecardHeaderId,
+			       timecardTrackingId,
+			       timecardDayId,
+			       timecardDayTrackingId,
+			       timecardExpenseId,
+			       expenseTrackingId,
+			       timecardType,
+			       startOfWeek,
+			       loanOutId,
+			       loanOutName,
+			       batchStatus,
+			       batchType,
+			       clientType,
+			       projectLocationID,
+			       locationId,
+			       workStatus,
+			       workZone,
+			       geocode,
+			       locationCode,
+			       unionLocalId,
+			       unionId,
+			       contractType,
+			       occupationCode,
+			       updateUser,
+			       negotiationRate,
+			       dmnegotiationRate,
+			       rateUnit,
+			       estimatedGross,
+			       gridDate,
+			       gridIndex,
+			       timeIn,
+			       timeOut,
+			       tk1value,
+			       travelHours,
+			       meal1TimeOut,
+			       meal1TimeIn,
+			       meal2TimeOut,
+			       meal2TimeIn,
+			       totalGross,
+			       isdeleted,
+			       updatedOn,
+			       updatedBy,
+			       zipCode,
+			       isErrored,
+			       projectEmployeeId,
+			       occupationId,
+			       contractUnionScheduleOccupationId,
+			       jobTitle,
+			       employeeName,
+			       isexpense,
+			       mTimeIn,
+			       mTimeOut,
+			       mNDBTimeOut,
+			       mNDBTimeIn,
+			       mMeal1TimeOut,
+			       mMeal1TimeIn,
+			       mMeal2TimeOut,
+			       mMeal2TimeIn,
+			       expenseAcct,
+			       expenseDate,
+			       expenseId,
+			       expenseName,
+			       expenseRate,
+			       defaultMsgs,
+			       expenseQuantity,
+			       hireLocationId,
+			       source
+			FROM #tmp_final_result
+			ORDER BY sourceTable ASC;
+				
 
 END;
 
