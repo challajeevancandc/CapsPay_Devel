@@ -5826,14 +5826,33 @@ public class ExternalController extends ErrorHandlingController {
 		
 		Integer clientId= null;
 		Integer eorEmployeeId= null;
+		String last4Ofssn=eorEmpInput.get("last4ssn")+"";
 		
 		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId")+""))	) {
 			clientId=Integer.valueOf(eorEmpInput.get("clientId")+"");
 		}
+		else
+		{
+			throw new Exception("clientId is a required field");
+		}
+		
 		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
 			eorEmployeeId=Integer.valueOf(eorEmpInput.get("eorEmployeeId")+"");
 		}
-					
+		else
+		{
+			throw new Exception("eorEmployeeId is a required field");
+		}
+		if(!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
+			if(last4Ofssn.length()<4)
+			{
+				throw new Exception("last4ssn should be atleast 4 digits");
+			}
+		}
+		else
+		{
+			throw new Exception("last4ssn is a required field");
+		}			
 		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,eorEmpInput.get("last4ssn"));
 		
 		return clientEmployeeResult;
