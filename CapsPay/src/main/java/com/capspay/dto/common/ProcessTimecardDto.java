@@ -124,6 +124,7 @@ public class ProcessTimecardDto {
     private String timecardDayTrackingId;
     private String expenseTrackingId;
     private Integer isValidationFailed;
+    private String trackingId;
 
     public Integer getId() {
         return id;
@@ -1083,5 +1084,13 @@ public class ProcessTimecardDto {
 
     public void setIsValidationFailed(Integer isValidationFailed) {
         this.isValidationFailed = isValidationFailed;
+    }
+
+    public String getTrackingId() {
+        return trackingId;
+    }
+
+    public void setTrackingId(String trackingId) {
+        this.trackingId = trackingId;
     }
 }
