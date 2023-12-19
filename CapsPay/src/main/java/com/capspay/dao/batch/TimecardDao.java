@@ -120,4 +120,6 @@ public interface TimecardDao {
 
 	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
 
+	Integer validateTimecardHeaderId(Long timecardHedaerId);
+
 }

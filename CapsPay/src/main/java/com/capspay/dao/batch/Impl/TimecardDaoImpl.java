@@ -647,4 +647,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
 
 	}
+
+	@Override
+	public Integer validateTimecardHeaderId(Long timecardHeaderId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		return sessionTemplate.selectOne("timecardSqlMap.validateTimecardHeaderId", param);
+
+	}
 }
