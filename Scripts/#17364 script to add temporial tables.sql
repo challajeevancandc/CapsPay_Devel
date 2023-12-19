@@ -11,7 +11,6 @@ INSERT INTO #temporal_tables
 )
 VALUES
 ('Eo_Eor_Employee_W4_State'),
-('Eo_Eor_Employee_W4_Fed'),
 ('Eo_Eor_Employee_Address')
 
 DECLARE @total_count INT =
