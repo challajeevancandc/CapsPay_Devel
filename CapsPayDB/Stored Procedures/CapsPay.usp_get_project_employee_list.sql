@@ -48,9 +48,8 @@ BEGIN
             JOIN CapsPay.Aa_Employee_Type emp_type
                 ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
                    AND emp_type.Is_Deleted = 0
-            LEFT JOIN CapsPay.Vi_Interface_Employee eor
-                ON eor.Eor_Employee_Id = emp.Eor_Employee_Id
-                   AND emp_type.Is_Deleted = 0
+            JOIN CapsPay.Aa_Eor eor
+			ON eor.Eor_Id = emp.Eor_Id AND eor.Is_Deleted = 0
             JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ps.Eor_Employee_Id = clemp.Eor_Employee_Id
                    AND ps.Is_Deleted = 0
