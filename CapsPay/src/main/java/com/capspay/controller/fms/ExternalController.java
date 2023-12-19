@@ -5926,54 +5926,93 @@ public class ExternalController extends ErrorHandlingController {
 	List<Map<String,Object>> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {	
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 		List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
+		List<String> htgErrorMessageList = new ArrayList<String>();
+		List<String> htgWarningMessageList = new ArrayList<String>();
 		Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
 		Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
 		String source = crewTimeCardInput.get("source");
 		ObjectMapper mapper = new ObjectMapper();
-		 PayrollInput payrollInput = new PayrollInput();
-		 try {
-		if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-			throw new Exception("timecardHeaderId, source and updateUser are required fields");
-
-		}
-		if(!SourceUtil.checkSource(source)) {
-			throw new Exception("Not valid source");
-		}		
-		User user = clientCoordinatorDao.getUserById(updateUser);		
-		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-		       CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
-			throw new Exception("Invalid Credentials");
-		}	
-		 timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
-		 payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));	
-		 payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
-		 payrollInput.setPayrollInputType("CalculateTimeCard");
-		 payrollInput.setIsErrored(0);
-		 payrollInput.setIsProcessed(0);
-		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);		
-		 if(timecardHeaderDto!=null) {
-			 timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
-			 Map<String,Object> timecardResponse = new HashMap<String,Object>();
-				Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
-				String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;	
-				timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
-				timecardResponse.put("message", "Timecard computed " +
-								(!"".equals(CommonUtil.nullCheck(errorMessages))?"with errors \n" + errorMessages : "successfully." ));
-				timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
-				timecardResponses.add(timecardResponse);
-				 				
-		} 
-		 payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
-		 }catch (Exception e) {
-			 Map<String,Object> timecardResponse = new HashMap<String,Object>();
-				timecardResponse.put("isSuccess", 0);
-				timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
-				timecardResponses.add(timecardResponse);
-				payrollInput.setIsErrored(1);
-				payrollInput.setIsProcessed(0);
-				payrollInput.setException(e.getMessage());
+		PayrollInput payrollInput = new PayrollInput();
+		try {
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+				throw new Exception("invalid request parameters");
 			}
-			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-			return timecardResponses;		
+			if(!SourceUtil.checkSource(source)) {
+				throw new Exception("not valid source");
+			}
+			User user = clientCoordinatorDao.getUserById(updateUser);
+			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+					CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+				throw new Exception("invalid credentials");
+			}
+			Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
+			if (isTimecardExists != 0) {
+				timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
+				if(timecardHeaderDto!=null) {
+					payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
+					payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
+					payrollInput.setPayrollInputType("ComputeTimecard");
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+					timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+					Map<String,Object> timecardResponse = new HashMap<String,Object>();
+					Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
+					String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
+					if(!"".equals(CommonUtil.nullCheck(errorMessages))){
+						timecardResponse.put("errors", errorMessages);
+					}
+					if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
+						for (MessageDto messages : timecardHeaderDto.getMessageList()) {
+							if(messages.getIsError()==1){
+								String errorMessage = messages.getMessage();
+								htgErrorMessageList.add(errorMessage);
+							}else{
+								String warningMessage = messages.getMessage();
+								htgWarningMessageList.add(warningMessage);
+							}
+						}
+					}
+					timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+					timecardResponse.put("message", "Timecard computed successfully." );
+					timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+					String newline = System.getProperty("line.separator");
+					if(htgErrorMessageList.size()>0 )
+					{
+						String error=CommonUtil.nullCheck(errorMessages);
+						for(String errMessage: htgErrorMessageList){
+							error+=errMessage+newline;
+							timecardResponse.put("errors", error);
+						}
+						timecardResponse.put("message", "Timecard computed with errors/warnings." );
+					}
+					if(htgWarningMessageList.size()>0){
+						String warning="";
+						for(String warnMessage: htgWarningMessageList){
+							warning+=warnMessage+newline;
+							timecardResponse.put("warnings", warning);
+						}
+						timecardResponse.put("message", "Timecard computed with errors/warnings." );
+					}
+					timecardResponses.add(timecardResponse);
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
+					payrollInput.setIsProcessed(1);
+				} else{
+					throw new Exception("get timecard details result is empty");
+				}
+			} else{
+				throw new Exception("given timecard is not available in Capspay");
+			}
+		}catch (Exception e) {
+			Map<String,Object> timecardResponse = new HashMap<String,Object>();
+			timecardResponse.put("isSuccess", 0);
+			timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
+			timecardResponses.add(timecardResponse);
+			payrollInput.setIsErrored(1);
+			payrollInput.setIsProcessed(0);
+			payrollInput.setException(e.getMessage());
+		}
+		payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+		return timecardResponses;
 	}
 } 
