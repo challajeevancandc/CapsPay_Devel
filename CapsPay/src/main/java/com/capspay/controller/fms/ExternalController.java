@@ -4177,16 +4177,18 @@ public class ExternalController extends ErrorHandlingController {
 			List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
 			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
-				unionComboDtoList.stream().forEach(
-						unionComboDto -> {
-							Map<String, Object> unionMap = new HashMap<String, Object>();
-							unionMap.put("unionId", unionComboDto.getUnionId());
-							unionMap.put("unionDescription", unionComboDto.getDescription());
-							unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
-							unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
-							response.add(unionMap);
-						}
-				);
+				if(unionComboDtoList!=null && unionComboDtoList.size()>0){
+					unionComboDtoList.stream().forEach(
+							unionComboDto -> {
+								Map<String, Object> unionMap = new HashMap<String, Object>();
+								unionMap.put("unionId", unionComboDto.getUnionId());
+								unionMap.put("unionDescription", unionComboDto.getDescription());
+								unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
+								unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
+								response.add(unionMap);
+							}
+					);
+				}
 				return response;
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
