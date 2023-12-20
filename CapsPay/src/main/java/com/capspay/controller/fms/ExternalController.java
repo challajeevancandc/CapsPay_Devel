@@ -1667,12 +1667,10 @@ public class ExternalController extends ErrorHandlingController {
 												if(!ddDetailsList.getComments().isEmpty()){
 													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												}
-												String terminationDate = ddDetailsList.getTerminationDate();
-												if(terminationDate != null && (CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, "Date") || CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), -5, "Date"))){
+												if(CommonUtil.nullCheck(ddDetailsList.getIsDDTermination()) == 0){
 													onBoardingDDDataDto3.setIsDirectDepositActive(0);
-												}else if(terminationDate != null && !(CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), 5, "Date") || CommonUtil.beforeAndAfterDateCheck(CommonUtil.nullCheck(terminationDate), -5, "Date"))){
-													batchDao.saveFileReviewLog(fileInputId, "DD Validation : "+"Invalid Termination Date From DD"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
-													testSSN.add(onBoardingDDDataDto3.getSsn());
+												}else if(CommonUtil.nullCheck(ddDetailsList.getIsDDTermination()) == 1){
+													onBoardingDDDataDto3.setIsDirectDepositActive(1);
 												}
 											}																
 										}else {
@@ -1719,8 +1717,8 @@ public class ExternalController extends ErrorHandlingController {
 											}
 										 }
 									 automationTimecardService.updatedReviewLogForBatchFiles(batchId, "DD Process Completed", Integer.parseInt(userId.trim()));
-								     }							
-							 	}
+								}
+						}
 						commonDao.saveAPILog(methodName,"Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId); 
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
 						String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
