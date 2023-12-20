@@ -5840,7 +5840,7 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		else
 		{
-			throw new Exception("clientId is a required field");
+			throw CommonUtil.invalidParams; 
 		}
 		
 		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
@@ -5848,17 +5848,17 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		else
 		{
-			throw new Exception("eorEmployeeId is a required field");
+			throw CommonUtil.invalidParams; 
 		}
 		if(!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
 			if(last4Ofssn.length()<4)
 			{
-				throw new Exception("last4ssn should be atleast 4 digits");
+				throw CommonUtil.invalidParams; 
 			}
 		}
 		else
 		{
-			throw new Exception("last4ssn is a required field");
+			throw CommonUtil.invalidParams; 
 		}			
 
 		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,last4Ofssn.trim());

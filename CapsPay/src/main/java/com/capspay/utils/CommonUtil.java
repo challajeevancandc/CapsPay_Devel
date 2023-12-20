@@ -36,6 +36,8 @@ import com.jcraft.jsch.SftpException;
 public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
     public static final ObjectMapper mapper = new ObjectMapper();
+    public static final Exception invalidParams=new Exception("Invalid request parameters");
+	
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
 		str = (str == "undefined" || str == "null") ? "" : str;
