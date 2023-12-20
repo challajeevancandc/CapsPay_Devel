@@ -11,9 +11,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44112,
-       -- @P_Batch_Id BIGINT = 1476550,
-       -- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 44358,
+--        @P_Batch_Id BIGINT = 1476632,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -89,7 +89,7 @@ BEGIN
             negotiationRate DECIMAL(32, 6),
             dmnegotiationRate DECIMAL(32, 6),
             rateUnit VARCHAR(1),
-            guaranteeHours DECIMAL(18, 6),
+            guaranteeHours DECIMAL(9, 2),
             dmguaranteeHours DECIMAL(18, 6),
             guaranteeDays INT,
             hourlyPayRate DECIMAL(1, 1),
@@ -460,7 +460,7 @@ BEGIN
             OPENJSON(dealmemo)
             WITH
             (
-                guaranteedHours DECIMAL(18, 6) '$.guaranteedHours',
+                guaranteedHours DECIMAL(9, 2) '$.guaranteeHours',
                 negotiationRate DECIMAL(32, 6) '$.negotiationRate'
             )
             CROSS APPLY
@@ -611,7 +611,7 @@ BEGIN
 			
         /*****eor id mapping******************************************************/
 
-
+	
 
 
         UPDATE tc
@@ -1523,7 +1523,6 @@ BEGIN
         WHERE tc.clientId = cl_emp.Client_Id
               AND tc.employeeId IS NULL;
 
-			
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1539,7 +1538,8 @@ BEGIN
             JOIN CapsPay.Em_Project_Employee projemp
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
-                   AND projemp.Is_Deleted = 0;
+                   AND projemp.Is_Deleted = 0
+				   AND	projemp.Is_Draft = 1;
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1554,6 +1554,7 @@ BEGIN
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0
+				   AND	projemp.Is_Draft = 1
         WHERE tc.projectEmployeeId IS NULL;
 
         UPDATE tc
@@ -2062,7 +2063,7 @@ BEGIN
         UPDATE tc
         SET tc.occupationId = occ.Occupation_Id
         FROM #timecard_details tc
-            JOIN CapsPay.Em_Occupation occ
+             JOIN CapsPay.Em_Occupation occ
                 ON tc.projectEmployeeId = occ.Project_Employee_Id
                    AND tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
                    AND occ.Is_Deleted = 0;
@@ -2242,7 +2243,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                0 AS Update_Count,
                GETDATE() AS Updated_On,
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By,
-               NULL AS Eor_Employee_Id,
+               tc.eorEmployeeId AS Eor_Employee_Id,
                tc.source AS Source,
                1 AS Is_Draft
         FROM #timecard_details tc
@@ -2290,7 +2291,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
               AND tc.projectEmployeeId IS NOT NULL;
 
 
-        INSERT INTO CapsPay.Em_Project_Employee
+        INSERT INTO CapsPay.Em_Project_Employee	
         (
             Project_Id,
             Employee_Id,
@@ -2358,7 +2359,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND proj_emp.Is_Deleted = 0
         WHERE proj_emp.Is_Draft = 1
               AND tc.projectEmployeeId IS NULL;
-
+		
 
         INSERT INTO CapsPay.Em_Occupation
         (
@@ -2470,7 +2471,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 
         UPDATE tc
         SET tc.occupationId = OCC.Occupation_Id
-        FROM #timecard_details tc
+       FROM #timecard_details tc
             JOIN CapsPay.Em_Occupation OCC
                 ON OCC.Project_Employee_Id = tc.projectEmployeeId
                    AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
@@ -3082,7 +3083,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   eorEmployeeId
         INTO #maxdatebytc
         FROM #timecard_details
-        GROUP BY timecardHeaderId,eorEmployeeId;
+        GROUP BY timecardHeaderId,eorEmployeeId;		
 
         DROP TABLE IF EXISTS #earnings;
         SELECT DISTINCT
@@ -3102,7 +3103,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         FROM #maxdatebytc mtc
             JOIN #timecard_expenses_details tce
                 ON  mtc.eorEmployeeId =tce.eorEmployeeId
-
+				
         BEGIN TRY
 
             BEGIN TRANSACTION expenses;
@@ -3210,7 +3211,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS project_employee_expense_id
             FROM
             (
-                SELECT e.timecardExpenseId,
+                SELECT DISTINCT
+				e.timecardExpenseId,
                        e.expenseDate,
                        e.expenseAcct tk1Val,
                        e.expenseRate expenseRate,
@@ -3227,20 +3229,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                       AND e.timecardExpenseId IS NULL
                       AND ISNULL(e.expenseRate, 0) != 0
             ) AS a;
-
+		
 			UPDATE e
 			SET e.timecardExpenseId = tce.Timecard_Expense_Id
 			FROM #earnings e
 			JOIN CapsPay.Tc_Expense tce
 			ON e.timecardHeaderId = tce.Timecard_Header_Id
 			WHERE tce.Is_Deleted = 0
-
-			UPDATE e
-			SET e.timecardHeaderId = tce.Timecard_Header_Id
-			FROM #earnings e
-			JOIN CapsPay.Tc_Expense tce
-			ON e.timecardExpenseId = tce.Timecard_Expense_Id
-			WHERE tce.Is_Deleted = 0
+		
 
             UPDATE tce
             SET tce.Expense_Definition_Id = a.expenseId,
@@ -3380,6 +3376,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             updateUser INT,
             negotiationRate DECIMAL(32, 6),
             dmnegotiationRate DECIMAL(32, 6),
+			guaranteeHours DECIMAL(9, 2),
             rateUnit VARCHAR(5),
             estimatedGross DECIMAL(32, 2) NOT NULL
                 DEFAULT ((0)),
@@ -3777,7 +3774,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
-				
 
 END;
 
