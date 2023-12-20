@@ -99,6 +99,6 @@ public interface HtgCalculationDao {
 	
 	String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId);
 	
-	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workDate);
+	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workState, String workDate);
 
 }
