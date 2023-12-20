@@ -21,7 +21,7 @@ BEGIN
                empType.Employee_Type AS employeeType,
                emp.Employee_Type_Id AS employeeTypeId,
                emp.Eor_Id AS eorId,
-			   eor.Corp_Name AS corpName
+			   IIF(emp.Employee_Type_Id = 2, eorloc.Corp_Name, NULL) AS corpName
         FROM CapsPay.Em_Employee clemp
             JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id
@@ -29,8 +29,8 @@ BEGIN
             JOIN CapsPay.Aa_Employee_Type empType
                 ON empType.Employee_Type_Id = emp.Employee_Type_Id
                    AND empType.Is_Deleted = 0
-				   JOIN CapsPay.Aa_Eor eor
-				   ON eor.Eor_Id = emp.Eor_Id AND eor.Is_Deleted = 0
+				  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eorloc
+				  ON eorloc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND eorloc.Is_Deleted = 0
         WHERE clemp.Is_Deleted = 0
               AND clemp.Client_Id = @P_Client_Id
               AND clemp.Eor_Employee_Id = @P_Eor_Employee_Id
