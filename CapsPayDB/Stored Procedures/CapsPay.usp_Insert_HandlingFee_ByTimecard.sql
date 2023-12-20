@@ -80,16 +80,15 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
       AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
 
 
-	/* Mark as Deleted */
+	/* Mark as Deleted 
 	UPDATE TAX
 	SET TAX.Is_deleted = 1 
 	FROM CapsPay.Tc_Timecard_Billing_Tax TAX  	
 	INNER JOIN #handling_fee_Keys keys 
 		ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id
-	
-
-	DROP TABLE IF EXISTS #HandlingFees
-	SELECT  Tax.Timecard_Header_Id,Tax.Work_Date,SUM(Tax.Amount_Billed_On) AS Amount_Billed_On,SUM(Tax.Amount) AS Amount
+	*/
+		DROP TABLE IF EXISTS #HandlingFees
+	SELECT  DISTINCT Tax.Timecard_Header_Id,Tax.Work_Date,(Tax.Amount_Billed_On) AS Amount_Billed_On,(Tax.Amount) AS Amount
 	INTO #HandlingFees
 	FROM CapsPay.Ps_Pay_Sheet ps
 		JOIN CapsPay.Tc_Timecard_Header tch
@@ -107,50 +106,89 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 		  AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
 		  AND (cfty.Description LIKE '%HANDLING FEE%'
 			OR  cfty.Fee_Type LIKE 'HF%')
-	GROUP BY Tax.Timecard_Header_Id,Tax.Work_Date
+	--GROUP BY Tax.Timecard_Header_Id,Tax.Work_Date
+
+
+	--DROP TABLE IF EXISTS #HandlingFees
+	--SELECT  hf.Timecard_Header_Id,SUM(hf.Amount_Billed_On) AS Amount_Billed_On,SUM(hf.Amount) AS Amount
+	--INTO #HandlingFees
+	--FROM #HandlingFees_dist hf
+	--GROUP BY hf.Timecard_Header_Id,hf.Work_Date
 
 	--SELECT * FROM #HandlingFees
 
-	DROP TABLE IF EXISTS #GrossLocationid
-	SELECT tch.Timecard_Header_Id , tcg.Work_State ,HF.Work_Date, tcg.Location_Id,pls.Tax_Type_Id ,pls.Tax_Rate,SUM(tcg.G_Gross)/COUNT( tch.Timecard_Header_Id) AS LocationTotalGross , HF.Amount AS HandlingFee
-	INTO #GrossLocationid
-			   
-	FROM CapsPay.Pr_Invoice_Group ig
+DROP TABLE IF EXISTS #GrossLocationid_dist;
+SELECT DISTINCT tch.Timecard_Header_Id,
+       tcg.Work_State,
+       hf.Work_Date,
+       tcg.Location_Id,
+       pls.Tax_Type_Id,
+       pls.Tax_Rate,
+       (tcg.G_Gross) AS LocationTotalGross,
+       (HF.Amount) AS HandlingFee
+INTO #GrossLocationid_dist
+FROM CapsPay.Pr_Invoice_Group ig
     INNER JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
            AND ps.Is_Deleted = 0
     INNER JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-		AND tch.is_deleted =0
-	INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = TCH.Timecard_Header_Id
-				AND tcg.Is_Deleted = 0
-	JOIN CapsPay.Pr_Tax_Non_Symmetry_Location PRTL ON PRTL.Location_Id = TCG.Location_Id
-				AND PRTL.Is_Deleted = 0
-	JOIN CapsPay.Pr_Tax_Non_Symmetry pls ON pls.Tax_Non_Symmetry_Id = PRTL.Tax_Non_Symmetry_Id
-				AND pls.Is_Deleted = 0
-	JOIN #HandlingFees HF ON HF.Timecard_Header_Id = tcg.Timecard_Header_Id
-	JOIN #handling_fee_Keys HFK ON HF.Timecard_Header_Id = HFK.Timecard_Header_Id
-									AND HFK.Tax_Non_Symmetry_Id =  pls.Tax_Non_Symmetry_Id
-	WHERE  ps.Invoice_Group_Id = @P_Invoice_Group_Id
-			AND pls.Is_Calc_On_HF = 1
-	GROUP BY tch.Timecard_Header_Id , tcg.Work_State , tcg.Location_Id , HF.Amount,pls.Tax_Type_Id,pls.Tax_Rate,HF.Work_Date
-	   
+           AND tch.Is_Deleted = 0
+    INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pr_Tax_Non_Symmetry_Location PRTL
+        ON PRTL.Location_Id = tcg.Location_Id
+           AND PRTL.Is_Deleted = 0
+    JOIN CapsPay.Pr_Tax_Non_Symmetry pls
+        ON pls.Tax_Non_Symmetry_Id = PRTL.Tax_Non_Symmetry_Id
+           AND pls.Is_Deleted = 0
+    JOIN #HandlingFees HF
+        ON HF.Timecard_Header_Id = tcg.Timecard_Header_Id
+    JOIN
+    (
+        SELECT DISTINCT
+               ha.Timecard_Header_Id,
+               ha.Tax_Non_Symmetry_Id
+			   --ha.Work_Date
+        FROM #handling_fee_Keys ha
+    ) HFK
+        ON HF.Timecard_Header_Id = HFK.Timecard_Header_Id
+           AND HFK.Tax_Non_Symmetry_Id = pls.Tax_Non_Symmetry_Id
+		   --AND tcg.Work_Start_Date=HFK.Work_Date
+WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+      AND pls.Is_Calc_On_HF = 1
+
+  
+DROP TABLE IF EXISTS #GrossLocationid;
+SELECT gl.Timecard_Header_Id,
+       gl.Work_State,
+       gl.Work_Date,
+       gl.Location_Id,
+       gl.Tax_Type_Id,
+       gl.Tax_Rate,
+       SUM(gl.LocationTotalGross) AS LocationTotalGross,
+       SUM(gl.HandlingFee) AS HandlingFee
+INTO #GrossLocationid
+FROM #GrossLocationid_dist gl
+GROUP BY gl.Timecard_Header_Id,
+         gl.Work_State,
+         gl.Location_Id,
+         gl.Tax_Type_Id,
+         gl.Tax_Rate,
+         gl.Work_Date
 								  
 
-	--SELECT * FROM #handling_fee_Keys
-	
+
 
 										  
 
 	DROP TABLE IF EXISTS #TCGGRoss
-	SELECT GL.Timecard_Header_Id ,GL.Work_Date,SUM(GL.LocationTotalGross) AS TotalGross 
+	SELECT GL.Timecard_Header_Id ,SUM(GL.LocationTotalGross) AS TotalGross 
 	INTO #TCGGRoss
 	FROM #GrossLocationid GL
-	GROUP BY GL.Timecard_Header_Id , GL.Work_Date
-
-																					 
-						 
-											  
+	GROUP BY GL.Timecard_Header_Id --, GL.Work_Date
+	  
 
 
 	DROP TABLE IF EXISTS #FinalGross
@@ -161,7 +199,7 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
                     GL.Tax_Type_Id,
                     GL.Tax_Rate,
                     GL.LocationTotalGross,
-                    GL.HandlingFee,
+                   -- GL.HandlingFee,
 					TCG.TotalGross , 
 		--CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross ) AS Rate,
 		--(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee AS Amount_billed_on,
@@ -171,27 +209,7 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	INTO #FinalGross
 	FROM #GrossLocationid GL
 	INNER JOIN #TCGGRoss TCG ON TCG.Timecard_Header_Id = GL.Timecard_Header_Id
-								AND TCG.Work_Date = GL.Work_Date
-
-
-
-										 
-									
-									 
-									 
-									 
-								  
-											
-													  
-																																					
-																														
-																																  
-																						
-																																				
-						   
-																			 
-										  
-
+								--AND TCG.Work_Date = GL.Work_Date
 
 
 	/*
@@ -224,7 +242,7 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	--	 AND PTNS1.Is_Deleted = 0
 	--WHERE  PTNS1.Is_Active = 1
 	--  AND PTNS1.Is_Calc_On_HF = 1
-
+	--/*
 /* Insert Final Records into Billing Tax */
 	INSERT INTO CapsPay.Tc_Timecard_Billing_Tax
 	(
@@ -264,10 +282,11 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	    Temp_Id,
 	    Is_Tax_Relief
 	)
-SELECT hfk.Timecard_Header_Id,
+	--*/
+SELECT DISTINCT hfk.Timecard_Header_Id,
        hfk.Tax_Type_Id,
        hfk.Schedule_Occupation_Id,
-       hfk.Work_Date,
+       NULL AS  Work_Date,
        hfk.Work_State,
        hfk.Is_Flat,
        TCG.Amount_billed_on AS  Amount_Billed_On,
