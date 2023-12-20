@@ -5656,7 +5656,7 @@ public class ExternalController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	List<Map<String,Object>> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {	
+	Map<String,Object> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 		List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
 		List<String> htgErrorMessageList = new ArrayList<String>();
@@ -5666,6 +5666,7 @@ public class ExternalController extends ErrorHandlingController {
 		String source = crewTimeCardInput.get("source");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollInput = new PayrollInput();
+		Map<String,Object> timecardResponse;
 		try {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("invalid request parameters");
@@ -5689,7 +5690,7 @@ public class ExternalController extends ErrorHandlingController {
 					payrollInput.setIsProcessed(0);
 					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 					timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
-					Map<String,Object> timecardResponse = new HashMap<String,Object>();
+					timecardResponse = new HashMap<String,Object>();
 					Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
 					String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
 					if(!"".equals(CommonUtil.nullCheck(errorMessages))){
@@ -5737,7 +5738,7 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("given timecard is not available in Capspay");
 			}
 		}catch (Exception e) {
-			Map<String,Object> timecardResponse = new HashMap<String,Object>();
+			timecardResponse = new HashMap<String,Object>();
 			timecardResponse.put("isSuccess", 0);
 			timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
 			timecardResponses.add(timecardResponse);
@@ -5746,6 +5747,6 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setException(e.getMessage());
 		}
 		payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-		return timecardResponses;
+		return timecardResponse;
 	}
 } 
