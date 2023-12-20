@@ -18,21 +18,16 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
     BEGIN TRY
 
-        DECLARE @length TINYINT;
-        SET @length =
-        (
-            SELECT LEN(@P_last4SSN)
-        );
-
+	DROP TABLE IF EXISTS #tmp
         CREATE TABLE #tmp
         (
             eorEmployeeId INT,
-            eorId TINYINT,
-            ssn VARCHAR(20),
-            firstName VARCHAR(50),
-            lastName VARCHAR(50),
-            employeeTypeId SMALLINT,
-            projectId INT,
+            eorId TINYINT NOT NULL,
+            ssn VARCHAR(20) null,
+            firstName VARCHAR(50) null,
+            lastName VARCHAR(50) NULL,
+            employeeTypeId SMALLINT NOT null,
+            projectId INT null,
             employeeType VARCHAR(5) NULL,
             corpName VARCHAR(45) NULL,
             lastPaidDate DATE NULL
@@ -115,7 +110,16 @@ BEGIN
             JOIN #lastPaidDate lp
                 ON lp.eorEmployeeId = t.eorEmployeeId;
 
-        SELECT *
+        SELECT t.eorEmployeeId,
+               t.eorId,
+               t.ssn,
+               t.firstName,
+               t.lastName,
+               t.employeeTypeId,
+               t.projectId,
+               t.employeeType,
+               t.corpName,
+               t.lastPaidDate
         FROM #tmp t;
     END TRY
     BEGIN CATCH
