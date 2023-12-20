@@ -11,10 +11,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 )
 AS
 
-----CapsPay.usp_process_payroll_Validation_timecards  44112, 1476550,null
+----CapsPay.usp_process_payroll_Validation_timecards  44362, 1476635,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44112,
---        @P_Batch_Id BIGINT = 1476550,
+--DECLARE @P_Payroll_Input_Id BIGINT = 44362,
+--        @P_Batch_Id BIGINT = 1476635,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -74,7 +74,8 @@ BEGIN
         timecardMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
         timecardDayMsgs VARCHAR(8000) NOT NULL
-            DEFAULT ((''))
+            DEFAULT (('')),
+        guaranteeHours DECIMAL(9, 2)
     );
 
     INSERT INTO #timecard_details_gross
@@ -96,7 +97,8 @@ BEGIN
         negotiationRate,
         unionId,
         unionLocalId,
-        timecardDetailsGridDate
+        timecardDetailsGridDate,
+        guaranteeHours
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -128,7 +130,8 @@ BEGIN
            negotiationRate AS negotiationRate,
            unionId AS unionId,
            unionLocalId AS unionlocalId,
-           timecardDetailsGridDate
+           timecardDetailsGridDate,
+           guaranteeHours
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -166,7 +169,8 @@ BEGIN
         OPENJSON(dealmemo)
         WITH
         (
-            negotiationRate DECIMAL(32, 6) '$.negotiationRate'
+            negotiationRate DECIMAL(32, 6) '$.negotiationRate',
+            guaranteeHours DECIMAL(9, 2) '$.guaranteeHours'
         )
         CROSS APPLY
         OPENJSON([union])
@@ -331,6 +335,13 @@ BEGIN
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.negotiationRate, 0) <= 0;
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid guarantee Hours')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.guaranteeHours, 0) >= 100;
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -391,24 +402,17 @@ BEGIN
                tcd.timecardHeaderId,
                tcd.isValidationFailed
         FROM #timecard_expenses_details_gross tcd
-        WHERE tcd.isValidationFailed = 0
         UNION
         SELECT DISTINCT
                'Validation Passed' AS message,
                tc.timecardHeaderId,
                tc.isValidationFailed
         FROM #timecard_details_gross tc
-        WHERE tc.isValidationFailed = 0
     ) result;
 
-    IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 0)
+
+    IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 1)
     BEGIN
-        SELECT message,
-               timecardHeaderId,
-               isValidationFailed
-        FROM #result;
-    END;
-    ELSE
         SELECT a.id,
                a.sourceTable,
                a.trackingKeyId AS trackingId,
@@ -422,7 +426,7 @@ BEGIN
                    id,
                    isValidationFailed,
                    expenseMsgs AS defaultMsgs,
-                   sourceTable AS sourceTable,
+                   'Timecard Expense' AS sourceTable,
                    eorEmployeeId,
                    timecardExpenseTrackingId AS trackingKeyId,
                    expenseDate AS gridDate,
@@ -433,7 +437,7 @@ BEGIN
                    id,
                    isValidationFailed,
                    timecardMsgs AS defaultMsgs,
-                   headersourceTable AS sourceTable,
+                   'Timecard Header' AS sourceTable,
                    eorEmployeeId,
                    timecardTrackingId AS trackingKeyId,
                    NULL,
@@ -444,7 +448,7 @@ BEGIN
                    id,
                    isValidationFailed,
                    timecardDayMsgs AS defaultMsgs,
-                   daysourceTable AS sourceTable,
+                   'Timecard day' AS sourceTable,
                    eorEmployeeId,
                    timecardDayTrackingId AS trackingKeyId,
                    timecardDetailsGridDate AS gridDate,
@@ -453,6 +457,14 @@ BEGIN
         ) a
         WHERE a.isValidationFailed = 1
         ORDER BY a.sourceTable;
+    END;
+    ELSE
+        SELECT DISTINCT
+               message,
+               timecardHeaderId,
+               isValidationFailed
+        FROM #result;
+
 
 END;
 
