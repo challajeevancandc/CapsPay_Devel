@@ -55,8 +55,7 @@
 		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
 		<init-param>
 			<param-name>contextConfigLocation</param-name>
-			<param-value>/WEB-INF/spring/springContext.xml, /WEB-INF/spring/quartz-context.xml
-			
+			<param-value>/WEB-INF/spring/springContext.xml , /WEB-INF/spring/aws-common-context.xml,/WEB-INF/spring/aws-reports-context.xml, /WEB-INF/spring/aws-invoice-context.xml, /WEB-INF/spring/aws-gtn-context.xml ,  /WEB-INF/spring/aws-checkprint-context.xml <!--/WEB-INF/spring/quartz-context.xml,  /WEB-INF/spring/aws-timecard-context.xml,   -->
 			</param-value>
 		</init-param>
 		<load-on-startup>1</load-on-startup>
