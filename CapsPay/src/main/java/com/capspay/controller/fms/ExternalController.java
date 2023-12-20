@@ -4803,16 +4803,20 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 
 			try {
 				if ("".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw new Exception("Invalid request parameter");
+					throw CommonUtil.invalidParams;
+				}
+
+				if (userService.isExternalUser(updateUser, null, null) != 1) {
+					throw new Exception("Invalid User");
 				}
 				if(!SourceUtil.checkSource(source)) {
-					throw new Exception("Not valid source");
+					throw new Exception("Invalid Source");
 				}
 
 				String details = null;
