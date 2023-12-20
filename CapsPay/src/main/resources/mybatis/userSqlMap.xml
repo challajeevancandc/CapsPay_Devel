@@ -585,5 +585,25 @@ SELECT
 		AND     security_user_id = #{securityUserId}
 		
     </select>
+
+	<select id="isExternalUser" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+		    IIF((usr.Is_External_For_All_Clients = 1 OR usr.Client_Id IS NOT NULL), 1, 0) AS isExternalUser
+		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
+		WHERE usr.Is_Deleted = 0
+		  	AND usr.Is_Active = 1
+		  	AND usr.Security_User_Id = #{securityUserId}
+		  	AND
+				(
+					usr.client_id = #{clientId}
+					OR #{clientId} IS NULL
+				)
+		  	AND
+				(
+					usr.Project_Id = #{projectId}
+					OR usr.Project_Id IS NULL
+			    	OR #{projectId} IS NULL
+				)
+	</select>
 </mapper>
 

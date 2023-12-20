@@ -3654,7 +3654,7 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
 		} catch (Exception e) {
 			response.setIsSuccess(0);
-			response.setMessage(ApplicationConstants.INTERNAL_ERROR);
+			response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
 			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
 			payrollInput.setException(e.getMessage());
 		}

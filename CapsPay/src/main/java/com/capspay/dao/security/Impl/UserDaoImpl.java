@@ -236,4 +236,14 @@ public class UserDaoImpl implements UserDao {
 	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
 		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
 	}
+
+	@Override
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+		// Do not use this method directly , Use userService's isExternalUser() method instead.
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("securityUserId", securityUserId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("userSqlMap.isExternalUser", params);
+	}
 }

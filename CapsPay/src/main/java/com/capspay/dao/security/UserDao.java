@@ -66,4 +66,6 @@ public interface UserDao {
 	void reActivateUser(SecurityUserDto projectUser) throws Exception;
 	
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
+
+	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
 }
