@@ -1,28 +1,32 @@
 package com.capspay.quartz.schedule;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.BankAccountDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
+import com.capspay.model.common.ScheduleJobLog;
+import com.capspay.model.eor.Eor;
+import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
-
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.ResourceBundle;
 
 @Component("automatePositivePayService")
 public class AutomatePositivePayService {
@@ -76,8 +80,9 @@ public class AutomatePositivePayService {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+							// todp capture list size 
 						
-								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<>();
+								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
 								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
 									// null check for banknumber
 									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
@@ -99,7 +104,9 @@ public class AutomatePositivePayService {
 			}
 		} catch (Exception e) {
 			commonDao.saveScheduleJobLog(params, jobType,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() );
-
+		//	posPayErrorLog.setKeyValue(eorLogDto.getEorId()+"");
+		//	posPayErrorLog.setErrorMessage("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		//	submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
 			
 		}
 
@@ -115,17 +122,17 @@ public class AutomatePositivePayService {
 				if (positivePayAutomationFileDto != null) {
 					//update ps_payment
 					int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-					logger.info("status :" + status);
+					logger.debug("status :" + status);
 					if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
 						String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
 						Date date  = new Date();
-						String environment = "";
+						String enivironment = "";
 						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 						String serverEnvironment = resource.getString("serverEnvironment");
 						if(!"PROD".equals(serverEnvironment)) {
-							environment = serverEnvironment;
+							enivironment = serverEnvironment;
 						}
-						String subject = "Positive Pay Files Generated  " + environment + " "+format.format(date);
+						String subject = "Positive Pay Files Generated  " + enivironment + " "+format.format(date); 
 						emailService.sendEmail(email, ccEmail, subject, message);
 					}
 				  }
@@ -145,15 +152,15 @@ public class AutomatePositivePayService {
 				Date date = new Date();
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				String serverEnvironment = resource.getString("serverEnvironment");
-				String environment = "";
+				String enivironment = "";
 				if(!"PROD".equals(serverEnvironment)) {
-					environment = serverEnvironment;
+					enivironment = serverEnvironment;
 				}
 				if(e.equals("File has no data")) {
-					 subject = "Error : Positive Pay File generated with no data "+ environment + " " + format.format(date) ;
+					 subject = "Error : Positive Pay File generated with no data "+ enivironment + " " + format.format(date) ;
 					 message = "file "+positivePayAutomationFileDto.getGeneratedFileName()+" has no data in it";
 				}else {
-					 subject =  "Errored : Positive Pay File got errored "+ environment +" "+format.format(date) ;
+					 subject =  "Errored : Positive Pay File got errored "+ enivironment +" "+format.format(date) ;
 					 message =  "File "+( "".equals(CommonUtil.nullCheck(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName() )+" Generation failed due to  "+e.getMessage() ;
 				}
 				
