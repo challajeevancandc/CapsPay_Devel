@@ -5883,21 +5883,19 @@ public class ExternalController extends ErrorHandlingController {
 
 		payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));
 		payrollInputData.setPayrollInputSource(source);
-		payrollInputData.setPayrollInputType("updateBatchStatus");
+		payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
 		payrollInputData.setIsErrored(0);
 		payrollInputData.setIsProcessed(0);
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
 		try {
 			if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
-			User user = clientCoordinatorDao.getUserById(Integer.valueOf(userId));
-			if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-					(CommonUtil.nullCheck(user.getClientId()) > 0 && CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
-				throw new Exception(INVALID_USER);
+			if (userService.isExternalUser(Integer.valueOf(userId.trim()), null, null) != 1) {
+				throw new Exception("Invalid user");
 			}
 			Boolean isExisting = false;
 			BatchStatus[] ingStatus = BatchStatus.values();
@@ -5915,9 +5913,11 @@ public class ExternalController extends ErrorHandlingController {
 			updateBatchresponse.put("isSuccess", 1);
 			updateBatchresponse.put("message", "Batch Status Updated Successfully");
 			payrollInputData.setPayrollInputSent(mapper.writeValueAsString(updateBatchresponse));
+			payrollInputData.setIsProcessed(1);
 		} catch (Exception e) {
 			updateBatchresponse.put("isSuccess", 0);
-			updateBatchresponse.put("message", e.getMessage());
+			updateBatchresponse.put("message", e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
+			payrollInputData.setIsErrored(1);
 			payrollInputData.setException(e.getMessage());
 		}
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
