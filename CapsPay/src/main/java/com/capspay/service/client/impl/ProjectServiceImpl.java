@@ -1177,177 +1177,144 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
-		List<ProjectCoordinatorResponse>  responseListVo = new ArrayList<ProjectCoordinatorResponse>();
+		List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
-
-		if(!CollectionUtils.isEmpty(projectCoordinatorList)){
-			if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+		if (!CollectionUtils.isEmpty(projectCoordinatorList)) {
+			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("'Email' is a required field.");
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 				responseListVo.add(responseVo);
 				return responseListVo;
 			}
 		}
-		if(projectCoordinatorList.size()==2) {
-			if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
+		if (projectCoordinatorList.size() == 2) {
+			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("'Email' is a required field.");
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 				responseListVo.add(responseVo);
 				return responseListVo;
 			}
-			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+			if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("EmailId cannot be duplicated.");
+				responseVo.setMessage("Email cannot be duplicate.");
 				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 				responseListVo.add(responseVo);
 				return responseListVo;
 			}
 		}
-		for(SecurityUserDto projectUser : projectCoordinatorList) {
+		for (SecurityUserDto projectUser : projectCoordinatorList) {
 			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+			Integer securityUserId = null;
+			List<User> user = userDao.getSysSecurityUserDetails(projectUser.getFirstName(), projectUser.getLastName(), projectUser.getEmail(), projectUser.getProjectId());
+			if (user != null && !user.isEmpty()) {
+				if (user.size() > 1) {
+					responseVo.setIsSuccess(0);
+					responseVo.setMessage("Multiple Project Coordinators exist with same Email, first name and last name Under this project");
+					responseVo.setEmail(projectUser.getEmail());
+					responseListVo.add(responseVo);
+					return responseListVo;
+				}
+				securityUserId = user.get(0).getSecurityUserId();
+			}
 			try {
-				String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
-
-
-				if(projectUser.getIsActive()==1) {
-					//check if user is already existing in inactive status
-					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
-					if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
-
-						Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
-
-						if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) {
+				if (projectUser.getIsActive() == 1) {
+					String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+					projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser);
+					if (ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+						Map<String, String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
+						if ("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) {
 							projectUser.setFirstName(result.get("projectName"));
 						}
-						if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){
+						if ("".equals(CommonUtil.nullCheck(projectUser.getLastName()))) {
 							projectUser.setLastName(result.get("clientName"));
 						}
-						Integer	 inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
-						if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
-						{
-							userDao.reActivateUser(projectUser);
+						SecurityUserDto securityUserDto = new SecurityUserDto();
+						String prefix = result.get("userIdPrefix");
+						if (projectUser.getClientId() == null) {
+							projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+						}
+						prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
+						if (prefix.length() > 8) {
+							prefix = prefix.substring(0, 8);
+						}
+						prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
+						securityUserDto.setSecurityUserId(securityUserId);
+						securityUserDto.setUserId(prefix + projectUser.getProjectId());
+						securityUserDto.setLastName(projectUser.getLastName());
+						securityUserDto.setFirstName(projectUser.getFirstName());
+						securityUserDto.setEmail(projectUser.getEmail());
+						securityUserDto.setOfficeId(1);
+						securityUserDto.setClientId(projectUser.getClientId());
+						securityUserDto.setProjectId(projectUser.getProjectId());
+						securityUserDto.setIsActive(1);
+						securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+						securityUserDto.setIsClientCoordinator(0);
+						securityUserDto.setIsSupervisorFlag(0);
+						securityUserDto.setSupervisorUserKey(0);
+						securityUserDto.setIsEnforcePasswordExpire(0);
+						securityUserDto.setDeleted(0);
+						securityUserDto.setUpdateUser(projectUser.getUpdateUser());
+						securityUserDto.setIsExternalUser(1);
+						securityUserDto.setSource(projectUser.getSource());
+						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
+						UserRolesMappingDto userRoles = new UserRolesMappingDto();
+						userRoles.setSecurityRoleId(7);
+						userRoles.setUpdateCount(0);
+						userRoles.setUpdateUser(projectUser.getUpdateUser());
+						userRolesMappingList.add(userRoles);
+						securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
+
+						securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
+
+						if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 							responseVo.setIsSuccess(1);
-							responseVo.setMessage("Project Coordinator Reactivated successfully");
-							responseVo.setEmail(projectUser.getEmail());
-							responseListVo.add(responseVo);
+							responseVo.setMessage(securityUserDto.getUpdateCount() > 0 ? "Project Coordinator Updated successfully" : "Project Coordinator added successfully");
+							responseVo.setEmail(securityUserDto.getEmail());
+						} else if (securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty()) {
+							responseVo.setIsSuccess(0);
+							responseVo.setMessage(securityUserDto.getMessage());
+							responseVo.setEmail(securityUserDto.getEmail());
 						}
-						else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
-
-							SecurityUserDto securityUserDto = new SecurityUserDto();
-
-							String prefix = result.get("userIdPrefix");
-							if(projectUser.getClientId() == null) {
-								projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-							}
-							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
-							if (prefix.length() > 8) {
-								prefix = prefix.substring(0, 8);
-							}
-							prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
-							securityUserDto.setSecurityUserId(projectUser.getSecurityUserId());
-							securityUserDto.setUserId(prefix +projectUser.getProjectId());
-							securityUserDto.setLastName(projectUser.getLastName());
-							securityUserDto.setFirstName(projectUser.getFirstName());
-							securityUserDto.setEmail(projectUser.getEmail());
-							securityUserDto.setOfficeId(1);
-							securityUserDto.setClientId(projectUser.getClientId());
-							securityUserDto.setProjectId(projectUser.getProjectId());
-							securityUserDto.setIsActive(1);
-							securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
-							securityUserDto.setIsClientCoordinator(0);
-							securityUserDto.setIsSupervisorFlag(0);
-							securityUserDto.setSupervisorUserKey(0);
-							securityUserDto.setIsEnforcePasswordExpire(0);
-							securityUserDto.setUpdateCount(0);
-							securityUserDto.setDeleted(0);
-							securityUserDto.setUpdateUser(projectUser.getUpdateUser());
-							securityUserDto.setIsExternalUser(1);
-							securityUserDto.setSource(projectUser.getSource());
-							List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-							UserRolesMappingDto userRoles = new UserRolesMappingDto();
-							userRoles.setSecurityRoleId(7);
-							userRoles.setUpdateCount(0);
-							userRoles.setUpdateUser(projectUser.getUpdateUser());
-							userRolesMappingList.add(userRoles);
-
-							securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-
-							securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
-
-							if(securityUserDto.getSecurityUserId() != null &&  securityUserDto.getSecurityUserId() > 0) {
-								responseVo.setIsSuccess(1);
-								responseVo.setMessage("Project Coordinator added successfully");
-								responseVo.setEmail(securityUserDto.getEmail());
-							}else if(securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty() ) {
-								responseVo.setIsSuccess(0);
-								responseVo.setMessage(securityUserDto.getMessage());
-								responseVo.setEmail(securityUserDto.getEmail());
-							}
-
+						responseListVo.add(responseVo);
+						projectUserCount += 1;
+					} else {
+						throw new Exception(projectCoordinatorValidations);
+					}
+				} else {
+					if (user != null && !user.isEmpty()) {
+						User usr = user.get(0);
+						usr.setIsActive(projectUser.getIsActive());
+						usr.setUpdateUser(projectUser.getUpdateUser());
+						List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
+						List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
+						for (UserRolesMappingDto role : roleList) {
+							UserRolesMapping mappingRole = new UserRolesMapping();
+							BeanUtils.copyProperties(role, mappingRole);
+							userRoleMappingList.add(mappingRole);
+						}
+						usr.setUserRoleMappingList(userRoleMappingList);
+						User user2 = userDao.saveOrUpdateUser(usr);
+						if (user2.getIsActive() == 0) {
+							responseVo.setIsSuccess(1);
+							responseVo.setMessage("Project Coordinator deactivated successfully");
+							responseVo.setEmail(user2.getEmail());
 							responseListVo.add(responseVo);
-							projectUserCount += 1;
-						}else
-						{
-							throw new Exception(projectCoordinatorValidations);
-
 						}
 					}
 				}
-
-				else if(projectUser.getIsActive()==0) {
-
-					if(CommonUtil.nullCheck(projectUser.getUpdateUser())==0) {
-						responseVo.setIsSuccess(0);
-						responseVo.setMessage("updateUser must be provided");
-						responseVo.setEmail(projectUser.getEmail());
-						responseListVo.add(responseVo);
-						return responseListVo;
-					}
-
-					List<User> user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
-					//getEntityById(User.class, projectUser.getSecurityUserId());
-					if(user!=null && !user.isEmpty()) {
-						for(User usr:user) {
-							usr.setIsActive(projectUser.getIsActive());
-							usr.setUpdateUser(projectUser.getUpdateUser());
-							List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
-							List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
-							for(UserRolesMappingDto role : roleList) {
-								UserRolesMapping mappingRole = new UserRolesMapping();
-								BeanUtils.copyProperties(role, mappingRole);
-								userRoleMappingList.add(mappingRole);
-							}
-							usr.setUserRoleMappingList(userRoleMappingList);
-							User user2 = userDao.saveOrUpdateUser(usr);
-							if(user2.getIsActive()==0) {
-								responseVo.setIsSuccess(1);
-								responseVo.setMessage("Project Coordinator deactivated successfully");
-								responseVo.setEmail(user2.getEmail());
-								responseListVo.add(responseVo);
-								//projectUserCount += 1;
-								//userDao.deleteUserRoles(projectUser.getSecurityUserId().getSecurityUserId());
-							}
-						}
-					}else {
-						responseVo.setIsSuccess(0);
-						responseVo.setMessage("User doesn't exist");
-						responseVo.setEmail(projectUser.getEmail());
-						responseListVo.add(responseVo);
-					}
-				}
-			}catch(Exception e) {
+			} catch (Exception e) {
 				responseVo.setIsSuccess(0);
 				responseVo.setMessage(e.getMessage());
 				responseVo.setEmail(projectUser.getEmail());
@@ -1369,47 +1336,37 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
 			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
 			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
-				message = "Project not Avaliable";
-				return message;
+				return  "Project not Avaliable";
 			}
 		}
-
 		Integer activeDuplicateEmail=0;
 		Integer inactiveDuplicateEmail=0;
 
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
-			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
+			return  CommonUtil.invalidParams.getMessage() ;
 		}else if(projectUser.getEmail().length()>100) {
-			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
+			return  "Email should not exceed 100 characters" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+			return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
 		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
-			return message += message.length()>0 ? " | 'FirstName' should not exceed 100 characters" : "'firstName' should not exceed 100 characters" ;
+			return "First Name should not exceed 100 characters" ;
 
 		}
 		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
-			return message += message.length()>0 ? " | 'LastName' should not exceed 200 characters" : "'LastName' should not exceed 200 characters" ;
+			return "Last Name should not exceed 200 characters" ;
 		}
 		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
 			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
-			return message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
+			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
 		//duplicate user
-		if(projectUser.getIsActive()==1) {
-			activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
+		activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
+		if(CommonUtil.nullCheck(activeDuplicateEmail)>0) {
+			return	"Coordinator Already exists";
 		}
-		if(CommonUtil.nullCheck(activeDuplicateEmail)>0 && projectUser.getIsActive()==1) {
-			return	message = "Coordinator Already exists";
-
-		} if(projectUser.getIsActive()==0 && CommonUtil.nullCheck(activeDuplicateEmail)==0 && CommonUtil.nullCheck(projectUser.getProjectId())==0) {
-			return message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
-		}else {
-			return message ="newUser";
-		}
-
-		//return message;
+		return message;
 	}
 
 	@Override
@@ -1434,7 +1391,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}catch (Exception e){
 			return e.getMessage();
 		}
-		
+
 	}
-	
+
 }

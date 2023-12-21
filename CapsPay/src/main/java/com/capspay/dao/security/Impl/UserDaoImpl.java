@@ -220,19 +220,6 @@ public class UserDaoImpl implements UserDao {
 	}
 
 	@Override
-	public void reActivateUser(SecurityUserDto projectUser) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectUser.getProjectId());
-		params.put("email", projectUser.getEmail());
-		params.put("phone", projectUser.getPhone());
-		params.put("firstName", projectUser.getFirstName());
-		params.put("lastName", projectUser.getLastName());
-		params.put("updateUser", projectUser.getUpdateUser());
-		
-		sessionTemplate.update("userSqlMap.reActivateUser",params);
-	}
-
-	@Override
 	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
 		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
 	}
