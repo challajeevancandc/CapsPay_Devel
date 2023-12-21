@@ -100,7 +100,7 @@ AS
   JOIN   Capspay.Pa_Batch ba (NOLOCK) ON inv.invoice_id = ba.invoice_id
                                 AND ba.is_deleted = 0
   JOIN   Capspay.Tc_Timecard_Header tch (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
+                                           AND tch.is_deleted = 0 AND tch.Timecard_Type_Id <> 5 -- #17409, exclude HRC timecard Tc_Expenses
   JOIN   Capspay.Ps_Pay_Sheet ps (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                     AND ps.is_deleted = 0
   JOIN   Capspay.Tc_Expense tcg (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
