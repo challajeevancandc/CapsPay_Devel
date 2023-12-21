@@ -3919,11 +3919,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto) {
 		logger.info("EorEmployeeServiceImpl -> insertW4Fed");
-		
+		DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+		Date today = Calendar.getInstance().getTime();
+		String effectiveDate = df.format(today);
 		EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
 		eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalFilingStatus(eorEmployeeDataDto.getCurrentW4FederalFilingStatus());
-		eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(eorEmployeeDataDto.getCurrentW4FederalEffectiveDate());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effectiveDate);
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalExtraWithholding(eorEmployeeDataDto.getCurrentW4FederalExtraWithholding());
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsFwtExempt(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt());
 		eorEmployeeCurrentW4Federal.setCurrentW4FederalExemptExpiry(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry());
