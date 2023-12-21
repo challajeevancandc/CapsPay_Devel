@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		}
 	}, {
 		xtype : 'checkbox',
-		fieldLabel : 'Affects MP Rule',
+		fieldLabel : 'Affects MPRule',
 		maxWidth:350,
 		inputValue : 1,
 		uncheckedValue : 0,
@@ -81,11 +81,14 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		reference:'isAffectsMpRule',
 		bind : {
 			disabled : '{!isNondiscretionary.checked}'
+		},
+		listeners : {
+			change : 'onAffectsMPRuleClick'
 		}
 		
 	}, {
 		xtype : 'checkbox',
-		fieldLabel : 'Affects OT Rule',
+		fieldLabel : 'Affects OTRule',
 		maxWidth:350,
 		maxLength : 10,
 		inputValue : 1,
@@ -95,6 +98,9 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		reference:'isAffectsOtRule',
 		bind : {
 		disabled : '{!isNondiscretionary.checked}'
+		},
+		listeners : {
+			change : 'onAffectsOtRuleClick'
 		}
 	}, {
 		xtype : 'container',
