@@ -1565,7 +1565,7 @@ AS
 					 IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.taxable_amount, ROUND(isnull(tcb.taxable_amount, 0.00) * rate.[percent], 2)) AS taxable_amount,
                      IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount_billed_on,ROUND(tcb.amount_billed_on * rate.[percent], 2)) AS amount_billed_on,
                      IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount,ROUND(tcb.amount * rate.[percent], 2)) AS amount,
-                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',(tcb.amount/tcb.amount_billed_on)*100,tcb.tax_rate) AStax_rate,                     
+                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',symm.nonresrate,tcb.tax_rate) AS tax_rate,
                      tcb.[description],
                      tcb.country,
                      tcb.[state],
@@ -1597,9 +1597,14 @@ AS
                                                        AND tch.is_deleted = 0
                                                        AND isnull(tcb.work_state, '') > ''
                                                        AND tcb.is_force_sui = 0
-                                                       AND @P_Is_Recalc_Billing = 0
-          INNER JOIN CapsPay.Pr_Tax_Type tax ON tax.Tax_Type_Id = tcb.Tax_Type_Id
-		   AND tax.Is_Deleted=0
+                                                       AND @P_Is_Recalc_Billing = 0          
+		  INNER JOIN CapsPay.Pr_Tax_Type tax ON tax.Tax_Type_Id = tcb.Tax_Type_Id
+												AND tax.Is_Deleted=0	
+		  left JOIN capspay.Symmetry_Taxes_Tax_Locals symm
+		  ON tax.Tax_Type=symm.uTaxID 
+		  AND  symm.taxEffectiveDate=(SELECT MAX(sy.taxEffectiveDate) FROM
+		 capspay.Symmetry_Taxes_Tax_Locals sy 
+		  WHERE symm.uTaxID=sy.uTaxID AND sy.taxEffectiveDate<=GETDATE())
           INNER JOIN(SELECT     tcg.batch_id,
                                 tcg.timecard_header_id,
                                 tcg.work_start_date,
