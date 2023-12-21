@@ -99,5 +99,19 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 					  me.lookupReference('isAffectsOtRule').setValue(1);
 			}
 	},
+	onAffectsOtRuleClick : function(){
+		var me = this;
+		var formFieldValues = me.currentForm.getValues();
+		if (formFieldValues.isAffectsMpRule == 0 && formFieldValues.isAffectsOtRule==0) {
+				me.lookupReference('isNondiscretionary').setValue(0);
+			}
+	},
+	onAffectsMPRuleClick : function(){
+		var me = this;
+		var formFieldValues = me.currentForm.getValues();
+		if (formFieldValues.isAffectsMpRule == 0 && formFieldValues.isAffectsOtRule==0) {
+				me.lookupReference('isNondiscretionary').setValue(0);
+			}
+	},
 	
 });
