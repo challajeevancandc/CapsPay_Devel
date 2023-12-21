@@ -20,7 +20,8 @@ AS
       DECLARE @V_Cpjn_Count INT;
       DECLARE @V_New_Amt DECIMAL(18, 2)
       DECLARE @V_Old_Amt DECIMAL(18, 2)
-      DECLARE @V_Error_Employees VARCHAR(8000)
+      DECLARE @V_Error_Employees VARCHAR(8000)	  
+	  DECLARE @V_Pay_Date DATE =(SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Is_Deleted=0 AND Invoice_Group_Id=@P_Invoice_Group_Id)
 
       SET @P_Return_Code = 0
       SET @P_Error_Employees = ''
@@ -1563,7 +1564,12 @@ AS
                      IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.taxable_amount, ROUND(isnull(tcb.taxable_amount, 0.00) * rate.[percent], 2)) AS taxable_amount,
                      IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount_billed_on,ROUND(tcb.amount_billed_on * rate.[percent], 2)) AS amount_billed_on,
                      IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount,ROUND(tcb.amount * rate.[percent], 2)) AS amount,
-                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',symm.nonresrate,tcb.tax_rate) AS tax_rate,
+                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',( SELECT taxlocal.resrate
+                                                                                                       FROM CapsPay.Symmetry_Taxes_Tax_Locals taxlocal
+                                                                                                       WHERE tax.Tax_Type = taxlocal.uTaxID
+                                                                                                             AND taxlocal.taxEffectiveDate <= @V_Pay_Date
+                                                                                                       ORDER BY taxlocal.taxEffectiveDate DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                                                                                                       ),tcb.tax_rate) AS tax_rate,
                      tcb.[description],
                      tcb.country,
                      tcb.[state],
@@ -1597,12 +1603,8 @@ AS
                                                        AND tcb.is_force_sui = 0
                                                        AND @P_Is_Recalc_Billing = 0          
 		  INNER JOIN CapsPay.Pr_Tax_Type tax ON tax.Tax_Type_Id = tcb.Tax_Type_Id
-												AND tax.Is_Deleted=0	
-		  left JOIN capspay.Symmetry_Taxes_Tax_Locals symm
-		  ON tax.Tax_Type=symm.uTaxID 
-		  AND  symm.taxEffectiveDate=(SELECT MAX(sy.taxEffectiveDate) FROM
-		 capspay.Symmetry_Taxes_Tax_Locals sy 
-		  WHERE symm.uTaxID=sy.uTaxID AND sy.taxEffectiveDate<=GETDATE())
+												AND tax.Is_Deleted=0
+		
           INNER JOIN(SELECT     tcg.batch_id,
                                 tcg.timecard_header_id,
                                 tcg.work_start_date,
