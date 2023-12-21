@@ -119,7 +119,7 @@ BEGIN
         --SELECT * FROM #HandlingFees
 
         DROP TABLE IF EXISTS #calculatedAmount;
-        SELECT hf.Timecard_Header_Id,
+        SELECT DISTINCT hf.Timecard_Header_Id,
                tcg.Work_State,
                tcg.Work_Start_Date,
                tcg.Location_Id,
