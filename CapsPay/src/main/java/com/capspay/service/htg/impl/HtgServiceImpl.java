@@ -1889,7 +1889,7 @@ public class HtgServiceImpl implements HtgService
 					if (isApplyMp) {
 						// Calculate meal penalty
 						occuredMealPenalities = mealDetailIndex==0 ? tcd.getMeal1Units() : tcd.getMeal2Units();
-						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
 						totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 						/*if(mealDetailIndex==0){
 							totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
