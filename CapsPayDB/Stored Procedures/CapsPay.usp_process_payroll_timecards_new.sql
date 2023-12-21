@@ -2,8 +2,9 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
+--CapsPay.usp_process_payroll_timecards_new 44362,1476635,null
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new 
+CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -11,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44112,
-       -- @P_Batch_Id BIGINT = 1476550,
-       -- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 44652,
+--        @P_Batch_Id BIGINT = 1476724,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -89,7 +90,7 @@ BEGIN
             negotiationRate DECIMAL(32, 6),
             dmnegotiationRate DECIMAL(32, 6),
             rateUnit VARCHAR(1),
-            guaranteeHours DECIMAL(18, 6),
+            guaranteeHours DECIMAL(9, 2),
             dmguaranteeHours DECIMAL(18, 6),
             guaranteeDays INT,
             hourlyPayRate DECIMAL(1, 1),
@@ -183,7 +184,8 @@ BEGIN
                 DEFAULT ((0)),
             source VARCHAR(200),
 			unionContractId INT,
-			scheduleId INT
+			scheduleId INT,
+			timecardDetailsprojectLocationId INT
         );
 
         INSERT INTO #timecard_details
@@ -281,7 +283,8 @@ BEGIN
             isMaskSSN,
             isfirstlastname,
             isMilitaryTime,
-            source
+            source,
+			timecardDetailsprojectLocationId
         )
         SELECT DISTINCT
                eorId,
@@ -334,7 +337,7 @@ BEGIN
                                    IIF(rateUnit = 'M',
                                     'M',
                                     IIF(rateUnit = 'Q', 'Q', IIF(rateUnit = 'SA', 'SA', IIF(rateUnit = 'A', 'A', NULL))))))))) AS rateUnit,
-               guaranteedHours AS guaranteeHours,
+               guaranteeHours AS guaranteeHours,
                dmGuaranteedHours AS guaranteeHours,
                dmGuaranteedDays AS guaranteeDays,
                0 AS hourlyPayRate,
@@ -409,7 +412,8 @@ BEGIN
                END AS isMaskSSN,
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
-               @source AS source
+               @source AS source,
+			   timecardDetailsprojectLocationId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -460,7 +464,7 @@ BEGIN
             OPENJSON(dealmemo)
             WITH
             (
-                guaranteedHours DECIMAL(18, 6) '$.guaranteedHours',
+                guaranteeHours DECIMAL(9, 2) '$.guaranteeHours',
                 negotiationRate DECIMAL(32, 6) '$.negotiationRate'
             )
             CROSS APPLY
@@ -1523,7 +1527,6 @@ BEGIN
         WHERE tc.clientId = cl_emp.Client_Id
               AND tc.employeeId IS NULL;
 
-			
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1539,7 +1542,8 @@ BEGIN
             JOIN CapsPay.Em_Project_Employee projemp
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
-                   AND projemp.Is_Deleted = 0;
+                   AND projemp.Is_Deleted = 0
+				   AND	projemp.Is_Draft = 1;
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1554,6 +1558,7 @@ BEGIN
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0
+				   AND	projemp.Is_Draft = 1
         WHERE tc.projectEmployeeId IS NULL;
 
         UPDATE tc
@@ -1883,7 +1888,7 @@ BEGIN
                    )
                    AND cl_emp.Is_Deleted = 0
         WHERE tc.employeeId IS NULL;
-						
+				
         DROP TABLE IF EXISTS #defaultUnions;
 
         SELECT DISTINCT
@@ -1899,8 +1904,9 @@ BEGIN
                s.Union_Contract_Id,
                tc.timecardTrackingId,
 			   schedocc.Schedule_Occupation_Id,
+			   t2.Union_Id AS Union_Id,
 			   t1.Contract_Id
-        INTO #defaultUnions
+            INTO #defaultUnions
         FROM #timecard_details tc
             INNER JOIN CapsPay.Cl_Project_Location projloc
 				ON (
@@ -2021,6 +2027,14 @@ BEGIN
               AND tc.unionLocalId = def.unionLocalId
               AND tc.contractUnionScheduleOccupationId IS NULL;
 
+			--  	    UPDATE tc
+   --      SET   tc.jobTitle = ''
+		 -- FROM #timecard_details tc
+   --         JOIN #defaultUnions def
+			--ON tc.unionId != def.Union_Id
+
+			   
+
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id
         FROM #timecard_details tc
@@ -2062,7 +2076,7 @@ BEGIN
         UPDATE tc
         SET tc.occupationId = occ.Occupation_Id
         FROM #timecard_details tc
-            JOIN CapsPay.Em_Occupation occ
+             JOIN CapsPay.Em_Occupation occ
                 ON tc.projectEmployeeId = occ.Project_Employee_Id
                    AND tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
                    AND occ.Is_Deleted = 0;
@@ -2242,7 +2256,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                0 AS Update_Count,
                GETDATE() AS Updated_On,
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By,
-               NULL AS Eor_Employee_Id,
+               tc.eorEmployeeId AS Eor_Employee_Id,
                tc.source AS Source,
                1 AS Is_Draft
         FROM #timecard_details tc
@@ -2290,7 +2304,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
               AND tc.projectEmployeeId IS NOT NULL;
 
 
-        INSERT INTO CapsPay.Em_Project_Employee
+        INSERT INTO CapsPay.Em_Project_Employee	
         (
             Project_Id,
             Employee_Id,
@@ -2358,7 +2372,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND proj_emp.Is_Deleted = 0
         WHERE proj_emp.Is_Draft = 1
               AND tc.projectEmployeeId IS NULL;
-
+		
 
         INSERT INTO CapsPay.Em_Occupation
         (
@@ -2419,13 +2433,13 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tc.rateUnit AS Rate_Units,
                tc.hourlyPayRate AS Hourly_Pay_Rate,
                0 AS Distant_Hourly_Pay_Rate,
-               NULL AS Is_Pay_Premium_Ot,
+               tc.isPayPremiumOt AS Is_Pay_Premium_Ot,
                0 AS Ot_Premium_Based_On,
                0 AS Distant_Ot_Premium_Based_On,
                tc.hourlyOTRate AS Hourly_Ot_Rate,
                0 AS Distant_Hourly_Ot_Rate,
                0 AS Min_Call_Hrs,
-               0 AS Guarantee_Hours,
+               tc.guaranteeHours AS Guarantee_Hours,
                0 AS Distant_Guarantee_Hours,
                0 AS Guarantee_Days,
                0 AS Distant_Guarantee_Days,
@@ -2470,7 +2484,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 
         UPDATE tc
         SET tc.occupationId = OCC.Occupation_Id
-        FROM #timecard_details tc
+       FROM #timecard_details tc
             JOIN CapsPay.Em_Occupation OCC
                 ON OCC.Project_Employee_Id = tc.projectEmployeeId
                    AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
@@ -2559,7 +2573,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS Client_Prod_Job_Num_Id,
                    MAX(updatedBy) AS Created_By,
                    startOfWeek AS Start_Of_Week,
-                   NULL AS Contract_Id,
+                   tc.contractId AS Contract_Id,
                    0 AS Is_No_Pension,
                    MAX(occupationId) AS Occupation_Id,
                    MAX(negotiationRate) AS Pay_Rate,
@@ -2632,14 +2646,15 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                        AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
                        AND OCC.Is_Deleted = 0
             WHERE tc.timecardHeaderId IS NULL
-            GROUP BY startOfWeek,
-                     batchId,
-                     timecardTypeId,
-                     timecardTrackingId,
+            GROUP BY LEFT(tc.source, 10),
+                     tc.startOfWeek,
+                     tc.contractId,
+                     tc.batchId,
+                     tc.timecardTypeId,
+                     tc.timecardTrackingId,
                      tc.ssn,
                      tc.firstName,
-                     tc.lastName,
-					 tc.source
+                     tc.lastName
             ORDER BY Eor_Employee_Id,
                      Project_Employee_Id,
                      Start_Of_Week,
@@ -2885,27 +2900,27 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0 AS G_Is_Idle,
                    0 AS G_Is_Holiday,
                    0 AS G_Is_Travel,
-                   NULL AS G_Work_Zone,
+                   tc.workZone AS G_Work_Zone,
                    NULL AS Travel_To_Leave,
                    NULL AS Travel_To_Arrive,
-                   NULL AS G_Unpaid_Travel_Hours_To,
+                   tc.unPaidTravelHoursTo AS G_Unpaid_Travel_Hours_To,
                    NULL AS Sag_Makeup_Ward_To_In,
                    NULL AS Sag_Makeup_Ward_To_Out,
                    tc.mTimeIn AS G_Time_In,
                    isNdb AS G_Is_Ndb,
-                   NULL AS G_Is_Half_Day,
+                   tc.isHalfDay AS G_Is_Half_Day,
                    tc.mNDBTimeIn AS G_Time_Ndb_In,
                    tc.mNDBTimeOut AS G_Time_Ndb_Out,
                    tc.mMeal1TimeOut AS G_Time_M1_Out,
                    tc.mMeal1TimeIn AS G_Time_M1_In,
-                   NULL AS G_Is_Walking_M1,
+                   tc.isWalkingMeal1 AS G_Is_Walking_M1,
                    tc.mMeal2TimeOut AS G_Time_M2_Out,
                    tc.mMeal2TimeIn AS G_Time_M2_In,
                    0 AS G_Is_Walking_M2,
                    NULL AS G_Time_Set_Dismissal,
                    tc.mTimeOut AS G_Time_Out,
                    NULL AS G_Travel_Hours,
-                   NULL AS G_Unpaid_Travel_Hours_From,
+                   tc.unPaidTravelHoursFrom AS G_Unpaid_Travel_Hours_From,
                    NULL AS Sag_Makeup_Ward_From_In,
                    NULL AS Sag_Makeup_Ward_From_Out,
                    NULL AS Travel_From_Leave,
@@ -3015,6 +3030,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.G_Date = tk.gridDate,
                 tcd.G_Day_Of_Week = tk.gridIndex,
 				tcd.Work_Status = tk.workStatus,
+				tcd.G_Work_Zone = tk.workZone,
                 tcd.Pay_Rate = Dayrate,
                 tcd.Hourly_Pay_Rate = hourlyPayRate,
                 tcd.Hourly_Ot_Rate = hourlyOTRate,
@@ -3042,6 +3058,24 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 					AND tcd.Timecard_Day_Id = tk.timecardDayId
                        AND tcd.Is_Deleted = 0
             WHERE tk.timecardDayId IS NOT NULL;
+
+				UPDATE tcd
+			SET tcd.Project_Location_Id =  tk.timecardDetailsprojectLocationId
+			FROM #timecard_details tk
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id= tk.timecardHeaderId
+					AND tcd.G_Date = tk.gridDate 
+                       AND tcd.Is_Deleted = 0
+            WHERE tk.timecardDetailsprojectLocationId IS NOT NULL;
+
+				UPDATE tcd
+			SET tcd.Work_Status =  tk.workStatus
+			FROM #timecard_details tk
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id= tk.timecardHeaderId
+					AND tcd.G_Date = tk.gridDate 
+                       AND tcd.Is_Deleted = 0
+            WHERE tk.workStatus IS NOT NULL;
 
            COMMIT TRANSACTION timecard;
 
@@ -3082,7 +3116,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   eorEmployeeId
         INTO #maxdatebytc
         FROM #timecard_details
-        GROUP BY timecardHeaderId,eorEmployeeId;
+        GROUP BY timecardHeaderId,eorEmployeeId;		
 
         DROP TABLE IF EXISTS #earnings;
         SELECT DISTINCT
@@ -3102,7 +3136,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         FROM #maxdatebytc mtc
             JOIN #timecard_expenses_details tce
                 ON  mtc.eorEmployeeId =tce.eorEmployeeId
-
+				
         BEGIN TRY
 
             BEGIN TRANSACTION expenses;
@@ -3184,8 +3218,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS Expense_Location,
                    a.projectLocationID AS Project_Location_Id,
                    NULL AS Is_Split,
-                   NULL AS Schedule_Occupation_Id,
-                   NULL AS Work_State,
+                   a.occupationId AS Schedule_Occupation_Id,
+                   a.workStatus AS Work_State,
                    NULL AS Sort_Order,
                    NULL AS Is_Multiple,
                    NULL AS Is_Usage,
@@ -3194,7 +3228,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS Is_Vacation,
                    NULL AS Is_Holiday,
                    NULL AS Is_Misc,
-                   NULL AS Is_Expense,
+                   a.isexpense AS Is_Expense,
                    NULL AS Is_Taxable,
                    NULL AS Is_Compable,
                    NULL AS Is_Fringeable,
@@ -3210,14 +3244,18 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS project_employee_expense_id
             FROM
             (
-                SELECT e.timecardExpenseId,
+                SELECT DISTINCT
+				e.timecardExpenseId,
                        e.expenseDate,
                        e.expenseAcct tk1Val,
                        e.expenseRate expenseRate,
                        expdef.Expense_Definition_Id AS expenseDefinitionId,
                        e.projectLocationID,
                        e.locationId,
-					   tc.timecardHeaderId
+					   tc.timecardHeaderId,
+					   occupationId,
+					   workStatus,
+					   tc.isexpense
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
                         ON e.expenseId = expdef.Expense_Definition_Id
@@ -3227,20 +3265,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                       AND e.timecardExpenseId IS NULL
                       AND ISNULL(e.expenseRate, 0) != 0
             ) AS a;
-
+		
 			UPDATE e
 			SET e.timecardExpenseId = tce.Timecard_Expense_Id
 			FROM #earnings e
 			JOIN CapsPay.Tc_Expense tce
 			ON e.timecardHeaderId = tce.Timecard_Header_Id
 			WHERE tce.Is_Deleted = 0
-
-			UPDATE e
-			SET e.timecardHeaderId = tce.Timecard_Header_Id
-			FROM #earnings e
-			JOIN CapsPay.Tc_Expense tce
-			ON e.timecardExpenseId = tce.Timecard_Expense_Id
-			WHERE tce.Is_Deleted = 0
+		
 
             UPDATE tce
             SET tce.Expense_Definition_Id = a.expenseId,
@@ -3380,6 +3412,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             updateUser INT,
             negotiationRate DECIMAL(32, 6),
             dmnegotiationRate DECIMAL(32, 6),
+			guaranteeHours DECIMAL(9, 2),
             rateUnit VARCHAR(5),
             estimatedGross DECIMAL(32, 2) NOT NULL
                 DEFAULT ((0)),
@@ -3471,6 +3504,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             updateUser,
             negotiationRate,
             dmnegotiationRate,
+			guaranteeHours,
             rateUnit,
             estimatedGross,
             gridDate,
@@ -3543,6 +3577,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                updateUser,
                negotiationRate,
                dmnegotiationRate,
+			   guaranteeHours,
                rateUnit,
                estimatedGross,
                gridDate,
@@ -3734,6 +3769,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       updateUser,
 			       negotiationRate,
 			       dmnegotiationRate,
+				   guaranteeHours,
 			       rateUnit,
 			       estimatedGross,
 			       gridDate,
@@ -3777,8 +3813,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
-				
 
 END;
-
+		
 GO

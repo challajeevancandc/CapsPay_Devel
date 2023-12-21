@@ -11,11 +11,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 )
 AS
 
-----CapsPay.usp_process_payroll_Validation_timecards  44112, 1476550,null
+----CapsPay.usp_process_payroll_Validation_timecards  44362, 1476635,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44112,
---        @P_Batch_Id BIGINT = 1476550,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 44706,
+      --  @P_Batch_Id BIGINT = 1476417,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -74,7 +74,9 @@ BEGIN
         timecardMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
         timecardDayMsgs VARCHAR(8000) NOT NULL
-            DEFAULT ((''))
+            DEFAULT (('')),
+        guaranteeHours DECIMAL(9, 2),
+        timecardDetailsprojectLocationId INT
     );
 
     INSERT INTO #timecard_details_gross
@@ -96,7 +98,9 @@ BEGIN
         negotiationRate,
         unionId,
         unionLocalId,
-        timecardDetailsGridDate
+        timecardDetailsGridDate,
+        guaranteeHours,
+        timecardDetailsprojectLocationId
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -128,7 +132,9 @@ BEGIN
            negotiationRate AS negotiationRate,
            unionId AS unionId,
            unionLocalId AS unionlocalId,
-           timecardDetailsGridDate
+           timecardDetailsGridDate,
+           guaranteeHours,
+           timecardDetailsprojectLocationId
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -166,7 +172,8 @@ BEGIN
         OPENJSON(dealmemo)
         WITH
         (
-            negotiationRate DECIMAL(32, 6) '$.negotiationRate'
+            negotiationRate DECIMAL(32, 6) '$.negotiationRate',
+            guaranteeHours DECIMAL(9, 2) '$.guaranteeHours'
         )
         CROSS APPLY
         OPENJSON([union])
@@ -188,7 +195,8 @@ BEGIN
         (
             timecardDayTrackingId VARCHAR(100) '$.lineItemId',
             timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardDetailsGridDate VARCHAR(50) '$.gridDate'
+            timecardDetailsGridDate VARCHAR(50) '$.gridDate',
+            timecardDetailsprojectLocationId INT '$.projectLocationId'
         );
 
     DROP TABLE IF EXISTS #timecard_expenses_details_gross;
@@ -205,7 +213,9 @@ BEGIN
         isValidationFailed BIT NOT NULL
             DEFAULT ((0)),
         expenseMsgs VARCHAR(8000) NOT NULL
-            DEFAULT ((''))
+            DEFAULT (('')),
+        expenseQuantity DECIMAL(32, 6) NULL,
+        expenseRate DECIMAL(32, 6) NULL
     );
 
     INSERT INTO #timecard_expenses_details_gross
@@ -215,14 +225,18 @@ BEGIN
         timecardHeaderId,
         timecardExpenseDefId,
         timecardExpenseTrackingId,
-        expenseDate
+        expenseDate,
+        expenseQuantity,
+        expenseRate
     )
     SELECT 'Timecard Expenses' AS sourceTable,
            eorEmployeeId,
            timecardHeaderId,
            timecardExpenseDefId,
            timecardExpenseTrackingId,
-           expenseDate
+           expenseDate,
+           expenseQuantity,
+           expenseRate
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -249,22 +263,48 @@ BEGIN
         (
             timecardExpenseTrackingId VARCHAR(200) '$.expenseItemId',
             timecardExpenseDefId VARCHAR(20) '$.expenseDefId',
-            expenseDate DATE '$.expenseDate'
+            expenseDate DATE '$.expenseDate',
+            expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
+            expenseRate DECIMAL(32, 6) '$.expenseRate'
         );
 
 
-    --UPDATE tc
-    --SET tc.startOfWeek = ''
-    --FROM #timecard_details_gross tc;
+    DROP TABLE IF EXISTS #projectLocationvalidation;
+    CREATE TABLE #projectLocationvalidation
+    (
+        id INT IDENTITY(1, 1),
+        projectLocationID BIGINT
+    );
+
+    INSERT INTO #projectLocationvalidation
+    (
+        projectLocationID
+    )
+    SELECT DISTINCT
+           timecardDetailsprojectLocationId
+    FROM #timecard_details_gross
+    WHERE ISNULL(timecardDetailsprojectLocationId, 0) != 0
+    UNION
+    SELECT DISTINCT
+           projectLocationID
+    FROM #timecard_details_gross
+    WHERE ISNULL(projectLocationID, 0) != 0;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
+    FROM #timecard_details_gross tc
+    WHERE EXISTS
+    (
+        SELECT 1
+        FROM #projectLocationvalidation cl
+            LEFT JOIN CapsPay.Cl_Project_Location val
+                ON val.Project_Location_Id = cl.projectLocationID
+        WHERE val.Project_Location_Id IS NULL
+    );
 
 
-    --UPDATE tc
-    --SET tc.timecardDayTrackingId = ''
-    --FROM #timecard_details_gross tc;
-
-    --UPDATE tc
-    --SET tc.expenseDate = ''
-    --FROM #timecard_expenses_details_gross tc;
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -331,6 +371,13 @@ BEGIN
     FROM #timecard_details_gross tc
     WHERE ISNULL(tc.negotiationRate, 0) <= 0;
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid guarantee Hours')
+    FROM #timecard_details_gross tc
+    WHERE ISNULL(tc.guaranteeHours, 0) >= 100;
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -381,6 +428,22 @@ BEGIN
             ON tc.eorEmployeeId = tcd.eorEmployeeId
     WHERE ISNULL(tcd.expenseDate, '') = '';
 
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense rate')
+    FROM #timecard_expenses_details_gross tcd
+        JOIN #timecard_details_gross tc
+            ON tc.eorEmployeeId = tcd.eorEmployeeId
+    WHERE ISNULL(tcd.expenseRate, 0) = 0;
+
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense Quantity')
+    FROM #timecard_expenses_details_gross tcd
+        JOIN #timecard_details_gross tc
+            ON tc.eorEmployeeId = tcd.eorEmployeeId
+    WHERE ISNULL(tcd.expenseQuantity, 0) = 0;
+
     DROP TABLE IF EXISTS #result;
     SELECT *
     INTO #result
@@ -391,24 +454,17 @@ BEGIN
                tcd.timecardHeaderId,
                tcd.isValidationFailed
         FROM #timecard_expenses_details_gross tcd
-        WHERE tcd.isValidationFailed = 0
         UNION
         SELECT DISTINCT
                'Validation Passed' AS message,
                tc.timecardHeaderId,
                tc.isValidationFailed
         FROM #timecard_details_gross tc
-        WHERE tc.isValidationFailed = 0
     ) result;
 
-    IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 0)
+
+    IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 1)
     BEGIN
-        SELECT message,
-               timecardHeaderId,
-               isValidationFailed
-        FROM #result;
-    END;
-    ELSE
         SELECT a.id,
                a.sourceTable,
                a.trackingKeyId AS trackingId,
@@ -422,37 +478,51 @@ BEGIN
                    id,
                    isValidationFailed,
                    expenseMsgs AS defaultMsgs,
-                   sourceTable AS sourceTable,
+                   'Timecard Expense' AS sourceTable,
                    eorEmployeeId,
                    timecardExpenseTrackingId AS trackingKeyId,
                    expenseDate AS gridDate,
-                   timecardHeaderId
+                   timecardHeaderId,
+                   expenseRate AS expenseRate,
+                   expenseQuantity AS expenseQuantity
             FROM #timecard_expenses_details_gross
             UNION ALL
             SELECT DISTINCT
                    id,
                    isValidationFailed,
                    timecardMsgs AS defaultMsgs,
-                   headersourceTable AS sourceTable,
+                   'Timecard Header' AS sourceTable,
                    eorEmployeeId,
                    timecardTrackingId AS trackingKeyId,
                    NULL,
-                   timecardHeaderId
+                   timecardHeaderId,
+                   NULL AS expenseRate,
+                   NULL AS expenseQuantity
             FROM #timecard_details_gross
             UNION ALL
             SELECT DISTINCT
                    id,
                    isValidationFailed,
                    timecardDayMsgs AS defaultMsgs,
-                   daysourceTable AS sourceTable,
+                   'Timecard day' AS sourceTable,
                    eorEmployeeId,
                    timecardDayTrackingId AS trackingKeyId,
                    timecardDetailsGridDate AS gridDate,
-                   timecardHeaderId
+                   timecardHeaderId,
+                   NULL AS expenseRate,
+                   NULL AS expenseQuantity
             FROM #timecard_details_gross
         ) a
         WHERE a.isValidationFailed = 1
         ORDER BY a.sourceTable;
+    END;
+    ELSE
+        SELECT DISTINCT
+               message,
+               timecardHeaderId,
+               isValidationFailed
+        FROM #result;
+
 
 END;
 

@@ -2049,7 +2049,7 @@ public class ExternalController extends ErrorHandlingController {
 
 			if (isNewProject == 1 && CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("'ProjectCoordinatorList' should have atleast 1 coordinator.");
+				responseVo.setMessage("Project should have atleast 1 coordinator.");
 				// responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 				throw new Exception(responseVo.getMessage());
 						/*responseListVo.setIsSuccess(0);
@@ -2061,7 +2061,7 @@ public class ExternalController extends ErrorHandlingController {
 					if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
 
 						responseVo.setIsSuccess(0);
-						responseVo.setMessage("'Email' is a required field.");
+						responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 						responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 						throw new Exception(responseVo.getMessage());
 								/*responseListVo.setIsSuccess(0);
@@ -2107,7 +2107,7 @@ public class ExternalController extends ErrorHandlingController {
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations = projectService.projectCoordinatorValidations(user);
-						if (!"newUser".equalsIgnoreCase(projectCoordinatorValidations)&& !ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+						if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
 							response.setIsSuccess(0);
 							response.setMessage(projectCoordinatorValidations);
 							response.setEmail(user.getEmail());
@@ -2200,16 +2200,16 @@ public class ExternalController extends ErrorHandlingController {
 			if(e.getMessage().contains("An error occurred. Please see details.")){
 				if(responseListVo.getProjectCoordinatorResponseList() != null && responseListVo.getProjectCoordinatorResponseList().size()>0){
 					for(ProjectCoordinatorResponse response : responseListVo.getProjectCoordinatorResponseList()){
-						response.setMessage(ApplicationConstants.INTERNAL_ERROR);
+						response.setMessage(e.getMessage());
 					}
 				}
 				if(responseListVo.getProjectLocationResponseList() != null && responseListVo.getProjectLocationResponseList().size()>0) {
 					for (ProjectLocationResponse response : responseListVo.getProjectLocationResponseList()) {
-						response.setMessage(ApplicationConstants.INTERNAL_ERROR);
+						response.setMessage(e.getMessage());
 					}
 				}
 			}else {
-				responseListVo.setMessage(ApplicationConstants.INTERNAL_ERROR);
+				responseListVo.setMessage(e.getMessage());
 			}
 			//}
 		}
@@ -3127,7 +3127,7 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setPackageTrackingId(null);
 			payrollInput.setChildPackageTrackingId(null);
 			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("ProjectUser");
+			payrollInput.setPayrollInputType("ProjectCoordinator");
 			payrollInput.setIsErrored(0);
 			payrollInput.setIsProcessed(0);
 
@@ -3140,39 +3140,24 @@ public class ExternalController extends ErrorHandlingController {
 				//return responseListVo;
 			}
 			if(!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
-			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUserList.getProjectId()+""))){
-				commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage("projectId can not be empty or null");
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
-				//return responseListVo;
-			}
+
 			if(CommonUtil.nullCheck(projectUserList.getProjectId())==0){
 				commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("projectId can not be empty or null");
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 				responseListVo.add(responseVo);
 				throw new Exception(responseVo.getMessage());
 				//return responseListVo;
 			}
-			if("".equals(CommonUtil.nullCheck(projectUserList.getUpdateUser()+""))) {
-				commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", "");
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage(ApplicationConstants.Empty_UserId);
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
-				//return responseListVo;
-			}
+
 			if(CommonUtil.nullCheck(projectUserList.getUpdateUser())==0) {
 				commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", "");
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage(ApplicationConstants.Empty_UserId);
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 				responseListVo.add(responseVo);
 				throw new Exception(responseVo.getMessage());
-				//return responseListVo;
 			}
 			List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 			for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
@@ -3191,12 +3176,11 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
 			if(projectUser != null && projectUser.size()>0) {
 				if(projectUser.size()>2) {
-					commonDao.saveAPILog(methodName, source,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
+					commonDao.saveAPILog(methodName, source,projectUser.size()+" Project Coordinator request to add", projectUser.get(0).getUpdateUser().toString());
 					responseVo.setIsSuccess(0);
-					responseVo.setMessage("Only 2 Project Users are allowed.");
+					responseVo.setMessage("Only 2 Project Coordinator are allowed.");
 					responseListVo.add(responseVo);
 					throw new Exception(responseVo.getMessage());
-					//return responseListVo;
 				}
 				commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 				//Save or Update Project Coordinator
@@ -3208,25 +3192,17 @@ public class ExternalController extends ErrorHandlingController {
 					// Updating Contact Info for UI
 					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectUserList.getProjectId());
 				}
-				for (ProjectCoordinatorResponse projectCoordinatorResponse : responseListVo) {
-					if(projectCoordinatorResponse.getIsSuccess() == 0) {
-						exceptionErr.append(projectCoordinatorResponse.getMessage());
-					}
-				}
-				if(exceptionErr.length()>0) {
-					payrollInput.setException(exceptionErr.toString());
-				}
 				commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 			}else {
-				commonDao.saveAPILog(methodName, source,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
+				commonDao.saveAPILog(methodName, source,"Found empty Project Coordinator request.", projectUser.get(0).getUpdateUser().toString());
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("Found empty Project User request.");
+				responseVo.setMessage("Found empty Project Coordinator request.");
 				responseListVo.add(responseVo);
 				throw new Exception(responseVo.getMessage());
 			}
 		}catch(Exception e) {
 			payrollInput.setException(e.getLocalizedMessage());
-			responseListVo.get(0).setMessage(ApplicationConstants.INTERNAL_ERROR);
+			responseListVo.get(0).setMessage(e.getLocalizedMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
 		}
 		payrollInput.setPayrollInputSent(new Gson().toJson(projectUserList));
 		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
@@ -3654,7 +3630,7 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
 		} catch (Exception e) {
 			response.setIsSuccess(0);
-			response.setMessage(ApplicationConstants.INTERNAL_ERROR);
+			response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
 			payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
 			payrollInput.setException(e.getMessage());
 		}
@@ -3662,189 +3638,7 @@ public class ExternalController extends ErrorHandlingController {
 		return response;
 	}
 	 
-	 @RequestMapping(value = "/fmsController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName(),
-					source = crewTimecardHeaderDto.getSource(),
-					updateUser = String.valueOf(crewTimecardHeaderDto.getUpdateUser());
-			commonDao.saveAPILog(methodName, source, "fmsController -> saveOrUpdateProjectLocation", updateUser);
-			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
-				commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, updateUser);
-				throw new Exception(ApplicationConstants.EmptySource);
 
-			}
-
-			PayrollInput payrollInput = new PayrollInput();
-
-			Gson gson = new Gson();
-			String projectLocationPayload = gson.toJson(crewTimecardHeaderDto);
-			payrollInput.setPayrollInput(projectLocationPayload);
-			payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-			payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("BatchCreation");
-			payrollInput.setIsErrored(0);
-			payrollInput.setIsProcessed(0);
-
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,crewTimecardHeaderDto.getUpdateUser());
-
-			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-			boolean isFirstCompute = false;
-			boolean isFringeError = false;
-			int isMinWageError = 0;
-			Map<String, Object> params = new LinkedHashMap<String, Object>();
-			//htg log in FMS starts here
-			Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
-			TcHtgLog logHtg=new TcHtgLog();
-			try {
-			String ssn=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
-			if(!"".equals(ssn)) {
-			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-			}
-			logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
-			logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
-			logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-			logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtg.setMessage("HTG-FMS Starts");
-			logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-			logHtg.setStep("FMS-"+methodName+"-Start");
-			logHtg.setCreatedOn(new Date());
-			htgLog.put(logHtg.getStep(),logHtg);
-			
-			
-				crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
-				if (crewTimecardHeaderDto.getTimecardHeaderId() == null	|| crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
-					isFirstCompute = true;
-				} else {
-					// Delete all error or warning message
-					params = new HashMap<String, Object>();
-					params.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-					params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
-					hourTimecardService.deleteTimecardMessages(params);
-				}
-				
-				crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
-				commonDao.saveAPILog(methodName, source, crewTimecardHeaderDto.getMessageList().get(0).getMessage(),
-						updateUser);
-				if (!crewTimecardHeaderDto.getMessageList().isEmpty()) {
-					if (crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-						return crewTimecardHeaderDto;
-					}
-				}
-				isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
-				// Updating Employee Gross Value Rounding Gross
-				if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
-					commonDao.saveAPILog(methodName, source, "Updating Employee Gross Value Rounding Gross",updateUser);
-					crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
-				}
-				Integer result = -1;
-				// Calculating Fringes
-				if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
-					commonDao.saveAPILog(methodName, source,"Calculating Fringes for Batch type" + crewTimecardHeaderDto.getBatchType(), updateUser);
-					if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
-								crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
-						if (result < 0) {
-							isFringeError = true;
-						}
-					} else {
-						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
-								crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog);
-						if (result < 0) {
-							isFringeError = true;
-						}
-					}
-
-					if (result >= 0) {
-						commonDao.saveAPILog(methodName, source, "Updating Pay Codes", updateUser);
-						timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getBatchId());
-					}
-					int isSuccess = crewTimecardHeaderDto.getIsSucces();
-
-					List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
-					if (crewTimecardHeaderDto.getIsSucces() == 1) {
-						crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), 
-								crewTimecardHeaderDto.getTimecardType(),isFirstCompute);
-						crewTimecardHeaderDto.setIsSucces(isSuccess);
-						if (isFringeError) {
-							crewTimecardHeaderDto.setFringeStatus("fringeError");
-						}
-						if (messages != null && !messages.isEmpty()) {
-							if (crewTimecardHeaderDto.getMessageList() != null) {
-								crewTimecardHeaderDto.getMessageList().addAll(messages);
-							} else {
-								crewTimecardHeaderDto.setMessageList(messages);
-							}
-							StringBuilder msg = new StringBuilder();
-							for (MessageDto listMsg : crewTimecardHeaderDto.getMessageList()) {
-								msg.append(listMsg.getMessage() + ", ");
-							}
-
-							commonDao.saveAPILog(methodName, source, msg.toString(), updateUser);
-						}
-						commonDao.saveAPILog(methodName, source, "Setting Total List", updateUser);
-						crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
-					}
-
-					if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
-						commonDao.saveAPILog(methodName, source, "Calculating HTG Deductions", updateUser);
-						BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
-						hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
-						hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-						hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
-						htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
-					}
-				}
-				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
-				Long headerId=null;
-				hourTimecardDto.getTimecardHeaderId();
-				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-					TcHtgLog log=entry.getValue();
-					log.setHeaderId(headerId);
-					this.crewTimecardDao.saveHtgLog(log);
-				}
-
-				return crewTimecardHeaderDto;
-			} catch (Exception e) {
-				commonDao.saveAPILog(methodName, source, "Exception : " + e.getStackTrace()[1],updateUser);
-				TcHtgLog logHtgE=new TcHtgLog();
-				String ssnE=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
-				if(!"".equals(ssnE)) {
-				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-				}
-				logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
-				logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
-				logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
-				logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logHtgE.setMessage("HTG-FMS Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
-				logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
-				logHtg.setStep("FMS-"+methodName+"-End");
-				logHtgE.setCreatedOn(new Date());
-				htgLog.put(logHtgE.getStep(),logHtgE);
-				Long headerId=null;
-				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId())==0) {
-				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-					TcHtgLog log=entry.getValue();
-					headerId=log.getHeaderId();
-					if(CommonUtil.nullCheck(headerId)!=0)
-						break;
-					else
-						continue;
-				}
-				}
-				else {
-					headerId=crewTimecardHeaderDto.getTimecardHeaderId();	
-				}		
-					for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-						TcHtgLog log=entry.getValue();
-						log.setHeaderId(headerId);
-						this.crewTimecardDao.saveHtgLog(log);
-					}
-				throw e;
-			}
-		}
-	 
 		/*
 		 * @Autowired GtnEorTaxService eorTaxService;
 		 * 
@@ -3855,8 +3649,6 @@ public class ExternalController extends ErrorHandlingController {
 		 * 
 		 * Boolean vlaue = eorTaxService.symmetryMockTest(); }
 		 */
-	 
-	 
 	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source,Integer projectLocationId) throws Exception {
@@ -4143,13 +3935,13 @@ public class ExternalController extends ErrorHandlingController {
 			try {
 				searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
-					throw new Exception("clientId is a required field");
+					throw CommonUtil.invalidParams;
 				}
-				if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getLast4ssn()))){
-					throw new Exception("last4ssn is a required field");
+				if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))){
+					throw CommonUtil.invalidParams;
 				}
-				if(searchProjectEmployeeDto.getLast4ssn().length()<4){
-					throw new Exception("last4ssn should be atleast 4 digits");
+				if(searchProjectEmployeeDto.getSsn().length()<4){
+					throw CommonUtil.invalidParams;
 				}
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
 					searchProjectEmployeeDto.setProjectId(null);
@@ -4498,91 +4290,6 @@ public class ExternalController extends ErrorHandlingController {
 		return moveTimecardResponseDto;
 	}
 
-	@RequestMapping(value = "/externalController/calculateTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody CalculateTimecardResponseDto calculateTimecards( @RequestBody Map<String, Object> calculateTimecards)throws Exception {
-		CalculateTimecardResponseDto calculateTimecardResponse = new CalculateTimecardResponseDto();
-		String errorMessage = null;
-		CalculateTimecardParams[] valEnums = CalculateTimecardParams.values();
-		Set<String> vals =  calculateTimecards.keySet();
-		for (String val : vals) {
-			Boolean match = false;
-			for (CalculateTimecardParams valEnum : valEnums) {
-				if (valEnum.toString().equals(val)) {
-					match = true;
-					break;
-				}
-			}
-			if (!match){
-				errorMessage = val +" is incorrect Parameter";
-				break;
-			}
-		}
-		StringBuilder timecards = new StringBuilder();
-		StringBuilder msg = new StringBuilder();
-		PayrollInput payrollInput = new PayrollInput();
-		ObjectMapper mapper = new ObjectMapper();
-		List<Long> timecardHeaderIds = null;
-		Long batchId = null;
-		String source = null;
-		Integer updateUser = null;
-
-		if(errorMessage==null) {
-			try{
-				timecardHeaderIds = (List<Long>) calculateTimecards.get(CalculateTimecardParams.timecardHeaderIds.toString());
-				batchId = ((Integer) calculateTimecards.get(CalculateTimecardParams.batchId.toString())).longValue();
-				updateUser = (Integer) calculateTimecards.get(CalculateTimecardParams.updateUser.toString());
-				source = calculateTimecards.get(CalculateTimecardParams.source.toString()).toString();
-			}catch (Exception e) {
-				errorMessage = "Incorrect values entered";
-			}
-		}
-		try {
-			payrollInput.setPayrollInput(mapper.writeValueAsString(calculateTimecards));
-			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("MoveTimecard");
-			payrollInput.setIsErrored(0);
-			payrollInput.setIsProcessed(0);
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-
-			if(errorMessage!=null){
-				throw new Exception(errorMessage);
-			}
-			if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
-					|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-
-				throw new Exception("timecardHeaderIds, batchId, source and updateUser are required fields");
-
-			}
-			if(!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
-			}
-
-			for (int i = 0; i < timecardHeaderIds.size(); i++) {
-				timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
-			}
-
-			Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
-			if (count != timecardHeaderIds.size()) {
-				throw new Exception("No's of timecard is not matching in the given batch");
-			}
-			calculateTimecardResponse.setIsSuccess(1);
-			calculateTimecardResponse.setMessage("Timecard calculated successfully");
-
-			payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
-
-		} catch (Exception e) {
-			calculateTimecardResponse.setIsSuccess(0);
-			payrollInput.setException(e.getMessage());
-			calculateTimecardResponse.setMessage("Timecard calculation failed");
-			payrollInput.setPayrollInputSent(mapper.writeValueAsString(calculateTimecardResponse));
-		}
-		if(payrollInput.getPayrollInputId()!=null) {
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-		}
-
-		return calculateTimecardResponse;
-	}
-		
 		@RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<InvoiceGroupTotals> getInvoiceGroupTotalsByReport (@RequestParam long invoiceGroupId, Integer userId) throws Exception {	
@@ -4803,16 +4510,20 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
 				source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
 			} catch (Exception e) {
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 
 			try {
 				if ("".equals(CommonUtil.nullCheck(source))
 						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw new Exception("Invalid request parameter");
+					throw CommonUtil.invalidParams;
+				}
+
+				if (userService.isExternalUser(updateUser, null, null) != 1) {
+					throw new Exception("Invalid User");
 				}
 				if(!SourceUtil.checkSource(source)) {
-					throw new Exception("Not valid source");
+					throw new Exception("Invalid Source");
 				}
 
 				String details = null;
@@ -5835,7 +5546,7 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		else
 		{
-			throw new Exception("clientId is a required field");
+			throw CommonUtil.invalidParams; 
 		}
 		
 		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
@@ -5843,17 +5554,17 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		else
 		{
-			throw new Exception("eorEmployeeId is a required field");
+			throw CommonUtil.invalidParams; 
 		}
 		if(!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
 			if(last4Ofssn.length()<4)
 			{
-				throw new Exception("last4ssn should be atleast 4 digits");
+				throw CommonUtil.invalidParams; 
 			}
 		}
 		else
 		{
-			throw new Exception("last4ssn is a required field");
+			throw CommonUtil.invalidParams; 
 		}			
 
 		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,last4Ofssn.trim());
@@ -5874,21 +5585,19 @@ public class ExternalController extends ErrorHandlingController {
 
 		payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));
 		payrollInputData.setPayrollInputSource(source);
-		payrollInputData.setPayrollInputType("updateBatchStatus");
+		payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
 		payrollInputData.setIsErrored(0);
 		payrollInputData.setIsProcessed(0);
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
 		try {
 			if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
-			User user = clientCoordinatorDao.getUserById(Integer.valueOf(userId));
-			if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-					(CommonUtil.nullCheck(user.getClientId()) > 0 && CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
-				throw new Exception(INVALID_USER);
+			if (userService.isExternalUser(Integer.valueOf(userId.trim()), null, null) != 1) {
+				throw new Exception("Invalid user");
 			}
 			Boolean isExisting = false;
 			BatchStatus[] ingStatus = BatchStatus.values();
@@ -5906,9 +5615,11 @@ public class ExternalController extends ErrorHandlingController {
 			updateBatchresponse.put("isSuccess", 1);
 			updateBatchresponse.put("message", "Batch Status Updated Successfully");
 			payrollInputData.setPayrollInputSent(mapper.writeValueAsString(updateBatchresponse));
+			payrollInputData.setIsProcessed(1);
 		} catch (Exception e) {
 			updateBatchresponse.put("isSuccess", 0);
-			updateBatchresponse.put("message", e.getMessage());
+			updateBatchresponse.put("message", e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
+			payrollInputData.setIsErrored(1);
 			payrollInputData.setException(e.getMessage());
 		}
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
@@ -5916,7 +5627,7 @@ public class ExternalController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	List<Map<String,Object>> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {	
+	Map<String,Object> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 		List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
 		List<String> htgErrorMessageList = new ArrayList<String>();
@@ -5926,6 +5637,7 @@ public class ExternalController extends ErrorHandlingController {
 		String source = crewTimeCardInput.get("source");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollInput = new PayrollInput();
+		Map<String,Object> timecardResponse;
 		try {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 				throw new Exception("invalid request parameters");
@@ -5949,7 +5661,7 @@ public class ExternalController extends ErrorHandlingController {
 					payrollInput.setIsProcessed(0);
 					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 					timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
-					Map<String,Object> timecardResponse = new HashMap<String,Object>();
+					timecardResponse = new HashMap<String,Object>();
 					Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
 					String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
 					if(!"".equals(CommonUtil.nullCheck(errorMessages))){
@@ -5997,7 +5709,7 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("given timecard is not available in Capspay");
 			}
 		}catch (Exception e) {
-			Map<String,Object> timecardResponse = new HashMap<String,Object>();
+			timecardResponse = new HashMap<String,Object>();
 			timecardResponse.put("isSuccess", 0);
 			timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
 			timecardResponses.add(timecardResponse);
@@ -6006,6 +5718,6 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setException(e.getMessage());
 		}
 		payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-		return timecardResponses;
+		return timecardResponse;
 	}
 } 

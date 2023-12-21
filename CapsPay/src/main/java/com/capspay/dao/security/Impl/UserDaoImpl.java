@@ -220,20 +220,17 @@ public class UserDaoImpl implements UserDao {
 	}
 
 	@Override
-	public void reActivateUser(SecurityUserDto projectUser) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectUser.getProjectId());
-		params.put("email", projectUser.getEmail());
-		params.put("phone", projectUser.getPhone());
-		params.put("firstName", projectUser.getFirstName());
-		params.put("lastName", projectUser.getLastName());
-		params.put("updateUser", projectUser.getUpdateUser());
-		
-		sessionTemplate.update("userSqlMap.reActivateUser",params);
+	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
+		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
 	}
 
 	@Override
-	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
-		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+		// Do not use this method directly , Use userService's isExternalUser() method instead.
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("securityUserId", securityUserId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("userSqlMap.isExternalUser", params);
 	}
 }

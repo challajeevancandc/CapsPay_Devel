@@ -62,8 +62,8 @@ public interface UserDao {
 	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
-	
-	void reActivateUser(SecurityUserDto projectUser) throws Exception;
-	
+
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
+
+	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
 }

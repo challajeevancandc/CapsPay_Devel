@@ -86,6 +86,8 @@
 						taxOverrideGridStore.loadData(record);
 						me.lookupReference('netAmount').setValue(record[0].netAmount);
 						me.isNetAmountChanged = false;
+						me.netAmount = record[0].netAmount;
+						me.newNetAmount = 0;
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
