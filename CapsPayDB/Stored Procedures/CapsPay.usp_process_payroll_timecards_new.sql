@@ -2,9 +2,9 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_Validation_timecards 44362,1476635,null
+--CapsPay.usp_process_payroll_timecards_new 44362,1476635,null
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new 
+CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -12,8 +12,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44360,
---        @P_Batch_Id BIGINT = 1476633,
+--DECLARE @P_Payroll_Input_Id BIGINT = 44652,
+--        @P_Batch_Id BIGINT = 1476724,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -184,7 +184,8 @@ BEGIN
                 DEFAULT ((0)),
             source VARCHAR(200),
 			unionContractId INT,
-			scheduleId INT
+			scheduleId INT,
+			timecardDetailsprojectLocationId INT
         );
 
         INSERT INTO #timecard_details
@@ -282,7 +283,8 @@ BEGIN
             isMaskSSN,
             isfirstlastname,
             isMilitaryTime,
-            source
+            source,
+			timecardDetailsprojectLocationId
         )
         SELECT DISTINCT
                eorId,
@@ -410,7 +412,8 @@ BEGIN
                END AS isMaskSSN,
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
-               @source AS source
+               @source AS source,
+			   timecardDetailsprojectLocationId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -1885,7 +1888,7 @@ BEGIN
                    )
                    AND cl_emp.Is_Deleted = 0
         WHERE tc.employeeId IS NULL;
-						
+				
         DROP TABLE IF EXISTS #defaultUnions;
 
         SELECT DISTINCT
@@ -1901,8 +1904,9 @@ BEGIN
                s.Union_Contract_Id,
                tc.timecardTrackingId,
 			   schedocc.Schedule_Occupation_Id,
+			   t2.Union_Id AS Union_Id,
 			   t1.Contract_Id
-        INTO #defaultUnions
+            INTO #defaultUnions
         FROM #timecard_details tc
             INNER JOIN CapsPay.Cl_Project_Location projloc
 				ON (
@@ -2022,6 +2026,14 @@ BEGIN
               )
               AND tc.unionLocalId = def.unionLocalId
               AND tc.contractUnionScheduleOccupationId IS NULL;
+
+			--  	    UPDATE tc
+   --      SET   tc.jobTitle = ''
+		 -- FROM #timecard_details tc
+   --         JOIN #defaultUnions def
+			--ON tc.unionId != def.Union_Id
+
+			   
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id
@@ -3047,6 +3059,24 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                        AND tcd.Is_Deleted = 0
             WHERE tk.timecardDayId IS NOT NULL;
 
+				UPDATE tcd
+			SET tcd.Project_Location_Id =  tk.timecardDetailsprojectLocationId
+			FROM #timecard_details tk
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id= tk.timecardHeaderId
+					AND tcd.G_Date = tk.gridDate 
+                       AND tcd.Is_Deleted = 0
+            WHERE tk.timecardDetailsprojectLocationId IS NOT NULL;
+
+				UPDATE tcd
+			SET tcd.Work_Status =  tk.workStatus
+			FROM #timecard_details tk
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id= tk.timecardHeaderId
+					AND tcd.G_Date = tk.gridDate 
+                       AND tcd.Is_Deleted = 0
+            WHERE tk.workStatus IS NOT NULL;
+
            COMMIT TRANSACTION timecard;
 
         END TRY
@@ -3783,7 +3813,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
-			
-END;
 
+END;
+		
 GO
