@@ -4850,11 +4850,6 @@ public class ExternalController extends ErrorHandlingController {
                 noteDto.setDeleted(0);
                 saveOrUpdateNote(noteDto);
                 eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
-                if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
-                    this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
-                    eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(null);
-                    eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
-                }
             }
 
             try {
