@@ -149,6 +149,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dao.client.ClientEmployeeDao;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -250,6 +251,9 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired	
 	ExpenseDao expenseDao;
+	
+	@Autowired
+	ClientEmployeeDao clientEmployeeDao;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -4555,5 +4559,42 @@ try {
 			 }
 		 }
 
-		
+		 @RequestMapping(value = "/externalController/getEmployeeByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody Map<String, Object>  getEmployeeByEorEmployeeId(@RequestBody Map<String, Object> eorEmpInput) throws Exception {
+				Map<String, Object> clientEmployeeResult=new HashMap<String, Object>();
+				
+				Integer clientId= null;
+				Integer eorEmployeeId= null;
+				String last4Ofssn=eorEmpInput.get("last4ssn")+"";
+				
+				if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId")+""))	) {
+					clientId=Integer.valueOf(eorEmpInput.get("clientId")+"");
+				}
+				else
+				{
+					throw CommonUtil.invalidParams; 
+				}
+				
+				if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
+					eorEmployeeId=Integer.valueOf(eorEmpInput.get("eorEmployeeId")+"");
+				}
+				else
+				{
+					throw CommonUtil.invalidParams; 
+				}
+				if(!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
+					if(last4Ofssn.length()<4)
+					{
+						throw CommonUtil.invalidParams; 
+					}
+				}
+				else
+				{
+					throw CommonUtil.invalidParams; 
+				}			
+
+				clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,last4Ofssn.trim());
+				
+				return clientEmployeeResult;
+			}
 } 

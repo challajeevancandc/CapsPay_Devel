@@ -1,6 +1,7 @@
 package com.capspay.dao.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
@@ -37,6 +38,8 @@ public interface ClientEmployeeDao {
 	public Long checkClientEmployeeToDelete(Integer clientEmployeeId);
 	
 	public void deleteProjectEmployeeByClientEmployee(Integer clientEmployeeId, Integer updateUser);
+
+	public Map<String, Object> getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId, String last4ssn);
 	
 	
 }
