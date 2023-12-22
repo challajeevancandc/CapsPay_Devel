@@ -2,7 +2,7 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Sys_Security_Securable
-    WHERE Securable_Name = 'UseNondiscretionaryPaycodes_RW'
+    WHERE Securable_Name = 'ProjectUseNondiscretionaryPaycodesFlag_RW'
           AND Is_Deleted = 0
 )
 BEGIN
@@ -18,8 +18,8 @@ BEGIN
         Updated_By
     )
     VALUES
-    (   'UseNondiscretionaryPaycodes_RW', -- Securable_Name - varchar(45)
-        'UseNondiscretionaryPaycodes',    -- Description - varchar(255)
+    (   'ProjectUseNondiscretionaryPaycodesFlag_RW', -- Securable_Name - varchar(45)
+        'Project Use Nondiscretionary Paycodes Flag Permission',    -- Description - varchar(255)
         0,                                -- Is_Deleted - bit
         0,                                -- Update_Count - int
         GETDATE(),                        -- Updated_On - datetime
