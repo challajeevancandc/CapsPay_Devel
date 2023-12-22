@@ -121,7 +121,7 @@
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatusdetail'},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemappingdetail'},
 	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinterdetail'},
-	{'text':"Tax States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstatesdetail'}
+	{'text':"States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstatesdetail'}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
