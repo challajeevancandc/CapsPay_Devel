@@ -48,33 +48,34 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStates', {
 			text : 'State Num',
 			dataIndex : 'stateNum',
 			minWidth : 100,
+			hidden : true,
 			flex : 1,
 			filterField : true
 		}, {
 			text : 'Default Fed w4',
 			dataIndex : 'isDefaultFedW4',
+			hidden : true,
 			minWidth : 180,
 			flex : 1,
 			filterField : true
 		}, {
 			text : 'Nondiscretionary',
 			dataIndex : 'isNondiscretionary',
-			hidden : true,
 			minWidth : 200,
 			flex : 1,
 			filterField : true
 		}, {
 			text : 'Affects MP Rule',
 			dataIndex : 'isAffectsMpRule',
-			hidden : true,
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Affects OT Rule',
-			dataIndex : 'isAffectsOTRule',
-			hidden : true,
+			dataIndex : 'isAffectsOtRule',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}],
 		bind : {
 			store : '{systemTaxStates}'
