@@ -995,5 +995,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("employeeTypeId", employeeTypeId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getOnboardingEmployeeDDDetailsBySSN", params);
 	}
+
+	@Override
+	public List<Integer> getEorEmployeesIdByTypeId(Integer masterId, Integer eorEmplyeeTypeId) {
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("masterId", masterId);
+		params.put("eorEmplyeeTypeId", eorEmplyeeTypeId);
+		List<Integer> eorEmployeeIds=sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeIdsByType", params);
+		return eorEmployeeIds;
+		
+		}
 	
 }
