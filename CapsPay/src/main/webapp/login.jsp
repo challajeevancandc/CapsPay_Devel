@@ -264,7 +264,6 @@
 		    	responseType: ['token'],
 		    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
 		    }).then(function(tokenOrTokens) {
-		    	console.log(tokenOrTokens);
 		    	var accessToken = tokenOrTokens[0].accessToken;
 		    	//window.alert("accessToken"+"-"+accessToken);
 		    	//To access globally in Application 
