@@ -141,6 +141,9 @@ import com.capspay.dto.projects.CoordinatorDto;
 import com.google.gson.Gson;
 import com.capspay.service.projects.BatchService;
 import java.util.stream.Collectors;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.model.security.User;
+import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -237,6 +240,9 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
 	WorkStatusService workStatusService;
 	
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -4370,5 +4376,62 @@ try {
 				}
 			}
 
+		 @RequestMapping(value = "/externalController/getReimbursementsList", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody List<Map<String, Object>> getReimbursementsList(@RequestBody Map<String, Object> reimbursements)throws Exception {
+				List<Map<String, Object>> responseReimbursementsList = new ArrayList<Map<String, Object>>();
+				String errorMessage = null;
+				GetReimbursementParams[] valEnums = GetReimbursementParams.values();
+				Set<String> vals = reimbursements.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (GetReimbursementParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match) {
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+				ObjectMapper mapper = new ObjectMapper();
+				String searchParam = null;
+				String source = null;
+				Integer updateUser = null;
+
+				if (errorMessage == null) {
+					try {
+						if(reimbursements.get(GetReimbursementParams.searchParam.toString())!=null){
+							searchParam = reimbursements.get(GetReimbursementParams.searchParam.toString()).toString();
+						}
+						updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
+						source = reimbursements.get(GetReimbursementParams.source.toString()).toString();
+					} catch (Exception e) {
+						errorMessage = "Invalid request parameter";
+					}
+				}
+				try {
+					if (errorMessage != null) {
+						throw new Exception(errorMessage);
+					}
+					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
+						throw new Exception("Invalid request parameter");
+					}
+					User user = clientCoordinatorDao.getUserById(updateUser);
+					if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+						throw new Exception(INVALID_USER);
+					}
+					if (!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+					responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
+					return responseReimbursementsList;
+
+				} catch (Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					throw e;
+				}
+			}
 
 } 

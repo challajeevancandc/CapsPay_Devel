@@ -32,6 +32,10 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 
 	@Override
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) {
@@ -194,4 +198,10 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		Integer exist =  sessionTemplate.selectOne("expenseSqlMap.getMileageDetails", timecardHeaderId);
 		return CommonUtil.nullCheck(exist)==0 ? false : true; 
 	}
+
+
+	@Override
+	public List<Map<String, Object>> getReimbursementsList(String searchParam) {
+		return externalRSessionTemplate.selectList("expenseSqlMap.getReimbursementsList", searchParam);
+		}
 }
