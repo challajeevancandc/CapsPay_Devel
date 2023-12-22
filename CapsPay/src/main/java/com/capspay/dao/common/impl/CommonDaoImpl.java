@@ -230,4 +230,29 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 	  
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
+		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+		tokenDetails.setExternalAppPropertyId(propertyID);
+		tokenDetails.setExternalAppName(appName);
+		tokenDetails.setPropertyName("Token");
+		tokenDetails.setPropertyValue(token);
+		tokenDetails.setIsDeleted((byte)0);
+		tokenDetails.setExternalAppID(appId);
+		tokenDetails.setExpiryDateTime(expiryDateTime);
+        tokenDetails.setRequestedBy(requestedBy);
+		tokenDetails= entityManager.merge(tokenDetails);
+	}
+
+	@Override
+	public Map<String,Object> validateFmsAuthToken(String appName,Integer appId) {
+		List<String>	tokenAndHours=null;
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("appId", appId);	
+		Map<String,Object> params2 = new HashMap<String, Object>();
+		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
+		return params2;
+	}
 }

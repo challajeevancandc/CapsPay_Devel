@@ -45,6 +45,7 @@ public interface CommonDao {
 
 	
 	ExternalAppProperties validateAuthToken(String appName, Integer appId);
-
 	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
+	
+	Map<String,Object>  validateFmsAuthToken(String appName,Integer appId);
 }

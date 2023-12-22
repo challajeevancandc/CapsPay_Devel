@@ -223,22 +223,23 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public   AuthResponse fmsAuthentication(String jobType) throws Exception {
-			Map<String, String> headers = new HashMap<String,String>();
-			ResponseVO responseVO = null;
-			AuthResponse authResponse = null;
-			Integer fmsId=SourceUtil.getValueBySource("FMS");
-			String resultToken="";
-			Long propertyId= 0L;
-			Date expiryTime = null;
-			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("FMS",fmsId);
-			if(externalAppProperties != null) {
-				resultToken=externalAppProperties.getPropertyValue();
-				propertyId= externalAppProperties.getExternalAppPropertyId();
-				expiryTime= externalAppProperties.getExpiryDateTime();
-			}
-			Date date = new Date(); 
-			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+	 public AuthResponse fmsAuthentication(String jobType) throws Exception {
+				Map<String, String> headers = new HashMap<String,String>();
+				ResponseVO responseVO = null;
+				AuthResponse authResponse = null;
+				Integer fmsId=SourceUtil.getValueBySource("FMS");
+				String resultToken="";
+				Long propertyId= 0L;
+				Integer timeDiff=null;
+				Map<String,Object> externalAppProperties=commonDao.validateFmsAuthToken("FMS",fmsId);
+				if(externalAppProperties != null) {
+					resultToken=externalAppProperties.get("token")+"";
+					propertyId= Long.valueOf(externalAppProperties.get("propertyId")+"");
+					timeDiff= Integer.valueOf(externalAppProperties.get("hours")+"");
+					
+				}
+ 
+			if(externalAppProperties==null || (resultToken==null || timeDiff==null || (timeDiff<=0))) {
 					String token="";
 			try {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
