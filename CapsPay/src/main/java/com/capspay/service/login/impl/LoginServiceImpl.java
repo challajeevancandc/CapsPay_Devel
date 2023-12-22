@@ -463,9 +463,10 @@ public class LoginServiceImpl implements LoginService {
 	public void updateLastLoginTime(Integer securityUserId) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("LoginServiceImpl -> updateLastLoginTime");
-		commonDao.saveAPILog(methodName, "Updating Last Login DateTime", "LoginServiceImpl -> updateLastLoginTime for User - " +securityUserId,"");
+		commonDao.saveAPILog(methodName, "Updating Last Login DateTime", "LoginServiceImpl -> updateLastLoginTime for User - " +securityUserId,securityUserId+"1");
 		User user = commonDao.getEntityById(User.class,securityUserId);
 		user.setLastLoginTime(new Date());
 		userDao.saveOrUpdateUser(user);
+		commonDao.saveAPILog(methodName, "Updating Last Login DateTime", "LoginServiceImpl -> updateLastLoginTime for User - " +securityUserId,securityUserId+"2");
 	}
 }
