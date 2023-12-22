@@ -326,7 +326,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> addUserInfo");
 		if(userDto != null && userDto.getSecuredToken() != null) {
 			request.getSession().setAttribute(ApplicationConstants.USER_INFO, userDto);
-			updateLastLoginTime(userDto.getSecurityUserId());
+			// updateLastLoginTime(userDto.getSecurityUserId());
 		} else {
 			logger.info("Error in request");
 		}
