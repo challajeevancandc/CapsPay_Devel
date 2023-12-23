@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -117,7 +118,7 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	}
 
 	@Override
-	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId) {
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId,Integer deductionTypeId) {
 		logger.info("HtgDeductionDaoImpl -> getEmployeeTotalsForPeriod");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -129,12 +130,15 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
 		params.put("workPeriod", workPeriod);
 		params.put("effectiveDate", effectiveDate);
+		params.put("deductionTypeId", deductionTypeId);
 		
 		if (contractUnionDeductionId != null && contractUnionDeductionId > 0) { 
 			//If it is Union Deduction
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatchByEffectiveDate", params);
+			
 		} else {
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatch", params);
+			
 		}
 	}
 	
