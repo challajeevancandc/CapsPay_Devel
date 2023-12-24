@@ -61,9 +61,9 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("unionLocalId", unionLocalId);
 		params.put("workPeriod", workPeriod);
 		params.put("effectiveDate", effectiveDate);
-		params.put("deductionTypeId", deductionTypeId);
-		
+				
 		if (contractUnionDeductionId != null && contractUnionDeductionId > 0) {
+			params.put("deductionTypeId", deductionTypeId);
 			return sessionTemplate.selectList("gtnDeductionSqlMap.getEmployeeTotalsForPeriodForUnionDeductions", params);
 		} else {
 			return sessionTemplate.selectList("gtnDeductionSqlMap.getEmployeeTotalsForPeriod", params);
