@@ -59,7 +59,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		// Employee totals For Period - updated Details
 		if (deductionDto.getInvoiceGroupId() != null && deductionDto.getInvoiceGroupId() > 0) {
 			employeeTotalsForPeriodList = gtnDeductionDao.getEmployeeTotalsForPeriod(deductionDto.getInvoiceGroupId(), deductionDto.getTimecardHeaderId(), deductionDto.getEorEmployeeId(), 
-					deductionDto.getContractUnionId(), deductionDto.getEmployeeTypeId(), deductionDto.getUnionLocalId(), deductionDto.getWorkPeriod(), deductionDto.getEffectiveDate(), deductionDto.getContractUnionDeductionId());
+					deductionDto.getContractUnionId(), deductionDto.getEmployeeTypeId(), deductionDto.getUnionLocalId(), deductionDto.getWorkPeriod(), deductionDto.getEffectiveDate(), deductionDto.getContractUnionDeductionId(),deductionDto.getDeductionTypeId());
 		} else {
 			employeeTotalsForPeriodList = htgDeductionDao.getEmployeeTotalsForPeriod(deductionDto.getBatchId(), deductionDto.getTimecardHeaderId(), deductionDto.getEorEmployeeId(), deductionDto.getContractUnionId(), deductionDto.getEmployeeTypeId(), 
 					deductionDto.getUnionLocalId(), deductionDto.getWorkPeriod(), deductionDto.getEffectiveDate(), deductionDto.getContractUnionDeductionId(),deductionDto.getDeductionTypeId());

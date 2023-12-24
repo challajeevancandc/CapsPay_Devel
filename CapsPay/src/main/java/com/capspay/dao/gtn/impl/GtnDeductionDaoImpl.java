@@ -49,7 +49,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId) {
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId,Integer deductionTypeId) {
 		logger.info("GtnDeductionDaoImpl -> getEmployeeTotalsForPeriod");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -61,6 +61,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("unionLocalId", unionLocalId);
 		params.put("workPeriod", workPeriod);
 		params.put("effectiveDate", effectiveDate);
+		params.put("deductionTypeId", deductionTypeId);
 		
 		if (contractUnionDeductionId != null && contractUnionDeductionId > 0) {
 			return sessionTemplate.selectList("gtnDeductionSqlMap.getEmployeeTotalsForPeriodForUnionDeductions", params);
