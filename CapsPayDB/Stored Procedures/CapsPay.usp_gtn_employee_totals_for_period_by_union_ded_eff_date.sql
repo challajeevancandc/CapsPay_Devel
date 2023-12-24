@@ -1710,7 +1710,7 @@ BEGIN
                    'Pensionable Gross' AS wageType,
                    SUM(tcg.pay_amount) AS payAmount,
                    CASE
-                       WHEN tcg.Pay_Type_Code LIKE 'FR%'
+                       WHEN tcg.Pay_Type_Code NOT LIKE 'FR%'
                             AND tcg.Is_Presumed_Salary = 1
                             AND tcg.is_fringeable = 1 THEN
                            tcg.Presumed_Salary
@@ -1897,7 +1897,7 @@ BEGIN
                      tcg.Timecard_Header_Id,
                      tcg.Work_Start_Date,
                      CASE
-                         WHEN tcg.Pay_Type_Code LIKE 'FR%'
+                         WHEN tcg.Pay_Type_Code NOT LIKE 'FR%'
                               AND tcg.Is_Presumed_Salary = 1
                               AND tcg.is_fringeable = 1 THEN
                              tcg.Presumed_Salary
