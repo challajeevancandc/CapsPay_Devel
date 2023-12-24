@@ -13,7 +13,7 @@
 	</select>
 	
 	<select id="getEmployeeTotalsForPeriod" resultType="com.capspay.dto.timecard.EmployeeTotalsForPeriodDto" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_employee_totals_for_period #{invoiceGroupId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod},#{deductionTypeId};
+		EXEC CapsPay.usp_gtn_employee_totals_for_period #{invoiceGroupId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod};
 	</select>
 	
 	<select id="getSumOfDeductionForCurrentPeriod" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
