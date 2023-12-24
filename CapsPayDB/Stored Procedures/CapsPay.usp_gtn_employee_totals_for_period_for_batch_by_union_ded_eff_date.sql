@@ -9,7 +9,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch_by_unio
                                                                                                 @P_Employee_Type_Id   SMALLINT,
                                                                                                 @P_Union_Local_Id     SMALLINT,
                                                                                                 @P_Work_Period        INT,
-                                                                                                @P_Effective_Date     DATE
+                                                                                                @P_Effective_Date     DATE,
+																								@P_Deduction_Type_Id  INT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -99,6 +100,7 @@ AS
 		          INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+							 AND cont_ded.Deduction_Type_Id=@P_Deduction_Type_Id
 							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
@@ -154,6 +156,7 @@ AS
 		          INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+							 AND cont_ded.Deduction_Type_Id=@P_Deduction_Type_Id
                              AND tcg.timecard_day_id IS NULL
 							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
@@ -214,6 +217,7 @@ AS
 		          INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+							 AND cont_ded.Deduction_Type_Id=@P_Deduction_Type_Id
                  AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
@@ -274,6 +278,7 @@ AS
                  
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+							 AND cont_ded.Deduction_Type_Id=@P_Deduction_Type_Id
                  AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
@@ -1403,6 +1408,7 @@ AS
 		  WHERE      tch.batch_id = @P_Batch_Id
                      AND tch.timecard_header_id = @P_Timecard_Header_Id
                      AND tch.is_deleted = 0
+					 AND cont_ded.Deduction_Type_Id=@P_Deduction_Type_Id
                      AND (isnull(@P_Union_Contract_Id, 0) = 0
                            OR @P_Union_Contract_Id = un_cont.union_contract_id)
                      AND (@P_Union_Local_Id IS NULL
