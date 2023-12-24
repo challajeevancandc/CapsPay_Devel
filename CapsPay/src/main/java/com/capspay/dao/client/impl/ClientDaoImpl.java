@@ -281,5 +281,11 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("userId", userId);
 		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientIdAndIsExternalForAll", params);
 	}
-	
+	@Override
+	public Integer checkIsAmCustomerNum(String amCustomerNum, Integer clientId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("amCustomerNum", amCustomerNum);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectOne("clientHeaderComboSqlMap.checkIsAmCustomerNum", params);
+	}
 }

@@ -76,6 +76,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						fields = me.createVendorRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}else if(paramsList[i].get('parameterName') == 'pWorkState' && paramsList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
                         fields = me.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    }else if(paramsList[i].get('parameterName') == 'pWorkState' && paramsList[i].get('reportCode') == 'TJ_PRODTAX_STATE_EXCEL'){
+                        fields = me.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));  
 					} else {
 						fields = me.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}
@@ -307,6 +309,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num1].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num1].get('sourceReportValue'),
 					reportCode : me.tempParamList[num1].get('reportCode'),
+					reportId : me.tempParamList[num1].get('reportId'),
 					parameterId: me.tempParamList[num1].get('parameterId'),
 					filter : me.tempParamList[num1].get('filter'),
 					searchValue : selectedClients,
@@ -326,7 +329,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num2].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num2].get('sourceReportValue'),
 					reportCode : me.tempParamList[num2].get('reportCode'),
-					parameterId: me.tempParamList[num1].get('parameterId'),
+					reportId : me.tempParamList[num2].get('reportId'),
+					parameterId: me.tempParamList[num2].get('parameterId'),
 					filter : me.tempParamList[num2].get('filter'),
 					searchValue : selectedClients,
 					eorId : Helper.getEorId()
@@ -345,7 +349,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceDisplayValue : me.tempParamList[num3].get('sourceDisplayValue'),
 					sourceReportValue : me.tempParamList[num3].get('sourceReportValue'),
 					reportCode : me.tempParamList[num3].get('reportCode'),
-					parameterId: me.tempParamList[num1].get('parameterId'),
+					reportId : me.tempParamList[num3].get('reportId'),
+					parameterId: me.tempParamList[num3].get('parameterId'),
 					filter : me.tempParamList[num3].get('filter'),
 					searchValue : selectedClients,
 					eorId : Helper.getEorId()
@@ -1051,11 +1056,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	requestRadioGroupItems : function(record, radioGroupReference) {
 		var me = this;
-		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+		var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '',
 			parameterId : record.get('parameterId'),
@@ -1708,11 +1714,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 	populateStore : function(record) {
 
-		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+		var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '',			
 			parameterId : record.get('parameterId'),
@@ -1722,11 +1729,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	
 	projectComboList : function(record) {
-			var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+			var store = Helper.getStoreObject('submitReportController/populateReportParam', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
 			reportCode : record.get('reportCode'),
+			reportId : record.get('reportId'),
 			filter : record.get('filter'),
 			searchValue : '0',			
 			parameterId : record.get('parameterId'),
@@ -1747,7 +1755,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var name = me.tempParamList[i].get('parameterName');
 			// Lookup Range Combo
 			if (me.lookupReference('fromRange' + i) != null) {
-				if (me.lookupReference('fromRange' + i).getValue().length > 0) {
+				if (me.lookupReference('fromRange' + i).getRawValue().length > 0) {
 					params.add(name + '_from', me.lookupReference('fromRange' + i).getValue());
 				} else {
 					params.add(name + '_from', null);
@@ -1755,13 +1763,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			// Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
-				if(me.tempParamList[i].get('parameterName') == 'pWorkState' && me.tempParamList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
-					params.add(name + '_from', me.lookupReference('cmbLookup' + i).getValue());
-				}else{
 					params.add(name, me.lookupReference('cmbLookup' + i).getValue());
-				}				
 			}
-
 			// Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
 				if (me.lookupReference('fromDate' + i).getRawValue() != '' && me.lookupReference('fromDate' + i).getRawValue().length == 10) {
@@ -1884,10 +1887,17 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Ext.Msg.alert('Error','Sick Report is a required field');
 					return;
 			}
-			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState_from != null){
+			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState != null){
 					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 			}else if(reportName == 'Production Tax Credit - STATE'){
+					Ext.Msg.alert('Error','Work State is a required field');
+					return;
+			}
+			if(reportName == 'Production Tax Credit - STATE(Excel)'&& currentForm.pWorkState!= null){
+					me.toastAndInfo();
+					me.sendAjaxRequest('submitReportController/submitReport', params);
+			}else if(reportName == 'Production Tax Credit - STATE(Excel)'){
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
 			}
@@ -1895,7 +1905,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				Ext.Msg.alert('Error','Batch Id  is a required field');
 					return;
 			}
-			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE'){
+			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE' && reportName != 'Production Tax Credit - STATE(Excel)'){
 				me.toastAndInfo();
 				me.sendAjaxRequest('submitReportController/submitReport', params);
 			}

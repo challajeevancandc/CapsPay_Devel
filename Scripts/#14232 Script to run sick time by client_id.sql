@@ -3,20 +3,17 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Client_Id INT = 7867; -- 7867; --8499
 
---DECLARE @P_Client_Id INT =
---        (
---            SELECT cl.Client_Id
---            FROM CapsPay.Cl_Client cl
---            WHERE cl.Client_Id IN ( @P_Client_Id )
---                  AND cl.Is_Deleted = 0
---        );
-
-
+DECLARE @P_Rule_Id INT 
+SELECT  @P_Rule_Id=csr.Sick_Time_Rule_Id FROM CapsPay.Sick_Time_Accrual_Rule sr 
+JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
+ON csr.Sick_Time_Rule_Id = sr.Rule_Id
+AND csr.Is_Deleted=0 
+WHERE sr.Is_Deleted=0 AND csr.Client_Id=@P_Client_Id AND sr.Rule_Name='GENERAL SICK TIME' 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
+SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
-                                       sr.Rule_Id,
+                                       psr.Sick_Time_Rule_Id,
                                        YEAR(ps.Pay_Date)
                           ORDER BY tcg.Work_End_Date
                          ) AS rowNum,
@@ -26,7 +23,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id,
+                                                           psr.Sick_Time_Rule_Id,
                                                            YEAR(ps.Pay_Date)
                                               ORDER BY tcg.Work_End_Date
                                              ),
@@ -39,7 +36,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id
+                                                                       psr.Sick_Time_Rule_Id
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
@@ -72,7 +69,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -83,7 +80,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -93,7 +90,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * psr.Accrual_Rate) = 0,
                               0,
                               IIF(psr.Accrual_Min_Hours > 0,
@@ -106,7 +103,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -127,6 +124,9 @@ FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
+   JOIN CapsPay.Pr_Pay_Type pt 
+   ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+   AND pt.Is_Deleted=0
     JOIN CapsPay.Pa_Batch pb
         ON pb.Batch_Id = tch.Batch_Id
            AND pb.Is_Deleted = 0
@@ -156,20 +156,65 @@ FROM CapsPay.Ps_Pay_Sheet ps
 		   AND '07-01-2015' <= tcg.Work_Start_Date
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 1
-           AND sr.Effective_Date <= tcg.Work_Start_Date
+           AND psr.Effective_Date <= tcg.Work_Start_Date
 WHERE cl.Client_Id IS NOT NULL
         AND cl.Client_Id = @P_Client_Id
-      --AND ps.Eor_Employee_Id=559934
+      --AND ps.Eor_Employee_Id=1752665 --AND tch.Batch_Id=758922 
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+          pt.Is_Sicktime_Accrual = 1
           OR tcg.Is_Sick_Pay = 1
       )
-        --AND sr.Rule_Id = 47;
+        AND sr.Rule_Id = @P_Rule_Id;
 
 		--SELECT * FROM #tempsickhourdetails
 
+		
+		INSERT INTO CapsPay.Sick_Time_Data
+		    (
+		        Client_Id,
+		        Eor_Employee_Id,
+		        Timecard_Gross_Id,
+		        Work_Start_Date,
+		        Work_End_Date,
+		        Total_Worked_Hours,
+		        Sick_Taken_Hours,
+		        Is_Negative_Adjustment,
+		        Days_Gap,
+		        Day_Work_Start,
+		        Is_Expired,
+		        Pay_Date,
+		        Pay_Year,
+		        Last_Run_Date,
+		        Is_Deleted,
+		        Is_Processed,
+		        Client_Sick_Time_Pool_Id,
+		        Created_On
+		    )
+		SELECT DISTINCT
+		        Client_Id,
+		        Eor_Employee_Id,
+		        Timecard_Gross_Id,
+		        Work_Start_Date,
+		        Work_End_Date,
+		        totalWorkedHours,
+		        totalSickTakenHours,
+		        0,
+		        Days_Gap,
+		        NULL,
+		        0,
+		        Pay_Date,
+		        YEAR(Pay_Date) AS Pay_Year,
+		        NULL,
+		        0 AS Is_Deleted,
+		        0 AS Is_Processed,
+		        NULL,
+		        GETDATE()
+				FROM #tempsickhourdetails 
+				 
+
+				
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
     t.rehire = 1
@@ -201,61 +246,11 @@ FROM #tempsickhourdetails t
            AND r.Rule_Id = t.Rule_Id
            AND t.Work_End_Date < r.rehireDate;
 
-DROP TABLE IF EXISTS #rehiredList2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Rule_Id,
-       MAX(t.Work_End_Date) AS lastWorkedDate
-INTO #rehiredList2
-FROM #tempsickhourdetails t
-    JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
-        ON sr.Sick_Time_Rule_Id = t.Rule_Id
-WHERE t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
-
-
-
-UPDATE t
-SET t.rehireDate = lastWorkedDate,
-    t.rehire = 1
-FROM #tempsickhourdetails t
-    JOIN #rehiredList2 r
-        ON r.Rule_Id = t.Rule_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Client_Id = t.Client_Id;
-
-DROP TABLE IF EXISTS #rehiredate2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Rule_Id,
-       MAX(t.rehireDate) AS rehireDate
-INTO #rehiredate2
-FROM #tempsickhourdetails t
-WHERE t.rehire = 1
-      AND t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Rule_Id;
-
-
-UPDATE t
-SET t.isDeleted = 1
-FROM #tempsickhourdetails t
-    JOIN #rehiredate2 r
-        ON r.Client_Id = t.Client_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Rule_Id = t.Rule_Id
-           AND t.Work_End_Date <= r.rehireDate
-           AND t.isDeleted = 0;
-
 DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Id,
        t.Rule_Id,
-       YEAR(t.Pay_Date) AS paidYear,
+       YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -273,7 +268,7 @@ GROUP BY t.Eor_Employee_Id,
          t.Client_Id,
          t.Rule_Id,
          ISNULL(t.isCurrentYear, 0),
-         YEAR(t.Pay_Date);
+         YEAR(t.Work_Start_Date);
 
 
 
@@ -485,32 +480,47 @@ GROUP BY Client_Id,
          Rule_Id;
 
 		     DROP TABLE IF EXISTS #work_Dates;
-    SELECT DISTINCT
+    SELECT 
            std.Client_Id,
            std.Eor_Employee_Id,
            std.Rule_Id,
 		   MIN(std.Work_Start_Date) AS Work_Start_Date,
-		   max (std.Work_End_Date) AS Work_End_Date,
+		   MAX (std.Work_End_Date) AS Work_End_Date,
 		   MAX(std.Pay_Date) AS Pay_Date
     INTO #work_Dates
     FROM #tempsickhourdetails std
+	WHERE std.isDeleted=0
     --WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= csr.Wait_Period_Days
 	GROUP BY 
 	      std.Client_Id,
            std.Eor_Employee_Id,
            std.Rule_Id
 
+
+		   		     DROP TABLE IF EXISTS #work_Dates_new;
+    SELECT 
+           std.Client_Id,
+           std.Eor_Employee_Id,
+           std.Rule_Id,
+		   (std.Work_Start_Date) AS Work_Start_Date,
+		   (std.Work_End_Date) AS Work_End_Date,
+		   (std.Pay_Date) AS Pay_Date
+    INTO #work_Dates_new
+    FROM #tempsickhourdetails std
+	WHERE std.isDeleted=0 AND std.Rule_Id=@P_Rule_Id
+    --WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= csr.Wait_Period_Days
+
     DROP TABLE IF EXISTS #work_Days;
-    SELECT DISTINCT
+    SELECT 
            wd.Client_Id,
            wd.Eor_Employee_Id,
            DATEDIFF(DAY, wd.Work_Start_Date, wd.Work_End_Date) + 1 AS workdays,
            wd.Rule_Id
     INTO #work_Days
-    FROM #work_Dates wd;
+    FROM #work_Dates_new wd;
 
     DROP TABLE IF EXISTS #sum_Days;
-    SELECT DISTINCT
+    SELECT 
            wd.Client_Id,
            wd.Eor_Employee_Id,
            SUM(wd.workdays) AS sumworkdays,
@@ -524,7 +534,7 @@ GROUP BY Client_Id,
 
 			 
     DROP TABLE IF EXISTS #mini_workdays_qualified_list;
-    SELECT DISTINCT
+    SELECT 
            sd.Client_Id,
            sd.Eor_Employee_Id,
            sumworkdays,
@@ -533,17 +543,18 @@ GROUP BY Client_Id,
     FROM #sum_Days sd
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
              ON csr.Client_Id = sd.Client_Id
+			  AND sd.Rule_Id=csr.Sick_Time_Rule_Id 
     WHERE sd.sumworkdays >= csr.Employee_Min_Work_Days
 
 	DROP TABLE IF EXISTS #sumhours
-	        SELECT DISTINCT
+	        SELECT 
                std.Client_Id,
                std.Eor_Employee_Id,
-               SUM(isnull(std.totalWorkedHours,0)) AS Total_Worked_Hours,
+               SUM(ISNULL(std.totalWorkedHours,0)) AS Total_Worked_Hours,
                std.Rule_Id
 			INTO #sumhours 
         FROM #tempsickhourdetails std
-        WHERE std.isDeleted = 0
+        WHERE std.isDeleted = 0 AND std.Rule_Id=@P_Rule_Id
         GROUP BY std.Client_Id,
                  std.Eor_Employee_Id,
                  std.Rule_Id
@@ -558,9 +569,10 @@ GROUP BY Client_Id,
     FROM #sumhours sd
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
              ON csr.Client_Id = sd.Client_Id
+			  AND sd.Rule_Id=csr.Sick_Time_Rule_Id 
     WHERE sd.Total_Worked_Hours >= csr.Employee_Min_Work_Hours
 
-	    DROP TABLE IF EXISTS #wait_period_qualified_list;
+	DROP TABLE IF EXISTS #wait_period_qualified_list;
     SELECT DISTINCT
            std.Client_Id,
            std.Eor_Employee_Id,
@@ -569,9 +581,10 @@ GROUP BY Client_Id,
     FROM #work_Dates std
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
 		ON sr.Client_Id = std.Client_Id
+			  AND std.Rule_Id=sr.Sick_Time_Rule_Id 
     WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >=  sr.Wait_Period_Days
 
-		  DROP TABLE IF EXISTS #eligile_list;
+	DROP TABLE IF EXISTS #eligile_list;
     SELECT DISTINCT
            a.Client_Id,
            a.Eor_Employee_Id,
@@ -608,7 +621,7 @@ GROUP BY Client_Id,
           AND EXISTS
     (
         SELECT 1
-        FROM #wait_period_qualified_list w
+        FROM #mini_workdays_qualified_list w
         WHERE w.Client_Id = a.Client_Id
               AND w.Eor_Employee_Id = a.Eor_Employee_Id
               AND w.Rule_Id = a.Rule_Id
@@ -621,50 +634,63 @@ GROUP BY Client_Id,
               AND w.Eor_Employee_Id = a.Eor_Employee_Id
               AND w.Rule_Id = a.Rule_Id
     );
+	--/*
 
---INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
---(
---    Client_Id,
---    Eor_Employee_Id,
---    Work_State,
---    City,
---    Total_Worked_Hours,
---    Total_Sick_Time_Availble,
---    Total_Sick_Time_Taken,
---    Last_Worked_Date,
---    Last_Paid_Date,
---    Rehire_Date,
---    Last_Run_Date,
---    Num_Worked_Days,
---    Is_Eligible,
---    prev_year_sick_time_available,
---    partial_hours,
---    rule_id,
---    is_deleted,
---    processed_week_number,
---    tmp_id,
---    All_Years_Worked_Hours,
---    First_Worked_Date
---)
-
+INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
+    (
+        Client_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        tmp_id,
+        All_Years_Worked_Hours,
+        First_Worked_Date,
+        Am_Customer_Num,
+        Is_Covid_Sick_Time,
+        Pay_Type_Id,
+        Employee_Work_Type,
+        Verbiage
+    )
 SELECT cl.Client_Id,
        t.Eor_Employee_Id,
-       t.Rule_Id,
-       cl.Client_Name,
-       cl.Am_Customer_Num,
-       em.First_Name,
-       em.Last_Name,
-       RIGHT(em.SSN, 4) AS last4ssn,
-       t.paidYear,
-       t.totalWorkedHours,
-       t.totalAccruedHours,
-       t.totalSickTakenHours,
-       t.PYC,
-       rehi.rehireDate,
-	   wd.Work_Start_Date,
+	   NULL AS work_state,
+	   NULL AS city,
+	   t.totalWorkedHours,
+	   t.totalAccruedHours,
+	   t.totalSickTakenHours,
 	   wd.Work_End_Date,
-	   wd.Pay_Date,
-	   (IIF(eli.Eor_Employee_Id IS NOT NULL, 1, 0)) AS Is_Eligible
+	   NULL AS Last_Paid_Date,
+	   rehi.rehireDate,
+	   GETDATE(),
+	   0 AS Num_Worked_Days,
+	   IIF(eli.Eor_Employee_Id IS NOT NULL,1,0) AS Is_Eligible,
+	   t.PYC,
+	   NULL AS partial_hours,
+       t.Rule_Id,
+	   0 AS is_deleted,
+	   0 AS processed_week_number,
+	   0 AS  tmp_id,
+       0 AS All_Years_Worked_Hours,
+       wd.Work_Start_Date,
+	   cl.Am_Customer_Num AS Am_Customer_Num,
+       0 AS Is_Covid_Sick_Time,
+       NULL AS Pay_Type_Id,
+       NULL AS  Employee_Work_Type,
+       NULL AS Verbiage
 --SELECT 1,t.Client_Id
 FROM #tempsickhours t
     JOIN #maxpaidyear mp
@@ -690,11 +716,77 @@ FROM #tempsickhours t
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
-    LEFT JOIN #rehiredate2 rehi
+    LEFT JOIN #rehiredate rehi
         ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
            AND rehi.Rule_Id = t.Rule_Id
+		 --WHERE 1=2
+
+		 WHERE t.Rule_Id=@P_Rule_Id
 --AND ee.Eor_Employee_Id=559934
 ORDER BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id;
+
+		 	
+	 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+  (
+		         Client_Id,
+		         Eor_Employee_Id,
+		         Work_State,
+		         City,
+		         Total_Worked_Hours,
+		         Total_Sick_Time_Availble,
+		         Total_Sick_Time_Taken,
+		         Last_Worked_Date,
+		         Last_Paid_Date,
+		         Rehire_Date,
+		         Last_Run_Date,
+		         Num_Worked_Days,
+		         Is_Eligible,
+		         prev_year_sick_time_available,
+		         partial_hours,
+		         rule_id,
+		         is_deleted,
+		         processed_week_number,
+		         All_Years_Worked_Hours,
+		         First_Worked_Date,
+		         Am_Customer_Num,
+		         Is_Covid_Sick_Time,
+		         Pay_Type_Id,
+		         Employee_Work_Type,
+		         Verbiage
+		     )
+		
+         SELECT
+                 Client_Id,
+		         Eor_Employee_Id,
+		         Work_State,
+		         City,
+		         Total_Worked_Hours,
+		         Total_Sick_Time_Availble,
+		         Total_Sick_Time_Taken,
+		         Last_Worked_Date,
+		         Last_Paid_Date,
+		         Rehire_Date,
+		         Last_Run_Date,
+		         Num_Worked_Days,
+		         Is_Eligible,
+		         prev_year_sick_time_available,
+		         partial_hours,
+		         rule_id,
+		         is_deleted,
+		         processed_week_number,
+		         All_Years_Worked_Hours,
+		         First_Worked_Date,
+		         Am_Customer_Num,
+		         Is_Covid_Sick_Time,
+		         Pay_Type_Id,
+		         Employee_Work_Type,
+		         Verbiage
+		FROM CapsPay.Sick_Time_Accrual_Processed_Data 
+		WHERE is_deleted=0 AND Last_Run_Date=CONVERT(DATE,GETDATE())
+	 
+	 --*/
+
+
 

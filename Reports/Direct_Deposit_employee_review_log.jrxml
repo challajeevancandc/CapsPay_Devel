@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Count_Review_log_subreport" pageWidth="555" pageHeight="800" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Direct_Deposit_employee_review_log" pageWidth="555" pageHeight="800" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
 	<property name="ireport.zoom" value="2.1435888100000016"/>
-	<property name="ireport.x" value="21"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_onboarding_employee_Modified_Count
+		<![CDATA[EXEC CapsPay.rp_onboarding_employee_modified_count
     $P{batchId},
     1,
     2]]>
@@ -14,6 +14,9 @@
 	<field name="successfully_ingested" class="java.lang.Integer"/>
 	<field name="skipped_Employees" class="java.lang.Integer"/>
 	<field name="reviewRequired" class="java.lang.Integer"/>
+	<variable name="DDCount" class="java.lang.Integer" resetType="None" incrementType="Report">
+		<variableExpression><![CDATA[1]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>

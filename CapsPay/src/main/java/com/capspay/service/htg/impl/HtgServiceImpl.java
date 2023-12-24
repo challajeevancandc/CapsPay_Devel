@@ -482,7 +482,7 @@ public class HtgServiceImpl implements HtgService
 		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK_1X) && !cdRule.getPayCode().startsWith("WG")) 
 				|| (timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR) 
 						&& !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X)  && !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X_P))) {
-			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
+			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList,tch);
 		}
 		
 		// Check weekly OT Limit
@@ -970,16 +970,21 @@ public class HtgServiceImpl implements HtgService
 		return multiplier;
 	}
 	
-	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
+	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList, HtgTimecardHeaderDto tch) {
 		// find worked hours
 		
 		BigDecimal dailyMaxHours = hoursPerDay;
-		
+
 		if (dailyMaxHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 			dailyMaxHours = timecardDay.getMinimumCallHours();
 			timecardDay.getMinimumCallHours();
 		}
-		
+
+		if (dailyMaxHours.compareTo(timecardDay.getStateMinimumCallHours()) < 0) {
+			dailyMaxHours = timecardDay.getStateMinimumCallHours();
+			timecardDay.setIsStateMinCallHours(1);
+		}
+
 		BigDecimal paidHours = BigDecimal.ZERO;
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
@@ -1025,7 +1030,14 @@ public class HtgServiceImpl implements HtgService
 				punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
 				
 				modifiedPunchList.add(punchData);
-
+				if(timecardDay.getIsStateMinCallHours()==1) {
+					try{
+						tch.getMessageList().add(new MessageDto(0, "The hours entered on " + sdfShort.format(sdf.parse(timecardDay.getGridDate()))+ " do not meet state requirements for minimum call hours, and have been adjusted to meet those requirements. Please contact CAPS with any questions. Thank you." ));
+						timecardDay.setIsStateMinCallHours(0);
+					} catch(Exception e) {
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					}
+				}
 				// If not actual work, don't allocate through OT rule
 				// Check whether worked hours + punch time fit into the OT Grid row.,
 				if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
@@ -1364,7 +1376,9 @@ public class HtgServiceImpl implements HtgService
 	}
 	private List<HtgDayPunchData> applyCdRule(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		Date gDate = null;
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -1375,8 +1389,7 @@ public class HtgServiceImpl implements HtgService
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		Date gDate = null;
-		try {
+	
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
@@ -1515,6 +1528,7 @@ public class HtgServiceImpl implements HtgService
 	private List<HtgDayPunchData> calculatedCd(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
@@ -1529,7 +1543,7 @@ public class HtgServiceImpl implements HtgService
 		HtgDayPunchData punchData = punchList.get(0);
 		
 		htgDetails.setCdPayHours(BigDecimal.ZERO);
-		try {
+		
 		if (StringUtils.isBlank(payCode) || STR_NONE.equalsIgnoreCase(payCode)) {
 			if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) {
 				BigDecimal origPunchTime = punchData.getPunchTime();
@@ -1959,7 +1973,7 @@ public class HtgServiceImpl implements HtgService
 					if (isApplyMp) {
 						// Calculate meal penalty
 						occuredMealPenalities = mealDetailIndex==0 ? tcd.getMeal1Units() : tcd.getMeal2Units();
-						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
 						totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 						/*if(mealDetailIndex==0){
 							totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
@@ -2135,6 +2149,9 @@ public class HtgServiceImpl implements HtgService
 				
 				//totalWeeklyMPs = tcd.getMeal1Units()+tcd.getMeal2Units();
 				occuredMealPenalities = totalWeeklyMPs;
+				if (!tch.getTimecardType().equals("1DSAG")) {
+				    isSecondHalfMP = 1;
+				}
 				mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
 				totalWeeklyMPs = tch.getTotalWeeklyMPs();
 				/*if(mealDetailIndex==0){
@@ -2164,20 +2181,42 @@ public class HtgServiceImpl implements HtgService
 		int isWeeklyMeal1DetailsSet=0, isWeeklyMeal2DetailsSet=0, isWeeklyMeal3DetailsSet=0;
 		
 		BigDecimal weeklyMps = new BigDecimal(totalWeeklyMPs+1);
+		BigDecimal excess = BigDecimal.ZERO;
+		BigDecimal currentTime = BigDecimal.ZERO;
 		if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0) {
 			mealDetail = weeklyRuleDetails.get(2);
+			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
+			if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+		               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {				
+				currentTime = runningTime.subtract(excess);
+			}
 			isWeeklyMeal3DetailsSet=1;
 		}else if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0){
 			mealDetail = weeklyRuleDetails.get(1);
+			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
+			if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+		               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {				
+				currentTime = runningTime.subtract(excess);
+			}
 			isWeeklyMeal2DetailsSet=1;
 		}else if (totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0) {
 			mealDetail = weeklyRuleDetails.get(0);
+			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
+            if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {            	
+				currentTime = runningTime.subtract(excess);
+			}
 			isWeeklyMeal1DetailsSet=1;
 		}else {
 			mealDetail = dailyRuleDetails.get(mealDetailIndex);
+			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+			currentTime = runningTime.subtract(excess);
 		}
 		
 		// Calculate meal penalties based on MP rule.
@@ -2195,8 +2234,8 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal interval = new BigDecimal(mpRule.getIntervalMinutes()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 		BigDecimal interval2 = new BigDecimal(mpRule.getIntervalMinutes2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-		BigDecimal excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
-		BigDecimal currentTime = runningTime.subtract(excess);
+	//	excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+	//	currentTime = runningTime.subtract(excess);
 		BigDecimal invadedTime = excess;
 		int k = 0;
 		boolean isFirstInterval = true;
@@ -2226,7 +2265,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
@@ -2240,7 +2279,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal2UsedInterals=0;
 					k = 0;
@@ -2254,7 +2293,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					currentTime = runningTime.subtract(excess);
+					currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
@@ -2389,8 +2428,13 @@ public class HtgServiceImpl implements HtgService
 		
 		if (otRule.getOtRuleMultiplierDetailList() != null && !otRule.getOtRuleMultiplierDetailList().isEmpty()) {
 			for (OtRuleMultiplierDetailDto otMultipler : otRule.getOtRuleMultiplierDetailList()) {
+				BigDecimal goldTime = otRule.getGoldTimeAfterHours();				
 				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) < 0) {
-					return otMultipler.getRuleMultiplier();
+					if(currentRunningTime.compareTo(goldTime) < 0) {
+						return otMultipler.getRuleMultiplier();
+					}else {
+						return otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
+					}
 				}
 			}
 		}
@@ -3234,6 +3278,7 @@ public class HtgServiceImpl implements HtgService
 	private List<HtgDayPunchData> applyOtRule(CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule, HtgCdRule cdRule,  List<HtgDayPunchData> punchList,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
 		logHtg.setHeaderId(htgLog.get(htgLog.keySet().toArray()[0]).getHeaderId());
@@ -3252,7 +3297,7 @@ public class HtgServiceImpl implements HtgService
 		
 		List<OtRuleMultiplierDetailDto> otRuleDetailMultipliers = otRule.getOtRuleMultiplierDetailList();
 		// Check for Gold time
-		try {
+		
 		if (crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
 				&& otRule.getIsGoldOnElapsed() == 1
 				&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
@@ -4242,71 +4287,70 @@ public class HtgServiceImpl implements HtgService
 				paidHours = paidHours.add(punchData.getPunchTime());
 			}
 		}
-		    HtgDayPunchData lastPunchData = modifiedPunchList.get(modifiedPunchList.size() - 1);
-			HtgDayPunchData htgDayPunchData = new HtgDayPunchData();
-			htgDayPunchData.setStartTime(lastPunchData.getEndTime());
-			htgDayPunchData.setEndTime(lastPunchData.getEndTime().add(timecardDay.getSickOrVacationHours().subtract(paidHours)));
-			htgDayPunchData.setIsWeeklyOt(lastPunchData.getIsWeeklyOt());
-			htgDayPunchData.setPunchTime(timecardDay.getSickOrVacationHours());
-			htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
-			htgDayPunchData.setIsGuaranteedWork(1);
-			htgDayPunchData.setIsTravel(TC_STATUS_TRAVEL.equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
+		HtgDayPunchData lastPunchData = modifiedPunchList.get(modifiedPunchList.size() - 1);
+		HtgDayPunchData htgDayPunchData = new HtgDayPunchData();
+		htgDayPunchData.setStartTime(lastPunchData.getEndTime());
+		htgDayPunchData.setEndTime(lastPunchData.getEndTime().add(timecardDay.getSickOrVacationHours().subtract(paidHours)));
+		htgDayPunchData.setIsWeeklyOt(lastPunchData.getIsWeeklyOt());
+		htgDayPunchData.setPunchTime(timecardDay.getSickOrVacationHours());
+		htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+		htgDayPunchData.setIsGuaranteedWork(1);
+		htgDayPunchData.setIsTravel(TC_STATUS_TRAVEL.equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
+		if (htgDetails != null && htgDetails.getOtRules() !=  null && !htgDetails.getOtRules().isEmpty()) {
+			HtgOtRule otRule = htgDetails.getOtRules().get(timecardDay.getGridDate());
+			if (otRule != null) {
+				int i = otRule.getCurrentIndicator();
+				List<OtRuleMultiplierDetailDto> otRuleDetailMultipliers = otRule.getOtRuleMultiplierDetailList();
+				OtRuleMultiplierDetailDto otRuleMultiplier = otRuleDetailMultipliers.get(i);
+				BigDecimal hoursWorked = paidHours;
+				BigDecimal standByHours = timecardDay.getSickOrVacationHours();
+				while (standByHours.compareTo(new BigDecimal("0.00")) != 0) {
+					HtgDayPunchData punchData = new HtgDayPunchData();
 
-			
-			HtgOtRule otRule =  htgDetails.getOtRules().get(timecardDay.getGridDate());
-			int i = otRule.getCurrentIndicator();
-			List<OtRuleMultiplierDetailDto> otRuleDetailMultipliers = otRule.getOtRuleMultiplierDetailList();
-			OtRuleMultiplierDetailDto otRuleMultiplier = otRuleDetailMultipliers.get(i);
-			
-			
-			
-			BigDecimal hoursWorked = paidHours;
-			BigDecimal standByHours = timecardDay.getSickOrVacationHours();
-			while (standByHours.compareTo(new BigDecimal("0.00"))!=0) {
-				HtgDayPunchData punchData = new HtgDayPunchData();
-				
-				punchData.setPunchType(htgDayPunchData.getPunchType());
-				punchData.setStartTime(htgDayPunchData.getStartTime());
-				punchData.setEndTime(htgDayPunchData.getEndTime());
-				punchData.setIsActualWork(htgDayPunchData.getIsActualWork());
-				punchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
-				punchData.setIsWeeklyOt(htgDayPunchData.getIsWeeklyOt());
-				punchData.setIsTravel(htgDayPunchData.getIsTravel());
-				punchData.setIsOnGoldTime(0);
-				punchData.setIsCalculated(1);
-				punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());				
-				punchData.setStandBy(1);
-				modifiedPunchList.add(punchData);
+					punchData.setPunchType(htgDayPunchData.getPunchType());
+					punchData.setStartTime(htgDayPunchData.getStartTime());
+					punchData.setEndTime(htgDayPunchData.getEndTime());
+					punchData.setIsActualWork(htgDayPunchData.getIsActualWork());
+					punchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+					punchData.setIsWeeklyOt(htgDayPunchData.getIsWeeklyOt());
+					punchData.setIsTravel(htgDayPunchData.getIsTravel());
+					punchData.setIsOnGoldTime(0);
+					punchData.setIsCalculated(1);
+					punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
+					punchData.setStandBy(1);
+					modifiedPunchList.add(punchData);
 
-				// If not actual work, don't allocate through OT rule
-				// Check whether worked hours + punch time fit into the OT Grid row.,
-				if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
-					// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
-					hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
-					punchData.setPunchTime(htgDayPunchData.getPunchTime());
+					// If not actual work, don't allocate through OT rule
+					// Check whether worked hours + punch time fit into the OT Grid row.,
+					if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
+						// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+						hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
+						punchData.setPunchTime(htgDayPunchData.getPunchTime());
 
-					// Mark punch data as completed
-					htgDayPunchData.setPunchTime(BigDecimal.ZERO);
-					standByHours = standByHours.subtract(punchData.getPunchTime());
-					break;
-				} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
-					// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
-					BigDecimal temp = otRuleMultiplier.getRuleHours().subtract(hoursWorked);
-					punchData.setPunchTime(temp);						
-					punchData.setEndTime(punchData.getStartTime().add(temp));
-					standByHours = standByHours.subtract(temp);
-					// Remove partial allocated hours from punch data and continue to iterate through next OT rule grid.
-					htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));
-					htgDayPunchData.setStartTime(htgDayPunchData.getStartTime().add(temp));
-					hoursWorked = hoursWorked.add(temp);
-					
-					// Load next OT rule grid details
-					otRuleMultiplier = otRuleDetailMultipliers.get(++i);
-					otRule.setCurrentIndicator(i);
-				} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0 ) {
-					otRuleMultiplier = otRuleDetailMultipliers.get(++i);
-					otRule.setCurrentIndicator(i);
+						// Mark punch data as completed
+						htgDayPunchData.setPunchTime(BigDecimal.ZERO);
+						standByHours = standByHours.subtract(punchData.getPunchTime());
+						break;
+					} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
+						// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+						BigDecimal temp = otRuleMultiplier.getRuleHours().subtract(hoursWorked);
+						punchData.setPunchTime(temp);
+						punchData.setEndTime(punchData.getStartTime().add(temp));
+						standByHours = standByHours.subtract(temp);
+						// Remove partial allocated hours from punch data and continue to iterate through next OT rule grid.
+						htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));
+						htgDayPunchData.setStartTime(htgDayPunchData.getStartTime().add(temp));
+						hoursWorked = hoursWorked.add(temp);
+
+						// Load next OT rule grid details
+						otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+						otRule.setCurrentIndicator(i);
+					} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0) {
+						otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+						otRule.setCurrentIndicator(i);
+					}
 				}
 			}
+		}
 	}	
 }

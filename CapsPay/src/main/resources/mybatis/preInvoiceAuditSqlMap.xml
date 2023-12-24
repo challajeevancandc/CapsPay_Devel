@@ -255,4 +255,16 @@
 		EXEC Capspay.get_Invoice_Group_Totals_By_Report #{invoiceGroupId}, #{updateUser}
 	</select>
 
+	<select id="getInvoiceGroupFinalizeStatusByBatchId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT ISNULL(ig.Is_Finalized,0) as isFinalized
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+		INNER JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
+		ON inv.Invoice_Id = pb.Invoice_Id
+			and inv.Is_Deleted = 0
+		INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+			and ig.Is_Deleted = 0
+		WHERE pb.Batch_Id = #{batchId}
+		AND pb.Is_Deleted = 0;
+	</select>
+
 </mapper>

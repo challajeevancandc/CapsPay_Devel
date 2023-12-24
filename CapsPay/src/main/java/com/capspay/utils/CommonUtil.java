@@ -36,6 +36,8 @@ import com.jcraft.jsch.SftpException;
 public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
     public static final ObjectMapper mapper = new ObjectMapper();
+    public static final Exception invalidParams=new Exception("Invalid request parameters");
+	
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
 		str = (str == "undefined" || str == "null") ? "" : str;
@@ -308,26 +310,37 @@ public class CommonUtil {
 		return errorSSNText;
 	}
 	
-	public static boolean beforeAndAfterDateCheck (String givenDate, Integer after, Integer before){
+	public static boolean beforeAndAfterDateCheck (String givenDate, Integer dateDifference, String compareDifference){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		Date givenDt = null;
+		Boolean value = false;
+		Date givenDt = null, checkDiffDate = null, todaysDate = new Date();
 		try {
 			givenDt = sdf.parse(givenDate);
-			Calendar cal = Calendar.getInstance();								
-			cal.add(Calendar.DATE, after);
-	        Date afterDate = cal.getTime();	
-	        Calendar cal1 = Calendar.getInstance();
-	        cal1.add(Calendar.DATE, -before);
-	        Date beforeDate = cal1.getTime();        
-			if(givenDt.after(afterDate) || givenDt.before(beforeDate)){
-				return false;
-			}else {
-				return true;
+			Calendar cal = Calendar.getInstance();
+			if(compareDifference.equalsIgnoreCase("Month")){
+				cal.add(Calendar.MONTH, dateDifference);
+				checkDiffDate = cal.getTime();
+			}else if(compareDifference.equalsIgnoreCase("Date")){
+				cal.add(Calendar.DATE, dateDifference);
+				checkDiffDate = cal.getTime();
 			}
+			if(givenDt.after(todaysDate)) {
+				if(givenDt.after(checkDiffDate)){
+					value = false;
+				}else {
+					value = true;
+				}
+			}else if(givenDt.before(todaysDate)) {
+				if(givenDt.before(checkDiffDate)) {
+					value = false;
+				}else {
+					value = true;
+				}
+			}
+			return value;
 		} catch (ParseException e) {
 			// TODO Auto-generated catch block
-			return false;
+			return value;
 		}		
 	}
-	
 }

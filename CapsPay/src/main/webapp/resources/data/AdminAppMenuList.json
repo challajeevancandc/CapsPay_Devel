@@ -121,7 +121,8 @@
 	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workzone',securableName : "SuWorkZone", categoryName : 'system-category'},
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatus',securableName : "SuWorkStatus", categoryName : 'system-category'},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemapping',securableName : "SuGrossMapping", categoryName : 'system-category'},
-	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category'}
+	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category'},
+	{'text':"States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstates',securableName : "", categoryName : 'system-category'}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'report-category',

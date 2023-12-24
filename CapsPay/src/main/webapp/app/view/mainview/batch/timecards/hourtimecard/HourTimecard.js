@@ -1041,7 +1041,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 			}, {
 				text : 'Meal Penalty',
 				dataIndex : 'isMealCon',// 'isMealPenalty',
-				width : 140
+				width : 140,
+				hidden : true,
+				reference : 'mealPenalty'
 			},{
 				text : 'CPJN',
 				dataIndex : 'productionJobNumberDescription',
@@ -1236,6 +1238,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 			}, {
 				xtype : 'button',
 				reference : 'taxOverrideButton',
+				hidden : true,
 				text : 'Tax Override',
 				handler : 'onTaxOverrideBtnClick'
 			},{

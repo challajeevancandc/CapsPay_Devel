@@ -10,7 +10,8 @@ public class TaxOverrideAmountDto {
 	private Integer tcTaxOverrideId;
 	private Integer taxTypeId;
 	private String taxType;
-	private BigDecimal taxOverrideAmount;	
+	private BigDecimal taxOverrideAmount;
+	private Integer workPeriod;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -53,5 +54,11 @@ public class TaxOverrideAmountDto {
 	}
 	public void setTaxOverrideAmount(BigDecimal taxOverrideAmount) {
 		this.taxOverrideAmount = taxOverrideAmount;
-	}	
+	}
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
+	}
 }

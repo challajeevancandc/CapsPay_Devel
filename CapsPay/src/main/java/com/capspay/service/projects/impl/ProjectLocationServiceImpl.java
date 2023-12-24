@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.amazonaws.services.guardduty.model.AwsApiCallAction;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -402,10 +403,24 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState())))  {
 			message= message+(message.length()>0? " | ": "" )+"State cannot be null/empty";
 		}
+		if(CommonUtil.nullCheck(projectLocation.getState()).length()>2){
+			message= message+(message.length()>0? " | ": "" )+"State cannot be more than 2 characters";
+		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
 			message= message+(message.length()>0? " | ": "" )+"Country cannot be null/empty";
 		}
-
+		if(CommonUtil.nullCheck(projectLocation.getCountry()).length()>2) {
+			message = message + (message.length() > 0 ? " | " : "") + "Country cannot be more than 2 characters";
+		}
+		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length()>20){
+			message= message+(message.length()>0? " | ": "" )+"City cannot be more than 20 characters";
+		}
+		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length()>40){
+			message= message+(message.length()>0? " | ": "" )+"Address1 cannot be more than 40 characters";
+		}
+		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length()>6){
+			message= message+(message.length()>0? " | ": "" )+"Zip cannot be more than 6 characters";
+		}
 		return message;
 	}
 }

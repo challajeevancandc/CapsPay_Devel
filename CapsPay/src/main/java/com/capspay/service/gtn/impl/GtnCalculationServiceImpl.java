@@ -1234,7 +1234,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
 		//logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Invoice Group Id "+invoiceGroupId, "Status"+status,null);
+		commonDao.saveAPILog(methodName,"updateInvoiceStatus", "Update Invoice Group Id "+invoiceGroupId+" with Status"+status,null);
 		try {
 			gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
 		}catch(Exception e) {
@@ -1452,33 +1452,34 @@ import com.symmetry.ste.FederalFilingStatus;
 		List<TaxOverrideAmountDto> taxOverrideList = gtnData.getTaxOverrideAmountList();
 		for (GtnCalculatedTaxData eorTaxList : calculatedTaxes) {
 			for(TaxOverrideAmountDto taxOverrideAmount : taxOverrideList) {
-				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO) {
+				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO.setScale(2)) {
 					if(CommonUtil.nullCheck(taxOverrideAmount.getTcTaxOverrideId()) != 0) {
 						TaxOverride taxOverrideTable = null;
 						taxOverrideTable = commonDao.getEntityById(TaxOverride.class, taxOverrideAmount.getTcTaxOverrideId());
-						taxOverrideTable.setCalculatedTax(eorTaxList.getTaxAmount());
+						taxOverrideTable.setGtnTaxAmount(eorTaxList.getTaxAmount()); 
 						try {
 							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
 						} catch (Exception e) {
 							// TODO Auto-generated catch block
 							e.printStackTrace();
 						}
-					}
-					eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
+					}					
 					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
-						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) > 0) {
+						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {
 							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
-							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Pennsylvania State Tax was not overriden");
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+"SSN: " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - Pennsylvania State Tax was not overriden");
 						}
 					} else if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("36-000-975772-CITY-000")) {
-						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) > 0) {
+						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {
 							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
-							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "New York City Tax was not overriden");
+							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+"SSN: " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - New York City Tax was not overriden");
 						}
+					} else {
+						eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 					}					
 				}				
 			}			

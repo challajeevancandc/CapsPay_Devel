@@ -411,8 +411,9 @@ public class ProjectDaoImpl implements ProjectDao {
 		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 	@Override
-	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
+	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
 		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", searchProjectEmployeeDto.getClientId());
 		param.put("projectId", searchProjectEmployeeDto.getProjectId());
 		param.put("firstName", searchProjectEmployeeDto.getFirstName());
 		param.put("lastName", searchProjectEmployeeDto.getLastName());
@@ -443,5 +444,23 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
 		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
+	}
+
+	@Override
+	public void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception{
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("updateUser",updateUser);
+		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
+	}
+
+	@Override
+	public Map<String, Object> getClientDetailsByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
+	}
+
+	@Override
+	public String getContractTypeByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
 	}
 }

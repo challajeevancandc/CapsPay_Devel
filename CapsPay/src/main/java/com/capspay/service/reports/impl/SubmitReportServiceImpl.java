@@ -251,6 +251,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
+		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
+		try {
+			paramsComboDtoList = this.submitReportDao.populateReportParam(reportId, searchValue, parameterId, eorId);
+		} catch (BeansException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return paramsComboDtoList;
+	}
 
 	public Collection<ReportComboDto> getChildReportsRecursively(int reportId, Map<String, String> parameters) {
 		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();
@@ -652,6 +664,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			parameters.put("pReportId","10");
 		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 			parameters.put("pReportId","11");
+		}else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+			parameters.put("pReportId","12");
 		}
 
 		// Default fileExt is PDF
@@ -732,13 +746,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				if (parameterValue == null) {
 					// fillParams.put(param.getName(),null);
-					logger.info("null, -- " + parameter.getName());
 					continue;
 				} else if (parameter.getValueClass().equals(String.class)) {
 					
 					filledParametersMap.put(parameter.getName(), parameterValue);
-					logger.info(parameterValue + ", -- " + parameter.getName());
-				} else { 
+					} else { 
 					if (parameter.getValueClass().toString().contains("java.util.Date") && parameter.getValueClass().toString().length() < 23) {
 						parameterValue = parameterValue + " 00:00:00.000";
 					}
@@ -2607,6 +2619,8 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 											parameters.put("pReportId","10");
 										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
+										}else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+											parameters.put("pReportId","12");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -2790,6 +2804,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		parameters.put("pIsGTN", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
+		if(parameters.get("pIsGTN").equalsIgnoreCase("true") && parameters.get("pAggregateBy")==null) {
+			parameters.put("pAggregateBy", "Invoice");
+		}
 		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
 		// This is an intermediate file not visible to the user so override the
 		// default setting
@@ -2833,9 +2850,20 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				} else if (param.getValueClass().equals(String.class)) {
 					fillParams.put(param.getName(), value);
 				} else {
+					if(reportName.equalsIgnoreCase("Monthly Union Report")) {
+						if(param.getName().equalsIgnoreCase("pShowAdjustment")) {
+							if("true".equalsIgnoreCase(value.trim())) {
+								value="1";
+							}else {
+								value="0";
+						}
+					}
+						
+				}
 					fillParams.put(param.getName(), ReportUtil.typeParameter(param.getValueClass(), param.getName(), value));
 				}
-			}
+			
+		}
 
 			logger.debug("Jasper started for " + reportName);
 			

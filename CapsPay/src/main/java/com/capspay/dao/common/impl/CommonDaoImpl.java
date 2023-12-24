@@ -1,6 +1,5 @@
 package com.capspay.dao.common.impl;
 
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -20,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -214,27 +212,29 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		}
 		
 	}
+	
 	@Override
-	public Map<String,Object> validateToken(String appName,Byte appId) {
-		List<String>	tokenAndHours=null;
+	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
+		ExternalAppProperties tokenDetails=new ExternalAppProperties();
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
-		params.put("appId", appId);	
-		Map<String,Object> params2 = new HashMap<String, Object>();
-		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
-		return params2;
+		params.put("appId", appId);
+		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
+		return tokenDetails;
 	}
-	
+	  
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	  public void updateToken(String appName,Byte appId,String token,Long propertyId) { ExternalAppProperties tokenDetails=new
-	  ExternalAppProperties(); Byte b=0; tokenDetails.setExternalAppName(appName);
-	  tokenDetails.setExternalAppPropertyId(propertyId);
-	  tokenDetails.setExternalAppID(appId);
-	  tokenDetails.setPropertyName("Token"); tokenDetails.setPropertyValue(token);
-	  tokenDetails.setIsDeleted(b); tokenDetails.setUpdatedByDATETIME(new Timestamp(System.currentTimeMillis()));
-	  
-	  tokenDetails= entityManager.merge(tokenDetails); }
-	  
-	
+	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
+		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+		tokenDetails.setExternalAppPropertyId(propertyID);
+		tokenDetails.setExternalAppName(appName);
+		tokenDetails.setPropertyName("Token");
+		tokenDetails.setPropertyValue(token);
+		tokenDetails.setIsDeleted((byte)0);
+		tokenDetails.setExternalAppID(appId);
+		tokenDetails.setExpiryDateTime(expiryDateTime);
+        tokenDetails.setRequestedBy(requestedBy);
+		tokenDetails= entityManager.merge(tokenDetails);
+	}
 }

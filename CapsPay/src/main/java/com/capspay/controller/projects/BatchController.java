@@ -3,6 +3,7 @@ package com.capspay.controller.projects;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.RandomStringUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -243,7 +245,7 @@ public class BatchController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
-		String fileName=file.getOriginalFilename();
+		String fileName=URLEncoder.encode(file.getOriginalFilename());
 		/*
 		 * File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH")
 		 * +file.getOriginalFilename()); resultFile.createNewFile(); FileOutputStream
@@ -251,20 +253,18 @@ public class BatchController extends ErrorHandlingController {
 		 * fos.close();
 		 */
 		try {	
-			String params=batchId+"";
-			String jobType="PRBKP";
+			String params= StringEscapeUtils.escapeHtml(batchId+"");
+			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
 			
 			
 		Integer fileInputId = timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
-			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
+			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
+			String token=URLEncoder.encode(ar.getAccessToken());
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
-			String token=ar.getAccessToken();
-			if(!"".equals(CommonUtil.nullCheck(token))) {
-				commonDao.saveScheduleJobLog(params, jobType, "Before uploading PRBKP  in FMS  - "+token.substring(0,10));
-			}
+			
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
@@ -277,13 +277,13 @@ public class BatchController extends ErrorHandlingController {
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
-			fileDataVO.setFileName(fileName);
+			fileDataVO.setFileName(URLEncoder.encode(fileName));
 			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
-			fileDataVO.setClientName(uploadBatchFMSDto.getClientName());
+			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
+			fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
 			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
@@ -301,7 +301,7 @@ public class BatchController extends ErrorHandlingController {
 			}
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload",jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

@@ -29,6 +29,7 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
+import com.capspay.model.client.ClientEmployee;
 
 public interface EorEmployeeService {
 

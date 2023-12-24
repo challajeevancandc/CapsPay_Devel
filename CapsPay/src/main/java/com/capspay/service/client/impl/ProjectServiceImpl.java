@@ -1,16 +1,13 @@
 package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import java.time.LocalDate;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -39,6 +36,7 @@ import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
@@ -46,6 +44,8 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
+import com.capspay.model.security.User;
+import com.capspay.model.security.UserRolesMapping;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -74,11 +74,6 @@ import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibm.icu.util.Calendar;
-import com.capspay.dto.combo.BatchHeaderComboDto;
-import com.capspay.dto.combo.LocationComboDto;
-import com.capspay.dto.combo.LookupComboDto;
-import com.capspay.model.security.User;
-import com.capspay.service.common.*;
 
 @Service(value = "projectService")
 @Transactional
@@ -288,7 +283,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getProductLineId() == null || projectDto.getProductLineId() == 0) {
 				projectDto.setProductLineId(null);
 			}	
-			if (projectDto.getPayFrequency()=="" || projectDto.getPayFrequency()==null ) {
+			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency()==null ) {
 							projectDto.setPayFrequency(null);
 			}				
 			// Checks for dulpicate projects
@@ -408,7 +403,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
-						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
+						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList()) && ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
 							BeanUtils.copyProperties(projectDto, project,"contactEmail","contactName","contactPhone");
 							}else {
 							BeanUtils.copyProperties(projectDto, project);								
@@ -750,7 +745,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception{
-		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus");
+		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus for project id : "+projectDto.getProjectId());
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
@@ -779,7 +774,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 				} else {
 					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
-								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation");
+								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
 			}
@@ -788,7 +783,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
-						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
+						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP for project id : "+projectDto.getProjectId());
 						Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
 						assessmentTypeMap.put(1, 4);
 						assessmentTypeMap.put(2, 5);
@@ -799,43 +794,47 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 						
 						responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+						logger.info("updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId());
+
 						ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 						ipcpProjectDto.setProjectAssessmentType(assesmentType);
 						
 						if(responseDto.getResult().getIsSuccess()) {
 							ipcpProjectDto.setId(responseDto.getResult().getProjectId());
 							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-							logger.info(projectDto.getProjectId()+" - White Listing on IPCP completed");
+							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
 						}else {
-							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
+							if (responseDto != null && responseDto.getResult() != null) {
+								logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResult().getResponseMessage());
+							}
 							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-								logger.info("Error contacting ipcp for whitelisting");
+								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
 							}
 						}
 							
 					}
 				}else {
 					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) == 1 && projectInfo.getIsIpcpFolderCreated() == 0 ) {
-						throw new Exception("Client is not Enabled for Automation");
+						throw new Exception("Client is not Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
 			}
 			
 		}else {
-			logger.info("Studio Plus Properties are not configured");
+			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
 		}
 		
 		return projectDto;
 	}
 	
 	IpcpResponseDto updateOnboardingDetailsToIpcp(IpcpProjectDto ipcpProjectDto) throws Exception {
-		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
-		AuthResponse auth = timecardService.authenticate();
+		logger.info("ProjectServiceImpl --> sendBatchTimecardsToIpcp - Entered for project id : "+ipcpProjectDto.getProjectNumber());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		AuthResponse auth = timecardService.authenticate("updateOnboardingDetailsToIpcp");
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.UPDATE_PROJECT_WHITELISTING_ON_IPCP; 
 		IpcpResponseDto responseDetails=null;
 		String jsonStr="";
 		ObjectMapper objectMapper=CommonUtil.mapper;
-		int result=0;
 		try {
 			CloseableHttpClient client = HttpClients.createDefault();
 			HttpPost httpPost = new HttpPost(url);
@@ -848,8 +847,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			jsonObj.put("projectDto", new JSONObject(jsonStr));
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
 			//System.out.println(jsonObj.toString());
-            CloseableHttpResponse response = client.execute(httpPost);
-			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+            CloseableHttpResponse response = client.execute(httpPost);			
+			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
+			//responseDetails.setResponse(response);
+			logger.info("status for project id : "+ipcpProjectDto.getProjectNumber()+"  is -" +response.getStatusLine().getStatusCode());
+
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -860,9 +862,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
-			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp\n" + e.getMessage());
-					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog("getPreSignedURLByFileID", "Exception", "Error occurred in API : updateOnboardingDetailsToIpcp :"+ e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),"");
+			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp for project id : "+ipcpProjectDto.getProjectNumber() +"\n"+ e.getMessage());
+
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName()+" for project id : "+ipcpProjectDto.getProjectNumber()  + " :\n" + e.getMessage());
+
 			throw e;
 		}
 	}
@@ -871,532 +876,497 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName,projectDto.getSource(), "Project Validations ", projectDto.getUpdateUser().toString());
 		try {
-		String message = ApplicationConstants.EMPTY_STRING;
-		Integer activeProjectAvaliable = 0;
-		Integer inactiveProjectAvaliable = 0;
-		if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))){
-		projectDto.setIsActive(1);
-		}
-		projectDto.setJobNumber(CommonUtil.nullCheck(projectDto.getJobNumber()));
-		//project deactivation
-				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
-					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
-					if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {	
-						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
-						return message="Deactivated";
-					}
-					else {return message = "Project not Avaliable";}
-									}
-				
-		//project reactivation
-				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
-					inactiveProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
-					if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
-						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
-						return message="Reactivated";
-					}
-					//else {return message = "Project not Avaliable";}
+			String message = ApplicationConstants.EMPTY_STRING;
+			Integer activeProjectAvaliable = 0;
+			Integer inactiveProjectAvaliable = 0;
+			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))){
+				projectDto.setIsActive(1);
+			}
+			projectDto.setJobNumber(CommonUtil.nullCheck(projectDto.getJobNumber()));
+			//project deactivation
+			if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
+				activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
+				if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {
+					projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
+					return message="Deactivated";
 				}
-				//estimate wrap date validation 
-				if(!"".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
-					try {	
-						DateUtil.parseDate(projectDto.getEstimatedWrapDate());
-						}catch(Exception e) {
-						message += message.length()>0 ? " | EstimatedWrapDate should be in 'yyyy-MM-dd' format" : "EstimatedWrapDate should be in 'yyyy-MM-dd' format" ;
-						return message;
-						}
-					
-				}else
-				if("".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
-					 Calendar cal = Calendar.getInstance();  
-				      cal.add(Calendar.MONTH, 6);  
-				      Date projectWrapDate = cal.getTime();  				      			     
-				      projectDto.setEstimatedWrapDate(projectWrapDate+"");
+				else {return message = "Project not Avaliable";}
+			}
+
+			//project reactivation
+			if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
+				inactiveProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
+				if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
+					projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
+					return message="Reactivated";
 				}
-		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
-			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project" : "'isActive' can not be '0' while creating a new project" ;
-			
-		}
-		if(CommonUtil.nullCheck(projectDto.getClientId())==0 && CommonUtil.nullCheck(projectDto.getProjectId())!=0){
-			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
-		}
-		if(StringUtils.isNotBlank (projectDto.getDescription())&& CommonUtil.nullCheck(projectDto.getDescription().length())>255){
-			message += message.length()>0 ? " | 'Description'can not exceed 255 characters." : "'Description'can not exceed 255 characters." ;
-		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
-			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
-		}else if(projectDto.getProjectName().length()>=46) {
-			message += message.length()>0 ? " | 'ProjectName' can not exceed 45 characters." : "'ProjectName' can not exceed 45 characters." ;
-		}
-		if(projectDto.getJobNumber().length()>=21) {
-			message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
-		}else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
-			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" ;
-		}
-		if(projectDto.getIsTaxIncentiveProject()==null){
-			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
-		}
-		Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId(),projectDto.getProjectId());
-		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0 || CommonUtil.nullCheck(contractTypeExist)==0){
-			message += message.length()>0 ? " | Provide valid Contract Type Id." : "Provide valid Contract Type Id." ;
-		}
-		if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
-			Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
-			if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
-				projectDto.setPrevContractTypeId(contractTypeId);
-				projectDto.setIsLatestContractType(1);
-			}else {
+				//else {return message = "Project not Avaliable";}
+			}
+			//estimate wrap date validation
+			if(!"".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
+				try {
+					DateUtil.parseDate(projectDto.getEstimatedWrapDate());
+				}catch(Exception e) {
+					message += message.length()>0 ? " | EstimatedWrapDate should be in 'yyyy-MM-dd' format" : "EstimatedWrapDate should be in 'yyyy-MM-dd' format" ;
+					return message;
+				}
+
+			}else
+			if("".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
+				Calendar cal = Calendar.getInstance();
+				cal.add(Calendar.MONTH, 6);
+				Date projectWrapDate = cal.getTime();
+				projectDto.setEstimatedWrapDate(projectWrapDate+"");
+			}
+			if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
+				message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project" : "'isActive' can not be '0' while creating a new project" ;
+
+			}
+			if(CommonUtil.nullCheck(projectDto.getClientId())==0 && CommonUtil.nullCheck(projectDto.getProjectId())!=0){
+				message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
+			}
+			if(StringUtils.isNotBlank (projectDto.getDescription())&& CommonUtil.nullCheck(projectDto.getDescription().length())>255){
+				message += message.length()>0 ? " | 'Description'can not exceed 255 characters." : "'Description'can not exceed 255 characters." ;
+			}
+			if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
+				message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
+			}else if(projectDto.getProjectName().length()>=46) {
+				message += message.length()>0 ? " | 'ProjectName' can not exceed 45 characters." : "'ProjectName' can not exceed 45 characters." ;
+			}
+			if(projectDto.getJobNumber().length()>=21) {
+				message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
+			}else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
+				message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" ;
+			}
+			if(projectDto.getIsTaxIncentiveProject()==null){
+				message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
+			}
+			Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId(),projectDto.getProjectId());
+			if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0 || CommonUtil.nullCheck(contractTypeExist)==0){
+				message += message.length()>0 ? " | Provide valid Contract Type Id." : "Provide valid Contract Type Id." ;
+			}
+			if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
+				Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
+				if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
+					projectDto.setPrevContractTypeId(contractTypeId);
+					projectDto.setIsLatestContractType(1);
+				}else {
+					projectDto.setIsLatestContractType(0);
+				}
+			}else{
 				projectDto.setIsLatestContractType(0);
 			}
-		}else{
-			projectDto.setIsLatestContractType(0);
-		}
-		if(projectDto.getIsLatestContractType()== 1) {
-			Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
-			if(isSentToGL != null && isSentToGL == 1) {
-				message = "Cannot change project type and save Project - Batches are processed and sent to GL";
-				return message;	
+			if(projectDto.getIsLatestContractType()== 1) {
+				Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
+				if(isSentToGL != null && isSentToGL == 1) {
+					message = "Cannot change project type and save Project - Batches are processed and sent to GL";
+					return message;
+				}
 			}
-		}
-		
-		Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
-		if(CommonUtil.nullCheck(isClientAvaliable)!=1 && CommonUtil.nullCheck(projectDto.getProjectId())==0) {
-			message = "Provide Valid ClientId.";
-			return message;
-		}
-		
-		Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
-		if(isClientActive == null || isClientActive == 0) {
-			message = "Client is Inactive.";
-			return message;
-		}
-		
-		if(projectDto.getProjectLocationList() != null) {
-			if(projectDto.getProjectLocationList().size()>4) {
-				message = "Only 4 Project Locations are allowed.";
+
+			Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
+			if(CommonUtil.nullCheck(isClientAvaliable)!=1 && CommonUtil.nullCheck(projectDto.getProjectId())==0) {
+				message = "Provide Valid ClientId.";
 				return message;
-			}else if(projectDto.getProjectLocationList().size()<=0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+			}
+
+			Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
+			if(isClientActive == null || isClientActive == 0) {
+				message = "Client is Inactive.";
+				return message;
+			}
+
+			if(projectDto.getProjectLocationList() != null) {
+				if(projectDto.getProjectLocationList().size()>4) {
+					message = "Only 4 Project Locations are allowed.";
+					return message;
+				}else if(projectDto.getProjectLocationList().size()<=0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+					message = "'Project Location' Can not be empty/null.";
+					return message;
+				}
+
+			}else if(!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
 				message = "'Project Location' Can not be empty/null.";
 				return message;
 			}
-			
-		}else if(!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-			message = "'Project Location' Can not be empty/null.";
-			return message;
-		}
-		
-		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
-			if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null ){
+
+			if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+				if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null ){
 					message = "Project Coordinator' Can not be empty/null";
 					return message;
-			}
-			else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0  && ((projectDto.getProjectCoordinatorList() != null 
-					&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)){
+				}
+				else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0  && ((projectDto.getProjectCoordinatorList() != null
+						&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)){
 					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
-			else if(CommonUtil.nullCheck(projectDto.getProjectId()) != 0  &&((projectDto.getProjectCoordinatorList() != null 
-					&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)) {
-				message = "Only 2 Project Coordinators are allowed.";
-				return message;
-			}
-		}else {
-			
-			List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(projectDto.getClientId(), projectDto.getEorId(), projectDto.getContractTypeId());
-			
-			if(projectDto.getTrackingKeySetId()== null || projectDto.getTrackingKeySetId()==0) {
-				message = "'Tracking Key Set Id' Can not be empty/null";
-				return message;
+				else if(CommonUtil.nullCheck(projectDto.getProjectId()) != 0  &&((projectDto.getProjectCoordinatorList() != null
+						&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)) {
+					message = "Only 2 Project Coordinators are allowed.";
+					return message;
+				}
 			}else {
-				
-				List<LookupComboDto> trackingKeyLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getTrackingKeySetId()) 
-						&& e.getLookupName().equalsIgnoreCase("TRACKING_KEY")).collect(Collectors.toList());			
-				if(trackingKeyLookUpList.isEmpty()) {
-					message = "'Tracking Key Set Id' not valid";
+
+				List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(projectDto.getClientId(), projectDto.getEorId(), projectDto.getContractTypeId());
+
+				if(projectDto.getTrackingKeySetId()== null || projectDto.getTrackingKeySetId()==0) {
+					message = "'Tracking Key Set Id' Can not be empty/null";
 					return message;
+				}else {
+
+					List<LookupComboDto> trackingKeyLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getTrackingKeySetId())
+							&& e.getLookupName().equalsIgnoreCase("TRACKING_KEY")).collect(Collectors.toList());
+					if(trackingKeyLookUpList.isEmpty()) {
+						message = "'Tracking Key Set Id' not valid";
+						return message;
+					}
 				}
-			}
-			
-			if(projectDto.getReportGroupId()==null || projectDto.getReportGroupId()==0) {
-				message = "'Report Group Id' Can not be empty/null";
-				return message;
-			}else {
-				List<LookupComboDto> reportGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getReportGroupId())
-						&& e.getLookupName().equalsIgnoreCase("REPORT_GROUP")).collect(Collectors.toList());
-				if(reportGroupLookUpList.isEmpty()) {
-					message = "'Report Group Id' not valid";
+
+				if(projectDto.getReportGroupId()==null || projectDto.getReportGroupId()==0) {
+					message = "'Report Group Id' Can not be empty/null";
 					return message;
+				}else {
+					List<LookupComboDto> reportGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getReportGroupId())
+							&& e.getLookupName().equalsIgnoreCase("REPORT_GROUP")).collect(Collectors.toList());
+					if(reportGroupLookUpList.isEmpty()) {
+						message = "'Report Group Id' not valid";
+						return message;
+					}
 				}
-			}
-			
-			if(projectDto.getDepartmentId()==null || projectDto.getDepartmentId()== 0) {
-				message = "'Report Group Id' Can not be empty/null";
-				return message;
-			}else {
-				List<LookupComboDto> departmentLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDepartmentId())
-						&& e.getLookupName().equalsIgnoreCase("AM_DEPARTMENT")).collect(Collectors.toList());
-				if(departmentLookUpList.isEmpty()) {
-					message = "'Department Id' not valid";
+
+				if(projectDto.getDepartmentId()==null || projectDto.getDepartmentId()== 0) {
+					message = "'Report Group Id' Can not be empty/null";
 					return message;
+				}else {
+					List<LookupComboDto> departmentLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDepartmentId())
+							&& e.getLookupName().equalsIgnoreCase("AM_DEPARTMENT")).collect(Collectors.toList());
+					if(departmentLookUpList.isEmpty()) {
+						message = "'Department Id' not valid";
+						return message;
+					}
 				}
-			}
-			
-			if(projectDto.getBudgetTypeId() != null) {
-				//check correct id
-				List<LookupComboDto> budgetTypeLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getBudgetTypeId())
-						&& e.getLookupName().equalsIgnoreCase("BUDGET")).collect(Collectors.toList());
-				if(budgetTypeLookUpList.isEmpty()) {
-					message = "'Budget Type Id' not valid";
-					return message;
+
+				if(projectDto.getBudgetTypeId() != null) {
+					//check correct id
+					List<LookupComboDto> budgetTypeLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getBudgetTypeId())
+							&& e.getLookupName().equalsIgnoreCase("BUDGET")).collect(Collectors.toList());
+					if(budgetTypeLookUpList.isEmpty()) {
+						message = "'Budget Type Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getWcGroupId() != null) {
-				//check correct id
-				List<LookupComboDto> wcGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getWcGroupId())
-						&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
-				if(wcGroupLookUpList.isEmpty()) {
-					message = "'Wc Group Id' not valid";
-					return message;
+				if(projectDto.getWcGroupId() != null) {
+					//check correct id
+					List<LookupComboDto> wcGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getWcGroupId())
+							&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
+					if(wcGroupLookUpList.isEmpty()) {
+						message = "'Wc Group Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getClientProductionJobNumberId() != null) {
-				//check correct id
-				List<LookupComboDto> clientProductionJobNumberIdLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getClientProductionJobNumberId())
-						&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
-				if(clientProductionJobNumberIdLookUpList.isEmpty()) {
-					message = "'Client Production Job Number Id' not valid";
-					return message;
+				if(projectDto.getClientProductionJobNumberId() != null) {
+					//check correct id
+					List<LookupComboDto> clientProductionJobNumberIdLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getClientProductionJobNumberId())
+							&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
+					if(clientProductionJobNumberIdLookUpList.isEmpty()) {
+						message = "'Client Production Job Number Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getProjectCategoryId()!= null) {
-				//check correct id
-				List<LookupComboDto> projectCategoryLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectCategoryId())
-						&& e.getLookupName().equalsIgnoreCase("PROJECT_CATEGORY")).collect(Collectors.toList());
-				if(projectCategoryLookUpList.isEmpty()) {
-					message = "'Project Category Id' not valid";
-					return message;
+				if(projectDto.getProjectCategoryId()!= null) {
+					//check correct id
+					List<LookupComboDto> projectCategoryLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectCategoryId())
+							&& e.getLookupName().equalsIgnoreCase("PROJECT_CATEGORY")).collect(Collectors.toList());
+					if(projectCategoryLookUpList.isEmpty()) {
+						message = "'Project Category Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getHireLocationId() != null) {
-				//check correct id
-				List<LookupComboDto> hireLocationLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getHireLocationId())
-						&& e.getLookupName().equalsIgnoreCase("HIRE_LOCATION")).collect(Collectors.toList());
-				if(hireLocationLookUpList.isEmpty()) {
-					message = "'Hire Location Id' not valid";
-					return message;
+				if(projectDto.getHireLocationId() != null) {
+					//check correct id
+					List<LookupComboDto> hireLocationLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getHireLocationId())
+							&& e.getLookupName().equalsIgnoreCase("HIRE_LOCATION")).collect(Collectors.toList());
+					if(hireLocationLookUpList.isEmpty()) {
+						message = "'Hire Location Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(!"".equals(CommonUtil.nullCheck(projectDto.getCreditTerms()))) {
-				//check correct Name
-				List<LookupComboDto> creditTermsLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getCreditTerms())
-						&& e.getLookupName().equalsIgnoreCase("CLIENT_PAYMENT_TERMS")).collect(Collectors.toList());
-				if(creditTermsLookUpList.isEmpty()) {
-					message = "'Credit Terms' not valid";
-					return message;
+				if(!"".equals(CommonUtil.nullCheck(projectDto.getCreditTerms()))) {
+					//check correct Name
+					List<LookupComboDto> creditTermsLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getCreditTerms())
+							&& e.getLookupName().equalsIgnoreCase("CLIENT_PAYMENT_TERMS")).collect(Collectors.toList());
+					if(creditTermsLookUpList.isEmpty()) {
+						message = "'Credit Terms' not valid";
+						return message;
+					}
 				}
-			}
-			if(!"".equals(CommonUtil.nullCheck(projectDto.getDefaultWorkZone()))) {
-				//check correct Name
-				List<LookupComboDto> defaultWorkZoneLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getDefaultWorkZone())
-						&& e.getLookupName().equalsIgnoreCase("DEFAULT_WORK_ZONE")).collect(Collectors.toList());
-				if(defaultWorkZoneLookUpList.isEmpty()) {
-					message = "'Default Work Zone' not valid";
-					return message;
+				if(!"".equals(CommonUtil.nullCheck(projectDto.getDefaultWorkZone()))) {
+					//check correct Name
+					List<LookupComboDto> defaultWorkZoneLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getDefaultWorkZone())
+							&& e.getLookupName().equalsIgnoreCase("DEFAULT_WORK_ZONE")).collect(Collectors.toList());
+					if(defaultWorkZoneLookUpList.isEmpty()) {
+						message = "'Default Work Zone' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getCostGroupId() != null) {
-				//check correct id
-				List<LookupComboDto> CostGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getCostGroupId())
-						&& e.getLookupName().equalsIgnoreCase("COST_GROUP")).collect(Collectors.toList());
-				if(CostGroupLookUpList.isEmpty()) {
-					message = "'Cost Group Id' not valid";
-					return message;
+				if(projectDto.getCostGroupId() != null) {
+					//check correct id
+					List<LookupComboDto> CostGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getCostGroupId())
+							&& e.getLookupName().equalsIgnoreCase("COST_GROUP")).collect(Collectors.toList());
+					if(CostGroupLookUpList.isEmpty()) {
+						message = "'Cost Group Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getProjectSpecialRuleId() != null) {
-				//check correct id
-				List<LookupComboDto> projectSpecialRuleLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectSpecialRuleId())
-						&& e.getLookupName().equalsIgnoreCase("PROJECT_SPECIAL_RULE")).collect(Collectors.toList());
-				if(projectSpecialRuleLookUpList.isEmpty()) {
-					message = "'Project Special Rule Id' not valid";
-					return message;
+				if(projectDto.getProjectSpecialRuleId() != null) {
+					//check correct id
+					List<LookupComboDto> projectSpecialRuleLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectSpecialRuleId())
+							&& e.getLookupName().equalsIgnoreCase("PROJECT_SPECIAL_RULE")).collect(Collectors.toList());
+					if(projectSpecialRuleLookUpList.isEmpty()) {
+						message = "'Project Special Rule Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getDiskFormatId() != null) {
-				//check correct id
-				List<LookupComboDto> diskFormatLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDiskFormatId())
-						&& e.getLookupName().equalsIgnoreCase("DISK_FORMAT")).collect(Collectors.toList());
-				if(diskFormatLookUpList.isEmpty()) {
-					message = "'Disk Format Id' not valid";
-					return message;
+				if(projectDto.getDiskFormatId() != null) {
+					//check correct id
+					List<LookupComboDto> diskFormatLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDiskFormatId())
+							&& e.getLookupName().equalsIgnoreCase("DISK_FORMAT")).collect(Collectors.toList());
+					if(diskFormatLookUpList.isEmpty()) {
+						message = "'Disk Format Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getProductLineId() != null) {
-				//check correct id
-				List<LookupComboDto> productLineLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProductLineId())
-						&& e.getLookupName().equalsIgnoreCase("PRODUCT_LINE")).collect(Collectors.toList());
-				if(productLineLookUpList.isEmpty()) {
-					message = "'Product Line Id' not valid";
-					return message;
+				if(projectDto.getProductLineId() != null) {
+					//check correct id
+					List<LookupComboDto> productLineLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProductLineId())
+							&& e.getLookupName().equalsIgnoreCase("PRODUCT_LINE")).collect(Collectors.toList());
+					if(productLineLookUpList.isEmpty()) {
+						message = "'Product Line Id' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getGarnishmentWorkWeek()!=null) {
-				//check correct id
-				if(projectDto.getGarnishmentWorkWeek()<0 || projectDto.getGarnishmentWorkWeek()>=8) {
-					message = "'Garnishment Work Week' not valid";
-					return message;
+				if(projectDto.getGarnishmentWorkWeek()!=null) {
+					//check correct id
+					if(projectDto.getGarnishmentWorkWeek()<0 || projectDto.getGarnishmentWorkWeek()>=8) {
+						message = "'Garnishment Work Week' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getIpcpAssessmentType()!=null) {
-				//check correct id
-				if(CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=1 && CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=2) {
-					message = "'IPCP Assessment Type' not valid";
-					return message;
+				if(projectDto.getIpcpAssessmentType()!=null) {
+					//check correct id
+					if(CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=1 && CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=2) {
+						message = "'IPCP Assessment Type' not valid";
+						return message;
+					}
 				}
-			}
-			if(projectDto.getExtrasProjectTypeId()!=null) {
-				//check correct id
-				if(projectDto.getExtrasProjectTypeId() <= 0 || projectDto.getExtrasProjectTypeId() > 6) {
-					message = "'Extras Project Type Id' not valid";
-					return message;
+				if(projectDto.getExtrasProjectTypeId()!=null) {
+					//check correct id
+					if(projectDto.getExtrasProjectTypeId() <= 0 || projectDto.getExtrasProjectTypeId() > 6) {
+						message = "'Extras Project Type Id' not valid";
+						return message;
+					}
 				}
+
 			}
-			
+			return message;
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, projectDto.getSource(), "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw new Exception(e.getMessage());
 		}
-		return message;
-	}catch(Exception e) {
-		 commonDao.saveAPILog(methodName, projectDto.getSource(), "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-		 throw new Exception(e.getMessage());
+
 	}
-		
-}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
-		List<ProjectCoordinatorResponse>  responseListVo = new ArrayList<ProjectCoordinatorResponse>();	
+		List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
-		
-		if(!CollectionUtils.isEmpty(projectCoordinatorList)){			
-				if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
-                    ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-                    responseVo.setIsSuccess(0);
-                    responseVo.setMessage("'Email' is a required field.");
-                    responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                    responseListVo.add(responseVo);
-    				return responseListVo;
-				}
-		}
-		if(projectCoordinatorList.size()==2) {
-			if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
-                ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-                responseVo.setIsSuccess(0);
-                responseVo.setMessage("'Email' is a required field.");
-                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                responseListVo.add(responseVo);
-				return responseListVo;
-			}
-			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+		if (!CollectionUtils.isEmpty(projectCoordinatorList)) {
+			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
-				responseVo.setMessage("EmailId cannot be duplicated.");
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
 				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
 				responseListVo.add(responseVo);
 				return responseListVo;
 			}
 		}
-			for(SecurityUserDto projectUser : projectCoordinatorList) {
+		if (projectCoordinatorList.size() == 2) {
+			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-				try {
-					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
-					
-					
-					if(projectUser.getIsActive()==1) {	
-						//check if user is already existing in inactive status						
-					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
-					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
-
-						 Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId()); 
-
-						 if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
-								projectUser.setFirstName(result.get("projectName")); 
-							} 
-							if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
-								projectUser.setLastName(result.get("clientName")); 
-							}
-					Integer	 inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
-							if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
-							{
-								userDao.reActivateUser(projectUser);
-								responseVo.setIsSuccess(1);
-								responseVo.setMessage("Project Coordinator Reactivated successfully");
-								responseVo.setEmail(projectUser.getEmail());
-								responseListVo.add(responseVo);
-							}
-						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
-					 
-					SecurityUserDto securityUserDto = new SecurityUserDto();
-					
-					String prefix = result.get("userIdPrefix");
-					if(projectUser.getClientId() == null) {
-						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-					}
-					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
-					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
-					prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
-					prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
-					prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
-					if (prefix.length() > 8) {
-						prefix = prefix.substring(0, 8);
-					}
-					prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
-					securityUserDto.setSecurityUserId(projectUser.getSecurityUserId());
-					securityUserDto.setUserId(prefix +projectUser.getProjectId());
-					securityUserDto.setLastName(projectUser.getLastName());
-					securityUserDto.setFirstName(projectUser.getFirstName());
-					securityUserDto.setEmail(projectUser.getEmail());
-					securityUserDto.setOfficeId(1);
-					securityUserDto.setClientId(projectUser.getClientId());
-					securityUserDto.setProjectId(projectUser.getProjectId());
-					securityUserDto.setIsActive(1);
-					securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
-					securityUserDto.setIsClientCoordinator(0);
-					securityUserDto.setIsSupervisorFlag(0);
-					securityUserDto.setSupervisorUserKey(0);
-					securityUserDto.setIsEnforcePasswordExpire(0);
-					securityUserDto.setUpdateCount(0);
-					securityUserDto.setDeleted(0);
-					securityUserDto.setUpdateUser(projectUser.getUpdateUser());
-					securityUserDto.setIsExternalUser(1);
-					securityUserDto.setSource(projectUser.getSource());
-					List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-					UserRolesMappingDto userRoles = new UserRolesMappingDto();
-					userRoles.setSecurityRoleId(7);
-					userRoles.setUpdateCount(0);
-					userRoles.setUpdateUser(projectUser.getUpdateUser());
-					userRolesMappingList.add(userRoles);
-
-					securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-					
-					securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
-				
-					if(securityUserDto.getSecurityUserId() != null &&  securityUserDto.getSecurityUserId() > 0) {
-						responseVo.setIsSuccess(1);
-						responseVo.setMessage("Project Coordinator added successfully");
-						responseVo.setEmail(securityUserDto.getEmail());
-					}else if(securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty() ) {
-						responseVo.setIsSuccess(0);
-						responseVo.setMessage(securityUserDto.getMessage());
-						responseVo.setEmail(securityUserDto.getEmail());
-					}
-
-					responseListVo.add(responseVo);
-					projectUserCount += 1;
-					}else
-					{
-						  throw new Exception(projectCoordinatorValidations);
-						 
-					 }
-						}
-					}
-					
-					else if(projectUser.getIsActive()==0) {
-						
-						if(CommonUtil.nullCheck(projectUser.getUpdateUser())==0) {
-							responseVo.setIsSuccess(0);
-							responseVo.setMessage("updateUser must be provided");
-							responseVo.setEmail(projectUser.getEmail());
-							responseListVo.add(responseVo);
-							return responseListVo;
-						}
-						
-						List<User> user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
-								//getEntityById(User.class, projectUser.getSecurityUserId());
-						if(user!=null && !user.isEmpty()) {
-							for(User usr:user) {
-						usr.setIsActive(projectUser.getIsActive());
-						usr.setUpdateUser(projectUser.getUpdateUser());
-					User user2 = userDao.saveOrUpdateUser(usr);
-					if(user2.getIsActive()==0) {
-						responseVo.setIsSuccess(1);
-						responseVo.setMessage("Project Coordinator deactivated successfully");
-						responseVo.setEmail(user2.getEmail());
-						responseListVo.add(responseVo);
-						//projectUserCount += 1;
-						//userDao.deleteUserRoles(projectUser.getSecurityUserId().getSecurityUserId());
-					}
-							}
-					}else {
-						responseVo.setIsSuccess(0);
-						responseVo.setMessage("User doesn't exist");
-						responseVo.setEmail(projectUser.getEmail());
-						responseListVo.add(responseVo);
-					}
-					}
-				}catch(Exception e) {
+				responseVo.setIsSuccess(0);
+				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
+				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+				responseListVo.add(responseVo);
+				return responseListVo;
+			}
+			if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+				responseVo.setIsSuccess(0);
+				responseVo.setMessage("Email cannot be duplicate.");
+				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+				responseListVo.add(responseVo);
+				return responseListVo;
+			}
+		}
+		for (SecurityUserDto projectUser : projectCoordinatorList) {
+			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+			Integer securityUserId = null;
+			List<User> user = userDao.getSysSecurityUserDetails(projectUser.getFirstName(), projectUser.getLastName(), projectUser.getEmail(), projectUser.getProjectId());
+			if (user != null && !user.isEmpty()) {
+				if (user.size() > 1) {
 					responseVo.setIsSuccess(0);
-					responseVo.setMessage(e.getMessage());
+					responseVo.setMessage("Multiple Project Coordinators exist with same Email, first name and last name Under this project");
 					responseVo.setEmail(projectUser.getEmail());
 					responseListVo.add(responseVo);
-					projectUserCount += 1;
+					return responseListVo;
 				}
+				securityUserId = user.get(0).getSecurityUserId();
 			}
+			try {
+				if (projectUser.getIsActive() == 1) {
+					String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+					projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser);
+					if (ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+						Map<String, String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
+						if ("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) {
+							projectUser.setFirstName(result.get("projectName"));
+						}
+						if ("".equals(CommonUtil.nullCheck(projectUser.getLastName()))) {
+							projectUser.setLastName(result.get("clientName"));
+						}
+						SecurityUserDto securityUserDto = new SecurityUserDto();
+						String prefix = result.get("userIdPrefix");
+						if (projectUser.getClientId() == null) {
+							projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+						}
+						prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
+						if (prefix.length() > 8) {
+							prefix = prefix.substring(0, 8);
+						}
+						prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
+						securityUserDto.setSecurityUserId(securityUserId);
+						securityUserDto.setUserId(prefix + projectUser.getProjectId());
+						securityUserDto.setLastName(projectUser.getLastName());
+						securityUserDto.setFirstName(projectUser.getFirstName());
+						securityUserDto.setEmail(projectUser.getEmail());
+						securityUserDto.setOfficeId(1);
+						securityUserDto.setClientId(projectUser.getClientId());
+						securityUserDto.setProjectId(projectUser.getProjectId());
+						securityUserDto.setIsActive(1);
+						securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+						securityUserDto.setIsClientCoordinator(0);
+						securityUserDto.setIsSupervisorFlag(0);
+						securityUserDto.setSupervisorUserKey(0);
+						securityUserDto.setIsEnforcePasswordExpire(0);
+						securityUserDto.setDeleted(0);
+						securityUserDto.setUpdateUser(projectUser.getUpdateUser());
+						securityUserDto.setIsExternalUser(1);
+						securityUserDto.setSource(projectUser.getSource());
+						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
+						UserRolesMappingDto userRoles = new UserRolesMappingDto();
+						userRoles.setSecurityRoleId(7);
+						userRoles.setUpdateCount(0);
+						userRoles.setUpdateUser(projectUser.getUpdateUser());
+						userRolesMappingList.add(userRoles);
+						securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
+
+						securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
+
+						if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
+							responseVo.setIsSuccess(1);
+							responseVo.setMessage(securityUserDto.getUpdateCount() > 0 ? "Project Coordinator Updated successfully" : "Project Coordinator added successfully");
+							responseVo.setEmail(securityUserDto.getEmail());
+						} else if (securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty()) {
+							responseVo.setIsSuccess(0);
+							responseVo.setMessage(securityUserDto.getMessage());
+							responseVo.setEmail(securityUserDto.getEmail());
+						}
+						responseListVo.add(responseVo);
+						projectUserCount += 1;
+					} else {
+						throw new Exception(projectCoordinatorValidations);
+					}
+				} else {
+					if (user != null && !user.isEmpty()) {
+						User usr = user.get(0);
+						usr.setIsActive(projectUser.getIsActive());
+						usr.setUpdateUser(projectUser.getUpdateUser());
+						List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
+						List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
+						for (UserRolesMappingDto role : roleList) {
+							UserRolesMapping mappingRole = new UserRolesMapping();
+							BeanUtils.copyProperties(role, mappingRole);
+							userRoleMappingList.add(mappingRole);
+						}
+						usr.setUserRoleMappingList(userRoleMappingList);
+						User user2 = userDao.saveOrUpdateUser(usr);
+						if (user2.getIsActive() == 0) {
+							responseVo.setIsSuccess(1);
+							responseVo.setMessage("Project Coordinator deactivated successfully");
+							responseVo.setEmail(user2.getEmail());
+							responseListVo.add(responseVo);
+						}
+					}
+				}
+			} catch (Exception e) {
+				responseVo.setIsSuccess(0);
+				responseVo.setMessage(e.getMessage());
+				responseVo.setEmail(projectUser.getEmail());
+				responseListVo.add(responseVo);
+				projectUserCount += 1;
+			}
+		}
 		return responseListVo;
 	}
-	
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	 public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
-		
+	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, projectUser.getSource(), "project Coordinator Validations ", projectUser.getUpdateUser().toString());
-		
+
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
 			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
 			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
-				message = "Project not Avaliable";
-				return message;
+				return  "Project not Avaliable";
 			}
 		}
-		
 		Integer activeDuplicateEmail=0;
 		Integer inactiveDuplicateEmail=0;
-		
+
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
-			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
+			return  CommonUtil.invalidParams.getMessage() ;
 		}else if(projectUser.getEmail().length()>100) {
-			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
+			return  "Email should not exceed 100 characters" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+			return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
 		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
-			return message += message.length()>0 ? " | 'FirstName' should not exceed 100 characters" : "'firstName' should not exceed 100 characters" ;
+			return "First Name should not exceed 100 characters" ;
 
 		}
 		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
-			return message += message.length()>0 ? " | 'LastName' should not exceed 200 characters" : "'LastName' should not exceed 200 characters" ;
+			return "Last Name should not exceed 200 characters" ;
 		}
 		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
 			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
-			return message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
+			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-			//duplicate user 
-				if(projectUser.getIsActive()==1) {
-					activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
-				}
-				if(CommonUtil.nullCheck(activeDuplicateEmail)>0 && projectUser.getIsActive()==1) {
-					return	message = "Coordinator Already exists";
-					
-				} if(projectUser.getIsActive()==0 && CommonUtil.nullCheck(activeDuplicateEmail)==0 && CommonUtil.nullCheck(projectUser.getProjectId())==0) {
-					return message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
-				}else {
-					return message ="newUser";
-				}
-				
-		//return message;
+		//duplicate user
+		activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
+		if(CommonUtil.nullCheck(activeDuplicateEmail)>0) {
+			return	"Coordinator Already exists";
+		}
+		return message;
 	}
 
 	@Override
@@ -1404,4 +1374,24 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		return projectDao.getProjectSettingByProjectId(projectId);
 	}
 	
+	@Override
+	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
+		try{
+			Integer isProjectAvaliable = projectDao.checkProjectId(projectId,1);
+			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
+				return "Project not Avaliable or Invaliid projectId";
+			}
+			String inUse = ApplicationConstants.EMPTY_STRING;
+			inUse = projectDao.checkProjectInUse(projectId);
+			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
+				return "Cannot delete project - it is in use" ;
+			}
+			projectDao.deleteProjectByProjectId(projectId, updateUser);
+			return "Deleted";
+		}catch (Exception e){
+			return e.getMessage();
+		}
+
+	}
+
 }

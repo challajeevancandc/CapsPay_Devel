@@ -13,8 +13,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 	modal : true,
 	autoShow : true,
 	closable : true,
-	width : 700,
-	height : 600,
+	width : 457,
+	height : 550,
 	title : 'Tax Override',
 	items :[{
 	region : 'north',
@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			itemId : 'taxOverrideWindowGrid',
 			flex : 18,
 			autoScroll : true,	
+			columnLines: true,
 			store : Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowStore'),
 			reference: 'taxOverrideWindowGrid',
 			plugins : [{
@@ -35,25 +36,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			},
 		columns : [{	
 			text : 'Tax Type',
-			minWidth : 200,
+			minWidth : 165,
 			dataIndex : 'description',
 			filterField : {
 				xtype : 'textfield'
 			}
 		},{	
 		    text : 'Tax Override Amount',
-			minWidth : 150,
+			minWidth : 145,
 			align : 'right',
 			renderer : Ext.util.Format.numberRenderer('00000000.00'),
 			dataIndex : 'taxOverrideAmount',
 			editor: {
-				xtype : 'customnumberfield',
+				xtype: 'numberfield',
+				hideTrigger : true,
 				decimalPrecision : 2,
-               allowBlank: false,
+               allowBlank: true,
                allowNegative: false,
                maxValue : 99999999.99,
-			   maxLength : 10 
+			   maxLength : 10,
+                listeners: {
+                    change: 'onAmountChange'
+                }
           }
+		},{
+			text : 'GTN Tax Amount',
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			align : 'right',
+			minWidth : 125,
+			dataIndex : 'gtnTaxAmount'
 		},{
 			text : 'Tax Override Id',
 			hidden : true,
@@ -66,22 +77,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			align : 'right',
 			minWidth : 135,
 			dataIndex : 'timecardHeaderId'
-		},{
-			text : 'Tax Calculated On',
-			renderer : Ext.util.Format.numberRenderer('0.00'),
-			align : 'right',
-			minWidth : 130,
-			dataIndex : 'calculatedTax'
-		},{
-			text : 'Tax with held On',
+		}/*{
+			text : 'Tax With Held',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			align : 'right',
 			minWidth : 130,
 			dataIndex : 'taxWithHeld'
-		}],
-		listeners : {
-			itemclick  : 'onGridRecordSelect'
-		},
+		},*/],
+		
 	},{
 	xtype : 'form',
 	flex : 1,
@@ -108,5 +111,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 			reference : 'netAmount',
 			value : '0.00'
 			}],
-	}]
+	}],
+	listeners : {
+		beforeclose :'beforeClose'
+	}
 });

@@ -62,7 +62,7 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 		logger.info("MinimumCallSetupController -> deleteMinCallSetup");
 		minimumCallSetupDto = encodeClassList(new TypeReference<List<MinimumCallSetupDto>>(){}, minimumCallSetupDto);
 		String deleteStatus=this.minimumCallSetupService.deleteMinCallSetup(minimumCallSetupDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 }

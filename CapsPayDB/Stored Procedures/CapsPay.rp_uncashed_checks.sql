@@ -6,8 +6,8 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_uncashed_checks] @pProductLine_from varchar(50),
-									@pProductLine_to varchar(50),
+CREATE PROCEDURE [CapsPay].[rp_uncashed_checks] @pProductLine varchar(50),
+                                    @pClient varchar(50),
 									@pInvoiceGroup_from varchar(50),
 									@pInvoiceGroup_to varchar(50),
 									@pInvoice_from varchar(50),
@@ -22,7 +22,6 @@ CREATE PROCEDURE [CapsPay].[rp_uncashed_checks] @pProductLine_from varchar(50),
 									@pCheckDate_from varchar(50),
 									@pCheckDate_to varchar(50),
 									@pShowSSN VARCHAR(50),
-									@pCheckType varchar(50),
 									@P_Rpt_Fmt varchar(10),-- Report Format   									                                  
 									@pUserId bigint,
 									@peor bigint
@@ -35,10 +34,8 @@ BEGIN
 GO
 
 DECLARE @RC int
-DECLARE @pProductLine_from varchar(50)
-DECLARE @pProductLine_to varchar(50)
+DECLARE @pProductLine varchar(50)
 DECLARE @pClient_from varchar(50)
-DECLARE @pClient_to varchar(50)
 DECLARE @pInvoiceGroup_from varchar(50)
 DECLARE @pInvoiceGroup_to varchar(50)
 DECLARE @pInvoice_from varchar(50)
@@ -47,21 +44,24 @@ DECLARE @pSSN_from varchar(50)
 DECLARE @pSSN_to varchar(50)
 DECLARE @pCheckNumber_from varchar(50)
 DECLARE @pCheckNumber_to varchar(50)
-DECLARE @pBank_from varchar(50)
-DECLARE @pBank_to varchar(50)
+DECLARE @pBank varchar(50)
 DECLARE @pInvoiceDate_from varchar(50)
 DECLARE @pInvoiceDate_to varchar(50)
-DECLARE @pCheckDate_from varchar(50) ='2023-01-04'
-DECLARE @pCheckDate_to varchar(50)='2023-02-04'
-DECLARE @pCheckType varchar(50)
+DECLARE @pCheckDate_from varchar(50) ='2021-01-01'
+DECLARE @pCheckDate_to varchar(50)='2023-12-06'
+DECLARE @pShowSSN VARCHAR(50)='TRUE'
+DECLARE @P_Rpt_Fmt varchar(10)								                                  
+DECLARE @pUserId bigint
+DECLARE @peor bigint=1
 
--- TODO: Set parameter values here.
+--examples:
+--exec CapsPay.rp_uncashed_checks NULL,N'13217',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'2023-01-01',N'2023-12-31',N'true',N'CSV',N'38491',N'3'
+--exec CapsPay.rp_uncashed_checks NULL,N'14102,14103,15322,11071,12733',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'2023-01-01',N'2023-12-31',N'true',N'CSV',N'38491',N'3'
+--exec CapsPay.rp_uncashed_checks NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'2021-01-01',N'2023-12-06',N'true',N'CSV',N'38491',N'1'
 
 EXECUTE @RC = [CapsPay].[rp_uncashed_checks] 
- @pProductLine_from
-,@pProductLine_to
-,@pClient_from
-,@pClient_to
+ @pProductLine
+,@pClient
 ,@pInvoiceGroup_from
 ,@pInvoiceGroup_to
 ,@pInvoice_from
@@ -70,15 +70,16 @@ EXECUTE @RC = [CapsPay].[rp_uncashed_checks]
 ,@pSSN_to
 ,@pCheckNumber_from
 ,@pCheckNumber_to
-,@pBank_from
-,@pBank_to
+,@pBank
 ,@pInvoiceDate_from
 ,@pInvoiceDate_to
 ,@pCheckDate_from
 ,@pCheckDate_to
-,@pCheckType
+,@pShowSSN
+,@P_Rpt_Fmt							                                  
+,@pUserId
+,@peor
 GO
-
 
 	*/
 
@@ -95,7 +96,8 @@ GO
   IF ISNULL(CONVERT(varchar, @peor), '') = '57' -- running from dev IDE, not Application
   BEGIN
     SET @peor = '1'; -- set to 57 when finished Dev - used for faster 'Database Verify'    
-    SET @pProductLine_from = NULL;
+    SET @pProductLine = NULL;
+    SET @pClient = NULL;
     SET @pInvoiceGroup_from = NULL;
     SET @pInvoiceGroup_to = NULL;
     SET @pInvoice_from = NULL;
@@ -118,10 +120,10 @@ GO
   END;
 
   --Handling empty string and zeoroes
-  IF @pProductLine_from = ''
-    SET @pProductLine_from = NULL;
-  IF @pProductLine_to = ''
-    SET @pProductLine_to = NULL;
+  IF @pProductLine = ''
+    SET @pProductLine = NULL;
+  IF @pClient = ''
+    SET @pClient = NULL;
   IF @pInvoiceGroup_from = ''
     SET @pInvoiceGroup_from = NULL;
   IF @pInvoiceGroup_to = ''
@@ -148,8 +150,8 @@ GO
     SET @pCheckDate_from = NULL;
   IF @pCheckDate_to = ''
     SET @pCheckDate_to = NULL;
-  IF @pCheckType = ''
-    SET @pCheckType = NULL;
+  --IF @pCheckType = ''
+  --  SET @pCheckType = NULL;
 
   --Handling empty to parameter
   IF @pInvoiceGroup_to IS NULL
@@ -211,9 +213,18 @@ GO
   );
 
   SET @Sql = 'INSERT INTO #tmp_product_line_id Select '
-  + REPLACE(@pProductLine_from, ',', ' UNION ALL Select ');
+  + REPLACE(@pProductLine, ',', ' UNION ALL Select ');
 
   EXEC sp_executesql @Sql;
+
+  
+  CREATE TABLE #tmp_client_id ( client_id INT );
+
+  SET @Sql = 'INSERT INTO #tmp_client_id Select '
+  + REPLACE(@pClient, ',', ' UNION ALL Select ');
+
+  EXEC sp_executesql @Sql;
+
 
   IF @peor IS NULL -- Crystal Verify
   BEGIN
@@ -420,22 +431,26 @@ GO
 		)
     AND (@pBank IS NULL
 			OR (bank.Bank_Id = @pBank)
-			)
-			AND (@pProductLine_from IS NULL
+		)
+	AND (@pProductLine IS NULL
 			OR (prod_line.product_line_id IN (	SELECT product_line_id
 												FROM #tmp_product_line_id)
 			)
 		)
+     AND ( @pClient IS NULL
+            OR ( cl.client_id IN ( SELECT client_id
+                                   FROM   #tmp_client_id ) )
+        )
     AND (@pCheckNumber_from IS NULL
 			OR (ps.Check_number >= @pCheckNumber_from
 				AND ps.Check_number <= @pCheckNumber_to
 				)
 		)
-    AND (@pCheckType IS NULL
-			OR (@pCheckType = 'All')
-			OR (pay.payment_type = @pCheckType
-			)
-		)
+  --  AND (@pCheckType IS NULL
+		--	OR (@pCheckType = 'All')
+		--	OR (pay.payment_type = CASE WHEN @pCheckType = 'Check' Then 'C' ELSE 'D' END
+		--	)
+		--)
     GROUP BY ps.Pay_sheet_id,
              ig.Invoice_Group_Id,
              ig.Client_Id,
@@ -450,6 +465,7 @@ GO
     Bank_Id bigint,
     Payment_Type varchar(1),
     Payment_Status varchar(1),
+	Stop_Payment_Status_Id int,
     Amount decimal(18, 2),
     Check_Number bigint,
     Created_On datetime,
@@ -472,6 +488,7 @@ GO
   Bank_Id,
   Payment_Type,
   Payment_Status,
+  Stop_Payment_Status_Id,
   Amount,
   Check_Number,
   Created_On,
@@ -493,6 +510,7 @@ GO
       COALESCE(ig.bank_id, pay.Bank_Id),
       pay.Payment_Type,
       pay.Payment_Status,
+	  pay.Stop_Payment_Status_Id,
       pay.Amount,
       pay.Check_Number,
       pay.Created_On,
@@ -589,8 +607,8 @@ GO
         ELSE 'Y'
       END AS DirectDeposit,
       CASE
-        WHEN pay.Payment_Type = 'C' THEN 'N'
-        ELSE 'Y'
+        WHEN ISNULL(pay.Payment_Type, '') = 'C' AND pay.Payment_Status <> 'V' AND pay.Stop_Payment_Status_Id <> 3 THEN 'Y'  -- cashable if not stopped or voided
+        ELSE 'N'
       END AS Cashable,
       CASE
         WHEN ISNULL(pay.SSN, '') != '' THEN CASE WHEN ltrim(rtrim(upper(@pShowSSN))) ='TRUE' THEN pay.SSN ELSE'XXX-XX-' + RIGHT(pay.SSN, 4) END

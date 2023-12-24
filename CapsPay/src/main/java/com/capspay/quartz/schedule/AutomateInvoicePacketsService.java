@@ -24,6 +24,7 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;	
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -79,11 +80,14 @@ public class AutomateInvoicePacketsService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
+			Integer limit=50;
 			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			int iterationCount =1;
+			int bAEiterationCount =1;
+			
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
@@ -97,7 +101,7 @@ public class AutomateInvoicePacketsService {
 			invoiceDao.updateFmsFlagForInterruptedInvoice();
 			commonDao.saveScheduleJobLog("", "invp", "updating FMS flag for Intrupted invoice"+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
-			AuthResponse authResponse=commonController.fmsAuthentication("InvoicePackets", "");
+			AuthResponse authResponse=commonController.fmsAuthentication("InvoicePackets");
 			
 			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
@@ -106,8 +110,9 @@ public class AutomateInvoicePacketsService {
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);
+			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
+					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);			
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
@@ -138,7 +143,7 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-			
+							
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");

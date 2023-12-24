@@ -83,6 +83,7 @@
     
     <select id="getSubmitReportParams" parameterType="java.lang.String" resultType="com.capspay.dto.reports.ReportParamsDto">		
 		SELECT  r.report_code AS reportCode ,
+		        r.report_id AS reportId ,
 		        r.report_name AS reportName ,
 		        rp.param_id AS parameterId ,
 		        rp.display_order AS displayOrder ,
@@ -153,7 +154,7 @@
 	  ORDER BY ${orderBy};
     </select>
     
-     <select id="getSourceSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="com.capspay.dto.reports.ParamsComboDto">	
+  <!-- <select id="getSourceSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="com.capspay.dto.reports.ParamsComboDto">	
 	 	${sourceSql};
     </select>
     
@@ -163,7 +164,7 @@
     
      <select id="getParamDefaultSqlData" parameterType="java.lang.String" resultType="java.lang.String">
       ${value};
-    </select>
+    </select>-->
     
     <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		;WITH reportGroupId
@@ -316,8 +317,8 @@ SELECT
  FROM    Capspay.rp_report_param rp WITH (NOLOCK)
 		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
 		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
-		WHERE  r.report_code = #{reportCode}
-		AND rp.Param_Id = #{prmID};
+		WHERE  r.report_id = #{reportId}
+		AND rp.Param_Id = #{parameterId};
 
 </select>
 
@@ -333,5 +334,13 @@ SELECT
 		JOIN CapsPay.Cl_Client cl on cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
 		WHERE ig.invoice_group_id = #{invoiceGroupId};
 	</select>
-
+<select id="getSourceParamValues" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
+		EXEC CapsPay.usp_get_source_default_param_values #{reportId},#{parameterId},#{resultType}
+</select>
+<select id="getDefaultParamValues" parameterType="java.util.Map" resultType="java.lang.String">		
+		EXEC CapsPay.usp_get_source_default_param_values #{reportId},#{parameterId},#{resultType}
+</select>
+<select id="getReportParamCombo" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
+		EXEC CapsPay.usp_get_report_param_combo #{reportId},#{parameterId},#{eorId},#{searchValue}
+</select>
 </mapper>

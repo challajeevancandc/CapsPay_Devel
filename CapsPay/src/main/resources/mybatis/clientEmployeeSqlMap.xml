@@ -369,5 +369,7 @@
 		WHERE  employee_id = #{clientEmployeeId}
 		       AND is_deleted = 0; 
     </update>
-    
+    <select id="getClientEmployeeByEorEmployeeId" parameterType="java.util.Map"  resultType="java.util.Map">
+  	EXEC CapsPay.usp_get_employee_by_eor_employee_id_details #{eorEmployeeId},#{clientId},#{last4ssn};
+    </select>
 </mapper>

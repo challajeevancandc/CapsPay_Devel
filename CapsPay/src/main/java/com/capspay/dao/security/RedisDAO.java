@@ -27,4 +27,6 @@ public interface RedisDAO {
 	void insertBulkForURL(List<URLInfoDTO> values, String userId) throws Exception;
 
 	void deleteAllKeys() throws Exception;
+	
+	void setValueByKey(String key,String value);
 }

@@ -376,7 +376,7 @@ BEGIN
 		                                               @P_Is_Gtn = 1                     -- bit
 		END;
 
-    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 762)
+    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 992)
     BEGIN
         INSERT INTO #invoice_group_totals
         (
@@ -416,10 +416,10 @@ BEGIN
 		                                   @P_Is_Feedetail = 1, -- smallint
 		                                   @P_Is_Bmp = 1,       -- smallint
 		                                   @P_Is_Gtn = 1,    -- bit
-		                                   @P_ReportId = 762      -- int
+		                                   @P_ReportId = 992      -- int
 		END;
 
-    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 992)
+    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 762)
     BEGIN
         INSERT INTO #invoice_group_totals
         (
@@ -459,7 +459,7 @@ BEGIN
 		                                   @P_Is_Feedetail = 1, -- smallint
 		                                   @P_Is_Bmp = 0,       -- smallint
 		                                   @P_Is_Gtn = 1,    -- bit
-		                                   @P_ReportId = 992      -- int
+		                                   @P_ReportId = 762     -- int
 		END;
 
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 763)

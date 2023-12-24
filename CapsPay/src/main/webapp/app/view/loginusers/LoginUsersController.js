@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				localStorage.setItem('userId', selectedRecord.data.userId);
 				localStorage.setItem('securityUserId', selectedRecord.data.securityUserId);
 				Helper.setLoginUserId(selectedRecord.data.securityUserId);
+				Helper.setLastLoginDateTime(selectedRecord.data.securityUserId);
 				if (selectedRecord.data.eorId != 0 || selectedRecord.data.clientId != 0) {
 					localStorage.setItem('eorId', selectedRecord.data.eorId);
 					localStorage.setItem('clientId', selectedRecord.data.clientId);

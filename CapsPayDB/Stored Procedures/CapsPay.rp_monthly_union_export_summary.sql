@@ -100,7 +100,7 @@ AS
       ----------------------------------------------------------------------------------------------------
       IF @P_Work_State_From IS NOT NULL
         SET @P_Work_State_From = ''''
-                                 + REPLACE(@P_Work_State_From, ',', ''',''')
+                                 + REPLACE(@P_Work_State_From, ',', ''',''')+''''
 
       CREATE TABLE #tmp_work_state
         (

@@ -167,6 +167,7 @@ FROM #test_sick_data t
     INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
         ON cesr.Client_Id = cl.Client_Id
            AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND cesr.Eor_Employee_Id=ps.Eor_Employee_Id
            AND cesr.Is_Deleted = 0
            AND cesr.Is_Apply_Sick_Time = 1
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
@@ -339,6 +340,12 @@ FROM #test_sick_data t
            AND csr.Sick_Time_Rule_Id = sr.Rule_Id
            AND csr.Is_Deleted = 0
            AND csr.Is_Active = 1
+		       INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
+        ON cesr.Client_Id = cl.Client_Id
+           AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND cesr.Eor_Employee_Id=ps.Eor_Employee_Id
+           AND cesr.Is_Deleted = 0
+           AND cesr.Is_Apply_Sick_Time = 1
 --INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.Client_Id = cl.Client_Id
 --AND cesr.Sick_Time_Rule_Id = sr.Rule_Id AND cesr.Is_Deleted=0 AND cesr.Is_Apply_Sick_Time=1
 --LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
@@ -351,7 +358,7 @@ FROM #test_sick_data t
 --	   AND sr.Rule_Id=zip.sick_rule_id           
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       --AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
-      --AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+    --AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
       AND tch.Is_Sick_Time_Processed = 1
       --AND ps.Eor_Employee_Id=1635902
       AND ig.Is_Sent_To_Accounting = 1
@@ -763,36 +770,36 @@ FROM #tempsickhours t
            AND em.Is_Deleted = 0
 WHERE --t.totalAccruedHours != sp.Total_Sick_Time_Availble 
     --AND
-    --(
+--(
 
     --(t.totalAccruedHours != sp.Total_Sick_Time_Availble
-    --AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble)>0.1)
+--AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble)>0.1)
 
     --OR
-    --(t.totalAccruedHours != sp.Total_Sick_Time_Availble
-    --AND (sp.Total_Sick_Time_Availble - t.totalAccruedHours)>0.1)
+--(t.totalAccruedHours != sp.Total_Sick_Time_Availble
+--AND (sp.Total_Sick_Time_Availble - t.totalAccruedHours)>0.1)
 
     --)
 
     --(
 
     --(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
-    --AND (t.totalSickTakenHours - sp.Total_Sick_Time_Taken)>0.1)
+--AND (t.totalSickTakenHours - sp.Total_Sick_Time_Taken)>0.1)
 
     --OR
-    --(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
-    --AND (sp.Total_Sick_Time_Taken - t.totalSickTakenHours)>0.1)
+--(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
+--AND (sp.Total_Sick_Time_Taken - t.totalSickTakenHours)>0.1)
 
     --)
 
     --(
 
     --(t.totalWorkedHours != sp.Total_Worked_Hours
-    --AND (t.totalWorkedHours - sp.Total_Worked_Hours)>0.1)
+--AND (t.totalWorkedHours - sp.Total_Worked_Hours)>0.1)
 
     --OR
-    --(t.totalWorkedHours != sp.Total_Worked_Hours
-    --AND (sp.Total_Worked_Hours - t.totalWorkedHours)>0.1)
+--(t.totalWorkedHours != sp.Total_Worked_Hours
+--AND (sp.Total_Worked_Hours - t.totalWorkedHours)>0.1)
 
     --)
 

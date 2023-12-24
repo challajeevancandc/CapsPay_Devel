@@ -1254,6 +1254,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		var batchInformation = Helper.getCurrentBatchData();
 		var batchStatus = batchInformation.batchStatus;
+
 		if (me.checkBatchSelectedOrNot()) {
 			var process = "ReOpen";
 		if (me.checkStatusToReopen()) {
@@ -1452,7 +1453,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 						var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(!Helper.isClientUser() && payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
+						if(!Helper.isClientUser() && payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
 							me.onUploadTimecardBtnClick(buttonUpload);
@@ -2253,6 +2254,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 			var targetBatchStore = moveTimecardViewController.getStore('targetedBatchComboList');
 			targetBatchStore.getProxy().setExtraParams({
+				'isClientUser' : Helper.isClientUser()?1:0,
 				'projectId' : Helper.getProjectId(),
 				'batchId' : batchId,
 				'batchType' : batchType,
@@ -2618,7 +2620,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(new Date(timecardDetail.createdDate), 'm/d/Y'));
 						//	me.lookupReference('dsppayrollSource').setValue(timecardDetail.payrollSourceId);
-							
 						} else {
 							Ext.MessageBox.hide();
 							return;
@@ -3678,7 +3679,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 						}
 					}
-					
+					me.removeHourtimecardTab();
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -3813,6 +3814,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 								});
 							}
+							me.removeHourtimecardTab();
 
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
@@ -4180,5 +4182,12 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
 		}	
+	},
+	removeHourtimecardTab: function(){
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
+		if(hourtimecard != undefined) {
+			tabPanel.remove(hourtimecard);
+		}
 	}
 });

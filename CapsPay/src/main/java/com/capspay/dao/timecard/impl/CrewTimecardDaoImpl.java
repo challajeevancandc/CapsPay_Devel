@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,6 +9,9 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -340,5 +344,36 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser",updatedUser);
 		computeTimecardDetails = sessionTemplate.selectOne("crewTimecardSqlMap.getComputeTimecardDetails", params);
 		return computeTimecardDetails;
+	}
+
+	@Override
+	public List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		response = sessionTemplate.selectList("crewTimecardSqlMap.saveOrUpdateCrewTimecardFromPayrollInput", params);
+		return response;
+	}
+
+	@Override
+	public void deleteTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("crewTimecardSqlMap.deleteTimecardDetails", params);
+	}
+
+	@Override
+	public List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		response = sessionTemplate.selectList("crewTimecardSqlMap.validateTimecardDetails", params);
+		return response;
 	}
 }

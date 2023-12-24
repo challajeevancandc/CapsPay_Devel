@@ -323,11 +323,13 @@ AS
 					  tcd.G_Pension_Gross AS pensionGross,
 					  tcd.G_Pension_Units AS pensionUnits,
 					  CASE
-                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
-						ELSE ' '
+                        WHEN (aul.Union_Id = '399'
+                       AND iap.Contract_Id IS NOT NULL AND 
+					   (ISNULL(tcg.G_Mp1units,0)!=0  OR ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
+					   ELSE ' '
 						END AS isMealCon,
-						tcg.G_Mp1units,
-						tcg.G_Mp2units
+						tcg.G_Mp1units AS mp1Units,
+						tcg.G_Mp2units AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -338,7 +340,7 @@ AS
                                                               AND proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                  AND loc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
                                                    AND occ.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
@@ -348,7 +350,7 @@ AS
       LEFT OUTER JOIN Capspay.Hg_Union_Contract huc ON huc.union_contract_id = sched.union_contract_id
                                                        AND huc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
-      LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+      LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = ISNULL(tcg.contract_id, tch.contract_id)
                                                   AND cont.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
@@ -356,6 +358,8 @@ AS
                                                              AND cpjn.is_deleted = 0
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
                                                             AND cont_type.is_deleted = 0
+      LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = cont.Contract_Id
+	  AND iap.Is_Deleted=0
       WHERE           tch.timecard_header_id = @P_Timecard_Header_Id
                       AND tch.is_deleted = 0
       --Expenses
@@ -375,7 +379,7 @@ AS
                       COALESCE(Tch.union_local_id, Aul.union_local_id) AS Unionlocalid,
                       Tch.voucher_number AS Vouchernumber,
                       Loc.location_id AS Locationid,
-                      isnull(Tce.project_location_id, Tch.project_location_id) AS Projectlocationid,
+                      ISNULL(Tce.project_location_id, Tch.project_location_id) AS Projectlocationid,
                       Tce.client_prod_job_num_id AS Clientproductionjobnumberid,
                       Occ.occupation_id AS Occupationid,
                       Sched_occ.schedule_occupation_id AS Contractunionscheduleoccupationid,
@@ -404,11 +408,11 @@ AS
                       tce.expense_quantity AS Payunits,
                       tce.expense_amount AS Payamount,
                       0 AS Actualworkhours,
-                      iif(Tce.is_fringeable = 1, iif(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
+                      IIF(Tce.is_fringeable = 1, IIF(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                       Tce.pay_type_id AS Paytypeid,
                       Tce.is_multiple AS Ismultiple,
                       Tce.is_usage AS Isusage,
-                      isnull(Tce.scale, pt.scale) AS Scale,
+                      ISNULL(Tce.scale, pt.scale) AS Scale,
                       Tce.is_vacation AS Isvacation,
                       Tce.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -442,7 +446,7 @@ AS
                         WHEN prod_job_num IS NULL THEN
                           NULL
                         ELSE
-                          concat(Cpjn.prod_job_num, ' : ', Cpjn.description)
+                          CONCAT(Cpjn.prod_job_num, ' : ', Cpjn.description)
                       END AS Productionjobnumberdescription,
                       Tch.is_sick_time_accrual AS Issicktimeaccrual,
                       Pt.is_show_location AS Isshowlocation,
@@ -453,19 +457,22 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
 					  CASE
-                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
-						ELSE ' '
+                        WHEN (
+						 aul.Union_Id = '399'
+                       AND iap.Contract_Id IS NOT NULL AND 
+					   (ISNULL(tcg.G_Mp1units,0)!=0  OR ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
+				    	ELSE ' '
 						END AS isMealCon,
-						tcg.G_Mp1units,
-						tcg.G_Mp2units
+						tcg.G_Mp1units AS mp1Units,
+						tcg.G_Mp2units AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
 	  INNER JOIN      CapsPay.Tc_timecard_gross tcg  ON tcg.timecard_header_id = tch.timecard_header_id
                                                      AND tcg.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
+      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = ISNULL(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = isnull(Tce.location_id, Tch.location_id)
+      LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = ISNULL(Tce.location_id, Tch.location_id)
                                                  AND Loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                                    AND Occ.is_deleted = 0
@@ -488,6 +495,8 @@ AS
                                                             AND Cont_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
                                                                AND Exp_def.is_deleted = 0
+      LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = cont.Contract_Id
+	  AND iap.Is_Deleted=0
       WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
                       AND Tch.is_deleted = 0
       --Other Pay
@@ -536,11 +545,11 @@ AS
                       tco.other_pay_quantity AS Payunits,
                       tco.other_pay_total_gross AS Payamount,
                       0 AS Actualworkhours,
-                      iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS Pension_hours,
+                      IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS Pension_hours,
                       tco.pay_type_id AS Paytypeid,
                       tco.is_multiple AS Ismultiple,
                       tco.is_usage AS Isusage,
-                      isnull(tco.scale, pt.scale) AS Scale,
+                      ISNULL(tco.scale, pt.scale) AS Scale,
                       tco.is_vacation AS Isvacation,
                       tco.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -585,11 +594,17 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
 					  CASE
-                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,'/',tcg.G_Mp2units) 
+                        WHEN (aul.Union_Id = '399'
+                       AND iap.Contract_Id IS NOT NULL AND 
+						(ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
+						WHEN 
+						 aul.Union_Id = '399'
+                       AND iap.Contract_Id IS NOT NULL 
+					   THEN CONCAT(0,'/',0)
 						ELSE ' '
 						END AS isMealCon,
-						tcg.G_Mp1units,
-						tcg.G_Mp2units
+						tcg.G_Mp1units AS mp1Units,
+						tcg.G_Mp2units AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
@@ -620,6 +635,8 @@ AS
                                                             AND Cont_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = Tco.other_pay_definition_id
                                                                        AND other_pay_def.is_deleted = 0
+      LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = cont.Contract_Id
+	  AND iap.Is_Deleted=0
       WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
                       AND Tch.is_deleted = 0
       ORDER           BY

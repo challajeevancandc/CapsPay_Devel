@@ -5,6 +5,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -136,7 +137,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return reportComboDtos;
 	}
 
-	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET,headers = "Accept=application/json")
+/*	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
@@ -148,7 +149,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		filter = escapeHtml(filter);	
 		sourceReportValue = escapeHtml(sourceReportValue);
 		sourceDisplayValue = escapeHtml(sourceDisplayValue);
-		/*validatiing sql injection*/
+		//validatiing sql injection
 		ExcludeSQLInjectionKeys[] avdSql = ExcludeSQLInjectionKeys.values();
 			for (ExcludeSQLInjectionKeys avdSqlInj : avdSql) {
 				String[] comb=avdSqlInj.excludeSQLInjectionKeys();
@@ -159,6 +160,25 @@ public class SubmitReportController extends ErrorHandlingController {
 				}
 				}
 		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, reportCode, filter, searchValue, parameterId, eorId);
+		return paramsComboDtos;
+	}*/
+	@RequestMapping(value = "/submitReportController/populateReportParam", method = RequestMethod.GET,headers = "Accept=application/json")
+	@ResponseBody
+	public List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId) throws Exception {
+		
+		searchValue = escapeHtml(searchValue);			
+		
+		/*validatiing sql injection*/
+		ExcludeSQLInjectionKeys[] avdSql = ExcludeSQLInjectionKeys.values();
+			for (ExcludeSQLInjectionKeys avdSqlInj : avdSql) {
+				String[] comb=avdSqlInj.excludeSQLInjectionKeys();
+				if (searchValue.toUpperCase().contains(comb[0]) && searchValue.toUpperCase().contains(comb[1]))
+				{
+					List<ParamsComboDto> paramCombo =new ArrayList<ParamsComboDto>();
+					return paramCombo;
+				}
+				}
+		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParam(reportId, searchValue, parameterId, eorId);
 		return paramsComboDtos;
 	}
 
@@ -269,7 +289,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		checkNumber = escapeHtml(checkNumber);
 		sscn = escapeHtml(sscn);
 		try {
-				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport", checkNumber);
+				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -282,7 +302,7 @@ public class SubmitReportController extends ErrorHandlingController {
 				    json.put("SSN", sscn);
 				    HttpEntity e = new StringEntity(json.toString());
 				    httpPost.setEntity(e);
-				    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+				    httpPost.setHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 				    httpPost.setHeader("Content-type", "application/json");
 				    CloseableHttpResponse httpResponse = client.execute(httpPost);
 				    HttpEntity responseEntity  = httpResponse.getEntity();			   
@@ -1648,8 +1668,11 @@ public class SubmitReportController extends ErrorHandlingController {
 			System.out.println("fileReferenceId : "  + fileReferenceId);
 			if(fileReferenceId == null) {
 				//generate report and get file ref id
-				
-				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(checkNumber, eorEmployeeId);
+				String pattern = ".*\\d+.*";
+				if(!checkNumber.toString().matches(pattern)){
+					throw new Exception("Invalid file name");
+				}
+				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(escapeHtml(checkNumber), eorEmployeeId);
 				if(fileReferenceId != null && fileReferenceId.contains(ApplicationConstants.CAPS_FILE)) {
 					result.put("isFMSFile", "false");
 					result.put("auditReportId", fileReferenceId.split("#")[1]);

@@ -187,11 +187,14 @@ public class ApplicationConstants {
 	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
 	public static final String ACTIVEtoDRAFT="Employee can not be saved from Active to Draft";
 	public static final String MODIFY_DRAFT="Draft Employee can not be modified";
-	public static final String INVALID_EMPLOYEETYPEID="employeeTypeId is invalid/not existing";
+	public static final String INVALID_EMPLOYEETYPEID="Only W2 Employee type is allowed to create Draft Employee";
 	public static final String EOR_EMPLOYEE_FOUND=" EOR Employee with the combination ssn,eorId and employeeTypeId already exists";
 	public static final String invalidDateFormat = "EstimatedWrapDate should be in 'yyyy-MM-dd' format";
-	
+	public static final String Source = "S";
+	public static final String Default = "D";
+	public static final String VAR_EXPORT_DIR = "/var/export_dir";
 
+	public static final String INVALID_REQUEST = "Invalid Request";
 
 
 }

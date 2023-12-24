@@ -102,6 +102,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 
 	onDeductionSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		me.currentForm = me.lookupReference('timecardDeductionForm');
 		if (selectedRecord != undefined) {
 
@@ -159,7 +160,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('deleteButton').disable();
 		}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1){ 
+			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1 && isFinalized == 1){
 				me.lookupReference('saveCCButton').enable(); 
 			}
 		}

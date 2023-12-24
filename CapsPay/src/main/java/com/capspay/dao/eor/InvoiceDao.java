@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.client.CodClientEmailDto;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -110,4 +111,8 @@ public interface InvoiceDao {
 	void updateFmsFlagForInterruptedInvoice();
 
 	public void saveApproved (InvoiceGroup invoiceGroup);
+
+	public List<PreInvoiceAuditDto> getInvoicePacketUploadDetails(Integer limit);
+
+	
 }

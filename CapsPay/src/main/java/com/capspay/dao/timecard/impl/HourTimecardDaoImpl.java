@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.model.batch.PaySheet;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -315,6 +316,14 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		} catch(Exception e) {
 			throw e;
 		}
-		
+	}
+
+	@Override
+	public void saveNetAmount(PaySheet paySheet) {
+		try {
+			entityManager.merge(paySheet);
+		} catch(Exception e) {
+			throw e;
+		}
 	}
 }

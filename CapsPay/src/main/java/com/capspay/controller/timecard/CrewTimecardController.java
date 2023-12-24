@@ -105,12 +105,22 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		boolean isFirstCompute = false;
+		boolean isFringeError = false;
+		int isMinWageError = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
 		//htg log starts here
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				}
 		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -118,12 +128,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
-		HourTimecardDto hourTimecardDto = new HourTimecardDto();
-		boolean isFirstCompute = false;
-		boolean isFringeError = false;
-		int isMinWageError = 0;
-		Map<String, Object> params = new HashMap<String, Object>();
-		try {
+		
 			crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
@@ -147,9 +152,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			crewTimecardService.crewcardCalculationWithPresumedSalary(crewTimecardHeaderDto.getTimecardHeaderId());
 			Integer result = -1;
+			timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
-				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 					if (result < 0) {
 						isFringeError = true;
@@ -194,10 +200,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 
 			TcHtgLog logHtgE=new TcHtgLog();
+			String ssnen=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+			if(!"".equals(ssnen)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+				}
 			logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtgE.setMessage("HTG ends");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -210,6 +219,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 				TcHtgLog log=entry.getValue();
 				log.setHeaderId(headerId);
+				if(log.getCreatedOn()==null){
+					log.setCreatedOn(new Date());
+				}
 				this.crewTimecardDao.saveHtgLog(log);
 			}
 			return crewTimecardHeaderDto;
@@ -217,10 +229,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 				TcHtgLog logs=new TcHtgLog();
+				String ssnE=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+				if(!"".equals(ssnE)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+					}
 				logs.setBatchId(crewTimecardHeaderDto.getBatchId());
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 				logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -245,6 +260,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
 					TcHtgLog log=entry.getValue();
 					log.setHeaderId(headerId);
+					if(log.getCreatedOn()==null){
+						log.setCreatedOn(new Date());
+					}
 					this.crewTimecardDao.saveHtgLog(log);
 				}
 			
@@ -257,8 +275,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
+		Long tchId = 0L;
+		Integer isErrored =  0;
+		
 		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(Long.valueOf(batchId));
 		logHtg.setHeaderId(Long.valueOf(timecardHeaderId));
 		logHtg.setLast4Ssn(null);
@@ -268,12 +291,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
-		Long tchId = 0L;
-		Integer isErrored =  0;
-		tchId = Long.valueOf(timecardHeaderId.longValue());
-		try {
-			isErrored =  fringeService.checkTimecardIsErrored(tchId);
+				
+			tchId = Long.valueOf(timecardHeaderId.longValue());			isErrored =  fringeService.checkTimecardIsErrored(tchId);
 			if (isErrored == 1) {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");

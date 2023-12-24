@@ -40,4 +40,6 @@ public interface ExpenseDao {
 	public List<Integer> getExpenseDefIds(Long timecardHeaderId);
 
 	Boolean getMileageDetails(Long timecardHeaderId);
+
+	List<Map<String, Object>> getReimbursementsList(String searchParam);
 }

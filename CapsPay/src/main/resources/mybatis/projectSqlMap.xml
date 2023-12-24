@@ -312,29 +312,31 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
     <select id="getTrackingKeyDetailsByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TrackingkeysDto">
 	    EXEC CapsPay.usp_get_tracking_key_set_list #{projectId};
 	 </select>
-	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-	  EXEC CapsPay.usp_get_project_employee_list #{projectId},#{ssn},#{firstName},#{lastName},#{last4ssn};
+	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="java.util.Map">
+	  EXEC CapsPay.usp_get_project_employee_list #{clientId},#{projectId},#{ssn},#{firstName},#{lastName};
 	 </select>
-	 	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
-SELECT DISTINCT
-       proj.Client_Id AS clientId,
-       con.Contract_Type AS contractType,
-       projloc.Location_Id AS locationId,
-       ulocal.Union_Id AS unionId
-FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-    INNER JOIN CapsPay.Hg_Contract_Type con WITH (NOLOCK)
-        ON con.Contract_Type_Id = proj.Contract_Type_Id
-           AND con.Is_Deleted = 0
-    INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
-        ON projloc.Project_Id = proj.Project_Id
-           AND projloc.Is_Deleted = 0
-    LEFT JOIN CapsPay.Ax_Union_Local ulocal WITH (NOLOCK)
-        ON 1 = 1
-           AND ulocal.Union_Local_Id = #{unionLocalId}
-           AND ulocal.Is_Deleted = 0
-WHERE proj.Project_Id = #{projectId}
-      AND proj.Is_Deleted = 0
-      AND projloc.Project_Location_Id = #{projectLocationId};
+	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT DISTINCT proj.Client_Id      AS clientId,
+							con.Contract_Type   AS contractType,
+							projloc.Location_Id AS locationId,
+							ulocal.Union_Id     AS unionId
+			FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    		INNER JOIN CapsPay.Hg_Contract_Type con
+			WITH (NOLOCK)
+			ON con.Contract_Type_Id = proj.Contract_Type_Id
+				AND con.Is_Deleted = 0
+				INNER JOIN CapsPay.Cl_Project_Location projloc
+			WITH (NOLOCK)
+			ON projloc.Project_Id = proj.Project_Id
+				AND projloc.Is_Deleted = 0
+				LEFT JOIN CapsPay.Ax_Union_Local ulocal
+			WITH (NOLOCK)
+			ON 1 = 1
+				AND ulocal.Union_Local_Id = #{unionLocalId}
+				AND ulocal.Is_Deleted = 0
+			WHERE proj.Project_Id = #{projectId}
+			  AND proj.Is_Deleted = 0
+			  AND projloc.Project_Location_Id = #{projectLocationId};
 	</select>
 	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
 	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
@@ -344,5 +346,40 @@ WHERE proj.Project_Id = #{projectId}
 	  	EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
 	 </select>
 	 
+	 <update id="deleteProjectByProjectId" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     is_deleted = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        Updated_by = #{updateUser}
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+
+	<select id="getClientDetailsByProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT cl.Client_Id AS clientId,
+			   clt.client_Type AS clientType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+			ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+		JOIN capspay.cl_client_type clt WITH (NOLOCK)
+			ON 1 = 1
+			AND clt.client_type_id = cl.client_type_id
+			AND clt.is_deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  	AND proj.Is_Deleted = 0;
+	</select>
+
+	<select id="getContractTypeByProjectId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT ISNULL(ct.Contract_Type, '') AS contractType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+		ON proj.contract_type_id = ct.contract_type_id
+			AND ct.is_deleted = 0
+		WHERE proj.is_deleted = 0
+		  AND proj.project_id = #{projectId};
+	</select>
+
 </mapper>
 

@@ -231,5 +231,19 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
+	
+	@Override
+	public Map<String, Object>  getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId,String last4ssn) {
+		ClientEmployeeDto clientEmployee=new ClientEmployeeDto();
+		Map<String, Object> result = new HashMap<String, Object>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);		
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("last4ssn", last4ssn);
+	
+		result=sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByEorEmployeeId", params);
+		
+		return result;
+	}
+	
 }

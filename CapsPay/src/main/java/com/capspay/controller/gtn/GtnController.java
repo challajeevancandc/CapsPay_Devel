@@ -21,6 +21,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -31,6 +33,7 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
+import org.jfree.util.Log;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -220,6 +223,7 @@ public class GtnController  extends ErrorHandlingController {
 			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
 		if (queueStatus != null && queueStatus.equals("true")) {
 			preInvoice.setAutomated(true);
+			gtnCalculationService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), GtnConstants.QUEUE);
 			preInvoice.setProcessState(ProcessTypeEnum.getPrcessTypeStatusByType(ProcessTypeEnum.GTN.name())); 
 			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoice.getInvoiceGroupId()));
 			if (!status) {
@@ -257,6 +261,7 @@ public class GtnController  extends ErrorHandlingController {
 			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
 			if (queueStatus != null && queueStatus.equals("true")) {
 				preInvoice.setAutomated(true);
+				gtnCalculationService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), GtnConstants.QUEUE);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoice.getInvoiceGroupId()));
 				if (!status) {
 					// generate reports 
@@ -953,7 +958,7 @@ public class GtnController  extends ErrorHandlingController {
 				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);				
 				fileName = zipFileName;
 			}
-			return fileName;
+			return escapeHtml(fileName);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception("Error while uploading file");
@@ -964,11 +969,16 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
 		logger.debug("Inside  downloadFileInDrive");
+
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
-		}	
+		}
+		String regex = ".*\\d+.*";
+		if (!fileName.matches(regex)) {
+			throw new Exception("In valid File");
+		}
 		try { 
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName);
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			InputStream inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");

@@ -9,13 +9,20 @@ public class TaxOverrideDto implements Serializable{
 	private Long timecardHeaderId;
 	private Integer  taxTypeId;
 	private String description;
-	private BigDecimal taxOverrideAmount = BigDecimal.ZERO;
+	private BigDecimal taxOverrideAmount;
 	private Integer updateUser; 
 	private BigDecimal taxWithHeld;
 	private BigDecimal netAmount;
-	private BigDecimal calculatedTax;
-	
-	
+	private BigDecimal gtnTaxAmount;
+	private Long paySheetId;
+
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+	public TaxOverrideDto setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
+		return this;
+	}
 	public Integer getTcTaxOverrideId() {
 		return tcTaxOverrideId;
 	}
@@ -65,10 +72,11 @@ public class TaxOverrideDto implements Serializable{
 	public void setNetAmount(BigDecimal netAmount) {
 		this.netAmount = netAmount;
 	}
-	public BigDecimal getCalculatedTax() {
-		return calculatedTax;
+	public BigDecimal getGtnTaxAmount() {
+		return gtnTaxAmount;
 	}
-	public void setCalculatedTax(BigDecimal calculatedTax) {
-		this.calculatedTax = calculatedTax;
-	}	
+	public void setGtnTaxAmount(BigDecimal gtnTaxAmount) {
+		this.gtnTaxAmount = gtnTaxAmount;
+	}
+
 }

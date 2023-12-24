@@ -498,6 +498,7 @@ AS
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
 																				AND fee.Effective_Date<=inv_grp.Pay_Date
+																				AND fee.Effective_Date<= GETDATE()
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  DATEADD(DAY,1,fee.Expiry_Date)
@@ -573,6 +574,7 @@ AS
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
 																				AND fee.Effective_Date<=inv_grp.Pay_Date
+																				AND fee.Effective_Date<= GETDATE()
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  DATEADD(DAY,1,fee.Expiry_Date)

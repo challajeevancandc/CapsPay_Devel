@@ -44,8 +44,10 @@ public interface BatchService {
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
 
 	BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception;
-	
-	String batchServiceValidations(BatchDto batchDto) throws Exception;
 
-	String getBatchStatusByBatchId(Long batchId) throws Exception;
+	String batchServiceValidations(BatchDto batchDto, String step) throws Exception;
+
+	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
+
+	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
 }

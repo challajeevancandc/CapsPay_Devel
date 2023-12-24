@@ -95,7 +95,8 @@
 		            t1.Is_Auto_Send_Invoice as isAutoSendInvoice,
 		            t1.Auto_Invoice_Report_Group_Id as autoInvoiceReportGroupId,
 		            ISNULL(t1.Is_Ot_Across_Projects, 0) as isOtAcrossProjects,
-		            t1.Is_Enabled_For_Automation as isEnabledForAutomation
+		            t1.Is_Enabled_For_Automation as isEnabledForAutomation,
+				  t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
@@ -214,7 +215,8 @@
 		          t4.is_tk9_req AS tk9Req,
 		          t4.tk10_name AS tk10Name,
 		          t4.is_tk10_allow AS tk10Allow,
-		          t4.is_tk10_req AS tk10Req
+		          t4.is_tk10_req AS tk10Req,
+				  ISNULL(t2.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes
 		FROM      Capspay.Cl_Client t2 WITH (NOLOCK) 
 		LEFT JOIN Capspay.Su_Tracking_Key_Set t4  WITH (NOLOCK) ON t2.tracking_key_set_id = t4.tracking_key_set_id
 		                                            AND t4.is_deleted = 0

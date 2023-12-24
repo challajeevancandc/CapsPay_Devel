@@ -65,7 +65,7 @@ public class MPRulesAssignmentController extends ErrorHandlingController {
 		logger.info("mpRulesAssignmentController -> deleteMpRuleAssignment");
 		mpRuleAssignmentDto = encodeClassList(new TypeReference<List<MPRuleAssignmentDto>>(){}, mpRuleAssignmentDto);
 		String deleteStatus=this.mpRuleAssignmentService.deleteMpRuleAssignment(mpRuleAssignmentDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 }

@@ -294,7 +294,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		names.remove(names.size()-1);
 		//names.stream().forEach(str -> ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
 		
-		String [] projectArr = packageHeader.getString("Project").split("|");
+		String [] projectArr = packageHeader.getString("Project").split("\\|");
 		ProjEmpDto.setClientId(Integer.parseInt(projectArr[1].trim()));
 		ProjEmpDto.setProjectId(Integer.parseInt(projectArr[2].trim()));
 		ProjEmpDto.setUnion(timecards.getString("Union").trim());
@@ -645,7 +645,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				
 				if(auth == null || auth.getAccessToken() == null) {
 					try {
-						auth = timecardService.authenticate();
+						auth = timecardService.authenticate("sendBatchTimecardsToIpcp");
 					} catch (Exception e) {
 						throw new ConnectionFailureException(e.getMessage());
 					}
@@ -659,7 +659,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	            httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
 				//jsonStr=objectMapper.writeValueAsString(inputDto)
 				JSONObject jsonObj = new JSONObject(jsonObjStr);
-				logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
 	            httpPost.setEntity(new StringEntity(jsonObj.toString()));
 				//System.out.println(jsonObj.toString());
 	            CloseableHttpResponse response = client.execute(httpPost);
@@ -685,12 +684,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+cnt, updateUser);
 			retryCount-=1;
 			Thread.sleep(10000);
-			logger.info("After sleep - "+System.currentTimeMillis()/1000);
 			if(retryCount==0) {
-				commonDao.saveAPILog(methodName,"BatchRF","Exception thrown for batch "+batchId+ " after retry count - "+retryCount, null);
-				logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				commonDao.saveAPILog(methodName,"BatchRF","Exception thrown for batch "+batchId+ " after retry count - "+retryCount, null);				
+				commonDao.saveAPILog(methodName,"BatchRF","Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "
+						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
 				throw e;
 			}	
 			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser);

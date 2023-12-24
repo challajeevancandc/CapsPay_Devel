@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				turnOffPMLogonBtn.disable();
 			}
 			me.lookupReference('isExcludeFromWCompValidation').hide();
+			me.lookupReference('isUseNondiscretionaryPaycodes').hide();
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -76,6 +77,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('isExcludeFromWCompValidation').show();
 			} else {
 				me.lookupReference('isExcludeFromWCompValidation').hide();
+			}
+
+			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('UseNondiscretionaryPaycodes_RW', null)) {
+				me.lookupReference('isUseNondiscretionaryPaycodes').show();
+			} else {
+				me.lookupReference('isUseNondiscretionaryPaycodes').disable();
 			}
 		}
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
@@ -925,6 +932,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			isUseCostcodeMappingCb.setValue(false);
 			isIgnorePremiumOTCb.setDisabled(true);
 			isIgnorePremiumOTCb.setValue(true);
+		}
+		if (Helper.getCurrentClientData().isUseNondiscretionaryPaycodes != null && Helper.getCurrentClientData().isUseNondiscretionaryPaycodes == 1) {
+			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(true);
+		} else {
+			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
 		}
 	},
 

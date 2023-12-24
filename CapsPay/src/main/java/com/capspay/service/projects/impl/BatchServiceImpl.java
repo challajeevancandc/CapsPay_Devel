@@ -6,11 +6,14 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.model.security.User;
+import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -40,7 +43,6 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
-import com.ibm.icu.math.BigDecimal;
 
 
 @Service(value = "batchService")
@@ -63,6 +65,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	ExpenseDao expenseDao;
+
+	@Autowired
+	TimecardDao timecardDao;
+
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+
+	@Autowired
+	ProjectDao projectDao;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -460,17 +471,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
 		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
 	}
-	
+
 	@Override
 	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
 		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
 		BatchDto details=null;
 		 if(CollectionUtils.isEmpty(detailsList)){
-			 throw new Exception("User is not authorised to create Batch");
+			 batchDto.setIsErrored(1);
+			 batchDto.setErrorMessage("Invalid User");
+			 return batchDto;
 		 }
 		 else {
 			 details=detailsList.get(0);
 		 }
+		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
+		if(isClientActive == null || isClientActive == 0 ) {
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("Client is Inactive.");
+			return batchDto;
+		}
 		 if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
         	 batchDto.setIsExternalUser(1);
          }else {
@@ -479,30 +498,22 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 
 		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
 			batchDto.setBatchStatus("Open");
-		} else {
-			Boolean isExisting = false;
-			BatchStatus[] batchstatus = BatchStatus.values();
-			for (BatchStatus bStatus : batchstatus) {
-				if (bStatus.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
-					isExisting = true;
-					break;
+		} else if(!BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+			if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
+					&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("Invalid Batch Status to create batch.");
+				return batchDto;
+			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+				if (!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName())) {
+					batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
+					batchDto.setBatchDescription("Unclaimed batch for " + details.getProjectName());
+				} else {
+					batchDto.setIsErrored(1);
+					batchDto.setErrorMessage("Unclaimed batch is already existed for this project");
+					return batchDto;
 				}
-			}	
-			if(isExisting) {
-				if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
-						&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
-					throw new Exception("Batch status can be either 'Open' or 'Unclaimed'");
-				}else {
-					if(!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(),details.getProjectName())) {
-						batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
-						batchDto.setBatchDescription("Unclaimed batch for "+details.getProjectName());
-					}else {
-						throw new Exception ("Unclaimed batch is already existed for this project");
-					}
-				}
-			}else {
-				throw new Exception ("Enter Valid Batch Status");
-			}	
+			}
 		}
 		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) { 
 			batchDto.setBatchType("Crew"); 
@@ -565,49 +576,55 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return batchDto;
 	}
 	@Override
-	public String batchServiceValidations(BatchDto batchDto) throws Exception {
+	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
-		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
-			 return ApplicationConstants.EmptySource;
-		}
-		if(CommonUtil.nullCheck(batchDto.getBatchId())!=0){
-			Batch batch =commonDao.getEntityById(Batch.class, batchDto.getBatchId());
-			if(batch==null) {
-				return "'Batch Id' is invalid" ;	
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Boolean isExisting = false;
+		BatchStatus[] batchstatus = BatchStatus.values();
+		for (BatchStatus bStatus : batchstatus) {
+			if (bStatus.getStatus().equalsIgnoreCase("".equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())) ? "Open" : batchDto.getBatchStatus())) {
+				isExisting = true;
+				break;
 			}
 		}
-		
-		Integer locationId=expenseDao.getLocationId(batchDto.getProjectLocationId());
-		
-		if (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))
-				&& !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
-			return  "'BatchDescription' is a required field and can not null/empty";
+		if (!isExisting) {
+			return "Invalid Batch Status";
 		}
-		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
-			return "'ProjectId' is required field" ;
+		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
+		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
+				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
+				|| (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription())) && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
+				|| StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))
+				|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
+			return CommonUtil.invalidParams.getMessage();
 		}
-		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
-			return "'ProjectLocationId' is required field"; 
+
+		Integer isExternalUser = CommonUtil.nullCheck(userDao.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+		if (isExternalUser == 0) {
+			return "Invalid User";
 		}
-		else {
-			batchDto.setLocationId(locationId);
+		if (!SourceUtil.checkSource(batchDto.getSource())) {
+			return "Invalid Source";
 		}
-		if(CommonUtil.nullCheck(locationId)==0){
-			return "'locationId' is not found by projectLocationId :"+batchDto.getProjectLocationId() ;
+		if (CommonUtil.nullCheck(batchDto.getBatchId()) != 0) {
+			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
+			if (batch == null) {
+				return "Batch not found";
+			}
 		}
-		
-		if(CommonUtil.nullCheck(batchDto.getBatchDescription()).length() >255){
-			return "'BatchDescription' can accept up to 255 characters" ;
+
+		if (CommonUtil.nullCheck(batchDto.getBatchDescription()).length() > 255) {
+			return "Description can accept up to 255 characters";
 		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
-			return  "'WorkStartDate' is a required field" ;
-		}
-		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),batchDto.getIsExternalUser()).stream()
+		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser()).stream()
 				.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
-		
-		if(projectLocationComboDto.isEmpty()){
-			return "Location is not avaliable for this batch" ;
+
+		if (projectLocationComboDto.isEmpty()) {
+			return "Invalid Project Location ";
+		} else {
+			Integer locationId = projectLocationComboDto.get(0).getLocationId();
+			batchDto.setLocationId(locationId);
 		}
 		if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
 			Date workStartDate = null;
@@ -617,47 +634,47 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				formatter.setLenient(false);
 				workStartDate = formatter.parse(inputDateWorkStartDate);
 			} catch (ParseException e) {
-				return "WorkStartDate date is invalid";
+				return "Invalid Work Start Date";
 			}
 		}
-		
-		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
+
+		if (CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
 			LocalDate currentDate = LocalDate.now();
 			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
 			LocalDate currentDateMaxus6Months = currentDate.minusMonths(-6);
 			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
-			if(date1.isBefore(currentDateMinus6Months)||date1.isAfter(currentDateMaxus6Months)) {
-				return " Work Start Date is 6 months before/after the current date. Please verify." ;
+			if (date1.isBefore(currentDateMinus6Months) || date1.isAfter(currentDateMaxus6Months)) {
+				return " Work Start Date is 6 months before/after the current date. Please verify.";
 			}
 		}
 		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
-		if(batchDefaultDtoList != null) {
-			if(batchDefaultDtoList.size()>10) {
-				return "Only 10 Shoot days are allowed" ;
-			}else if(!batchDefaultDtoList.isEmpty()) {
-				for(BatchDefaultDto defaults :batchDefaultDtoList) {
-					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
-						return "You must select a Shoot Date for each shoot day" ;
+		if (batchDefaultDtoList != null) {
+			if (batchDefaultDtoList.size() > 10) {
+				return "Only 10 Shoot days are allowed";
+			} else if (!batchDefaultDtoList.isEmpty()) {
+				for (BatchDefaultDto defaults : batchDefaultDtoList) {
+					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+						return "You must select a Shoot Date for each shoot day";
 					}
 					Date date = null;
 					String inputDate = CommonUtil.nullCheck(defaults.getShootDate());
 					try {
-					DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-					formatter.setLenient(false);
-					date = formatter.parse(inputDate);
+						DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+						formatter.setLenient(false);
+						date = formatter.parse(inputDate);
 					} catch (ParseException e) {
-						return "shoot date is invalid" ;
+						return "Invalid Shoot Date";
 					}
-					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
-						return "You must select a Work Zone for each shoot day" ;
+					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
+						return "You must select a Work Zone for each shoot days";
 					}
 					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
 							.filter(e -> e.equalsIgnoreCase(defaults.getWorkZone())).collect(Collectors.toList());
-					if(WorkZoneList!=null && WorkZoneList.isEmpty()){
-						return "Valid work zone is required to add shoot days" ;
+					if (WorkZoneList != null && WorkZoneList.isEmpty()) {
+						return "Invalid work zone.";
 					}
-					if((CommonUtil.nullCheck(defaults.getIsNdbFlag())==1 && CommonUtil.nullCheck(defaults.getCrewCallTime()).floatValue() <= 0.0)){
-						return "You must enter a Crew Call Time if there is an NDB on a shoot day" ;
+					if ((CommonUtil.nullCheck(defaults.getIsNdbFlag()) == 1 && CommonUtil.nullCheck(defaults.getCrewCallTime()).floatValue() <= 0.0)) {
+						return "You must enter a Crew Call Time if there is an NDB on a shoot day";
 					}
 				}
 			}
@@ -666,11 +683,32 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public String getBatchStatusByBatchId(Long batchId) throws Exception {
-		
+	public String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception {
+		StringBuilder timecards = new StringBuilder();
+
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
+		if (count != timecardHeaderIds.size()) {
+			return "No's of timecard is not matching";
+		}
 		String batchStatus = null;
 		batchStatus = batchDao.getBatchStatus(batchId);
 		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
 				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
 	}
+
+	@Override
+	public void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception {
+		Batch batch = new Batch();
+		batch = batchDao.getBatchDetailsByBatchId(batchId);
+		batch.setBatchId(batchId);
+		batch.setBatchStatus(batchStatus);
+		batch.setUpdateUser(userId);
+		batch.setUpdateDatetime(new Date());
+		batch.setUpdateCount(batch.getUpdateCount()+1);
+		batchDao.saveOrUpdateBatch(batch);
+	}
+
 }

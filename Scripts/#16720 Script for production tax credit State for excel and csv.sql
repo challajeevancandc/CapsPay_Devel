@@ -41,7 +41,7 @@ VALUES  ( 'TJ_PRODTAX_STATE_EXCEL' , -- Report_Code - varchar(50)
           0 , -- Output_File_Name_Style - smallint
           0 , -- Is_Database_Connection - bit
           'XLS,CSV' , -- Report_Formats - varchar(45)
-          'rp_production_tax_credit_state'  -- Sproc - varchar(45)
+          NULL  -- Sproc - varchar(45)
         )
 
 		INSERT INTO [CapsPay].[Rp_Report_Param]

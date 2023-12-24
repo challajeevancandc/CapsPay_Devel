@@ -4,14 +4,15 @@
 		alias : 'controller.batch-taxOverridewindow-viewctrl',	
 		recquires : ['CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'],
 	timeacardHeaderId : null,
+	netAmount : 0,
+	newNetAmount : 0,
+	isNetAmountChanged : false,
+	batchStatus : null,
 	
-	onGridRecordSelect : function(view, selectedRecord, item, index, event){
-		var me = this;
-		me.lookupReference('netAmount').setValue(selectedRecord.data.netAmount);	
-	},
-	loadGridData : function(timecardHeaderId){
+	loadGridData : function(timecardHeaderId,batchStatus){
 	 	var me  = this;
 	 	me.timecardHeaderId = timecardHeaderId;
+		 me.batchStatus = batchStatus;
 		var paramsObject = {
 			timecardHeaderId : me.timecardHeaderId
 		};	
@@ -26,8 +27,9 @@
 				    var record = Ext.util.JSON.decode(response.responseText);
 					var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 					var taxOverrideGridStore = taxOverrideGrid.getStore();
-					taxOverrideGridStore.loadData(record);				
-				
+					taxOverrideGridStore.loadData(record);
+					me.netAmount = record[0].netAmount;	
+					me.lookupReference('netAmount').setValue(record[0].netAmount);
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
@@ -46,16 +48,22 @@
 		
 	onClearBtnClick : function (){
 		var me = this;
-		var gridData = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
-		me.lookupReference('netAmount').setValue(0.00);
-		if(gridData.getSelectionModel().getSelection().length == 0){
-			for(var i=0;i< gridData.store.data.items.length;i++){
-				gridData.store.getAt(i).set('taxOverrideAmount',0.00)
+		var taxOverrideAmountOnClear = null;
+		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
+		for (var i = 0; i < gridStore.length; i++) {
+			if (gridStore.getAt(i).data.taxOverrideAmount != null) {
+				taxOverrideAmountOnClear = (me.batchStatus != "Open" && me.batchStatus!= "Approved") ? taxOverrideAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount : null;
+				gridStore.getAt(i).set('taxOverrideAmount', null);
 			}
-		}else{
-			for(var i = 0;i<gridData.getSelectionModel().getSelection().length;i++){
-		        gridData.getSelectionModel().getSelection()[i].set('taxOverrideAmount',0.00)
-		 }
+		}
+		if (me.batchStatus != "Open" && me.batchStatus!= "Approved" ){
+			if (!me.isNetAmountChanged) {
+				me.newNetAmount = me.netAmount + taxOverrideAmountOnClear;
+				me.isNetAmountChanged = true;
+			} else {
+				me.newNetAmount = me.newNetAmount + taxOverrideAmountOnClear;
+			}
+			me.lookupReference('netAmount').setValue(me.newNetAmount);
 		}
 	},
 		
@@ -76,6 +84,10 @@
 					    var taxOverrideGrid = Ext.ComponentQuery.query('#taxOverrideWindowGrid')[0];
 						var taxOverrideGridStore = taxOverrideGrid.getStore();
 						taxOverrideGridStore.loadData(record);
+						me.lookupReference('netAmount').setValue(record[0].netAmount);
+						me.isNetAmountChanged = false;
+						me.netAmount = record[0].netAmount;
+						me.newNetAmount = 0;
 					} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
@@ -93,18 +105,37 @@
 	    onSaveBtnClick : function(selectedRecord){
 			var me =  this;
 			var listSelectedData = [];		
-			var gridData = me.lookupReference('taxOverrideWindowGrid').getSelectionModel().getSelection();
+			var gridData = me.lookupReference('taxOverrideWindowGrid').getStore().getModifiedRecords();
 			for(var i=0;i<gridData.length;i++){
-				var selectedData = {};
-				if(gridData[i].data.taxOverrideAmount != 0){
-					selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
-					selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
-					selectedData.taxTypeId = gridData[i].data.taxTypeId;
-					selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
-					selectedData.updateUser = Helper.getLoginUserId();
-					listSelectedData.push(selectedData);
-				}				
+				if(gridData[i].data.tcTaxOverrideId != 0){
+						var selectedData = {};
+						selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
+						selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
+						selectedData.taxTypeId = gridData[i].data.taxTypeId;
+						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
+						selectedData.updateUser = Helper.getLoginUserId();
+						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
+					    selectedData.netAmount = me.newNetAmount;
+						selectedData.paySheetId = gridData[i].data.paySheetId;
+				        listSelectedData.push(selectedData);
+				}else{
+				    if(gridData[i].data.taxOverrideAmount !=null){
+						var selectedData = {};
+						selectedData.timecardHeaderId = gridData[i].data.timecardHeaderId;
+						selectedData.tcTaxOverrideId = gridData[i].data.tcTaxOverrideId;
+						selectedData.taxTypeId = gridData[i].data.taxTypeId;
+						selectedData.taxOverrideAmount = gridData[i].data.taxOverrideAmount;
+						selectedData.gtnTaxAmount =  gridData[i].data.gtnTaxAmount;
+						selectedData.updateUser = Helper.getLoginUserId();
+						selectedData.netAmount = me.newNetAmount;
+						selectedData.paySheetId = gridData[i].data.paySheetId;
+						listSelectedData.push(selectedData);	
+				}
+				}
+			
+								
 			}
+			if(listSelectedData.length !=0 ){
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
 				url :'hourTimecardController/saveOrUpdateTaxOverrideAmount',
@@ -124,6 +155,25 @@
 						Ext.Msg.alert('Error', response.responseText);
 					}
 				}
-		    });	
+		    });
+			}
+		},
+	onAmountChange : function(field, newVal, oldVal){
+		var me = this;
+		if(me.batchStatus != "Open" && me.batchStatus!= "Approved" ) {
+			var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
+			if (!me.isNetAmountChanged) {
+				me.newNetAmount = me.netAmount - dif;
+				me.isNetAmountChanged = true ;
+			} else {
+				me.newNetAmount = me.newNetAmount - dif;
+			}
+			me.lookupReference('netAmount').setValue(me.newNetAmount);
 		}
+	},
+		beforeClose : function(panel, eOpts){
+			var me = this;
+		//var gridStore =	me.lookupReference('taxOverrideWindowGrid').getStore();
+			me.lookupReference('taxOverrideWindowGrid').getStore().getData().removeAll();
+	}
 });

@@ -26,7 +26,9 @@ BEGIN
 		DECLARE @batch_Id BIGINT=(SELECT Batch_Id
             FROM CapsPay.Pa_Batch
             WHERE Payroll_Input_Id = @P_Payroll_Input_Id
-			AND Is_Deleted=0)
+			AND Is_Deleted=0
+			ORDER BY 1 DESC 
+			OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY )
 
         DECLARE @json VARCHAR(MAX) =
                 (

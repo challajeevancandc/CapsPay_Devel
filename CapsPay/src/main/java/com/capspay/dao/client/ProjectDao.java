@@ -95,11 +95,17 @@ public interface ProjectDao {
 	
 	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
 	
-	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
+	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
 	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
 
 	List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString);
 	
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+	
+	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
+
+	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
+
+	String getContractTypeByProjectId(Integer projectId);
 }

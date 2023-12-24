@@ -78,6 +78,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isOnboardedToStudioPlus;
 	private Integer projectCategoryId;
 	private Integer isEnabledForAutomation;
+	private Integer isUseNondiscretionaryPaycodes;
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
@@ -645,5 +646,11 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
-	}	
+	}
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

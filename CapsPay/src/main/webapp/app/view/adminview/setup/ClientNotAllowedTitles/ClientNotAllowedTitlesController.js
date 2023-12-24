@@ -16,6 +16,15 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		isCalcProdFee: 0,
 		clientId: 0
 	},
+	loadContractComboList : function(){
+		var me = this;
+		var contractStoreList = me.getStore('getContractList');
+		contractStoreList.getProxy().setExtraParams({
+			'clientId': Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
+			'projectId' : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
+		});
+		contractStoreList.load();
+	},
 	onContractSelect: function(cmb, rec, eOpts) {
 		// reset the view fields
 		var me = this;
@@ -28,14 +37,14 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId': contractNameCmb.getValue()
 			});
-			unionLocalStore.load(function(records, operation, success) {
-				if (success) {
-					if (unionLocalStore.getCount() == 1) {
+	unionLocalStore.load(function(records, operation, success) {
+		if (success) {
+			if (unionLocalStore.getCount() == 1) {
 						// me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.getAt(0));
-						var selectedRecord = unionLocalStore.getAt(0);
-						var contractUnionCombo = me.lookupReference('gridContractUnoinLocalCmb');
-						contractUnionCombo.select(selectedRecord);
-						contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
+				var selectedRecord = unionLocalStore.getAt(0);
+				var contractUnionCombo = me.lookupReference('gridContractUnoinLocalCmb');
+				contractUnionCombo.select(selectedRecord);
+				contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
 					}
 				}
 			});
@@ -101,9 +110,9 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		me.clearComboStore(false, false, true);
 		var gridStore = me.getStore('setupClientNotAllowedTitlesList');
 		gridStore.getProxy().setExtraParams({
-				clientId: me.clientId,
-				clientScheduleId: me.lookupReference('contractUnionScheduleCombo').getValue(),
-				projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
+			clientId: me.clientId,
+			clientScheduleId: me.lookupReference('contractUnionScheduleCombo').getValue(),
+			projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
 			});
 			gridStore.load();
 	},
@@ -146,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			return;
 		}
 		me.lookupReference('isAllowedForCorp').setDisabled(true);
-		me.onRefreshBtnClick();
+		me.loadContractUnionScheduleOccupationList();
 	},
 
 	isValidContent: function() {
@@ -220,20 +229,14 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 
 	onRefreshBtnClick: function(btn) {
 		var me = this;
-		me.loadContractUnionScheduleOccupationList();
+		me.loadContractComboList();
 	},
 
 	initViewModel: function(viewModel) {
+		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined) { saveBtn.setDisabled(true); }
-		var me = this;
-		var contractStoreList = me.getStore('getContractList');
-		contractStoreList.getProxy().setExtraParams({
-			'clientId': Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
-			'projectId' : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
-		});
-		contractStoreList.load();
-		//var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+	    me.loadContractComboList();
 		me.clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 	}
 });

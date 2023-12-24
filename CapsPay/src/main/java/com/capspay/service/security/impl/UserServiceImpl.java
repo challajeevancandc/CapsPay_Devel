@@ -3,12 +3,10 @@ package com.capspay.service.security.impl;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.dao.client.ProjectDao;
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,6 +66,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	
 	@Autowired
 	SysSecurityRoleSecurableAPIURLDao sysSecurityRoleSecurableAPIURLDao;
+
+	@Autowired
+	ProjectDao projectDao;
 	
 	/**
 	 * To get User List
@@ -496,5 +497,18 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		BeanUtils.copyProperties(user, userDto);
 		return userDto;
 	}
-	
+
+	@Override
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+		Integer isExternalUser;
+		if(clientId==null && projectId!=null){
+			Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+			if (clientDetails != null && clientDetails.size() > 0) {
+				clientId = (Integer) clientDetails.get("clientId");
+			}
+		}
+		isExternalUser = userDao.isExternalUser(securityUserId, clientId, projectId);
+		return CommonUtil.nullCheck(isExternalUser);
+	}
+
 }

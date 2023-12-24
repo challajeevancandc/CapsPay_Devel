@@ -264,7 +264,6 @@
 		    	responseType: ['token'],
 		    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
 		    }).then(function(tokenOrTokens) {
-		    	console.log(tokenOrTokens);
 		    	var accessToken = tokenOrTokens[0].accessToken;
 		    	//window.alert("accessToken"+"-"+accessToken);
 		    	//To access globally in Application 
@@ -272,7 +271,6 @@
 		    	//To decode access token
 		    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
 		    	//window.alert("authClient playload "+"-"+playload);
-		    	console.log(playload);
 		    }).catch(function(err) {
 		    	console.log('err', err);
 		    });

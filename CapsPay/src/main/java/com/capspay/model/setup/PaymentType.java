@@ -148,8 +148,9 @@ public class PaymentType implements Serializable {
     @Column(name = "Is_Meal_Penalty")
     private Integer isMealPenalty;
 
-	
-	
+	@Column(name = "Is_Nondiscretionary")
+	private Integer isNondiscretionary;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -477,5 +478,12 @@ public class PaymentType implements Serializable {
 	public void setIsMealPenalty(Integer isMealPenalty) {
 		this.isMealPenalty = isMealPenalty;
 	}
-	
+
+	public Integer getIsNondiscretionary() {
+		return isNondiscretionary;
+	}
+
+	public void setIsNondiscretionary(Integer isNondiscretionary) {
+		this.isNondiscretionary = isNondiscretionary;
+	}
 }

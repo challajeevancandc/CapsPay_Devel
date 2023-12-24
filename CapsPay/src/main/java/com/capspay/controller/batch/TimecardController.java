@@ -396,11 +396,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, batchType, batchId);
+			return timecardService.getTargetBatchList(isClientUser,projectId, batchType, batchId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -468,6 +468,7 @@ public class TimecardController extends ErrorHandlingController {
 		//htg log in compute Batch starts here
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
 		logHtg.setBatchId(batchId);
 		logHtg.setFirstName("");
 		logHtg.setHeaderId(null);
@@ -479,7 +480,7 @@ public class TimecardController extends ErrorHandlingController {
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
-		try {
+	
 			lastName = escapeHtml(lastName);
 			sortColumn = escapeHtml(sortColumn);
 			sortOrder = escapeHtml(sortOrder);
@@ -612,10 +613,13 @@ public class TimecardController extends ErrorHandlingController {
 						}
 					}
 					TcHtgLog logHtgEnd=new TcHtgLog();
+					String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+					if(!"".equals(ssnE)) {
+						logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+							}
 					logHtgEnd.setBatchId(crewTimecardDto.getBatchId());
 					logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 					logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-					logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 					logHtgEnd.setMessage("ComputeBatch Ends");
 					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
@@ -780,13 +784,14 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
     public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
-		logger.info("TimecardController -> getPayrollBatchUrl");
+		commonDao.saveAPILog("getPayrollBatchUrl", "Starting", "batchId: "+batchId,null);
         try {
             if (batchId != null) {
                 String fileId = null;
                 String url = null;
                 fileId = timecardService.getPayrollSourcePackageId(batchId);
                 if(!(StringUtils.isBlank(fileId))) {
+					commonDao.saveAPILog("getPayrollBatchUrl", "getPreSignedURLByFileID", "fileId: "+fileId,null);
                     url = timecardService.getPreSignedURLByFileID(fileId);
                 }
                 Map<String, Object> result = new HashMap<String, Object>();
@@ -794,6 +799,7 @@ public class TimecardController extends ErrorHandlingController {
                 if(StringUtils.isBlank(url)) {
                     return null;
                 }
+				commonDao.saveAPILog("getPayrollBatchUrl", "End", "returning url",null);
                 return result;
             }
             return null;
@@ -878,6 +884,10 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
+			String pattern = ".*[a-zA-Z].*";
+			if(!newFileName.matches(pattern)){
+				throw new Exception("Invalid File name");
+			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
 			final FileOutputStream fos = new FileOutputStream(resultFile);
@@ -1001,6 +1011,11 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
+				String pattern = ".*[a-zA-Z].*";
+				if(!result.toString().matches(pattern)){
+					throw new Exception("Invalid file name");
+				}
+
 				URL linkFile = new URL(result);
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
@@ -1011,7 +1026,11 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+				String pattern = ".*[a-zA-Z].*";
+				if(!zipFileName.matches(pattern)){
+					throw new Exception("Invalid File name");
+				}
+				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			

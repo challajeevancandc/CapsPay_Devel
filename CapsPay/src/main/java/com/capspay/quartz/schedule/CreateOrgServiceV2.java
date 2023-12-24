@@ -2,6 +2,7 @@ package com.capspay.quartz.schedule;
 
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -69,7 +70,7 @@ public class CreateOrgServiceV2 {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
-			authResponse = commonController.fmsAuthentication(paramId,jobType);						
+			authResponse = commonController.fmsAuthentication(jobType);						
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -78,11 +79,6 @@ public class CreateOrgServiceV2 {
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 
-		if(!"".equals(CommonUtil.nullCheck(token))) {
-			commonDao.saveScheduleJobLog(paramId, "invp", "Token Before creating org in FMS for - "+token.substring(0,10));
-			commonDao.saveScheduleJobLog(paramId, "invp", "userId Before creating org in FMS for - "+userId);
-			
-			}
 		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
 			Integer clientParentOrgId  = null;
@@ -173,7 +169,7 @@ public class CreateOrgServiceV2 {
 		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+input.getContent()+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization : Create org call to FMS");
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
@@ -221,7 +217,7 @@ public class CreateOrgServiceV2 {
 		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
 		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse.getStatusLine().getStatusCode() != 200) {
@@ -266,7 +262,7 @@ public class CreateOrgServiceV2 {
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
-			headers.put("Authorization", "Bearer " + token);
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
@@ -310,7 +306,7 @@ public class CreateOrgServiceV2 {
 		String paramId=invceGrpId+"";
 		if(token == null) {
 			commonDao.saveScheduleJobLog(paramId, "invp", "Regenerating for create org - "+organizationId);
-			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization","invp");
+			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization");
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -326,15 +322,13 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
-		if(!"".equals(CommonUtil.nullCheck(token))) {
-		commonDao.saveScheduleJobLog(paramId, "invp", "Before updating org in FMS for - "+token.substring(0,10));
-		}
+		
 		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + token);
+		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		
 		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();

@@ -392,7 +392,7 @@ BEGIN
                projectName,
                clientName,
                timecardHeaderId,
-               'xxx-xx-' + SUBSTRING(ssn, 6, 4) AS ssn,
+			   CONCAT('xxx-xx-',RIGHT(ssn,4)) AS ssn,
                employeeName,
                batchId,
                clientId,

@@ -7,10 +7,12 @@ import java.sql.SQLException;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.StringUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -18,16 +20,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ErrorHandlingController.class);
-	
+	@Autowired
+	CommonDao commonDao;
 	@ExceptionHandler({Exception.class, SQLException.class, NullPointerException.class})
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleAllException(Exception ex) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.error("Error message : " + ex.getMessage());
 		logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
+		commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+ex.getMessage(),null);
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
-				|| ex.getMessage().toLowerCase().contains("unexpected")) {
+				|| ex.getMessage().toLowerCase().contains("unexpected")
+				|| ex.getMessage().contains("Required request parameter")) {
 			return ApplicationConstants.INTERNAL_ERROR;
 		}
 		return ex.getLocalizedMessage();

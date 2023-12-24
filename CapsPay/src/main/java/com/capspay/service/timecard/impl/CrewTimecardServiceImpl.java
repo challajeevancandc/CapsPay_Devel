@@ -1,26 +1,31 @@
 package com.capspay.service.timecard.impl;
 
 
-import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.*;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.setup.ContractHireLocationDao;
+import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.common.*;
+import com.capspay.dto.setup.ContractHireLocationDto;
+import com.capspay.model.projects.ProjectLocation;
+import com.capspay.model.security.User;
+import com.capspay.model.timecard.Expense;
+import com.capspay.model.timecard.TimecardGross;
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
@@ -39,19 +44,12 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.common.ComputeTimecardDetailsDto;
-import com.capspay.dto.common.KeyValuePairDto;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.DealMemoDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.EmployeeDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.OccupationDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.ReimbursementDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.TimecardDetailsDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto.UnionDto;
-import com.capspay.dto.common.TcPayrollInputDto;
-import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -134,7 +132,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	CommonDao commonDao;
-	
+
+	@Autowired
+	ContractHireLocationDao contractHireLocationDao;
+
+	@Autowired
+	ExpenseDao expenseDao;
+
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+
+	@Autowired
+	ProjectDao projectdao;
+
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
 			Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -487,11 +497,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.SUPPORTS)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		HomeStateDto homeStateDto = new HomeStateDto();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				}
 		logHtg.setBatchId(crewTimecardDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 		logHtg.setMessage("saveOrUpdateCrewTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
@@ -502,8 +517,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 	 	
 		crewTimecardDto.setIsSucces(1);
-		HomeStateDto homeStateDto = new HomeStateDto();
-		try {
 		try {
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -533,9 +546,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
-		
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto,htgLog);
-		if(!crewTimecardDto.getMessageList().isEmpty()) {
+			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+            try{
+				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto, htgLog);
+			}catch (Exception e) {
+				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+			if(!crewTimecardDto.getMessageList().isEmpty()) {
 			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
 				return crewTimecardDto;
 			}
@@ -728,10 +747,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}catch(Exception e) {
 
 			TcHtgLog logsHtg=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
+			if(!"".equals(ssnE)) {
+			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+				}
 			logsHtg.setBatchId(crewTimecardDto.getBatchId());
 			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-			logsHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
@@ -1442,21 +1464,26 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+				}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		try {
+		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
-		
+
+
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
 		// Delete messages 
@@ -1471,9 +1498,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
-		
-		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
-		
+			try{
+				crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
+			}catch (Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw new Exception(e.getMessage());
+			}
+
+
 		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
 			tch.setIsOnProducerWeek(1);
 		}else {
@@ -1615,10 +1647,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return crewTimeCardHtgDetails;
 	}catch(Exception e) {
 		TcHtgLog logs=new TcHtgLog();
+		String ssnE=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssnE)) {
+		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			}
 		logs.setBatchId(tch.getBatchId());
 		logs.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logs.setHeaderId(tch.getTimecardHeaderId());
-		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logs.setMessage("ComputeTimeCard Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
 		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -1632,18 +1667,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(tch.getSsn());
+		if(!"".equals(ssn)) {
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+				}
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtg.setHeaderId(tch.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-    try {
+    
 	    String firstWorkDate = null;
 		Contract contract = new Contract();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -1733,10 +1773,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// This happens for Feature clients, get contract information by loading project employee's schedule Id
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+			if(crewTimeCardHtgDetails==null){
+				throw new Exception("Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled.");
+			}
 		} else {
 			crewTimeCardHtgDetails = contractInfoList.get(0);
 		}
-		
 		tch.setUnionLocalId(crewTimeCardHtgDetails.getUnionLocalId());
 		tch.setContractId(contractIds.get(0));
 		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
@@ -1867,10 +1909,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			TcHtgLog logHtgEE=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(tch.getSsn());
+			if(!"".equals(ssnE)) {
+			logHtgEE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+			}
 			logHtgEE.setBatchId(tch.getBatchId());
 			logHtgEE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgEE.setHeaderId(tch.getTimecardHeaderId());
-			logHtgEE.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 			logHtgEE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logHtgEE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
@@ -2758,15 +2803,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public String saveModifiedTkValues(String timecardTK) {
 		logger.info("CrewTimecardService -> saveModifiedTkValues");
 		String currentTkJson = timecardTK;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+
+			TimecardTrackingKeysDto timecardTrackingKeys = mapper.readValue(timecardTK, TimecardTrackingKeysDto.class);
 	
 			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){
@@ -2832,117 +2878,295 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		computeTimecardDetails = crewTimecardDao.getComputeTimecardDetails(batchId, timecardHeaderId, updatedUser);
 		return computeTimecardDetails;
 	}
-	
+
 	@Override
-	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto) throws Exception {
+	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		
-		this.timecardValidations(timecardCreationDto);
-		
-		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
-		Long batchId = timecardCreationDto.getBatchId(); 
-		Integer updateUser = timecardCreationDto.getUpdateUser();
-		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","CrewTimecardServiceImpl -> AutomateSaveOrUpdateTimecard : BatchId | " + batchId,
-				updateUser.toString());
-		
+		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
+		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
+		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
+		StringBuilder errorMessages = new StringBuilder();
+		StringBuilder warningMessages = new StringBuilder();
 
-		commonDao.saveAPILog(methodName, "TIMECARD CREATION", "processing timecards for Batch id "+batchId,	updateUser.toString());
-
-		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
-			Map<String, Object> response = new HashMap<String, Object>();
-			CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-			try {
-				EmployeeDto employee = tc.getEmployee();
-				OccupationDto occupation = tc.getOccupation();
-				DealMemoDto dealMemo = tc.getDealMemo();
-				UnionDto union =  new UnionDto();
-				crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(employee.getEorId(), tc.getClientId(),
-						tc.getProjectId(), batchId, employee.getSsn(), employee.getEorEmployeeId(),
-						tc.getTimecardHeaderId(), "CREW");
-				
-				crewTimecardHeaderDto = getCrewTimecardDefaultsSettingByBatchId(batchId);
-
-				org.springframework.beans.BeanUtils.copyProperties(tc, crewTimecardHeaderDto);
-
-				crewTimecardHeaderDto.setEorEmployeeId(employee != null ? CommonUtil.nullCheck(employee.getEorEmployeeId())	: null);
-				crewTimecardHeaderDto.setEmployeeTypeName(employee != null ? CommonUtil.nullCheck(employee.getEmpType())	: null);//if not get from DB with Id
-				crewTimecardHeaderDto.setSsn(employee != null ? CommonUtil.nullCheck(employee.getSsn())	: null);
-				crewTimecardHeaderDto.setLastName(employee != null ? CommonUtil.nullCheck(employee.getLastName())	: null);
-				crewTimecardHeaderDto.setFirstName(employee != null ? CommonUtil.nullCheck(employee.getFirstName())	: null);
-				crewTimecardHeaderDto.setCorporationName(employee != null ? CommonUtil.nullCheck(employee.getLoanOutName())	: null);
-				crewTimecardHeaderDto.setOccupationCode(occupation != null ? CommonUtil.nullCheck(occupation.getOccCode())	: null);
-				crewTimecardHeaderDto.setNegotiationRate(dealMemo != null ? CommonUtil.nullCheck(dealMemo.getNegotiationRate())	: null);
-				crewTimecardHeaderDto.setGuaranteeHours(dealMemo != null ? CommonUtil.nullCheck(dealMemo.getGuaranteeHours())	: null);
-				crewTimecardHeaderDto.setUnionLocalId(union.getUnionLocalId());
-				crewTimecardHeaderDto.setUpdateUser(updateUser);
-				//For day level
-				List<CrewTimecardDayDto> tcDays = new ArrayList<CrewTimecardDayDto>();
-				
-				int gridIndex = 1;
-				for(TimecardDetailsDto day : tc.getTimecardDetails()) {
-					
-					DealMemoDto gridDealMemo = day.getDealMemo();
-					OccupationDto gridOccupation = tc.getOccupation();
-					CrewTimecardDayDto tcDay = new CrewTimecardDayDto();
-					org.springframework.beans.BeanUtils.copyProperties(crewTimecardHeaderDto.getTimecardDayList().get(gridIndex-1), tcDays);
-					org.springframework.beans.BeanUtils.copyProperties(day, tcDay);
-					tcDay.setPayRate(gridDealMemo != null ? CommonUtil.nullCheck(gridDealMemo.getNegotiationRate())	: CommonUtil.nullCheck(dealMemo.getNegotiationRate()));
-					tcDay.setGuaranteeHours(gridDealMemo != null ? CommonUtil.nullCheck(gridDealMemo.getGuaranteeHours())	: CommonUtil.nullCheck(dealMemo.getGuaranteeHours()));
-					tcDay.setOccupationCode(gridOccupation != null ? CommonUtil.nullCheck(gridOccupation.getOccCode())	: CommonUtil.nullCheck(occupation.getOccCode()));
-					tcDay.setGridIndex(gridIndex);
-					gridIndex += 1;
-					tcDays.add(tcDay);	
-				}
-				crewTimecardHeaderDto.setTimecardDayList(tcDays);
-				//For reimbursements
-				if(tc.getReimbursements()!=null) {
-					for(ReimbursementDto expense : tc.getReimbursements()){
-						ExpenseDto expn = new ExpenseDto();
-						org.springframework.beans.BeanUtils.copyProperties(expense, expn);
-						expn.setTimecardHeaderId(tc.getTimecardHeaderId());
-						expn.setTimecardExpenseId((long)expense.getExpenseId());
-						expn.setTk1Value(expense.getExpenseAcct());
-						expn.setUpdateUser(updateUser);
-						crewTimecardHeaderDto.getExpenseList().add(expn);
-					}
-				}
-				
-				crewTimecardHeaderDto = saveAutomateCrewTimecard(crewTimecardHeaderDto);
-				
-				response.put("timecardHeaderId", CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId()));
-				responses.add(response);
-
-			} catch (Exception e) {
-				commonDao.saveAPILog(methodName, "TIMECARD CREATION",
-						"Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-								+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), updateUser.toString());
-				response.put("timecardHeaderId", CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId()));
-				response.put("errorMsg", e.getMessage());
-				responses.add(response);
+		//Validations for timecard Create & Update
+		validationResponses = this.timecardValidations(timecardCreationDto,isUpdateRequest);
+		if (validationResponses != null && !validationResponses.isEmpty() && validationResponses.size() > 0 &&
+				(validationResponses.get(0).get("reimbursmentDetails") != null || validationResponses.get(0).get("timecardDayDetails") != null)){
+			if(validationResponses.get(0).get("Message") == null || "".equals(validationResponses.get(0).get("Message"))){
+				validationResponses.get(0).put("Message", isUpdateRequest == 1  ? "Updating Timecard Failed" : "creating Timecard Failed");
 			}
+			return validationResponses;
+		}
+		Long payrollInputId = timecardCreationDto.getPayrollInputId();
+		Long batchId = timecardCreationDto.getBatchId();
+		Integer updateUser = timecardCreationDto.getUpdateUser();
+
+		if(isUpdateRequest==1){
+			crewTimecardDao.deleteTimecardDetails(payrollInputId, batchId, updateUser);
+		}
+
+		spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		distinctTimecardHeaderIds = spResponse.stream().map(o -> o.getTimecardHeaderId()).distinct().collect(Collectors.toList());
+
+		for(Long tcId: distinctTimecardHeaderIds ) {
+			Map<String, Object> response = new LinkedHashMap<String, Object>();
+			spResponse.stream().filter(o -> o.getTimecardHeaderId().equals(tcId)).forEach(p -> {
+				if ("Timecard Day".equalsIgnoreCase(p.getSourceTable())) {
+					Map<String, Object> res = new HashMap<String, Object>();
+					if(CommonUtil.nullCheck(p.getIsErrored()) !=1){
+						res.put("lineItemId", p.getTimecardDayTrackingId());
+						res.put("timecardDayId", p.getTimecardDayId());
+						res.put("gridDate", p.getGridDate());
+					}else{
+						res.put("lineItemId", p.getTimecardDayTrackingId());
+						res.put("Message", p.getDefaultMsgs());
+					}
+					timecardDayResponses.add(res);
+				}  else if ("Timecard Expenses".equalsIgnoreCase(p.getSourceTable())) {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsErrored()) != 1) {
+						res1.put("expenseItemId", p.getExpenseTrackingId());
+						res1.put("timecardExpenseId", p.getTimecardExpenseId());
+						res1.put("expenseDate", p.getExpenseDate());
+
+					}else{
+						res1.put("expenseItemId", p.getExpenseTrackingId());
+						res1.put("Message", p.getDefaultMsgs());
+					}
+					expenseResponses.add(res1);
+				}
+			});
+			response.put("isSuccess", 1);
+			response.put("message", isUpdateRequest == 1 ? "Timecard updated successfully" : "Timecard created successfully");
+			response.put("timecardHeaderId", tcId);
+			response.put("headerItemId", spResponse.get(0).getTimecardTrackingId());
+			response.put("timecardDayDetails", timecardDayResponses);
+			response.put("reimbursmentDetails", expenseResponses);
+			responses.add(response);
 		}
 		return responses;
 	}
-	
+
 	@Override
-	public void timecardValidations(TimecardCreationDto timecardCreationDto) throws Exception {
-		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
-				|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
-				|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
-			throw new Exception("Source, Batch Id and updateUser are required fields");
+	public List<Map<String, Object>>  timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest) throws Exception {
+		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
+		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
+		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
+		Integer clientId = null;
+
+		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Source can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+		if (CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "BatchId can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+		if (CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "UpdateUser can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
 		}
 
-		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
-		if (tcPayrollInput.getTimecards() == null || tcPayrollInput.getTimecards().size() <= 0) {
-			throw new Exception("Timecards can not be empty/null");
+		User user = clientCoordinatorDao.getUserById(timecardCreationDto.getUpdateUser());
+		clientDetails = projectdao.getClientDetailsByProjectId(tcPayrollInput.getTimecards().get(0).getProjectId());
+		if(clientDetails!=null && clientDetails.size()>0)	{
+			clientId = (Integer) clientDetails.get("clientId");
+		}
+		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+				(CommonUtil.nullCheck(user.getClientId()) > 0 && !CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))
+						&& CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Invalid Credentials");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+
+		if (tcPayrollInput.getTimecards() == null || !(tcPayrollInput.getTimecards().size() > 0)) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Timecards can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
 		}
 
 		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
-			if (tc.getTimecardDetails() == null || tc.getTimecardDetails().size() <= 0) {
-				throw new Exception("Timecard details can not be empty/null");
+			if (tc.getTimecardDetails() == null || !(tc.getTimecardDetails().size() > 0)) {
+				response.put("isSuccess", 0);
+				response.put("message", "TimecardDetails can not be empty/null");
+				validationResponses.add(response);
+				return validationResponses;
 			}
 		}
+		Long payrollInputId = timecardCreationDto.getPayrollInputId();
+		Long batchId = timecardCreationDto.getBatchId();
+		Integer updateUser = timecardCreationDto.getUpdateUser();
+
+		spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0) {
+			Map<String, Object> response1 = new HashMap<String, Object>();
+			spResponse.stream().forEach(p -> {
+				if ("Timecard Day".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+					Map<String, Object> res = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						res.put("lineItemId", p.getTrackingId());
+						res.put("gridDate", p.getGridDate());
+						res.put("Message", p.getDefaultMsgs());
+					}
+					timecardDayResponses.add(res);
+				} else if ("Timecard Expenses".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						res1.put("expenseItemId", p.getTrackingId());
+						res1.put("expenseDate", p.getGridDate());
+						res1.put("Message", p.getDefaultMsgs());
+					}
+					expenseResponses.add(res1);
+				} else {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						response.put("Message", p.getDefaultMsgs());
+					}
+					response.put("headerItemId", p.getTrackingId());
+				}
+
+			});
+			response.put("isSuccess", 0);
+			response.put("timecardDayDetails", timecardDayResponses.isEmpty() ? null : timecardDayResponses);
+			response.put("reimbursmentDetails", expenseResponses.isEmpty() ? null : expenseResponses);
+			validationResponses.add(response);
+		}
+		return validationResponses;
 	}
+
+	@Override
+	public CrewTimeCardHtgDetails getContractAndScheduleInformation( CrewTimecardHeaderDto tch) throws Exception {
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
+		List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
+		String firstWorkDate = null;
+		Contract contract = new Contract();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", tch.getProjectId());
+		params.put("clientId", tch.getClientId());
+		params.put("locationId", expenseDao.getLocationId(tch.getProjectLocationId()));
+		params.put("unionLocalId", tch.getUnionLocalId());
+		params.put("scheduleOccCode", tch.getOccupationCode());
+		params.put("contractType", tch.getContractType());
+		params.put("hireLocationId", tch.getHireLocationId());
+		params.put("unionId", tch.getUnionId());
+
+		if (tch.getMessageList() == null) {
+			tch.setMessageList(new ArrayList<MessageDto>());
+		}
+
+		List<Integer> contractIds = null;
+
+		if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {
+
+			if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
+				contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+			} else {
+				contractIds = htgCalculationDao.getUniqueContractId(params);
+			}
+
+			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+			}
+		} else {
+			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+		}
+
+		if (contractIds == null || contractIds.isEmpty()) {
+			// No Contract Found
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination"));
+			return crewTimeCardHtgDetails;
+		} else if (contractIds.size() > 1) {
+			//	More than one contract found; check for hire location
+			tch.setIsRequiredHireLocation(1);
+			if (tch.getHireLocationId() == null || tch.getHireLocationId() == 0) {
+				// Throw error message as hire location is required.
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided."));
+				return crewTimeCardHtgDetails;
+			}
+			params.put("hireLocationId", tch.getHireLocationId());
+			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+
+
+			if (contractIds == null || contractIds.isEmpty()) {
+				// No Contract Found with hire location
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - No Contract found for selected Union/Job."));
+				return crewTimeCardHtgDetails;
+			} else if (contractIds.size() > 1) {
+				// More than one contract found for same hire location
+				contract = getEntityById(Contract.class, contractIds.get(0));
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found (" + contract.getContractName() + ") for selected Union/Job, check the Work / Hire Location / Union Id / Job combination."));
+				return crewTimeCardHtgDetails;
+			}
+		}
+		tch.setIsSucces(1);
+		params.put("contractId", contractIds.get(0));
+		try {
+			if (tch.getWorkStartDate() != null) {
+				DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				format.setLenient(false);
+				format.parse(tch.getWorkStartDate());
+				firstWorkDate = tch.getWorkStartDate();
+			}
+		} catch (Exception e) {
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - Invalid Work Start Date. Please enter a valid date in the format YYYY-MM-DD."));
+			return crewTimeCardHtgDetails;
+		}
+
+		params.put("firstWorkDate", firstWorkDate);
+
+		List<CrewTimeCardHtgDetails> contractInfoList = htgCalculationDao.getContractInformation(params);
+
+		if (contractInfoList == null || contractInfoList.isEmpty()) {
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination."));
+			return crewTimeCardHtgDetails;
+		}
+
+		if (contractInfoList.size() > 1 && tch.getProjectEmployeeId() != null && tch.getProjectEmployeeId() > 0) {
+			params.put("projectEmployeeId", tch.getProjectEmployeeId());
+			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+		} else {
+			crewTimeCardHtgDetails = contractInfoList.get(0);
+			contractHireLocationList = contractHireLocationDao.getContractHireLocationsList((Integer) params.get("contractId"),0,tch.getUpdateUser());
+			for(ContractHireLocationDto contractHireLocation: contractHireLocationList){
+				HireLocationComboDto hireLocation = new HireLocationComboDto();
+				hireLocation.setHireLocationId(contractHireLocation.getHireLocationId());
+				hireLocation.setHireLocationName(contractHireLocation.getHireLocationName());
+				hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
+				hireLocationList.add(hireLocation);
+			}
+			crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
+		}
+		return crewTimeCardHtgDetails;
+	}
+
 
 }

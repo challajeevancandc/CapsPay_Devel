@@ -107,4 +107,6 @@ public interface HtgCalculationDao {
 	List<CrewTimecardDayDto> getPrevWeekTcDetials(Long timecardHeaderId);
 	
 	Integer getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek);
+
+	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workState, String workDate);
 }

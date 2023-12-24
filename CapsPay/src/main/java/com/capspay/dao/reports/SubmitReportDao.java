@@ -68,4 +68,7 @@ public interface SubmitReportDao {
 	Map<String, String> fetchFileReferenceIdByCheckNum(String checkNumber);
 	
 	List<Map<String, String>> getBatchesForBatchCoverSheetByInvoiceGroupId(Long invoiceGroupId);
+
+	List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId)
+			throws Exception;
 }

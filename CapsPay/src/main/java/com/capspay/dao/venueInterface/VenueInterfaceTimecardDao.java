@@ -1,6 +1,7 @@
 package com.capspay.dao.venueInterface;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
@@ -30,5 +31,7 @@ public interface VenueInterfaceTimecardDao {
     TrackingKeySetDto getTrackingKeySetByProject(Integer projectId);
     
     void updateTimecardHeaderTotals(Long timecardHeaderId);
+    
+    List<Map<String, String>> getVenueInterfaceTimecardTaxOverrideDataByBatch(Long interfaceBatchId);
     
 }

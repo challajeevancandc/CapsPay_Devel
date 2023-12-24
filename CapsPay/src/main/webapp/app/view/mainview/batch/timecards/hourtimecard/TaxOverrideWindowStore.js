@@ -6,10 +6,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow
 		{name : 'timecardHeaderId', type : 'int'},
 		{name : 'taxTypeId', type : 'int'},
 		{name : 'description', type : 'string'},
-		{name : 'taxOverrideAmount', type : 'float'},
+		{name : 'taxOverrideAmount', type : 'auto'},
 		{name : 'updateUser', type : 'int'},
-		{name : 'calculatedTax', type : 'float'},
+		{name : 'gtnTaxAmount', type : 'float'},
 		{name : 'taxWithHeld', type : 'float'},
-		{name : 'netAmount', type : 'float'}		
+		{name : 'netAmount', type : 'float'},
+		{name : 'paySheetId', type : 'int'}
 	]
 });

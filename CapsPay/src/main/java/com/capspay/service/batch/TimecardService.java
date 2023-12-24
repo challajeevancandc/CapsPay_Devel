@@ -37,7 +37,7 @@ public interface TimecardService {
 	
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception;
 	
@@ -86,7 +86,7 @@ public interface TimecardService {
 	
 	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy,String exceptionMessage) throws Exception;
 	
-	public  AuthResponse authenticate() throws Exception ;
+	public  AuthResponse authenticate(String requestedBy) throws Exception ;
 	
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 	
@@ -106,5 +106,5 @@ public interface TimecardService {
 
 	String validateMoveTimecards(Long targetBatchId, Long serviceBatchId, List<Long> timecardHeaderIds);
 
-	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
+	String getTimcardDetails(Long batchId, Long timecardHeaderId)throws Exception;
 }

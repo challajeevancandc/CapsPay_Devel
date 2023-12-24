@@ -62,18 +62,22 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	}
 	
 	@Override
-	public ClientFeesDto getclientDetails(Integer feeTypeId, Date effectiveDate) {
+	public ClientFeesDto getclientDetails(Integer feeTypeId, Date effectiveDate, Integer clientId) {
 		logger.info("ClientFeesDaoImpl -> getclientDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("feeTypeId", feeTypeId);
 		params.put("effectiveDate", effectiveDate);
+		params.put("clientId", clientId);
 		ClientFeesDto obj = sessionTemplate.selectOne("clientFeeSqlMap.getclientFeeListeffectivedate", params);
 		return obj;
 	} 
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getClientEffectiveDateList(Integer feeTypeId) {
-		return sessionTemplate.selectList("clientFeeSqlMap.getClientEffectiveDateList", feeTypeId);
+	public List<RulesEffectiveDateComboDto> getClientEffectiveDateList(Integer feeTypeId, Integer clientId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("feeTypeId", feeTypeId);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectList("clientFeeSqlMap.getClientEffectiveDateList", params);
 	}	
     
 	@Override

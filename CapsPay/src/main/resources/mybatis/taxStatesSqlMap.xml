@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="taxStatesSqlMap">
+    
+   <select id="getAllTaxStatesValues" resultType="com.capspay.dto.system.TaxStatesDto">
+    	SELECT DISTINCT
+       			pr.Pr_Tax_States_Id AS taxStateId,
+       			pr.State_Num AS stateNum,
+      	 		pr.State_Name AS name,
+       			pr.State_Code AS state,
+       			pr.Is_Default_Fed_W4 AS isDefaultFedW4,
+       			pr.Is_Nondiscretionary AS isNondiscretionary,
+       			pr.Is_Affects_MP_Rule AS isAffectsMpRule,
+       			pr.Is_Affects_OT_Rule AS isAffectsOtRule,
+       			usr.User_Id AS userId
+		FROM CapsPay.Pr_Tax_States pr WITH (NOLOCK)
+		LEFT JOIN CapsPay.Sys_Security_User usr ON pr.Updated_By=usr.Security_User_Id
+		WHERE pr.Is_Deleted = 0
+		ORDER BY pr.Pr_Tax_States_Id;
+    </select>
+     
+     
+</mapper>
+	

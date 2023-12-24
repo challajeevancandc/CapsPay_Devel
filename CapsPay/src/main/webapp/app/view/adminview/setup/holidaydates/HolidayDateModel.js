@@ -73,6 +73,9 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateModel', {
 			}, {
 				"year" : "2023",
 				"description" : ""
+			}, {
+				"year" : "2024",
+				"description" : ""
 			}
 			// ...
 			]

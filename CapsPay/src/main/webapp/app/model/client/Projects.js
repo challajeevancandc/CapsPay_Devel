@@ -352,5 +352,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'ipcpAssessmentType',
 		type : 'int'
+	}, {
+	    name : 'isUseNondiscretionaryPaycodes',
+		type : 'int'
 	}]
 });

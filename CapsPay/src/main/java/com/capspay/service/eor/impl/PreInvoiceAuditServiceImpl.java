@@ -829,7 +829,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				printJobDto.setBankId(bankId);
 				printJobDto.setUserId(updateUser);
 				printJobLst.add(printJobDto);
-				
+				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
 				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
 			}	
 	}
@@ -937,9 +937,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
-			
-			//Calling Handling Fee SP getHandlingFeeByTimecard
-			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
 
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
@@ -973,6 +970,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
 			}
 			
+			//Calling Handling Fee SP getHandlingFeeByTimecard
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
+			
 			// Run  POST GTN validation
 			postGtnDto = new PostGtnDto();
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);
@@ -981,16 +981,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			postGtnDto.setIsCheckPrinting(0);
-           
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto, invGrpDetails);
-			 Integer returnValue = 0;
-				returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
-				if(returnValue == 1) {
-					gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
-				}else {
-					postGtnDto.setErrorMessage("Error while updating invoice total");
-					throw new Exception(postGtnDto.getErrorMessage());	
-				}
+			Integer returnValue = 0;
+			returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+			if(returnValue == 1) {
+				gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Updated InvoiceTotal", invGrpDetails);					
+			}else {
+				postGtnDto.setErrorMessage("Error while updating invoice total");
+				throw new Exception(postGtnDto.getErrorMessage());	
+			}
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
 			}

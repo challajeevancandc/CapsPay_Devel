@@ -3,12 +3,14 @@ SET ANSI_NULLS ON;
 GO
 
 
-CREATE PROCEDURE CapsPay.usp_get_union_occupation_details
+CREATE PROCEDURE CapsPay.usp_get_union_occupation_details 
 (
     @P_Union_Local_Id INT,
     @P_Project_Id BIGINT,
     @P_Occ_code VARCHAR(100),
-    @P_Work_Dates VARCHAR(500)
+    @P_Work_Dates VARCHAR(500),
+    @P_Contract_Id INT,
+    @P_Schedule_Id INT
 )
 AS
 SET NOCOUNT ON;
@@ -37,57 +39,39 @@ BEGIN
         );
 
     SELECT DISTINCT
-           ISNULL(hgsca.Scale_Rate,0) AS negotiatedRate,
-           ISNULL(hg.Guarantee_Hours,0) AS guaranteeHours,
-           ISNULL(em.Rate_Units,'') AS rateUnit,
+           ISNULL(scrate.Scale_Rate,0) AS negotiatedRate,
+           ISNULL(schedocc.Guarantee_Hours,0) AS guaranteeHours,
+           ISNULL(scrate.Rate_Units,'') AS rateUnit,
            t.workDate AS effectiveDate
-    FROM CapsPay.Em_Occupation em
-        JOIN CapsPay.Hg_Schedule_Occupation hg
-            ON hg.Schedule_Occupation_Id = em.Schedule_Occupation_Id
-               AND hg.Is_Deleted = 0
-        JOIN CapsPay.Hg_Schedule schg
-            ON schg.Schedule_Id = hg.Schedule_Id
-               AND schg.Is_Deleted = 0
-        JOIN CapsPay.Em_Project_Employee projem
-            ON projem.Project_Employee_Id = em.Project_Employee_Id
-               AND projem.Schedule_Id = schg.Schedule_Id
-        JOIN CapsPay.Hg_Scale_Rate hgsca
-            ON hgsca.Schedule_Occupation_Id = hg.Schedule_Occupation_Id
-               AND hgsca.Is_Deleted = 0
-        JOIN CapsPay.Hg_Union_Contract hgc
-            ON hgc.Union_Contract_Id = schg.Union_Contract_Id
-               AND hgc.Is_Deleted = 0
-        JOIN CapsPay.Ax_Union_Local ax
-            ON ax.Union_Local_Id = hgc.Union_Local_Id
-               AND ax.Is_Deleted = 0
+    FROM CapsPay.Hg_Union_Contract uncont
+        JOIN CapsPay.Ax_Union_Local uloc
+            ON uloc.Union_Local_Id = uncont.Union_Local_Id
+               AND uloc.Is_Deleted = 0
+        JOIN CapsPay.Hg_Schedule sched
+            ON sched.Union_Contract_Id = uncont.Union_Contract_Id
+               AND sched.Is_Deleted = 0
+        JOIN CapsPay.Hg_Schedule_Occupation schedocc
+            ON schedocc.Schedule_Id = sched.Schedule_Id
+               AND schedocc.Is_Deleted = 0
+               AND schedocc.Is_Active = 1
+        JOIN CapsPay.Hg_Scale_Rate scrate
+            ON scrate.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+               AND scrate.Is_Deleted = 0
         JOIN #tmp t
             ON 1 = 1
-    WHERE projem.Project_Id = @P_Project_Id
-          AND ax.Union_Local_Id = @P_Union_Local_Id
-          AND hg.Occ_Code = @P_Occ_code
-          AND (hgsca.Scale_Rate_Id =
+    WHERE uncont.Is_Deleted = 0
+          AND uncont.Contract_Id = @P_Contract_Id
+          AND uloc.Union_Local_Id = @P_Union_Local_Id
+          AND sched.Schedule_Id = @P_Schedule_Id
+          AND schedocc.Occ_Code = @P_Occ_code
+          AND scrate.Scale_Rate_Id IN
               (
                   SELECT TOP (1)
-                         iscale_rate.Scale_Rate_Id
-                  FROM CapsPay.Hg_Scale_Rate iscale_rate
-                      LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type
-                          ON cont_type.Contract_Type_Id = iscale_rate.Contract_Type_Id
-                             AND cont_type.Is_Deleted = 0
-                  WHERE iscale_rate.Schedule_Occupation_Id = hgsca.Schedule_Occupation_Id
-                        AND iscale_rate.Is_Deleted = 0
-                        AND t.workDate >= iscale_rate.Effective_Date
-                  ORDER BY COALESCE(cont_type.Contract_Type, '') DESC,
-                           iscale_rate.Effective_Date DESC
-              )
+                         iscrate.Scale_Rate_Id
+                  FROM CapsPay.Hg_Scale_Rate iscrate
+                  WHERE iscrate.Is_Deleted = 0
+                        AND iscrate.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+                        AND iscrate.Effective_Date <= t.workDate
+                  ORDER BY iscrate.Scale_Rate_Id DESC
               );
-
-
 END;
-
-
-
-
-
-
-
-

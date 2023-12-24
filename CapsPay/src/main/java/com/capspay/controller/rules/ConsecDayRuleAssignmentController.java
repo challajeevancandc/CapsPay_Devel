@@ -62,7 +62,7 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 		logger.info("consecDayRuleAssignmentController -> deleteConsecRuleAssignment");
 		consecDayRuleAssignmentDto = encodeClassList(new TypeReference<List<ConsecDayRuleAssignmentDto>>(){}, consecDayRuleAssignmentDto);
 		String deleteStatus=this.consecDayRuleAssignmentService.deleteConsecRuleAssignment(consecDayRuleAssignmentDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 }

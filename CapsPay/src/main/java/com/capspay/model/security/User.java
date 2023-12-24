@@ -142,6 +142,12 @@ public class User implements Serializable {
 	@Column(name="Is_Forgot_Pwd_Link_Expired")
 	Integer isForgotPwdLinkExpired;
 
+	@Column(name = "Last_Login_Time")
+	private Date lastLoginTime;
+
+	@Column(name = "Is_External_For_All_Clients")
+	private Integer isExternalForAllClients;
+
 	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
@@ -404,5 +410,21 @@ public class User implements Serializable {
 
 	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
 		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+
+	public Date getLastLoginTime() {
+		return lastLoginTime;
+	}
+
+	public void setLastLoginTime(Date lastLoginTime) {
+		this.lastLoginTime = lastLoginTime;
+	}
+
+	public Integer getIsExternalForAllClients() {
+		return isExternalForAllClients;
+	}
+
+	public void setIsExternalForAllClients(Integer isExternalForAllClients) {
+		this.isExternalForAllClients = isExternalForAllClients;
 	}
 }

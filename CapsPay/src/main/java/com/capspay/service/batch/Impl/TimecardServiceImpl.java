@@ -10,6 +10,7 @@ import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -38,6 +40,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.common.CommonDao;
@@ -99,6 +102,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -162,6 +166,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	CommonController commonController;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -667,9 +674,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception {
+	public List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getTargetBatchList");
-		return timecardDao.getTargetBatchList(projectId, batchType, batchId);
+		return timecardDao.getTargetBatchList(isClientUser,projectId, batchType, batchId);
 	}
 
 	@Override
@@ -958,24 +965,34 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public String getPreSignedURLByFileID(String fileId) throws Exception {
-logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
-		AuthResponse authResponse = authenticate();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Authentication", "File ID :"+fileId,"");
+		AuthResponse authResponse = authenticate("getPreSignedURLByFileID");
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
 		Map<String, String> headers = new HashMap<String,String>();
+		commonDao.saveAPILog(methodName, "pre-signed url get call", "File ID :"+fileId,"");
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
+			if(httpResponse == null) {
+				throw new Exception("IPCP: presignedurl get call response is null");
+			}else if(httpResponse.getStatusLine().getStatusCode() != 200) {
+				commonDao.saveAPILog(methodName, "get call Status", "File ID :"+fileId+" Status: "+httpResponse.getStatusLine().getStatusCode()+" Reason: "+httpResponse.getStatusLine().getReasonPhrase(),"");
+				throw new Exception("IPCP: presignedurl get call failed with the reason "+httpResponse.getStatusLine().getReasonPhrase());
+			}
 			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
+			ObjectMapper objectMapper = new ObjectMapper();
+
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			logger.debug(FileReferenceVO.getSuccess() + "");
+			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);			
+			commonDao.saveAPILog(methodName, "End", "return results"+FileReferenceVO.getResult(),"");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
-			logger.debug("Error occurred in API : " + e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Error occurred in API :"+ e.getStackTrace()[1].getClassName() + " and Method : "
+					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),"");
 			throw e;
 		}
 	
@@ -987,31 +1004,8 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	 * @throws Exception
 	 */
 	@Override
-	public  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
-			logger.debug( "headers : " + headers + "");
-			logger.debug( "input : " + input + "");
-			logger.debug( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
-			logger.debug( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-			
-		} catch (Exception e) {
-			logger.debug( "Error occurred in IPCP authenticate : " + e.getMessage());
-			throw e;
-		}
+	public  AuthResponse authenticate(String requestedBy) throws Exception {
+		AuthResponse authResponse = commonController.getIPCPAuthToken(requestedBy);
 		return authResponse;
 	}
 
@@ -1045,7 +1039,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	public String cancelledTimecardReview(String packageTrackingId,Long batchId,Integer updateUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Package TrackingID :"+packageTrackingId,updateUser.toString());
-		AuthResponse authResponse = authenticate();
+		AuthResponse authResponse = authenticate("cancelledTimecardReview");
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -1058,7 +1052,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
 			httpPost.setHeader("Accept", "*/*");
 	        httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			httpPost.addHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("packageTrackingId", packageTrackingId);			
@@ -1223,19 +1217,28 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
 		Map<String, Integer> result = new HashMap<String, Integer>();
 		StringBuilder message = new StringBuilder();
-		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId);
+		StringBuilder timecards = new StringBuilder();
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId, timecards.toString());
 		
 		Integer isTargetBatchIdValid = result.get("targetBatch");
 		Integer isSourceBatchIdValid = result.get("targetBatch");
-		Integer sourceTcCount = result.get("targetBatch");
+		Integer sourceTcCount = result.get("tcCount");
+		Integer isSameProject = result.get("isSameProject");
+
+		if(CommonUtil.nullCheck(isSameProject)==0) {
+			message.append("Source and target batch are in different projects");
+		}
 		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
-			message.append("Target batch is not valid");
+			message.append(message.length()<=0 ? "":" | ").append("Target batch is not valid");
 		}
 		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
-			message.append(message.length()<=0 ? "":" | "+"Source batch is not valid");
+			message.append(message.length()<=0 ? "":" | ").append("Source batch is not valid");
 		}
 		if(timecardHeaderIds.size() != sourceTcCount) {
-			message.append(message.length()<=0 ? "":" | "+"No's of timecard is not matching");
+			message.append(message.length()<=0 ? "":" | ").append("No's of timecard is not matching");
 		}
 		 if(message.length()>0) {
 			 return message.toString();
@@ -1245,9 +1248,67 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 	
 	@Override
-	public TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId) {
-		TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
-		timecardDetailsResponseDto = timecardDao.getTimcardDetails(timecardHeaderId);
-		return timecardDetailsResponseDto;
+	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Map<String, Object> result = new HashMap<String, Object>();
+		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
+		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId);
+		List<Object> distDates = tcDetails.stream().map(o -> o.get("workStartDate")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> dateWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object date : distDates) {
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> tcDetail : tcDetails) {
+				if(date.equals(tcDetail.get("workStartDate"))){
+					distData.add(tcDetail);
+				}
+			}
+			dateWiseList.add(distData);
+		}
+		
+		
+		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : dateWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			Object workStartDate = list.get(0).get("workStartDate");
+			Object occCode = list.get(0).get("occCode");
+			res.put("timecardHeaderID", tcHeaderId);
+			res.put("workStartDate", workStartDate);
+			res.put("occCode", occCode);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+				ls.remove("workStartDate");
+				ls.remove("occCode");
+			}
+			res.put("htgPayCodeDetails", list);
+			dateWiseResults.add(res);
+		}
+		
+		List<Object> distTcHeaderIds = dateWiseResults.stream().map(o -> o.get("timecardHeaderID")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> headerWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object tcHeaderId : distTcHeaderIds){
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> dateWiseResult : dateWiseResults) {
+				if(tcHeaderId.equals(dateWiseResult.get("timecardHeaderID"))){
+					distData.add(dateWiseResult);
+				}
+			}
+			headerWiseList.add(distData);
+		}
+		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : headerWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			res.put("timecardHeaderID", tcHeaderId);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+			}
+			res.put("timecardDayDetails", list);
+			headerWiseResults.add(res);
+		}
+		
+		result.put("timecardHeaderDetails", headerWiseResults);
+		String outResult = mapper.writeValueAsString(result);
+		return outResult;
 	}
 }

@@ -180,6 +180,8 @@ public class ProjectDto implements Serializable {
 	
 	private String source;
 
+	private Integer isUseNondiscretionaryPaycodes=1;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1355,5 +1357,12 @@ public class ProjectDto implements Serializable {
 	public void setEstimatedWrapDate(String estimatedWrapDate) {
 		this.estimatedWrapDate = estimatedWrapDate;
 	}
-	
+
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

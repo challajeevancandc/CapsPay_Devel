@@ -37,7 +37,9 @@ public class EorEmployeeDto implements Serializable {
 	private String corporationName;
 	private String state;
 	private String employeeType;
-	
+	private Integer projectId;
+	private String last4Ssn;
+
 	public String getState() {
 		return state;
 	}
@@ -224,5 +226,18 @@ public class EorEmployeeDto implements Serializable {
 	public void setCorporationName(String corporationName) {
 		this.corporationName = corporationName;
 	}
-	
+	public Integer getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public String getLast4Ssn() {
+		return last4Ssn;
+	}
+
+	public void setLast4Ssn(String last4Ssn) {
+		this.last4Ssn = last4Ssn;
+	}
 }

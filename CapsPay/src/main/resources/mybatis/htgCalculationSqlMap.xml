@@ -1478,6 +1478,10 @@
     <select id="getPrevWeekMaxConsecDay" parameterType="java.util.Map" resultType="java.lang.Integer">
     	EXEC [CapsPay].[usp_get_previous_week_max_consecutive_day] #{batchId}, #{projEmpId}, #{startOfWeek}
     </select>
+
+	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
+		EXEC [CapsPay].[usp_get_state_min_call_hours] #{unionLocalId}, #{locationId}, #{workState}, #{workDate}
+	</select>
     
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	

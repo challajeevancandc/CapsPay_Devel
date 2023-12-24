@@ -24,7 +24,7 @@ public class FileDataVO {
 	private Integer projectOrganizationEditsId;
 	private Integer projectOrganizationInvoicesId;
 	
-	
+	private String reportName;
 	private String ssn;
 	private String firstName;
 	private String lastName;
@@ -53,6 +53,7 @@ public class FileDataVO {
 	private MultipartFile file;
 	
 	private Map<String, Object> invoiceAuditMetadataMap;
+	private Map<String, Object> batchAuditMetadataMap;
 	private String batchEntryAuditMetadata;
 	private String clientBatchEntryAuditMetadata;
 	private String preInvoiceAuditMetadata;
@@ -77,6 +78,9 @@ public class FileDataVO {
 	private String fileExtn;
 	private String batchEntryFileRefId;
 	private String costCodeFileRefId;
+	private Integer officeId;
+	private String amcustomerNumber;
+	private String batchList;
 	
 	public String getFileName() {
 		return fileName;
@@ -461,5 +465,35 @@ public class FileDataVO {
 	}
 	public void setCostCodeFileRefId(String costCodeFileRefId) {
 		this.costCodeFileRefId = costCodeFileRefId;
+	}
+	public Map<String, Object> getBatchAuditMetadataMap() {
+		return batchAuditMetadataMap;
+	}
+	public void setBatchAuditMetadataMap(Map<String, Object> batchAuditMetadataMap) {
+		this.batchAuditMetadataMap = batchAuditMetadataMap;
+	}
+	public String getReportName() {
+		return reportName;
+	}
+	public void setReportName(String reportName) {
+		this.reportName = reportName;
+	}
+	public Integer getOfficeId() {
+		return officeId;
+	}
+	public void setOfficeId(Integer officeId) {
+		this.officeId = officeId;
+	}
+	public String getAmcustomerNumber() {
+		return amcustomerNumber;
+	}
+	public void setAmcustomerNumber(String amcustomerNumber) {
+		this.amcustomerNumber = amcustomerNumber;
+	}
+	public String getBatchList() {
+		return batchList;
+	}
+	public void setBatchList(String batchList) {
+		this.batchList = batchList;
 	}
 }

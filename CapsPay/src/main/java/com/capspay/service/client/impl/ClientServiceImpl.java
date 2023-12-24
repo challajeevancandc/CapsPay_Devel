@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ClientTrainingTrustLimitMetDto;
 import com.capspay.dto.client.ProjectDto;
@@ -42,6 +43,7 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.Error;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -79,6 +81,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	ClientCoordinatorService coordinatorService;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
@@ -175,7 +180,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Override
 	public ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception {
 		logger.info("ClientServiceImpl -> saveOrUpdateClient");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "SOUC", "Entering into the client service"+clientDto.getClientId(),clientDto.getUpdateUser().toString());
 		try {
+			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
+			if(isAmCustomerNum == 0) {
+				throw new Exception("Client number already exists. Please enter another Client Number");
+				
+			}
 			Client client = new Client();
 			boolean clientNameChanged = false;
 			// check for Concurrency Control
@@ -288,6 +300,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			return clientDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+clientDto.getClientId()+clientDto.getAmCustomerNum(), clientDto.getUpdateUser().toString());
 			throw e;
 		}
 	}

@@ -84,6 +84,9 @@ public class Union implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
+	private Integer isUseNondiscretionaryPaycodes;
+
 	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
@@ -244,4 +247,11 @@ public class Union implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getIsUseNondiscretionaryPaycodes() {
+		return isUseNondiscretionaryPaycodes;
+	}
+
+	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
+		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
 }

@@ -19,8 +19,10 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 	
 	onEffectiveSelectDate : function(combo, record, eOpts) {
 		var me = this;
+		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientId = clientHeaderCmb.getValue();
 		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString());
+		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString(), clientId);
 	   me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
@@ -43,13 +45,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 			// Load effective dated rows combo store
 			var clientFeeEfectiveDateComboStore = me.getStore('clientEfectiveDateComboList');
 			clientFeeEfectiveDateComboStore.getProxy().setExtraParams({
-				feeTypeId : selectedRecord.get('feeTypeId')
+				feeTypeId : selectedRecord.get('feeTypeId'),
+				clientId : selectedRecord.get('clientId')
 			}); 
 			clientFeeEfectiveDateComboStore.load(function(records, operation, success) {
 				if (success) {
 					if (records.length > 0) {
 						// load change of day rule detail
-						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), effectiveDate);
+						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), null, selectedRecord.get('clientId'));
 					}else{
 						me.lookupReference('effectiveDateList').select();
 					}
@@ -58,17 +61,19 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		}
 	},
 	
-	fetchClientFeeDetail : function(feeTypeId, effectiveDate) {
+	fetchClientFeeDetail : function(feeTypeId, effectiveDate, clientId) {
 		var me = this;
 		var paramsObject = '';
 		if (effectiveDate == null) {
 			paramsObject = {
-				'feeTypeId' : feeTypeId
+				'feeTypeId' : feeTypeId,
+				'clientId' : clientId
 			};
 		} else {
 			paramsObject = {
 				'feeTypeId' : feeTypeId,
-				'effectiveDate' : effectiveDate
+				'effectiveDate' : effectiveDate,
+				'clientId' : clientId
 			};
 		}
 		//me.showProgressWindow('Updating, please wait...', 'Updating...');

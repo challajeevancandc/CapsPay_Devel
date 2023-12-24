@@ -2242,6 +2242,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var retainTimesForNextTimecardButton = me.lookupReference('retainTimesForNextTimecardButton');
 		var saveOnlyButton = me.lookupReference('saveOnlyButton');
 		var recalculateFringeButton = me.lookupReference('recalculateFringeButton');
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (me.isOpen()) {
 			if (!Helper.isAccrualPayoutBatch(timecardHeaderRecord.get('batchType'))) {
 				computeAndSaveButton.enable();
@@ -2299,10 +2300,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			recalculateFringeButton.disable();
 		}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(!me.lookupReference('computeAndSaveButton').disabled){
-					me.lookupReference('saveCCButton').disable();
-				}else{
+				if(me.lookupReference('computeAndSaveButton').disabled && isFinalized == 1){
 					me.lookupReference('saveCCButton').enable();
+				}else{
+					me.lookupReference('saveCCButton').disable();
 				}
 			}else{
 				me.lookupReference('saveCCButton').hide();
@@ -5399,7 +5400,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var jobTitleRecord = jobTitleList.getAt(jobTitleIndex);
 						timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
 						timecardDay.occupationId = jobTitleRecord.get('occupationId');
-						timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+						//timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+						timecardDay.jobTitle = jobTitleRecord.get('jobTitle') ? jobTitleRecord.get('jobTitle') : jobTitleRecord.get('description');
 						if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 							if (timecardDay.jobTitle.indexOf("FOREIGN") != -1) {
 								me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
@@ -6444,13 +6446,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	// timecard day grid code
 	beforeTimecardDayEdit : function(editor, context, eOpts) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		var field = context.field;
 		if (!me.isEditable) {
 			// dont allow user to edit if batch is not open state
 			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null)){
 				if((field =="tk1Value" || field =="tk2Value" || field =="tk3Value" || field =="tk4Value" || field =="tk5Value" 
 					|| field =="tk6Value" || field =="tk7Value" || field =="tk8Value" || field =="tk9Value" || field =="tk10Value") 
-						&& Helper.isInternalUser){
+						&& Helper.isInternalUser && isFinalized == 1){
 					return true;
 				}else{
 					return false;
@@ -6740,6 +6743,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var isValid = true;
 			var errorList = [];
 			me.errorList = null;
+
+			if(me.lookupReference('ssnTextField')!=undefined && me.lookupReference('ssnTextField').getValue()!=""){
+				if (me.lookupReference('ssnField').getRawValue().length != 9) {
+						me.lookupReference('ssnField').setValue(me.lookupReference('ssnTextField').getValue());	
+					}
+			}
 			if (me.lookupReference('ssnField').getRawValue().length != 9) {
 				Helper.showMessage('Error', 'SSN must be 9 numeric characters', null, Ext.MessageBox.ERROR);
 				return false;
@@ -7805,9 +7814,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var crewTimecardData = timecardHeaderDetail.getValues();
 		if(!me.validateFields()){
 			if (me.errorList != null && me.errorList.length > 0) {
-					me.showErrors(me.errorList);
-					return;
-				}
+				me.showErrors(me.errorList);
+			}
+			return;
 		}
 		var paramsObject = {
 			timecardHeaderId : crewTimecardData.timecardHeaderId,

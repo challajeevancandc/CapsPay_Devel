@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.util.Date;
@@ -263,7 +264,7 @@ public class EtcController extends ErrorHandlingController {
 		}else {
             try { 
             	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
-            	AuthResponse authResponse = commonController.fmsAuthentication("ETC", etcReportParams.getCheckNumber());
+            	AuthResponse authResponse = commonController.fmsAuthentication("ETC");
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -276,7 +277,7 @@ public class EtcController extends ErrorHandlingController {
 			    json.put("SSN",CommonUtil.nullCheck(ssn));
 			    HttpEntity e = new StringEntity(json.toString());
 			    httpPost.setEntity(e);
-			    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+			    httpPost.setHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			    httpPost.setHeader("Content-type", "application/json");
 			    CloseableHttpResponse httpResponse = client.execute(httpPost);
 			    HttpEntity responseEntity  = httpResponse.getEntity();			   
@@ -294,7 +295,11 @@ public class EtcController extends ErrorHandlingController {
 				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
 			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
-			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+etcReportParams.getCheckNumber()+".pdf");
+			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
+				String resFilePath = resFile.getCanonicalPath();
+				if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
+					throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
+				}
 				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
 				fos.close();
@@ -541,10 +546,14 @@ public class EtcController extends ErrorHandlingController {
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtg=new TcHtgLog();
+		try {
+		String ssn=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+		if(!"".equals(ssn)) {
+		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			}
 		logHtg.setBatchId(crewTimecardHeaderDto.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-		logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG-ETC starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -552,7 +561,7 @@ public class EtcController extends ErrorHandlingController {
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
-		try {
+		
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
 			}
@@ -629,10 +638,13 @@ public class EtcController extends ErrorHandlingController {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			TcHtgLog logHtgE=new TcHtgLog();
+			String ssnE=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
+			if(!"".equals(ssnE)) {
+			logHtg.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
+			}
 			logHtgE.setBatchId(crewTimecardHeaderDto.getBatchId());
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
-			logHtgE.setLast4Ssn(CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn().substring(crewTimecardHeaderDto.getSsn().length()-4,crewTimecardHeaderDto.getSsn().length())));
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[1].getMethodName());
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
@@ -693,7 +705,7 @@ public class EtcController extends ErrorHandlingController {
 			} else {
 				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
 			}
-			return errorMessage;
+			return escapeHtml(errorMessage);
 		} catch (Exception e) {
 			throw e;
 		}

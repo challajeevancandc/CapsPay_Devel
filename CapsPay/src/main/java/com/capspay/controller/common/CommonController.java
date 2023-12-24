@@ -1,25 +1,21 @@
 package com.capspay.controller.common;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.http.entity.ByteArrayEntity;
-
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -28,6 +24,7 @@ import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.FileEntity;
 import org.apache.http.entity.StringEntity;
@@ -51,14 +48,15 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
-import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
@@ -70,16 +68,16 @@ import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 /**
  * common controller is used to pupulate the combos
  * 
@@ -112,6 +110,12 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectDao projectDao;
+	
+	@Autowired 
+	TimecardService timecardService;
+
+	@Autowired
+	RedisDAO redisDAO;	 
 	
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -215,27 +219,36 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public   AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
+	 public   AuthResponse fmsAuthentication(String jobType) throws Exception {
+		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
-			AuthResponse authResponse = null;
-			Byte fmsId=3;
-			String hours="";
-			String dbToken="";
-			String propertyId="";
-			Map<String,Object> tokenAndHrs=commonDao.validateToken("FMS",fmsId);
-			if(tokenAndHrs != null) {
-			hours=CommonUtil.nullCheck(tokenAndHrs.get("hours")+"");
-			dbToken=CommonUtil.nullCheck(tokenAndHrs.get("token")+"");
-			propertyId=CommonUtil.nullCheck(tokenAndHrs.get("propertyId")+"");
-			if("".equals(hours)){
-				hours="-1";
-				}
-			}
-			
-			if(tokenAndHrs == null || Integer.valueOf(hours)>23) {
-				String token="";
+			AuthResponse authResponse = new AuthResponse();
+			Integer fmsId=SourceUtil.getValueBySource("FMS");
+			String tokenName=SourceUtil.getSourceByValue(-1);
+			String resultToken="";
+			Long propertyId= 0L;
+			Date expiryTime = null;
+			String redisToken ="";
 			try {
+			redisToken=redisDAO.getValueByKey(tokenName);
+			}catch(Exception e) {
+				commonDao.saveAPILog("fmsAuthentication","RedisGetCall" ,"Exception in getting redisToken", null);
+			}
+			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey - "+redisToken, null);
+			if("".equals(CommonUtil.nullCheck(redisToken))) {
+			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken(tokenName,fmsId);
+			if(externalAppProperties != null) {
+				resultToken=externalAppProperties.getPropertyValue();
+				propertyId= externalAppProperties.getExternalAppPropertyId();
+				expiryTime= externalAppProperties.getExpiryDateTime();
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
+			}
+			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+					String token="";
+			try {
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
@@ -245,27 +258,45 @@ public class CommonController extends ErrorHandlingController {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				
+				//check status code
 				token=authResponse.getAccessToken();
-				Long propertyUniqueId=0L;
-				if(!"".equals(propertyId)){
-				propertyUniqueId=Long.valueOf(propertyId);
-				}
 				if("".equals(CommonUtil.nullCheck(token))) {
 					throw new Exception("EmptyToken");
 				}
 				else{		
-				commonDao.updateToken("FMS", fmsId,token,propertyUniqueId);
-				return authResponse;
+					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+					Calendar cal = Calendar.getInstance();
+					cal.add(cal.SECOND, expiryTimeSecs);						
+					commonDao.updateAuthToken(tokenName, fmsId,token,propertyId,cal.getTime(),jobType);
+					try {
+					redisDAO.setValueByKey(tokenName, token);
+					}catch(Exception e) {
+						commonDao.saveAPILog("fmsAuthentication","RedisSetCall" ,"Exception in getting redisToken", null);
+					}
+					return authResponse;
+				}
+				}
+				else {
+					
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					return	authResponse=null;
 				}
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  :"+e.getMessage(), null);
 				throw e;
 			}
 			} else {
-			AuthResponse	authResponse2=new AuthResponse();
-			authResponse2.setAccessToken(dbToken);
-			return authResponse2;
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
+				authResponse.setAccessToken(resultToken);
+				return authResponse;
+			}
+			}else{
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties redisToken - "+redisToken, null);
+				authResponse.setAccessToken(redisToken);
+				return authResponse;
 			}
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
@@ -348,6 +379,7 @@ public class CommonController extends ErrorHandlingController {
 
 	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
 			try {
+				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 					// Create the connection and use it to upload the new object using the pre-signed URL.
@@ -363,6 +395,7 @@ public class CommonController extends ErrorHandlingController {
 					if(status == 200 ) {
 						return true;
 					} else {
+						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 :"+response.getStatusLine().getReasonPhrase());
 						return false;
 					}
 				} 
@@ -688,7 +721,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		Integer clientOrgId  = null;
 		try {
 		if(authResponse == null) {
-			AuthResponse authresponse= fmsAuthentication(jobType,params);
+			AuthResponse authresponse= fmsAuthentication(jobType);
 			if(authresponse == null || authresponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -818,6 +851,71 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 		return getOrganizationsVOs;
+	}
+	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		Integer ipcpId=SourceUtil.getValueBySource("IPCP");
+		String resultToken="";
+		Long propertyId= 0L;
+		Date expiryTime = null;
+		ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("IPCP",ipcpId);
+		if(externalAppProperties != null) {
+			resultToken=externalAppProperties.getPropertyValue();
+			propertyId= externalAppProperties.getExternalAppPropertyId();
+			expiryTime= externalAppProperties.getExpiryDateTime();
+		}
+		Date date = new Date(); 
+		if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+			String token="";
+			try {
+				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}");
+				input.setContentType("application/json");
+				headers.put("Content-Type", "application/json");
+				headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));				
+				HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+				HttpEntity responseEntity  = httpResponse.getEntity();
+				ObjectMapper objectMapper = new ObjectMapper();
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" , "Authentication API : " + httpResponse.getStatusLine().getStatusCode() , null);
+			//	authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
+					authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+
+					//check status code
+					token=authResponse.getAccessToken();
+				//	String validTo = authResponse.getExpireInSeconds();
+					if("".equals(CommonUtil.nullCheck(token))) {
+						throw new Exception("EmptyToken");
+					}
+					else{
+						Integer expiryTimeSecs = authResponse.getExpireInSeconds();
+						if(expiryTimeSecs>3600) {
+							expiryTimeSecs = expiryTimeSecs-3600;
+						}
+						Calendar cal = Calendar.getInstance();
+						cal.add(cal.SECOND, expiryTimeSecs);						
+						commonDao.updateAuthToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
+						return authResponse;
+					}
+				}
+				else {
+					commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Error in IPCP Authentication  : Message: "+responseVO.getError().getMessage()+" & details: "+responseVO.getError().getDetails(), null);
+					return	authResponse=null;
+				}
+			} catch (Exception e) {				
+				commonDao.saveAPILog(methodName,"ipcpAuthentication" ,"Error occurred in IPCP authenticate : "+e.getMessage(), null);
+				
+				throw e;
+			}
+		} else {
+			AuthResponse authResponse2=new AuthResponse();
+			authResponse2.setAccessToken(resultToken);
+			return authResponse2;
+		}
 	}
 	
 	

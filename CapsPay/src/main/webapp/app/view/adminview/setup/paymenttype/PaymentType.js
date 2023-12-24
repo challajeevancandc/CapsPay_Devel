@@ -309,6 +309,15 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			minWidth : 130,
 			hidden : true,
 			dataIndex : 'updateCount'
+		}, {
+			text : 'Nondiscretionary',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isNondiscretionary',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
 		}],
 		bind : {
 			store : '{setupPaymentTypeList}'

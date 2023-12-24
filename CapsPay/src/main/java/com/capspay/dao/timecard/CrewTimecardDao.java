@@ -1,10 +1,13 @@
 package com.capspay.dao.timecard;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -83,5 +86,11 @@ public interface CrewTimecardDao {
 	void saveHtgLog(TcHtgLog tcHtgLog);
 
 	ComputeTimecardDetailsDto getComputeTimecardDetails(Long batchId, Long timecardHeaderId, Integer updatedUser);
+
+	List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
+
+	void deleteTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
+
+	List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 	
 }

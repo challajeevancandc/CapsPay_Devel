@@ -274,6 +274,6 @@
 	</select>
 	
 	<select id="getScaleRatebyDates" parameterType="java.util.Map" resultType="com.capspay.dto.setup.UnionOccupationDetailsComboDto">
-		EXEC CapsPay.usp_get_union_occupation_details #{unionLocalId}, #{projectId}, #{occupationCode}, #{workDates}
+		EXEC CapsPay.usp_get_union_occupation_details #{unionLocalId}, #{projectId}, #{occupationCode}, #{workDates}, #{contractId}, #{scheduleId}
 	</select>
 </mapper>

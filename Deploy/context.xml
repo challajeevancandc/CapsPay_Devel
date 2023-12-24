@@ -50,4 +50,9 @@
               name="jdbc/capspaySubmitReport"
               type="javax.sql.DataSource"
         />
+        <ResourceLink auth="Container" 
+        global="jdbc/capspayExternalRead" 
+        name="jdbc/capspayExternalRead"
+        type="javax.sql.DataSource"
+        />
 </Context>

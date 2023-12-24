@@ -302,6 +302,14 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			listeners : {
 				change : 'isPtNonWorkedHoursChange'
 			}
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Nondiscretionary',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isNondiscretionary'
 		}]
 	}, {
 		xtype : 'container',

@@ -35,6 +35,7 @@ import com.capspay.model.gtn.InvoiceGroupTotals;
 
 
 @Repository
+@Transactional
 public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(PreInvoiceAuditDaoImpl.class);
@@ -476,5 +477,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			invoiceGroupTotal.add(invoiceGrpTotal);
 		}		
 		return invoiceGroupTotal;
+	}
+
+	@Override
+	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId){
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupFinalizeStatusWithBatchId");
+		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatusByBatchId", batchId);
+		return isFinalized;
 	}
 }

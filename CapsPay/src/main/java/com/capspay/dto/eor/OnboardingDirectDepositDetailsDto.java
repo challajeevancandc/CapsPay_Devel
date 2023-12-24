@@ -28,8 +28,7 @@ public class OnboardingDirectDepositDetailsDto {
 	private int isFMSRequest = 0;
 	@JsonIgnore
 	private Long lastPayrollInputId;
-	private String effectiveDate;
-	private String terminationDate;
+	private Integer isDDTermination;
 	private String comments;
 	private String employeeSignature;	
 	
@@ -124,17 +123,12 @@ public class OnboardingDirectDepositDetailsDto {
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
-	public String getEffectiveDate() {
-		return effectiveDate;
+
+	public Integer getIsDDTermination() {
+		return isDDTermination;
 	}
-	public void setEffectiveDate(String effectiveDate) {
-		this.effectiveDate = effectiveDate;
-	}
-	public String getTerminationDate() {
-		return terminationDate;
-	}
-	public void setTerminationDate(String terminationDate) {
-		this.terminationDate = terminationDate;
+	public void setIsDDTermination(Integer isDDTermination) {
+		this.isDDTermination = isDDTermination;
 	}
 	public String getComments() {
 		return comments;

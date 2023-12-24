@@ -1382,7 +1382,8 @@
 		FROM CapsPay.Eo_Eor_Employee ee WITH (NOLOCK)
 			WHERE ee.Employee_Type_Id=#{eorEmplyeeTypeId}
 				 AND ee.Eor_Employee_Master_Id=#{masterId}
-				 AND ee.Is_Deleted=0;
+				 AND ee.Is_Deleted=0
+				 AND ee.status in ('A','D','P');
     </select> 
 	<update id="updateEorEmployeeAddress2" parameterType="java.util.Map">
 		UPDATE capspay.eo_eor_employee_address

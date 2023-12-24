@@ -12,12 +12,12 @@ Declare @usersList Table
 Insert Into @usersList  
 --Select 'jkuraku@capspayroll.com' as email,'jkuraku' as User_Id,'Jaya Krishna' as First_Name,'Kuraku' As Last_Name  
 --UNION ALL  
-Select 'mgaggutur@capspayroll.com' as email,'mgaggutur' as User_Id,'Mohammed Thousif' as First_Name,'Gaggutur' As Last_Name  
+-- Select 'mgaggutur@capspayroll.com' as email,'mgaggutur' as User_Id,'Mohammed Thousif' as First_Name,'Gaggutur' As Last_Name  
 --UNION ALL  
 --Select 'mchennuri@capspayroll.com' as email,'mchennuri' as User_Id,'Mamatha' as First_Name,'Chennuri' As Last_Name  
 --UNION ALL  
 --Select 'bill.chen@castandcrew.com' as email,'bchen' as User_Id,'Bill' as First_Name,'chen' As Last_Name  
-UNION ALL  
+-- UNION ALL  
 Select 'gaganpreetk@mediaservices.com' as email,'gkaur' as User_Id,'Gaganpreet' as First_Name,'Kaur' As Last_Name  
 --UNION ALL  
 --Select 'Gaganpreetk@mediaservices.com' as email,'gkaurms' as User_Id,'Gaganpreet' as First_Name,'Kaur' As Last_Name  
@@ -30,8 +30,8 @@ Select 'bill.chen@castandcrew.com' as email,'bchen' as User_Id,'Bill' as First_N
 UNION ALL  
 Select 'dpamulapati@capspayroll.com' as email,'dpamulapati' as User_Id,'Divyasri Pamulapati' as First_Name,'pamulapati' As Last_Name  
 UNION ALL  
-Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
-UNION ALL  
+-- Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
+-- UNION ALL  
 Select 'jeevan.challa@castandcrew.com' as email,'jchalla' as User_Id,'jeevan' as First_Name,'challa' As Last_Name  
 UNION ALL  
 Select 'spinaganti@capspayroll.com' as email,'spinaganti' as User_Id,'Sanmukha Srinivas Pinaganti' as First_Name,'pinaganti' As Last_Name  
@@ -66,11 +66,19 @@ SELECT 'siraj.pattan@castandcrew.com' AS email,'siraj' AS User_Id,'siraj' AS Fir
 UNION ALL  
 SELECT 'ravi.maddoju@castandcrew.com' AS email,'Ravi' AS User_Id,'maddoju' AS First_Name,'ravi' AS Last_Name  
 UNION ALL  
-SELECT 'vijaya.tella@castandcrew.com' AS email,'Vijay' AS User_Id,'tella' AS First_Name,'vijay' AS Last_Name  
-UNION ALL  
+--SELECT 'vijaya.tella@castandcrew.com' AS email,'Vijay' AS User_Id,'tella' AS First_Name,'vijay' AS Last_Name  
+--UNION ALL  
 SELECT 'nikitha.menga@castandcrew.com' AS email,'nikitha' AS User_Id,'nikitha' AS First_Name,'menga' AS Last_Name  
 UNION ALL  
-SELECT 'vaishnavi.goski@castandcrew.com' AS email,'vaishnavi' AS User_Id,'goski' AS First_Name,'vaishnavi' AS Last_Name  
+SELECT 'vaishnavi.goski@castandcrew.com' AS email,'vaishnavi' AS User_Id,'goski' AS First_Name,'vaishnavi' AS Last_Name
+UNION ALL  
+SELECT 'srikanth.malladi@castandcrew.com' AS email,'srikanth' AS User_Id,'malladi' AS First_Name,'srikanth' AS Last_Name 
+UNION ALL  
+SELECT 'varun.malempati@castandcrew.com' AS email,'varun' AS User_Id,'malempati' AS First_Name,'varun' AS Last_Name
+UNION ALL  
+SELECT 'khaleequz.baig@castandcrew.com' AS email,'khaleequz' AS User_Id,'Mohammed' AS First_Name,'khaleequz' AS Last_Name
+
+
 drop table if exists #tmpusers;  
 Select userslist.*,case when sysusr.Security_User_Id is null then 0 else 1 end userExists  
 Into #tmpusers  

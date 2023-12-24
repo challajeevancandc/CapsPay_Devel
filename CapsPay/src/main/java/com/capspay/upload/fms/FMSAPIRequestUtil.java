@@ -47,7 +47,19 @@ public class FMSAPIRequestUtil {
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();		
 	*/
-		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
+		if(file.getName().contains("batch_entry_audit") || file.getName().contains("BATCHAUDIT")) {
+			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
+			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+			.addParameter("templateId", environment.getProperty("BEA_TEMPLATE_ID"))
+			.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata())
+			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
+			.addParameter("filekey", fileDataVO.getBatchEntryFileRefId());
+		
+		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("metadefender", "bypass");
+		}else {
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 		.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
 		.setParameter("fileState",environment.getProperty("FILE_STATE") )
@@ -57,7 +69,7 @@ public class FMSAPIRequestUtil {
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("metadefender", "bypass");
-		
+		}
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		//fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
@@ -81,7 +93,19 @@ public class FMSAPIRequestUtil {
 		//builder.addBinaryBody("file", file, contentType, file.getName());
 		//HttpEntity multipart = builder.build();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
-		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+		if(file.getName().contains("batch_entry_audit") || file.getName().contains("BATCHAUDIT")) {
+			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
+			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+			.addParameter("templateId", environment.getProperty("BEA_TEMPLATE_ID"))
+			.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata())
+			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
+			.addParameter("filekey", fileDataVO.getBatchEntryFileRefId());
+		
+		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("metadefender", "bypass");
+		}else {
+			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
@@ -91,7 +115,7 @@ public class FMSAPIRequestUtil {
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("metadefender", "bypass");
-		
+		}
 		//fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
 		fMSUploadUtilVO.setURL(uriBuilder.build());

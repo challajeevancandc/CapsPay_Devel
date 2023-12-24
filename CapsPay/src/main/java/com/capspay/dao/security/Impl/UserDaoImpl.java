@@ -21,6 +21,7 @@ import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -41,6 +42,9 @@ public class UserDaoImpl implements UserDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 
 	
 	/**
@@ -216,15 +220,17 @@ public class UserDaoImpl implements UserDao {
 	}
 
 	@Override
-	public void reActivateUser(SecurityUserDto projectUser) {
+	public List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId) {
+		return externalRSessionTemplate.selectList("userSqlMap.getUserMappedRoles", securityUserId);
+	}
+
+	@Override
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+		// Do not use this method directly , Use userService's isExternalUser() method instead.
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectUser.getProjectId());
-		params.put("email", projectUser.getEmail());
-		params.put("phone", projectUser.getPhone());
-		params.put("firstName", projectUser.getFirstName());
-		params.put("lastName", projectUser.getLastName());
-		params.put("updateUser", projectUser.getUpdateUser());
-		
-		sessionTemplate.update("userSqlMap.reActivateUser",params);
+		params.put("securityUserId", securityUserId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("userSqlMap.isExternalUser", params);
 	}
 }

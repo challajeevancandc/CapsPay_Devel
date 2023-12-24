@@ -75,7 +75,7 @@ public class ClientContractsController extends ErrorHandlingController {
 		logger.info("clientContractsController -> deleteclientContracts");
 		clientContractDto = encodeClassList(new TypeReference<List<ClientContractDto>>(){}, clientContractDto);
 		String deleteStatus=this.clientContractService.deleteclientContracts(clientContractDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 

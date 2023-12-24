@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 				if (success) {
 					if (records.length > 0) {
 						// load change of day rule detail
-						me.fetchProjBatchFeeDetail(selectedRecord.get('feeTypeId'), effectiveDate);
+						me.fetchProjBatchFeeDetail(selectedRecord.get('feeTypeId'), null);
 					}else{
 						me.lookupReference('effectiveDateList').select();
 					}

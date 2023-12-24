@@ -10,89 +10,89 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Invoice_Id] [bigint] NULL,
 [Signatory_Number] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Signatory_Account] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Batch_Type] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Batch_Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Batch_Status] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Pre_Consol_Status] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Pay_Date] [date] NULL,
-[Due_Date] [date] NULL,
-[Work_Start_Date] [date] NULL,
-[Is_Use_French_Hours] [bit] NULL,
-[Is_Allow_Walking_Meals] [bit] NULL,
-[Is_Waive_Mp] [bit] NULL,
-[Is_Ignore_Premium_Ot] [bit] NULL,
-[Is_Allow_Premium_Ot] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Allow_Premium_Ot] DEFAULT ((0)),
-[Is_Travel_At_Ot_Prem_Rate] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Travel_At_Ot_Prem_Rate] DEFAULT ((0)),
-[Is_Ignore_Producers_Week] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Ignore_Producers_Week] DEFAULT ((0)),
-[Am_Transaction_Num] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[French_Hours_Day_1] [date] NULL,
-[French_Hours_Day_2] [date] NULL,
-[French_Hours_Day_3] [date] NULL,
-[French_Hours_Day_4] [date] NULL,
-[French_Hours_Day_5] [date] NULL,
-[French_Hours_Day_6] [date] NULL,
-[French_Hours_Day_7] [date] NULL,
-[Is_Suppress_Reg_Pay] [bit] NULL CONSTRAINT [DF_Pa_Batch_Suppress_Reg_Pay] DEFAULT ((0)),
-[Default_Work_Zone] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Default_On_Prod] [bit] NULL,
-[Process_Status] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Check_Pay_Period_Override] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Internal_Use] [bit] NULL,
-[Is_Rxd_From_Client] [bit] NULL,
-[Is_Deleted] [bit] NULL,
-[Update_Count] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Created_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Is_Etc_Batch] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Etc_Batch] DEFAULT ((0)),
-[Is_Reviewed] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
-[Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
-[Project_Special_Rule_Id] [smallint] NULL,
-[Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Arrival_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
-[Submitted_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
-[Created_By] [int] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
-[First_PreInvoiced_Date_Time] [datetime] NULL,
-[Payroll_Soruce_Id] [tinyint] NULL,
-[Is_Do_Not_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
+[Batch_Type] [VARCHAR] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Batch_Description] [VARCHAR] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Batch_Status] [VARCHAR] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Pre_Consol_Status] [VARCHAR] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Pay_Date] [DATE] NULL,
+[Due_Date] [DATE] NULL,
+[Work_Start_Date] [DATE] NULL,
+[Is_Use_French_Hours] [BIT] NULL,
+[Is_Allow_Walking_Meals] [BIT] NULL,
+[Is_Waive_Mp] [BIT] NULL,
+[Is_Ignore_Premium_Ot] [BIT] NULL,
+[Is_Allow_Premium_Ot] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Allow_Premium_Ot] DEFAULT ((0)),
+[Is_Travel_At_Ot_Prem_Rate] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Travel_At_Ot_Prem_Rate] DEFAULT ((0)),
+[Is_Ignore_Producers_Week] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Ignore_Producers_Week] DEFAULT ((0)),
+[Am_Transaction_Num] [VARCHAR] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[French_Hours_Day_1] [DATE] NULL,
+[French_Hours_Day_2] [DATE] NULL,
+[French_Hours_Day_3] [DATE] NULL,
+[French_Hours_Day_4] [DATE] NULL,
+[French_Hours_Day_5] [DATE] NULL,
+[French_Hours_Day_6] [DATE] NULL,
+[French_Hours_Day_7] [DATE] NULL,
+[Is_Suppress_Reg_Pay] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Suppress_Reg_Pay] DEFAULT ((0)),
+[Default_Work_Zone] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Default_On_Prod] [BIT] NULL,
+[Process_Status] [VARCHAR] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Memo] [VARCHAR] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Pay_Period_Override] [VARCHAR] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Internal_Use] [BIT] NULL,
+[Is_Rxd_From_Client] [BIT] NULL,
+[Is_Deleted] [BIT] NULL,
+[Update_Count] [INT] NULL,
+[Updated_On] [DATETIME] NULL,
+[Created_On] [DATETIME] NULL,
+[Updated_By] [INT] NULL,
+[Is_Etc_Batch] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Etc_Batch] DEFAULT ((0)),
+[Is_Reviewed] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
+[Is_Cfwt_Exempt] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
+[Project_Special_Rule_Id] [SMALLINT] NULL,
+[Source] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
+[Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
+[Created_By] [INT] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
+[First_PreInvoiced_Date_Time] [DATETIME] NULL,
+[Payroll_Soruce_Id] [TINYINT] NULL,
+[Is_Do_Not_Display_Checks] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
 ECAD DATE NULL,
-[Is_Master_Filed] [bit] NULL,
-[Master_Filed_Updated_By] [int] NULL,
-[Is_Checked_Keyed] [bit] NULL,
-[Checked_Keyed_Updated_By] [int] NULL,
-[Is_Audit_Sent] [bit] NULL,
-[Audit_Sent] [date] NULL,
-[Is_Followed_Up] [bit] NULL,
-[Followed_Up] [date] NULL,
-[Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_QC_QA] [bit] NULL,
-[QC_QA_Updated_By] [int] NULL,
-[QC_QA_Updated_On] [datetime] NULL,
-[Master_Filed_Updated_On] [datetime] NULL,
-[Checked_Keyed_Updated_On] [datetime] NULL,
-[Audit_Sent_Updated_On] [datetime] NULL,
-[Followed_Up_Updated_On] [datetime] NULL,
-[Notes_Updated_On] [datetime] NULL,
-[Is_Live_Checks_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Live_Checks_Only] DEFAULT ((0)),
-[Is_Client_Approved] [bit] NULL,
-[Client_Approved_On] [date] NULL,
-[Client_Approved_Updated_On] [datetime] NULL,
-[Runner] [varchar] (5) NULL,
-[WC_Type] [varchar] (100) NULL,
-[Duplicate_Check] [varchar] (10) NULL,
-[Is_Questions_Sent] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Questions_Sent] DEFAULT ((0)),
-[Invoice_Sent] [datetime] NULL,
-[Cover_Sheet_Notes] [varchar] (1000) NULL,
-[Is_Checks_Return_To_Coordinator] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Checks_Return_To_Coordinator] DEFAULT ((0)),
-[Is_Check_Copies] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Check_Copies] DEFAULT ((0)),
-[Is_Invoice_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Invoice_Only] DEFAULT ((0)),
+[Is_Master_Filed] [BIT] NULL,
+[Master_Filed_Updated_By] [INT] NULL,
+[Is_Checked_Keyed] [BIT] NULL,
+[Checked_Keyed_Updated_By] [INT] NULL,
+[Is_Audit_Sent] [BIT] NULL,
+[Audit_Sent] [DATE] NULL,
+[Is_Followed_Up] [BIT] NULL,
+[Followed_Up] [DATE] NULL,
+[Notes] [VARCHAR] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_QC_QA] [BIT] NULL,
+[QC_QA_Updated_By] [INT] NULL,
+[QC_QA_Updated_On] [DATETIME] NULL,
+[Master_Filed_Updated_On] [DATETIME] NULL,
+[Checked_Keyed_Updated_On] [DATETIME] NULL,
+[Audit_Sent_Updated_On] [DATETIME] NULL,
+[Followed_Up_Updated_On] [DATETIME] NULL,
+[Notes_Updated_On] [DATETIME] NULL,
+[Is_Live_Checks_Only] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Live_Checks_Only] DEFAULT ((0)),
+[Is_Client_Approved] [BIT] NULL,
+[Client_Approved_On] [DATE] NULL,
+[Client_Approved_Updated_On] [DATETIME] NULL,
+[Runner] [VARCHAR] (5) NULL,
+[WC_Type] [VARCHAR] (100) NULL,
+[Duplicate_Check] [VARCHAR] (10) NULL,
+[Is_Questions_Sent] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Questions_Sent] DEFAULT ((0)),
+[Invoice_Sent] [DATETIME] NULL,
+[Cover_Sheet_Notes] [VARCHAR] (1000) NULL,
+[Is_Checks_Return_To_Coordinator] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Checks_Return_To_Coordinator] DEFAULT ((0)),
+[Is_Check_Copies] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Check_Copies] DEFAULT ((0)),
+[Is_Invoice_Only] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Invoice_Only] DEFAULT ((0)),
 [Cover_Sheet_Contract_Type] [VARCHAR] (10) NULL,
-[Is_Mail_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Mail_Checks] DEFAULT ((0)),
-[Batch_Cover_Sheet_Updated_By] [int] NULL,
-[Is_Mail_Checks_Except_For_These_Names] [bit] NULL,
-[Arrival_Time] [varchar] (10) NULL,
-[Audit_Sent_Time] [varchar] (10) NULL,
+[Is_Mail_Checks] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Mail_Checks] DEFAULT ((0)),
+[Batch_Cover_Sheet_Updated_By] [INT] NULL,
+[Is_Mail_Checks_Except_For_These_Names] [BIT] NULL,
+[Arrival_Time] [VARCHAR] (10) NULL,
+[Audit_Sent_Time] [VARCHAR] (10) NULL,
 [Payroll_Input_Id] BIGINT NULL
 ) ON [PRIMARY]
 GO
@@ -103,6 +103,7 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+
 
 CREATE TRIGGER [CapsPay].[utrig_Work_List_History]
 ON [CapsPay].[Pa_Batch]
@@ -166,27 +167,325 @@ AS
 				 dd.Audit_Sent_Time
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Batch_Id = dd.Batch_Id
-	  WHERE     (ISNULL(dd.Is_Master_Filed,0)!=ISNULL(id.Is_Master_Filed,0) OR
-				ISNULL(dd.Master_Filed_Updated_By,0)!=ISNULL(id.Master_Filed_Updated_By,0) OR
-				ISNULL(dd.Master_Filed_Updated_On,0)!=ISNULL(id.Master_Filed_Updated_On,0) OR
-				ISNULL(dd.Is_Checked_Keyed,0)!=ISNULL(id.Is_Checked_Keyed,0) OR
-				ISNULL(dd.Checked_Keyed_Updated_By,0)!=ISNULL(id.Checked_Keyed_Updated_By,0) OR
-				ISNULL(dd.Checked_Keyed_Updated_On,0)!=ISNULL(id.Checked_Keyed_Updated_On,0) OR
-				ISNULL(dd.Is_Audit_Sent,0)!=ISNULL(id.Is_Audit_Sent,0) OR
-				ISNULL(dd.Audit_Sent,'')!=ISNULL(id.Audit_Sent,'') OR
-				ISNULL(dd.Audit_Sent_Updated_On,'')!=ISNULL(id.Audit_Sent_Updated_On,'') OR
-				ISNULL(dd.Is_Followed_Up,0)!=ISNULL(id.Is_Followed_Up,0) OR
-				ISNULL(dd.Followed_Up,'')!=ISNULL(id.Followed_Up,'') OR
-				ISNULL(dd.Followed_Up_Updated_On,'')!=ISNULL(id.Followed_Up_Updated_On,'') OR
-				ISNULL(dd.Notes,'')!=ISNULL(id.Notes,'') OR
-				ISNULL(dd.Notes_Updated_On,'')!=ISNULL(id.Notes_Updated_On,'') OR
-				ISNULL(dd.Is_QC_QA,0)!=ISNULL(id.Is_QC_QA,0) OR
-				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0) OR
-				ISNULL(dd.QC_QA_Updated_On,0)!=ISNULL(id.QC_QA_Updated_On,0) OR
-				ISNULL(dd.Is_Client_Approved,0)!=ISNULL(id.Is_Client_Approved,0) OR
-				ISNULL(dd.Client_Approved_On,'')!=ISNULL(id.Client_Approved_On,'') OR
-				ISNULL(dd.Client_Approved_Updated_On,'')!=ISNULL(id.Client_Approved_Updated_On,'') OR
-				ISNULL(dd.Audit_Sent_Time,'')!=ISNULL(id.Audit_Sent_Time,''))
+	  WHERE (
+              ISNULL(dd.Is_Master_Filed, 0) != ISNULL(id.Is_Master_Filed, 0)
+              OR ISNULL(dd.Master_Filed_Updated_By, 0) != ISNULL(id.Master_Filed_Updated_By, 0)
+              OR ISNULL(dd.Master_Filed_Updated_On, '') != ISNULL(id.Master_Filed_Updated_On, '')
+              OR ISNULL(dd.Is_Checked_Keyed, 0) != ISNULL(id.Is_Checked_Keyed, 0)
+              OR ISNULL(dd.Checked_Keyed_Updated_By, 0) != ISNULL(id.Checked_Keyed_Updated_By, 0)
+              OR ISNULL(dd.Checked_Keyed_Updated_On, '') != ISNULL(id.Checked_Keyed_Updated_On, '')
+              OR ISNULL(dd.Is_Audit_Sent, 0) != ISNULL(id.Is_Audit_Sent, 0)
+              OR ISNULL(dd.Audit_Sent, '') != ISNULL(id.Audit_Sent, '')
+              OR ISNULL(dd.Audit_Sent_Updated_On, '') != ISNULL(id.Audit_Sent_Updated_On, '')
+              OR ISNULL(dd.Is_Followed_Up, 0) != ISNULL(id.Is_Followed_Up, 0)
+              OR ISNULL(dd.Followed_Up, '') != ISNULL(id.Followed_Up, '')
+              OR ISNULL(dd.Followed_Up_Updated_On, '') != ISNULL(id.Followed_Up_Updated_On, '')
+              OR ISNULL(dd.Notes, '') != ISNULL(id.Notes, '')
+              OR ISNULL(dd.Notes_Updated_On, '') != ISNULL(id.Notes_Updated_On, '')
+              OR ISNULL(dd.Is_QC_QA, 0) != ISNULL(id.Is_QC_QA, 0)
+              OR ISNULL(dd.QC_QA_Updated_By, 0) != ISNULL(id.QC_QA_Updated_By, 0)
+              OR ISNULL(dd.QC_QA_Updated_On, '') != ISNULL(id.QC_QA_Updated_On, '')
+              OR ISNULL(dd.Is_Client_Approved, 0) != ISNULL(id.Is_Client_Approved, 0)
+              OR ISNULL(dd.Client_Approved_On, '') != ISNULL(id.Client_Approved_On, '')
+              OR ISNULL(dd.Client_Approved_Updated_On, '') != ISNULL(id.Client_Approved_Updated_On, '')
+              OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
+          );
+		   INSERT INTO HIST.Pa_Batch
+    (
+        Batch_Id,
+        Project_Id,
+        Office_Id,
+        Invoice_Office_Id,
+        Location_Id,
+        Project_Location_Id,
+        Client_Prod_Job_Num_Id,
+        Invoice_Id,
+        Signatory_Number,
+        Signatory_Account,
+        Batch_Type,
+        Batch_Description,
+        Batch_Status,
+        Pre_Consol_Status,
+        Pay_Date,
+        Due_Date,
+        Work_Start_Date,
+        Is_Use_French_Hours,
+        Is_Allow_Walking_Meals,
+        Is_Waive_Mp,
+        Is_Ignore_Premium_Ot,
+        Is_Allow_Premium_Ot,
+        Is_Travel_At_Ot_Prem_Rate,
+        Is_Ignore_Producers_Week,
+        Am_Transaction_Num,
+        French_Hours_Day_1,
+        French_Hours_Day_2,
+        French_Hours_Day_3,
+        French_Hours_Day_4,
+        French_Hours_Day_5,
+        French_Hours_Day_6,
+        French_Hours_Day_7,
+        Is_Suppress_Reg_Pay,
+        Default_Work_Zone,
+        Is_Default_On_Prod,
+        Process_Status,
+        Check_Memo,
+        Check_Pay_Period_Override,
+        Is_Internal_Use,
+        Is_Rxd_From_Client,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Created_On,
+        Updated_By,
+        Is_Etc_Batch,
+        Is_Reviewed,
+        Is_Cfwt_Exempt,
+        Project_Special_Rule_Id,
+        Source,
+        Arrival_Date_Time,
+        Submitted_Date_Time,
+        Created_By,
+        First_PreInvoiced_Date_Time,
+        Payroll_Soruce_Id,
+        Is_Do_Not_Display_Checks,
+        ECAD,
+        Is_Master_Filed,
+        Master_Filed_Updated_By,
+        Is_Checked_Keyed,
+        Checked_Keyed_Updated_By,
+        Is_Audit_Sent,
+        Audit_Sent,
+        Is_Followed_Up,
+        Followed_Up,
+        Notes,
+        Is_QC_QA,
+        QC_QA_Updated_By,
+        QC_QA_Updated_On,
+        Master_Filed_Updated_On,
+        Checked_Keyed_Updated_On,
+        Audit_Sent_Updated_On,
+        Followed_Up_Updated_On,
+        Notes_Updated_On,
+        Is_Live_Checks_Only,
+        Is_Client_Approved,
+        Client_Approved_On,
+        Client_Approved_Updated_On,
+        Runner,
+        WC_Type,
+        Duplicate_Check,
+        Is_Questions_Sent,
+        Invoice_Sent,
+        Cover_Sheet_Notes,
+        Is_Checks_Return_To_Coordinator,
+        Is_Check_Copies,
+        Is_Invoice_Only,
+        Cover_Sheet_Contract_Type,
+        Is_Mail_Checks,
+        Batch_Cover_Sheet_Updated_By,
+        Is_Mail_Checks_Except_For_These_Names,
+        Arrival_Time,
+        Audit_Sent_Time,
+        Payroll_Input_Id
+    )
+    SELECT dd.Batch_Id,
+           dd.Project_Id,
+           dd.Office_Id,
+           dd.Invoice_Office_Id,
+           dd.Location_Id,
+           dd.Project_Location_Id,
+           dd.Client_Prod_Job_Num_Id,
+           dd.Invoice_Id,
+           dd.Signatory_Number,
+           dd.Signatory_Account,
+           dd.Batch_Type,
+           dd.Batch_Description,
+           dd.Batch_Status,
+           dd.Pre_Consol_Status,
+           dd.Pay_Date,
+           dd.Due_Date,
+           dd.Work_Start_Date,
+           dd.Is_Use_French_Hours,
+           dd.Is_Allow_Walking_Meals,
+           dd.Is_Waive_Mp,
+           dd.Is_Ignore_Premium_Ot,
+           dd.Is_Allow_Premium_Ot,
+           dd.Is_Travel_At_Ot_Prem_Rate,
+           dd.Is_Ignore_Producers_Week,
+           dd.Am_Transaction_Num,
+           dd.French_Hours_Day_1,
+           dd.French_Hours_Day_2,
+           dd.French_Hours_Day_3,
+           dd.French_Hours_Day_4,
+           dd.French_Hours_Day_5,
+           dd.French_Hours_Day_6,
+           dd.French_Hours_Day_7,
+           dd.Is_Suppress_Reg_Pay,
+           dd.Default_Work_Zone,
+           dd.Is_Default_On_Prod,
+           dd.Process_Status,
+           dd.Check_Memo,
+           dd.Check_Pay_Period_Override,
+           dd.Is_Internal_Use,
+           dd.Is_Rxd_From_Client,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Created_On,
+           dd.Updated_By,
+           dd.Is_Etc_Batch,
+           dd.Is_Reviewed,
+           dd.Is_Cfwt_Exempt,
+           dd.Project_Special_Rule_Id,
+           dd.Source,
+           dd.Arrival_Date_Time,
+           dd.Submitted_Date_Time,
+           dd.Created_By,
+           dd.First_PreInvoiced_Date_Time,
+           dd.Payroll_Soruce_Id,
+           dd.Is_Do_Not_Display_Checks,
+           dd.ECAD,
+           dd.Is_Master_Filed,
+           dd.Master_Filed_Updated_By,
+           dd.Is_Checked_Keyed,
+           dd.Checked_Keyed_Updated_By,
+           dd.Is_Audit_Sent,
+           dd.Audit_Sent,
+           dd.Is_Followed_Up,
+           dd.Followed_Up,
+           dd.Notes,
+           dd.Is_QC_QA,
+           dd.QC_QA_Updated_By,
+           dd.QC_QA_Updated_On,
+           dd.Master_Filed_Updated_On,
+           dd.Checked_Keyed_Updated_On,
+           dd.Audit_Sent_Updated_On,
+           dd.Followed_Up_Updated_On,
+           dd.Notes_Updated_On,
+           dd.Is_Live_Checks_Only,
+           dd.Is_Client_Approved,
+           dd.Client_Approved_On,
+           dd.Client_Approved_Updated_On,
+           dd.Runner,
+           dd.WC_Type,
+           dd.Duplicate_Check,
+           dd.Is_Questions_Sent,
+           dd.Invoice_Sent,
+           dd.Cover_Sheet_Notes,
+           dd.Is_Checks_Return_To_Coordinator,
+           dd.Is_Check_Copies,
+           dd.Is_Invoice_Only,
+           dd.Cover_Sheet_Contract_Type,
+           dd.Is_Mail_Checks,
+           dd.Batch_Cover_Sheet_Updated_By,
+           dd.Is_Mail_Checks_Except_For_These_Names,
+           dd.Arrival_Time,
+           dd.Audit_Sent_Time,
+           dd.Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Batch_Id = dd.Batch_Id
+    WHERE (
+              ISNULL(dd.Project_Id, 0) != ISNULL(id.Project_Id, 0)
+              OR ISNULL(dd.Office_Id, 0) != ISNULL(id.Office_Id, 0)
+              OR ISNULL(dd.Invoice_Office_Id, 0) != ISNULL(id.Invoice_Office_Id, 0)
+              OR ISNULL(dd.Location_Id, 0) != ISNULL(id.Location_Id, 0)
+              OR ISNULL(dd.Project_Location_Id, 0) != ISNULL(id.Project_Location_Id, 0)
+              OR ISNULL(dd.Client_Prod_Job_Num_Id, 0) != ISNULL(id.Client_Prod_Job_Num_Id, 0)
+              OR ISNULL(dd.Invoice_Id, 0) != ISNULL(id.Invoice_Id, 0)
+              OR ISNULL(dd.Signatory_Number, '') != ISNULL(id.Signatory_Number, '')
+              OR ISNULL(dd.Signatory_Account, '') != ISNULL(id.Signatory_Account, '')
+              OR ISNULL(dd.Batch_Type, '') != ISNULL(id.Batch_Type, '')
+              OR ISNULL(dd.Batch_Description, '') != ISNULL(id.Batch_Description, '')
+              OR ISNULL(dd.Batch_Status, '') != ISNULL(id.Batch_Status, '')
+              OR ISNULL(dd.Pre_Consol_Status, '') != ISNULL(id.Pre_Consol_Status, '')
+              OR ISNULL(dd.Pay_Date, '') != ISNULL(id.Pay_Date, '')
+              OR ISNULL(dd.Due_Date, '') != ISNULL(id.Due_Date, '')
+              OR ISNULL(dd.Work_Start_Date, '') != ISNULL(id.Work_Start_Date, '')
+              OR ISNULL(dd.Is_Use_French_Hours, 0) != ISNULL(id.Is_Use_French_Hours, 0)
+              OR ISNULL(dd.Is_Allow_Walking_Meals, 0) != ISNULL(id.Is_Allow_Walking_Meals, 0)
+              OR ISNULL(dd.Is_Waive_Mp, 0) != ISNULL(id.Is_Waive_Mp, 0)
+              OR ISNULL(dd.Is_Ignore_Premium_Ot, 0) != ISNULL(id.Is_Ignore_Premium_Ot, 0)
+              OR ISNULL(dd.Is_Allow_Premium_Ot, 0) != ISNULL(id.Is_Allow_Premium_Ot, 0)
+			  
+              OR ISNULL(dd.Is_Travel_At_Ot_Prem_Rate, 0) != ISNULL(id.Is_Travel_At_Ot_Prem_Rate, 0)
+              OR ISNULL(dd.Is_Ignore_Producers_Week, 0) != ISNULL(id.Is_Ignore_Producers_Week, 0)
+              OR ISNULL(dd.Am_Transaction_Num, '') != ISNULL(id.Am_Transaction_Num, '')
+              OR ISNULL(dd.French_Hours_Day_1, '') != ISNULL(id.French_Hours_Day_1, '')
+              OR ISNULL(dd.French_Hours_Day_2, '') != ISNULL(id.French_Hours_Day_2, '')
+              OR ISNULL(dd.French_Hours_Day_3, '') != ISNULL(id.French_Hours_Day_3, '')
+              OR ISNULL(dd.French_Hours_Day_4, '') != ISNULL(id.French_Hours_Day_4, '')
+              OR ISNULL(dd.French_Hours_Day_5, '') != ISNULL(id.French_Hours_Day_5, '')
+              OR ISNULL(dd.French_Hours_Day_6, '') != ISNULL(id.French_Hours_Day_6, '')
+              OR ISNULL(dd.French_Hours_Day_7, '') != ISNULL(id.French_Hours_Day_7, '')
+              OR ISNULL(dd.Is_Suppress_Reg_Pay, 0) != ISNULL(id.Is_Suppress_Reg_Pay, 0)
+              OR ISNULL(dd.Default_Work_Zone, '') != ISNULL(id.Default_Work_Zone, '')
+              OR ISNULL(dd.Is_Default_On_Prod, 0) != ISNULL(id.Is_Default_On_Prod, 0)
+              OR ISNULL(dd.Process_Status, '') != ISNULL(id.Process_Status, '')
+              OR ISNULL(dd.Check_Memo, '') != ISNULL(id.Check_Memo, '')
+              OR ISNULL(dd.Check_Pay_Period_Override, '') != ISNULL(id.Check_Pay_Period_Override, '')
+              OR ISNULL(dd.Is_Internal_Use, 0) != ISNULL(id.Is_Internal_Use, 0)
+              OR ISNULL(dd.Is_Rxd_From_Client, 0) != ISNULL(id.Is_Rxd_From_Client, 0)
+              OR ISNULL(dd.Is_Deleted, 0) != ISNULL(id.Is_Deleted, 0)
+              OR ISNULL(dd.Update_Count, 0) != ISNULL(id.Update_Count, 0)
+              OR ISNULL(dd.Updated_On, '') != ISNULL(id.Updated_On, '')
+              OR ISNULL(dd.Created_On, '') != ISNULL(id.Created_On, '')
+              OR ISNULL(dd.Updated_By, 0) != ISNULL(id.Updated_By, 0)
+              OR ISNULL(dd.Is_Etc_Batch, 0) != ISNULL(id.Is_Etc_Batch, 0)
+              OR ISNULL(dd.Is_Reviewed, 0) != ISNULL(id.Is_Reviewed, 0)
+              OR ISNULL(dd.Is_Cfwt_Exempt, 0) != ISNULL(id.Is_Cfwt_Exempt, 0)
+              OR ISNULL(dd.Project_Special_Rule_Id, 0) != ISNULL(id.Project_Special_Rule_Id, 0)
+              OR ISNULL(dd.Source, '') != ISNULL(id.Source, '')
+              OR ISNULL(dd.Arrival_Date_Time, '') != ISNULL(id.Arrival_Date_Time, '')
+              OR ISNULL(dd.Submitted_Date_Time, '') != ISNULL(id.Submitted_Date_Time, '')
+              OR ISNULL(dd.Created_By, 0) != ISNULL(id.Created_By, 0)
+		  
+              OR ISNULL(dd.First_PreInvoiced_Date_Time, '') != ISNULL(id.First_PreInvoiced_Date_Time, '')
+              OR ISNULL(dd.Payroll_Soruce_Id, 0) != ISNULL(id.Payroll_Soruce_Id, 0)
+              OR ISNULL(dd.Is_Do_Not_Display_Checks, 0) != ISNULL(id.Is_Do_Not_Display_Checks, 0)
+              OR ISNULL(dd.ECAD, '') != ISNULL(id.ECAD, '')
+              OR ISNULL(dd.Is_Master_Filed, 0) != ISNULL(id.Is_Master_Filed, 0)
+              OR ISNULL(dd.Master_Filed_Updated_By, 0) != ISNULL(id.Master_Filed_Updated_By, 0)
+              OR ISNULL(dd.Is_Checked_Keyed, 0) != ISNULL(id.Is_Checked_Keyed, 0)
+              OR ISNULL(dd.Checked_Keyed_Updated_By, 0) != ISNULL(id.Checked_Keyed_Updated_By, 0)
+              OR ISNULL(dd.Is_Audit_Sent, 0) != ISNULL(id.Is_Audit_Sent, 0)
+              OR ISNULL(dd.Audit_Sent, '') != ISNULL(id.Audit_Sent, '')
+              OR ISNULL(dd.Is_Followed_Up,'') != ISNULL(id.Is_Followed_Up, '')
+              OR ISNULL(dd.Followed_Up, '') != ISNULL(id.Followed_Up, '')
+              OR ISNULL(dd.Notes, '') != ISNULL(id.Notes, '')
+			 
+              OR ISNULL(dd.Is_QC_QA, 0) != ISNULL(id.Is_QC_QA, 0)
+              OR ISNULL(dd.QC_QA_Updated_By, 0) != ISNULL(id.QC_QA_Updated_By, 0)
+              OR ISNULL(dd.QC_QA_Updated_On, '') != ISNULL(id.QC_QA_Updated_On, '')
+              OR ISNULL(dd.Master_Filed_Updated_On, '') != ISNULL(id.Master_Filed_Updated_On, '')
+              OR ISNULL(dd.Checked_Keyed_Updated_On, '') != ISNULL(id.Checked_Keyed_Updated_On, '')
+			  
+              OR ISNULL(dd.Audit_Sent_Updated_On, '') != ISNULL(id.Audit_Sent_Updated_On, '')
+              OR ISNULL(dd.Followed_Up_Updated_On, '') != ISNULL(id.Followed_Up_Updated_On, '')
+              OR ISNULL(dd.Notes_Updated_On, '') != ISNULL(id.Notes_Updated_On, '')
+              OR ISNULL(dd.Is_Live_Checks_Only, 0) != ISNULL(id.Is_Live_Checks_Only, 0)
+              OR ISNULL(dd.Is_Client_Approved, 0) != ISNULL(id.Is_Client_Approved, 0)
+              OR ISNULL(dd.Client_Approved_On, '') != ISNULL(id.Client_Approved_On, '')
+              OR ISNULL(dd.Client_Approved_Updated_On, '') != ISNULL(id.Client_Approved_Updated_On, '')
+              OR ISNULL(dd.Runner, '') != ISNULL(id.Runner, '')
+              OR ISNULL(dd.WC_Type, '') != ISNULL(id.WC_Type, '')
+              OR ISNULL(dd.Duplicate_Check, '') != ISNULL(id.Duplicate_Check, '')
+              OR ISNULL(dd.Is_Questions_Sent, 0) != ISNULL(id.Is_Questions_Sent, 0)
+              OR ISNULL(dd.Invoice_Sent, '') != ISNULL(id.Invoice_Sent, '')
+              OR ISNULL(dd.Cover_Sheet_Notes, '') != ISNULL(id.Cover_Sheet_Notes, '')
+              OR ISNULL(dd.Is_Checks_Return_To_Coordinator, 0) != ISNULL(id.Is_Checks_Return_To_Coordinator, 0)
+              OR ISNULL(dd.Is_Check_Copies, 0) != ISNULL(id.Is_Check_Copies, 0)
+              OR ISNULL(dd.Is_Invoice_Only, 0) != ISNULL(id.Is_Invoice_Only, 0)
+              OR ISNULL(dd.Cover_Sheet_Contract_Type, '') != ISNULL(id.Cover_Sheet_Contract_Type, '')
+              OR ISNULL(dd.Is_Mail_Checks, 0) != ISNULL(id.Is_Mail_Checks, 0)
+              OR ISNULL(dd.Batch_Cover_Sheet_Updated_By, 0) != ISNULL(id.Batch_Cover_Sheet_Updated_By, 0)
+              OR ISNULL(dd.Is_Mail_Checks_Except_For_These_Names, 0) != ISNULL(
+                                                                                  id.Is_Mail_Checks_Except_For_These_Names,
+                                                                                  0
+                                                                              )
+              OR ISNULL(dd.Arrival_Time, '') != ISNULL(id.Arrival_Time, '')
+              OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
+              OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
+          );
   END 
 
 GO

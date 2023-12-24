@@ -52,7 +52,7 @@ public interface TimecardDao {
 	
 	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser);
 	
-	List<BatchComboDto> getTargetBatchList(Integer projectId, String batchType, Long batchId) throws Exception;
+	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception;
 	
 	SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId);
 	
@@ -114,7 +114,12 @@ public interface TimecardDao {
 
 	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
 
-	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId);
+	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds);
 
-	TimecardDetailsResponseDto getTimcardDetails(Long timecardHeaderId);
+	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
+
+	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
+
+	Integer validateTimecardHeaderId(Long timecardHedaerId);
+
 }
