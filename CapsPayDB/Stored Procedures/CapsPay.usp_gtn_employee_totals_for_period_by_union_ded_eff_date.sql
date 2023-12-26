@@ -6,6 +6,7 @@ SET ANSI_NULLS ON;
 
 GO
 
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_by_union_ded_eff_date]
     @P_Invoice_Group_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
@@ -1708,7 +1709,7 @@ BEGIN
                            Work_Period_W
                    END AS workPeriod,
                    'Pensionable Gross' AS wageType,
-                   SUM(tcg.pay_amount) AS payAmount,
+                   SUM(IIF(tcg.is_fringeable=1,tcg.pay_amount,0)) AS payAmount,
                    CASE
                        WHEN tcg.Pay_Type_Code NOT LIKE 'FR%'
                             AND tcg.Is_Presumed_Salary = 1
