@@ -230,7 +230,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 	  
 	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional
 	@Override
 	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
