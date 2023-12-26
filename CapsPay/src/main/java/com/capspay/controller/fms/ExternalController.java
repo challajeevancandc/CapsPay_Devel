@@ -1667,9 +1667,7 @@ public class ExternalController extends ErrorHandlingController {
 												if(!ddDetailsList.getComments().isEmpty()){
 													batchDao.saveFileReviewLog(fileInputId,"DD Comments : "+ddDetailsList.getComments()+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 												}
-												if(CommonUtil.nullCheck(ddDetailsList.getIsDDTermination()) == 0){
-													onBoardingDDDataDto3.setIsDirectDepositActive(1);
-												}else if(CommonUtil.nullCheck(ddDetailsList.getIsDDTermination()) == 1){
+												if(CommonUtil.nullCheck(ddDetailsList.getIsDDTermination()) == 1){
 													onBoardingDDDataDto3.setIsDirectDepositActive(0);
 												}
 											}																
