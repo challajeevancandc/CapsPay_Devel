@@ -1185,10 +1185,8 @@ checkTimeBefore5pm : function(dt) {
 			async : false,
 			params : paramsObject,
 			success : function(conn, response, options, eOpts) {
-				console.log('userSecurityId in success'+response.responseText+' '+userSecurityId);
 			},
 			failure : function(conn, response, options, eOpts) {
-				console.log('userSecurityId'+response.responseText+' '+userSecurityId);
 			}
 		});
 	}
