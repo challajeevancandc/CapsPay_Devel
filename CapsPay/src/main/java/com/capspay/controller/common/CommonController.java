@@ -239,7 +239,7 @@ public class CommonController extends ErrorHandlingController {
 					
 				}
  
-			if(externalAppProperties==null || (resultToken==null || timeDiff==null || (timeDiff<=1))) {
+			if(externalAppProperties==null || (resultToken==null || timeDiff==null || timeDiff<=1)) {
 					String token="";
 			try {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
@@ -263,9 +263,10 @@ public class CommonController extends ErrorHandlingController {
 				else{		
 					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
 					Calendar cal = Calendar.getInstance();
-					cal.add(cal.SECOND, expiryTimeSecs);		
-					commonDao.saveAPILog("fmsAuthentication",jobType ,"TokenTime : "+cal.getTime(), null);				
-					commonDao.updateAuthToken("FMS", fmsId,token,propertyId,cal.getTime(),jobType);
+					cal.add(cal.SECOND, expiryTimeSecs);	
+					Integer hours=expiryTimeSecs/3600;
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"TokenTime in hours: "+hours, null);				
+					commonDao.updateFMSAuthToken("FMS", fmsId,token,propertyId,hours,jobType);
 					return authResponse;
 				}
 				}

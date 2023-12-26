@@ -247,7 +247,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 
 	@Override
 	public Map<String,Object> validateFmsAuthToken(String appName,Integer appId) {
-		List<String>	tokenAndHours=null;
+		
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
 		params.put("appId", appId);	
@@ -255,4 +255,19 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
 		return params2;
 	}
+
+	@Override
+	public void updateFMSAuthToken(String appName, Integer fmsId, String token, Long propertyId, Integer hours,
+			String requestedBy) {
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("fmsId", fmsId);	
+		params.put("token", token);	
+		params.put("propertyId", propertyId);	
+		params.put("hours", hours);		
+		params.put("requestedBy", requestedBy);		
+		
+		sessionTemplate.update("userSqlMap.updateFMSAuthToken",params);
+		
+		}
 }
