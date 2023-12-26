@@ -5640,15 +5640,15 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String,Object> timecardResponse;
 		try {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-				throw new Exception("invalid request parameters");
+				throw CommonUtil.invalidParams;
 			}
 			if(!SourceUtil.checkSource(source)) {
-				throw new Exception("not valid source");
+				throw new Exception("invalid source");
 			}
 			User user = clientCoordinatorDao.getUserById(updateUser);
 			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
 					CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
-				throw new Exception("invalid credentials");
+				throw new Exception("invalid user");
 			}
 			Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
 			if (isTimecardExists != 0) {
@@ -5682,22 +5682,22 @@ public class ExternalController extends ErrorHandlingController {
 					timecardResponse.put("message", "Timecard computed successfully." );
 					timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
 					String newline = System.getProperty("line.separator");
-					if(htgErrorMessageList.size()>0 )
+					if(!CollectionUtils.isEmpty(htgWarningMessageList)){
+						String warning="";
+						for(String warnMessage: htgWarningMessageList){
+							warning+=warnMessage+newline;
+							timecardResponse.put("warning", warning);
+						}
+						timecardResponse.put("message", "Timecard computed successfully." );
+					}
+					if(!CollectionUtils.isEmpty(htgErrorMessageList))
 					{
 						String error=CommonUtil.nullCheck(errorMessages);
 						for(String errMessage: htgErrorMessageList){
 							error+=errMessage+newline;
-							timecardResponse.put("errors", error);
 						}
-						timecardResponse.put("message", "Timecard computed with errors/warnings." );
-					}
-					if(htgWarningMessageList.size()>0){
-						String warning="";
-						for(String warnMessage: htgWarningMessageList){
-							warning+=warnMessage+newline;
-							timecardResponse.put("warnings", warning);
-						}
-						timecardResponse.put("message", "Timecard computed with errors/warnings." );
+						timecardResponse.put("message", error);
+						timecardResponse.put("isSuccess", 0);
 					}
 					timecardResponses.add(timecardResponse);
 					payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
