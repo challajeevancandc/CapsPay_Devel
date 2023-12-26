@@ -881,7 +881,7 @@ AS
                           ----  SUM(CASE WHEN substring(tcg.pay_type_code, 1, 3) != 'FR-' THEN round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2) 
                           ----       ELSE tcg.pay_amount * tcg.is_fringeable
                           ----       END) AS payAmount
-						  SUM(tcg.pay_amount) AS payAmount,
+						  SUM(IIF(tcg.is_fringeable=1,tcg.pay_amount,0)) AS payAmount,
 						  CASE WHEN tcg.pay_type_code NOT LIKE 'FR%' AND tcg.Is_Presumed_Salary=1 AND tcg.is_fringeable=1 THEN tcg.Presumed_Salary
 						   ELSE
 						   0
