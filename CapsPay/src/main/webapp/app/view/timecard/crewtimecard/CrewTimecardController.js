@@ -7630,7 +7630,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (jobTitleIndex < 0) {
 			return "";
 		}
-		return jobTitleList.getAt(jobTitleIndex).get('jobTitle');
+		return jobTitleList.getAt(jobTitleIndex).get('description');
 	},
 	
 	sickOrVacationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
