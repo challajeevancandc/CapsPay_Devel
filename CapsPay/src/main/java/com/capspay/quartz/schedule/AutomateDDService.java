@@ -172,7 +172,7 @@ public class AutomateDDService {
 						}
 	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);      	
 			}
-			logger.debug("status :" + status);
+			logger.info("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 	                String serverEnvironment = resource.getString("serverEnvironment");

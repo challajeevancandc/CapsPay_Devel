@@ -122,7 +122,7 @@ public class AutomatePositivePayService {
 				if (positivePayAutomationFileDto != null) {
 					//update ps_payment
 					int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-					logger.debug("status :" + status);
+					logger.info("status :" + status);
 					if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
 						String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
 						Date date  = new Date();
