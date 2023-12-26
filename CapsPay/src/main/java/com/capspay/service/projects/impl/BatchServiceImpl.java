@@ -599,7 +599,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			return CommonUtil.invalidParams.getMessage();
 		}
-
+		if(CommonUtil.nullCheck(projectDao.checkProjectId(batchDto.getProjectId(), 1)) == 0) {
+			return "Invalid Project";
+		}
 		Integer isExternalUser = CommonUtil.nullCheck(userDao.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
 		if (isExternalUser == 0) {
 			return "Invalid User";
