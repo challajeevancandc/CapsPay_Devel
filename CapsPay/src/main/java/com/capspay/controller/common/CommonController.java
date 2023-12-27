@@ -230,16 +230,16 @@ public class CommonController extends ErrorHandlingController {
 				Integer fmsId=SourceUtil.getValueBySource("FMS");
 				String resultToken="";
 				Long propertyId= 0L;
-				Integer timeDiff=null;
-				Map<String,Object> externalAppProperties=commonDao.validateFmsAuthToken("FMS",fmsId);
+				Date expiryTime = null;
+				ExternalAppProperties externalAppProperties =commonDao.getAuthToken("FMS",fmsId);
 				if(externalAppProperties != null) {
-					resultToken=externalAppProperties.get("token")+"";
-					propertyId= Long.valueOf(externalAppProperties.get("propertyId")+"");
-					timeDiff= Integer.valueOf(externalAppProperties.get("hours")+"");
-					
+					resultToken=externalAppProperties.getPropertyValue();
+					propertyId= externalAppProperties.getExternalAppPropertyId();
+					expiryTime= externalAppProperties.getExpiryDateTime();
 				}
- 
-			if(externalAppProperties==null || (resultToken==null || timeDiff==null || timeDiff<=1)) {
+				Date date = new Date(); 
+				if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
+				
 					String token="";
 			try {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
@@ -260,13 +260,14 @@ public class CommonController extends ErrorHandlingController {
 				if("".equals(CommonUtil.nullCheck(token))) {
 					throw new Exception("EmptyToken");
 				}
-				else{		
-					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+				else{
+					Integer expiryTimeSecs = authResponse.getExpireInSeconds();
+					if(expiryTimeSecs>3600) {
+						expiryTimeSecs = expiryTimeSecs-3600;
+					}
 					Calendar cal = Calendar.getInstance();
-					cal.add(cal.SECOND, expiryTimeSecs);	
-					Integer hours=expiryTimeSecs/3600;
-					commonDao.saveAPILog("fmsAuthentication",jobType ,"TokenTime in hours: "+hours, null);				
-					commonDao.updateFMSAuthToken("FMS", fmsId,token,propertyId,hours,jobType);
+					cal.add(cal.SECOND, expiryTimeSecs);						
+					commonDao.updateAuthToken("FMS", fmsId,token,propertyId,cal.getTime(),jobType);
 					return authResponse;
 				}
 				}
@@ -797,7 +798,7 @@ public class CommonController extends ErrorHandlingController {
 		String resultToken="";
 		Long propertyId= 0L;
 		Date expiryTime = null;
-		ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("IPCP",ipcpId);
+		ExternalAppProperties externalAppProperties =commonDao.getAuthToken("IPCP",ipcpId);
 		if(externalAppProperties != null) {
 			resultToken=externalAppProperties.getPropertyValue();
 			propertyId= externalAppProperties.getExternalAppPropertyId();

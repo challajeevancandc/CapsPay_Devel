@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -215,22 +216,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		upload.setCreatedOn(new Date());
 		upload=entityManager.merge(upload);
 		
-		
-		
 	}
-
-	@Override
-	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
-		ExternalAppProperties tokenDetails=new ExternalAppProperties();
-		Map<String,Object> params = new HashMap<String, Object>();
-		params.put("appName", appName);
-		params.put("appId", appId);
-		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
-		return tokenDetails;
-	}
-	  
-	
-	@Transactional
+  	
+	@Transactional(propagation = Propagation.REQUIRES_NEW,isolation = Isolation.SERIALIZABLE)
 	@Override
 	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
@@ -246,28 +234,12 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
-	public Map<String,Object> validateFmsAuthToken(String appName,Integer appId) {
-		
+	public ExternalAppProperties getAuthToken(String appName, Integer appId) {
+		ExternalAppProperties tokenDetails=new ExternalAppProperties();
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
-		params.put("appId", appId);	
-		Map<String,Object> params2 = new HashMap<String, Object>();
-		params2=sessionTemplate.selectOne("userSqlMap.getValidToken",params);
-		return params2;
+		params.put("appId", appId);
+		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
+		return tokenDetails;
 	}
-
-	@Override
-	public void updateFMSAuthToken(String appName, Integer fmsId, String token, Long propertyId, Integer hours,
-			String requestedBy) {
-		Map<String,Object> params = new HashMap<String, Object>();
-		params.put("appName", appName);
-		params.put("fmsId", fmsId);	
-		params.put("token", token);	
-		params.put("propertyId", propertyId);	
-		params.put("hours", hours);		
-		params.put("requestedBy", requestedBy);		
-		
-		sessionTemplate.update("userSqlMap.updateFMSAuthToken",params);
-		
-		}
 }
