@@ -227,7 +227,8 @@ enum ste_option {
 	ste_OPTION_Local_Courtesy_OH_City_Override_Nexus = 38,	/**< Allows the Ohio City courtesy withholding to be turned off despite nexus existing for the resident location */
 	ste_OPTION_Simple_IRA_Employer_Auto_Adjust = 39,	/**< Allows employer auto adjust against employee YTD contributions with a maximum of 3 percent of all current annual wages. */
 	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40,	/**< Allows ER_SUTA and ER_FUTA tax calculations to limit the tax by year-to-date wages rather than year-to-date withholding. */
-	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41	/**< Reverts the wage limiting logic changes from 2023-R5. */
+	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41,	/**< Reverts the wage limiting logic changes from 2023-R5. */
+	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42	/**< Simple IRA can be set to use increased limits. */
 	
 };
 
@@ -450,7 +451,8 @@ enum suta_surcharge {
 #endif
 #endif
 	ste_SUTA_SURCHARGE_MAINE_UPAF = 61,
-	ste_SUTA_SURCHARGE_MASSACHUSETTS_COVID_19_RECOVERY_ASSESSMENT = 62
+	ste_SUTA_SURCHARGE_MASSACHUSETTS_COVID_19_RECOVERY_ASSESSMENT = 62,
+	ste_SUTA_SURCHARGE_COLORADO_SUPPORT_SURCHARGE = 63
 };
 
 /* Employer SDI taxes */

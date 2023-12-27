@@ -3,7 +3,7 @@ unit STE;
 {*
 	Delphi/Free Pascal Symmetry Tax Engine Library Unit
 	Copyright (C) 2005-2023, Symmetry Software
-	Version 1.33.0
+	Version 1.34.0
 
 Sample Program illustrating how to pass parameters into the STE
 
@@ -209,6 +209,7 @@ const
 	ste_OPTION_Simple_IRA_Employer_Auto_Adjust = 39;
 	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40;
 	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41;
+	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42; 
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
@@ -470,7 +471,8 @@ type
 	ste_SUTA_SURCHARGE_KENTUCKY_SERVICE_CAPACITY_UPGRADE_FUND = 59,
 	ste_SUTA_SURCHARGE_OREGON_SPECIAL_PAYROLL_TAX_OFFSET = 60,
 	ste_SUTA_SURCHARGE_MAINE_UPAF = 61,
-	ste_SUTA_SURCHARGE_MASSACHUSETTS_COVID_19_RECOVERY_ASSESSMENT = 62
+	ste_SUTA_SURCHARGE_MASSACHUSETTS_COVID_19_RECOVERY_ASSESSMENT = 62,
+	ste_SUTA_SURCHARGE_COLORADO_SUPPORT_SURCHARGE = 63
 );
 
 { exported functions }
@@ -480,10 +482,10 @@ function ste_quit( ste: Pointer ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall
 function ste_version( ste: Pointer; version: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_license_info( ste: Pointer; license: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_ws_set_web_service(ste: Pointer; serviceNo: cint32; url: PAnsiChar; proxyURL: PAnsiChar; username: PAnsiChar; password: PAnsiChar; subAccount: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
-function ste_ws_get_location_code_v2(ste: Pointer; out httpStatus: cint32; streetAddress: PAnsiChar; streetAddressSecondLine: PAnsiChar; city: PAnsiChar; state: PAnsiChar; zip: PAnsiChar; latitudeIN: PAnsiChar; longitudeIN: PAnsiChar; latitudeOUT: PAnsiChar; longitudeOUT: PAnsiChar; addressNormalized: PAnsiChar; stateCode: PAnsiChar; stateName: PAnsiChar; stateAbbreviation: PAnsiChar; countyCode: PAnsiChar; countyName: PAnsiChar; cityCode: PAnsiChar; cityName: PAnsiChar; zipCode: PAnsiChar; municipalityCode: PAnsiChar; municipalityName: PAnsiChar; schoolCode: PAnsiChar; schoolName: PAnsiChar; transitDistrictCode: PAnsiChar; transitDisctrictName: PAnsiChar; PSDcode: PAnsiChar; PSDrate: PAnsiChar; out isGeocoded: cint32; faultcode: PAnsiChar; faultstring: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_ws_get_location_code_v2(ste: Pointer; streetAddress: PAnsiChar; streetAddressSecondLine: PAnsiChar; city: PAnsiChar; state: PAnsiChar; zip: PAnsiChar; latitudeIN: PAnsiChar; longitudeIN: PAnsiChar; out httpStatus: cint32; latitudeOUT: PAnsiChar; longitudeOUT: PAnsiChar; addressNormalized: PAnsiChar; stateCode: PAnsiChar; stateName: PAnsiChar; stateAbbreviation: PAnsiChar; countyCode: PAnsiChar; countyName: PAnsiChar; cityCode: PAnsiChar; cityName: PAnsiChar; zipCode: PAnsiChar; municipalityCode: PAnsiChar; municipalityName: PAnsiChar; schoolCode: PAnsiChar; schoolName: PAnsiChar; transitDistrictCode: PAnsiChar; transitDistrictName: PAnsiChar; PSDcode: PAnsiChar; PSDrate: PAnsiChar; out isGeocoded: cint32; faultcode: PAnsiChar; faultstring: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_ws_get_lcs_result_codes(ste: Pointer; resultCode: PAnsiChar; resultMessage: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 
-function ste_get_location_code_full(ste: Pointer; var httpStatus: Integer; locationNameIN: PAnsiChar; streetAddressOneIN: PAnsiChar; streetAddressTwoIN: PAnsiChar; cityIN: PAnsiChar; stateIN: PAnsiChar; zipCodeIN: PAnsiChar; latitudeIN: PAnsiChar; longitudeIN: PAnsiChar; proxyUrl: PAnsiChar; locationName: PAnsiChar; locationCode: PAnsiChar; locationCodeFull: PAnsiChar; latitudeOUT: PAnsiChar; longitudeOUT: PAnsiChar; streetAddressOne: PAnsiChar; streetAddressTwo: PAnsiChar; state: PAnsiChar; city: PAnsiChar; zipCode: PAnsiChar; psdCode: PAnsiChar; eitRate: PAnsiChar; errorCode: PAnsiChar; errorMessage: PAnsiChar; var isGeocoded: Integer): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_get_location_code_full(ste: Pointer; locationNameIN: PAnsiChar; streetAddressOneIN: PAnsiChar; streetAddressTwoIN: PAnsiChar; cityIN: PAnsiChar; stateIN: PAnsiChar; zipCodeIN: PAnsiChar; latitudeIN: PAnsiChar; longitudeIN: PAnsiChar; proxyUrl: PAnsiChar; out httpStatus: cint32; locationName: PAnsiChar; locationCode: PAnsiChar; locationCodeFull: PAnsiChar; latitudeOUT: PAnsiChar; longitudeOUT: PAnsiChar; streetAddressOne: PAnsiChar; streetAddressTwo: PAnsiChar; state: PAnsiChar; city: PAnsiChar; zipCode: PAnsiChar; psdCode: PAnsiChar; eitRate: PAnsiChar; errorCode: PAnsiChar; errorMessage: PAnsiChar; out isGeocoded: cint32): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_result_jurisdictions(ste: Pointer; name: PAnsiChar; steCode: PAnsiChar; steCodeType: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_sls_result_messages(ste: Pointer; code: PAnsiChar; shortDescription: PAnsiChar; longDescription: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 
@@ -609,9 +611,11 @@ function ste_ca_get_gross_up(ste: Pointer):double;{$IFDEF USE_CDECL}cdecl{$ELSE}
 function ste_get_tax_count(ste: Pointer): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_tax_list(ste: Pointer; uniqueTaxID: PAnsiChar; out isResident: cint32; description: PAnsiChar; out rate: double; out wageBase: double; out taxLimitAmount: double; taxLimitPeriod:PAnsiChar; out isEmployerTax: cint32 ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_tax_list_ext(ste: Pointer; uniqueTaxID: PAnsiChar; out isResident: cint32; description: PAnsiChar; out rate: double; out wageBase: double; out taxLimitAmount: double; taxLimitPeriod:PAnsiChar; taxInstallationDate:PAnsiChar; taxEffectiveDate:PAnsiChar; out credit: double; out creditLimit: double; out isEmployerTax: cint32 ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_get_tax_list_full(ste: Pointer; uniqueTaxID: PAnsiChar; out isResident: cint32; description: PAnsiChar; out rate: double; out nonResRate: double; rateType: PAnsiChar; out wageBase: double; out taxLimitAmount: double; taxLimitPeriod: PAnsiChar; taxInstallationDate:PAnsiChar; taxEffectiveDate:PAnsiChar; out credit: double; out creditLimit: double; out isEmployerTax: cint32 ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_ca_tax_list(ste: Pointer; country: PAnsiChar; uniqueTaxID: PAnsiChar; out isResident: cint32; description: PAnsiChar; out LCPRate: double; out LCPAmount: double; out basicAmount: double; taxInstallationDate:PAnsiChar; taxEffectiveDate:PAnsiChar; out isEmployerTax: cint32; out v1Rate: double; out averageAssessmentRate: double; out maximumInsurable: double; out rate: double; out annual_max: double; out max_contribution: double; max_contribution_period: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 
 function ste_set_tax_list(ste: Pointer; locationCode: PAnsiChar; isResident: cint32; municipalityCode: PAnsiChar; schoolID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_set_tax_list_full(ste: Pointer; locationCode: PAnsiChar; locationCodeFull: PAnsiChar; municipalityCode: PAnsiChar; schoolID: PAnsiChar; isResident: cint32 ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_tax_id_list(ste: Pointer; searchString: PAnsiChar; uniqueTaxID: PAnsiChar; out isResident: cint32; description: PAnsiChar; out rate: double; out wageBase: double; out taxLimitAmount: double; taxLimitPeriod:PAnsiChar; out isEmployerTax: cint32 ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_benefit_status_list(ste: Pointer; searchString: PAnsiChar; uniqueTaxID: PAnsiChar; out isEmployerTax: cint32; out is401KPretax: cint32; out is403BPretax: cint32; out is457Pretax: cint32; out is125Pretax: cint32; out isFSAPretax: cint32; out isHSAPretax: cint32; out isSimpleIRAPretax: cint32; out is401KEmployerContribution: cint32; out is403BEmployerContribution: cint32; out is457EmployerContribution: cint32; out is125EmployerContribution: cint32; out isFSAEmployerContribution: cint32; out isHSAEmployerContribution: cint32; out isSimpleIRAEmployerContribution: cint32): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_benefit_status_list_ext(ste: Pointer; searchString: PAnsiChar; uniqueTaxID: PAnsiChar; out isEmployerTax: cint32; out is401KPretax: cint32; out is403BPretax: cint32; out is457Pretax: cint32; out isRoth401KPretax: cint32; out isRoth403BPretax: cint32; out isRoth457Pretax: cint32; out is125Pretax: cint32; out isFSAPretax: cint32; out isFSADCPretax: cint32; out isHSAPretax: cint32; out isSimpleIRAPretax: cint32; out is401KEmployerContribution: cint32; out is403BEmployerContribution: cint32; out is457EmployerContribution: cint32; out isRoth401KEmployerContribution: cint32; out isRoth403BEmployerContribution: cint32; out isRoth457EmployerContribution: cint32; out is125EmployerContribution: cint32; out isFSAEmployerContribution: cint32; out isFSADCEmployerContribution: cint32; out isHSAEmployerContribution: cint32; out isSimpleIRAEmployerContribution: cint32): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};

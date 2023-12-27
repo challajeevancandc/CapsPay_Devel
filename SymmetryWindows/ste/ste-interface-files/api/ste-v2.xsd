@@ -864,6 +864,7 @@
 			<xsd:element name="simpleIRAEmployerAutoAdjust" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="futaSutaLimitByYtdWages" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="allowPre2023R5YtdWageLimiting" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="useIncreasedSimpleIraLimit" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
