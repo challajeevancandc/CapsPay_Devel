@@ -4028,21 +4028,17 @@ public class ExternalController extends ErrorHandlingController {
 			 ObjectMapper mapper = new ObjectMapper();
 			 //capture payload into payrollInput
 			 String ssn = eorEmployeeDataDto.getSsn();
-			 eorEmployeeDataDto.setSsn(eorEmployeeDataDto.getSsn().substring(5, 9));
+			 eorEmployeeDataDto.setSsn("".equals(CommonUtil.nullCheck(ssn)) ? null : ssn.length() < 9 ? ssn : eorEmployeeDataDto.getSsn().substring(5, 9));
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
 			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
 			 payrollInput.setPayrollInputType("DraftEmployee");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+
 			 eorEmployeeDataDto.setSsn(ssn);
-			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
-				 throw new Exception(ApplicationConstants.EmptySource);
-			 }
-			 if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0) {
-				 throw new Exception(ApplicationConstants.Empty_UserId);
-			 }
 			 eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+
 			 eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
 			 draftEmployeeResponse.put("isSuccess", "1");
 			 draftEmployeeResponse.put("message","".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMessage())) ? "Draft Employee Created Successfully" : eorEmployeeDataDto.getMessage());
@@ -5413,8 +5409,14 @@ public class ExternalController extends ErrorHandlingController {
 
 				throw new Exception("Invalid request parameter");
 			}
+			if(CommonUtil.nullCheck(projectDao.checkProjectId(projectId, 1)) == 0) {
+				throw new Exception("Invalid project");
+			}
+			if (userService.isExternalUser(updateUser, null, projectId) != 1) {
+				throw new Exception("Invalid user");
+			}
 			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
 			contractType = projectDao.getContractTypeByProjectId(projectId);
 			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
