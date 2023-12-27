@@ -278,7 +278,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 				}
 				
-				if (result.getStatus().equals(PROCESSED))
+				if (result.getStatus().equals(PROCESSED) || result.getStatus().equals(ERRORED))
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		
 			}
@@ -429,7 +429,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 		}
 		
-		if (result.getStatus().equals(PROCESSED))
+		if (result.getStatus().equals(PROCESSED) || result.getStatus().equals(ERRORED))
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 	
 
@@ -500,7 +500,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
 		
-		if(result.getStatus().equals(PROCESSED)) {
+		if(result.getStatus().equals(PROCESSED) || result.getStatus().equals(ERRORED)) {
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
@@ -557,7 +557,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
-			if (result.getStatus().equals(PROCESSED)) {
+			if (result.getStatus().equals(PROCESSED) || result.getStatus().equals(ERRORED)) {
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
 			}
 		}
@@ -608,7 +608,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
-			if (result.getStatus().equals(PROCESSED)) {
+			if (result.getStatus().equals(PROCESSED) || result.getStatus().equals(ERRORED)) {
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
 			}
 		}

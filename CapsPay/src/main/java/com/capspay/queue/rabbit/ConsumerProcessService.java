@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.ERRORED;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -578,7 +579,7 @@ public class ConsumerProcessService {
 				// generate reports 
 				preInvoice = submitReportService.generateReports(preInvoice, false);
 				preInvoice.setStatus(PROCESSED);
-				if (preInvoice.getStatus().equals(PROCESSED)) {
+				if (preInvoice.getStatus().equals(PROCESSED) || preInvoice.getStatus().equals(ERRORED)) {
 					gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
 					commonDao.saveAPILog(methodName, "GTN", "PROCESSED",preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				}
