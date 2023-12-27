@@ -273,7 +273,7 @@
 		WHERE proj.is_deleted=0 and proj.Client_Id=#{clientId} AND cont.Contract_Type_Id=#{contractTypeId} AND proj.project_id=#{projectId}))	
 	</select>
 	
-	<select id="getScaleRatebyDates" parameterType="java.util.Map" resultType="com.capspay.dto.setup.UnionOccupationDetailsComboDto">
+	<select id="getScaleRatebyDates" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_union_occupation_details #{unionLocalId}, #{projectId}, #{occupationCode}, #{workDates}, #{contractId}, #{scheduleId}
 	</select>
 </mapper>
