@@ -634,14 +634,9 @@ SELECT
 	AND is_deleted=0;
 	</select>
 
-	<update id="updateFMSAuthToken" parameterType="java.util.Map" >
-		UPDATE
-		CapsPay.External_App_Properties
-		set expiry_date_time=DATEADD(HOUR,#{hours},expiry_date_time),requested_by=#{requestedBy},Property_Value=#{token}
-		WHERE External_App_Name =#{appName}
-		AND	External_App_Id =#{appId}
-		AND is_deleted=0;
-	</update>
+	<select id="updateFMSAuthToken" parameterType="java.util.Map" >
+		EXEC CapsPay.usp_validate_authentication #{propertyId},#{appName},#{fmsId},#{token},#{requestedBy},#{hours};
+	</select>
 			
 </mapper>
 
