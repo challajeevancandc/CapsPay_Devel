@@ -755,8 +755,7 @@ AS
 													 AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
-																				AND fee.Effective_Date<=ig.Pay_Date 
-																				AND fee.Effective_Date<= GETDATE()
+																				AND fee.Effective_Date<=ig.Pay_Date
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  fee.Expiry_Date
@@ -1136,7 +1135,6 @@ AS
 																				FROM CapsPay.Cl_Client_Fee fee
 																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
 																				AND fee.Effective_Date<=ig.Pay_Date
-																				AND fee.Effective_Date<= GETDATE()
 																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
 																				THEN
                                                                                  fee.Expiry_Date
