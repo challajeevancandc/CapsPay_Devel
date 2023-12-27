@@ -6,7 +6,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class UnionOccupationDetailsComboDto {
 	private Integer projectId;
 	private Integer unionLocalId;

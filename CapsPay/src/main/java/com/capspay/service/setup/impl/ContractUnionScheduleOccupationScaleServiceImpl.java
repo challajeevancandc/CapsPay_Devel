@@ -160,12 +160,11 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	}
 	
 	@Override
-	public List<UnionOccupationDetailsComboDto> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+	public List<Map<String, Object>> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
-				DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-				format.setLenient(false);
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 				String date = map.get("workDate").toString();
 				map.replace("workDate", format.parse(date));
 			}

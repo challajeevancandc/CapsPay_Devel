@@ -64,18 +64,18 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	}
 	
 	@Override
-	public List<UnionOccupationDetailsComboDto> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+	public List<Map<String, Object>> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
 		String workDateJson = new Gson().toJson(unionOccupationDetailsComboDto.getWorkDates());
 		Map<String, Object> params = new HashMap<String, Object>();
+		List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
 		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
 		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
 		params.put("occupationCode", unionOccupationDetailsComboDto.getOccupationCode());
 		params.put("workDates", workDateJson);
 		params.put("contractId", unionOccupationDetailsComboDto.getContractId());
-		params.put("ScheduleId", unionOccupationDetailsComboDto.getScheduleId());
-		List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo;
-		unionOccupationDetailsCombo = rptSessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
-		return unionOccupationDetailsCombo;
+		params.put("scheduleId", unionOccupationDetailsComboDto.getScheduleId());
+		response = rptSessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
+		return response;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
