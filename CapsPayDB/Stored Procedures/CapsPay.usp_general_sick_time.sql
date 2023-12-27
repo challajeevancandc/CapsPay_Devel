@@ -553,7 +553,7 @@ BEGIN
           AND std.Client_Sick_Time_Pool_Id IS NULL;
 
     DROP TABLE IF EXISTS #work_Dates;
-    SELECT DISTINCT
+    SELECT 
            std.Client_Id,
            std.Eor_Employee_Id,
             MIN(st.Work_Start_Date)AS Work_Start_Date,
@@ -587,7 +587,7 @@ BEGIN
     FROM #work_Dates wd;
 
     DROP TABLE IF EXISTS #sum_Days;
-    SELECT DISTINCT
+    SELECT 
            wd.Client_Id,
            wd.Eor_Employee_Id,
            SUM(wd.workdays) AS sumworkdays,
@@ -603,7 +603,7 @@ BEGIN
              wd.Client_Employee_Sick_Time_Accrual_Id;
 
     DROP TABLE IF EXISTS #mini_workdays_qualified_list;
-    SELECT DISTINCT
+    SELECT 
            sd.Client_Id,
            sd.Eor_Employee_Id,
            sumworkdays,
@@ -622,7 +622,7 @@ BEGIN
 
     --------------------hours--------------------------------------
     DROP TABLE IF EXISTS #min_hours_qualified_list;
-    SELECT DISTINCT
+    SELECT 
            a.Client_Id,
            a.Eor_Employee_Id,
            sr.Rule_Id,
@@ -631,7 +631,7 @@ BEGIN
     INTO #min_hours_qualified_list
     FROM
     (
-        SELECT DISTINCT
+        SELECT 
                std.Client_Id,
                std.Eor_Employee_Id,
                SUM(isnull(st.Total_Worked_Hours,0)) AS Total_Worked_Hours,
@@ -658,7 +658,7 @@ BEGIN
     WHERE a.Total_Worked_Hours >= COALESCE(csr.Employee_Min_Work_Hours, sr.Employee_Min_Work_Hours);
 
     DROP TABLE IF EXISTS #sick_hours;
-    SELECT DISTINCT
+    SELECT 
            std.Client_Id,
            std.Eor_Employee_Id,
            SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Total_Worked_Hours, 0)) AS Total_Worked_Hours,
