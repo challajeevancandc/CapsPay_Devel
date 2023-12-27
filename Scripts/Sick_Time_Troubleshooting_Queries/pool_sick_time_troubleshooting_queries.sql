@@ -437,7 +437,7 @@ DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Sick_Time_Pool_Id,
        t.Rule_Id,
-       YEAR(t.Pay_Date) AS paidYear,
+       YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -455,7 +455,7 @@ GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id,
 		   ISNULL(t.isCurrentYear,0),
-         YEAR(t.Pay_Date);
+         YEAR(t.Work_Start_Date);
 
 DROP TABLE IF EXISTS #Front_Load_All_Employees;
 SELECT t.Eor_Employee_Id,
