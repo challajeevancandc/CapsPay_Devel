@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('isExcludeFromWCompValidation').hide();
 			}
 
-			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('UseNondiscretionaryPaycodes_RW', null)) {
+			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('ProjectUseNondiscretionaryPaycodesFlag_RW', null)) {
 				me.lookupReference('isUseNondiscretionaryPaycodes').show();
 			} else {
 				me.lookupReference('isUseNondiscretionaryPaycodes').disable();
