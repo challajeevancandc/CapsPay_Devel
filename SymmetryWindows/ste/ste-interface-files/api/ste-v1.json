@@ -1447,6 +1447,9 @@
 				},
 				"simpleIRAEmployerAutoAdjust": {
 					"type": "boolean"
+				},
+				"useIncreasedSimpleIraLimit": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false

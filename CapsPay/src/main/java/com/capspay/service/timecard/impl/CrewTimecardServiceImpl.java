@@ -2,6 +2,7 @@ package com.capspay.service.timecard.impl;
 
 
 import static com.capspay.utils.ApplicationConstants.*;
+import static com.capspay.utils.BatchStatus.*;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
@@ -25,6 +26,7 @@ import com.capspay.model.security.User;
 import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.security.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -144,6 +146,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	ProjectDao projectdao;
+
+	@Autowired
+	UserService userService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -518,6 +523,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	 	
 		crewTimecardDto.setIsSucces(1);
 		try {
+			/*Carried JS Validation - Start*/
+			Integer isExternalUser = userService.isExternalUser(Integer.valueOf(crewTimecardDto.getUpdateUser()), null, null) ;
+			if(!"".equals(crewTimecardDto) && !"".equals(CommonUtil.nullCheck(crewTimecardDto.getBatchStatus())) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Open.getStatus())
+					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) || !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) || !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
+				throw new Exception("The Batch is not in an 'Open' Status - No changes allowed.");
+			}
+		if (isExternalUser==0) {
+				crewTimecardDto.setIsDeductionCalculated(1);
+		}else{
+				crewTimecardDto.setIsDeductionCalculated(0);
+		}
+        //crewTimecardDto.setHourlyOTRate(crewTimecardDto.getScaleOtRate());
+			/*Carried JS Validation - End*/
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
 				homeState.setBatchId(crewTimecardDto.getBatchId());
