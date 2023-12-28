@@ -58,10 +58,11 @@ NULL, -- Wage_Base_Type - varchar(2)
 GETDATE(), -- Created_On - datetime
 GETDATE(), -- Updated_On - datetime
 10347 -- Updated_By - int 
-),(
+),
+(
 '42-085-1176876-LST-432503',
 'Hermitage City LST',
-@max_symmetry_id+1,
+@max_symmetry_id+2,
 NULL, -- Overhead_Type - varchar(10)
 NULL, -- Overhead_Type_Cc - varchar(10)
 NULL, -- Overhead_Type_Uf - varchar(10)
@@ -74,7 +75,7 @@ NULL, -- Overhead_Type_Uf - varchar(10)
 0,
 0,
 0,
-@max_Sort_Order+1, -- Sort_Order - smallint
+@max_Sort_Order+2, -- Sort_Order - smallint
 '4270-00-00',
 '5710-00-00',
 '2490-PA-00',
@@ -100,7 +101,7 @@ SET
     Is_Exclude_Eor = 0,
 	Updated_By=10347,
 	Updated_On=GETDATE()
-WHERE
+WHERE  Is_Deleted = 0 AND
     Tax_Type IN (
                     '42-085-1215452-LST-432503', 
 					'42-013-1214940-LST-071003',
