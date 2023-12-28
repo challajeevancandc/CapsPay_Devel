@@ -3176,7 +3176,7 @@ public class ExternalController extends ErrorHandlingController {
 				if(projectUser.size()>2) {
 					commonDao.saveAPILog(methodName, source,projectUser.size()+" Project Coordinator request to add", projectUser.get(0).getUpdateUser().toString());
 					responseVo.setIsSuccess(0);
-					responseVo.setMessage("Only 2 Project Coordinator are allowed.");
+					responseVo.setMessage("Only 2 Project Coordinators are allowed.");
 					responseListVo.add(responseVo);
 					throw new Exception(responseVo.getMessage());
 				}
