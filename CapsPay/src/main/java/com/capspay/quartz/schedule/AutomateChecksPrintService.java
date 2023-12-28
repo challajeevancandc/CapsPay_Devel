@@ -127,7 +127,6 @@ public class AutomateChecksPrintService {
 				if(finalizeList.size()>0) {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Finalize-list into Finalize queue for Invoice groups "+StringUtils.join(finalizeGrpIds, ','));
-						submitReportService.updateInvoiceStatusAsRunning(finalizeGrpIds, false, updateUser, ProcessTypeEnum.INVOICE);
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
 							paramId = preInvoiceAuditDto.getInvoiceGroupId()+"";
@@ -139,6 +138,7 @@ public class AutomateChecksPrintService {
 											|| preInvoiceAuditDto.getApprovalStatus().equals("3")
 									)) {
 								commonDao.saveScheduleJobLog(paramId, jobType, "Sending to QUEUE to invoice");
+								submitReportService.updateInvoiceStatusAsRunning(finalizeGrpIds, false, updateUser, ProcessTypeEnum.INVOICE);
 								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 								commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
 								if (!status) {
@@ -161,7 +161,6 @@ public class AutomateChecksPrintService {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						//logger.debug("Inserting Checkprint-list into Checksprint queue");
 						commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Checkprint-list into Checksprint queue for Invoice groups "+StringUtils.join(chkPrintGrpIds, ','));
-						submitReportService.updateInvoiceStatusAsRunning(chkPrintGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
 						boolean status = false;
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : checkPrintList) {
@@ -190,6 +189,7 @@ public class AutomateChecksPrintService {
 						}
 						paramId = invoiceGroupId+"";
 						commonDao.saveScheduleJobLog(paramId, jobType, "sending Checksprint to queue for Invoice groups "+chkPrintInvGrpIds);
+						submitReportService.updateInvoiceStatusAsRunning(chkPrintGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
 						status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, chkPrintInvGrpIds);
 						commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
 						if(!status) {
