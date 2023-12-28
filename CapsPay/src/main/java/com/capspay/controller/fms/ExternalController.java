@@ -5393,7 +5393,9 @@ public class ExternalController extends ErrorHandlingController {
 		if (errorMessage == null) {
 			try {
 				projectId = (Integer) workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.projectId.toString());
-				unionId = escapeHtml(workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.unionId.toString()).toString());
+				if(workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.unionId.toString())!=null){
+					unionId = escapeHtml(workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.unionId.toString()).toString());
+				}
 				updateUser = (Integer) workZoneWorkStatus.get(GetReimbursementParams.updateUser.toString());
 				source = workZoneWorkStatus.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
@@ -5404,8 +5406,7 @@ public class ExternalController extends ErrorHandlingController {
 			if (errorMessage != null) {
 				throw new Exception(errorMessage);
 			}
-			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
-					|| CommonUtil.nullCheck(updateUser) == 0) {
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
 				throw new Exception("Invalid request parameter");
 			}
@@ -5419,8 +5420,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("Invalid source");
 			}
 			contractType = projectDao.getContractTypeByProjectId(projectId);
-			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
-			workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, 1);
+			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, CommonUtil.nullCheck(unionId));
+			workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 1);
 			if(workZoneList!=null && workZoneList.size()>0){
 				workZone = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
 			}
