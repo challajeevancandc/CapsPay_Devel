@@ -237,7 +237,7 @@ public class CommonController extends ErrorHandlingController {
 			}
 			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey - "+redisToken, null);
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
-			ExternalAppProperties externalAppProperties =commonDao.validateAuthToken(tokenName,fmsId);
+			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(tokenName,fmsId);
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -267,9 +267,12 @@ public class CommonController extends ErrorHandlingController {
 					throw new Exception("EmptyToken");
 				}
 				else{		
-					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+					Integer expiryTimeSecs = authResponse.getExpireInSeconds();
+					if(expiryTimeSecs>3600) {
+						expiryTimeSecs = expiryTimeSecs-3600;
+					}
 					Calendar cal = Calendar.getInstance();
-					cal.add(cal.SECOND, expiryTimeSecs);						
+					cal.add(cal.SECOND, expiryTimeSecs);
 					commonDao.updateAuthToken(tokenName, fmsId,token,propertyId,cal.getTime(),jobType);
 					try {
 					redisDAO.setValueByKey(tokenName, token);
@@ -861,7 +864,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		String resultToken="";
 		Long propertyId= 0L;
 		Date expiryTime = null;
-		ExternalAppProperties externalAppProperties =commonDao.validateAuthToken("IPCP",ipcpId);
+		ExternalAppProperties externalAppProperties =commonDao.getAuthToken("IPCP",ipcpId);
 		if(externalAppProperties != null) {
 			resultToken=externalAppProperties.getPropertyValue();
 			propertyId= externalAppProperties.getExternalAppPropertyId();

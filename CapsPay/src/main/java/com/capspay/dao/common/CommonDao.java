@@ -40,7 +40,7 @@ public interface CommonDao {
 
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
 	
-	ExternalAppProperties validateAuthToken(String appName, Integer appId);
+	ExternalAppProperties getAuthToken(String appName, Integer appId);
 
 	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
 }

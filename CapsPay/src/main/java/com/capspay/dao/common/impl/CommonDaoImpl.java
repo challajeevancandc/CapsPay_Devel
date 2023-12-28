@@ -214,7 +214,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 	
 	@Override
-	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
+	public ExternalAppProperties getAuthToken(String appName, Integer appId) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();
 		Map<String,Object> params = new HashMap<String, Object>();
 		params.put("appName", appName);
