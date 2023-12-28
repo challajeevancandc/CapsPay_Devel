@@ -119,7 +119,7 @@ BEGIN
         --SELECT * FROM #HandlingFees
 
         DROP TABLE IF EXISTS #calculatedAmount;
-        SELECT DISTINCT hf.Timecard_Header_Id,
+        SELECT hf.Timecard_Header_Id,
                tcg.Work_State,
                tcg.Work_Start_Date,
                tcg.Location_Id,
@@ -135,10 +135,20 @@ BEGIN
                    Tax_Type_Id
             FROM #handling_fee_Keys
         ) hfk
-            JOIN CapsPay.Tc_Timecard_Gross tcg
+            JOIN
+            (
+                SELECT DISTINCT
+                       tcg.Timecard_Header_Id,
+                       tcg.Location_Id,
+                       tcg.Work_State,
+                       tcg.Work_Start_Date
+                FROM CapsPay.Tc_Timecard_Gross tcg
+                    JOIN #handling_fee_Keys hf
+                        ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
+                WHERE tcg.Is_Deleted = 0
+                      AND tcg.Is_Taxable = 1
+            ) tcg
                 ON tcg.Timecard_Header_Id = hfk.Timecard_Header_Id
-                   AND tcg.Is_Deleted = 0
-                   AND tcg.Is_Taxable = 1
             JOIN CapsPay.Pr_Tax_Non_Symmetry nonsym
                 ON nonsym.Tax_Type_Id = hfk.Tax_Type_Id
                    AND nonsym.Is_Deleted = 0
@@ -220,10 +230,10 @@ BEGIN
                hfk.Tk10_Val,
                hfk.Tk_Work_State,
                hfk.Tax_Type,
-			   0 AS IS_Deleted,
-			   0 AS Update_Count,
-			   GETDATE(),
-			   GETDATE(),
+               0 AS IS_Deleted,
+               0 AS Update_Count,
+               GETDATE(),
+               GETDATE(),
                hfk.Updated_By,
                NULL AS Temp_Id,
                hfk.Is_Tax_Relief
