@@ -597,12 +597,13 @@ SELECT
 				(
 					usr.client_id = #{clientId}
 					OR #{clientId} IS NULL
+		   			OR usr.Is_External_For_All_Clients = 1
 				)
 		  	AND
 				(
 					usr.Project_Id = #{projectId}
-					OR usr.Project_Id IS NULL
 			    	OR #{projectId} IS NULL
+		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
 </mapper>
