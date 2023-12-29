@@ -243,10 +243,7 @@ INSERT INTO HIST.Pr_Invoice_Group
     Printed_Checks_FMS_Uploaded_On,
     Auto_Invoice_Report_Sent_On,
     Is_Net_Calc_Error,
-    Is_Invoice_Total_Mismatch,
-    Is_Approved,
-    Approved_By,
-    Approved_on
+    Is_Invoice_Total_Mismatch
 )
 SELECT dd.Invoice_Group_Id,
     dd.Eor_Id,
@@ -327,10 +324,7 @@ SELECT dd.Invoice_Group_Id,
     dd.Printed_Checks_FMS_Uploaded_On,
     dd.Auto_Invoice_Report_Sent_On,
     dd.Is_Net_Calc_Error,
-    dd.Is_Invoice_Total_Mismatch,
-    dd.Is_Approved,
-    dd.Approved_By,
-    dd.Approved_on
+    dd.Is_Invoice_Total_Mismatch
 	FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Invoice_Group_Id = dd.Invoice_Group_Id
@@ -414,8 +408,6 @@ SELECT dd.Invoice_Group_Id,
     OR ISNULL(id.Auto_Invoice_Report_Sent_On,'')			!=ISNULL(dd.Auto_Invoice_Report_Sent_On,'')
     OR ISNULL(id.Is_Net_Calc_Error,0)						!=ISNULL(dd.Is_Net_Calc_Error,0)
     OR ISNULL(id.Is_Invoice_Total_Mismatch,0)				!=ISNULL(dd.Is_Invoice_Total_Mismatch,0)
-    OR ISNULL(id.Is_Approved,0)								!=ISNULL(dd.Is_Approved,0)
-    OR ISNULL(id.Approved_By,0)								!=ISNULL(dd.Approved_By,0)
-    OR ISNULL(id.Approved_on,'')							!=ISNULL(dd.Approved_on,''))
+    )
 
 END;
