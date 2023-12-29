@@ -1315,11 +1315,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
-
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, projectUser.getSource(), "project Coordinator Validations ", projectUser.getUpdateUser().toString());
-
-		String message = ApplicationConstants.EMPTY_STRING;
+			String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
 			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
 			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {

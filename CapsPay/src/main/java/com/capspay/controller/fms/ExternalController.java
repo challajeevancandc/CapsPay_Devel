@@ -2977,34 +2977,22 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setPayrollInputType("ProjectCoordinator");
 			payrollInput.setIsErrored(0);
 			payrollInput.setIsProcessed(0);
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
 
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){
-				commonDao.saveAPILog(methodName, source,ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage(ApplicationConstants.EmptySource);
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
-				//return responseListVo;
+				throw CommonUtil.invalidParams;
 			}
 			if(!SourceUtil.checkSource(source)) {
 				throw new Exception("Invalid source");
 			}
-
 			if(CommonUtil.nullCheck(projectUserList.getProjectId())==0){
-				commonDao.saveAPILog(methodName, source,"projectId is null or empty", CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
-				//return responseListVo;
+				throw CommonUtil.invalidParams;
 			}
-
 			if(CommonUtil.nullCheck(projectUserList.getUpdateUser())==0) {
-				commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", "");
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
+				throw CommonUtil.invalidParams;
+			}
+			if (userService.isExternalUser(projectUserList.getUpdateUser(), null, projectUserList.getProjectId()) == 0) {
+				throw new Exception("Invalid User");
 			}
 			List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 			for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
@@ -3018,18 +3006,10 @@ public class ExternalController extends ErrorHandlingController {
 				BeanUtils.copyProperties(list, user);
 				projectUser.add(user);
 			}
-
-
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
 			if(projectUser != null && projectUser.size()>0) {
 				if(projectUser.size()>2) {
-					commonDao.saveAPILog(methodName, source,projectUser.size()+" Project Coordinator request to add", projectUser.get(0).getUpdateUser().toString());
-					responseVo.setIsSuccess(0);
-					responseVo.setMessage("Only 2 Project Coordinators are allowed.");
-					responseListVo.add(responseVo);
-					throw new Exception(responseVo.getMessage());
+					throw new Exception("Only 2 Project Coordinators are allowed.");
 				}
-				commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 				//Save or Update Project Coordinator
 				responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 				if (responseListVo.get(0).getIsSuccess() == 1) {
@@ -3039,16 +3019,13 @@ public class ExternalController extends ErrorHandlingController {
 					// Updating Contact Info for UI
 					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectUserList.getProjectId());
 				}
-				commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 			}else {
-				commonDao.saveAPILog(methodName, source,"Found empty Project Coordinator request.", projectUser.get(0).getUpdateUser().toString());
-				responseVo.setIsSuccess(0);
-				responseVo.setMessage("Found empty Project Coordinator request.");
-				responseListVo.add(responseVo);
-				throw new Exception(responseVo.getMessage());
+				throw new Exception("Found empty Project Coordinator request.");
 			}
 		}catch(Exception e) {
+			responseVo.setIsSuccess(0);
 			payrollInput.setException(e.getLocalizedMessage());
+			responseListVo.add(responseVo);
 			responseListVo.get(0).setMessage(e.getLocalizedMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
 		}
 		payrollInput.setPayrollInputSent(new Gson().toJson(projectUserList));
@@ -3086,14 +3063,17 @@ public class ExternalController extends ErrorHandlingController {
 			} else {
 				Integer isProjectAvaliable = projectDao.checkProjectId(projectLocationDtoList.getProjectId(), 1);
 				if (CommonUtil.nullCheck(isProjectAvaliable) == 0) {
-					msg +=  msg.length() > 0 ? " | " : "" + "Project not Avaliable";
+					msg +=  msg.length() > 0 ? " | " : "" + "Invalid Project";
 				}
 			}
 			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				msg +=  msg.length() > 0 ? " | " : "" + CommonUtil.invalidParams.getMessage();
 			}
 			if(!SourceUtil.checkSource(source)) {
-				msg +=  msg.length() > 0 ? " | " : "" + "Invalid source";
+				msg +=  msg.length() > 0 ? " | " : "" + "Invalid Source";
+			}
+			if (userService.isExternalUser(projectLocationDtoList.getUpdateUser(), null, projectLocationDtoList.getProjectId()) == 0) {
+				msg +=  msg.length() > 0 ? " | " : "" + "Invalid User";
 			}
 			payrollInput.setException(msg);
 			responseVo.setIsSuccess(0);
