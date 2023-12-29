@@ -124,6 +124,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}, {
 				"yearId" : "2023",
 				"yearValue" : "2023"
+			},{
+				"yearId" : "2024",
+				"yearValue" : "2024"
 			}]
 		},
 		
