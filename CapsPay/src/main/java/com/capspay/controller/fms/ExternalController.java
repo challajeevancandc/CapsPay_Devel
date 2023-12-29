@@ -3354,7 +3354,7 @@ public class ExternalController extends ErrorHandlingController {
 	public @ResponseBody
 	BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 		batchDto = encodeClass(BatchDto.class, batchDto);
-		logger.info("fmsController -> saveOrUpdateBatch");
+		//logger.info("fmsController -> saveOrUpdateBatch");
 		String updateUser = CommonUtil.nullCheck(batchDto.getUpdateUser())==0 ? null : batchDto.getUpdateUser().toString();
 		ObjectMapper mapper = new ObjectMapper();
 		BatchResponse response = new BatchResponse();
@@ -3381,7 +3381,6 @@ public class ExternalController extends ErrorHandlingController {
 			//Batch Validations
 			String validationMessage = batchService.batchServiceValidations(batchDto, step);
 			if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
-				commonDao.saveAPILog(methodName, step, validationMessage, updateUser);
 				throw new Exception(validationMessage);
 			}
 			//Setting Batch Default
@@ -3394,8 +3393,7 @@ public class ExternalController extends ErrorHandlingController {
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
 
 			if(batchDto.getMessage() != null) {
-				response.setIsSuccess(0);
-				response.setMessage(batchDto.getMessage());
+				throw new Exception(batchDto.getMessage());
 			}else {
 				String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
 				response.setIsSuccess(1);
