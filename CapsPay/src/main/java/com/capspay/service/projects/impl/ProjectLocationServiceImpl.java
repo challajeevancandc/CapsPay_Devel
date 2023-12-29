@@ -382,44 +382,33 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
 		
 		String message = ApplicationConstants.EMPTY_STRING;
-		
-		if( CommonUtil.nullCheck(projectLocation.getLocationId())==0 || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))){
-   		 
-			if(CommonUtil.nullCheck(projectLocation.getLocationId())==0) {
-				message= message+"Location Id cannot be null/empty";
-				return message;
-   		 	}
-   		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))) {
-   		 		message= message+"Zip cannot be null/empty";
-   		 	return message;
-   		 	}
+
+		if (CommonUtil.nullCheck(projectLocation.getLocationId()) == 0
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))
+				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState()))
+				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
+			message = message + CommonUtil.invalidParams.getMessage();
+			return message;
 		}
 		Integer isLocationAvaliable = projectLocationDao.IsLocationAvaliable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
 		if(CommonUtil.nullCheck(isLocationAvaliable)==0) {
-			message= message+"Location is not avaliable for this client.";
+			message= message+"Invalid Location";
 			return message;
 		}
-		
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState())))  {
-			message= message+(message.length()>0? " | ": "" )+"State cannot be null/empty";
-		}
 		if(CommonUtil.nullCheck(projectLocation.getState()).length()>2){
-			message= message+(message.length()>0? " | ": "" )+"State cannot be more than 2 characters";
-		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
-			message= message+(message.length()>0? " | ": "" )+"Country cannot be null/empty";
+			message= message+(message.length()>0? " | ": "" )+"State can not exceed 2 characters";
 		}
 		if(CommonUtil.nullCheck(projectLocation.getCountry()).length()>2) {
-			message = message + (message.length() > 0 ? " | " : "") + "Country cannot be more than 2 characters";
+			message = message + (message.length() > 0 ? " | " : "") + "Country can not exceed 2 characters";
 		}
 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length()>20){
-			message= message+(message.length()>0? " | ": "" )+"City cannot be more than 20 characters";
+			message= message+(message.length()>0? " | ": "" )+"City can not exceed 20 characters";
 		}
 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length()>40){
-			message= message+(message.length()>0? " | ": "" )+"Address1 cannot be more than 40 characters";
+			message= message+(message.length()>0? " | ": "" )+"Address1 cannot exceed 40 characters";
 		}
 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length()>6){
-			message= message+(message.length()>0? " | ": "" )+"Zip cannot be more than 6 characters";
+			message= message+(message.length()>0? " | ": "" )+"Zip cannot exceed 6 characters";
 		}
 		return message;
 	}
