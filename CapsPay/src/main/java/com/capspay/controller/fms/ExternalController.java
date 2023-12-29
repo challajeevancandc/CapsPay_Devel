@@ -145,6 +145,9 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.model.security.User;
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.common.DeleteTimecardResponseDto;
+import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -4436,6 +4439,104 @@ try {
 					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					throw e;
 				}
+			}
+		 @RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
+				DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
+				String errorMessage = null;
+				DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
+				Set<String> vals =  deleteTimecards.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (DeleteTimecardsParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match){
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+
+				StringBuilder timecards = new StringBuilder();
+				StringBuilder msg = new StringBuilder();
+				PayrollInput payrollInput = new PayrollInput();
+				ObjectMapper mapper = new ObjectMapper();
+				String batchStatus = null;
+				List<Long> timecardHeaderIds = null;
+				Long batchId = null;
+				String source = null;
+				Integer updateUser = null;
+
+				if(errorMessage==null){
+					try{
+						timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+						batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+						updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+						source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+					}catch (Exception e) {
+						deleteTimecardResponse.setMessage("Invalid request parameters");
+					}
+				}
+				try {
+					payrollInput.setPayrollInput(mapper.writeValueAsString(deleteTimecards));
+					payrollInput.setPayrollInputSource(source);
+					payrollInput.setPayrollInputType("DeleteTimecard");
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+					if(errorMessage!=null){
+						throw new Exception(errorMessage);
+					}
+
+					if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
+							|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+						throw new Exception("Invalid request parameters");
+					}
+
+					for (int i = 0; i < timecardHeaderIds.size(); i++) {
+						timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+					}
+					User user = clientCoordinatorDao.getUserById(updateUser);
+					if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+						throw new Exception(INVALID_USER);
+					}
+					if(!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+
+					batchStatus = batchService.validateDeleteTimecard(batchId,timecardHeaderIds);
+					if(batchStatus!=null && batchStatus.contains("not matching")) {
+						throw new Exception(batchStatus);
+					}else if (!"Open".equalsIgnoreCase(batchStatus)) {
+						throw new Exception(batchStatus);
+					} else {
+						TimecardDto response = new TimecardDto();
+						response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
+
+						deleteTimecardResponse.setIsSuccess(
+								"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
+						deleteTimecardResponse
+								.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
+										: "Timecards deleted successfully");
+					}
+
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+
+				} catch (Exception e) {
+					deleteTimecardResponse.setIsSuccess(0);
+					deleteTimecardResponse.setMessage(ApplicationConstants.INTERNAL_ERROR);
+					payrollInput.setException(e.getMessage());
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+
+				}
+				if(payrollInput.getPayrollInputId()!=null) {
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				}
+				return deleteTimecardResponse;
 			}
 
 } 

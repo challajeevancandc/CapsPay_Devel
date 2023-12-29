@@ -42,4 +42,7 @@ public interface BatchService {
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
+
+	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
+
 }

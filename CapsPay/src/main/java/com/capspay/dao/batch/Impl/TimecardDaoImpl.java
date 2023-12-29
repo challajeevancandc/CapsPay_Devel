@@ -612,4 +612,13 @@ public class TimecardDaoImpl implements TimecardDao {
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
+	
+	@Override
+	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("timecardHedaerIds",timecardHedaerIds);
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
+
+	}
 }

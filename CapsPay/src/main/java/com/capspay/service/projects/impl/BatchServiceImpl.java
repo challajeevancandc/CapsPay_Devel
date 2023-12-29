@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
@@ -31,7 +32,7 @@ import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.ApplicationConstants;
-
+import com.capspay.utils.CommonUtil;
 
 @Service(value = "batchService")
 @Transactional
@@ -44,6 +45,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	TimecardDao timecardDao;
+
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -440,5 +445,22 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
 		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
+	}
+
+	@Override
+	public String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception {
+		StringBuilder timecards = new StringBuilder();
+
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
+		if (count != timecardHeaderIds.size()) {
+			return "No's of timecard is not matching";
+		}
+		String batchStatus = null;
+		batchStatus = batchDao.getBatchStatus(batchId);
+		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
+				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
 	}
 }

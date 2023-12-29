@@ -112,4 +112,6 @@ public interface TimecardDao {
 	void updateIsCalcError(Long timecardHeaderId);
 
 	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
+
+	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
 }
