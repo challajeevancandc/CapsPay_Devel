@@ -4,7 +4,7 @@ SET
     sp.Total_Sick_Time_Availble = 0,
     sp.Total_Worked_Hours = 0,
     sp.Total_Sick_Time_Taken = 0,
-    sp.Is_Eligible = 0,
+    sp.Is_Eligible = 1,
     sp.partial_hours = 0,
     sp.prev_year_sick_time_available = 0,
     sp.Last_Run_Date = GETDATE(),
