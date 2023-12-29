@@ -322,7 +322,9 @@
 		WHERE proj.is_deleted = 0
 		  AND proj.project_id = #{projectId};
 	</select>
-	
+	<select id="getProjectSettingByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProjectSettingResponseDto">
+	 EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
+	 </select>	 
 	 
 </mapper>
 

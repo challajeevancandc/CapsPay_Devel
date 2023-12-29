@@ -148,6 +148,7 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.dto.common.ProjectSettingResponseDto;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -4538,5 +4539,21 @@ try {
 				}
 				return deleteTimecardResponse;
 			}
+		 @RequestMapping(value = "/fmsController/getProjectSettingByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+		 public @ResponseBody ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId)throws Exception {
+			 if (CommonUtil.nullCheck(projectId) == 0) {
+				 throw new Exception("projectId is required field");
+			 }
+			 try {
+				 ProjectSettingResponseDto projectSettingResponseDto = new ProjectSettingResponseDto();
+				 projectSettingResponseDto = projectService.getProjectSettingByProjectId(projectId);
+				 return projectSettingResponseDto;
 
+			 } catch (Exception e) {
+				 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				 throw e;
+			 }
+		 }
+
+		
 } 

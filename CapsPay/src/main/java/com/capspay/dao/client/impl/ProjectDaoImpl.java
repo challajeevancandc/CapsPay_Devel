@@ -23,6 +23,7 @@ import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TrackingkeysDto;
+import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -418,5 +419,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	public String getContractTypeByProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
 	}
-
+	
+	@Override
+	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
+		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
+		}
 }
