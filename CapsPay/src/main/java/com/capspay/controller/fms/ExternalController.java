@@ -5633,6 +5633,7 @@ public class ExternalController extends ErrorHandlingController {
 		List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
 		List<String> htgErrorMessageList = new ArrayList<String>();
 		List<String> htgWarningMessageList = new ArrayList<String>();
+		List<TimeCardMessageDto> fringeErrorList = new ArrayList<TimeCardMessageDto>();
 		Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
 		Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
 		String source = crewTimeCardInput.get("source");
@@ -5665,9 +5666,8 @@ public class ExternalController extends ErrorHandlingController {
 					timecardResponse = new HashMap<String,Object>();
 					Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
 					String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
-					if(!"".equals(CommonUtil.nullCheck(errorMessages))){
-						timecardResponse.put("errors", errorMessages);
-					}
+					fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
+
 					if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
 						for (MessageDto messages : timecardHeaderDto.getMessageList()) {
 							if(messages.getIsError()==1){
@@ -5677,6 +5677,16 @@ public class ExternalController extends ErrorHandlingController {
 								String warningMessage = messages.getMessage();
 								htgWarningMessageList.add(warningMessage);
 							}
+						}
+					}
+					if(CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError())!=0 && timecardHeaderDto.getIsMinWageError()==1){
+						String minWageMessage = "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." + "\n" +
+								"PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
+						htgWarningMessageList.add(minWageMessage);
+					}
+					if(fringeErrorList!=null && !fringeErrorList.isEmpty()){
+						for(TimeCardMessageDto fringeError:fringeErrorList){
+							htgErrorMessageList.add(fringeError.getComputeMessage());
 						}
 					}
 					timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
