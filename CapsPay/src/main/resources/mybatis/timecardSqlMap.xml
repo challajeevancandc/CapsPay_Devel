@@ -870,4 +870,9 @@
 	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
 		EXEC CapsPay.usp_get_timecard_count_by_timecards_list #{batchId}, #{timecardHedaerIds};
 	</select>
+	
+	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
+		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
+    </select>
+    
 </mapper>

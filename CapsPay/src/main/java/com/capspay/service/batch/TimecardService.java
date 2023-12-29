@@ -102,4 +102,6 @@ public interface TimecardService {
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+
+	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds);
 }

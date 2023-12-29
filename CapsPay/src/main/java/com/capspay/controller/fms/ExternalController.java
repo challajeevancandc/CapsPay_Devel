@@ -153,6 +153,9 @@ import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dao.client.ClientEmployeeDao;
 import java.util.LinkedHashMap;
 
+import com.capspay.dto.common.MoveTimecardResponseDto;
+import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+
 @RestController
 public class ExternalController extends ErrorHandlingController {
 
@@ -4667,4 +4670,98 @@ try {
 				}
 				
 			}
+		 
+		 @RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody MoveTimecardResponseDto moveTimecards( @RequestBody Map<String, Object> moveTimecards)throws Exception {
+				MoveTimecardResponseDto moveTimecardResponseDto = new MoveTimecardResponseDto();
+				String errorMessage = null;
+				MoveTimecardsParams[] valEnums = MoveTimecardsParams.values();
+				Set<String> vals =  moveTimecards.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (MoveTimecardsParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match){
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+				StringBuilder timecards = new StringBuilder();
+				StringBuilder msg = new StringBuilder();
+				PayrollInput payrollInput = new PayrollInput();
+				ObjectMapper mapper = new ObjectMapper();
+				List<Long> timecardHeaderIds = null;
+				Long sourceBatchId = null;
+				Long targetBatchId = null;
+				String source = null;
+				Integer updateUser = null;
+
+				if(errorMessage==null) {
+					try{
+						timecardHeaderIds = (List<Long>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString());
+						sourceBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.sourceBatchId.toString())).longValue();
+						targetBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.targetBatchId.toString())).longValue();
+						updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
+						source = moveTimecards.get(MoveTimecardsParams.source.toString()).toString();
+					}catch (Exception e) {
+						errorMessage = "Invalid request parameters";
+					}
+				}
+				try {
+					payrollInput.setPayrollInput(mapper.writeValueAsString(moveTimecards));
+					payrollInput.setPayrollInputSource(source);
+					payrollInput.setPayrollInputType("MoveTimecard");
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+					if(errorMessage!=null){
+						throw new Exception(errorMessage);
+					}
+					if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
+							|| "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
+							|| CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+
+						throw new Exception("Invalid request parameters");
+
+					}
+					User user = clientCoordinatorDao.getUserById(updateUser);
+					if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+						throw new Exception(INVALID_USER);
+					}
+					if(!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+
+					for (int i = 0; i < timecardHeaderIds.size(); i++) {
+						timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+					}
+
+					String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
+					if(!"".equals(CommonUtil.nullCheck(validation))) {
+						throw new Exception(validation);
+					}
+					timecardDao.moveTimecardsToOtherBatch(timecards.toString(), targetBatchId, updateUser);
+					moveTimecardResponseDto.setIsSuccess(1);
+					moveTimecardResponseDto.setMessage("Timecard moved successfully");
+
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
+
+				} catch (Exception e) {
+					moveTimecardResponseDto.setIsSuccess(0);
+					payrollInput.setException(e.getMessage());
+					moveTimecardResponseDto.setMessage(ApplicationConstants.INTERNAL_ERROR);
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
+				}
+				if(payrollInput.getPayrollInputId()!=null) {
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				}
+
+				return moveTimecardResponseDto;
+			}
+
 } 

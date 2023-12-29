@@ -1212,4 +1212,39 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public String getBatchTypeByBatchId(Long batchId) throws Exception {
 		return this.batchDao.getBatchTypeByBatchId(batchId) ;
 	}
+	
+	@Override
+	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		StringBuilder message = new StringBuilder();
+		StringBuilder timecards = new StringBuilder();
+		for (int i = 0; i < timecardHeaderIds.size(); i++) {
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+		}
+		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId, timecards.toString());
+		
+		Integer isTargetBatchIdValid = result.get("targetBatch");
+		Integer isSourceBatchIdValid = result.get("targetBatch");
+		Integer sourceTcCount = result.get("tcCount");
+		Integer isSameProject = result.get("isSameProject");
+
+		if(CommonUtil.nullCheck(isSameProject)==0) {
+			message.append("Source and target batch are in different projects");
+		}
+		if(CommonUtil.nullCheck(isTargetBatchIdValid)==0) {
+			message.append(message.length()<=0 ? "":" | ").append("Target batch is not valid");
+		}
+		if(CommonUtil.nullCheck(isSourceBatchIdValid)==0) {
+			message.append(message.length()<=0 ? "":" | ").append("Source batch is not valid");
+		}
+		if(timecardHeaderIds.size() != sourceTcCount) {
+			message.append(message.length()<=0 ? "":" | ").append("No's of timecard is not matching");
+		}
+		 if(message.length()>0) {
+			 return message.toString();
+		 }else {
+			 return null;
+		 }
+	}
+
 }
