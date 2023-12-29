@@ -144,6 +144,7 @@ import java.util.stream.Collectors;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.model.security.User;
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
+import com.capspay.dao.timecard.ExpenseDao;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -242,7 +243,10 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	ClientCoordinatorDao clientCoordinatorDao;
-		
+	
+	@Autowired	
+	ExpenseDao expenseDao;
+	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
