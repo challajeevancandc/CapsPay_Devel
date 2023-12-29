@@ -10,6 +10,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -93,5 +94,7 @@ public interface ProjectDao {
 	String getContractTypeByProjectId(Integer projectId);
 
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+
+	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 
 }

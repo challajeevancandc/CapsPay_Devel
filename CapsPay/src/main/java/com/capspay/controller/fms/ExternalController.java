@@ -80,6 +80,7 @@ import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -4641,4 +4642,29 @@ try {
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 			 return draftEmployeeResponse;
 		 }
+		 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
+		    @ResponseBody
+			public List<Map<String, Object>> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+				try {
+					searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
+					if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
+						throw CommonUtil.invalidParams;
+					}
+					if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))){
+						throw CommonUtil.invalidParams;
+					}
+					if(searchProjectEmployeeDto.getSsn().length()<4){
+						throw CommonUtil.invalidParams;
+					}
+					if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
+						searchProjectEmployeeDto.setProjectId(null);
+					}
+					List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
+					return projectEmpolyeeSerach;
+				} catch (Exception e) {
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					throw e;
+				}
+				
+			}
 } 

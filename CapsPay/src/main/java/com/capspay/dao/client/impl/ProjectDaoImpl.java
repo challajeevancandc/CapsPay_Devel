@@ -24,6 +24,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -424,4 +425,19 @@ public class ProjectDaoImpl implements ProjectDao {
 	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
 		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
 		}
+	
+	@Override
+	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto) {
+
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", searchProjectEmployeeDto.getClientId());
+		param.put("projectId", searchProjectEmployeeDto.getProjectId());
+		param.put("firstName", searchProjectEmployeeDto.getFirstName());
+		param.put("lastName", searchProjectEmployeeDto.getLastName());
+		param.put("ssn", searchProjectEmployeeDto.getSsn());
+		param.put("last4ssn", searchProjectEmployeeDto.getLast4ssn());
+		return rptSessionTemplate.selectList("projectSqlMap.getProjectEmpolyeeList",param);
+	
+	}
+
 }
