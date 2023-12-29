@@ -871,8 +871,10 @@
 		EXEC CapsPay.usp_get_timecard_count_by_timecards_list #{batchId}, #{timecardHedaerIds};
 	</select>
     <select id="getTokenByAppId" parameterType="java.util.Map" resultType="com.capspay.model.common.ExternalAppProperties">
-		SELECT  Property_Value AS propertyValue,External_App_Property_Id AS externalAppPropertyId,
-		Expiry_Date_Time AS expiryDateTime
+		SELECT  Property_Value AS propertyValue, External_App_Property_Id AS externalAppPropertyId,
+		External_App_Name AS externalAppName, Property_Name AS propertyName,
+		External_App_ID AS externalAppID, Requested_By AS requestedBy,
+		Expiry_Date_Time AS expiryDateTime, ISNULL(Update_Count,0) AS updateCount
 		FROM CapsPay.External_App_Properties WITH(NOLOCK)
 		WHERE External_App_Name =#{appName}
 		AND	External_App_Id =#{appId}

@@ -36,7 +36,10 @@ public class ExternalAppProperties {
 	Integer externalAppID;
 	
 	@Column(name = "Expiry_Date_Time")
-	Date expiryDateTime;	
+	Date expiryDateTime;
+	
+	@Column(name = "Update_Count")
+	Integer updateCount;
 
 	public Integer getExternalAppID() {
 		return externalAppID;
@@ -101,6 +104,13 @@ public class ExternalAppProperties {
 	public void setExpiryDateTime(Date expiryDateTime) {
 		this.expiryDateTime = expiryDateTime;
 	}
+    
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
 
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
 	
 }

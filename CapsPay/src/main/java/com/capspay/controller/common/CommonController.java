@@ -273,7 +273,25 @@ public class CommonController extends ErrorHandlingController {
 					}
 					Calendar cal = Calendar.getInstance();
 					cal.add(cal.SECOND, expiryTimeSecs);
-					commonDao.updateAuthToken(tokenName, fmsId,token,propertyId,cal.getTime(),jobType);
+					ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+					tokenDetails.setExternalAppPropertyId(propertyId);
+					tokenDetails.setExternalAppName("FMS");
+					tokenDetails.setPropertyName("Token");
+					tokenDetails.setPropertyValue(token);
+					tokenDetails.setIsDeleted((byte)0);
+					tokenDetails.setExternalAppID(fmsId);
+					tokenDetails.setExpiryDateTime(cal.getTime());
+			        tokenDetails.setRequestedBy(jobType);
+			        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+			        if(externalAppProperties != null) {
+			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+				        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        commonDao.updateAuthToken(tokenDetails);
+				      }
+			        }else {
+			        	tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+			        	commonDao.updateAuthToken(tokenDetails);
+			        }					
 					try {
 					redisDAO.setValueByKey(tokenName, token);
 					}catch(Exception e) {
@@ -900,8 +918,27 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 							expiryTimeSecs = expiryTimeSecs-3600;
 						}
 						Calendar cal = Calendar.getInstance();
-						cal.add(cal.SECOND, expiryTimeSecs);						
-						commonDao.updateAuthToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
+						cal.add(cal.SECOND, expiryTimeSecs);	
+						ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+						tokenDetails.setExternalAppPropertyId(propertyId);
+						tokenDetails.setExternalAppName("IPCP");
+						tokenDetails.setPropertyName("Token");
+						tokenDetails.setPropertyValue(token);
+						tokenDetails.setIsDeleted((byte)0);
+						tokenDetails.setExternalAppID(ipcpId);
+						tokenDetails.setExpiryDateTime(cal.getTime());
+				        tokenDetails.setRequestedBy(requestedBy);				       
+				        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+				        if(externalAppProperties != null) {
+				          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+					        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+					        commonDao.updateAuthToken(tokenDetails);
+					      }
+				        }else {
+				        	tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        	commonDao.updateAuthToken(tokenDetails);
+				        }
+				        						
 						return authResponse;
 					}
 				}
