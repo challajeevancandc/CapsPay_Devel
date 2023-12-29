@@ -50,6 +50,8 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 				"year" : "2022"
 			}, {
 				"year" : "2023"
+			}, {
+				"year" : "2024"
 			}]
 		}
 
