@@ -289,8 +289,13 @@ public class CommonController extends ErrorHandlingController {
 				        commonDao.updateAuthToken(tokenDetails);
 				      }
 			        }else {
-			        	tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+			        	if(latestDetails!=null) {
+			        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        	commonDao.updateAuthToken(tokenDetails);
+			        	}else {
+			        	tokenDetails.setUpdateCount(1);
 			        	commonDao.updateAuthToken(tokenDetails);
+			        	}
 			        }					
 					try {
 					redisDAO.setValueByKey(tokenName, token);
@@ -935,8 +940,13 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 					        commonDao.updateAuthToken(tokenDetails);
 					      }
 				        }else {
-				        	tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        	if(latestDetails!=null) {
+				        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+					        	commonDao.updateAuthToken(tokenDetails);
+				        	}else {
+				        	tokenDetails.setUpdateCount(1);
 				        	commonDao.updateAuthToken(tokenDetails);
+				        	}
 				        }
 				        						
 						return authResponse;
