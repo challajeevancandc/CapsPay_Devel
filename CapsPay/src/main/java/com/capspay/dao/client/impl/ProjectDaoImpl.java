@@ -22,6 +22,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -42,6 +43,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	 private SqlSessionTemplate rptSessionTemplate;
 	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
@@ -401,5 +405,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		param.put("updateUser",updateUser);
 		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
+	}
+
+	@Override
+	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 }

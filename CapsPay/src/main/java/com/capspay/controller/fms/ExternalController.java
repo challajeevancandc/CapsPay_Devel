@@ -52,6 +52,8 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.TrackingKey;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -4241,4 +4243,44 @@ try {
 				return eorEmpMappingDataDto;
 		 	 }
 		 }
+		 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST,headers = "Accept=application/json")
+			public @ResponseBody
+			List<TrackingKey> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
+				TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
+				List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
+				try {
+					if(CommonUtil.nullCheck(projectId)==0){
+						throw new Exception("Project Id cannot be null or empty");
+					}
+					trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
+					if(trackingKeyDetails == null) {
+						throw new Exception("No Tracking Key Details Found.");
+					}
+					if(!"".equals(trackingKeyDetails.getTk1().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk1());}
+					if(!"".equals(trackingKeyDetails.getTk2().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk2());}
+					if(!"".equals(trackingKeyDetails.getTk3().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk3());}
+					if(!"".equals(trackingKeyDetails.getTk4().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk4());}
+					if(!"".equals(trackingKeyDetails.getTk5().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk5());}
+					if(!"".equals(trackingKeyDetails.getTk6().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk6());}
+					if(!"".equals(trackingKeyDetails.getTk7().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk7());}
+					if(!"".equals(trackingKeyDetails.getTk8().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk8());}
+					if(!"".equals(trackingKeyDetails.getTk9().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk9());}
+					if(!"".equals(trackingKeyDetails.getTk10().getHeader())) {
+					tklist.add(trackingKeyDetails.getTk10());}
+				} catch (Exception e) {
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					throw e;
+				}
+				return tklist;
+			}	
+
 } 

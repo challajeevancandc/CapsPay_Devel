@@ -308,6 +308,10 @@
 		WHERE   Project_Id = #{projectId}
 				AND is_deleted = 0;
 	</update>
+	
+	<select id="getTrackingKeyDetailsByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TrackingkeysDto">
+	    EXEC CapsPay.usp_get_tracking_key_set_list #{projectId};
+	 </select>
 	 
 </mapper>
 

@@ -8,6 +8,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -85,4 +86,7 @@ public interface ProjectDao {
 	Map<String, String> getUserIdPrefix(Integer clientId);
 	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
 	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
+
+	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
+
 }
