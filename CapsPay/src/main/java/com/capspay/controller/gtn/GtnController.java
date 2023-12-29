@@ -164,7 +164,7 @@ public class GtnController  extends ErrorHandlingController {
 
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
-				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
+				submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
 				logger.debug("Before Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH, String.valueOf(invoiceGroupDto.getInvoiceGroupId()));
 				logger.debug("After Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId() +" Status :"+status);
@@ -305,7 +305,7 @@ public class GtnController  extends ErrorHandlingController {
 			return invoiceGroupDto;
 		}else {*/
 			if (queueStatus != null && queueStatus.equals("true")) {
-				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+				submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 			}
 			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 			return invoiceGroupDto;
@@ -323,7 +323,7 @@ public class GtnController  extends ErrorHandlingController {
 		gtnCalculationDao.deleteInvoiceGroupDetails(preInvoiceAudit.getInvoiceGroupId(), Integer.parseInt(preInvoiceAudit.getUserId()));
 		if (queueStatus != null && queueStatus.equals("true")) {
 			Integer userId = preInvoiceAudit.getUserId() != null?Integer.parseInt(preInvoiceAudit.getUserId()) : null;
-			submitReportService.updateInvoiceStatusAsRunning(preInvoiceAudit.getInvoiceGroupId(), false, userId, ProcessTypeEnum.RPT);
+			submitReportService.updateInvoiceStatusAsQueue(preInvoiceAudit.getInvoiceGroupId(), false, userId, ProcessTypeEnum.RPT);
 			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoiceAudit.getInvoiceGroupId()));
 			if (!status) {
 				submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
@@ -375,7 +375,7 @@ public class GtnController  extends ErrorHandlingController {
 			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						Integer userId = preInvoiceAuditDto.getUserId() != null?Integer.parseInt(preInvoiceAuditDto.getUserId()) : null;
-						submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
+						submitReportService.updateInvoiceStatusAsQueue(preInvoiceAuditDto.getInvoiceGroupId(), false,
 								userId, ProcessTypeEnum.RPT);
 						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
 								ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
@@ -478,7 +478,7 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroups "+StringUtils.join(excludedinvoiceGrpIds, ',')+" as running",null);
-			submitReportService.updateInvoiceStatusAsRunning(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
+			submitReportService.updateInvoiceStatusAsQueue(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs2) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
@@ -599,7 +599,7 @@ public class GtnController  extends ErrorHandlingController {
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.debug("Re-generating Reports after checks printed");
 		if (queueStatus != null && queueStatus.equals("true")) {
-			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.RPT);
+			submitReportService.updateInvoiceStatusAsQueue(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.RPT);
 		}
 		for (PrintJobDto job : printJobs) {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
@@ -1202,7 +1202,7 @@ public class GtnController  extends ErrorHandlingController {
 						} catch (Exception e) {
 							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}*/
-						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
+						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 						logger.debug("gtnController -> after setting msg in the loop");
@@ -1249,7 +1249,7 @@ public class GtnController  extends ErrorHandlingController {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
-			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+			submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 		}
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;

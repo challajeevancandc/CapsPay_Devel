@@ -72,7 +72,7 @@ public interface SubmitReportService {
 
 	void saveErrorLogData(ScheduleErrorLog scheduleErrorLog, String scheduleJob);
 
-	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
+	void updateInvoiceStatusAsQueue(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
 
 	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
 	
@@ -87,7 +87,7 @@ public interface SubmitReportService {
 
 	void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups);
 
-	void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, boolean isAutomated, Integer updatedUser,
+	void updateInvoiceStatusAsQueue(List<Long> invoiceGroupIds, boolean isAutomated, Integer updatedUser,
 			ProcessTypeEnum processTypeEnum) throws Exception;
 	
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception;

@@ -311,7 +311,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						preInvoiceAuditDto.setUpdateUser(updateUser);
 						preInvoiceAuditDto.setEorId(eorId);
-						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, updateUser, ProcessTypeEnum.INVOICE);
+						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, updateUser, ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 					}
@@ -323,7 +323,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						&& (invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("1") || invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("2")) 
 						&& invoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") && (date.toString().equals(invoiceAuditDto.getCheckPrintDate()))) {
 					invGroupIds.add(invoiceGroupId);
-					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
+					submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
 					PrintJobDto printJobDto = new PrintJobDto();
 					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(invoiceAuditDto.getOfficeId(), eorId, invoiceGroupId);
