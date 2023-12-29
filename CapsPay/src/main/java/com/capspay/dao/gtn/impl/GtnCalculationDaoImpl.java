@@ -54,6 +54,7 @@ import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
@@ -472,11 +473,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		//logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "Invoice Group Id "+ invoiceGroupId, "Status"+status,null);
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("status", status);
+		InvoiceGroup invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
+		invoiceGroup.setStatus(status);
+		invoiceGroup.setInvoiceGroupId(invoiceGroupId);
 		try {
-				sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
+			invoiceGroup= entityManager.merge(invoiceGroup);
 		}catch(Exception e) {
 			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			 throw e;
@@ -905,6 +906,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void updateInvoiceGroupStatus(List<Long> invoiceGroupIds) {
 		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
+		InvoiceGroup invoiceGroup = new InvoiceGroup();
+		for(Long invoiceGroupId : invoiceGroupIds) {			
+			invoiceGroup=commonDao.getEntityById(InvoiceGroup.class,invoiceGroupId);
+		    invoiceGroup.setInvoiceGroupId(invoiceGroupId);
+			invoiceGroup.setStatus("QUEUE");
+			invoiceGroup= entityManager.merge(invoiceGroup);			
+		}
 		
 	}
 	@Override
