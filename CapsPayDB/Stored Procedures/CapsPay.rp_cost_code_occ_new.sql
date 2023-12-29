@@ -731,7 +731,7 @@ AS
            calc_rate                    DECIMAL(20, 6),
            hourly_scale_rate            DECIMAL(20, 6),
            pay_units                    DECIMAL(9, 2),
-           pay_amount                   DECIMAL(9, 2),
+           pay_amount                   DECIMAL(20, 6),
            regular_hours                DECIMAL(16, 2),
            regular_earnings             DECIMAL(16, 2),
            overtime_hours               DECIMAL(16, 2),
