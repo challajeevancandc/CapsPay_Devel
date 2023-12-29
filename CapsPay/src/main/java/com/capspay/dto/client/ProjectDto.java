@@ -1,16 +1,11 @@
 package com.capspay.dto.client;
 
-import java.io.Serializable;
-import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-
 import com.capspay.dto.projects.CoordinatorDto;
 import com.capspay.dto.projects.LocationDto;
-import com.capspay.dto.projects.ProjectLocationDto;
-import com.capspay.dto.security.ProjectCoordinatorDto;
-import com.capspay.dto.security.SecurityUserDto;
-import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.List;
 
 public class ProjectDto implements Serializable {
 
