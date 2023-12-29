@@ -1,4 +1,4 @@
-IF NOT EXISTS (SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Is_Deleted=0 and  Tax_Type IN ('08-000-0000-ER_SUTA_SC-063','21-000-497367-OLF-000'))
+IF NOT EXISTS (SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Is_Deleted=0 and  Tax_Type IN ('08-000-0000-ER_SUTA_SC-063' ,'21-000-497367-OLF-000'))
 BEGIN
 DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
 FROM CapsPay.Pr_Tax_Type)
