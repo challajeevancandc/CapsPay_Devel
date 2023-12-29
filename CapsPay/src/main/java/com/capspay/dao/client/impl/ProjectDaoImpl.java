@@ -413,4 +413,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
+	
+	@Override
+	public String getContractTypeByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
+	}
+
 }

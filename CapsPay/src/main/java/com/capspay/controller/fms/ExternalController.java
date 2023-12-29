@@ -52,6 +52,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.NoteDto;
@@ -87,6 +88,7 @@ import com.capspay.dto.projects.ProjectCoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.client.Project;
@@ -113,6 +115,8 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
@@ -122,6 +126,8 @@ import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
+import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
+import com.capspay.utils.ParamsEnum.GetReimbursementParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
@@ -134,6 +140,7 @@ import com.fasterxml.jackson.databind.util.BeanUtil;
 import com.capspay.dto.projects.CoordinatorDto;
 import com.google.gson.Gson;
 import com.capspay.service.projects.BatchService;
+import java.util.stream.Collectors;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -223,6 +230,12 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	UserService userService;
+	
+	@Autowired
+	WorkZoneService workZoneService;
+
+	@Autowired
+	WorkStatusService workStatusService;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -4282,5 +4295,80 @@ try {
 				}
 				return tklist;
 			}	
+		 @RequestMapping(value = "/externalController/getWorkZoneWorkStatusByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody Map<String, Object> getWorkZoneWorkStatusByParams(@RequestBody Map<String, Object> workZoneWorkStatus)throws Exception {
+				Map<String, Object> responseWorkZoneWorkStatusList = new HashMap<>();
+				String errorMessage = null;
+				GetWorkZoneWorkStatusParams[] valEnums = GetWorkZoneWorkStatusParams.values();
+				Set<String> vals = workZoneWorkStatus.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (GetWorkZoneWorkStatusParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match) {
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+				StringBuilder errorMsg = new StringBuilder();
+				Integer projectId = null;
+				String unionId = null;
+				String source = null;
+				Integer updateUser = null;
+				String contractType = null;
+				Integer errorCount = 0;
+				List<WorkZoneDto> workZoneList = new ArrayList<WorkZoneDto>();
+				List<TCWorkStatusComboDto> workStatusComboList = new ArrayList<TCWorkStatusComboDto>();
+				List<String> workZone = new ArrayList<String>();
+				List<String> workStatus = new ArrayList<String>();
+
+				if (errorMessage == null) {
+					try {
+						projectId = (Integer) workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.projectId.toString());
+						unionId = escapeHtml(workZoneWorkStatus.get(GetWorkZoneWorkStatusParams.unionId.toString()).toString());
+						updateUser = (Integer) workZoneWorkStatus.get(GetReimbursementParams.updateUser.toString());
+						source = workZoneWorkStatus.get(GetReimbursementParams.source.toString()).toString();
+					} catch (Exception e) {
+						errorMessage = "Invalid request parameter";
+					}
+				}
+				try {
+					if (errorMessage != null) {
+						throw new Exception(errorMessage);
+					}
+					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
+							|| CommonUtil.nullCheck(updateUser) == 0) {
+
+						throw new Exception("Invalid request parameter");
+					}
+					if (!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+					contractType = projectDao.getContractTypeByProjectId(projectId);
+					workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
+					workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, 1);
+					if(workZoneList!=null && workZoneList.size()>0){
+						workZone = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
+					}
+
+					if(workStatusComboList!=null && workStatusComboList.size()>0){
+						workStatus = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
+					}
+
+					responseWorkZoneWorkStatusList.put("workZoneList", workZone.size()>0 ? workZone : "No Work Zone Found for this Union and project's contract type");
+					responseWorkZoneWorkStatusList.put("workStatusList", workStatus.size()>0 ? workStatus : "No Work Status Found for this Union and project's contract type");
+
+					return responseWorkZoneWorkStatusList;
+
+				} catch (Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					throw e;
+				}
+			}
+
 
 } 

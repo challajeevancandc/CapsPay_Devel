@@ -89,4 +89,6 @@ public interface ProjectDao {
 
 	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
 
+	String getContractTypeByProjectId(Integer projectId);
+
 }
