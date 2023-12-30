@@ -3,10 +3,11 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dao.common.CommonDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import com.capspay.model.setup.WcGroupDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.WcGroupDetailService;
 
+
 @Service(value = "wcGroupDetailService")
 @Transactional
 public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility implements WcGroupDetailService {
@@ -25,6 +27,9 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Autowired
 	WcGroupDetailDao wcGroupDetailDao;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
@@ -86,17 +91,20 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 	@Override
 	public void saveOrUpdateImportedWcGroupDetails(List<WcGroupDetailDto> wcGroupDetailList) throws Exception {
 		logger.info("WcGroupDetailServiceImpl -> saveOrUpdateImportedWcGroupDetails");
+		String methodName = "saveOrUpdateImportedWcGroupDetails";
 		
 		if (wcGroupDetailList != null && !wcGroupDetailList.isEmpty()) {
 
 			for (WcGroupDetailDto wcGroupDetailImport : wcGroupDetailList) {
 				WcGroupDetail wcGroupDetail = new WcGroupDetail();
 				//get Existing wc code Id
-				logger.info("wcCode : "+wcGroupDetailImport.getWcCode());
+//				logger.info("wcCode : "+wcGroupDetailImport.getWcCode());
+				commonDao.saveAPILog(methodName,"","wcCode : "+wcGroupDetailImport.getWcCode(),"");
 				Integer wcCodeId = wcGroupDetailDao.getWcGroupDetails(wcGroupDetailImport.getWcCode());
 				
 				if (wcCodeId != null) {
-					logger.info("wcCodeId : "+wcCodeId);
+//					logger.info("wcCodeId : "+wcCodeId);
+					commonDao.saveAPILog(methodName,"","wcCodeId : "+wcCodeId,"");
 					wcGroupDetailImport.setWcCodeId(wcCodeId);
 				} 
 				
@@ -104,9 +112,11 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 				wcGroupDetail.setImportDatetime(new Date());
 				wcGroupDetail.setUpdateDatetime(new Date());
 				wcGroupDetail.setUpdateCount(0);
-				logger.info("about to Save : "+wcGroupDetail.getWcCodeId());
+//				logger.info("about to Save : "+wcGroupDetail.getWcCodeId());
+				commonDao.saveAPILog(methodName,"","about to save : "+wcGroupDetail.getWcCodeId(),"");
 				wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
-				logger.info("save completed : "+wcGroupDetail.getWcCodeId());
+//				logger.info("save completed : "+wcGroupDetail.getWcCodeId());
+				commonDao.saveAPILog(methodName,"","save completed : "+wcGroupDetail.getWcCodeId(),"");
 			}
 		}
 	}
