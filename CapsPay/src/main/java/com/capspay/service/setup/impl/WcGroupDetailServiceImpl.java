@@ -92,21 +92,16 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			for (WcGroupDetailDto wcGroupDetailImport : wcGroupDetailList) {
 				WcGroupDetail wcGroupDetail = new WcGroupDetail();
 				//get Existing wc code Id
-				logger.info("wcCode : "+wcGroupDetailImport.getWcCode());
 				Integer wcCodeId = wcGroupDetailDao.getWcGroupDetails(wcGroupDetailImport.getWcCode());
 				
 				if (wcCodeId != null) {
-					logger.info("wcCodeId : "+wcCodeId);
 					wcGroupDetailImport.setWcCodeId(wcCodeId);
 				} 
 				
 				BeanUtils.copyProperties(wcGroupDetailImport, wcGroupDetail);
 				wcGroupDetail.setImportDatetime(new Date());
 				wcGroupDetail.setUpdateDatetime(new Date());
-				wcGroupDetail.setUpdateCount(0);
-				logger.info("about to Save : "+wcGroupDetail.getWcCodeId());
 				wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
-				logger.info("save completed : "+wcGroupDetail.getWcCodeId());
 			}
 		}
 	}
