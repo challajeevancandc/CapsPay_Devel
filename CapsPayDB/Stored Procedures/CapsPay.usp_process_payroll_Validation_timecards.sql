@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---CapsPay.usp_process_payroll_Validation_timecards  44924, 1476846,null
+----CapsPay.usp_process_payroll_Validation_timecards  44924, 1476846,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44924,
---   @P_Batch_Id BIGINT = 1476846,
---   @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 44809,
+   --@P_Batch_Id BIGINT = 1476779,
+  -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -384,7 +384,9 @@ BEGIN
     DROP TABLE IF EXISTS #unionvalidation;
     SELECT DISTINCT
            schedocc.Description AS jobtitle,
-           t2.Union_Id AS unionId
+           t2.Union_Id AS unionId,
+		   schedocc.Schedule_Occupation_Id AS scheduleOccupationId,
+		   tc.startOfWeek
     INTO #unionvalidation
     FROM #timecardheader tc
         INNER JOIN CapsPay.Cl_Project_Location projloc
@@ -461,7 +463,20 @@ BEGIN
               AND union_val.unionId IS NULL
     );
 
-
+	 UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week/Scale Rate')
+    FROM #timecardheader tc
+       WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM #unionvalidation tcu
+             JOIN Capspay.Hg_Scale_Rate scale_Rate
+                ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
+        WHERE scale_rate.is_deleted = 0
+              AND tcu.startOfWeek >= scale_rate.effective_date
+    );
 
     UPDATE tc
     SET isValidationFailed = 1,
