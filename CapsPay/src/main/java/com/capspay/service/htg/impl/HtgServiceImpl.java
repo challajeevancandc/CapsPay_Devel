@@ -1746,9 +1746,11 @@ public class HtgServiceImpl implements HtgService
 				break;
 			}
 		}
-		if(isWeekChanged==0 && tch.getTimecardDayList().indexOf(tcd)>0 
-				&& tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0) {
-			
+		
+		if(tch.getTimecardDayList().indexOf(tcd)>0 
+				&& (tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0
+					|| (tcd.getGridConsecutiveDay()==1 &&
+							tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()==0) )) {
 			totalWeeklyMPs=0;
 			tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			isWeekChanged=1;
