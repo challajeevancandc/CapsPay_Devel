@@ -1746,15 +1746,22 @@ public class HtgServiceImpl implements HtgService
 				break;
 			}
 		}
-		
-		if(tch.getTimecardDayList().indexOf(tcd)>0 
+		if(isWeekChanged==0 && tch.getTimecardDayList().indexOf(tcd)>0 
 				&& (tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0
 					|| (tcd.getGridConsecutiveDay()==1 &&
-							tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()==0) )) {
+							tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()==0) )) {		
 			totalWeeklyMPs=0;
 			tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			isWeekChanged=1;
 			tch.setIsWeekChanged(isWeekChanged);
+		}else if(isWeekChanged==1 && tch.getTimecardDayList().indexOf(tcd)>0 
+				&& (tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0
+						|| (tcd.getGridConsecutiveDay()==1 &&
+								tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()==0) )) {		
+				totalWeeklyMPs=0;
+				tch.setTotalWeeklyMPs(totalWeeklyMPs);
+				isWeekChanged=1;
+				tch.setIsWeekChanged(isWeekChanged);
 		}else{
 			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1  && isWeekChanged==0) {
 				tch.getProjectEmployeeId();
