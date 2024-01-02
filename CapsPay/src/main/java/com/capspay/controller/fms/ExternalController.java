@@ -5430,7 +5430,7 @@ public class ExternalController extends ErrorHandlingController {
 			Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
 			if (isTimecardExists != 0) {
 				timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
-				if(timecardHeaderDto!=null) {
+				if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()==null && timecardHeaderDto.getMessageList().isEmpty()) {
 					payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
 					payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
 					payrollInput.setPayrollInputType("ComputeTimecard");
@@ -5488,8 +5488,15 @@ public class ExternalController extends ErrorHandlingController {
 					timecardResponses.add(timecardResponse);
 					payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
 					payrollInput.setIsProcessed(1);
-				} else{
-					throw new Exception("get timecard details result is empty");
+				} else {
+					if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()!=null && !timecardHeaderDto.getMessageList().isEmpty()) {						 
+						 for (MessageDto messages : timecardHeaderDto.getMessageList()) {						
+								htgErrorMessageList.add(messages.getMessage());
+						 }
+						throw new Exception(htgErrorMessageList.toString());
+					}else {
+						throw new Exception("get timecard details result is empty");
+					}					
 				}
 			} else{
 				throw new Exception("given timecard is not available in Capspay");
