@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
@@ -81,6 +82,7 @@ import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -91,6 +93,7 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
@@ -120,6 +123,7 @@ import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.FringeService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -149,6 +153,7 @@ import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -265,6 +270,12 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
 	CrewTimecardService crewTimecardService;
 	
+	@Autowired
+	CrewTimecardController crewTimecardController;
+	
+	@Autowired
+	FringeService fringeService;
+    
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -4835,5 +4846,117 @@ try {
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 				return responses;
 			}
+		 
+		 @RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody
+			Map<String,Object> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {
+				CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
+				List<Map<String,Object>> timecardResponses = new ArrayList<Map<String,Object>>();
+				List<String> htgErrorMessageList = new ArrayList<String>();
+				List<String> htgWarningMessageList = new ArrayList<String>();
+				List<TimeCardMessageDto> fringeErrorList = new ArrayList<TimeCardMessageDto>();
+				Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
+				Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
+				String source = crewTimeCardInput.get("source");
+				ObjectMapper mapper = new ObjectMapper();
+				PayrollInput payrollInput = new PayrollInput();
+				Map<String,Object> timecardResponse;
+				try {
+					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+						throw CommonUtil.invalidParams;
+					}
+					if(!SourceUtil.checkSource(source)) {
+						throw new Exception("invalid source");
+					}
+					User user = clientCoordinatorDao.getUserById(updateUser);
+					if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+							CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+						throw new Exception("invalid user");
+					}
+					Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
+					if (isTimecardExists != 0) {
+						timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
+						if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()==null && timecardHeaderDto.getMessageList().isEmpty()) {
+							payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
+							payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
+							payrollInput.setPayrollInputType("ComputeTimecard");
+							payrollInput.setIsErrored(0);
+							payrollInput.setIsProcessed(0);
+							payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+							timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+							timecardResponse = new HashMap<String,Object>();
+							Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
+							String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
+							fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
 
+							if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
+								for (MessageDto messages : timecardHeaderDto.getMessageList()) {
+									if(messages.getIsError()==1){
+										String errorMessage = messages.getMessage();
+										htgErrorMessageList.add(errorMessage);
+									}else{
+										String warningMessage = messages.getMessage();
+										htgWarningMessageList.add(warningMessage);
+									}
+								}
+							}
+							if(CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError())!=0 && timecardHeaderDto.getIsMinWageError()==1){
+								String minWageMessage = "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." + "\n" +
+										"PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
+								htgWarningMessageList.add(minWageMessage);
+							}
+							if(fringeErrorList!=null && !fringeErrorList.isEmpty()){
+								for(TimeCardMessageDto fringeError:fringeErrorList){
+									htgErrorMessageList.add(fringeError.getComputeMessage());
+								}
+							}
+							timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
+							timecardResponse.put("message", "Timecard computed successfully." );
+							timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+							String newline = System.getProperty("line.separator");
+							if(!CollectionUtils.isEmpty(htgWarningMessageList)){
+								String warning="";
+								for(String warnMessage: htgWarningMessageList){
+									warning+=warnMessage+newline;
+									timecardResponse.put("warning", warning);
+								}
+								timecardResponse.put("message", "Timecard computed successfully." );
+							}
+							if(!CollectionUtils.isEmpty(htgErrorMessageList))
+							{
+								String error=CommonUtil.nullCheck(errorMessages);
+								for(String errMessage: htgErrorMessageList){
+									error+=errMessage+newline;
+								}
+								timecardResponse.put("message", error);
+								timecardResponse.put("isSuccess", 0);
+							}
+							timecardResponses.add(timecardResponse);
+							payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
+							payrollInput.setIsProcessed(1);
+						} else {
+							if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()!=null && !timecardHeaderDto.getMessageList().isEmpty()) {						 
+								 for (MessageDto messages : timecardHeaderDto.getMessageList()) {						
+										htgErrorMessageList.add(messages.getMessage());
+								 }
+								throw new Exception(htgErrorMessageList.toString());
+							}else {
+								throw new Exception("get timecard details result is empty");
+							}					
+						}
+					} else{
+						throw new Exception("given timecard is not available in Capspay");
+					}
+				}catch (Exception e) {
+					timecardResponse = new HashMap<String,Object>();
+					timecardResponse.put("isSuccess", 0);
+					timecardResponse.put("message", "Timecard calculation failed because "+e.getMessage());
+					timecardResponses.add(timecardResponse);
+					payrollInput.setIsErrored(1);
+					payrollInput.setIsProcessed(0);
+					payrollInput.setException(e.getMessage());
+				}
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+				return timecardResponse;
+			}
 } 

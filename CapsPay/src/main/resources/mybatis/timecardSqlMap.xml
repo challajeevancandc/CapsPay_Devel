@@ -875,4 +875,18 @@
 		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
     </select>
     
+    <select id="validateTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+		IF EXISTS
+		(
+		SELECT 1
+		FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK)
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+		AND Is_Deleted = 0
+		)
+		BEGIN
+		SELECT 1 AS isTimecardExists;
+		END;
+		ELSE
+		SELECT 0 AS isTimecardExists;
+	</select>
 </mapper>

@@ -632,4 +632,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
 		return result;
 	}
+	
+	@Override
+	public Integer validateTimecardHeaderId(Long timecardHeaderId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		return sessionTemplate.selectOne("timecardSqlMap.validateTimecardHeaderId", param);
+
+	}
 }
