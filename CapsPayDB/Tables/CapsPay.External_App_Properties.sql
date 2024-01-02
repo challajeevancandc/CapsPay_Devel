@@ -12,7 +12,8 @@ CREATE TABLE CapsPay.External_App_Properties
     Valid_From DATETIME2(7) GENERATED ALWAYS AS ROW START NOT NULL,
     Valid_To DATETIME2(7) GENERATED ALWAYS AS ROW END NOT NULL,
 
-	Expiry_Date_Time DATETIME
+	Expiry_Date_Time DATETIME,
+	Update_Count INT 
         CONSTRAINT [PK_External_App_Properties]
         PRIMARY KEY CLUSTERED (External_App_Property_Id ASC)
         WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
