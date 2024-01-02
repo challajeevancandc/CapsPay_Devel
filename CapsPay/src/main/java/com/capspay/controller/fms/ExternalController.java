@@ -1702,15 +1702,15 @@ public class ExternalController extends ErrorHandlingController {
 										Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
 										String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
 										if(ssnErrorMsg.isEmpty()) {
-											if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
+											if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn()+onBoardingDDDataDto3.getEmployeeTypeId())) {
 												 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
 												 onBoardingDDDtoList.add(onBoardingDDDataDto3);
-												 ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn(), onBoardingDDDtoList);
-										    }else {
-										    	List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
-										    	onBoardingDDDtoList.add(onBoardingDDDataDto3);
-										    	ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()).addAll(onBoardingDDDtoList);
-									        }
+												 ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn()+onBoardingDDDataDto3.getEmployeeTypeId(), onBoardingDDDtoList);
+											}else {
+												List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
+												onBoardingDDDtoList.add(onBoardingDDDataDto3);
+												ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()+onBoardingDDDataDto3.getEmployeeTypeId()).addAll(onBoardingDDDtoList);
+											}
 											if (onBoardingDDDataDto3.getIsDDSkipped() == 1){
 												testSSN.add(onBoardingDDDataDto3.getSsn());
 												batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus()+":"+" | "+"SSN : "+onBoardingDDDataDto3.getSsn().substring(5, 9)+" | "+"LastName : "+onBoardingDDDataDto3.getLastName()+" | "+"FirstName : "+onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
@@ -1739,24 +1739,24 @@ public class ExternalController extends ErrorHandlingController {
 										 ddFormDtoMap2.remove(s);
 									 }
 									
-									 for(Entry<String,List<OnboardingEmployeeDirectDepositFormDto>> ddNewPayload : ddFormDtoMap2.entrySet()) {						
-										List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDataDto = ddNewPayload.getValue();					
-										for(OnboardingEmployeeDirectDepositFormDto dd : onBoardingDDDataDto) {
-											OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto2 = new OnboardingEmployeeDirectDepositFormDto();	
-											BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
-											onBoardingDDDataDto2.setDirectDeposits(null);					
-											detailsDtoList = dd.getDirectDeposits();
-											ddFormDtoMap.put(dd.getSsn(), onBoardingDDDataDto2);						
-											if (!eorEmployeePayrollMap.containsKey(dd.getSsn())) {
-												List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+									 for(Entry<String,List<OnboardingEmployeeDirectDepositFormDto>> ddNewPayload : ddFormDtoMap2.entrySet()) {
+										 List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDataDto = ddNewPayload.getValue();
+										 for(OnboardingEmployeeDirectDepositFormDto dd : onBoardingDDDataDto) {
+										 	OnboardingEmployeeDirectDepositFormDto onBoardingDDDataDto2 = new OnboardingEmployeeDirectDepositFormDto();
+										 	BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
+										 	onBoardingDDDataDto2.setDirectDeposits(null);
+										 	detailsDtoList = dd.getDirectDeposits();
+										 	ddFormDtoMap.put(dd.getSsn()+dd.getEmployeeTypeId(), onBoardingDDDataDto2);
+										 	if (!eorEmployeePayrollMap.containsKey(dd.getSsn()+dd.getEmployeeTypeId())) {
+										 		List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
+										 		detailsDtoList2.addAll(detailsDtoList);
+										 		eorEmployeePayrollMap.put(dd.getSsn()+dd.getEmployeeTypeId(), detailsDtoList2);
+										 	}else {
+										 		List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
 												detailsDtoList2.addAll(detailsDtoList);
-												eorEmployeePayrollMap.put(dd.getSsn(), detailsDtoList2);
-									        }else {
-									        	List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
-												detailsDtoList2.addAll(detailsDtoList);
-									        	eorEmployeePayrollMap.get(dd.getSsn()).addAll(detailsDtoList2);
-									        }
-										}					
+												eorEmployeePayrollMap.get(dd.getSsn()+dd.getEmployeeTypeId()).addAll(detailsDtoList2);
+											}
+										 }
 									 }
 									 
 									 for (Entry<String, OnboardingEmployeeDirectDepositFormDto> entry : ddFormDtoMap.entrySet()) {					 
