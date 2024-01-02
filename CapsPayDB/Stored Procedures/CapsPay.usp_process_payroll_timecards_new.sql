@@ -12,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 44652,
---        @P_Batch_Id BIGINT = 1476724,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 44994,
+       -- @P_Batch_Id BIGINT = 1476865,
+    --    @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -185,7 +185,8 @@ BEGIN
             source VARCHAR(200),
 			unionContractId INT,
 			scheduleId INT,
-			timecardDetailsprojectLocationId INT
+			timecardDetailsprojectLocationId INT,
+			comment VARCHAR(500)
         );
 
         INSERT INTO #timecard_details
@@ -284,7 +285,8 @@ BEGIN
             isfirstlastname,
             isMilitaryTime,
             source,
-			timecardDetailsprojectLocationId
+			timecardDetailsprojectLocationId,
+			comment
         )
         SELECT DISTINCT
                eorId,
@@ -413,7 +415,8 @@ BEGIN
                0 AS isfirstlastname,
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
                @source AS source,
-			   timecardDetailsprojectLocationId
+			   timecardDetailsprojectLocationId,
+			   comment
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -2355,7 +2358,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By,
                NULL AS Department_Id,
                tc.source AS Source,
-               NULL AS Notes,
+               tc.comment AS Notes,
                NULL AS Agent_Id,
                0 AS Is_Pay_To_Agent,
                NULL AS Agent_Num,
@@ -2624,7 +2627,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    NULL AS Work_Period_A,
                    NULL AS Check_Memo,
                    0 AS Is_Flagged,
-                   0 AS Is_Cfwt_Exempt,
+                   ISNULL(tc.isCfwtExempt,0) AS Is_Cfwt_Exempt,
                    0 AS Is_Sick_Time_Accrual,
                    MAX(unionLocalId) AS Union_Local_Id,
                    timecardTypeId AS Timecard_Type_Id,
@@ -2654,7 +2657,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                      tc.timecardTrackingId,
                      tc.ssn,
                      tc.firstName,
-                     tc.lastName
+                     tc.lastName,
+					 tc.isCfwtExempt
             ORDER BY Eor_Employee_Id,
                      Project_Employee_Id,
                      Start_Of_Week,
@@ -2892,9 +2896,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    guaranteeHours AS G_Guarantee_Hours,
                    0 AS G_Is_Waive_Mp1,
                    0 AS G_Is_Waive_Mp2,
-                   0 AS G_Is_Apply_Grace_Period_1,
-                   0 AS G_Is_Apply_Grace_Period_2,
-                   0 AS G_Is_Apply_Wrap_Period,
+                   ISNULL(tc.isApplyGracePeriod1,0) AS G_Is_Apply_Grace_Period_1,
+                   ISNULL(tc.isApplyGracePeriod2,0) AS G_Is_Apply_Grace_Period_2,
+                   ISNULL(tc.isApplyWrapPeriod,0) AS G_Is_Apply_Wrap_Period,
                    1 AS G_Is_Work,
                    0 AS G_Is_On_Prod,
                    0 AS G_Is_Idle,
@@ -2919,7 +2923,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0 AS G_Is_Walking_M2,
                    NULL AS G_Time_Set_Dismissal,
                    tc.mTimeOut AS G_Time_Out,
-                   NULL AS G_Travel_Hours,
+                   tc.travelHours AS G_Travel_Hours,
                    tc.unPaidTravelHoursFrom AS G_Unpaid_Travel_Hours_From,
                    NULL AS Sag_Makeup_Ward_From_In,
                    NULL AS Sag_Makeup_Ward_From_Out,
@@ -2984,7 +2988,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0 AS Paid_1X_Hours,
                    0 AS Paid_All_Hours,
                    0 AS Is_Hourcard_Day,
-                   0 AS Is_Deleted,
+                   ISNULL(tc.isdeleted,0) AS Is_Deleted,
                    0 AS Update_Count,
                    GETDATE() AS Updated_On,
                    updatedBy AS Updated_By,
@@ -3051,7 +3055,11 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.Is_Deleted = tk.isdeleted,
                 tcd.Update_Count = tk.updateCount,
                 tcd.Updated_On = GETDATE(),
-                tcd.Updated_By = tk.updatedBy
+                tcd.Updated_By = tk.updatedBy,
+				tcd.G_Is_Half_Day = tk.isHalfDay,
+				tcd.G_Unpaid_Travel_Hours_To = tk.unPaidTravelHoursTo,
+				tcd.G_Unpaid_Travel_Hours_From = tk.unPaidTravelHoursFrom,
+				tcd.G_Travel_Hours = tk.travelHours
             FROM #timecard_details tk
                 JOIN CapsPay.Tc_Timecard_Day tcd
                     ON tcd.Timecard_Header_Id= tk.timecardHeaderId
@@ -3209,7 +3217,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    a.expenseDate AS Expense_Date,
                    a.expenseRate Expense_Rate,
                    a.locationId AS Location_Id,
-                   1 AS Expense_Quantity,
+                   ISNULL(a.expenseQuantity,1) AS Expense_Quantity,
                    a.expenseRate Expense_Amount,
                    0 AS Is_Deleted,
                    1 AS Update_Count,
@@ -3252,6 +3260,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                        expdef.Expense_Definition_Id AS expenseDefinitionId,
                        e.projectLocationID,
                        e.locationId,
+					   e.expenseQuantity,
 					   tc.timecardHeaderId,
 					   occupationId,
 					   workStatus,
