@@ -4799,4 +4799,41 @@ try {
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 				return responses;
 			}
+		 
+		 @RequestMapping(value = "/fmsController/updateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+
+			@ResponseBody
+			public List<Map<String,Object>> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
+					throws Exception {
+				timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
+				PayrollInput payrollInput = new PayrollInput();
+				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
+				ObjectMapper mapper = new ObjectMapper();
+				try {
+					
+					payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
+					payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+					payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
+					payrollInput.setPayrollInputType("updateTimecard");
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+					timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
+
+
+					responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto , 1);
+
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+				} catch (Exception e) {
+					Map<String,Object> timecardResponse = new HashMap<String,Object>();
+					timecardResponse.put("isSuccess", 0);
+					timecardResponse.put("message", "Timecard update failed");
+					responses.add(timecardResponse);
+					payrollInput.setException(e.getMessage());
+
+				}
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+				return responses;
+			}
+
 } 
