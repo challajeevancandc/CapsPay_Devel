@@ -329,6 +329,21 @@
 	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="java.util.Map">
 	  EXEC CapsPay.usp_get_project_employee_list #{clientId},#{projectId},#{ssn},#{firstName},#{lastName};
 	 </select>
-	 
+	
+
+	 <select id="getClientDetailsByProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT cl.Client_Id AS clientId,
+			   clt.client_Type AS clientType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+			ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+		JOIN capspay.cl_client_type clt WITH (NOLOCK)
+			ON 1 = 1
+			AND clt.client_type_id = cl.client_type_id
+			AND clt.is_deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  	AND proj.Is_Deleted = 0;
+	</select>	 
 </mapper>
 

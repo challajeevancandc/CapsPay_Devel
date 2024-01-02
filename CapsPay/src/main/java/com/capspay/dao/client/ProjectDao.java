@@ -97,4 +97,6 @@ public interface ProjectDao {
 
 	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 
+	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
+
 }

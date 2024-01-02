@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -247,7 +248,36 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		sessionTemplate.update("crewTimecardSqlMap.crewcardCalculationWithPresumedSalary", timecardHeaderId); 			
 	}
 
-
+	@Override
+	public void deleteTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("crewTimecardSqlMap.deleteTimecardDetails", params);
+	}
+	
+	@Override
+	public List<ProcessTimecardDto> saveOrUpdateCrewTimecardFromPayrollInput(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		response = sessionTemplate.selectList("crewTimecardSqlMap.saveOrUpdateCrewTimecardFromPayrollInput", params);
+		return response;
+	}
+	
+	@Override
+	public List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception {
+		List<ProcessTimecardDto> response = new ArrayList<ProcessTimecardDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		response = sessionTemplate.selectList("crewTimecardSqlMap.validateTimecardDetails", params);
+		return response;
+	}
 	
 
 }

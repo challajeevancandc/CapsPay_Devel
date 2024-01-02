@@ -119,6 +119,7 @@ import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -150,6 +151,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dao.client.ClientEmployeeDao;
 import java.util.LinkedHashMap;
 
@@ -259,6 +261,9 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	ClientEmployeeDao clientEmployeeDao;
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -4764,4 +4769,34 @@ try {
 				return moveTimecardResponseDto;
 			}
 
+		 @RequestMapping(value = "/fmsController/saveTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+			@ResponseBody
+			public List<Map<String,Object>> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
+				timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
+				PayrollInput payrollInput = new PayrollInput();
+				List<Map<String,Object>> responses = new ArrayList<Map<String,Object>>();
+				ObjectMapper mapper = new ObjectMapper();
+				try {
+					payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
+					payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+					payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
+					payrollInput.setPayrollInputType("SaveTimecard");
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
+					timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
+
+					responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto, 0);
+
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+				} catch (Exception e) {
+					Map<String,Object> timecardResponse = new HashMap<String,Object>();
+					timecardResponse.put("isSuccess", 0);
+					timecardResponse.put("message", "Timecard creation failed");
+					responses.add(timecardResponse);
+					payrollInput.setException(e.getMessage());
+				}
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+				return responses;
+			}
 } 

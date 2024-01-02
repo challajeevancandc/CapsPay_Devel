@@ -527,5 +527,17 @@
       <insert id="crewcardCalculationWithPresumedSalary" parameterType = "java.lang.Long">     
 	        EXEC CapsPay.usp_crew_card_calculation_with_presumed_salary #{timecardHeaderId}
     </insert>
+    
+	<select id="deleteTimecardDetails" parameterType="java.util.Map" >
+		EXEC CapsPay.usp_process_delete_payroll_timecards #{payrollInputId}, #{batchId}, #{updateUser};
+	</select>
 
+	<select id="saveOrUpdateCrewTimecardFromPayrollInput" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProcessTimecardDto">
+		EXEC CapsPay.usp_process_payroll_timecards_new #{payrollInputId}, #{batchId}, #{updateUser};
+	</select>
+	
+	<select id="validateTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProcessTimecardDto">
+		EXEC CapsPay.usp_process_payroll_Validation_timecards #{payrollInputId}, #{batchId}, #{updateUser};
+	</select>
+	
 </mapper>

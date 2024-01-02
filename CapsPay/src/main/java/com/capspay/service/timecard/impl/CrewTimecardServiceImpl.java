@@ -15,6 +15,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -34,6 +35,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
@@ -42,6 +45,10 @@ import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TcPayrollInputDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -73,7 +80,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
-
+import com.capspay.model.security.User;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -122,6 +129,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+
+
+	@Autowired
+	ProjectDao projectdao;
+
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -2681,4 +2696,182 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
 		crewTimecardDao.crewcardCalculationWithPresumedSalary(timecardHeaderId); 			
 	}
+	
+	@Override
+	public List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
+		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
+		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
+		StringBuilder errorMessages = new StringBuilder();
+		StringBuilder warningMessages = new StringBuilder();
+
+		//Validations for timecard Create & Update
+		validationResponses = this.timecardValidations(timecardCreationDto,isUpdateRequest);
+		if (validationResponses != null && !validationResponses.isEmpty() && validationResponses.size() > 0 &&
+				(validationResponses.get(0).get("reimbursmentDetails") != null || validationResponses.get(0).get("timecardDayDetails") != null)){
+			if(validationResponses.get(0).get("Message") == null || "".equals(validationResponses.get(0).get("Message"))){
+				validationResponses.get(0).put("Message", isUpdateRequest == 1  ? "Updating Timecard Failed" : "creating Timecard Failed");
+			}
+			return validationResponses;
+		}
+		Long payrollInputId = timecardCreationDto.getPayrollInputId();
+		Long batchId = timecardCreationDto.getBatchId();
+		Integer updateUser = timecardCreationDto.getUpdateUser();
+
+		if(isUpdateRequest==1){
+			crewTimecardDao.deleteTimecardDetails(payrollInputId, batchId, updateUser);
+		}
+
+		spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		distinctTimecardHeaderIds = spResponse.stream().map(o -> o.getTimecardHeaderId()).distinct().collect(Collectors.toList());
+
+		for(Long tcId: distinctTimecardHeaderIds ) {
+			Map<String, Object> response = new LinkedHashMap<String, Object>();
+			spResponse.stream().filter(o -> o.getTimecardHeaderId().equals(tcId)).forEach(p -> {
+				if ("Timecard Day".equalsIgnoreCase(p.getSourceTable())) {
+					Map<String, Object> res = new HashMap<String, Object>();
+					if(CommonUtil.nullCheck(p.getIsErrored()) !=1){
+						res.put("lineItemId", p.getTimecardDayTrackingId());
+						res.put("timecardDayId", p.getTimecardDayId());
+						res.put("gridDate", p.getGridDate());
+					}else{
+						res.put("lineItemId", p.getTimecardDayTrackingId());
+						res.put("Message", p.getDefaultMsgs());
+					}
+					timecardDayResponses.add(res);
+				}  else if ("Timecard Expenses".equalsIgnoreCase(p.getSourceTable())) {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsErrored()) != 1) {
+						res1.put("expenseItemId", p.getExpenseTrackingId());
+						res1.put("timecardExpenseId", p.getTimecardExpenseId());
+						res1.put("expenseDate", p.getExpenseDate());
+
+					}else{
+						res1.put("expenseItemId", p.getExpenseTrackingId());
+						res1.put("Message", p.getDefaultMsgs());
+					}
+					expenseResponses.add(res1);
+				}
+			});
+			response.put("isSuccess", 1);
+			response.put("message", isUpdateRequest == 1 ? "Timecard updated successfully" : "Timecard created successfully");
+			response.put("timecardHeaderId", tcId);
+			response.put("headerItemId", spResponse.get(0).getTimecardTrackingId());
+			response.put("timecardDayDetails", timecardDayResponses);
+			response.put("reimbursmentDetails", expenseResponses);
+			responses.add(response);
+		}
+		return responses;
+	}
+
+	@Override
+	public List<Map<String, Object>>  timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest) throws Exception {
+		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
+		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
+		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
+		Integer clientId = null;
+
+		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Source can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+		if (CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "BatchId can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+		if (CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "UpdateUser can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+
+		User user = clientCoordinatorDao.getUserById(timecardCreationDto.getUpdateUser());
+		clientDetails = projectdao.getClientDetailsByProjectId(tcPayrollInput.getTimecards().get(0).getProjectId());
+		if(clientDetails!=null && clientDetails.size()>0)	{
+			clientId = (Integer) clientDetails.get("clientId");
+		}
+		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
+				(CommonUtil.nullCheck(user.getClientId()) > 0 && !CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))
+						&& CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Invalid Credentials");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+
+		if (tcPayrollInput.getTimecards() == null || !(tcPayrollInput.getTimecards().size() > 0)) {
+			response.put("isSuccess", 0);
+			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("message", "Timecards can not be empty/null");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+
+		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
+			if (tc.getTimecardDetails() == null || !(tc.getTimecardDetails().size() > 0)) {
+				response.put("isSuccess", 0);
+				response.put("message", "TimecardDetails can not be empty/null");
+				validationResponses.add(response);
+				return validationResponses;
+			}
+		}
+		Long payrollInputId = timecardCreationDto.getPayrollInputId();
+		Long batchId = timecardCreationDto.getBatchId();
+		Integer updateUser = timecardCreationDto.getUpdateUser();
+
+		spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0) {
+			Map<String, Object> response1 = new HashMap<String, Object>();
+			spResponse.stream().forEach(p -> {
+				if ("Timecard Day".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+					Map<String, Object> res = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						res.put("lineItemId", p.getTrackingId());
+						res.put("gridDate", p.getGridDate());
+						res.put("Message", p.getDefaultMsgs());
+					}
+					timecardDayResponses.add(res);
+				} else if ("Timecard Expenses".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						res1.put("expenseItemId", p.getTrackingId());
+						res1.put("expenseDate", p.getGridDate());
+						res1.put("Message", p.getDefaultMsgs());
+					}
+					expenseResponses.add(res1);
+				} else {
+					Map<String, Object> res1 = new HashMap<String, Object>();
+					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
+						response.put("Message", p.getDefaultMsgs());
+					}
+					response.put("headerItemId", p.getTrackingId());
+				}
+
+			});
+			response.put("isSuccess", 0);
+			response.put("timecardDayDetails", timecardDayResponses.isEmpty() ? null : timecardDayResponses);
+			response.put("reimbursmentDetails", expenseResponses.isEmpty() ? null : expenseResponses);
+			validationResponses.add(response);
+		}
+		return validationResponses;
+	}
+
 }

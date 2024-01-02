@@ -2,8 +2,10 @@ package com.capspay.service.timecard;
 
 import java.text.ParseException;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -51,5 +53,10 @@ public interface CrewTimecardService {
 	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
+
+	List<Map<String, Object>> saveOrUpdateCrewTimecardFromPayrollInput(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
+
+	List<Map<String, Object>> timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)
+			throws Exception;
 
 }
