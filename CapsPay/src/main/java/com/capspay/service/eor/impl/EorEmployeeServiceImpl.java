@@ -3712,7 +3712,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalOtherIncome(BigDecimal.ZERO);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalDeductions(BigDecimal.ZERO);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsFwtExempt(0);
-				eorEmployeeCurrentW4Federal.setCurrentW4FederalJobPensionTotal(BigDecimal.ZERO);
+				//eorEmployeeCurrentW4Federal.setCurrentW4FederalJobPensionTotal(BigDecimal.ZERO);
 
 				if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalExemptExpiry())) {
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalExemptExpiry(null);
@@ -3732,10 +3732,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsIrsStatusLock(0);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
-				if (eorEmployeeCurrentW4Federal.getIncludeGTLIncomeInFIT() == null) {
+				/*if (eorEmployeeCurrentW4Federal.getIncludeGTLIncomeInFIT() == null) {
 					eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
 				}
-
+					*/
 				eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
 
 				BeanUtils.copyProperties(eorEmployeeCurrentW4Federal, eorEmployeeDataDto);
@@ -3758,7 +3758,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 				eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 				eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-				eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
+				//eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
 				//new Emergency contact
 				eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 				for (Integer empId : eorEmployeeIds) {
@@ -3793,7 +3793,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount() + 1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
-					eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
+					//eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
 					for (Integer empIds : eorEmployeeIds) {
 						if (!empIds.equals(employeeId)) {
 							eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
