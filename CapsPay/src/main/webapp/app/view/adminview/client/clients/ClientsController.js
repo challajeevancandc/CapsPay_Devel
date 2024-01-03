@@ -302,7 +302,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			Ext.Msg.alert('Warning','\'Auto Invoice Report Group\' is a required field');
 			return;
 		}
-		
+
+		if(formFieldValues.isUseNondiscretionaryPaycodes===undefined){
+			const clientSelected=me.currentGrid.getSelectionModel().getSelection();
+			if(clientSelected.length > 0){
+				formFieldValues.isUseNondiscretionaryPaycodes=clientSelected[0].data.isUseNondiscretionaryPaycodes;
+			}
+		}
+
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
