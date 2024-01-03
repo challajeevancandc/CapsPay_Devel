@@ -2,12 +2,14 @@ package com.capspay.controller.SageIntact;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 
 import javax.xml.ws.Response;
 
 @Configuration
+@ComponentScan("com.capspay.controller.SageIntact")
 public class XmlResponseParserConfig {
 
     @Value("${xml.response}")
@@ -22,9 +24,6 @@ public class XmlResponseParserConfig {
 
     @Bean
     public XmlResponseParser xmlResponseParser(Jaxb2Marshaller jaxb2Marshaller) {
-        XmlResponseParser parser = new XmlResponseParser();
-        parser.setJaxb2Marshaller(jaxb2Marshaller);
-        parser.setXmlResponse(xmlResponse);
-        return parser;
+        return new XmlResponseParser(jaxb2Marshaller);
     }
 }
