@@ -86,11 +86,15 @@ BEGIN
         FROM CapsPay.Tc_Timecard_Billing_Tax TAX  	
         INNER JOIN #handling_fee_Keys keys 
         	ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id
-
+ 
         DROP TABLE IF EXISTS #HandlingFees;
-        SELECT DISTINCT Tax.Timecard_Header_Id,
+        SELECT  Tax.Timecard_Header_Id,
                Tax.Work_Date,
-			   cfty.Fee_Type_Id,tch.Batch_Id
+			   cfty.Fee_Type_Id,tch.Batch_Id,
+			   cfty.Rate,
+			   cfty.Rate_Type,
+			   SUM(ISNULL(Tax.Amount,0)) AS amount,
+			   SUM(ISNULL(Tax.Amount_Billed_On,0)) AS billed_on
         INTO #HandlingFees
         FROM CapsPay.Ps_Pay_Sheet ps
             JOIN CapsPay.Tc_Timecard_Header tch
@@ -110,10 +114,14 @@ BEGIN
               (
                   cfty.Description LIKE '%HANDLING FEE%'
                   OR cfty.Fee_Type LIKE 'HF%'
-              )
-			  
-			  
-			 
+              ) 
+			  GROUP BY Tax.Timecard_Header_Id,
+               Tax.Work_Date,
+			   cfty.Fee_Type_Id,tch.Batch_Id,
+			   cfty.Rate,
+			   cfty.Rate_Type
+
+ 
         DROP TABLE IF EXISTS #calculatedAmount;
         SELECT  hf.Timecard_Header_Id,
                tcg.Work_State,
@@ -146,7 +154,6 @@ FROM
                         ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
                 WHERE tcg.Is_Deleted = 0
                       AND tcg.Is_Taxable = 1
-				
             ) tcg
                 ON tcg.Timecard_Header_Id = hfk.Timecard_Header_Id
             JOIN CapsPay.Pr_Tax_Non_Symmetry nonsym
@@ -167,45 +174,35 @@ FROM
                hfk.Tax_Type_Id,
 			   tcg.Schedule_Occupation_Id,
                nonsym.Tax_Rate;
+ 
+ 
+			   DROP TABLE IF EXISTS #fee_rate;
+     SELECT Timecard_Header_Id,
+       ROUND((amount / billed_on * 100), 2)AS rate
+       INTO #fee_rate
+       FROM #HandlingFees;
+       
+       UPDATE calcamt
+       SET calcamt.handling_fee = CONVERT(
+                                             DECIMAL(18, 6),
+                                             CONVERT(DECIMAL(18, 6), calcamt.gross) * (CONVERT(DECIMAL(18, 6), rate)) / 100
+                                         )
+       FROM #calculatedAmount calcamt
+           JOIN #fee_rate fee
+               ON fee.Timecard_Header_Id = calcamt.Timecard_Header_Id;
 
-				   
-				  DROP TABLE IF EXISTS #fee_rate
-				  SELECT hf.Timecard_Header_Id,clfee.Fee_Type_Id,
-						 COALESCE(bfee.Rate, pbfee.Rate, clfee.Rate) AS rate
-				INTO #fee_rate
-				FROM #HandlingFees hf
-				    JOIN CapsPay.Pa_Batch pb
-				        ON pb.Batch_Id = hf.Batch_Id
-				           AND pb.Is_Deleted = 0
-				    LEFT JOIN CapsPay.Pa_Batch_Fee bfee
-				        ON bfee.Fee_Type_Id = hf.Fee_Type_Id
-				           AND bfee.Batch_Id = pb.Batch_Id
-				           AND bfee.Is_Deleted = 0
-				    JOIN CapsPay.Cl_Project proj
-				        ON proj.Project_Id = pb.Project_Id
-				           AND proj.Is_Deleted = 0
-				    LEFT JOIN CapsPay.Cl_Project_Batch_Fee pbfee
-				        ON pbfee.Fee_Type_Id = hf.Fee_Type_Id
-				           AND pbfee.Is_Deleted = 0
-				           AND pbfee.Project_Id = proj.Project_Id
-				    LEFT JOIN CapsPay.Cl_Client_Fee clfee
-				        ON clfee.Fee_Type_Id = hf.Fee_Type_Id
-				           AND clfee.Is_Deleted = 0
-				           AND clfee.Client_Id = proj.Client_Id;
 
-				UPDATE calcamt
-				SET calcamt.handling_fee=  CONVERT(DECIMAL(18,6),CONVERT(DECIMAL(18,6),calcamt.gross)*(CONVERT(DECIMAL(18,6),fee.rate)/100))
-				FROM #calculatedAmount calcamt 
-				JOIN #fee_rate fee ON fee.Timecard_Header_Id = calcamt.Timecard_Header_Id 
-				
-				
-				 UPDATE 	calcamt 
-			   SET calcamt.amount= convert(DECIMAL(18,6),CONVERT(DECIMAL(18,6),calcamt.handling_fee)* (CONVERT(DECIMAL(18,6),calcamt.Tax_Rate) / 100))
-			   FROM #calculatedAmount calcamt 
-				
-			
+       UPDATE calcamt
+       SET calcamt.amount = CONVERT(
+                                       DECIMAL(18, 6),
+                                       CONVERT(DECIMAL(18, 6), calcamt.handling_fee)
+                                       * (CONVERT(DECIMAL(18, 6), calcamt.Tax_Rate) / 100)
+                                   )
+       FROM #calculatedAmount calcamt;
+
+			  
         /* Insert Final Records into Billing Tax */
-
+ 
         INSERT INTO CapsPay.Tc_Timecard_Billing_Tax
         (
             Timecard_Header_Id,
@@ -282,16 +279,16 @@ FROM
      FROM #handling_fee_Keys hfk
             JOIN #calculatedAmount TCG
                 ON TCG.Timecard_Header_Id = hfk.Timecard_Header_Id
-                   AND TCG.Work_State = hfk.Work_State
+                   AND TCG.Work_State = hfk.Tk_Work_State
                    AND TCG.Tax_Type_Id = hfk.Tax_Type_Id
                    AND hfk.Work_Date = TCG.Work_Start_Date
 				   AND TCG.Schedule_Occupation_Id = hfk.Schedule_Occupation_Id
+ 
+ 
     END TRY
     BEGIN CATCH
         THROW;
     END CATCH;
 END;
-
+ 
 GO
-
-
