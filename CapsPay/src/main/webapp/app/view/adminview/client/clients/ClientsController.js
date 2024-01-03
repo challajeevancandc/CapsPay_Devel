@@ -305,11 +305,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			return;
 		}
 
-		if(formFieldValues.isUseNondiscretionaryPaycodes===undefined){
-			const clientSelected=me.currentGrid.getSelectionModel().getSelection();
-			if(clientSelected.length > 0){
-				formFieldValues.isUseNondiscretionaryPaycodes=clientSelected[0].data.isUseNondiscretionaryPaycodes;
-			}
+		if (formFieldValues.isUseNondiscretionaryPaycodes === undefined || formFieldValues.isUseNondiscretionaryPaycodes === null) {
+			const selectedClientRecord = me.currentGrid.getSelectionModel().getSelection()[0];
+			formFieldValues.isUseNondiscretionaryPaycodes = selectedClientRecord.data.isUseNondiscretionaryPaycodes;
 		}
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
