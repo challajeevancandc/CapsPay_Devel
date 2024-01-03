@@ -54,7 +54,7 @@ public class GenerateApiSessionClient {
         ResponseEntity<String> responseEntity =  sageIntactApiController.generateAPISession(requestBody);
 
         // Print the response from Sage Intact API
-        System.out.println("Response: " + responseEntity.getBody());
+       // System.out.println("Response: " + responseEntity.getBody());
         GenerateAPISessionResponse generateAPISessionResponse = new GenerateAPISessionResponse();
         //generateAPISessionResponse.setXmlResponseParser(sageIntactApiController.xmlResponseParser);
         generateAPISessionResponse.processXmlResponse(responseEntity.getBody());
