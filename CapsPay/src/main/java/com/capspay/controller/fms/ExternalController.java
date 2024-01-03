@@ -92,6 +92,7 @@ import com.capspay.dto.projects.ProjectCoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -118,6 +119,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -284,6 +286,9 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
     UnionService unionService;
     
+	@Autowired
+	ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
+	
     
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5121,4 +5126,34 @@ try {
 				return timecardDetailsResponseDto;
 			}
 
+		 @RequestMapping(value = "/fmsController/getScaleRatebyDates", method = RequestMethod.POST,headers = "Accept=application/json")
+		 public @ResponseBody
+		 List<Map<String, Object>> getScaleRatebyDates(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+			 try {
+				 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
+					if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
+							|| "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
+							|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
+							|| unionOccupationDetailsComboDto.getWorkDates() == null
+							|| unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+						throw new Exception("projectId, jobTitleId, unionLocalId and workDates are required fields.");
+					} else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
+						throw new Exception("workDates cannot be more than 7");
+					} else {
+						for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
+							if (map.containsKey(null) 
+									|| !map.containsKey("workDate") 
+									|| map.containsValue(null)
+									|| "".equals(map.get("workDate"))){
+								throw new Exception("Please enter workDate and its respective value");
+							}
+						}
+					}
+				 List<Map<String, Object>> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getScaleRatebyDates(unionOccupationDetailsComboDto);
+				 return unionOccupationDetailsCombo;
+			 } catch (Exception e) {
+				 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				 throw e;
+			 }
+		 }
 } 

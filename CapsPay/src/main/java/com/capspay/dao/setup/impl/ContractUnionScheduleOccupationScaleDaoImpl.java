@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -15,7 +17,9 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
+import com.google.gson.Gson;
 
 /**
  * 
@@ -33,6 +37,9 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
+	@Autowired
+	private SqlSessionTemplate rptSessionTemplate;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) {
@@ -55,7 +62,22 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	public List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId) {
 		return sessionTemplate.selectList("contractSqlMap.getContractScheduleRateByContractId", contractId);
 	}
-
+	
+	@Override
+	public List<Map<String, Object>> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+		String workDateJson = new Gson().toJson(unionOccupationDetailsComboDto.getWorkDates());
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
+		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
+		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
+		params.put("occupationCode", unionOccupationDetailsComboDto.getOccupationCode());
+		params.put("workDates", workDateJson);
+		params.put("contractId", unionOccupationDetailsComboDto.getContractId());
+		params.put("scheduleId", unionOccupationDetailsComboDto.getScheduleId());
+		response = rptSessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
+		return response;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

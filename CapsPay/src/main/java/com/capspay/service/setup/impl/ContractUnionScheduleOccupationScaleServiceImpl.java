@@ -1,9 +1,11 @@
 package com.capspay.service.setup.impl;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,8 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
@@ -32,6 +36,9 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 
 	@Autowired
 	ContractUnionScheduleOccupationScaleDao occupationScaleDao;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) throws Exception {
@@ -156,5 +163,22 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	public void setOccupationScaleDao(ContractUnionScheduleOccupationScaleDao occupationScaleDao) {
 		this.occupationScaleDao = occupationScaleDao;
 	}
+	
+	@Override
+	public List<Map<String, Object>> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				String date = map.get("workDate").toString();
+				map.replace("workDate", format.parse(date));
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "parseDate", "Exception - " + e.getMessage(), null);
+			throw new Exception("workDate should be in 'yyyy-MM-dd' format");
+		}
+		return occupationScaleDao.getScaleRatebyDates(unionOccupationDetailsComboDto);
+	}
+
 
 }
