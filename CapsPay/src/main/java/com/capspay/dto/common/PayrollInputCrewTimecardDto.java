@@ -247,8 +247,6 @@ public class PayrollInputCrewTimecardDto {
         private int isApplyWrapPeriod = 0; //Wrap Grace
         private int isWalkingMeal1 = 0; // Walking
 
-        private Integer isDeleted;
-
         public TimecardDetailsDto() {
         }
 
@@ -541,13 +539,6 @@ public class PayrollInputCrewTimecardDto {
 			this.lineItemId = lineItemId;
 		}
 
-		public Integer getIsDeleted() {
-			return isDeleted;
-		}
-
-        public void setIsDeleted(Integer isDeleted) {
-            this.isDeleted = isDeleted;
-        }
     }
 
 
@@ -559,7 +550,6 @@ public class PayrollInputCrewTimecardDto {
         private BigDecimal expenseRate;
         private String expenseDate;
         private String expenseTK1;
-        private Integer isDeleted;
         private BigDecimal expenseQuantity;
 
         public ReimbursementDto() {
@@ -619,14 +609,6 @@ public class PayrollInputCrewTimecardDto {
 
         public void setExpenseTK1(String expenseTK1) {
             this.expenseTK1 = expenseTK1;
-        }
-
-        public Integer getIsDeleted() {
-            return isDeleted;
-        }
-
-        public void setIsDeleted(Integer isDeleted) {
-            this.isDeleted = isDeleted;
         }
 
         public BigDecimal getExpenseQuantity() {
