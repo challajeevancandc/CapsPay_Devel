@@ -444,5 +444,15 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Map<String, Object> getClientDetailsByProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
 		}
-
+	
+	@Override
+	public Map<String, Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception {
+		Map<String,Integer> paramsObject = new HashMap<String,Integer>();
+		paramsObject.put("projectId", projectId);
+		paramsObject.put("projectLocationId", projectLocationId);
+		paramsObject.put("unionLocalId", unionLocalId);		
+		Map<String,Integer> map = sessionTemplate.selectOne("projectSqlMap.getProjectInput", paramsObject);
+								
+		return map;
+	}
 }

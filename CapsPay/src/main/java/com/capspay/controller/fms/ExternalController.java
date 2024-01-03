@@ -56,6 +56,7 @@ import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -117,6 +118,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
@@ -275,6 +277,10 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeService fringeService;
+	
+	@Autowired
+    UnionService unionService;
+    
     
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -4958,5 +4964,37 @@ try {
 				}
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				return timecardResponse;
+			}
+
+		 @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST,headers = "Accept=application/json")
+		 List<Map<String, Object>> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
+			    try {
+				if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
+					throw new Exception("projectId and projectLocationId are required fields "); 
+				}
+				Map<String,Integer> inputParams= this.projectDao.getProjectInput(projectId, projectLocationId,null);
+				Integer clientId = inputParams.get("clientId");
+				String contractType = inputParams.get("contractType")+""; 
+				Integer locationId = inputParams.get("locationId");
+				List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
+				List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+					unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
+					if(unionComboDtoList!=null && unionComboDtoList.size()>0){
+						unionComboDtoList.stream().forEach(
+								unionComboDto -> {
+									Map<String, Object> unionMap = new HashMap<String, Object>();
+									unionMap.put("unionId", unionComboDto.getUnionId());
+									unionMap.put("unionDescription", unionComboDto.getDescription());
+									unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
+									unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
+									response.add(unionMap);
+								}
+						);
+					}
+					return response;
+				} catch (Exception e) {
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					throw e;
+				}
 			}
 } 

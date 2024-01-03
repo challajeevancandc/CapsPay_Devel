@@ -98,5 +98,6 @@ public interface ProjectDao {
 	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 
 	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
-
+	
+	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
 }
