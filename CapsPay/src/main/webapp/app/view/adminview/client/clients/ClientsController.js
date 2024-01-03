@@ -306,8 +306,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 
 		if (formFieldValues.isUseNondiscretionaryPaycodes === undefined || formFieldValues.isUseNondiscretionaryPaycodes === null) {
-			const selectedClientRecord = me.currentGrid.getSelectionModel().getSelection()[0];
-			formFieldValues.isUseNondiscretionaryPaycodes = selectedClientRecord.data.isUseNondiscretionaryPaycodes;
+			const selectedClient = me.currentGrid.getSelectionModel().getSelection();
+			if(selectedClient && selectedClient.length > 0){
+				formFieldValues.isUseNondiscretionaryPaycodes = selectedClient[0].data.isUseNondiscretionaryPaycodes;
+			}
 		}
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
