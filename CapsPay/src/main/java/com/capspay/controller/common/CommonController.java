@@ -224,7 +224,8 @@ public class CommonController extends ErrorHandlingController {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = new AuthResponse();
-			Integer fmsId=SourceUtil.getValueBySource("FMS");
+			Integer appId=SourceUtil.getValueBySource("FMS");
+			String appName=SourceUtil.getSourceByValue(appId);
 			String tokenName=SourceUtil.getSourceByValue(-1);
 			String resultToken="";
 			Long propertyId= 0L;
@@ -237,7 +238,7 @@ public class CommonController extends ErrorHandlingController {
 			}
 			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey - "+redisToken, null);
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
-			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(tokenName,fmsId);
+			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -275,11 +276,11 @@ public class CommonController extends ErrorHandlingController {
 					cal.add(cal.SECOND, expiryTimeSecs);
 					ExternalAppProperties tokenDetails=new ExternalAppProperties();			
 					tokenDetails.setExternalAppPropertyId(propertyId);
-					tokenDetails.setExternalAppName("FMS");
+					tokenDetails.setExternalAppName(appName);
 					tokenDetails.setPropertyName("Token");
 					tokenDetails.setPropertyValue(token);
 					tokenDetails.setIsDeleted((byte)0);
-					tokenDetails.setExternalAppID(fmsId);
+					tokenDetails.setExternalAppID(appId);
 					tokenDetails.setExpiryDateTime(cal.getTime());
 			        tokenDetails.setRequestedBy(jobType);
 			        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
@@ -883,11 +884,12 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
-		Integer ipcpId=SourceUtil.getValueBySource("IPCP");
+		Integer appId=SourceUtil.getValueBySource("IPCP");
+		String appName=SourceUtil.getSourceByValue(appId);
 		String resultToken="";
 		Long propertyId= 0L;
 		Date expiryTime = null;
-		ExternalAppProperties externalAppProperties =commonDao.getAuthToken("IPCP",ipcpId);
+		ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
 		if(externalAppProperties != null) {
 			resultToken=externalAppProperties.getPropertyValue();
 			propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -926,11 +928,11 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 						cal.add(cal.SECOND, expiryTimeSecs);	
 						ExternalAppProperties tokenDetails=new ExternalAppProperties();			
 						tokenDetails.setExternalAppPropertyId(propertyId);
-						tokenDetails.setExternalAppName("IPCP");
+						tokenDetails.setExternalAppName(appName);
 						tokenDetails.setPropertyName("Token");
 						tokenDetails.setPropertyValue(token);
 						tokenDetails.setIsDeleted((byte)0);
-						tokenDetails.setExternalAppID(ipcpId);
+						tokenDetails.setExternalAppID(appId);
 						tokenDetails.setExpiryDateTime(cal.getTime());
 				        tokenDetails.setRequestedBy(requestedBy);				       
 				        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
