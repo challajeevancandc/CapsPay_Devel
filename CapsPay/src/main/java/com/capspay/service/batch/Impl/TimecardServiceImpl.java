@@ -109,6 +109,7 @@ import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
 import net.sf.jasperreports.engine.util.JRLoader;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import java.util.stream.Collectors;
 
 @Service("timecardService")
 @Transactional
@@ -1245,6 +1246,71 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		 }else {
 			 return null;
 		 }
+	}
+
+	@Override
+	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Map<String, Object> result = new HashMap<String, Object>();
+		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
+		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId);
+		List<Object> distDates = tcDetails.stream().map(o -> o.get("workStartDate")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> dateWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object date : distDates) {
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> tcDetail : tcDetails) {
+				if(date.equals(tcDetail.get("workStartDate"))){
+					distData.add(tcDetail);
+				}
+			}
+			dateWiseList.add(distData);
+		}
+		
+		
+		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : dateWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			Object workStartDate = list.get(0).get("workStartDate");
+			Object occCode = list.get(0).get("occCode");
+			res.put("timecardHeaderID", tcHeaderId);
+			res.put("workStartDate", workStartDate);
+			res.put("occCode", occCode);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+				ls.remove("workStartDate");
+				ls.remove("occCode");
+			}
+			res.put("htgPayCodeDetails", list);
+			dateWiseResults.add(res);
+		}
+		
+		List<Object> distTcHeaderIds = dateWiseResults.stream().map(o -> o.get("timecardHeaderID")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> headerWiseList = new ArrayList<List<Map<String, Object>>>(); 
+		for(Object tcHeaderId : distTcHeaderIds){
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for(Map<String, Object> dateWiseResult : dateWiseResults) {
+				if(tcHeaderId.equals(dateWiseResult.get("timecardHeaderID"))){
+					distData.add(dateWiseResult);
+				}
+			}
+			headerWiseList.add(distData);
+		}
+		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
+		for(List<Map<String, Object>> list : headerWiseList) {
+			Map<String, Object> res  = new HashMap<String, Object>();
+			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			res.put("timecardHeaderID", tcHeaderId);
+			for(Map<String, Object> ls :list) {
+				ls.remove("timecardHeaderID");
+			}
+			res.put("timecardDayDetails", list);
+			headerWiseResults.add(res);
+		}
+		
+		result.put("timecardHeaderDetails", headerWiseResults);
+		String outResult = mapper.writeValueAsString(result);
+		return outResult;
 	}
 
 }

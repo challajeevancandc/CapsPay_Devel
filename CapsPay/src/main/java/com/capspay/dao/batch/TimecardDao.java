@@ -118,4 +118,6 @@ public interface TimecardDao {
 	public Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String string);
 
 	Integer validateTimecardHeaderId(Long timecardHedaerId);
+
+	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
 }

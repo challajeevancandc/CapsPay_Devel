@@ -161,6 +161,7 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
 import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dao.client.ClientEmployeeDao;
 import java.util.LinkedHashMap;
 
@@ -5060,4 +5061,64 @@ try {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
 				return response;
 			}
+		 
+		 @RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody TimecardDetailsResponseDto getTimecardDetails(	@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
+				TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
+				
+				GetTimecardDetailsParams[] valEnums = GetTimecardDetailsParams.values();
+				Set<String> vals = getTimecardDetailsParams.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (GetTimecardDetailsParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match) {
+						throw new Exception("incorrect Parameter entered");
+					}
+				}
+				StringBuilder msg = new StringBuilder();
+				ObjectMapper mapper = new ObjectMapper();
+				Long timecardHeaderId = null;
+				Long batchId = null;
+				String source = null;
+				Integer updateUser = null;
+
+				try {
+					timecardHeaderId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString())).longValue();
+					batchId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.batchId.toString())).longValue();
+					updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
+					source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
+				} catch (Exception e) {
+					throw CommonUtil.invalidParams;
+				}
+
+				try {
+					if ("".equals(CommonUtil.nullCheck(source))
+							|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
+						throw CommonUtil.invalidParams;
+					}
+
+					if (userService.isExternalUser(updateUser, null, null) != 1) {
+						throw new Exception("Invalid User");
+					}
+					if(!SourceUtil.checkSource(source)) {
+						throw new Exception("Invalid Source");
+					}
+
+					String details = null;
+					details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
+					timecardDetailsResponseDto.setIsSuccess(1);
+					timecardDetailsResponseDto.setTimecardDetails(details);
+
+				} catch (Exception e) {
+					timecardDetailsResponseDto.setIsSuccess(0);
+					timecardDetailsResponseDto.setTimecardDetails(e.getMessage());
+				}
+				return timecardDetailsResponseDto;
+			}
+
 } 

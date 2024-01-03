@@ -889,4 +889,8 @@
 		ELSE
 		SELECT 0 AS isTimecardExists;
 	</select>
+	
+	<select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
+    	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId};
+    </select>
 </mapper>
