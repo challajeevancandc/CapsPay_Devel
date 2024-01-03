@@ -210,15 +210,5 @@
 			factory-method="newFixedThreadPool" destroy-method="shutdown">
 			<constructor-arg value="${SQS_CONCURRENCY_COUNT_TIMECARD}" />
 	</bean>
-
-	<!-- Jaxb2Marshaller bean -->
-	<bean id="jaxb2Marshaller" class="org.springframework.oxm.jaxb.Jaxb2Marshaller">
-		<property name="contextPath" value="org.springframework.oxm.jaxb.Jaxb2Marshaller"/>
-	</bean>
-
-	<!-- XmlResponseParser bean -->
-	<bean id="xmlResponseParser" class="com.capspay.controller.SageIntact.XmlResponseParser">
-		<property name="jaxb2Marshaller" ref="jaxb2Marshaller"/>
-	</bean>
     
 </beans>
