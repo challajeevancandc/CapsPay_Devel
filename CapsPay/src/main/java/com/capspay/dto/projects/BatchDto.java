@@ -103,6 +103,8 @@ public class BatchDto implements Serializable {
 	private Integer isTimecardReview;
 	private Integer enableTCReviewLog;
 	private Integer enableUploadButton;
+	private String clientType;
+	private Integer isExternalUser;
 
 	public Long getBatchId() {
 		return batchId;
@@ -766,6 +768,22 @@ public class BatchDto implements Serializable {
 
 	public void setEnableUploadButton(Integer enableUploadButton) {
 		this.enableUploadButton = enableUploadButton;
+	}
+
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
+	}
+
+	public Integer getIsExternalUser() {
+		return isExternalUser;
+	}
+
+	public void setIsExternalUser(Integer isExternalUser) {
+		this.isExternalUser = isExternalUser;
 	}
 	
 }

@@ -28,6 +28,7 @@ import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @Repository
@@ -482,5 +483,15 @@ public class BatchDaoImpl implements BatchDao {
 		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
 		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForUpdateRequest", batchId);
 		return employeeFormDDData;
+	}
+	
+	@Override
+	public Boolean isUnclaimedBatchExist(Integer projectId, String projectName) {
+		String batchDesc = "Unclaimed batch for";
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchDesc", batchDesc);
+		params.put("projectId", projectId);
+		Integer result = sessionTemplate.selectOne("batchSqlMap.isUnclaimedBatchExist", params);
+		return CommonUtil.nullCheck(result) == 1 ? true : false;
 	}
 }

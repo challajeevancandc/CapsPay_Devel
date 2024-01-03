@@ -441,5 +441,13 @@
 	   WHERE pb.Batch_Id=#{batchId} 
 	   AND cpinp.Payroll_Input_Type='UPDATE_W4_EMPLOYEE' 
 	</select>
-</mapper>
+
+	<select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1
+		FROM CapsPay.Pa_Batch
+		WHERE Batch_Description = #{batchDesc}
+		AND Project_Id = #{projectId}
+		AND Is_Deleted=0
+    </select>
+	</mapper>
 

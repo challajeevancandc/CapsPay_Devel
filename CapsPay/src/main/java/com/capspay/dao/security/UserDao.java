@@ -3,6 +3,7 @@ package com.capspay.dao.security;
 import java.util.List;
 
 import com.capspay.dto.login.PasswordHistoryDto;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
@@ -61,4 +62,8 @@ public interface UserDao {
 	
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
+
+	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
+
+	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 }

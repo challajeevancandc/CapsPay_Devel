@@ -105,4 +105,6 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
 	
 	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
+
+	Boolean isUnclaimedBatchExist(Integer projectId, String projectName);
 }

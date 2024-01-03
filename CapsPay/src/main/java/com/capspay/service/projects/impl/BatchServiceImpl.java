@@ -7,7 +7,9 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -19,11 +21,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.security.UserDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
@@ -31,8 +36,14 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.SourceUtil;
+import java.util.stream.Collectors;
+import java.text.ParseException;
+import org.apache.commons.collections4.CollectionUtils;
 
 @Service(value = "batchService")
 @Transactional
@@ -49,7 +60,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	TimecardDao timecardDao;
 
+	@Autowired
+	ProjectDao projectDao;
 
+	@Autowired
+	UserDao userDao;
+	
+	@Autowired
+	ProjectLocationService projectLocationService;
+
+	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -463,4 +483,217 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
 				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
 	}
+	
+	@Override
+	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Boolean isExisting = false;
+		BatchStatus[] batchstatus = BatchStatus.values();
+		for (BatchStatus bStatus : batchstatus) {
+			if (bStatus.getStatus().equalsIgnoreCase("".equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())) ? "Open" : batchDto.getBatchStatus())) {
+				isExisting = true;
+				break;
+			}
+		}
+		if (!isExisting) {
+			return "Invalid Batch Status";
+		}
+		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
+				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
+				|| (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription())) && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
+				|| StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))
+				|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
+			return CommonUtil.invalidParams.getMessage();
+		}
+		if(CommonUtil.nullCheck(projectDao.checkProjectId(batchDto.getProjectId(), 1)) == 0) {
+			return "Invalid Project";
+		}
+		Integer isExternalUser = CommonUtil.nullCheck(userDao.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+		if (isExternalUser == 0) {
+			return "Invalid User";
+		}
+		if (!SourceUtil.checkSource(batchDto.getSource())) {
+			return "Invalid Source";
+		}
+		if (CommonUtil.nullCheck(batchDto.getBatchId()) != 0) {
+			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
+			if (batch == null) {
+				return "Batch not found";
+			}
+		}
+
+		if (CommonUtil.nullCheck(batchDto.getBatchDescription()).length() > 255) {
+			return "Description can accept up to 255 characters";
+		}
+		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser()).stream()
+				.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
+
+		if (projectLocationComboDto.isEmpty()) {
+			return "Invalid Project Location ";
+		} else {
+			Integer locationId = projectLocationComboDto.get(0).getLocationId();
+			batchDto.setLocationId(locationId);
+		}
+		if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
+			Date workStartDate = null;
+			String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
+			try {
+				DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				formatter.setLenient(false);
+				workStartDate = formatter.parse(inputDateWorkStartDate);
+			} catch (ParseException e) {
+				return "Invalid Work Start Date";
+			}
+		}
+
+		if (CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
+			LocalDate currentDate = LocalDate.now();
+			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
+			LocalDate currentDateMaxus6Months = currentDate.minusMonths(-6);
+			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
+			if (date1.isBefore(currentDateMinus6Months) || date1.isAfter(currentDateMaxus6Months)) {
+				return " Work Start Date is 6 months before/after the current date. Please verify.";
+			}
+		}
+		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
+		if (batchDefaultDtoList != null) {
+			if (batchDefaultDtoList.size() > 10) {
+				return "Only 10 Shoot days are allowed";
+			} else if (!batchDefaultDtoList.isEmpty()) {
+				for (BatchDefaultDto defaults : batchDefaultDtoList) {
+					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+						return "You must select a Shoot Date for each shoot day";
+					}
+					Date date = null;
+					String inputDate = CommonUtil.nullCheck(defaults.getShootDate());
+					try {
+						DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+						formatter.setLenient(false);
+						date = formatter.parse(inputDate);
+					} catch (ParseException e) {
+						return "Invalid Shoot Date";
+					}
+					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
+						return "You must select a Work Zone for each shoot days";
+					}
+					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
+							.filter(e -> e.equalsIgnoreCase(defaults.getWorkZone())).collect(Collectors.toList());
+					if (WorkZoneList != null && WorkZoneList.isEmpty()) {
+						return "Invalid work zone.";
+					}
+					if ((CommonUtil.nullCheck(defaults.getIsNdbFlag()) == 1 && CommonUtil.nullCheck(defaults.getCrewCallTime()).floatValue() <= 0.0)) {
+						return "You must enter a Crew Call Time if there is an NDB on a shoot day";
+					}
+				}
+			}
+		}
+		return ApplicationConstants.EMPTY_STRING;
+	}
+	
+	@Override
+	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
+		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+		BatchDto details=null;
+		if(CollectionUtils.isEmpty(detailsList)){
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("Invalid User");
+			return batchDto;
+		}
+		else {
+			details=detailsList.get(0);
+		}
+		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
+		if(isClientActive == null || isClientActive == 0 ) {
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("Client is Inactive.");
+			return batchDto;
+		}
+		if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
+			batchDto.setIsExternalUser(1);
+		}else {
+			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
+		}
+
+		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
+			batchDto.setBatchStatus("Open");
+		} else if(!BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+			if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
+					&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("Invalid Batch Status to create batch.");
+				return batchDto;
+			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
+				if (!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName())) {
+					batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
+					batchDto.setBatchDescription("Unclaimed batch for " + details.getProjectName());
+				} else {
+					batchDto.setIsErrored(1);
+					batchDto.setErrorMessage("Unclaimed batch is already existed for this project");
+					return batchDto;
+				}
+			}
+		}
+		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) {
+			batchDto.setBatchType("Crew");
+		}
+		if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
+			batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
+		}
+		if("COMMERCIAL".equalsIgnoreCase(details.getClientType())){
+			batchDto.setIsWaiveMp(0);
+		}else {
+			if(details.getIsWaiveMp()!=null) {
+				batchDto.setIsWaiveMp(details.getIsWaiveMp());
+			}
+		}
+		if(details.getIsIgnorePremiumOT()==1) {
+			batchDto.setIsIgnorePremiumOT(1);
+		}
+		batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
+		batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
+		batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
+		batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
+		batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
+		batchDto.setSignatoryNumber(details.getSignatoryNumber());
+		batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
+		batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
+		batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
+		batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
+		if(details.getOfficeId()!=null && details.getOfficeId()>0) {
+			batchDto.setOfficeId(details.getOfficeId());
+			batchDto.setOfficeInvoiceId(details.getOfficeId());
+		}else {
+			batchDto.setOfficeId(1);
+			batchDto.setOfficeInvoiceId(1);
+		}
+		if(details.getClientId()==null && details.getClientId()>0) {
+			batchDto.setIsInternalUse(1);
+		}else {
+			batchDto.setIsInternalUse(0);
+		}
+		if(batchDto.getBatchId() != null) {
+			batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
+		}
+		if(batchDto.getCreatedUser() == null) {
+			batchDto.setCreatedUser(batchDto.getUpdateUser());
+		}
+		if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
+			batchDto.setPayrollSourceId(1);
+		}
+		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
+		if(batchDefaultDtoList != null) {
+			for(BatchDefaultDto defaults :batchDefaultDtoList) {
+				defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
+				defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
+				defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
+				defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
+				defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
+				defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
+			}
+		}
+		return batchDto;
+	}
+
 }

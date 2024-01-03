@@ -15,7 +15,9 @@ public enum BatchStatus {
 	InvoicedCP("Invoiced-cp"),
 	SentTOGL("Sent to GL"),
 	Existing("Existing"),
-	New("New");
+	New("New"),
+	Unclaimed("Unclaimed");
+
 
 	private String status;
 

@@ -145,6 +145,7 @@ import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.BeanUtil;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.CoordinatorDto;
 import com.google.gson.Gson;
 import com.capspay.service.projects.BatchService;
@@ -154,6 +155,7 @@ import com.capspay.model.security.User;
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.DeleteTimecardResponseDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
@@ -4996,5 +4998,66 @@ try {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					throw e;
 				}
+			}
+		 
+		 @RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody
+			BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
+				batchDto = encodeClass(BatchDto.class, batchDto);
+				//logger.info("fmsController -> saveOrUpdateBatch");
+				String updateUser = CommonUtil.nullCheck(batchDto.getUpdateUser())==0 ? null : batchDto.getUpdateUser().toString();
+				ObjectMapper mapper = new ObjectMapper();
+				BatchResponse response = new BatchResponse();
+				String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
+				String step = "CreateBatch";
+				PayrollInput payrollInput = new PayrollInput();
+				try {
+					if(CommonUtil.nullCheck(batchDto.getBatchId())>0){
+						step="UpdateBatch";
+					}
+					Gson gson = new Gson();
+					String projectLocationPayload = gson.toJson(batchDto);
+					payrollInput.setPayrollInput(projectLocationPayload);
+					payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+					payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+					payrollInput.setPayrollInputSource(source);
+					payrollInput.setPayrollInputType(step);
+					payrollInput.setIsErrored(0);
+					payrollInput.setIsProcessed(0);
+
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+					batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
+
+					//Batch Validations
+					String validationMessage = batchService.batchServiceValidations(batchDto, step);
+					if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
+						throw new Exception(validationMessage);
+					}
+					//Setting Batch Default
+					batchDto = batchService.SetBatchDefaults(batchDto);
+					if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
+						commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), updateUser);
+						throw new Exception(batchDto.getErrorMessage());
+					}
+					//Save or Update Batch
+					batchDto = batchService.saveOrUpdateBatch(batchDto);
+
+					if(batchDto.getMessage() != null) {
+						throw new Exception(batchDto.getMessage());
+					}else {
+						String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
+						response.setIsSuccess(1);
+						response.setMessage(msg);
+						response.setBatchId(batchDto.getBatchId());
+					}
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+				} catch (Exception e) {
+					response.setIsSuccess(0);
+					response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
+					payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+					payrollInput.setException(e.getMessage());
+				}
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+				return response;
 			}
 } 
