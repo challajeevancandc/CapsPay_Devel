@@ -866,7 +866,8 @@
 		FROM CapsPay.External_App_Properties WITH(NOLOCK)
 		WHERE External_App_Name =#{appName}
 		AND	External_App_Id =#{appId}
-		AND is_deleted=0;
+		AND is_deleted=0
+		Order By External_App_Property_Id desc offset 0 rows fetch next 1 rows only;
 	</select>
 	
 	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
