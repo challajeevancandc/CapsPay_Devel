@@ -45,6 +45,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
@@ -52,6 +53,7 @@ import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.TrackingKey;
@@ -137,6 +139,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
 import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
 import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
 import com.capspay.utils.ParamsEnum.GetReimbursementParams;
@@ -294,6 +297,9 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
     ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
     
+	@Autowired
+	HireLocationDao	hireLocationDao;
+	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -5195,4 +5201,70 @@ try {
 			 }
 			 return response;
 		 }
+		 
+		 @RequestMapping(value = "/externalController/getHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody List<HireLocationComboDto> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
+				List<HireLocationComboDto> responseHireLocations = new ArrayList<HireLocationComboDto>();
+				String errorMessage = null;
+				GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
+				Set<String> vals = hireLocation.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (GetHireLocationsParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match) {
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+				Map<String, Object> clientDetails = new HashMap<>();
+				ObjectMapper mapper = new ObjectMapper();
+				Integer clientId = null;
+				Integer projectId = null;
+				Integer projectLocationId = null;
+				Integer locationId = null;
+				String unionId = null;
+				String source = null;
+				Integer updateUser = null;
+
+				if (errorMessage == null) {
+					try {
+						unionId = hireLocation.get(GetHireLocationsParams.unionId.toString()).toString();
+						projectLocationId = (Integer) hireLocation.get(GetHireLocationsParams.projectLocationId.toString());
+						projectId = (Integer) hireLocation.get(GetHireLocationsParams.projectId.toString());
+						updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
+						source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
+					} catch (Exception e) {
+						errorMessage = "Invalid request parameter";
+					}
+				}
+				try {
+					if (errorMessage != null) {
+						throw new Exception(errorMessage);
+					}
+					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
+							|| CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+
+						throw new Exception("Invalid request parameter");
+					}
+					if (!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+					clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+					if(clientDetails!=null && clientDetails.size()>0)	{
+						clientId = (Integer) clientDetails.get("clientId");
+					}
+					locationId = expenseDao.getLocationId(projectLocationId);
+					responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
+
+				} catch (Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					throw e;
+				}
+				return responseHireLocations;
+			}
 } 

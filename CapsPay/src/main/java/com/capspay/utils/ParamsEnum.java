@@ -29,5 +29,8 @@ public enum ParamsEnum {
 	public enum GetWorkZoneWorkStatusParams {
 		projectId, unionId, updateUser, source;
 	}
+	public enum GetHireLocationsParams {
+		projectId, unionId, projectLocationId, updateUser, source;
+	}
 }
 
