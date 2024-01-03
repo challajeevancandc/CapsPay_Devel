@@ -144,6 +144,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
 			FileDataVO fileDetailsVo = new FileDataVO();
+			fileDetailsVo.setToken(authResponse.getAccessToken());
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
 			fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
