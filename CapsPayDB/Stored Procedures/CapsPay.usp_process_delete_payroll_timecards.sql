@@ -177,7 +177,7 @@ BEGIN
             timecardExpenseId VARCHAR(3) '$.timecardExpenseId'
         );
 
-  
+
 
     BEGIN TRY
 
@@ -188,38 +188,35 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tc.timecardDayId
-                   AND tcd.Is_Deleted = 0
-        WHERE tc.timecardDayId IS NOT NULL;
-
-        DROP TABLE IF EXISTS #timecard_grossdetails;
-        SELECT tcg.Timecard_Gross_Id AS timecardGrossId
-        INTO #timecard_grossdetails
-        FROM #timecard_details tc
-            JOIN CapsPay.Tc_Timecard_Gross tcg
-                ON tcg.Timecard_Header_Id = tc.timecardHeaderId
-                   AND tcg.Timecard_Day_Id = tc.timecardDayId
-                   AND tcg.Is_Deleted = 0
-        WHERE tc.timecardHeaderId IS NOT NULL
-              AND tc.timecardDayId IS NOT NULL;
-
+        WHERE tcd.Is_Deleted = 0
+              AND tcd.Timecard_Day_Id NOT IN
+                  (
+                      SELECT timecardDayId FROM #timecard_details
+                  );
 
 
         UPDATE tcg
         SET tcg.Is_Deleted = 1
         FROM CapsPay.Tc_Timecard_Gross tcg
-        WHERE tcg.Timecard_Gross_Id IN
-              (
-                  SELECT timecardGrossId FROM #timecard_grossdetails
-              );
+            JOIN #timecard_details tc
+                ON tcg.Timecard_Header_Id = tc.timecardHeaderId
+        WHERE tcg.Is_Deleted = 0
+              AND tcg.Timecard_Day_Id NOT IN
+                  (
+                      SELECT timecardDayId FROM #timecard_details
+                  );
+
 
         UPDATE tce
         SET tce.Is_Deleted = 1
-        FROM CapsPay.Tc_Expense tce
-            JOIN #timecard_expenses_details tc
-                ON tc.timecardExpenseId = tce.Timecard_Expense_Id
-        WHERE tce.Is_Deleted = 0;
-
+        FROM #timecard_details tc
+            JOIN CapsPay.Tc_Expense tce
+                ON tc.timecardHeaderId = tce.Timecard_Header_Id
+        WHERE tce.Is_Deleted = 0
+              AND tce.Timecard_Expense_Id NOT IN
+                  (
+                      SELECT timecardExpenseId FROM #timecard_expenses_details
+                  );
 
         COMMIT TRANSACTION deletion;
     END TRY
