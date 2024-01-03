@@ -8,6 +8,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,9 +40,12 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -53,6 +57,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.setup.ContractHireLocationDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
@@ -137,6 +142,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	ProjectDao projectdao;
 
+	@Autowired
+	ExpenseDao expenseDao;
+	
+	@Autowired
+	ContractHireLocationDao contractHireLocationDao;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -2872,6 +2882,118 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			validationResponses.add(response);
 		}
 		return validationResponses;
+	}
+	
+	@Override
+	public CrewTimeCardHtgDetails getContractAndScheduleInformation( CrewTimecardHeaderDto tch) throws Exception {
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
+		List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
+		String firstWorkDate = null;
+		Contract contract = new Contract();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", tch.getProjectId());
+		params.put("clientId", tch.getClientId());
+		params.put("locationId", expenseDao.getLocationId(tch.getProjectLocationId()));
+		params.put("unionLocalId", tch.getUnionLocalId());
+		params.put("scheduleOccCode", tch.getOccupationCode());
+		params.put("contractType", tch.getContractType());
+		params.put("hireLocationId", tch.getHireLocationId());
+		params.put("unionId", tch.getUnionId());
+
+		if (tch.getMessageList() == null) {
+			tch.setMessageList(new ArrayList<MessageDto>());
+		}
+
+		List<Integer> contractIds = null;
+
+		if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {
+
+			if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
+				contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+			} else {
+				contractIds = htgCalculationDao.getUniqueContractId(params);
+			}
+
+			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+			}
+		} else {
+			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+		}
+
+		if (contractIds == null || contractIds.isEmpty()) {
+			// No Contract Found
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination"));
+			return crewTimeCardHtgDetails;
+		} else if (contractIds.size() > 1) {
+			//	More than one contract found; check for hire location
+			tch.setIsRequiredHireLocation(1);
+			if (tch.getHireLocationId() == null || tch.getHireLocationId() == 0) {
+				// Throw error message as hire location is required.
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided."));
+				return crewTimeCardHtgDetails;
+			}
+			params.put("hireLocationId", tch.getHireLocationId());
+			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+
+
+			if (contractIds == null || contractIds.isEmpty()) {
+				// No Contract Found with hire location
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - No Contract found for selected Union/Job."));
+				return crewTimeCardHtgDetails;
+			} else if (contractIds.size() > 1) {
+				// More than one contract found for same hire location
+				contract = getEntityById(Contract.class, contractIds.get(0));
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found (" + contract.getContractName() + ") for selected Union/Job, check the Work / Hire Location / Union Id / Job combination."));
+				return crewTimeCardHtgDetails;
+			}
+		}
+		tch.setIsSucces(1);
+		params.put("contractId", contractIds.get(0));
+		try {
+			if (tch.getWorkStartDate() != null) {
+				DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				format.setLenient(false);
+				format.parse(tch.getWorkStartDate());
+				firstWorkDate = tch.getWorkStartDate();
+			}
+		} catch (Exception e) {
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - Invalid Work Start Date. Please enter a valid date in the format YYYY-MM-DD."));
+			return crewTimeCardHtgDetails;
+		}
+
+		params.put("firstWorkDate", firstWorkDate);
+
+		List<CrewTimeCardHtgDetails> contractInfoList = htgCalculationDao.getContractInformation(params);
+
+		if (contractInfoList == null || contractInfoList.isEmpty()) {
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination."));
+			return crewTimeCardHtgDetails;
+		}
+
+		if (contractInfoList.size() > 1 && tch.getProjectEmployeeId() != null && tch.getProjectEmployeeId() > 0) {
+			params.put("projectEmployeeId", tch.getProjectEmployeeId());
+			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+		} else {
+			crewTimeCardHtgDetails = contractInfoList.get(0);
+			contractHireLocationList = contractHireLocationDao.getContractHireLocationsList((Integer) params.get("contractId"),0,tch.getUpdateUser());
+			for(ContractHireLocationDto contractHireLocation: contractHireLocationList){
+				HireLocationComboDto hireLocation = new HireLocationComboDto();
+				hireLocation.setHireLocationId(contractHireLocation.getHireLocationId());
+				hireLocation.setHireLocationName(contractHireLocation.getHireLocationName());
+				hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
+				hireLocationList.add(hireLocation);
+			}
+			crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
+		}
+		return crewTimeCardHtgDetails;
 	}
 
 }

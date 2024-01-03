@@ -32,5 +32,8 @@ public enum ParamsEnum {
 	public enum GetHireLocationsParams {
 		projectId, unionId, projectLocationId, updateUser, source;
 	}
+	public enum getContractAndScheduleInformationParams {
+		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
+	}
 }
 

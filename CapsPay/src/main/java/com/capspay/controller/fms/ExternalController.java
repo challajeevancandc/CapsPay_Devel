@@ -97,6 +97,7 @@ import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
@@ -146,6 +147,7 @@ import com.capspay.utils.ParamsEnum.GetReimbursementParams;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
 import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
 import com.capspay.utils.ParamsEnum.UnconsolidateParams;
+import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
@@ -5266,5 +5268,97 @@ try {
 					throw e;
 				}
 				return responseHireLocations;
+			}
+		 @RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+			public @ResponseBody CrewTimeCardHtgDetails getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
+				String errorMessage = null;
+				getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
+				Set<String> vals = ContractAndScheduleInformation.keySet();
+				for (String val : vals) {
+					Boolean match = false;
+					for (getContractAndScheduleInformationParams valEnum : valEnums) {
+						if (valEnum.toString().equals(val)) {
+							match = true;
+							break;
+						}
+					}
+					if (!match) {
+						errorMessage = "Incorrect Parameter entered";
+						break;
+					}
+				}
+				StringBuilder errorMsg = new StringBuilder();
+				CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+				CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+				Map<String, Object> clientDetails = new HashMap<String, Object>();
+				Integer projectId = null;
+				Integer clientId = null;
+				String scheduleOccCode = null;
+				Integer projectLocationId = null;
+				String unionId = null;
+				String source = null;
+				Integer updateUser = null;
+				String contractType = null;
+				String clientType = null;
+				Integer unionLocalId = null;
+				String workStartDate = null;
+
+				if (errorMessage == null) {
+					try {
+						scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
+						projectLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectLocationId.toString());
+						projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
+						if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
+							unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+						}
+						updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
+						source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
+						unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
+						workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
+					} catch (Exception e) {
+						errorMessage = "Invalid request parameter";
+					}
+				}
+				try {
+					if (errorMessage != null) {
+						throw new Exception(errorMessage);
+					}
+					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+							|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
+							|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+						throw new Exception("Invalid request parameter");
+					}
+
+					if (!SourceUtil.checkSource(source)) {
+						throw new Exception("Not valid source");
+					}
+					clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+					if(clientDetails!=null && clientDetails.size()>0)	{
+						clientType = (String) clientDetails.get("clientType");
+						clientId = (Integer) clientDetails.get("clientId");
+					}
+					contractType = projectDao.getContractTypeByProjectId(projectId);
+
+					tch.setProjectId(projectId);
+					tch.setClientId(clientId);
+					tch.setUnionId("".equals(unionId)? null: unionId);
+					tch.setContractType(contractType);
+					tch.setClientType(clientType);
+					tch.setOccupationCode(scheduleOccCode);
+					tch.setProjectLocationId(projectLocationId);
+					tch.setUnionLocalId(unionLocalId);
+					tch.setWorkStartDate(workStartDate);
+					tch.setUpdateUser(updateUser);
+
+					crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
+					if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
+						throw new Exception(tch.getMessageList().get(0).getMessage());
+					}
+					return crewTimeCardHtgDetails;
+
+				} catch (Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					throw e;
+				}
 			}
 } 

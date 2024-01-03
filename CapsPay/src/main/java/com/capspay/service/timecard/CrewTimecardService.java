@@ -59,4 +59,6 @@ public interface CrewTimecardService {
 	List<Map<String, Object>> timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)
 			throws Exception;
 
+	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch) throws Exception;
+
 }
