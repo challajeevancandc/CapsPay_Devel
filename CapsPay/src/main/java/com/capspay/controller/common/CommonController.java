@@ -224,22 +224,25 @@ public class CommonController extends ErrorHandlingController {
 
 
 	 public AuthResponse fmsAuthentication(String jobType) throws Exception {
-				Map<String, String> headers = new HashMap<String,String>();
-				ResponseVO responseVO = null;
-				AuthResponse authResponse = null;
-				Integer fmsId=SourceUtil.getValueBySource("FMS");
-				String resultToken="";
-				Long propertyId= 0L;
-				Date expiryTime = null;
-				ExternalAppProperties externalAppProperties =commonDao.getAuthToken("FMS",fmsId);
-				if(externalAppProperties != null) {
-					resultToken=externalAppProperties.getPropertyValue();
-					propertyId= externalAppProperties.getExternalAppPropertyId();
-					expiryTime= externalAppProperties.getExpiryDateTime();
-				}
-				Date date = new Date(); 
-				if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
-				
+		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
+			Map<String, String> headers = new HashMap<String,String>();
+			ResponseVO responseVO = null;
+			AuthResponse authResponse = new AuthResponse();
+			Integer appId=SourceUtil.getValueBySource("FMS");
+			String appName=SourceUtil.getSourceByValue(appId);
+			String resultToken="";
+			Long propertyId= 0L;
+			Date expiryTime = null;
+			
+			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
+			if(externalAppProperties != null) {
+				resultToken=externalAppProperties.getPropertyValue();
+				propertyId= externalAppProperties.getExternalAppPropertyId();
+				expiryTime= externalAppProperties.getExpiryDateTime();
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
+			}
+			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
@@ -266,8 +269,31 @@ public class CommonController extends ErrorHandlingController {
 						expiryTimeSecs = expiryTimeSecs-3600;
 					}
 					Calendar cal = Calendar.getInstance();
-					cal.add(cal.SECOND, expiryTimeSecs);						
-					commonDao.updateAuthToken("FMS", fmsId,token,propertyId,cal.getTime(),jobType);
+					cal.add(cal.SECOND, expiryTimeSecs);
+					ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+					tokenDetails.setExternalAppPropertyId(propertyId);
+					tokenDetails.setExternalAppName(appName);
+					tokenDetails.setPropertyName("Token");
+					tokenDetails.setPropertyValue(token);
+					tokenDetails.setIsDeleted((byte)0);
+					tokenDetails.setExternalAppID(appId);
+					tokenDetails.setExpiryDateTime(cal.getTime());
+			        tokenDetails.setRequestedBy(jobType);
+			        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+			        if(externalAppProperties != null) {
+			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+				        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        commonDao.updateAuthToken(tokenDetails);
+				      }
+			        }else {
+			        	if(latestDetails!=null) {
+			        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        	commonDao.updateAuthToken(tokenDetails);
+			        	}else {
+			        	tokenDetails.setUpdateCount(1);
+			        	commonDao.updateAuthToken(tokenDetails);
+			        	}
+			        }
 					return authResponse;
 				}
 				}
@@ -281,10 +307,10 @@ public class CommonController extends ErrorHandlingController {
 				throw e;
 			}
 			} else {
-			AuthResponse	authResponse2=new AuthResponse();
-			authResponse2.setAccessToken(resultToken);
-			return authResponse2;
-			}
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
+				authResponse.setAccessToken(resultToken);
+				return authResponse;
+			}			
 		}
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
@@ -794,11 +820,12 @@ public class CommonController extends ErrorHandlingController {
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
-		Integer ipcpId=SourceUtil.getValueBySource("IPCP");
+		Integer appId=SourceUtil.getValueBySource("IPCP");
+		String appName=SourceUtil.getSourceByValue(appId);
 		String resultToken="";
 		Long propertyId= 0L;
 		Date expiryTime = null;
-		ExternalAppProperties externalAppProperties =commonDao.getAuthToken("IPCP",ipcpId);
+		ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
 		if(externalAppProperties != null) {
 			resultToken=externalAppProperties.getPropertyValue();
 			propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -834,8 +861,32 @@ public class CommonController extends ErrorHandlingController {
 							expiryTimeSecs = expiryTimeSecs-3600;
 						}
 						Calendar cal = Calendar.getInstance();
-						cal.add(cal.SECOND, expiryTimeSecs);						
-						commonDao.updateAuthToken("IPCP", ipcpId,token,propertyId,cal.getTime(),requestedBy);
+						cal.add(cal.SECOND, expiryTimeSecs);	
+						ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+						tokenDetails.setExternalAppPropertyId(propertyId);
+						tokenDetails.setExternalAppName(appName);
+						tokenDetails.setPropertyName("Token");
+						tokenDetails.setPropertyValue(token);
+						tokenDetails.setIsDeleted((byte)0);
+						tokenDetails.setExternalAppID(appId);
+						tokenDetails.setExpiryDateTime(cal.getTime());
+				        tokenDetails.setRequestedBy(requestedBy);				       
+				        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+				        if(externalAppProperties != null) {
+				          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+					        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+					        commonDao.updateAuthToken(tokenDetails);
+					      }
+				        }else {
+				        	if(latestDetails!=null) {
+				        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+					        	commonDao.updateAuthToken(tokenDetails);
+				        	}else {
+				        	tokenDetails.setUpdateCount(1);
+				        	commonDao.updateAuthToken(tokenDetails);
+				        	}
+				        }
+				        						
 						return authResponse;
 					}
 				}

@@ -44,7 +44,7 @@ public interface CommonDao {
 
 
 	
-	void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy);
+	void updateAuthToken(ExternalAppProperties tokenDetails);
 	
 	ExternalAppProperties getAuthToken(String appName, Integer appId);
 }

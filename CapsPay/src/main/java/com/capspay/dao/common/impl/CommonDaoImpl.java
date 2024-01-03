@@ -218,18 +218,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		
 	}
   	
-	@Transactional(propagation = Propagation.REQUIRES_NEW,isolation = Isolation.SERIALIZABLE)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateAuthToken(String appName, Integer appId, String token, Long propertyID, Date expiryDateTime, String requestedBy) {
-		ExternalAppProperties tokenDetails=new ExternalAppProperties();			
-		tokenDetails.setExternalAppPropertyId(propertyID);
-		tokenDetails.setExternalAppName(appName);
-		tokenDetails.setPropertyName("Token");
-		tokenDetails.setPropertyValue(token);
-		tokenDetails.setIsDeleted((byte)0);
-		tokenDetails.setExternalAppID(appId);
-		tokenDetails.setExpiryDateTime(expiryDateTime);
-        tokenDetails.setRequestedBy(requestedBy);
+	public void updateAuthToken(ExternalAppProperties tokenDetails) {		
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
 

@@ -40,6 +40,12 @@ public class ExternalAppProperties {
 	@Column(name = "External_App_ID")
 	Integer externalAppID;
 
+	@Column(name = "Expiry_Date_Time")
+	Date expiryDateTime;
+	
+	@Column(name = "Update_Count")
+	Integer updateCount;
+
 	public Integer getExternalAppID() {
 		return externalAppID;
 	}
@@ -96,6 +102,13 @@ public class ExternalAppProperties {
 	public void setUpdatedBy(String updatedBy) {
 		this.updatedBy = updatedBy;
 	}
+    
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
 
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
 	
 }
