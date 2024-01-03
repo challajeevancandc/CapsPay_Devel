@@ -97,6 +97,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.gtn.InvoiceGroupTotals;
@@ -120,6 +121,7 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -289,6 +291,8 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
 	ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
 	
+	@Autowired
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
     
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5155,5 +5159,40 @@ try {
 				 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				 throw e;
 			 }
+		 }
+		 
+		 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST,headers = "Accept=application/json")
+			public @ResponseBody
+			List<Map<String,Object>> getJobTitlesByParams(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
+			 List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
+			 try {
+				 if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
+					 throw new Exception("Invalid request parameters");
+				 }
+				 Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, unionLocalId);
+				 Integer clientId = inputParams.get("clientId");
+				 Integer locationId = inputParams.get("locationId");
+				 String contractType = inputParams.get("contractType") + "";
+				 String unionId = inputParams.get("unionId") + "";
+				 List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
+				 timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
+				 if(timecardOccupationComboDto != null && timecardOccupationComboDto.size()>0) {
+					 timecardOccupationComboDto.stream().forEach(
+							 timecardOccupationComboDto1 -> {
+								 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
+								 jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
+								 jobTitleMap.put("occCode", timecardOccupationComboDto1.getOccupationCode());
+								 response.add(jobTitleMap);
+							 }
+					 );
+				 }
+
+			 } catch (Exception e) {
+				 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
+				 jobTitleMap.put("Message", "Invalid request parameters".equals(e.getMessage()) ? e.getMessage() : "Error while fetching job titles");
+				 response.add(jobTitleMap);
+			 }
+			 return response;
 		 }
 } 
