@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_timecards_new 44809,1476779,null
+--CapsPay.usp_process_payroll_timecards_new 45857,1477130,null
 
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
@@ -1980,7 +1980,7 @@ BEGIN
                t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
                co.Is_Hide_Drive_Time AS isHideDriveTime,
                co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
-               tc.projectLocationID,
+               tc.timecardDetailsprojectLocationId,
                s.Schedule_Id,
                s.Union_Contract_Id,
                tc.timecardTrackingId,
@@ -1996,7 +1996,7 @@ BEGIN
                    )
                    AND tc.projectId = projloc.Project_Id
                    AND projloc.Is_Deleted = 0
-				   AND projloc.Project_Location_Id = tc.projectLocationID
+				   AND projloc.Project_Location_Id = tc.timecardDetailsprojectLocationId
             INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
                 ON projloc.Location_Id = contworkloc.Location_Id
                    AND contworkloc.Is_Deleted = 0
@@ -2052,7 +2052,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN #defaultUnionsfordaylevel def
                 ON tc.unionId = def.unionId
-                   AND def.projectLocationID = tc.projectLocationID
+                   AND def.timecardDetailsprojectLocationId = tc.timecardDetailsprojectLocationId
                    AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.dayScheduleId IS  NULL;
 
@@ -2070,7 +2070,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN #defaultUnionsfordaylevel def
                 ON tc.unionId = def.unionId
-                   AND def.projectLocationID = tc.projectLocationID
+                   AND def.timecardDetailsprojectLocationId = tc.timecardDetailsprojectLocationId
                    AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.dayContractUnionScheduleOccupationId IS NULL;
 
@@ -3084,7 +3084,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    UPPER(tk9value) AS Tk9_Val,
                    UPPER(tk10value) AS Tk10_Val,
                    tc.locationId AS Location_Id,
-                   tc.projectLocationID AS Project_Location_Id,
+                   ISNULL(tc.timecardDetailsprojectLocationId,tc.projectLocationID) AS Project_Location_Id,
                    NULL AS Client_Prod_Job_Num_Id,
                    ISNULL(tc.dayOccupationId,tc.occupationId) AS Occupation_Id,
                    ISNULL(tc.dayContractUnionScheduleOccupationId,tc.contractUnionScheduleOccupationId) AS Schedule_Occupation_Id,
@@ -3231,7 +3231,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tcd.Tk9_Val = UPPER(tk.tk9value),
                 tcd.Tk10_Val = UPPER(tk.tk10value),
                 tcd.Location_Id = tk.locationId,
-                tcd.Project_Location_Id = tk.projectLocationID,
+                tcd.Project_Location_Id = ISNULL(tk.timecardDetailsprojectLocationId,tk.projectLocationID),
                 tcd.Occupation_Id = ISNULL(tk.dayOccupationId,tk.occupationId),
 				tcd.Schedule_Occupation_Id = ISNULL(tk.dayContractUnionScheduleOccupationId,tk.contractUnionScheduleOccupationId),
                 tcd.G_Date = tk.gridDate,
