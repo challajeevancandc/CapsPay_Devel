@@ -3165,7 +3165,7 @@ public class ExternalController extends ErrorHandlingController {
 				PayrollInput payrollInput = new PayrollInput();
 				try {
 					projectDto = encodeClass(ProjectDto.class, projectDto);
-
+	 
 
 					String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "",
 							contactName = "", contactEmail = "", source = projectDto.getSource();
@@ -4985,7 +4985,7 @@ try {
 		 List<Map<String, Object>> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
 			    try {
 				if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
-					throw new Exception("projectId and projectLocationId are required fields "); 
+					throw new Exception("Invalid request parameters");
 				}
 				Map<String,Integer> inputParams= this.projectDao.getProjectInput(projectId, projectLocationId,null);
 				Integer clientId = inputParams.get("clientId");
