@@ -171,7 +171,7 @@ public class CreateOrgServiceV2 {
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization : Create org call to FMS");
-		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
+		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -330,7 +330,7 @@ public class CreateOrgServiceV2 {
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 		
-		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.UPDATE_ORG_URL, input, headers);
+		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
