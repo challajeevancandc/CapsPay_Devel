@@ -247,7 +247,7 @@ public class CommonController extends ErrorHandlingController {
 			}
 			Date date = new Date();
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
-				Thread.sleep(10000);			
+				Thread.sleep(60000);			
 			}
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
