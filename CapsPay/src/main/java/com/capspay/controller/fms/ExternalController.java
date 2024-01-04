@@ -3722,42 +3722,41 @@ public class ExternalController extends ErrorHandlingController {
 				List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
 				return projectEmpolyeeSerach;
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				throw e;
 			}
-			
 		} 
 	 @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST,headers = "Accept=application/json")
 	 List<Map<String, Object>> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
-		    try {
-			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
-				throw new Exception("projectId and projectLocationId are required fields "); 
-			}
-			Map<String,Integer> inputParams= this.projectdao.getProjectInput(projectId, projectLocationId,null);
-			Integer clientId = inputParams.get("clientId");
-			String contractType = inputParams.get("contractType")+""; 
-			Integer locationId = inputParams.get("locationId");
-			List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
-			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
-				if(unionComboDtoList!=null && unionComboDtoList.size()>0){
-					unionComboDtoList.stream().forEach(
-							unionComboDto -> {
-								Map<String, Object> unionMap = new HashMap<String, Object>();
-								unionMap.put("unionId", unionComboDto.getUnionId());
-								unionMap.put("unionDescription", unionComboDto.getDescription());
-								unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
-								unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
-								response.add(unionMap);
-							}
-					);
-				}
-				return response;
-			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;
-			}
-		}
+		 try {
+			 if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0) {
+				 throw new Exception("Invalid request parameters");
+			 }
+			 Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, null);
+			 Integer clientId = inputParams.get("clientId");
+			 String contractType = inputParams.get("contractType") + "";
+			 Integer locationId = inputParams.get("locationId");
+			 List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
+			 List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+			 unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, 0);
+			 if (unionComboDtoList != null && unionComboDtoList.size() > 0) {
+				 unionComboDtoList.stream().forEach(
+						 unionComboDto -> {
+							 Map<String, Object> unionMap = new HashMap<String, Object>();
+							 unionMap.put("unionId", unionComboDto.getUnionId());
+							 unionMap.put("unionDescription", unionComboDto.getDescription());
+							 unionMap.put("unionLocalId", unionComboDto.getUnionLocalId());
+							 unionMap.put("isAllowOtPremium", unionComboDto.getIsAllowOtPremium());
+							 response.add(unionMap);
+						 }
+				 );
+			 }
+			 return response;
+		 } catch (Exception e) {
+			 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			 throw e;
+		 }
+	 }
 	 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<Map<String,Object>> getJobTitlesByParams(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
