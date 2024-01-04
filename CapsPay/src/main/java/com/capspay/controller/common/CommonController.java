@@ -242,6 +242,9 @@ public class CommonController extends ErrorHandlingController {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
 			}
 			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
+				Thread.sleep(10000);			
+			}
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
