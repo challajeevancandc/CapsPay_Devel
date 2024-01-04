@@ -178,7 +178,7 @@ public class CreateOrgServiceV2 {
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization : Create org call to FMS");
-		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
+		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -333,14 +333,14 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 
-		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
+		commonDao.saveScheduleJobLog(paramId,"invp", "Update org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		
-		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.UPDATE_ORG_URL, input, headers);
+		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
