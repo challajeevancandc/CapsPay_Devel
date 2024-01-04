@@ -310,7 +310,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			if(selectedClient && selectedClient.length > 0){
 				formFieldValues.isUseNondiscretionaryPaycodes = selectedClient[0].data.isUseNondiscretionaryPaycodes;
 			}
-			if(!Helper.isUserHasRole("Admin")){
+			else if(!Helper.isUserHasRole("Admin")){
 				formFieldValues.isUseNondiscretionaryPaycodes=1;
 			}
 		}
