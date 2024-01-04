@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_timecards_new 45857,1477130,null
+--CapsPay.usp_process_payroll_timecards_new 45867,1477142,null
 
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
@@ -12,8 +12,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 45949,
-      --  @P_Batch_Id BIGINT = 1477160,
+--DECLARE @P_Payroll_Input_Id BIGINT = 45867,
+     --   @P_Batch_Id BIGINT = 1477142,
      --   @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -3348,7 +3348,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         FROM #maxdatebytc mtc
             JOIN #timecard_expenses_details tce
                 ON  mtc.eorEmployeeId =tce.eorEmployeeId
-				
+
         BEGIN TRY
 
             BEGIN TRANSACTION expenses;
@@ -3431,7 +3431,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    a.projectLocationID AS Project_Location_Id,
                    NULL AS Is_Split,
                    a.occupationId AS Schedule_Occupation_Id,
-                   a.workStatus AS Work_State,
+                   NULL AS Work_State,
                    NULL AS Sort_Order,
                    NULL AS Is_Multiple,
                    NULL AS Is_Usage,
@@ -3468,7 +3468,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 					   e.isdeleted,
 					   tc.timecardHeaderId,
 					   occupationId,
-					   workStatus,
 					   tc.isexpense
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
