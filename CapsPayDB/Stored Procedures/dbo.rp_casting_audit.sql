@@ -237,7 +237,7 @@ AS
 		,Work_Start_Date DATE
 		,Work_End_Date DATE
 		,pay_units Decimal(9,2)
-		,pay_amount Decimal(20,2)
+		,pay_amount Decimal(20,6)
 		,Pay_type VARCHAR(20)
 		,Description VARCHAR(40)
 		,Occupation VARCHAR(255)

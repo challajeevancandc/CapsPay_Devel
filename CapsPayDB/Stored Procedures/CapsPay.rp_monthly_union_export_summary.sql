@@ -508,7 +508,7 @@ AS
            calc_rate                    DECIMAL(20, 6),
            hourly_scale_rate            DECIMAL(20, 6),
            pay_units                    DECIMAL(9, 2),
-           pay_amount                   DECIMAL(9, 2),
+           pay_amount                   DECIMAL(20,6),
            regular_hours                DECIMAL(16, 2),
            regular_earnings             DECIMAL(16, 2),
            overtime_hours               DECIMAL(16, 2),
@@ -762,7 +762,7 @@ AS
            pay_units_total         DECIMAL(18, 2),
            rounded_pay_units_total DECIMAL(18, 2),
            pay_rate                DECIMAL(16, 4),
-           pay_amount              DECIMAL(18, 2),
+           pay_amount              DECIMAL(20,6),
            pay_amount_total        DECIMAL(18, 2),
            eor_employer_number     VARCHAR(100),
            eor_corp_name           VARCHAR(100),
@@ -827,7 +827,7 @@ AS
            fringe_amount          DECIMAL(18, 2),
            rate_group             VARCHAR(100),
            work_start_date        DATETIME,
-           pay_amount             DECIMAL(18, 2),
+           pay_amount             DECIMAL(20,6),
            fringe_effective_date  DATETIME,
            group_effective_date   DATETIME
         )

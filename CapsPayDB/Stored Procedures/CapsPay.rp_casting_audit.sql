@@ -274,7 +274,7 @@ AS
            work_start_date    DATE,
            work_end_date      DATE,
            pay_units          DECIMAL(9, 2),
-           pay_amount         DECIMAL(20, 2),
+           pay_amount         DECIMAL(20, 6),
            pay_type           VARCHAR(20),
            description        VARCHAR(40),
            occupation         VARCHAR(255),

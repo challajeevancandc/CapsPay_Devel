@@ -48,7 +48,7 @@ BEGIN
 	   DECLARE @tempgross TABLE
 		(
 		Eor_Employee_Id	int ,    
-		pay_amount	decimal	(38,2)
+		pay_amount	decimal(20,6)
 		)
 			
 		INSERT INTO @tempgross
