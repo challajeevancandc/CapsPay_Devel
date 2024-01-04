@@ -5416,7 +5416,7 @@ public class ExternalController extends ErrorHandlingController {
 			Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
 			if (isTimecardExists != 0) {
 				timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
-				if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()==null && timecardHeaderDto.getMessageList().isEmpty()) {
+				if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList().isEmpty()) {
 					payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
 					payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
 					payrollInput.setPayrollInputType("ComputeTimecard");
@@ -5429,7 +5429,7 @@ public class ExternalController extends ErrorHandlingController {
 					String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
 					fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
 
-					if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
+					if (!timecardHeaderDto.getMessageList().isEmpty()) {
 						for (MessageDto messages : timecardHeaderDto.getMessageList()) {
 							if(messages.getIsError()==1){
 								String errorMessage = messages.getMessage();
@@ -5475,7 +5475,7 @@ public class ExternalController extends ErrorHandlingController {
 					payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
 					payrollInput.setIsProcessed(1);
 				} else {
-					if(timecardHeaderDto!=null && timecardHeaderDto.getMessageList()!=null && !timecardHeaderDto.getMessageList().isEmpty()) {						 
+					if(timecardHeaderDto!=null && !timecardHeaderDto.getMessageList().isEmpty()) {						 
 						 for (MessageDto messages : timecardHeaderDto.getMessageList()) {						
 								htgErrorMessageList.add(messages.getMessage());
 						 }
