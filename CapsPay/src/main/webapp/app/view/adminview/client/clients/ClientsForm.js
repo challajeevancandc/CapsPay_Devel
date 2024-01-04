@@ -53,6 +53,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'Client Name',
+				selectOnFocus : true,
+			    validator: function(v) {
+					var tn = v.length;
+					var value = v.replace(/[^\x00-\x7F]/g, "");
+		        	return (value.length === tn) ? true : "Client Name Contains non-ASCII Characters.";
+			    },
 				maxWidth : 470,
 				maxLength : 100,
 				allowBlank : false,
