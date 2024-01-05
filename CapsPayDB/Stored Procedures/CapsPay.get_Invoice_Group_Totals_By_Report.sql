@@ -17,26 +17,29 @@ BEGIN
                 SELECT Eor_Id
                 FROM CapsPay.Pr_Invoice_Group
                 WHERE Invoice_Group_Id = @P_Invoice_Group_Id
+				AND Is_Deleted=0
             );
 
 			IF ISNULL(@P_User_Id,0)=0
         SET @P_User_Id = (SELECT Updated_By
 		FROM CapsPay.Pr_Invoice_Group 
 		WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		AND Is_Deleted=0
 		)
 
     DROP TABLE IF EXISTS #getInvoiceGroupTotalsByReport;
 
     SELECT 1 AS gatherTotals
     INTO #getInvoiceGroupTotalsByReport;
-
+	/*
 	DECLARE @invoice_Id BIGINT=
 	(
 	SELECT inv.Invoice_Id
 	 FROM CapsPay.Pr_Invoice inv
 	 WHERE inv.Invoice_Group_Id=@P_Invoice_Group_Id
+	 AND Is_Deleted=0
 	)
-	
+	*/
 
     DROP TABLE IF EXISTS #invoice_group_totals;
     CREATE TABLE #invoice_group_totals
