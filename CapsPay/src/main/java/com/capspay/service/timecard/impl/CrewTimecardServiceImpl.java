@@ -2911,10 +2911,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 		//Validations for timecard Create & Update
 		validationResponses = this.timecardValidations(timecardCreationDto,isUpdateRequest);
-		if (validationResponses != null && !validationResponses.isEmpty() && validationResponses.size() > 0 &&
-				(validationResponses.get(0).get("reimbursmentDetails") != null || validationResponses.get(0).get("timecardDayDetails") != null)){
-			if(validationResponses.get(0).get("Message") == null || "".equals(validationResponses.get(0).get("Message"))){
-				validationResponses.get(0).put("Message", isUpdateRequest == 1  ? "Updating Timecard Failed" : "creating Timecard Failed");
+		if (validationResponses != null && !validationResponses.isEmpty() && validationResponses.size() > 0){
+			if(validationResponses.get(0).get("reimbursmentDetails") != null || validationResponses.get(0).get("timecardDayDetails") != null ||
+					validationResponses.get(0).get("Message") == null || "".equals(validationResponses.get(0).get("Message"))){
+				validationResponses.get(0).put("Message", isUpdateRequest == 1 ? "Updating Timecard Failed" : "creating Timecard Failed");
 			}
 			return validationResponses;
 		}
@@ -2973,54 +2973,34 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
 		Map<String, Object> response = new LinkedHashMap<String, Object>();
 		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
+		List<Map<String, Object>> timecardHeaderResponses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
 		Map<String, Object> clientDetails = new HashMap<String, Object>();
 		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
 		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
-		Integer clientId = null;
 
-		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))) {
+		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
+				|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
+				|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
 			response.put("isSuccess", 0);
-			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-			response.put("message", "Source can not be empty/null");
-			validationResponses.add(response);
-			return validationResponses;
-		}
-		if (CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0) {
-			response.put("isSuccess", 0);
-			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-			response.put("message", "BatchId can not be empty/null");
-			validationResponses.add(response);
-			return validationResponses;
-		}
-		if (CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
-			response.put("isSuccess", 0);
-			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-			response.put("message", "UpdateUser can not be empty/null");
-			validationResponses.add(response);
-			return validationResponses;
-		}
-
-		User user = clientCoordinatorDao.getUserById(timecardCreationDto.getUpdateUser());
-		clientDetails = projectdao.getClientDetailsByProjectId(tcPayrollInput.getTimecards().get(0).getProjectId());
-		if(clientDetails!=null && clientDetails.size()>0)	{
-			clientId = (Integer) clientDetails.get("clientId");
-		}
-		if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-				(CommonUtil.nullCheck(user.getClientId()) > 0 && !CommonUtil.nullCheck(user.getClientId()).equals(CommonUtil.nullCheck(clientId))
-						&& CommonUtil.nullCheck(user.getIsExternalForAllClients()) != 1)) {
-			response.put("isSuccess", 0);
-			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-			response.put("message", "Invalid Credentials");
+			response.put("headerItemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("Message", "Invalid Parameter Request");
 			validationResponses.add(response);
 			return validationResponses;
 		}
 
 		if (tcPayrollInput.getTimecards() == null || !(tcPayrollInput.getTimecards().size() > 0)) {
 			response.put("isSuccess", 0);
-			response.put("headeritemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-			response.put("message", "Timecards can not be empty/null");
+			response.put("headerItemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("Message", "Invalid Timecard");
+			validationResponses.add(response);
+			return validationResponses;
+		}
+		if (userService.isExternalUser(timecardCreationDto.getUpdateUser(), null, tcPayrollInput.getTimecards().get(0).getProjectId()) != 1) {
+			response.put("isSuccess", 0);
+			response.put("headerItemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+			response.put("Message", "Invalid Credentials");
 			validationResponses.add(response);
 			return validationResponses;
 		}
@@ -3028,7 +3008,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
 			if (tc.getTimecardDetails() == null || !(tc.getTimecardDetails().size() > 0)) {
 				response.put("isSuccess", 0);
-				response.put("message", "TimecardDetails can not be empty/null");
+				response.put("Message", "Invalid Timecard Details");
 				validationResponses.add(response);
 				return validationResponses;
 			}
@@ -3058,7 +3038,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					expenseResponses.add(res1);
 				} else {
-					Map<String, Object> res1 = new HashMap<String, Object>();
 					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
 						response.put("Message", p.getDefaultMsgs());
 					}
