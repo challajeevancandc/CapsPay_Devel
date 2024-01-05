@@ -339,7 +339,11 @@ public class BatchController extends ErrorHandlingController {
 		throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 		}
 		return jsonVo;
-	}	
-	
+	}
 
+	@RequestMapping(value = "/batchController/getBatchStatusByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	String getBatchStatusByBatchId(Long batchId) throws Exception {
+		return batchService.getBatchStatusByBatchId(batchId);
+	}
 }

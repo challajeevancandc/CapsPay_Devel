@@ -51,4 +51,5 @@ public interface BatchService {
 
 	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
 
+	public String getBatchStatusByBatchId(Long batchId);
 }

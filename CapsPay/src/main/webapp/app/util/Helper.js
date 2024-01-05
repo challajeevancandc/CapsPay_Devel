@@ -1190,5 +1190,34 @@ checkTimeBefore5pm : function(dt) {
 			failure : function(conn, response, options, eOpts) {
 			}
 		});
+	},
+	getBatchStatusByBatchId : function(batchId){
+		var batchStatus = "";
+		var paramsObject = {
+			batchId : batchId
+		};
+		Ext.Ajax.request({
+			url: 'batchController/getBatchStatusByBatchId',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					batchStatus = response.responseText;
+					return batchStatus;
+				} catch(ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+			}
+		});
+		return batchStatus;
 	}
 });

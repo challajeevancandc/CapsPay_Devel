@@ -599,6 +599,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	openBatchTimeCardDetail : function(view, record, item, index, e, eOpts) {
 		var me = this;
+		if(record.data.batchStatus.toString().toLowerCase() === 'unclaimed') {
+			Helper.showMessage('Information', 'Can not load \'UNCLAIMED\' batches.', null, Ext.MessageBox.INFO);
+			return;
+		}
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var batchNumber = record.get('batchId');
 		headerBatchCombo.setValue(batchNumber);

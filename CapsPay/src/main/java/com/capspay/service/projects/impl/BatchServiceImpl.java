@@ -44,6 +44,9 @@ import com.capspay.utils.SourceUtil;
 import java.util.stream.Collectors;
 import java.text.ParseException;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Service(value = "batchService")
 @Transactional
@@ -710,4 +713,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batchDao.saveOrUpdateBatch(batch);
 	}
 
+	@Override
+	public String getBatchStatusByBatchId(Long batchId){
+		String batchStatus = batchDao.getBatchStatus(batchId);
+		return CommonUtil.nullCheck(batchStatus);
+	}
 }
