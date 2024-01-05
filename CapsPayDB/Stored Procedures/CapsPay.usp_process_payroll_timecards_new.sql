@@ -12,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 37643,
-      --  @P_Batch_Id BIGINT = 1531074,
-      --  @P_User_Id INT;
+DECLARE @P_Payroll_Input_Id BIGINT = 37654,
+        @P_Batch_Id BIGINT = 1477224,
+        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -3498,15 +3498,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                       AND ISNULL(e.expenseRate, 0) != 0
             ) AS a;
 		
-			UPDATE e
-			SET e.timecardExpenseId = tce.Timecard_Expense_Id
-			FROM #earnings e
-			JOIN CapsPay.Tc_Expense tce
-			ON e.timecardHeaderId = tce.Timecard_Header_Id
-			WHERE tce.Is_Deleted = 0
-		
-
-            UPDATE tce
+			UPDATE tce
             SET tce.Expense_Definition_Id = a.expenseId,
                 tce.Timecard_Header_Id = a.timecardHeaderId,
                 tce.Tk1_Val = UPPER(a.expenseAcct),
@@ -3526,6 +3518,12 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             WHERE a.timecardExpenseId IS NOT NULL
                   AND tce.Is_Deleted = 0;
 
+			UPDATE e
+			SET e.timecardExpenseId = tce.Timecard_Expense_Id
+			FROM #earnings e
+			JOIN CapsPay.Tc_Expense tce
+			ON e.timecardHeaderId = tce.Timecard_Header_Id
+			WHERE tce.Is_Deleted = 0		          
             COMMIT TRANSACTION expenses;
         END TRY
         BEGIN CATCH
