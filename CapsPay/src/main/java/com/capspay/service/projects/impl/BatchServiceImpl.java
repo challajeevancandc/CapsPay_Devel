@@ -43,6 +43,9 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 
 @Service(value = "batchService")
@@ -713,4 +716,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batchDao.saveOrUpdateBatch(batch);
 	}
 
+	@Override
+	public String getBatchStatusByBatchId(Long batchId){
+		String batchStatus = batchDao.getBatchStatus(batchId);
+		return CommonUtil.nullCheck(batchStatus);
+	}
 }
