@@ -10,6 +10,10 @@ CREATE PROCEDURE CapsPay.usp_process_delete_payroll_timecards
     @P_User_Id INT
 )
 AS
+--DECLARE
+--    @P_Payroll_Input_Id BIGINT=37636,
+--    @P_Batch_Id BIGINT=1531069,
+--    @P_User_Id INT
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -37,9 +41,7 @@ BEGIN
             updateUser VARCHAR(200) '$.updateUser'
         );
 
-    IF OBJECT_ID('tempdb..#timecard_details') IS NOT NULL
-        DROP TABLE #timecard_details;
-
+    DROP TABLE IF EXISTS #timecard_details;
     CREATE TABLE #timecard_details
     (
         id INT IDENTITY(1, 1),
@@ -135,17 +137,16 @@ BEGIN
             timecardDetailsTimecardDayId INT '$.timecardDayId',
             timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
             timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardDetailsGridDate VARCHAR(50) '$.gridDate'
+            timecardDetailsGridDate VARCHAR(100) '$.gridDate'
         );
 
 
     DROP TABLE IF EXISTS #timecard_expenses_details;
-
     CREATE TABLE #timecard_expenses_details
     (
         id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
-        timecardExpenseId VARCHAR(20) NULL,
+        timecardExpenseId BIGINT NULL,
         timecardexpenseIsDeleted BIT NOT NULL
             DEFAULT ((0)),
     );
@@ -174,7 +175,7 @@ BEGIN
         OPENJSON(expenses)
         WITH
         (
-            timecardExpenseId VARCHAR(3) '$.timecardExpenseId'
+            timecardExpenseId VARCHAR(100) '$.timecardExpenseId'
         );
 
 

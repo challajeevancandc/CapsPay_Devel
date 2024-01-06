@@ -671,6 +671,14 @@ Ext.define('CapsPay.view.header.HeaderController', {
 
 	loadClientAndProject : function(field) {
 		var me = this;
+		var regExp = /^\.?\d+$/;
+		if (regExp.test(field.getRawValue().trim())) {
+			var batchStatus = Helper.getBatchStatusByBatchId(field.getRawValue().trim());
+			if (batchStatus.toLowerCase() === 'unclaimed') {
+				Helper.showMessage('Information', 'Can not load \'UNCLAIMED\' batches.', null, Ext.MessageBox.INFO);
+				return;
+			}
+		}
 		// store reset batch id
 		localStorage.setItem('batchId', '0');
 		// add code here on enter button click
@@ -680,7 +688,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getRawValue()));
 		// check for valid batch number
 		if (recordIndex < 0) {
-			var regExp = /^\.?\d+$/;
 			if (!regExp.test(batchCombo.getRawValue().trim())) {
 				Helper.showMessage('Information', 'Please enter valid batch number', null, Ext.MessageBox.INFO);
 				batchCombo.setValue('');
@@ -700,7 +707,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		}
 	},
 
-	onBatchEnter : function(field, e) {
+	onBatchEnter: function (field, e) {
 		var me = this;
 		if (e.getKey() == e.ENTER) {
 			if (!Helper.isClientUser()) {
@@ -720,7 +727,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			 * if (recordIndex >= 0) { if(!Helper.getIsAdminApp()) { me.openTimecardScreen(); }
 			 * 
 			 *  } else { me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0); }
-			 */}
+			 */
+		}
 	},
 
 	onBatchChange : function() {

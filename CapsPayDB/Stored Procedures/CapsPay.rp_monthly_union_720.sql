@@ -546,7 +546,7 @@ AS
            occ_description     VARCHAR(50),
            pay_units           DECIMAL(18, 2),
            pay_rate            DECIMAL(18, 2),
-           pay_amount          DECIMAL(18, 2),
+           pay_amount          DECIMAL(20,6),
            eor_employer_number VARCHAR(50),
            eor_corp_name       VARCHAR(50)
         )
@@ -559,7 +559,7 @@ AS
            aggregate4           VARCHAR(100),
            idproject_employee   BIGINT,
            idscheduleoccupation VARCHAR(100),
-           pay_amount           DECIMAL(18, 2)
+           pay_amount           DECIMAL(20,6)
         )
 
       CREATE TABLE #tDeductions
@@ -724,7 +724,7 @@ AS
            calc_rate                    DECIMAL(20, 6),
            hourly_scale_rate            DECIMAL(20, 6),
            pay_units                    DECIMAL(18, 2),
-           pay_amount                   DECIMAL(18, 2),
+           pay_amount                   DECIMAL(20,6),
            regular_hours                DECIMAL(16, 2),
            regular_earnings             DECIMAL(16, 2),
            overtime_hours               DECIMAL(16, 2),

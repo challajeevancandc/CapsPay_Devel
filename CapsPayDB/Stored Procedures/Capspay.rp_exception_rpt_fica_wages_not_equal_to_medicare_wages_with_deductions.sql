@@ -149,7 +149,7 @@ BEGIN
 		Citizen_Status	varchar	(13	),     	     
 		resident_state	varchar	(20	),     	     
 		eor_employee_id	   INT ,
-		pay_amount	decimal	(38 ,2)    
+		pay_amount	decimal	(20 ,6)    
 	  )
 
 	  INSERT INTO @tempgross

@@ -246,6 +246,9 @@ public class CommonController extends ErrorHandlingController {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
 			}
 			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
+				Thread.sleep(60000);			
+			}
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
@@ -713,7 +716,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		commonDao.saveScheduleJobLog(params, jobType, "createOrganization : Create org call to FMS");
-		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
+		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

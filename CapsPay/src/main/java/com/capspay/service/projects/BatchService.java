@@ -50,4 +50,6 @@ public interface BatchService {
 	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
 
 	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
+
+	public String getBatchStatusByBatchId(Long batchId);
 }
