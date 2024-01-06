@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Hg_State_Min_Call]
 (
-[State_Min_Call_Id] [smallint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[State_Min_Call_Id] [smallint] NOT NULL IDENTITY(241, 1) NOT FOR REPLICATION,
 [Union_Local_Id] [int] NOT NULL,
 [State_Code] [varchar] (2)  NOT NULL,
 [Location_Id] [smallint] NULL,
