@@ -8,8 +8,8 @@ CREATE TABLE CapsPay.Tc_Tax_Override
         DEFAULT ((0)),
     Created_By INT,
     Calculated_Tax DECIMAL(18, 2),
-    [Valid_From] [datetime2] GENERATED ALWAYS AS ROW START NOT NULL DEFAULT ('1900-01-01 00:00:00.0000000'),
-    [Valid_To] [datetime2] GENERATED ALWAYS AS ROW END NOT NULL DEFAULT ('9999-12-31 23:59:59.9999999'),
+    [Valid_From] [datetime2] NOT NULL,
+    [Valid_To] [datetime2] NOT NULL,
     PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To),
         CONSTRAINT PK_Tc_Tax_Override
         PRIMARY KEY CLUSTERED ([Tc_Tax_Override_id] ASC)
