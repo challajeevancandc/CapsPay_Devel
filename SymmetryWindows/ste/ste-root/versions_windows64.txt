@@ -1,4 +1,4 @@
-STE Version: 2.80.9.0-2024-R1b
+STE Version: 2.82.1.0-2024-R1d
 .NET Assemblies: 1.38.0.0
 checks.dll: 1.1.1
 cjson.dll: 2.1.1
@@ -22,7 +22,7 @@ socket.lua: 1.0.0
 sqlite.dll: 3.37.0
 ssl.dll: 1.2.1
 ssl.lua: 1.0.0+4
-ste.dll: 1.33.0
+ste.dll: 1.34.0
 ste.jar: 1.38.0
 stefile.lua: 1.0.1
 url.lua: 1.0.0
