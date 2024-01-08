@@ -90,9 +90,6 @@ BEGIN
         DROP TABLE IF EXISTS #HandlingFees;
         SELECT  Tax.Timecard_Header_Id,
                Tax.Work_Date,
-			   cfty.Fee_Type_Id,tch.Batch_Id,
-			   cfty.Rate,
-			   cfty.Rate_Type,
 			   SUM(ISNULL(Tax.Amount,0)) AS amount,
 			   SUM(ISNULL(Tax.Amount_Billed_On,0)) AS billed_on
         INTO #HandlingFees
@@ -289,6 +286,7 @@ FROM
     BEGIN CATCH
         THROW;
     END CATCH;
+	
 END;
  
 GO
