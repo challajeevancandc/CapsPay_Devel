@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---CapsPay.usp_process_payroll_Validation_timecards  44924, 1476846,null
+--CapsPay.usp_process_payroll_Validation_timecards 37792,1531154,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 46434,
---   @P_Batch_Id BIGINT = 1477224,
---   @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 46674,
+-- @P_Batch_Id BIGINT = 1476635,
+-- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -78,7 +78,14 @@ BEGIN
         timecardDetailsprojectLocationId INT,
         clientId INT,
         dayOccupationCode VARCHAR(250),
-        dayJobTitle VARCHAR(500) NULL
+        dayJobTitle VARCHAR(500) NULL,
+        timeIn DECIMAL(4, 2) NULL,
+        timeOut DECIMAL(4, 2) NULL,
+        meal1TimeOut DECIMAL(4, 2) NULL,
+        meal1TimeIn DECIMAL(4, 2) NULL,
+        meal2TimeOut DECIMAL(4, 2) NULL,
+        meal2TimeIn DECIMAL(4, 2) NULL,
+        tk1value VARCHAR(15)
     );
 
     INSERT INTO #timecard_details_gross
@@ -105,7 +112,14 @@ BEGIN
         timecardDetailsprojectLocationId,
         clientId,
         dayOccupationCode,
-        dayJobTitle
+        dayJobTitle,
+        timeIn,
+        timeOut,
+        meal1TimeOut,
+        meal1TimeIn,
+        meal2TimeOut,
+        meal2TimeIn,
+        tk1value
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -142,7 +156,14 @@ BEGIN
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
-           dayJobTitle
+           dayJobTitle,
+           timecardDetailsTimeIn AS timeIn,
+           timecardDetailsTimeOut AS [timeOut],
+           timecardDetailsMeal1TimeOut AS meal1TimeOut,
+           timecardDetailsMeal1TimeIn AS meal1TimeIn,
+           timecardDetailsMeal2TimeOut AS meal2TimeOut,
+           timecardDetailsMeal2TimeIn AS meal2TimeIn,
+           tk1value
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -205,7 +226,14 @@ BEGIN
             timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
             timecardDetailsGridDate VARCHAR(50) '$.gridDate',
             timecardDetailsprojectLocationId INT '$.projectLocationId',
-            timecardDetailsOccupation NVARCHAR(MAX) '$.occupation' AS JSON
+            timecardDetailsOccupation NVARCHAR(MAX) '$.occupation' AS JSON,
+            timecardDetailsTimeIn DECIMAL(18, 2) '$.timeIn',
+            timecardDetailsMeal1TimeOut DECIMAL(18, 2) '$.meal1TimeOut',
+            timecardDetailsMeal1TimeIn DECIMAL(18, 2) '$.meal1TimeIn',
+            timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
+            timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
+            timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
+            tk1value VARCHAR(50) '$.tk1Value'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -231,7 +259,8 @@ BEGIN
         expenseMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
         expenseQuantity DECIMAL(32, 6) NULL,
-        expenseRate DECIMAL(32, 6) NULL
+        expenseRate DECIMAL(32, 6) NULL,
+        tk1value VARCHAR(15)
     );
 
     INSERT INTO #timecard_expenses_details_gross
@@ -243,7 +272,8 @@ BEGIN
         timecardExpenseTrackingId,
         expenseDate,
         expenseQuantity,
-        expenseRate
+        expenseRate,
+        tk1value
     )
     SELECT 'Timecard Expenses' AS sourceTable,
            eorEmployeeId,
@@ -252,7 +282,8 @@ BEGIN
            timecardExpenseTrackingId,
            expenseDate,
            expenseQuantity,
-           expenseRate
+           expenseRate,
+           tk1value
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -281,7 +312,8 @@ BEGIN
             timecardExpenseDefId VARCHAR(20) '$.expenseDefId',
             expenseDate DATE '$.expenseDate',
             expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
-            expenseRate DECIMAL(32, 6) '$.expenseRate'
+            expenseRate DECIMAL(32, 6) '$.expenseRate',
+            tk1value VARCHAR(20) '$.expenseTK1'
         );
 
     DROP TABLE IF EXISTS #timecardheader;
@@ -327,7 +359,14 @@ BEGIN
            timecardDetailsprojectLocationId,
            dayOccupationCode,
            dayJobTitle,
-           unionId
+           unionId,
+           timeIn,
+           timeOut,
+           meal1TimeOut,
+           meal1TimeIn,
+           meal2TimeOut,
+           meal2TimeIn,
+           tk1value
     INTO #timecardday
     FROM #timecard_details_gross;
 
@@ -455,7 +494,11 @@ BEGIN
 
     IF EXISTS
     (
-        SELECT 1
+        SELECT dayOccupationCode
+        FROM #timecardday
+        WHERE ISNULL(dayOccupationCode, '') != ''
+        UNION ALL
+        SELECT dayJobTitle
         FROM #timecardday
         WHERE ISNULL(dayJobTitle, '') != ''
     )
@@ -682,7 +725,89 @@ BEGIN
     FROM #timecardday tc
     WHERE ISNULL(tc.timecardDetailsGridDate, '') = '';
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid TIMEIN/TIMEOUT')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.timeIn, 0) != 0
+          AND ISNULL(tc.timeOut, 0) != 0
+          AND (tc.timeOut < tc.timeIn);
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES ')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.meal1TimeIn, 0) != 0
+          AND ISNULL(tc.meal1TimeOut, 0) != 0
+          AND (tc.meal1TimeIn < tc.meal1TimeOut);
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES ')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.meal2TimeIn, 0) != 0
+          AND ISNULL(tc.meal2TimeOut, 0) != 0
+          AND (tc.meal2TimeIn < tc.meal2TimeOut);
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Tk1value')
+    FROM #timecardday tc
+    WHERE ISNULL(tk1value, 0) = 0
+          AND EXISTS
+    (
+        SELECT 1
+        FROM #timecardday tcd
+            JOIN #timecardheader tch
+                ON tch.projectId = tcd.projectId
+            INNER JOIN CapsPay.Cl_Project proj
+                ON tch.projectId = proj.Project_Id
+                   AND proj.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Client cl
+                ON proj.Client_Id = cl.Client_Id
+                   AND cl.Is_Deleted = 0
+            LEFT JOIN CapsPay.Su_Tracking_Key_Set tks
+                ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
+                   AND tks.Is_Deleted = 0
+        WHERE (
+                  tks.Is_Tk1_Req = 1
+                  OR tks.Is_Tk2_Req = 1
+                  OR tks.Is_Tk3_Req = 1
+              )
+    );
+
     --updating timecard expenses--
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'Invalid Tk1value')
+    FROM #timecard_expenses_details_gross tc
+    WHERE ISNULL(tk1value, 0) = 0
+          AND EXISTS
+    (
+        SELECT 1
+        FROM #timecardday tcd
+            JOIN #timecardheader tch
+                ON tch.projectId = tcd.projectId
+            INNER JOIN CapsPay.Cl_Project proj
+                ON tch.projectId = proj.Project_Id
+                   AND proj.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Client cl
+                ON proj.Client_Id = cl.Client_Id
+                   AND cl.Is_Deleted = 0
+            LEFT JOIN CapsPay.Su_Tracking_Key_Set tks
+                ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
+                   AND tks.Is_Deleted = 0
+        WHERE (
+                  tks.Is_Tk1_Req = 1
+                  OR tks.Is_Tk2_Req = 1
+                  OR tks.Is_Tk3_Req = 1
+              )
+    );
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
@@ -808,7 +933,6 @@ BEGIN
                timecardHeaderId,
                isValidationFailed
         FROM #result;
-
 
 END;
 
