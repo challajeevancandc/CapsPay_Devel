@@ -72,6 +72,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.hpsf.GUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -5568,5 +5569,45 @@ public class ExternalController extends ErrorHandlingController {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
+	}
+
+	@RequestMapping(value = "/externalController/getBEAReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getBEAReportRefId(Integer batchId) throws Exception {
+		Map<String, Object> response = new HashMap<String, Object>();
+		try {
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+			response.put("isSuccess", 1);
+			response.put("BEAReportRefId", UUID.randomUUID());
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
+
+	@RequestMapping(value = "/externalController/getTCReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getTCReportRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
+		Map<String, Object> response = new HashMap<String, Object>();
+		try {
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+			if (CommonUtil.nullCheck(timecardHeaderId) == 0) {
+				response.put("batchPayrollReportRefId", UUID.randomUUID());
+			} else {
+				response.put("timecardReportRefId", UUID.randomUUID());
+			}
+			response.put("isSuccess", 1);
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
 	}
 } 
