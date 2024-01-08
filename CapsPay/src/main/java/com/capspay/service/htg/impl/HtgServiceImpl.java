@@ -2190,7 +2190,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if(tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
 				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
 					  currentTime = runningTime.subtract(excess);
 					}else {					  
@@ -2209,7 +2209,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if(tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
 				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
 					  currentTime = runningTime.subtract(excess);
 					}else {					  
@@ -2228,7 +2228,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if(tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
+					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
 				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
 					  currentTime = runningTime.subtract(excess);
 					}else {					  
