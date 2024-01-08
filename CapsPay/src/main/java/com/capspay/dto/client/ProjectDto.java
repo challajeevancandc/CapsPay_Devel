@@ -163,11 +163,12 @@ public class ProjectDto implements Serializable {
 	private Integer ipcpAssessmentType;
 	private Integer isFMSRequest=0;
 	private String source;
+	private Long lastPayrollInputId;
 	
 	private List<CoordinatorDto> projectCoordinatorList;
 	private List<LocationDto> projectLocationList;
 	private Integer eorId;
-
+	private String  estimatedWrapDate;
 
 	private Integer isUseNondiscretionaryPaycodes=1;
 
@@ -1306,5 +1307,21 @@ public class ProjectDto implements Serializable {
 
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
+
+	public String getEstimatedWrapDate() {
+		return estimatedWrapDate;
+	}
+
+	public void setEstimatedWrapDate(String estimatedWrapDate) {
+		this.estimatedWrapDate = estimatedWrapDate;
 	}
 }
