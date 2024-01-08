@@ -73,6 +73,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.hpsf.GUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -5602,160 +5603,46 @@ public class ExternalController extends ErrorHandlingController {
         return responseWorkZoneList;
     }
 
-    @RequestMapping(value = "/externalController/getBEARFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
-    @ResponseBody
-    public Map<String, Object> getBEARFileRefId(@RequestBody Map<String, Object> params) throws Exception {
-        Map<String, Object> response = new HashMap<String, Object>();
-        try {
-            getReportsParams[] valEnums = getReportsParams.values();
-            Set<String> vals = params.keySet();
-            for (String val : vals) {
-                Boolean match = false;
-                for (getReportsParams valEnum : valEnums) {
-                    if (valEnum.toString().equals(val)) {
-                        match = true;
-                        break;
-                    }
-                }
-                if (!match) {
-                    throw CommonUtil.invalidParams;
-                }
-            }
-            String path = "";
-            String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
-            String bucketName = environment.getProperty("S3_BUCKET_NAME");
-            Long batchId = 0l;
-            String source = "";
-            Integer updateUser = 0;
-            Integer projectId = 0;
-            Integer eorId = 0;
-            try {
-                batchId = Long.valueOf(params.get(getReportsParams.batchId.toString()).toString());
-                updateUser = (Integer) params.get(getReportsParams.updateUser.toString());
-                source = params.get(getReportsParams.source.toString()).toString();
-            } catch (Exception e) {
-                throw CommonUtil.invalidParams;
-            }
-            Map<String, Object> requestParams = new LinkedHashMap<>();
 
-            if (CommonUtil.nullCheck(batchId) == 0) {
-                throw CommonUtil.invalidParams;
-            }
-            Map<String, Object> projectDetails = projectDao.getProjectDetailsByBatchId(batchId);
-            if (projectDetails != null && projectDetails.size() > 0) {
-                projectId = (Integer) projectDetails.get("projectId");
-                eorId = (Integer) projectDetails.get("eorId");
-            }
-            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+	@RequestMapping(value = "/externalController/getBEAReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getBEAReportRefId(Integer batchId) throws Exception {
+		Map<String, Object> response = new HashMap<String, Object>();
+		try {
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+			response.put("isSuccess", 1);
+			response.put("BEAReportRefId", UUID.randomUUID());
 
-            Map<String, String> results = timecardController.batchEntryAuditReport(batchId.toString(), updateUser.toString(), eorId, projectId);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
-            path = report.getPath();
-            reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
-            if (s3ResponseMap != null) {
-                Map<String, String> s3Response = s3ResponseMap.getBody();
-                if (s3Response != null) {
-                    if ("".equals(s3Response.get("errorMessage"))) {
-                        response.put("isSuccess", 1);
-                        response.put("FileRefId", s3Response.get("fileKey"));
-                        response.put("versionId", s3Response.get("versionId"));
-                        response.put("bucketName", bucketName);
-                    } else {
-                        response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
-                    }
-                }
-            }
+	@RequestMapping(value = "/externalController/getTCReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getTCReportRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
+		Map<String, Object> response = new HashMap<String, Object>();
+		try {
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+			if (CommonUtil.nullCheck(timecardHeaderId) == 0) {
+				response.put("batchPayrollReportRefId", UUID.randomUUID());
+			} else {
+				response.put("timecardReportRefId", UUID.randomUUID());
+			}
+			response.put("isSuccess", 1);
 
-        } catch (Exception e) {
-            response.put("isSuccess", 0);
-            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }
-        return response;
-    }
-
-    @RequestMapping(value = "/externalController/getTCRFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
-    @ResponseBody
-    public Map<String, Object> getTCRFileRefId(@RequestBody Map<String, Object> params) throws Exception {
-        Map<String, Object> response = new LinkedHashMap<String, Object>();
-        try {
-            getReportsParams[] valEnums = getReportsParams.values();
-            Set<String> vals = params.keySet();
-            for (String val : vals) {
-                Boolean match = false;
-                for (getReportsParams valEnum : valEnums) {
-                    if (valEnum.toString().equals(val)) {
-                        match = true;
-                        break;
-                    }
-                }
-                if (!match) {
-                    throw CommonUtil.invalidParams;
-                }
-            }
-            String path = "";
-            String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
-            String bucketName = environment.getProperty("S3_BUCKET_NAME");
-            Long batchId;
-            List<Long> timecardHeaderIds = new ArrayList<Long>();
-            String source;
-            Integer updateUser;
-            try {
-                if (params.get(getReportsParams.timecardHeaderIds.toString()) != null) {
-                    timecardHeaderIds = (List<Long>) params.get(getReportsParams.timecardHeaderIds.toString());
-                }
-                batchId = Long.valueOf(params.get(getReportsParams.batchId.toString()).toString());
-                updateUser = (Integer) params.get(getReportsParams.updateUser.toString());
-                source = params.get(getReportsParams.source.toString()).toString();
-            } catch (Exception e) {
-                throw CommonUtil.invalidParams;
-            }
-            Map<String, String> requestParams = new LinkedHashMap<>();
-
-            if (CommonUtil.nullCheck(batchId) == 0) {
-                throw CommonUtil.invalidParams;
-            }
-
-            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
-
-            requestParams.put("batch_key", batchId.toString());
-            requestParams.put("header_key", timecardHeaderIds.isEmpty() ? null : timecardHeaderIds.toString());
-            requestParams.put("only_flagged", "0");
-            requestParams.put("only_having_notes", "0");
-            requestParams.put("reportName", ApplicationConstants.tcReportName);
-            Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
-            path = report.getPath();
-            reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
-            if (s3ResponseMap != null) {
-                Map<String, String> s3Response = s3ResponseMap.getBody();
-                if (s3Response != null) {
-                    if ("".equals(s3Response.get("errorMessage"))) {
-                        response.put("isSuccess", 1);
-                        response.put("FileRefId", s3Response.get("fileKey"));
-                        response.put("versionId", s3Response.get("versionId"));
-                        response.put("bucketName", bucketName);
-                    } else {
-                        response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
-                    }
-                }
-            }
-        } catch (Exception e) {
-            response.put("isSuccess", 0);
-            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }
-        return response;
-    }
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 
     private void validateInputParams(Map<String, Object> params, Enum[] validParams) throws Exception {
         // Validate the required fields in the input JSON
