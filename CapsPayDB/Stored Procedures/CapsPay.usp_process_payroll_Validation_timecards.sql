@@ -12,8 +12,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 AS
 --CapsPay.usp_process_payroll_Validation_timecards 37792,1531154,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 46674,
--- @P_Batch_Id BIGINT = 1476635,
+--DECLARE @P_Payroll_Input_Id BIGINT = 37918,
+-- @P_Batch_Id BIGINT = 1477002,
 -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -393,7 +393,7 @@ BEGIN
     FROM #timecardheader
     WHERE ISNULL(projectLocationID, 0) != 0;
 
-    --updating timecard header--
+   --updating timecard header--
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -572,16 +572,14 @@ BEGIN
                                            'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
                                        )
         FROM #timecardday tc
-        WHERE EXISTS
-        (
-            SELECT 1
-            FROM #timecardunionday tc
-                LEFT JOIN #unionvalidationday union_val
-                    ON union_val.jobtitle != tc.dayJobTitle
-                       AND union_val.unionId != tc.unionId
-            WHERE union_val.jobtitle IS NULL
-                  AND union_val.unionId IS NULL
-        );
+        WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM #timecardunion tc
+             JOIN #unionvalidation union_val
+                ON union_val.jobtitle = tc.dayJobTitle
+                   AND union_val.unionId = tc.unionId
+    );
     END;
 
     DROP TABLE IF EXISTS #timecardunion;
@@ -601,15 +599,13 @@ BEGIN
                                  'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
                              )
     FROM #timecardheader tc
-    WHERE EXISTS
+    WHERE NOT EXISTS
     (
         SELECT 1
         FROM #timecardunion tc
-            LEFT JOIN #unionvalidation union_val
-                ON union_val.jobtitle != tc.jobtitle
-                   AND union_val.unionId != tc.unionId
-        WHERE union_val.jobtitle IS NULL
-              AND union_val.unionId IS NULL
+             JOIN #unionvalidation union_val
+                ON union_val.jobtitle = tc.jobtitle
+                   AND union_val.unionId = tc.unionId
     );
 
     UPDATE tc
@@ -708,7 +704,7 @@ BEGIN
     WHERE ISNULL(tc.unionLocalId, 0) = 0
           AND ISNULL(unionId, '') = '';
 
-    --updating timecard day--
+   -- updating timecard day--
 
     UPDATE tc
     SET isValidationFailed = 1,
