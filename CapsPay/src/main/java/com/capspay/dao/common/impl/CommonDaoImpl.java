@@ -223,7 +223,27 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public void updateAuthToken(ExternalAppProperties tokenDetails) {		
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
-
+	
+	@Override
+	public void updateAuthToken(String appName,Integer appId,Integer extPropertyId,String token,String requestedBy,Integer hours) {
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("appId", appId);
+		params.put("extPropertyId", extPropertyId);
+		params.put("token", token);
+		params.put("requestedBy", requestedBy);
+		params.put("hours", hours);	
+		sessionTemplate.update("timecardSqlMap.updateFMSAuthToken",params);
+		}
+	
+	@Override
+	public Map<String,Object> getAuthToken(Integer appId,String appName){
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("appId", appId);
+		return sessionTemplate.selectOne("timecardSqlMap.getValidToken",params);		
+	}
+	
 	@Override
 	public ExternalAppProperties getAuthToken(String appName, Integer appId) {
 		ExternalAppProperties tokenDetails=new ExternalAppProperties();
