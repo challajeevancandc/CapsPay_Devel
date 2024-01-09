@@ -1709,7 +1709,7 @@ public class ExternalController extends ErrorHandlingController {
                                                 ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()+onBoardingDDDataDto3.getEmployeeTypeId()).addAll(onBoardingDDDtoList);
                                             }
                                             if (onBoardingDDDataDto3.getIsDDSkipped() == 1) {
-                                                testSSN.add(onBoardingDDDataDto3.getSsn());
+                                                testSSN.add(onBoardingDDDataDto3.getSsn()+onBoardingDDDataDto3.getEmployeeTypeId());
                                                 batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus() + ":" + " | " + "SSN : " + onBoardingDDDataDto3.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
                                             } else if (onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
                                                 batchDao.saveFileReviewLog(fileInputId, "DD Review Required :" + " | " + "SSN : " + onBoardingDDDataDto3.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
