@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="w9_review_log_subreport" pageWidth="769" pageHeight="1155" columnWidth="769" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
-	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.zoom" value="1.771561000000001"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
@@ -30,7 +30,7 @@
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Direct Deposit Review Details]]></text>
+				<text><![CDATA[Loanout Corp Review Details]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="85aea42d-34d1-4bd4-871f-06b958e6f581" x="113" y="33" width="152" height="12"/>
