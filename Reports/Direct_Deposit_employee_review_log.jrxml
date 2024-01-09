@@ -31,7 +31,7 @@
 				<text><![CDATA[Skipped Employees]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="206" y="13" width="470" height="20"/>
+				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="206" y="13" width="363" height="20"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
@@ -45,14 +45,14 @@
 				<text><![CDATA[Successfully Ingested]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a18b950d-0fa2-4207-9af9-fe5e47a8697c" x="50" y="33" width="131" height="12"/>
+				<reportElement uuid="a18b950d-0fa2-4207-9af9-fe5e47a8697c" x="40" y="33" width="131" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[No Of Employees]]></text>
 			</staticText>
 			<line>
-				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="50" y="45" width="530" height="1"/>
+				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="40" y="45" width="540" height="1"/>
 			</line>
 			<staticText>
 				<reportElement uuid="158feac2-bd39-4d5a-b5df-7f88a64e6a5d" x="448" y="33" width="110" height="12"/>
@@ -67,7 +67,7 @@
 	<detail>
 		<band height="14">
 			<textField>
-				<reportElement uuid="1ba8aafa-c51d-4cb0-b6d6-5953e90c2f14" x="50" y="1" width="131" height="12"/>
+				<reportElement uuid="1ba8aafa-c51d-4cb0-b6d6-5953e90c2f14" x="40" y="1" width="141" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -88,7 +88,7 @@
 				<textFieldExpression><![CDATA[$F{skipped_Employees}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="77091007-2541-449d-89cf-d8ede24b86f5" x="50" y="13" width="530" height="1"/>
+				<reportElement uuid="77091007-2541-449d-89cf-d8ede24b86f5" x="40" y="13" width="540" height="1"/>
 			</line>
 			<textField>
 				<reportElement uuid="5ac4a1de-25b0-4ee2-b986-bdbbfff76299" x="448" y="0" width="110" height="12"/>

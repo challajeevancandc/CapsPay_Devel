@@ -20,7 +20,7 @@
 		<band splitType="Stretch"/>
 	</background>
 	<pageHeader>
-		<band height="49" splitType="Stretch">
+		<band height="50" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="206" y="13" width="330" height="20"/>
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
@@ -29,7 +29,7 @@
 				<text><![CDATA[Direct Deposit Review Details]]></text>
 			</staticText>
 			<line>
-				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="50" y="48" width="530" height="1"/>
+				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="40" y="47" width="540" height="1"/>
 			</line>
 			<staticText>
 				<reportElement uuid="bf1504ae-3e75-4dc4-b2ed-3a4844af90f5" x="206" y="34" width="80" height="12"/>
@@ -48,7 +48,7 @@
 				<text><![CDATA[Comments]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="798f332c-a056-488e-98e2-fa741151eda5" x="50" y="34" width="75" height="12"/>
+				<reportElement uuid="798f332c-a056-488e-98e2-fa741151eda5" x="40" y="34" width="75" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph leftIndent="2"/>
@@ -56,7 +56,7 @@
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b7a85ef4-86ce-466b-9d91-138e4e678346" x="125" y="34" width="77" height="12"/>
+				<reportElement uuid="b7a85ef4-86ce-466b-9d91-138e4e678346" x="115" y="34" width="87" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -67,12 +67,12 @@
 	<detail>
 		<band height="13">
 			<frame>
-				<reportElement uuid="23cde555-e44b-486e-bcf8-de720e15f994" stretchType="RelativeToBandHeight" mode="Opaque" x="50" y="1" width="530" height="12" isRemoveLineWhenBlank="true" backcolor="#E0E0E0">
+				<reportElement uuid="23cde555-e44b-486e-bcf8-de720e15f994" stretchType="RelativeToBandHeight" mode="Opaque" x="40" y="1" width="540" height="12" isRemoveLineWhenBlank="true" backcolor="#E0E0E0">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{REPORT_COUNT} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 			</frame>
 			<textField>
-				<reportElement uuid="d8ec6272-3c87-46fb-9a81-1e34f5aa5c56" stretchType="RelativeToBandHeight" x="125" y="0" width="77" height="12"/>
+				<reportElement uuid="d8ec6272-3c87-46fb-9a81-1e34f5aa5c56" stretchType="RelativeToBandHeight" x="115" y="0" width="87" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -88,7 +88,7 @@
 				<textFieldExpression><![CDATA[$F{step}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="1ba8aafa-c51d-4cb0-b6d6-5953e90c2f14" x="50" y="0" width="75" height="12"/>
+				<reportElement uuid="1ba8aafa-c51d-4cb0-b6d6-5953e90c2f14" x="40" y="0" width="75" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
