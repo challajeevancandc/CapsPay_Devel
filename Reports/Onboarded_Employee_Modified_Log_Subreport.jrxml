@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Modified_Log_Subreport" pageWidth="729" pageHeight="1152" whenNoDataType="NoDataSection" columnWidth="729" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8bfa4dab-5d14-45e5-bf7e-5d908ce472c1">
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Modified_Log_Subreport" pageWidth="580" pageHeight="1152" whenNoDataType="NoDataSection" columnWidth="580" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8bfa4dab-5d14-45e5-bf7e-5d908ce472c1">
+	<property name="ireport.zoom" value="2.9230756500000017"/>
+	<property name="ireport.x" value="246"/>
 	<property name="ireport.y" value="0"/>
 	<style name="style1"/>
 	<parameter name="batchId" class="java.lang.String">
@@ -30,7 +30,7 @@
 		<groupHeader>
 			<band height="34">
 				<staticText>
-					<reportElement uuid="efe4a9d4-41f0-4124-b0f5-12aac5de76bd" x="109" y="18" width="97" height="16"/>
+					<reportElement uuid="efe4a9d4-41f0-4124-b0f5-12aac5de76bd" x="123" y="18" width="83" height="16"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="3"/>
@@ -38,7 +38,7 @@
 					<text><![CDATA[Field Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="df468e75-9605-4f1c-86a3-29a95a49534b" x="206" y="18" width="136" height="16"/>
+					<reportElement uuid="df468e75-9605-4f1c-86a3-29a95a49534b" x="206" y="18" width="80" height="16"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="3"/>
@@ -46,7 +46,7 @@
 					<text><![CDATA[Current Field Value]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="cc0c90f6-a939-403e-b1d1-8d251213dd5d" x="498" y="18" width="112" height="16"/>
+					<reportElement uuid="cc0c90f6-a939-403e-b1d1-8d251213dd5d" x="375" y="18" width="86" height="16"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph rightIndent="5"/>
@@ -54,7 +54,7 @@
 					<text><![CDATA[Current Record Time Stamp]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="79319be0-f674-4a40-9f9e-e48a3bf37249" x="610" y="18" width="119" height="16"/>
+					<reportElement uuid="79319be0-f674-4a40-9f9e-e48a3bf37249" x="461" y="18" width="119" height="16"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph rightIndent="5"/>
@@ -62,7 +62,7 @@
 					<text><![CDATA[Previous Record Time Stamp]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="5acbc4d5-caaa-418e-875b-f4495ca266f8" x="342" y="18" width="156" height="16"/>
+					<reportElement uuid="5acbc4d5-caaa-418e-875b-f4495ca266f8" x="286" y="18" width="89" height="16"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="3"/>
@@ -80,7 +80,7 @@
 					<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="7dc9ba06-2217-4f17-b5e7-13843c1934bc" x="0" y="18" width="109" height="16"/>
+					<reportElement uuid="7dc9ba06-2217-4f17-b5e7-13843c1934bc" x="50" y="18" width="73" height="16"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="3" rightIndent="2"/>
@@ -122,7 +122,7 @@
 	<pageHeader>
 		<band height="23" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="5c11b3e2-088f-42e9-8fef-43b2709ebbc3" x="220" y="2" width="506" height="20"/>
+				<reportElement uuid="5c11b3e2-088f-42e9-8fef-43b2709ebbc3" x="206" y="2" width="308" height="20"/>
 				<textElement verticalAlignment="Middle">
 					<font size="12" isBold="true"/>
 				</textElement>
@@ -141,7 +141,7 @@
 				</reportElement>
 			</frame>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="67c8a4a8-96cd-4af4-b828-7415137fc005" x="109" y="2" width="97" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="67c8a4a8-96cd-4af4-b828-7415137fc005" x="123" y="2" width="83" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="3"/>
@@ -149,7 +149,7 @@
 				<textFieldExpression><![CDATA[$F{modifiedFieldName}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="79f85cfa-f838-46e7-80d5-224213a3196c" x="342" y="2" width="156" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="79f85cfa-f838-46e7-80d5-224213a3196c" x="286" y="2" width="89" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="3"/>
@@ -157,7 +157,7 @@
 				<textFieldExpression><![CDATA[$F{previousfieldValue}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
-				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="610" y="2" width="119" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="461" y="2" width="119" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="5"/>
@@ -165,7 +165,7 @@
 				<textFieldExpression><![CDATA[$F{previousRecordTimeStamp}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
-				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="498" y="2" width="112" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="375" y="2" width="86" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="5"/>
@@ -173,7 +173,7 @@
 				<textFieldExpression><![CDATA[$F{currentRecordTimeStamp}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="ce8b7146-b8cd-497f-8a47-1fd38afe0bcf" x="206" y="2" width="136" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="ce8b7146-b8cd-497f-8a47-1fd38afe0bcf" x="206" y="2" width="80" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="3"/>
@@ -181,7 +181,7 @@
 				<textFieldExpression><![CDATA[$F{currentfieldValue}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="dec0484e-c4e9-4d6b-a216-8068caaa7208" x="0" y="2" width="109" height="12"/>
+				<reportElement uuid="dec0484e-c4e9-4d6b-a216-8068caaa7208" x="50" y="2" width="73" height="12"/>
 				<textElement>
 					<font size="7"/>
 					<paragraph leftIndent="3" rightIndent="2"/>
