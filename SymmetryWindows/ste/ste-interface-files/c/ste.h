@@ -279,15 +279,7 @@ enum suta_surcharge {
 #endif
 #endif
 	ste_SUTA_SURCHARGE_CALIFORNIA_EMPLOYMENT_TRAINING_TAX = 4,
-#if GCC_VERSION >= 60000
-	/* Deprecated - Tax is included in SUTA rate */
-	ste_SUTA_SURCHARGE_COLORADO_SOLVENCY_SURCHARGE __attribute__((deprecated)) = 5,
-#else
 	ste_SUTA_SURCHARGE_COLORADO_SOLVENCY_SURCHARGE = 5,
-#if _WIN32
-#pragma deprecated ("ste_SUTA_SURCHARGE_COLORADO_SOLVENCY_SURCHARGE")
-#endif
-#endif
 #if GCC_VERSION >= 60000
 	/* Deprecated - Tax is included in SUTA rate */
 	ste_SUTA_SURCHARGE_CONNECTICUT_FUND_SOLVENCY_TAX __attribute__((deprecated)) = 6,

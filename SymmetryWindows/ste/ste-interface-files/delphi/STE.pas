@@ -405,8 +405,8 @@ type
 	ste_JEDD_Deer_Park_Sycamore_Township = 148,
 	ste_JEDD_Valley_View = 149,
 	ste_JEDD_Jerome_Township = 150,
-	ste_JEDD_Fairfield_Township = 151
-
+	ste_JEDD_FairfieldTownship = 151,
+	ste_JEDD_Ravenna_Rootstown_Township = 152
 );
 
 	ste_imputed = (
