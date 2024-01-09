@@ -2832,7 +2832,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Integer updateUser = timecardCreationDto.getUpdateUser();
 
 		spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
-		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0) {
+		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0 && !("".equals(CommonUtil.nullCheck(spResponse.get(0).getSourceTable())))){
 			Map<String, Object> response1 = new HashMap<String, Object>();
 			spResponse.stream().forEach(p -> {
 				if ("Timecard Day".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
