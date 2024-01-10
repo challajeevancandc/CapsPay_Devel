@@ -327,11 +327,11 @@
 	 <select id="getReportGroupDetailsByInvGrp" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
 				 EXEC capspay.usp_gtn_report_group_details_by_ig #{invoiceGroupId};
 	 </select>
-	 <update id="updateFlagForAutoChecksPrint" parameterType="java.util.Map">
+	<!--  <update id="updateFlagForAutoChecksPrint" parameterType="java.util.Map">
 			UPDATE CapsPay.Pr_Invoice_Group
 			SET Is_Ready_To_Print = #{status}
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
-	</update>
+	</update> -->
 	 
 	 <select id="getLockNotificationEmail" parameterType="java.lang.Integer" resultType="java.lang.String">
 	  SELECT CONCAT('For bank ',bnk.Bank_No,' - ',bnk.Bank_Name,' has been locked from last ',CONVERT(VARCHAR(5),DATEDIFF(MINUTE,bnkchknum.Lock_Datetime,GETDATE())),' minutes while generating the next check sequence. Please try after some time') AS Message

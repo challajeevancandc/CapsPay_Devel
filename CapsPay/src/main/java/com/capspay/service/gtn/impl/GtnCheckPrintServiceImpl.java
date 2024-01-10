@@ -465,7 +465,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 					
 					if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
-						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), true);
+						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), 1);
 						isErrored = false;
 					}else {
 						if (job.getIsReprintChecks() == 0) {
