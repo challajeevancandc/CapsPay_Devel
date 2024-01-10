@@ -282,7 +282,7 @@ public class CommonController extends ErrorHandlingController {
 					tokenDetails.setExternalAppID(appId);
 					tokenDetails.setExpiryDateTime(cal.getTime());
 			        tokenDetails.setRequestedBy(jobType);
-			        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+			        ExternalAppProperties latestDetails =commonDao.getAuthToken(appName,appId);			
 			        if(externalAppProperties != null) {
 			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
 				        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
