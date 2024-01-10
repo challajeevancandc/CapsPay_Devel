@@ -238,17 +238,20 @@ public class CommonController extends ErrorHandlingController {
 			}
 			commonDao.saveAPILog("fmsAuthentication",jobType ,"after getValueByKey - "+redisToken, null);
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
-			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
+			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);			
+			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
+				Thread.sleep(120000);			
+				externalAppProperties =commonDao.getAuthToken(appName,appId);
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
+			}
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
 				expiryTime= externalAppProperties.getExpiryDateTime();
-				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"resultToken from DB - "+resultToken, null);
 			}
-			Date date = new Date();
-			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
-				Thread.sleep(60000);			
-			}
+			
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
