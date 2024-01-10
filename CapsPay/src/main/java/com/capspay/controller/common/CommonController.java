@@ -240,7 +240,7 @@ public class CommonController extends ErrorHandlingController {
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
 			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);			
 			Date date = new Date();
-			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
+			if(jobType!="InvoicePackets") {
 				Thread.sleep(120000);			
 				externalAppProperties =commonDao.getAuthToken(appName,appId);
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
