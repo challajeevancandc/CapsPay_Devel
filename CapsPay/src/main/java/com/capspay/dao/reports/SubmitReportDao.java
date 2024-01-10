@@ -1,5 +1,6 @@
 package com.capspay.dao.reports;
 
+import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +56,7 @@ public interface SubmitReportDao {
 	
 	Integer getReportId (String reportCode);
 
-	public void updateDDEffectiveDate(Long invoiceGroupId);
+	public void updateDDEffectiveDate(Long invoiceGroupId) throws ParseException;
 
 	List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId);
 

@@ -1,5 +1,6 @@
 package com.capspay.dao.reports.impl;
 
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.reports.SubmitReportDao;
@@ -26,10 +29,12 @@ import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 
 @Repository
 public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility implements SubmitReportDao {
@@ -434,13 +439,13 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		
 	}
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateDDEffectiveDate(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> updateDDEffectiveDate");
-		Map<String, Object> map = new HashMap<String, Object>();
-		map.put("invoiceGroupId", invoiceGroupId);
-		sessionTemplate.update("reportSqlMap.updateDDEffectiveDate", invoiceGroupId);
-	}
+	public void updateDDEffectiveDate(Long invoiceGroupId) throws ParseException {
+		InvoiceGroup invcGrp=commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);		
+		invcGrp.setDdEffectiveDate(DateUtil.parseDate(DateUtil.getNextDayDateString()));
+		entityManager.merge(invcGrp);
+		}
 	
 	@Override
 	public List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId) {

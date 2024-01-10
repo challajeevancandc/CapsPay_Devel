@@ -263,10 +263,6 @@
 		WHERE   invg.Invoice_Group_Id = #{invoiceGroupId};    
     </update>
     
-    <update id="updateDDEffectiveDate" parameterType="java.util.Map">
-    	UPDATE CapsPay.Pr_Invoice_Group  SET dd_effective_date=FORMAT (DATEADD(day,1,GETDATE()), 'yyyy-MM-dd') WHERE Invoice_Group_Id=#{invoiceGroupId}
-    </update>
-    
     <select id="adjestmentConsolidatedReportInfo" parameterType="java.util.Map" resultType="java.lang.Object">
 		EXEC CapsPay.usp_Adjustment_consolidated_report_info #{invoiceGroupId};
     </select>
