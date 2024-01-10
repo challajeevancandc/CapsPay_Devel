@@ -1,14 +1,15 @@
 CREATE TABLE CapsPay.IAP_MP_Contract
 (
-    [IAP_MP_Contract_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+    IAP_MP_Contract_Id INT NOT NULL IDENTITY(1, 1),
     [Contract_Id] INT,
-    [Is_Deleted] [bit] NOT NULL CONSTRAINT [DF_IAP_MP_Contract_Is_Deleted] DEFAULT ((0)),
+    [Is_Deleted] BIT NOT NULL
+        DEFAULT ((0)),
     [Created_By] INT,
     [Updated_By] INT NULL,
     [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
     [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
-        CONSTRAINT [PK_IAP_MP_Contract]
-        PRIMARY KEY CLUSTERED ([PK_IAP_MP_Contract] ASC)
+        CONSTRAINT [PK_IAP_MP_Contract_Id]
+        PRIMARY KEY CLUSTERED ([IAP_MP_Contract_Id] ASC)
         WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
               ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
              ) ON [PRIMARY],
