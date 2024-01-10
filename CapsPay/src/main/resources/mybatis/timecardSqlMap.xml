@@ -896,16 +896,4 @@
 	<select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
     	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId};
     </select>
-    <select id="getValidToken" parameterType="java.util.Map" resultType="java.util.Map">
-	SELECT   DATEDIFF(HOUR, GETDATE(),Expiry_date_Time) AS hours,Property_Value AS token,External_App_Id AS extAppId ,External_App_Property_Id AS propertyId
-	FROM CapsPay.External_App_Properties WITH(NOLOCK)
-	WHERE External_App_Name =#{appName}
-	AND	External_App_Id =#{appId}
-	AND is_deleted=0;
-	</select>
-
-	<select id="updateFMSAuthToken" parameterType="java.util.Map" >
-		EXEC CapsPay.usp_validate_authentication #{appName},#{appId},#{extPropertyId},#{token},#{requestedBy},#{hours};
-	</select>
-    
 </mapper>

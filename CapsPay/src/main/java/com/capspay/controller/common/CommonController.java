@@ -231,18 +231,21 @@ public class CommonController extends ErrorHandlingController {
 			Integer appId=SourceUtil.getValueBySource("FMS");
 			String appName=SourceUtil.getSourceByValue(appId);
 			String resultToken="";
-			Integer propertyId= 0;
-			Integer timeDiff=null;
-			Map<String,Object> externalAppProperties=commonDao.getAuthToken(appId,"FMS");
+			Long propertyId= 0L;
+			Date expiryTime = null;
 			
+			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);
 			if(externalAppProperties != null) {
-				resultToken=externalAppProperties.get("token")+"";
-				appId=Integer.valueOf(externalAppProperties.get("extAppId")+"");
-				propertyId= Integer.valueOf(externalAppProperties.get("propertyId")+"");
-				timeDiff= Integer.valueOf(externalAppProperties.get("hours")+"");
+				resultToken=externalAppProperties.getPropertyValue();
+				propertyId= externalAppProperties.getExternalAppPropertyId();
+				expiryTime= externalAppProperties.getExpiryDateTime();
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties resultToken - "+resultToken, null);
 			}
-					
-			if(externalAppProperties==null || (resultToken==null || (timeDiff!=null && timeDiff<2))) {
+			Date date = new Date();
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime))) && jobType!="InvoicePackets") {
+				Thread.sleep(60000);			
+			}
+			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
@@ -263,15 +266,37 @@ public class CommonController extends ErrorHandlingController {
 				if("".equals(CommonUtil.nullCheck(token))) {
 					throw new Exception("EmptyToken");
 				}
-				else {
-					Integer expiryTimeSecs = authResponse.getExpireInSeconds();	
+				else{
+					Integer expiryTimeSecs = authResponse.getExpireInSeconds();
 					if(expiryTimeSecs>3600) {
 						expiryTimeSecs = expiryTimeSecs-3600;
 					}
-					Integer hours=expiryTimeSecs/3600;
-					commonDao.saveAPILog("fmsAuthentication",jobType ,"TokenTime in hours: "+hours, null);				
-					//commonDao.updateFMSAuthToken("FMS", fmsId,token,propertyId,hours,jobType);
-					commonDao.updateAuthToken(appName,appId,propertyId,token,jobType,hours);
+					Calendar cal = Calendar.getInstance();
+					cal.add(cal.SECOND, expiryTimeSecs);
+					ExternalAppProperties tokenDetails=new ExternalAppProperties();			
+					tokenDetails.setExternalAppPropertyId(propertyId);
+					tokenDetails.setExternalAppName(appName);
+					tokenDetails.setPropertyName("Token");
+					tokenDetails.setPropertyValue(token);
+					tokenDetails.setIsDeleted((byte)0);
+					tokenDetails.setExternalAppID(appId);
+					tokenDetails.setExpiryDateTime(cal.getTime());
+			        tokenDetails.setRequestedBy(jobType);
+			        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+			        if(externalAppProperties != null) {
+			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
+				        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        commonDao.updateAuthToken(tokenDetails);
+				      }
+			        }else {
+			        	if(latestDetails!=null) {
+			        		tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
+				        	commonDao.updateAuthToken(tokenDetails);
+			        	}else {
+			        	tokenDetails.setUpdateCount(1);
+			        	commonDao.updateAuthToken(tokenDetails);
+			        	}
+			        }
 					return authResponse;
 				}
 				}
