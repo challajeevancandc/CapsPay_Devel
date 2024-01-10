@@ -8,18 +8,15 @@ CREATE TABLE CapsPay.Tc_Tax_Override
         DEFAULT ((0)),
     Created_By INT,
     Calculated_Tax DECIMAL(18, 2),
-    [Valid_From] [datetime2] NOT NULL,
-    [Valid_To] [datetime2] NOT NULL,
-    PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To),
+    [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+    [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
         CONSTRAINT PK_Tc_Tax_Override
         PRIMARY KEY CLUSTERED ([Tc_Tax_Override_id] ASC)
         WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
               ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
-             ) ON [PRIMARY]
-    ) ON [PRIMARY]
-    WITH
-    (
-    SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Tc_Tax_Override])
-    )
+             ) ON [PRIMARY],
+    PERIOD FOR SYSTEM_TIME([Valid_From], [Valid_To])
+) ON [PRIMARY]
+WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].Tc_Tax_Override));
 GO
 
