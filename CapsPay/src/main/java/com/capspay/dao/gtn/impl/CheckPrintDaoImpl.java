@@ -22,6 +22,7 @@ import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
 
 @Repository
@@ -186,12 +187,10 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 	
 	@Override
-	public void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status) {
-		logger.info("CheckPrintDaoImpl -> updatePayDateInPaySheet");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("status", status);
-		sessionTemplate.update("checkPrintSqlMap.updateFlagForAutoChecksPrint", params);
+	public void updateFlagForAutoChecksPrint(Long invoiceGroupId, Integer status) {
+		InvoiceGroup invcGrp=commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);		
+		invcGrp.setIsReadyToPrint(status);
+		entityManager.merge(invcGrp);
 	}
 	
 	@Override
