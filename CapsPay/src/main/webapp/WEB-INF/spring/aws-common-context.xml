@@ -28,6 +28,13 @@
 		<constructor-arg name="region" value="${AWS_REGION}" />
 	</bean>
 
+    <bean id="amazonS3Client" class="com.amazonaws.services.s3.AmazonS3ClientBuilder" factory-method="standard">
+        <property name="region">
+            <value>${AWS_REGION}</value>
+        </property>
+        <property name="credentials" ref="basicCredentials"/>
+    </bean>
+
 	<bean id="consumerProcessService"
 		class="com.capspay.queue.rabbit.ConsumerProcessService" />
 
