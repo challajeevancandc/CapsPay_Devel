@@ -219,11 +219,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				}
 				if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Update Client Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId(),fileDetailsVo.getInvoiceGroupId());
+					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId(),fileDetailsVo.getInvoiceGroupId());
 				}
 				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Update Project Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
+					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
 				}
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
@@ -636,11 +638,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Update Client Org in FMSfor batch "+batchId);
-				createOrgServiceV2.updateOrganization(fileDetails.getClientName(), fileDetails.getToken(), fileDetails.getClientId(), fileDetails.getClientOrganizationId(),fileDetails.getInvoiceGroupId());
+				createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+			//	createOrgServiceV2.updateOrganization(fileDetails.getClientName(), fileDetails.getToken(), fileDetails.getClientId(), fileDetails.getClientOrganizationId(),fileDetails.getInvoiceGroupId());
 			}
 			if(projectInfoVO.getProjectOrgId() != null && fileDetails.getProjectOrganizationId() != null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Update Project Org in FMSfor batch "+batchId);
-				createOrgServiceV2.updateOrganization(fileDetails.getProjectName(), fileDetails.getToken(), fileDetails.getProjectId(), fileDetails.getProjectOrganizationId(),fileDetails.getInvoiceGroupId());
+				createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+			//	createOrgServiceV2.updateOrganization(fileDetails.getProjectName(), fileDetails.getToken(), fileDetails.getProjectId(), fileDetails.getProjectOrganizationId(),fileDetails.getInvoiceGroupId());
 			}
 			
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");

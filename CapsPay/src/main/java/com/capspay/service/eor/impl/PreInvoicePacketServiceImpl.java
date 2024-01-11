@@ -222,11 +222,13 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					}
 					if(projectInfoVO.getClientOrgId() != null) {
 		//				logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
-						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),fileDetailsVo.getInvoiceGroupId());
+						createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+		//				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),fileDetailsVo.getInvoiceGroupId());
 					}
 					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
 		//				logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
-						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),fileDetailsVo.getInvoiceGroupId());
+						createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+		//				createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),fileDetailsVo.getInvoiceGroupId());
 					}
 
 					//If files not available on Capspay-directory then below process will re-generate them
