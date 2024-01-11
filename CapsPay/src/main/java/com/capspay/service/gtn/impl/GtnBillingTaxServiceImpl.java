@@ -195,7 +195,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setPayYearMonth(grossRow.getPayYearMonth());
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
-					gtnData.setOverWageBase(grossRow.getOverTimeWage());
+					gtnData.setOverTimeWage(grossRow.getOverTimeWage());
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
 					// Load deductions
