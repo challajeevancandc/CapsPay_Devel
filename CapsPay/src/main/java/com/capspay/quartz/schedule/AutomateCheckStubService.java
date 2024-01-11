@@ -155,8 +155,8 @@ public class AutomateCheckStubService {
 
 						
 							map=prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
-							String paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
-							String jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
+							 paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
+							 jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);

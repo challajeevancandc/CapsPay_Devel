@@ -19,8 +19,6 @@ public class FileDataVO {
 	private Integer invoiceGroupNumber;
 	private String invoiceDate;
 	private String fileRefId;
-	private String batchEntryFileRefId;
-	private String costCodeFileRefId;
 	private Integer batchId;
 	private Long reportAuditId;
 	private Integer projectOrganizationEditsId;
@@ -500,5 +498,5 @@ public class FileDataVO {
 	public void setBatchList(String batchList) {
 		this.batchList = batchList;
 	}
->>>>>>> 515544e6b6... #16979 single checkin
+
 }

@@ -224,6 +224,7 @@ public class CommonController extends ErrorHandlingController {
 
 
 	 public AuthResponse fmsAuthentication(String jobType) throws Exception {
+
 		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
@@ -260,8 +261,8 @@ public class CommonController extends ErrorHandlingController {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-
 				
 				//check status code
 				token=authResponse.getAccessToken();
@@ -316,7 +317,8 @@ public class CommonController extends ErrorHandlingController {
 				authResponse.setAccessToken(resultToken);
 				return authResponse;
 			}			
-		}
+		
+	 }
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;
