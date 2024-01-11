@@ -42,7 +42,8 @@ AS
 				 isFicaAndMedExempt,
 				 isSDIExempt,
 				 Work_State,
-				 Timecard_Gross_Id
+				 Timecard_Gross_Id,
+				 Is_Override_Pay_Amount
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -62,7 +63,8 @@ AS
 							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
 							 tcg.Work_State,
-		                     tcg.Timecard_Gross_Id
+		                     tcg.Timecard_Gross_Id,
+							 tcg.Is_Override_Pay_Amount
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -106,7 +108,8 @@ AS
 							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
 							 loc.loc_state AS Work_state,
-		                     NULL AS Timecard_Gross_Id
+		                     NULL AS Timecard_Gross_Id,
+							 NULL AS Is_Override_Pay_Amount
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -156,7 +159,8 @@ AS
 							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
 							loc.loc_state AS Work_state,
-							NULL AS Timecard_Gross_Id
+							NULL AS Timecard_Gross_Id,
+							NULL AS Is_Override_Pay_Amount
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -300,6 +304,25 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       FROM   #tmp_gross_lines tcg
              JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
       WHERE  tcg.Work_State ='OR'
+
+       DECLARE @overTimewage DECIMAL(18, 6) = 0.00;
+     
+     SELECT @overTimewage = ISNULL(CONVERT(DECIMAL(18, 6), SUM(tcg.G_Gross)),0.00)
+     FROM CapsPay.Ps_Pay_Sheet ps
+         JOIN CapsPay.Tc_Timecard_Header tch
+             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                AND tch.Is_Deleted = 0
+         JOIN CapsPay.Tc_Timecard_Gross tcg
+             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                AND tcg.Is_Deleted = 0
+     WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+           AND ps.Is_Deleted = 0
+           AND tcg.Pay_Type_Code NOT IN ( 'MP', 'MA', 'MBUY', 'RESTV', 'TRVD', 'TRVT', 'LD', 'NP', 'SOH', 'REG', 'REG+',
+                                          'HOL','OREG'
+                                        )
+           AND tcg.G_Mult > 200;
+      
+
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
@@ -450,7 +473,8 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
 								END) as nonTaxableSDIGrossValue,
                           tcg.is_worked_hours AS isWorkedHours,
 						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount,
-						 fee.hfAmount
+						 fee.hfAmount,
+						 SUM(CASE WHEN tcg.Is_Override_Pay_Amount=1 AND tcg.Work_State='AL'  THEN @overTimewage ELSE 0 END) AS overTimeWage
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
