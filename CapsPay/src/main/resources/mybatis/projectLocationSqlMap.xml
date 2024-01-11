@@ -315,4 +315,22 @@
 		set Is_Deleted=#{deleted}
 		where Project_Location_Id=#{projectLocationId}
     </update>
+    <select id="isLocationAvailable" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT 1
+		FROM capspay.cl_client_contract cc WITH (NOLOCK)
+				INNER JOIN capspay.hg_contract_work_location cwl
+		WITH (NOLOCK)
+		ON cc.contract_id = cwl.contract_id
+			AND cwl.is_deleted = 0
+			INNER JOIN capspay.su_location loc
+		WITH (NOLOCK)
+		ON cwl.location_id = loc.location_id
+			AND loc.is_deleted = 0
+			INNER JOIN CapsPay.Cl_Project proj ON proj.Client_Id = cc.Client_Id AND proj.Is_Deleted=0
+		WHERE proj.Project_id=#{projectId}
+		  AND loc.location_id = #{locationId}
+		  AND cc.is_deleted = 0
+		  AND ( 0 = #{isExternalUser}
+		   OR loc.is_hide_on_external = 0 )
+	</select>
 </mapper>
