@@ -2827,48 +2827,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 		}
 
-		for (PayrollInputCrewTimecardDto tc : tcPayrollInput.getTimecards()) {
-			if (tc.getTimecardDetails() == null || !(tc.getTimecardDetails().size() > 0)) {
-				response.put("isSuccess", 0);
-				response.put("message", "Invalid Timecard Details");
-				validationResponses.add(response);
-				return validationResponses;
-			} else if (isUpdateRequest == 1) {
-				tc.getTimecardDetails().stream().forEach(p -> {
-					if (CommonUtil.nullCheck(p.getTimecardDayId()) == 0) {
-						Map<String, Object> res = new HashMap<String, Object>();
-						res.put("lineItemId", p.getLineItemId());
-						res.put("expenseDate", p.getGridDate());
-						res.put("message", "Invalid Timecard Day details");
-						timecardDayResponses.add(res);
-					}
-				});
-				if (!timecardDayResponses.isEmpty()) {
-					response.put("isSuccess", 0);
-					response.put("timecardDayDetails", timecardDayResponses);
-					validationResponses.add(response);
-					return validationResponses;
-				}
-			}
-
-			if (tc.getReimbursements() != null && tc.getReimbursements().size() > 0 && isUpdateRequest == 1) {
-				tc.getReimbursements().stream().forEach(p -> {
-					if (CommonUtil.nullCheck(p.getTimecardExpenseId()) == 0) {
-						Map<String, Object> res = new HashMap<String, Object>();
-						res.put("expenseItemId", p.getExpenseItemId());
-						res.put("expenseDate", p.getExpenseDate());
-						res.put("message", "Invalid Timecard Expense details");
-						expenseResponses.add(res);
-					}
-				});
-				if (!expenseResponses.isEmpty()) {
-					response.put("isSuccess", 0);
-					response.put("reimbursmentDetails", expenseResponses);
-					validationResponses.add(response);
-					return validationResponses;
-				}
-			}
-		}
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
 		Long batchId = timecardCreationDto.getBatchId();
 		Integer updateUser = timecardCreationDto.getUpdateUser();
