@@ -20,7 +20,7 @@
 	</bean>
 
 	<!-- JMS setup for backup -->
-			
+
 	<bean id="snsSendMessage"
 		class="com.capspay.util.aws.SNSSendMessage">
 		<constructor-arg name="topicArn"

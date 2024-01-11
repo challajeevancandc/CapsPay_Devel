@@ -1,28 +1,30 @@
 package com.capspay.controller.awss3;
-
-import com.capspay.service.awsS3.S3Service;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @RestController
+@RequestMapping("/s3")
 public class S3Controller {
+    private final S3Service s3Service;
 
     @Autowired
-    S3Service s3Service;
-
-    @RequestMapping(value = "/s3/sendtoS3", method = RequestMethod.GET, headers = "Accept=application/json")
-    public ResponseEntity<Map<String,String>> sendtoS3(@RequestParam("sourcePath") String sorcePath, @RequestParam("fileName") String fileName, @RequestParam("targetFileName") String targetFileName, @RequestParam("targetPath") String targetPath) throws Exception {
-        return s3Service.sendtoS3(sorcePath, fileName, targetFileName, targetPath);
+    public S3Controller(S3Service s3Service) {
+        this.s3Service = s3Service;
     }
 
-    @RequestMapping(value = "/s3/getFromS3", method = RequestMethod.GET, headers = "Accept=application/json")
-    public ResponseEntity<byte[]> getFromS3(@RequestParam("fileKey") String fileKey, @RequestParam("versionId") String versionId) throws Exception {
-        return s3Service.getFromS3(fileKey,versionId);
+    @GetMapping("/uploadFile")
+    public String uploadFile() {
+        String bucketName = "cnc-capspay-dev-application-generated-reports";
+        String s3Path = "uploads/" + System.currentTimeMillis() + "SampleS3-file.txt";
+        Path filePath = Paths.get("D:\\My Work\\S3\\SampleS3File.txt");
+
+       String result = s3Service.uploadFile(bucketName, s3Path, filePath);
+       System.out.println("S3 file upload = " + result);
+        return result;
     }
 }
