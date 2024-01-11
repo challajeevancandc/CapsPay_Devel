@@ -798,7 +798,7 @@ BEGIN
 			      UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid timein/timeout for workstatus')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
     FROM #timecardday tc
     WHERE tc.workStatus LIKE '%travel%'
           AND
