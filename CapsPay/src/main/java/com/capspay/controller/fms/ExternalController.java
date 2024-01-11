@@ -4804,9 +4804,7 @@ try {
 					if(!SourceUtil.checkSource(source)) {
 						throw new Exception("invalid source");
 					}
-					User user = clientCoordinatorDao.getUserById(updateUser);
-					if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0 ||
-							CommonUtil.nullCheck(user.getClientId())<=0  || CommonUtil.nullCheck(user.getIsExternalForAllClients()) == 0) {
+					if(userService.isExternalUser(updateUser, null, null) != 1) {
 						throw new Exception("invalid user");
 					}
 					Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
