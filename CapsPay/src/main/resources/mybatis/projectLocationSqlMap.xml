@@ -310,7 +310,7 @@
 		      )
 	</select>
 	
-	<select id="IsLocationAvaliable" parameterType="java.util.Map" resultType="java.lang.Integer"> 
+	<select id="isLocationAvailable" parameterType="java.util.Map" resultType="java.lang.Integer"> 
 		
 		SELECT DISTINCT 1
 		FROM	capspay.cl_client_contract cc WITH (NOLOCK) 
