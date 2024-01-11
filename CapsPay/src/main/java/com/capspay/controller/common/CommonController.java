@@ -211,9 +211,11 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public   AuthResponse fmsAuthentication(String requestedBy) throws Exception {
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		 	commonDao.saveAPILog(methodName,requestedBy ,"Enters into fmsAuthentication", null);
+
+	
+	 public AuthResponse fmsAuthentication(String jobType) throws Exception {
+		 	commonDao.saveAPILog("fmsAuthentication",jobType ,"Enters into fmsAuthentication", null);
+
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = new AuthResponse();
@@ -259,7 +261,9 @@ public class CommonController extends ErrorHandlingController {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+
 				commonDao.saveAPILog(methodName,requestedBy , "Authentication API Response: " + httpResponse.getStatusLine().getStatusCode() +"with reason: "+httpResponse.getStatusLine().getReasonPhrase(), null);
+
 				if(responseVO.getResult()!=null && responseVO.getSuccess()) {
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 				
@@ -320,6 +324,7 @@ public class CommonController extends ErrorHandlingController {
 			//	commonDao.saveAPILog(methodName,requestedBy ,"in return resultToken - "+resultToken, null);
 				authResponse.setAccessToken(resultToken);
 				return authResponse;
+
 			}
 			}else{
 				commonDao.saveAPILog(methodName,requestedBy ,"in appproperties redisToken - "+redisToken, null);
@@ -327,6 +332,7 @@ public class CommonController extends ErrorHandlingController {
 				return authResponse;
 			}
 		}
+
 	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;

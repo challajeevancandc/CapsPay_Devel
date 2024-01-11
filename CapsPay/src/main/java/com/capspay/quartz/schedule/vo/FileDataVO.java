@@ -503,6 +503,7 @@ public class FileDataVO {
 		this.batchList = batchList;
 	}
 
+
 	public String getJobType() {
 		return jobType;
 	}
@@ -526,4 +527,5 @@ public class FileDataVO {
 	public void setIsProjectRequest(boolean isProjectRequest) {
 		this.isProjectRequest = isProjectRequest;
 	}
+
 }
