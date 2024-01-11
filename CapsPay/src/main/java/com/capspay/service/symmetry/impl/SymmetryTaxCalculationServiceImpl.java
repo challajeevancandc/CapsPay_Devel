@@ -266,35 +266,52 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else {
 					if (locationGrossDetail.getIsSupplementalPay() == 0) {
 						if (!locationStateCode.equals("06") && isNonResCAReg) {
-							ste.setWages(locationGrossDetail.getLocationCode(), 
-									excludeSDI, 
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									excludeSDI,
 									getHours(locationGrossDetail.getHours()),  // hours 
 									getMoney(locationGrossDetail.getWages()),  // wages
 									Money.zero(), 					  // MTD
 									Money.zero(), 					  // QTD
 									Money.zero()); // YTD
+						} else if(locationStateCode.equals("01") && gtnData.getOverTimeWage().compareTo(BigDecimal.ZERO) > 0) {
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									WageType.OVERTIME,
+									getHours(locationGrossDetail.getHours()),  // hours
+									getMoney(locationGrossDetail.getWages()),  // wages
+									Money.zero(), 					  // MTD
+									Money.zero(), 					  // QTD
+									Money.zero()); // YTD
 						} else {
-							ste.setWages(locationGrossDetail.getLocationCode(), 
-									WageType.REGULAR, 
-									getHours(locationGrossDetail.getHours()),  // hours 
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									WageType.REGULAR,
+									getHours(locationGrossDetail.getHours()),  // hours
 									getMoney(locationGrossDetail.getWages()),  // wages
 									Money.zero(), 					  // MTD
 									Money.zero(), 					  // QTD
 									Money.zero()); // YTD
 						}
+
 					} else {
 						gtnData.setIsSupplementalPay(1);
 						if (!locationStateCode.equals("06") && isNonResCASup) {
-							ste.setWages(locationGrossDetail.getLocationCode(), 
-									excludeSDIBonus, 
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									excludeSDIBonus,
 									getHours(locationGrossDetail.getHours()),  // hours 
 									getMoney(locationGrossDetail.getWages()),  // wages
 									Money.zero(), 					  // MTD
 									Money.zero(), 					  // QTD
 									Money.zero()); // YTD
+						} else if (locationStateCode.equals("01") && gtnData.getOverTimeWage().compareTo(BigDecimal.ZERO)>0) {
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									WageType.OVERTIME,
+									getHours(locationGrossDetail.getHours()),  // hours
+									getMoney(locationGrossDetail.getWages()),  // wages
+									Money.zero(), 					  // MTD
+									Money.zero(), 					  // QTD
+									Money.zero()); // YTD
 						} else {
-							ste.setWages(locationGrossDetail.getLocationCode(), 
-									WageType.SUPPLEMENTAL, 
+							ste.setWages(locationGrossDetail.getLocationCode(),
+									WageType.SUPPLEMENTAL,
 									getHours(locationGrossDetail.getHours()),  // hours 
 									getMoney(locationGrossDetail.getWages()),  // wages
 									Money.zero(), 					  // MTD
