@@ -381,8 +381,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
   		 	return message;
   		 	}
 		}
-		Integer isLocationAvaliable = projectLocationDao.IsLocationAvaliable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
-		if(CommonUtil.nullCheck(isLocationAvaliable)==0) {
+		Integer isLocationAvailable = projectLocationDao.isLocationAvailable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
+		if(CommonUtil.nullCheck(isLocationAvailable)==0) {
 			message= message+"Location is not avaliable for this client.";
 			return message;
 		}
