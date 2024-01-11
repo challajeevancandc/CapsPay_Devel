@@ -85,7 +85,8 @@ BEGIN
         meal1TimeIn DECIMAL(4, 2) NULL,
         meal2TimeOut DECIMAL(4, 2) NULL,
         meal2TimeIn DECIMAL(4, 2) NULL,
-        tk1value VARCHAR(15)
+        tk1value VARCHAR(15),
+        workStatus VARCHAR(30)
     );
 
     INSERT INTO #timecard_details_gross
@@ -119,7 +120,8 @@ BEGIN
         meal1TimeIn,
         meal2TimeOut,
         meal2TimeIn,
-        tk1value
+        tk1value,
+        workStatus
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -163,7 +165,8 @@ BEGIN
            timecardDetailsMeal1TimeIn AS meal1TimeIn,
            timecardDetailsMeal2TimeOut AS meal2TimeOut,
            timecardDetailsMeal2TimeIn AS meal2TimeIn,
-           tk1value
+           tk1value,
+           workStatus
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -233,7 +236,8 @@ BEGIN
             timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
             timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
             timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
-            tk1value VARCHAR(50) '$.tk1Value'
+            tk1value VARCHAR(50) '$.tk1Value',
+            workStatus VARCHAR(100) '$.workStatus'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -366,7 +370,8 @@ BEGIN
            meal1TimeIn,
            meal2TimeOut,
            meal2TimeIn,
-           tk1value
+           tk1value,
+           workStatus
     INTO #timecardday
     FROM #timecard_details_gross;
 
@@ -393,7 +398,7 @@ BEGIN
     FROM #timecardheader
     WHERE ISNULL(projectLocationID, 0) != 0;
 
-   --updating timecard header--
+    --updating timecard header--
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -573,13 +578,13 @@ BEGIN
                                        )
         FROM #timecardday tc
         WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM #timecardunion tc
-             JOIN #unionvalidation union_val
-                ON union_val.jobtitle = tc.dayJobTitle
-                   AND union_val.unionId = tc.unionId
-    );
+        (
+            SELECT 1
+            FROM #timecardunion tc
+                JOIN #unionvalidation union_val
+                    ON union_val.jobtitle = tc.dayJobTitle
+                       AND union_val.unionId = tc.unionId
+        );
     END;
 
     DROP TABLE IF EXISTS #timecardunion;
@@ -603,7 +608,7 @@ BEGIN
     (
         SELECT 1
         FROM #timecardunion tc
-             JOIN #unionvalidation union_val
+            JOIN #unionvalidation union_val
                 ON union_val.jobtitle = tc.jobtitle
                    AND union_val.unionId = tc.unionId
     );
@@ -704,7 +709,7 @@ BEGIN
     WHERE ISNULL(tc.unionLocalId, 0) = 0
           AND ISNULL(unionId, '') = '';
 
-   -- updating timecard day--
+    -- updating timecard day--
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -747,6 +752,19 @@ BEGIN
     WHERE ISNULL(tc.meal2TimeIn, 0) != 0
           AND ISNULL(tc.meal2TimeOut, 0) != 0
           AND (tc.meal2TimeIn < tc.meal2TimeOut);
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid timein/timeout for workstatus')
+    FROM #timecardday tc
+    WHERE tc.workStatus LIKE '%travel%'
+          AND
+          (
+              ISNULL(tc.timeIn, 0) != 0
+              OR ISNULL(tc.timeOut, 0) != 0
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
