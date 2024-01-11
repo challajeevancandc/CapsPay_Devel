@@ -3511,7 +3511,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 					   e.isdeleted,
 					   tc.timecardHeaderId,
 					   occupationId,
-					   tc.isexpense
+					   tc.isexpense,
+					   e.expenseTrackingId
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
                         ON e.expenseId = expdef.Expense_Definition_Id
