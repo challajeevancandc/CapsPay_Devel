@@ -838,13 +838,13 @@
 		WHERE Invoice_Group_Id = #{invoiceGroupId};
 	</update>
 	
-    <update id="updateInvoiceGroupsStatus" parameterType="java.util.List">
+	 <!-- <update id="updateInvoiceGroupsStatus" parameterType="java.util.List">
 		<foreach collection="list" item="invoiceGroupId" separator=";">
 			UPDATE CapsPay.Pr_Invoice_Group
 			SET Status = 'QUEUE'
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 		</foreach>
-	</update> 
+	</update> -->
 	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
 		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
 	</select>
