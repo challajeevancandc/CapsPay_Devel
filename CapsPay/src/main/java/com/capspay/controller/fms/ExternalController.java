@@ -2953,7 +2953,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Project Work Location found.");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", locationComboDtoList);
+			response.put("projectWorkLocationList", locationComboDtoList);
+			response.put("message", "Project Work Location List retrieved successfully.");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3353,7 +3354,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Contract Type found.");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", getContractTypeComboList);
+			response.put("contractTypeList", getContractTypeComboList);
+			response.put("message", "Contract Type List retrieved successfully.");
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -3459,7 +3461,8 @@ public class ExternalController extends ErrorHandlingController {
 					throw new Exception("No Project Locations found");
 				}
 				response.put("isSuccess", 1);
-				response.put("message", projectLocationDtoList);
+				response.put("projectLocationList", projectLocationDtoList);
+				response.put("message", "Project Location List retrieved successfully");
 			} catch (Exception e) {
 				response.put("isSuccess", 0);
 				response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3486,7 +3489,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Project found");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", projectList);
+			response.put("projectList", projectList);
+			response.put("message", "Project List retrieved successfully");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3722,7 +3726,8 @@ public class ExternalController extends ErrorHandlingController {
 				tklist.add(trackingKeyDetails.getTk10());
 			}
 			response.put("isSuccess", 1);
-			response.put("message", tklist);
+			response.put("trackingKeyDetails", tklist);
+			response.put("message", "Tracking Key Details retrieved successfully ");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3750,7 +3755,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Project Employee found for this combination.");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", projectEmpolyeeSerach);
+			response.put("projectEmpolyeeList", projectEmpolyeeSerach);
+			response.put("message", "Project Empolyee List retrieved successfully ");
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -3784,7 +3790,8 @@ public class ExternalController extends ErrorHandlingController {
 						 }
 				 );
 				 unionResponseList.put("isSuccess", 1);
-				 unionResponseList.put("message", response);
+				 unionResponseList.put("unionLocal", response);
+				 unionResponseList.put("message", "Union Local retrieved successfully ");
 			 }else{
 					throw new Exception("No Union found for this combination");
 			 }
@@ -3825,7 +3832,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Job Titles found for this combination");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", getJobTitlesResponses);
+			response.put("jobTitles", getJobTitlesResponses);
+			response.put("message", "Job Titles retrieved successfully ");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3888,7 +3896,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Cost Code found.");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", tkOneSearchDto);
+			response.put("costCode", tkOneSearchDto);
+			response.put("message", "Cost Code retrieved successfully ");
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -3926,7 +3935,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Scale Rate details found for this combination");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", unionOccupationDetailsCombo);
+			response.put("scaleRate", unionOccupationDetailsCombo);
+			response.put("message", "Scale Rate retrieved successfully ");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -3947,7 +3957,8 @@ public class ExternalController extends ErrorHandlingController {
 				 throw new Exception("No Project Setting found.");
 			 }
 			 response.put("isSuccess", 1);
-			 response.put("message", projectSettingResponseDto);
+			 response.put("projectSetting", projectSettingResponseDto);
+			 response.put("message", "Project Settings retrieved successfully ");
 
 		 } catch (Exception e) {
 			 response.put("isSuccess", 0);
@@ -4357,7 +4368,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Timecard Details found for this combination");
 			}
 			timecardDetailsResponseDto.put("isSuccess", 1);
-			timecardDetailsResponseDto.put("message", details);
+			timecardDetailsResponseDto.put("timecardDetails", details);
+			timecardDetailsResponseDto.put("message", "Timecardn Details retrieved successfully");
 
 		} catch (Exception e) {
 			timecardDetailsResponseDto.put("isSuccess", 0);
@@ -5135,7 +5147,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Hire Location Found for this combination");
 			}
 			response.put("isSuccess", 1);
-			response.put("message",responseHireLocations );
+			response.put("hireLocation",responseHireLocations );
+			response.put("message","Hire Location retrieved successfully" );
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -5199,7 +5212,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No Reimbursements found");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", responseReimbursementsList);
+			response.put("reimbursementsList", responseReimbursementsList);
+			response.put("message", "Reimbursements List retrieved successfully");
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -5268,7 +5282,8 @@ public class ExternalController extends ErrorHandlingController {
 			if(workStatusComboList!=null && workStatusComboList.size()>0){
 				workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
 				responseWorkStatusList.put("isSuccess", 1);
-				responseWorkStatusList.put("message", workStatuses);
+				responseWorkStatusList.put("workStatuses", workStatuses);
+				responseWorkStatusList.put("message", "Work Status retrieved successfully");
 			}else{
 				throw new Exception("No Work Status found for this combination");
 			}
@@ -5369,7 +5384,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(tch.getMessageList().get(0).getMessage());
 			}
 			response.put("isSuccess", 1);
-			response.put("message",crewTimeCardHtgDetails );
+			response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+			response.put("message","Contract And Schedule Information retrievd successfully" );
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -5410,7 +5426,8 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("No client Employee for this combination");
 			}
 			response.put("isSuccess", 1);
-			response.put("message", clientEmployeeResult);
+			response.put("employee", clientEmployeeResult);
+			response.put("message", "Employee retrieved successfully");
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -5644,7 +5661,8 @@ public class ExternalController extends ErrorHandlingController {
 			if(workZoneList!=null && workZoneList.size()>0){
 				workZones = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
 				responseWorkZoneList.put("isSuccess", 1);
-				responseWorkZoneList.put("message", workZones);
+				responseWorkZoneList.put("workZone", workZones);
+				responseWorkZoneList.put("message", "Work Zone retrievd successfully");
 			}else{
 				throw new Exception("No Work Zone found for this combination");
 			}
