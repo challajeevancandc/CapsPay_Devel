@@ -89,6 +89,7 @@ BEGIN
  
         DROP TABLE IF EXISTS #HandlingFees;
         SELECT  Tax.Timecard_Header_Id,
+			   ps.Invoice_Group_Id,
                Tax.Work_Date,
 			   SUM(ISNULL(Tax.Amount,0)) AS amount,
 			   SUM(ISNULL(Tax.Amount_Billed_On,0)) AS billed_on
@@ -116,7 +117,8 @@ BEGIN
                Tax.Work_Date,
 			   cfty.Fee_Type_Id,tch.Batch_Id,
 			   cfty.Rate,
-			   cfty.Rate_Type
+			   cfty.Rate_Type,
+			   ps.Invoice_Group_Id;
 
  
         DROP TABLE IF EXISTS #calculatedAmount;
@@ -128,6 +130,7 @@ BEGIN
                nonsym.Tax_Rate,
 			   SUM(tcg.G_Gross) AS gross,
 			   tcg.Schedule_Occupation_Id,
+			   hf.Invoice_Group_Id,
                CONVERT(DECIMAL(18,6),0.000) AS handling_fee, --SUM(tcg.G_Gross) AS LocationTotalGross,
                CONVERT(DECIMAL(18,6),0.000) AS amount
         INTO #calculatedAmount
@@ -170,16 +173,17 @@ FROM
                tcg.Location_Id,
                hfk.Tax_Type_Id,
 			   tcg.Schedule_Occupation_Id,
-               nonsym.Tax_Rate;
- 
- 
+               nonsym.Tax_Rate,
+			   hf.Invoice_Group_Id;
+
 			   DROP TABLE IF EXISTS #fee_rate;
-     SELECT Timecard_Header_Id,
+     SELECT Invoice_Group_Id,
        ROUND((SUM(ISNULL(amount,0) )/ SUM(ISNULL(billed_on,0)) * 100), 2)AS rate
        INTO #fee_rate
        FROM #HandlingFees
-	   GROUP BY Timecard_Header_Id;
-       
+	   GROUP BY Invoice_Group_Id;
+
+
        UPDATE calcamt
        SET calcamt.handling_fee = CONVERT(
                                              DECIMAL(18, 6),
@@ -187,7 +191,7 @@ FROM
                                          )
        FROM #calculatedAmount calcamt
            JOIN #fee_rate fee
-               ON fee.Timecard_Header_Id = calcamt.Timecard_Header_Id;
+               ON fee.Invoice_Group_Id = calcamt.Invoice_Group_Id;
 
 
        UPDATE calcamt
