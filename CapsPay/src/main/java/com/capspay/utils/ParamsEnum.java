@@ -40,4 +40,8 @@ public enum ParamsEnum {
 		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
 	}
 
+	public enum getReportsParams {
+		batchId, timecardHeaderIds, updateUser, source;
+	}
+
 }

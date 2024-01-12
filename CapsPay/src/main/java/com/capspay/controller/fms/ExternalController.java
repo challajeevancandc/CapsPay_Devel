@@ -43,6 +43,7 @@ import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.rabbit.ConsumerProcessService;
+import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -54,6 +55,7 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
@@ -85,8 +87,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Nullable;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -241,6 +248,12 @@ public class ExternalController extends ErrorHandlingController {
 	
 	@Autowired
 	CrewTimecardController crewTimecardController;
+
+	@Autowired
+	SubmitReportService submitReportService;
+
+	@Autowired
+	S3Service s3Service;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -5675,16 +5688,82 @@ public class ExternalController extends ErrorHandlingController {
 		return responseWorkZoneList;
 	}
 
-	@RequestMapping(value = "/externalController/getBEAReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@RequestMapping(value = "/externalController/getBEARFileRefId", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, Object> getBEAReportRefId(Integer batchId) throws Exception {
+	public Map<String, Object> getBEARFileRefId(@RequestBody Map<String, Object> params) throws Exception {
 		Map<String, Object> response = new HashMap<String, Object>();
 		try {
+			getReportsParams[] valEnums = getReportsParams.values();
+			Set<String> vals = params.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (getReportsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match) {
+					throw CommonUtil.invalidParams;
+				}
+			}
+			String path = "";
+			String reportName = "";
+			Long batchId=0l;
+			String source="";
+			Integer updateUser=0;
+			Integer projectId=0;
+			Integer eorId=0;
+			try {
+				batchId = Long.valueOf( params.get(getReportsParams.batchId.toString()).toString());
+				updateUser = (Integer) params.get(getReportsParams.updateUser.toString());
+				source = params.get(getReportsParams.source.toString()).toString();
+			} catch (Exception e) {
+				throw CommonUtil.invalidParams;
+			}
+			Map<String, Object> requestParams = new LinkedHashMap<>();
+
 			if (CommonUtil.nullCheck(batchId) == 0) {
 				throw CommonUtil.invalidParams;
 			}
-			response.put("isSuccess", 1);
-			response.put("BEAReportRefId", UUID.randomUUID());
+			Map<String, Object> projectDetails = projectDao.getProjectDetailsByBatchId(batchId);
+			if(projectDetails!=null && projectDetails.size()>0)	{
+				projectId = (Integer) projectDetails.get("projectId");
+				eorId = (Integer) projectDetails.get("eorId");
+			}
+			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+			String rptName = submitReportService.getBatchEntryAuditReportName(projectId);
+			Map<String, Object> parameters = new HashMap<String, Object>();
+			parameters.put("pBatch_from", batchId);
+			parameters.put("pBatch_to", batchId);
+			parameters.put("pUserId", Long.valueOf(updateUser).longValue());
+			parameters.put("pAggregateBy", "Timecard");
+			parameters.put("pRadioButton", "Contract Type");
+			parameters.put("peor", Long.valueOf(eorId.toString()).longValue());
+			parameters.put("pReportId", 1);
+			parameters.put("reportName", rptName);
+			logger.info(" Parameters : " + parameters);
+			Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
+
+			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+			path = report.getPath();
+			reportName = report.getName();
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			if(s3ResponseMap!=null){
+				Map<String,String> s3Response = s3ResponseMap.getBody();
+				if(s3Response != null ){
+					if("".equals(s3Response.get("errorMessage"))){
+						response.put("isSuccess", 1);
+						response.put("FileRefId", s3Response.get("fileKey"));
+						response.put("versionId", s3Response.get("versionId"));
+					}else{
+						response.put("isSuccess", 0);
+						response.put("message", s3Response.get("errorMessage"));
+					}
+				}
+			}
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
@@ -5693,24 +5772,76 @@ public class ExternalController extends ErrorHandlingController {
 		return response;
 	}
 
-	@RequestMapping(value = "/externalController/getTCReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+	@RequestMapping(value = "/externalController/getTCRFileRefId", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, Object> getTCRFileRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
+	public Map<String, Object> getTCRFileRefId(@RequestBody Map<String, Object> params) throws Exception {
 		Map<String, Object> response = new LinkedHashMap<String, Object>();
 		try {
-			if (CommonUtil.nullCheck(batchId) == 0) {
-				throw CommonUtil.invalidParams; // it is optional
+			getReportsParams[] valEnums = getReportsParams.values();
+			Set<String> vals = params.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (getReportsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match) {
+					throw CommonUtil.invalidParams;
+				}
 			}
-			if (CommonUtil.nullCheck(timecardHeaderId) == 0) {
-				response.put("batchPayrollReportRefId", UUID.randomUUID());
-			} else {
-				response.put("timecardReportRefId", UUID.randomUUID());
+			String path = "";
+			String reportName = "";
+			Long batchId;
+			List<Long> timecardHeaderIds = new ArrayList<Long>();
+			String source;
+			Integer updateUser;
+			try {
+				if (params.get(getReportsParams.timecardHeaderIds.toString()) != null) {
+					timecardHeaderIds = (List<Long>) params.get(getReportsParams.timecardHeaderIds.toString());
+				}
+				batchId = Long.valueOf( params.get(getReportsParams.batchId.toString()).toString());
+				updateUser = (Integer) params.get(getReportsParams.updateUser.toString());
+				source = params.get(getReportsParams.source.toString()).toString();
+			} catch (Exception e) {
+				throw CommonUtil.invalidParams;
 			}
-			response.put("isSuccess", 1);
+			Map<String, String> requestParams = new LinkedHashMap<>();
 
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+
+			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+			requestParams.put("batch_key", batchId.toString());
+			requestParams.put("header_key", timecardHeaderIds.isEmpty() ? null : timecardHeaderIds.toString());
+			requestParams.put("only_flagged", "0");
+			requestParams.put("only_having_notes", "0");
+			requestParams.put("reportName", ApplicationConstants.tcReportName);
+			Map<String, String> results = timecardService.generateTcReport(requestParams);
+			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+			path = report.getPath();
+			reportName = report.getName();
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			if(s3ResponseMap!=null){
+				Map<String,String> s3Response = s3ResponseMap.getBody();
+				if(s3Response != null ){
+					if("".equals(s3Response.get("errorMessage"))){
+						response.put("isSuccess", 1);
+						response.put("FileRefId", s3Response.get("fileKey"));
+						response.put("versionId", s3Response.get("versionId"));
+					}else{
+						response.put("isSuccess", 0);
+						response.put("message", s3Response.get("errorMessage"));
+					}
+				}
+			}
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
-			response.put("Message", e.getMessage() == null  ? "Reference Id not found for this combination" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
 	}
