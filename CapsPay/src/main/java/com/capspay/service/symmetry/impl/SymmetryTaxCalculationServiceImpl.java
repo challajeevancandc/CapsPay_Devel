@@ -2856,8 +2856,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.HAWAII_EMPLOYMENT_AND_TRAINING_TAX, new Rate(0), false);	
 				break;
 			case "16":
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_ADMINISTRATIVE_RESERVE, new Rate(0), false);	//Rate is EOR specific
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_WORKFORCE_DEVELOPMENT, new Rate(0), false);	//Rate is EOR specific
+				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-013")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_ADMINISTRATIVE_RESERVE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);    //Rate is EOR specific
+				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-049")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_WORKFORCE_DEVELOPMENT, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);	//Rate is EOR specific
+				}
 				break;
 			case "18":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.INDIANA_SKILLS_TRAINING_ASSESSMENT, new Rate(0), false);	
