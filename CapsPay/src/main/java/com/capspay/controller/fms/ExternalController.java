@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientDao;
@@ -301,6 +302,9 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	S3Service s3Service;
+
+    @Autowired
+    TimecardController timecardController;
     
 	@Autowired
 	ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
