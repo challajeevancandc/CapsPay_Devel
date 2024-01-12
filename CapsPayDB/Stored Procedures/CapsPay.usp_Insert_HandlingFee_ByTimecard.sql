@@ -175,9 +175,10 @@ FROM
  
 			   DROP TABLE IF EXISTS #fee_rate;
      SELECT Timecard_Header_Id,
-       ROUND((amount / billed_on * 100), 2)AS rate
+       ROUND((SUM(ISNULL(amount,0) )/ SUM(ISNULL(billed_on,0)) * 100), 2)AS rate
        INTO #fee_rate
-       FROM #HandlingFees;
+       FROM #HandlingFees
+	   GROUP BY Timecard_Header_Id;
        
        UPDATE calcamt
        SET calcamt.handling_fee = CONVERT(
