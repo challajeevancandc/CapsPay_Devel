@@ -785,7 +785,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(fileDataVO.getClientParentId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, params, jobType);
+			clientOrgId = createOrganization(fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, params, jobType);
 			
 			if(clientOrgId != null) {
 				commonDao.saveScheduleJobLog(params, jobType, "Client org created successfully"+clientOrgId);
