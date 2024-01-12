@@ -4,8 +4,8 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch]
     (
-     @P_Batch_Id           BIGINT ,
-        @P_Timecard_Header_Id BIGINT = NULL,
+     @P_Batch_Id           BIGINT = NULL ,
+        @P_Timecard_Header_Id VARCHAR(MAX) = NULL,
         @P_Only_Flagged       BIT    = 0,
         @P_Only_Having_Notes  BIT    = 0
     )
@@ -14,6 +14,37 @@ AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		IF ISNULL(@P_Batch_Id, 0) = 0
+	   AND ISNULL(@P_Timecard_Header_Id, '') = ''
+	    RETURN;
+	
+	DECLARE @sql NVARCHAR(MAX);
+	
+	DROP TABLE IF EXISTS #tmp_timecard_header_id;
+	CREATE TABLE #tmp_timecard_header_id
+	(
+	    Timecard_Header_Id BIGINT
+	);
+	
+	SET @sql = 'INSERT INTO #tmp_timecard_header_id Select ' + REPLACE(@P_Timecard_Header_Id, ',', ' UNION ALL Select ');
+	
+	EXEC sp_executesql @sql;
+	
+	IF ISNULL(@P_Batch_Id, 0) = 0
+	    SET @P_Batch_Id =
+	(
+	    SELECT TOP 1
+	           Batch_Id
+	    FROM CapsPay.Tc_Timecard_Header
+	    WHERE Is_Deleted = 0
+	          AND Timecard_Header_Id IN
+	              (
+	                  SELECT Timecard_Header_Id FROM #tmp_timecard_header_id
+	              )
+	)   ;
+
+
 
         ;WITH pfGross
         AS (   SELECT
@@ -55,12 +86,13 @@ AS
                               AND 0 = tcg.Is_Deleted
                WHERE
                        (
+						 @P_Batch_Id IS NULL OR 
                            pb.Batch_Id = @P_Batch_Id
                        )
                        AND
                            (
                                @P_Timecard_Header_Id IS NULL
-                               OR tch.Timecard_Header_Id = @P_Timecard_Header_Id
+                               OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tmp_timecard_header_id)
                            )
                        AND pb.Is_Deleted=0
                        AND tcg.Pay_Type_Code = 'PF'
@@ -106,12 +138,13 @@ AS
                               AND 0 = tcd.Is_Deleted
                WHERE
                        (
+						@P_Batch_Id IS NULL OR 
                            pb.Batch_Id = @P_Batch_Id
                        )
                        AND
                            (
                                @P_Timecard_Header_Id IS NULL
-                               OR tch.Timecard_Header_Id = @P_Timecard_Header_Id
+                               OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tmp_timecard_header_id)
                            )
                        AND pb.Is_Deleted = 0
                GROUP BY
@@ -293,7 +326,12 @@ AS
                                       AND 0 = exp_def.Is_Deleted
                        WHERE
                                pb.Is_Deleted = 0
-                               AND pb.Batch_Id = @P_Batch_Id
+                               AND (@P_Batch_Id IS NULL OR pb.Batch_Id = @P_Batch_Id)
+							     AND
+                                            (
+                                                @P_Timecard_Header_Id IS NULL
+                                                OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tmp_timecard_header_id)
+                                            )
                        GROUP BY
                                tch.Timecard_Header_Id,
                                exp_def.Expense_Code,
@@ -511,10 +549,11 @@ AS
                                         AND
                                             (
                                                 @P_Timecard_Header_Id IS NULL
-                                                OR tch.Timecard_Header_Id = @P_Timecard_Header_Id
+                                                OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tmp_timecard_header_id)
                                             )
                                         AND
                                             (
+												@P_Batch_Id IS NULL OR 
                                                 tch.Batch_Id = @P_Batch_Id
                                             )
 											AND CASE WHEN ((ST.Comment LIKE '%Timecard page number%'
@@ -580,12 +619,12 @@ AS
   
         WHERE
                 (
-                    pb.Batch_Id = @P_Batch_Id
+                   @P_Batch_Id IS NULL OR  pb.Batch_Id = @P_Batch_Id
                 )
                 AND
                     (
                         @P_Timecard_Header_Id IS NULL
-                        OR tch.Timecard_Header_Id = @P_Timecard_Header_Id
+                        OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tmp_timecard_header_id)
                     )
                 AND tch.Is_Deleted = 0
                 AND (((CASE
