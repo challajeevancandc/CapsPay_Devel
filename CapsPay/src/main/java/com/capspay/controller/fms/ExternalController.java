@@ -5650,18 +5650,7 @@ public class ExternalController extends ErrorHandlingController {
 			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
 			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
-			String rptName = submitReportService.getBatchEntryAuditReportName(projectId);
-			Map<String, Object> parameters = new HashMap<String, Object>();
-			parameters.put("pBatch_from", batchId);
-			parameters.put("pBatch_to", batchId);
-			parameters.put("pUserId", Long.valueOf(updateUser).longValue());
-			parameters.put("pAggregateBy", "Timecard");
-			parameters.put("pRadioButton", "Contract Type");
-			parameters.put("peor", Long.valueOf(eorId.toString()).longValue());
-			parameters.put("pReportId", 1);
-			parameters.put("reportName", rptName);
-			logger.info(" Parameters : " + parameters);
-			Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
+            Map<String, String> results = timecardController.batchEntryAuditReport(batchId.toString(), updateUser.toString(), eorId,projectId);
 
 			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
 			path = report.getPath();
