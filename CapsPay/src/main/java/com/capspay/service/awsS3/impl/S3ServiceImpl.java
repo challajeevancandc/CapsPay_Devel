@@ -52,15 +52,15 @@ public class S3ServiceImpl implements S3Service {
             logger.info("sendtoS3 - Started");
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
+            s3ResponseMap = new HashMap<String,String>();
             if (fileName != null && !fileName.isEmpty()) {
                 String storagePath = Paths.get(environment.getProperty("STORAGE_PATH"), fileName).toString();
-                Path sourceFilePath = Paths.get(sorcePath, fileName);
+                Path sourceFilePath = Paths.get(sorcePath);
                 logger.info("storagePath: " + storagePath);
                 AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
                 // Upload the file to S3
                 PutObjectRequest request = new PutObjectRequest(bucketName, storagePath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
-                s3ResponseMap = new HashMap<String,String>();
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
                 s3ResponseMap.put("errorMessage", "");
