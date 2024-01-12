@@ -32,7 +32,7 @@ import java.util.Map;
 @Service(value = "S3Service")
 @PropertySource("file:///var/capspay/login.properties")
 public class S3ServiceImpl implements S3Service {
-    private  AmazonS3ClientBuilder amazonS3ClientBuilder;
+    private final AmazonS3ClientBuilder amazonS3ClientBuilder;
 
     private static final Logger logger = LoggerFactory.getLogger(S3ServiceImpl.class);
 
@@ -41,21 +41,26 @@ public class S3ServiceImpl implements S3Service {
     @Autowired
     CommonDao commonDao;
 
-    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
-        Map<String, String> s3ResponseMap = null;
+    @Autowired
+    public S3ServiceImpl(AmazonS3ClientBuilder amazonS3ClientBuilder) {
+        this.amazonS3ClientBuilder = amazonS3ClientBuilder;
+    }
+
+    public ResponseEntity<Map<String,String>>  sendtoS3(String sorcePath, String fileName) throws Exception {
+        Map<String,String> s3ResponseMap = null;
         try {
             logger.info("sendtoS3 - Started");
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
-            s3ResponseMap = new HashMap<String, String>();
-            if (sourcePath != null && !sourcePath.isEmpty()) {
-                targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
-                Path sourceFilePath = Paths.get(sourcePath);
-                logger.info("targetPath: " + targetPath);
+            if (fileName != null && !fileName.isEmpty()) {
+                String storagePath = Paths.get(environment.getProperty("STORAGE_PATH"), fileName).toString();
+                Path sourceFilePath = Paths.get(sorcePath, fileName);
+                logger.info("storagePath: " + storagePath);
                 AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
                 // Upload the file to S3
-                PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                PutObjectRequest request = new PutObjectRequest(bucketName, storagePath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
+                s3ResponseMap = new HashMap<String,String>();
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
                 s3ResponseMap.put("errorMessage", "");
@@ -70,7 +75,7 @@ public class S3ServiceImpl implements S3Service {
             logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
             commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
             s3ResponseMap.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
-        } catch (Exception e) {
+           } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
             s3ResponseMap.put("errorMessage", "Error uploading file: " + e.getMessage());
@@ -78,7 +83,8 @@ public class S3ServiceImpl implements S3Service {
         return ResponseEntity.ok(s3ResponseMap);
     }
 
-    public ResponseEntity<byte[]> getFromS3(String fileKey, String versionId) throws Exception {
+
+    public ResponseEntity<byte[]> getFromS3(String fileKey) throws Exception {
 
         HttpHeaders headers = null;
         byte[] bytes = null;
@@ -90,13 +96,7 @@ public class S3ServiceImpl implements S3Service {
                 AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
 
                 // Download the file from S3
-                GetObjectRequest downloadRequest = null;
-                if(versionId == null || versionId.isEmpty()){
-                     downloadRequest = new GetObjectRequest(bucketName, fileKey);
-                }else{
-                     downloadRequest = new GetObjectRequest(bucketName, fileKey,versionId);
-                }
-
+                GetObjectRequest downloadRequest = new GetObjectRequest(bucketName, fileKey);
                 S3Object downloadObject = amazonS3Client.getObject(downloadRequest);
 
                 InputStream objectData = downloadObject.getObjectContent();
@@ -117,6 +117,5 @@ public class S3ServiceImpl implements S3Service {
                 .headers(headers)
                 .body(bytes);
     }
-
 
 }
