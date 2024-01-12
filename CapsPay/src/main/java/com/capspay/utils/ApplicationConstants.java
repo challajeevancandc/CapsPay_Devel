@@ -199,6 +199,4 @@ public class ApplicationConstants {
 	public static final String tcReportName = "caps_tc_batch";
 
 
-
-
 }
