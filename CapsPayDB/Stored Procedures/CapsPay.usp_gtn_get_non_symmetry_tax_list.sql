@@ -97,7 +97,15 @@ AS
                           tax.flat_cap_m AS flatCapMonthly,
                           tax.flat_cap_q AS flatCapQuarterly,
                           tax.flat_cap_sa AS flatCapSemiAnnual,
-                          tax.flat_cap_a AS flatCapAnnual
+                          tax.flat_cap_a AS flatCapAnnual,
+						  STUFF((SELECT DISTINCT
+                                        CONCAT(',', c_stat.Tax_Non_Symmetry_Citizen_Status)
+                                 FROM   CapsPay.Pr_Tax_Non_Symmetry_Citizen_Status c_stat
+                                 JOIN   Capspay.Pr_Tax_Non_Symmetry pr_tax ON pr_tax.tax_non_symmetry_id = c_stat.tax_non_symmetry_id
+                                                                              AND pr_tax.is_deleted = 0
+                                 WHERE  pr_tax.tax_non_symmetry_id = tax.tax_non_symmetry_id
+                                        AND c_stat.is_deleted = 0
+                                 FOR XML PATH('')), 1, 1, '') AS citizenStatusList
           FROM            Capspay.Pr_Tax_Non_Symmetry tax
           INNER JOIN      Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
