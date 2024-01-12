@@ -12,12 +12,9 @@ import java.util.Map;
 
 @RestController
 public class S3Controller {
-    private final S3Service s3Service;
 
     @Autowired
-    public S3Controller(S3Service s3Service) {
-        this.s3Service = s3Service;
-    }
+    S3Service s3Service;
 
     @RequestMapping(value = "/s3/sendtoS3", method = RequestMethod.GET, headers = "Accept=application/json")
     public ResponseEntity<Map<String,String>> sendtoS3(@RequestParam("sourcePath") String sorcePath, @RequestParam("fileName") String fileName) throws Exception {
