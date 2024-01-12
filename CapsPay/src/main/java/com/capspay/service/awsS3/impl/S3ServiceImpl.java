@@ -1,0 +1,121 @@
+package com.capspay.service.awsS3.impl;
+
+import com.amazonaws.HttpMethod;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.s3.model.*;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.service.awsS3.S3Service;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import java.io.File;
+import java.io.InputStream;
+import java.net.URL;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+@Service(value = "S3Service")
+@PropertySource("file:///var/capspay/login.properties")
+public class S3ServiceImpl implements S3Service {
+    private final AmazonS3ClientBuilder amazonS3ClientBuilder;
+
+    private static final Logger logger = LoggerFactory.getLogger(S3ServiceImpl.class);
+
+    @Autowired
+    Environment environment;
+    @Autowired
+    CommonDao commonDao;
+
+    @Autowired
+    public S3ServiceImpl(AmazonS3ClientBuilder amazonS3ClientBuilder) {
+        this.amazonS3ClientBuilder = amazonS3ClientBuilder;
+    }
+
+    public ResponseEntity<Map<String,String>>  sendtoS3(String sorcePath, String fileName) throws Exception {
+        Map<String,String> s3ResponseMap = null;
+        try {
+            logger.info("sendtoS3 - Started");
+
+            String bucketName = environment.getProperty("S3_BUCKET_NAME");
+            if (fileName != null && !fileName.isEmpty()) {
+                String storagePath = Paths.get(environment.getProperty("STORAGE_PATH"), fileName).toString();
+                Path sourceFilePath = Paths.get(sorcePath, fileName);
+                logger.info("storagePath: " + storagePath);
+                AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
+                // Upload the file to S3
+                PutObjectRequest request = new PutObjectRequest(bucketName, storagePath, sourceFilePath.toFile());
+                PutObjectResult result = amazonS3Client.putObject(request);
+                s3ResponseMap = new HashMap<String,String>();
+                s3ResponseMap.put("fileKey", request.getKey());
+                s3ResponseMap.put("versionId", result.getVersionId());
+                s3ResponseMap.put("errorMessage", "");
+
+
+                Files.delete(sourceFilePath);
+                logger.info("Uploaded File Key: " + s3ResponseMap.get("fileKey"));
+                logger.info("S3 file upload = " + result.getETag());
+            }
+
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+            s3ResponseMap.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
+           } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            s3ResponseMap.put("errorMessage", "Error uploading file: " + e.getMessage());
+        }
+        return ResponseEntity.ok(s3ResponseMap);
+    }
+
+
+    public ResponseEntity<byte[]> getFromS3(String fileKey) throws Exception {
+
+        HttpHeaders headers = null;
+        byte[] bytes = null;
+        try {
+            logger.info("getFromS3 - Started");
+
+            String bucketName = environment.getProperty("S3_BUCKET_NAME");
+            if (fileKey != null && !fileKey.isEmpty()) {
+                AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
+
+                // Download the file from S3
+                GetObjectRequest downloadRequest = new GetObjectRequest(bucketName, fileKey);
+                S3Object downloadObject = amazonS3Client.getObject(downloadRequest);
+
+                InputStream objectData = downloadObject.getObjectContent();
+                bytes = IOUtils.toByteArray(objectData);
+
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+                headers.setContentDispositionFormData("attachment", fileKey);
+            }
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+        }
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(bytes);
+    }
+
+}

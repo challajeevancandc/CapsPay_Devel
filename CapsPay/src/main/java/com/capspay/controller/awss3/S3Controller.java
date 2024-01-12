@@ -1,14 +1,16 @@
 package com.capspay.controller.awss3;
+
+import com.capspay.service.awsS3.S3Service;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/s3")
 public class S3Controller {
     private final S3Service s3Service;
 
@@ -17,14 +19,13 @@ public class S3Controller {
         this.s3Service = s3Service;
     }
 
-    @GetMapping("/uploadFile")
-    public String uploadFile() {
-        String bucketName = "cnc-capspay-dev-application-generated-reports";
-        String s3Path = "uploads/" + System.currentTimeMillis() + "SampleS3-file.txt";
-        Path filePath = Paths.get("D:\\My Work\\S3\\SampleS3File.txt");
+    @RequestMapping(value = "/s3/sendtoS3", method = RequestMethod.GET, headers = "Accept=application/json")
+    public ResponseEntity<Map<String,String>> sendtoS3(@RequestParam("sourcePath") String sorcePath, @RequestParam("fileName") String fileName) throws Exception {
+        return s3Service.sendtoS3(sorcePath, fileName);
+    }
 
-       String result = s3Service.uploadFile(bucketName, s3Path, filePath);
-       System.out.println("S3 file upload = " + result);
-        return result;
+    @RequestMapping(value = "/s3/getFromS3", method = RequestMethod.GET, headers = "Accept=application/json")
+    public ResponseEntity<byte[]> getFromS3(@RequestParam("fileKey") String fileKey) throws Exception {
+        return s3Service.getFromS3(fileKey);
     }
 }
