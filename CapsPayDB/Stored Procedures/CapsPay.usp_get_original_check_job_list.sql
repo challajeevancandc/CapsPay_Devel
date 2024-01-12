@@ -16,7 +16,7 @@ BEGIN
            ig.Client_Id AS clientId,  
            ig.Project_Id AS projectId, 
 		   ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
-           proj.Proj_Name AS projName,  
+           proj.Proj_Name AS projectName,  
            Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,  
            cl.Am_Customer_Num AS customerNum,  
            ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,  
