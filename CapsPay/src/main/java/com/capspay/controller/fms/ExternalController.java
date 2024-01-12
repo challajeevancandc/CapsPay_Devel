@@ -2938,26 +2938,28 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			return  eorEmployeeDataDtos;
 		}
-	 
-	 @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-			List<LocationComboDto> getProjectWorkLocationList(@RequestParam Integer clientId,@RequestParam Integer isExternalUser) throws Exception {
-				//logger.info("fmsController -> getProjectWorkLocationList");
-		 	
-		   	String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		   
-		 	
-			commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Get Project Location List"+clientId,null);
-		   try {
-				List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
-				isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
-				locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
-				return locationComboDtoList;
-		   }catch(Exception e) {
-			   commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-			   throw e;
-		   }
-		 }
+
+	@RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, @RequestParam Integer isExternalUser) throws Exception {
+		 Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			if(CommonUtil.nullCheck(clientId) == 0)
+				throw CommonUtil.invalidParams;
+			List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+			isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
+			locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+			if(locationComboDtoList.isEmpty()){
+				throw new Exception("No Project Work Location found.");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", locationComboDtoList);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 
 	@RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json" )
 	public @ResponseBody
@@ -3336,20 +3338,29 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		return projectDto;
 	}
-	 
-	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		 List<ContractTypeComboDto>  getContractTypeList(@RequestParam Integer clientId) throws Exception {
-		 
-		 List<ContractTypeComboDto> getContractTypeComboList = null;
-			try {
-				getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
-			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;
+
+	@RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getContractTypeList(@RequestParam Integer clientId) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		List<ContractTypeComboDto> getContractTypeComboList = null;
+		try {
+			if (CommonUtil.nullCheck(clientId) == 0) {
+				throw CommonUtil.invalidParams;
 			}
-			return getContractTypeComboList;
+			getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
+			if (getContractTypeComboList.isEmpty()) {
+				throw new Exception("No Contract Type found.");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", getContractTypeComboList);
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return response;
+	}
 
 	@RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -3423,62 +3434,65 @@ public class ExternalController extends ErrorHandlingController {
 		 * 
 		 * Boolean vlaue = eorTaxService.symmetryMockTest(); }
 		 */
-	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
+		@RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
-		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source,Integer projectLocationId) throws Exception {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
-			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
-				throw new Exception(ApplicationConstants.EmptySource);
+		Map<String, Object> getProjectLocationList(Integer projectId, Integer isExternalUser, String source, Integer projectLocationId) throws Exception {
+			Map<String, Object> response = new LinkedHashMap<String, Object>();
+			try {
+				if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0) {
+					throw CommonUtil.invalidParams;
+				}
+				if (!SourceUtil.checkSource(source)) {
+					throw new Exception("Invalid source");
+				}
+				if (SourceUtil.getSourceByValue(7).equalsIgnoreCase(source)) {
+					isExternalUser = 1;
+				} else {
+					isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
+				}
+				if (CommonUtil.nullCheck(projectLocationId) == 0) {
+					projectLocationId = null;
+				}
+				List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
+				projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId, isExternalUser);
+				if (projectLocationDtoList.isEmpty()) {
+					throw new Exception("No Project Locations found");
+				}
+				response.put("isSuccess", 1);
+				response.put("message", projectLocationDtoList);
+			} catch (Exception e) {
+				response.put("isSuccess", 0);
+				response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 			}
-			
-			if(!SourceUtil.checkSource(source)) {
-				throw new Exception("Not a Valid Source");
-			}
-			
-			if(CommonUtil.nullCheck(projectId)==0){
-				throw new Exception("Project Id cannot be null or empty");
-			}
-			if(SourceUtil.getSourceByValue(7).equalsIgnoreCase(source)) {
-				isExternalUser = 1;
-	         }else {
-	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
-	         }
-			if(CommonUtil.nullCheck(projectLocationId)==0) {
-				projectLocationId = null;
-			}
-			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
-			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
-			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId,isExternalUser);
-			if(projectLocationDtoList != null && projectLocationDtoList.size()>0) {
-				return projectLocationDtoList;
-			}else {
-				throw new Exception("No Locations Avaliable");
-			}
-			
+			return response;
 		}
 
-	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<ProjectsSubDto> getProjectDtoList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
-				throw new Exception(ApplicationConstants.EmptySource);
+	@RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable Integer projectId, @RequestParam Integer isExternalUser, String source) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(clientId) == 0) {
+				throw CommonUtil.invalidParams;
 			}
-			if("CapsPayOne".equalsIgnoreCase(source)) {
+			if ("CapsPayOne".equalsIgnoreCase(source)) {
 				isExternalUser = 1;
-	         }else {
-	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
-	         }
-			List<ProjectsSubDto> projectDtoList =null;
-			try {
-				commonDao.saveAPILog(methodName, source, "fmsController -> getProjectList"+projectId, null);
-				projectDtoList= this.projectDao.projectDtoList(clientId, projectId, isExternalUser);
-			} catch (Exception e) {
-				commonDao.saveAPILog(methodName, source,  "Exception : " + e.getStackTrace()[1], null);
-				throw e;
+			} else {
+				isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
 			}
-			return projectDtoList;
-		}	 
+			List<ProjectsSubDto> projectList = null;
+			projectList = this.projectDao.projectDtoList(clientId, projectId, isExternalUser);
+			if (projectList.isEmpty()) {
+				throw new Exception("No Project found");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", projectList);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 	
 	 @SuppressWarnings("unchecked")
 		@RequestMapping(value = "/fmsController/testMediaweb", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -3662,73 +3676,91 @@ public class ExternalController extends ErrorHandlingController {
 			return errorMessage = "Direct Deposit information is unsuccessful";
 		}
 	}
-	 
-	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<TrackingKey> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
-			TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
-			List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
-			try {
-				if(CommonUtil.nullCheck(projectId)==0){
-					throw new Exception("Project Id cannot be null or empty");
-				}
-				trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
-				if(trackingKeyDetails == null) {
-					throw new Exception("No Tracking Key Details Found.");
-				}
-				if(!"".equals(trackingKeyDetails.getTk1().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk1());}
-				if(!"".equals(trackingKeyDetails.getTk2().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk2());}
-				if(!"".equals(trackingKeyDetails.getTk3().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk3());}
-				if(!"".equals(trackingKeyDetails.getTk4().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk4());}
-				if(!"".equals(trackingKeyDetails.getTk5().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk5());}
-				if(!"".equals(trackingKeyDetails.getTk6().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk6());}
-				if(!"".equals(trackingKeyDetails.getTk7().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk7());}
-				if(!"".equals(trackingKeyDetails.getTk8().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk8());}
-				if(!"".equals(trackingKeyDetails.getTk9().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk9());}
-				if(!"".equals(trackingKeyDetails.getTk10().getHeader())) {
-				tklist.add(trackingKeyDetails.getTk10());}
-			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;
+
+	@RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
+		List<TrackingKey> tklist = new ArrayList<TrackingKey>();
+		try {
+			if (CommonUtil.nullCheck(projectId) == 0) {
+				throw CommonUtil.invalidParams;
 			}
-			return tklist;
+			trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
+			if (trackingKeyDetails == null) {
+				throw new Exception("No Tracking Key Details found for this combination.");
+			}
+			if (!"".equals(trackingKeyDetails.getTk1().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk1());
+			}
+			if (!"".equals(trackingKeyDetails.getTk2().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk2());
+			}
+			if (!"".equals(trackingKeyDetails.getTk3().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk3());
+			}
+			if (!"".equals(trackingKeyDetails.getTk4().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk4());
+			}
+			if (!"".equals(trackingKeyDetails.getTk5().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk5());
+			}
+			if (!"".equals(trackingKeyDetails.getTk6().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk6());
+			}
+			if (!"".equals(trackingKeyDetails.getTk7().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk7());
+			}
+			if (!"".equals(trackingKeyDetails.getTk8().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk8());
+			}
+			if (!"".equals(trackingKeyDetails.getTk9().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk9());
+			}
+			if (!"".equals(trackingKeyDetails.getTk10().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk10());
+			}
+			response.put("isSuccess", 1);
+			response.put("message", tklist);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
-	 
-	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
-	    @ResponseBody
-		public List<Map<String, Object>> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
-			try {
-				searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
-				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
-					throw CommonUtil.invalidParams;
-				}
-				if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))){
-					throw CommonUtil.invalidParams;
-				}
-				if(searchProjectEmployeeDto.getSsn().length()<4){
-					throw CommonUtil.invalidParams;
-				}
-				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
-					searchProjectEmployeeDto.setProjectId(null);
-				}
-				List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
-				return projectEmpolyeeSerach;
-			} catch (Exception e) {
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				throw e;
+		return response;
+	}
+
+	@RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			searchProjectEmployeeDto = encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
+			if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
+				throw CommonUtil.invalidParams;
 			}
-		} 
+			if (searchProjectEmployeeDto.getSsn().length() < 4) {
+				throw new Exception("Invalid ssn");
+			}
+			if (CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId()) == 0) {
+				searchProjectEmployeeDto.setProjectId(null);
+			}
+			List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
+			if (projectEmpolyeeSerach.isEmpty()) {
+				throw new Exception("No Project Employee found for this combination.");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", projectEmpolyeeSerach);
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 	 @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST,headers = "Accept=application/json")
-	 List<Map<String, Object>> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
+	 Map<String, Object> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
+		 Map<String, Object> unionResponseList = new LinkedHashMap<>();
 		 try {
 			 if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0) {
 				 throw new Exception("Invalid request parameters");
@@ -3751,47 +3783,55 @@ public class ExternalController extends ErrorHandlingController {
 							 response.add(unionMap);
 						 }
 				 );
+				 unionResponseList.put("isSuccess", 1);
+				 unionResponseList.put("message", response);
+			 }else{
+					throw new Exception("No Union found for this combination");
 			 }
-			 return response;
 		 } catch (Exception e) {
-			 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			 throw e;
+			 unionResponseList.put("isSuccess", 0);
+			 unionResponseList.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		 }
+		 return unionResponseList;
 	 }
-	 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<Map<String,Object>> getJobTitlesByParams(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
-		 List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
-		 try {
-			 if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
-				 throw new Exception("Invalid request parameters");
-			 }
-			 Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, unionLocalId);
-			 Integer clientId = inputParams.get("clientId");
-			 Integer locationId = inputParams.get("locationId");
-			 String contractType = inputParams.get("contractType") + "";
-			 String unionId = inputParams.get("unionId") + "";
-			 List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
-			 timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
-			 if(timecardOccupationComboDto != null && timecardOccupationComboDto.size()>0) {
-				 timecardOccupationComboDto.stream().forEach(
-						 timecardOccupationComboDto1 -> {
-							 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
-							 jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
-							 jobTitleMap.put("occCode", timecardOccupationComboDto1.getOccupationCode());
-							 response.add(jobTitleMap);
-						 }
-				 );
-			 }
 
-		 } catch (Exception e) {
-			 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
-			 jobTitleMap.put("Message", "Invalid request parameters".equals(e.getMessage()) ? e.getMessage() : "Error while fetching job titles");
-			 response.add(jobTitleMap);
-		 }
-		 return response;
-	 }
+	@RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getJobTitlesByParams(Integer projectId, Integer projectLocationId, Integer unionLocalId) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
+			List<Map<String, Object>> getJobTitlesResponses = new ArrayList<Map<String, Object>>();
+			Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, unionLocalId);
+			Integer clientId = inputParams.get("clientId");
+			Integer locationId = inputParams.get("locationId");
+			String contractType = inputParams.get("contractType") + "";
+			String unionId = inputParams.get("unionId") + "";
+			List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
+			timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
+			if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
+				timecardOccupationComboDto.stream().forEach(
+						timecardOccupationComboDto1 -> {
+							Map<String, Object> jobTitleMap = new HashMap<String, Object>();
+							jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
+							jobTitleMap.put("occCode", timecardOccupationComboDto1.getOccupationCode());
+							getJobTitlesResponses.add(jobTitleMap);
+						}
+				);
+			}
+			if (getJobTitlesResponses.isEmpty()) {
+				throw new Exception("No Job Titles found for this combination");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", getJobTitlesResponses);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 	 
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
@@ -3832,68 +3872,88 @@ public class ExternalController extends ErrorHandlingController {
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 		 return draftEmployeeResponse;
 	 }
-	 @RequestMapping(value = "/fmsController/getCostCodeByParam", method = RequestMethod.POST,headers = "Accept=application/json")
-	    @ResponseBody
-		public List<TkOneSearchDto> getCostCodeByParam(Integer projectId, String tk1Value,String searchString) throws Exception {
-			try {
-				tk1Value = escapeHtml(tk1Value);
-				searchString = escapeHtml(searchString);
-				if(CommonUtil.nullCheck(projectId)==0 ){
-					throw new Exception("projectId is a required field");
-				}
-				List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId,CommonUtil.nullCheck(tk1Value),CommonUtil.nullCheck(searchString));
-				return tkOneSearchDto;
-			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;
+
+	@RequestMapping(value = "/fmsController/getCostCodeByParam", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getCostCodeByParam(Integer projectId, String tk1Value, String searchString) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			tk1Value = escapeHtml(tk1Value);
+			searchString = escapeHtml(searchString);
+			if (CommonUtil.nullCheck(projectId) == 0) {
+				throw CommonUtil.invalidParams;
 			}
-	 }
-	
-	 @RequestMapping(value = "/fmsController/getScaleRatebyDates", method = RequestMethod.POST,headers = "Accept=application/json")
-	 public @ResponseBody
-	 List<Map<String, Object>> getScaleRatebyDates(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
-		 try {
-			 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
-				if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
-						|| "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
-						|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
-						|| unionOccupationDetailsComboDto.getWorkDates() == null
-						|| unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
-					throw new Exception("projectId, jobTitleId, unionLocalId and workDates are required fields.");
-				} else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
-					throw new Exception("workDates cannot be more than 7");
-				} else {
-					for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
-						if (map.containsKey(null) 
-								|| !map.containsKey("workDate") 
-								|| map.containsValue(null)
-								|| "".equals(map.get("workDate"))){
-							throw new Exception("Please enter workDate and its respective value");
-						}
+			List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId, CommonUtil.nullCheck(tk1Value), CommonUtil.nullCheck(searchString));
+			if (tkOneSearchDto.isEmpty()) {
+				throw new Exception("No Cost Code found.");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", tkOneSearchDto);
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
+
+	@RequestMapping(value = "/fmsController/getScaleRatebyDates", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> getScaleRatebyDates(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			unionOccupationDetailsComboDto = encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
+			if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
+					|| "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
+					|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
+					|| unionOccupationDetailsComboDto.getWorkDates() == null
+					|| unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+				throw new Exception("projectId, jobTitleId, unionLocalId and workDates are required fields.");
+			} else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
+				throw new Exception("workDates cannot be more than 7");
+			} else {
+				for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
+					if (map.containsKey(null)
+							|| !map.containsKey("workDate")
+							|| map.containsValue(null)
+							|| "".equals(map.get("workDate"))) {
+						throw new Exception("Please enter workDate and its respective value");
 					}
 				}
-			 List<Map<String, Object>> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getScaleRatebyDates(unionOccupationDetailsComboDto);
-			 return unionOccupationDetailsCombo;
-		 } catch (Exception e) {
-			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			 throw e;
-		 }
-	 }
+			}
+			List<Map<String, Object>> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getScaleRatebyDates(unionOccupationDetailsComboDto);
+			if(unionOccupationDetailsCombo.isEmpty()){
+				throw new Exception("No Scale Rate details found for this combination");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", unionOccupationDetailsCombo);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 	 
 	 @RequestMapping(value = "/fmsController/getProjectSettingByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
-	 public @ResponseBody ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId)throws Exception {
-		 if (CommonUtil.nullCheck(projectId) == 0) {
-			 throw new Exception("projectId is required field");
-		 }
+	 public @ResponseBody Map<String, Object> getProjectSettingByProjectId(Integer projectId) throws Exception {
+		 Map<String, Object> response = new LinkedHashMap<String, Object>();
 		 try {
+			 if (CommonUtil.nullCheck(projectId) == 0) {
+				 throw CommonUtil.invalidParams;
+			 }
 			 ProjectSettingResponseDto projectSettingResponseDto = new ProjectSettingResponseDto();
 			 projectSettingResponseDto = projectService.getProjectSettingByProjectId(projectId);
-			 return projectSettingResponseDto;
+			 if (projectSettingResponseDto == null) {
+				 throw new Exception("No Project Setting found.");
+			 }
+			 response.put("isSuccess", 1);
+			 response.put("message", projectSettingResponseDto);
 
 		 } catch (Exception e) {
-			 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			 throw e;
+			 response.put("isSuccess", 0);
+			 response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		 }
+		 return response;
 	 }
 	 
 		
@@ -3963,8 +4023,6 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 			return responses;
 		}
-
-
 
 	@RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody MoveTimecardResponseDto moveTimecards( @RequestBody Map<String, Object> moveTimecards)throws Exception {
@@ -4247,11 +4305,11 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			return deleteTimecardResponse;
 		}
-		
-		@RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody TimecardDetailsResponseDto getTimecardDetails(	@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
-			TimecardDetailsResponseDto timecardDetailsResponseDto = new TimecardDetailsResponseDto();
-			
+
+	@RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, Object> getTimecardDetails(@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
+		Map<String, Object> timecardDetailsResponseDto = new LinkedHashMap<String, Object>();
+		try {
 			GetTimecardDetailsParams[] valEnums = GetTimecardDetailsParams.values();
 			Set<String> vals = getTimecardDetailsParams.keySet();
 			for (String val : vals) {
@@ -4263,7 +4321,7 @@ public class ExternalController extends ErrorHandlingController {
 					}
 				}
 				if (!match) {
-					throw new Exception("incorrect Parameter entered");
+					throw CommonUtil.invalidParams;
 				}
 			}
 			StringBuilder msg = new StringBuilder();
@@ -4281,31 +4339,32 @@ public class ExternalController extends ErrorHandlingController {
 			} catch (Exception e) {
 				throw CommonUtil.invalidParams;
 			}
-
-			try {
-				if ("".equals(CommonUtil.nullCheck(source))
-						|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId)==0) {
-					throw CommonUtil.invalidParams;
-				}
-
-				if (userService.isExternalUser(updateUser, null, null) != 1) {
-					throw new Exception("Invalid User");
-				}
-				if(!SourceUtil.checkSource(source)) {
-					throw new Exception("Invalid Source");
-				}
-
-				String details = null;
-				details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
-				timecardDetailsResponseDto.setIsSuccess(1);
-				timecardDetailsResponseDto.setTimecardDetails(details);
-
-			} catch (Exception e) {
-				timecardDetailsResponseDto.setIsSuccess(0);
-				timecardDetailsResponseDto.setTimecardDetails(e.getMessage());
+			if ("".equals(CommonUtil.nullCheck(source))
+					|| CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
 			}
-			return timecardDetailsResponseDto;
+
+			if (userService.isExternalUser(updateUser, null, null) != 1) {
+				throw new Exception("Invalid User");
+			}
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid Source");
+			}
+
+			String details = null;
+			details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
+			if(details.isEmpty()){
+				throw new Exception("No Timecard Details found for this combination");
+			}
+			timecardDetailsResponseDto.put("isSuccess", 1);
+			timecardDetailsResponseDto.put("message", details);
+
+		} catch (Exception e) {
+			timecardDetailsResponseDto.put("isSuccess", 0);
+			timecardDetailsResponseDto.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return timecardDetailsResponseDto;
+	}
 		
 		@RequestMapping(value = "/fmsController/unconsolidate", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody List<Map<String, String>> unconsolidate(@RequestBody Map<String, Object> reqParameters)throws Exception {
@@ -5011,8 +5070,8 @@ public class ExternalController extends ErrorHandlingController {
 	 }
 
 	@RequestMapping(value = "/externalController/getHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody List<HireLocationComboDto> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
-		List<HireLocationComboDto> responseHireLocations = new ArrayList<HireLocationComboDto>();
+	public @ResponseBody Map<String, Object> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
 		String errorMessage = null;
 		GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
 		Set<String> vals = hireLocation.keySet();
@@ -5025,10 +5084,11 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter entered";
+				errorMessage =CommonUtil.invalidParams.getMessage();
 				break;
 			}
 		}
+		List<HireLocationComboDto> responseHireLocations = new ArrayList<HireLocationComboDto>();
 		Map<String, Object> clientDetails = new HashMap<>();
 		ObjectMapper mapper = new ObjectMapper();
 		Integer clientId = null;
@@ -5047,7 +5107,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
 				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Invalid request parameter";
+				errorMessage =CommonUtil.invalidParams.getMessage();
 			}
 		}
 		try {
@@ -5057,28 +5117,37 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
 					|| CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
 			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
 			if(clientDetails!=null && clientDetails.size()>0)	{
 				clientId = (Integer) clientDetails.get("clientId");
 			}
+			if(userService.isExternalUser(updateUser, clientId,projectId) !=1){
+				throw new Exception("Invalid user");
+			}
 			locationId = expenseDao.getLocationId(projectLocationId);
 			responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
+			if(responseHireLocations.isEmpty()){
+				throw new Exception("No Hire Location Found for this combination");
+			}
+			response.put("isSuccess", 1);
+			response.put("message",responseHireLocations );
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
-		return responseHireLocations;
+		return response;
+
 	}
 
 	@RequestMapping(value = "/externalController/getReimbursementsList", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody List<Map<String, Object>> getReimbursementsList(@RequestBody Map<String, Object> reimbursements)throws Exception {
-		List<Map<String, Object>> responseReimbursementsList = new ArrayList<Map<String, Object>>();
+	public @ResponseBody Map<String, Object> getReimbursementsList(@RequestBody Map<String, Object> reimbursements) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<>();
 		String errorMessage = null;
 		GetReimbursementParams[] valEnums = GetReimbursementParams.values();
 		Set<String> vals = reimbursements.keySet();
@@ -5102,7 +5171,7 @@ public class ExternalController extends ErrorHandlingController {
 
 		if (errorMessage == null) {
 			try {
-				if(reimbursements.get(GetReimbursementParams.searchParam.toString())!=null){
+				if (reimbursements.get(GetReimbursementParams.searchParam.toString()) != null) {
 					searchParam = reimbursements.get(GetReimbursementParams.searchParam.toString()).toString();
 				}
 				updateUser = (Integer) reimbursements.get(GetReimbursementParams.updateUser.toString());
@@ -5119,24 +5188,28 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception("Invalid request parameter");
 			}
 			User user = clientCoordinatorDao.getUserById(updateUser);
-			if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
+			if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
 				throw new Exception(INVALID_USER);
 			}
 			if (!SourceUtil.checkSource(source)) {
 				throw new Exception("Not valid source");
 			}
-			responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
-			return responseReimbursementsList;
-
+			List<Map<String, Object>> responseReimbursementsList = expenseDao.getReimbursementsList(searchParam);
+			if (responseReimbursementsList.isEmpty()) {
+				throw new Exception("No Reimbursements found");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", responseReimbursementsList);
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return response;
 	}
 
 	@RequestMapping(value = "/externalController/getWorkStatusByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, Object> getWorkStatusByParams(@RequestBody Map<String, Object> workStatus)throws Exception {
-		Map<String, Object> responseWorkStatusList = new HashMap<>();
+		Map<String, Object> responseWorkStatusList = new LinkedHashMap<>();
 		String errorMessage = null;
 		GetWorkZoneWorkStatusParams[] valEnums = GetWorkZoneWorkStatusParams.values();
 		Set<String> vals = workStatus.keySet();
@@ -5149,7 +5222,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter entered";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 				break;
 			}
 		}
@@ -5170,7 +5243,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) workStatus.get(GetReimbursementParams.updateUser.toString());
 				source = workStatus.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Invalid request parameter";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 			}
 		}
 		try {
@@ -5179,7 +5252,7 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 			if(CommonUtil.nullCheck(projectDao.checkProjectId(projectId, 1)) == 0) {
 				throw new Exception("Invalid project");
@@ -5194,17 +5267,21 @@ public class ExternalController extends ErrorHandlingController {
 			workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 1);
 			if(workStatusComboList!=null && workStatusComboList.size()>0){
 				workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
+				responseWorkStatusList.put("isSuccess", 1);
+				responseWorkStatusList.put("message", workStatuses);
+			}else{
+				throw new Exception("No Work Status found for this combination");
 			}
-			responseWorkStatusList.put("workStatusList", workStatuses.size()>0 ? workStatuses : "No Work Status Found for this Union and project's contract type");
-			return responseWorkStatusList;
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			responseWorkStatusList.put("isSuccess", 0);
+			responseWorkStatusList.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return responseWorkStatusList;
 	}
 
 	@RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody CrewTimeCardHtgDetails getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
+	public @ResponseBody Map<String, Object> getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<String, Object>();
 		String errorMessage = null;
 		getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
 		Set<String> vals = ContractAndScheduleInformation.keySet();
@@ -5217,7 +5294,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter entered";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 				break;
 			}
 		}
@@ -5250,7 +5327,7 @@ public class ExternalController extends ErrorHandlingController {
 				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
 				workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Invalid request parameter";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 			}
 		}
 		try {
@@ -5260,16 +5337,19 @@ public class ExternalController extends ErrorHandlingController {
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
 					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
 					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 
 			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Not valid source");
+				throw new Exception("Invalid source");
 			}
 			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
 			if(clientDetails!=null && clientDetails.size()>0)	{
 				clientType = (String) clientDetails.get("clientType");
 				clientId = (Integer) clientDetails.get("clientId");
+			}
+			if (userService.isExternalUser(updateUser, clientId, projectId) != 1) {
+				throw new Exception("Invalid user");
 			}
 			contractType = projectDao.getContractTypeByProjectId(projectId);
 
@@ -5288,51 +5368,56 @@ public class ExternalController extends ErrorHandlingController {
 			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
 				throw new Exception(tch.getMessageList().get(0).getMessage());
 			}
-			return crewTimeCardHtgDetails;
+			response.put("isSuccess", 1);
+			response.put("message",crewTimeCardHtgDetails );
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return response;
 	}
-	
-	@RequestMapping(value = "/externalController/getEmployeeByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, Object>  getEmployeeByEorEmployeeId(@RequestBody Map<String, Object> eorEmpInput) throws Exception {
-		Map<String, Object> clientEmployeeResult=new HashMap<String, Object>();
-		
-		Integer clientId= null;
-		Integer eorEmployeeId= null;
-		String last4Ofssn=eorEmpInput.get("last4ssn")+"";
-		
-		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId")+""))	) {
-			clientId=Integer.valueOf(eorEmpInput.get("clientId")+"");
-		}
-		else
-		{
-			throw CommonUtil.invalidParams; 
-		}
-		
-		if(!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId")+""))	) {
-			eorEmployeeId=Integer.valueOf(eorEmpInput.get("eorEmployeeId")+"");
-		}
-		else
-		{
-			throw CommonUtil.invalidParams; 
-		}
-		if(!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
-			if(last4Ofssn.length()<4)
-			{
-				throw CommonUtil.invalidParams; 
-			}
-		}
-		else
-		{
-			throw CommonUtil.invalidParams; 
-		}			
 
-		clientEmployeeResult= clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId,eorEmployeeId,last4Ofssn.trim());
-		
-		return clientEmployeeResult;
+	@RequestMapping(value = "/externalController/getEmployeeByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, Object> getEmployeeByEorEmployeeId(@RequestBody Map<String, Object> eorEmpInput) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			Integer clientId = null;
+			Integer eorEmployeeId = null;
+			String last4Ofssn = eorEmpInput.get("last4ssn") + "";
+
+			if (!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId") + ""))) {
+				clientId = Integer.valueOf(eorEmpInput.get("clientId") + "");
+			} else {
+				throw CommonUtil.invalidParams;
+			}
+
+			if (!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId") + ""))) {
+				eorEmployeeId = Integer.valueOf(eorEmpInput.get("eorEmployeeId") + "");
+			} else {
+				throw CommonUtil.invalidParams;
+			}
+			if (!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
+				if (last4Ofssn.length() < 4) {
+					throw CommonUtil.invalidParams;
+				}
+			} else {
+				throw CommonUtil.invalidParams;
+			}
+
+			Map<String, Object> clientEmployeeResult = clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId, eorEmployeeId, last4Ofssn.trim());
+			if (clientEmployeeResult.isEmpty()) {
+				throw new Exception("No client Employee for this combination");
+			}
+			response.put("isSuccess", 1);
+			response.put("message", clientEmployeeResult);
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+
 	}
 	
 	@RequestMapping(value="/externalController/updateBatchStatusByBatchId",method = RequestMethod.POST, headers = "Accept=application/json")
@@ -5501,7 +5586,7 @@ public class ExternalController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/externalController/getWorkZoneByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, Object> getWorkZoneByParams(@RequestBody Map<String, Object> workZone)throws Exception {
-		Map<String, Object> responseWorkZoneList = new HashMap<>();
+		Map<String, Object> responseWorkZoneList = new LinkedHashMap<>();
 		String errorMessage = null;
 		GetWorkZoneWorkStatusParams[] valEnums = GetWorkZoneWorkStatusParams.values();
 		Set<String> vals = workZone.keySet();
@@ -5514,7 +5599,7 @@ public class ExternalController extends ErrorHandlingController {
 				}
 			}
 			if (!match) {
-				errorMessage = "Incorrect Parameter entered";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 				break;
 			}
 		}
@@ -5535,7 +5620,7 @@ public class ExternalController extends ErrorHandlingController {
 				updateUser = (Integer) workZone.get(GetReimbursementParams.updateUser.toString());
 				source = workZone.get(GetReimbursementParams.source.toString()).toString();
 			} catch (Exception e) {
-				errorMessage = "Invalid request parameter";
+				errorMessage = CommonUtil.invalidParams.getMessage();
 			}
 		}
 		try {
@@ -5543,8 +5628,7 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(errorMessage);
 			}
 			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-
-				throw new Exception("Invalid request parameter");
+				throw CommonUtil.invalidParams;
 			}
 			if(CommonUtil.nullCheck(projectDao.checkProjectId(projectId, 1)) == 0) {
 				throw new Exception("Invalid project");
@@ -5559,14 +5643,16 @@ public class ExternalController extends ErrorHandlingController {
 			workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, CommonUtil.nullCheck(unionId));
 			if(workZoneList!=null && workZoneList.size()>0){
 				workZones = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
+				responseWorkZoneList.put("isSuccess", 1);
+				responseWorkZoneList.put("message", workZones);
+			}else{
+				throw new Exception("No Work Zone found for this combination");
 			}
-			responseWorkZoneList.put("workZoneList", workZones.size()>0 ? workZones : "No Work Zone Found for this Union and project's contract type");
-			return responseWorkZoneList;
-
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			responseWorkZoneList.put("isSuccess", 0);
+			responseWorkZoneList.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
+		return responseWorkZoneList;
 	}
 
 	@RequestMapping(value = "/externalController/getBEAReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
@@ -5582,18 +5668,18 @@ public class ExternalController extends ErrorHandlingController {
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
-			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found for this combination" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
 	}
 
 	@RequestMapping(value = "/externalController/getTCReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, Object> getTCReportRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
-		Map<String, Object> response = new HashMap<String, Object>();
+	public Map<String, Object> getTCRFileRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
 		try {
 			if (CommonUtil.nullCheck(batchId) == 0) {
-				throw CommonUtil.invalidParams;
+				throw CommonUtil.invalidParams; // it is optional
 			}
 			if (CommonUtil.nullCheck(timecardHeaderId) == 0) {
 				response.put("batchPayrollReportRefId", UUID.randomUUID());
@@ -5604,7 +5690,7 @@ public class ExternalController extends ErrorHandlingController {
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
-			response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			response.put("Message", e.getMessage() == null  ? "Reference Id not found for this combination" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
 	}
