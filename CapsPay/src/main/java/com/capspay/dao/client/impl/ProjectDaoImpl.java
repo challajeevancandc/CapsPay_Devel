@@ -455,4 +455,9 @@ public class ProjectDaoImpl implements ProjectDao {
 								
 		return map;
 	}
+
+	@Override
+	public Map<String,Object> getProjectDetailsByBatchId(Long batchId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByBatchId",batchId);
+	}
 }

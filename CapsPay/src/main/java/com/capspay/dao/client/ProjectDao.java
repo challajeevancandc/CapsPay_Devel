@@ -100,4 +100,6 @@ public interface ProjectDao {
 	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
 	
 	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
+
+	Map<String,Object> getProjectDetailsByBatchId(Long batchId);
 }

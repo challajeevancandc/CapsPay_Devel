@@ -83,7 +83,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			String onlyHavingNotes = params.get("only_having_notes");
 			
 			if(params.containsKey("header_key")){
-				parameters.put("header_key", headerKey != null ? Long.valueOf(headerKey).longValue() : null);
+				parameters.put("header_key", headerKey != null ? headerKey : null);
 			}
 			
 			parameters.put("batch_key", Long.valueOf(batchKey).longValue());
