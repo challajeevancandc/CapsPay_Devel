@@ -138,7 +138,7 @@ public class AutomateChecksPrintService {
 											|| preInvoiceAuditDto.getApprovalStatus().equals("3")
 									)) {
 								commonDao.saveScheduleJobLog(paramId, jobType, "Sending to QUEUE to invoice");
-								submitReportService.updateInvoiceStatusAsQueue(finalizeGrpIds, false, updateUser, ProcessTypeEnum.INVOICE);
+								submitReportService.updateInvoiceStatusAsQueue(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 								commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
 								if (!status) {
