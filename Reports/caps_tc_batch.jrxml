@@ -8,7 +8,7 @@
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="header_key" class="java.lang.Long">
+	<parameter name="header_key" class="java.lang.String">
 		<parameterDescription><![CDATA[idTimecard_Key]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
