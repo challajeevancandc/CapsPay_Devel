@@ -87,7 +87,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [IPCP_Project_Id]  [INT] NULL,
 [Last_Payroll_Input_Id] [bigint] NULL,
 [Estimated_Wrap_Date] [DATE] NULL,
-[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1))
+[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
+[Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC

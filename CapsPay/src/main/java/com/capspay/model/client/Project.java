@@ -269,6 +269,9 @@ public class Project implements Serializable {
 
 	 @Column(name = "Is_Use_Nondiscretionary_Paycodes")
 	 private Integer isUseNondiscretionaryPaycodes;
+	 
+	 @Column(name = "Source")
+	 private String source;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -928,4 +931,14 @@ public class Project implements Serializable {
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
 	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
+	
+	
 }
