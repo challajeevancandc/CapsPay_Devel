@@ -34,6 +34,8 @@ import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.model.common.ScheduleJobLog;
 
 import com.capspay.model.common.UploadReportsFileReference;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Repository
 @SuppressWarnings("unchecked")
@@ -246,7 +248,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
 	}
 
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) {
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) throws JsonProcessingException {
 		
 		Long batchIdOrHeaderId=null;
 		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
@@ -259,7 +261,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 			payrolModifyResp=this.getTimecardUpdates(batchIdOrHeaderId);
 		}
 		//save API LOg
-		this.saveAPILog("payrollModificationsNotifier","notifier", payrolModifyResp+"", "");
+		ObjectMapper objectMapper = new ObjectMapper();
+	    String jsonResp = objectMapper.writeValueAsString(payrolModifyResp);
+		this.saveAPILog("payrollModificationsNotifier","notifier",jsonResp , "");
 		//integrate capspayOne notification method here
 	}
 }

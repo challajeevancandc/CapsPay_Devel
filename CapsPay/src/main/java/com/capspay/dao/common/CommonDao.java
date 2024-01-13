@@ -13,6 +13,7 @@ import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ExternalAppProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 public interface CommonDao {
 
@@ -51,5 +52,5 @@ public interface CommonDao {
 	Map<String, Object> getBatchUpdates(Long batchId);
 
 	Map<String, Object> getTimecardUpdates(Long batchIdOrHeaderId);
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp);
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp)throws JsonProcessingException ;
 }
