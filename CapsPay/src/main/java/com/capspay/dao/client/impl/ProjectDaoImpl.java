@@ -10,6 +10,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +50,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Autowired
 	 private SqlSessionTemplate rptSessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
@@ -314,11 +318,18 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public void saveIpcpOnboardingDetails(IpcpProjectDto projectDto) {
 		logger.info("projectDaoImpl -> saveIpcpOnboardingDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectDto.getProjectNumber());
-		param.put("assessmentType", projectDto.getProjectAssessmentType());
-		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
-		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
+//		Map<String, Object> param = new HashMap<String, Object>();
+//		param.put("projectId", projectDto.getProjectNumber());
+//		param.put("assessmentType", projectDto.getProjectAssessmentType());
+//		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
+//		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
+
+
+		Project project = new Project();
+		project = commonDao.getEntityById(Project.class, projectDto.getProjectNumber());
+		project.setIpcpAssessmentType(projectDto.getProjectAssessmentType());
+		project.setIpcpProjectId( projectDto.getId()!=null ? projectDto.getId() : 0);
+		entityManager.merge(project);
 	}
 	
 	@Override

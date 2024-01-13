@@ -233,4 +233,17 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
 		return tokenDetails;
 	}
+
+
+	@Override
+	public Map<String, Object> getBatchUpdates(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates",batchId);
+	
+	}
+
+	@Override
+	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
+	}
+
 }
