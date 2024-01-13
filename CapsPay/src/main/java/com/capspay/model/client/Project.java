@@ -169,32 +169,28 @@ public class Project implements Serializable {
 	@Column(name = "Default_Tk10_Val")
 	private String defaultTK10Value;
 
-/*	@Column(name = "Is_Allow_Client_Use")
+	@Column(name = "Is_Allow_Client_Use")
 	private int isAllowClientUse;
 
 	@Column(name = "Is_Default_Sui_On_Res")
 	private int isDefaultSUIOnResident;
 
 	@Column(name = "Is_Default_Wc_On_Res")
-	private int isDefaultWCOnResident;*/
+	private int isDefaultWCOnResident;
 
 	@Column(name = "Is_No_Billing_Cutoffs")
 	private int isNoBillingCutOffs;
 
-/*	@Column(name = "Is_Send_Check_To_Client")
-	private int isSendCheckToClient;*/
+	@Column(name = "Is_Send_Check_To_Client")
+	private int isSendCheckToClient;
 
 	@Column(name = "Check_Stub_Detail")
 	private String checkStubDetail;
 
-/*	@Column(name = "Is_Email_Reports_To_Client")
-	private int isEmailReportsToClient;*/
+	@Column(name = "Is_Email_Reports_To_Client")
+	private int isEmailReportsToClient;
 
-/*	@Column(name = "is_zip_reports")
-	private int isZipReports;
 
-	@Column(name = "is_calc_flat_percent")
-	private int isCalculateFlatPercent;*/
 
 	@Column(name = "Is_Active")
 	private int isActive;
@@ -253,23 +249,32 @@ public class Project implements Serializable {
 	
 	@Column(name = "Last_Payroll_Input_Id")
 	private Long lastPayrollInputId;
-	/*
-	 * @Column(name = "Is_Studio_Plus_Folder_Created") private Integer
-	 * isOnboardedToStudioPlus;
-	 */
-	
-	/*
-	 * @Column(name = "Is_White_Listed_In_IPCP") private Integer
-	 * isWhiteListedInIPCP;
-	 * 
-	 * @Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
-	 */
-	 @Column(name = "Estimated_Wrap_Date")
-	 private Date estimatedWrapDate;
 
-	 @Column(name = "Is_Use_Nondiscretionary_Paycodes")
-	 private Integer isUseNondiscretionaryPaycodes;
-	
+	@Column(name = "Is_Studio_Plus_Folder_Created") private Integer
+			isOnboardedToStudioPlus;
+
+
+	@Column(name = "IPCP_Project_Id")
+	private Integer ipcpProjectId;
+	public Integer getIpcpProjectId() {
+		return ipcpProjectId;
+	}
+
+	public void setIpcpProjectId(Integer ipcpProjectId) {
+		this.ipcpProjectId = ipcpProjectId;
+	}
+
+	@Column(name = "Is_White_Listed_In_IPCP") private Integer
+			isWhiteListedInIPCP;
+
+	@Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
+
+	@Column(name = "Estimated_Wrap_Date")
+	private Date estimatedWrapDate;
+
+	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
+	private Integer isUseNondiscretionaryPaycodes;
+
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
 	}
@@ -544,11 +549,11 @@ public class Project implements Serializable {
 	}
 
 	public Integer getDepartmentId() {
-	    return departmentId;
+		return departmentId;
 	}
 
 	public void setDepartmentId(Integer departmentId) {
-	    this.departmentId = departmentId;
+		this.departmentId = departmentId;
 	}
 
 	public String getDefaultWorkZone() {
@@ -679,7 +684,7 @@ public class Project implements Serializable {
 		this.defaultTK10Value = defaultTK10Value;
 	}
 
-	/*public int getIsAllowClientUse() {
+	public int getIsAllowClientUse() {
 		return isAllowClientUse;
 	}
 
@@ -701,7 +706,7 @@ public class Project implements Serializable {
 
 	public void setIsDefaultWCOnResident(int isDefaultWCOnResident) {
 		this.isDefaultWCOnResident = isDefaultWCOnResident;
-	}*/
+	}
 
 	public int getIsNoBillingCutOffs() {
 		return isNoBillingCutOffs;
@@ -711,13 +716,13 @@ public class Project implements Serializable {
 		this.isNoBillingCutOffs = isNoBillingCutOffs;
 	}
 
-	/*public int getIsSendCheckToClient() {
+	public int getIsSendCheckToClient() {
 		return isSendCheckToClient;
 	}
 
 	public void setIsSendCheckToClient(int isSendCheckToClient) {
 		this.isSendCheckToClient = isSendCheckToClient;
-	}*/
+	}
 
 	public String getCheckStubDetail() {
 		return checkStubDetail;
@@ -727,29 +732,14 @@ public class Project implements Serializable {
 		this.checkStubDetail = checkStubDetail;
 	}
 
-	/*public int getIsEmailReportsToClient() {
+	public int getIsEmailReportsToClient() {
 		return isEmailReportsToClient;
 	}
 
 	public void setIsEmailReportsToClient(int isEmailReportsToClient) {
 		this.isEmailReportsToClient = isEmailReportsToClient;
-	}*/
-
-/*	public int getIsZipReports() {
-		return isZipReports;
 	}
 
-	public void setIsZipReports(int isZipReports) {
-		this.isZipReports = isZipReports;
-	}
-
-	public int getIsCalculateFlatPercent() {
-		return isCalculateFlatPercent;
-	}
-
-	public void setIsCalculateFlatPercent(int isCalculateFlatPercent) {
-		this.isCalculateFlatPercent = isCalculateFlatPercent;
-	}*/
 
 	public int getIsActive() {
 		return isActive;
@@ -887,6 +877,25 @@ public class Project implements Serializable {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 
+
+	public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus; }
+
+
+	public Integer getIsWhiteListedInIPCP() { return isWhiteListedInIPCP; }
+
+	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
+		this.isWhiteListedInIPCP = isWhiteListedInIPCP; }
+
+	public Integer getIpcpAssessmentType() { return ipcpAssessmentType; }
+
+	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
+		this.ipcpAssessmentType = ipcpAssessmentType; }
+
+
 	public Long getLastPayrollInputId() {
 		return lastPayrollInputId;
 	}
@@ -894,24 +903,6 @@ public class Project implements Serializable {
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
-	/*
-	 * public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;
-	 * }
-	 * 
-	 * public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
-	 * this.isOnboardedToStudioPlus = isOnboardedToStudioPlus; }
-	 */
-	/*
-	 * public Integer getIsWhiteListedInIPCP() { return isWhiteListedInIPCP; }
-	 * 
-	 * public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
-	 * this.isWhiteListedInIPCP = isWhiteListedInIPCP; }
-	 * 
-	 * public Integer getIpcpAssessmentType() { return ipcpAssessmentType; }
-	 * 
-	 * public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
-	 * this.ipcpAssessmentType = ipcpAssessmentType; }
-	 */
 
 	public Date getEstimatedWrapDate() {
 		return estimatedWrapDate;
