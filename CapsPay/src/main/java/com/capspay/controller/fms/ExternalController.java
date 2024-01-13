@@ -1765,7 +1765,7 @@ public class ExternalController extends ErrorHandlingController {
 							input.put("batchId",batchId);
 							input.put("action","updateBatchStatus");
 							
-							payrollModificationsNotifier(input);
+							commonDao.payrollModificationsNotifier(input);
 					 }catch(Exception e) {
 						 
 					 }
@@ -3404,7 +3404,7 @@ public class ExternalController extends ErrorHandlingController {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("batchId",batchDto.getBatchId() );
 			input.put("action","saveOrUpdateBatch");
-			payrollModificationsNotifier(input);
+			commonDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 		//write loge here
 		}
@@ -3894,7 +3894,7 @@ public class ExternalController extends ErrorHandlingController {
 				input.put("batchId",timecardCreationDto.getBatchId());
 				input.put("action","saveTimecard");
 				
-				payrollModificationsNotifier(input);
+				commonDao.payrollModificationsNotifier(input);
 				//Capspayone api calling with action 
 		}catch(Exception e) {
 			//write log here
@@ -3942,7 +3942,7 @@ public class ExternalController extends ErrorHandlingController {
 				input.put("batchId",timecardCreationDto.getBatchId());
 				input.put("action","updateTimecard");
 				
-				payrollModificationsNotifier(input);
+				commonDao.payrollModificationsNotifier(input);
 				//Capspayone api calling with action 
 			}
 			catch(Exception e) {
@@ -4047,7 +4047,7 @@ public class ExternalController extends ErrorHandlingController {
 			input.put("timecardHeaderIds",timecardHeaderIds);
 			input.put("action","moveTimecard");
 			
-			payrollModificationsNotifier(input);
+			commonDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 			//write log here
 		}
@@ -4243,7 +4243,7 @@ public class ExternalController extends ErrorHandlingController {
 				input.put("batchId",batchId);
 				input.put("action","deleteTimecard");
 				
-				payrollModificationsNotifier(input);
+				commonDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 				
 			}
@@ -5464,7 +5464,7 @@ public class ExternalController extends ErrorHandlingController {
 			input.put("batchId",batchId);
 			input.put("action","updateBatchStatusByBatchId");
 			
-			payrollModificationsNotifier(input);
+			commonDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 			//write log here
 		}
@@ -5585,7 +5585,7 @@ public class ExternalController extends ErrorHandlingController {
 			input.put("timecardHeaderId",timecardHeaderId);
 			input.put("action","saveTimecard");
 			
-			payrollModificationsNotifier(input);
+			commonDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 			
 		}
@@ -5827,22 +5827,6 @@ public class ExternalController extends ErrorHandlingController {
 		return response;
 	}
 
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) {
-		
-		Long batchIdOrHeaderId=null;
-		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("batchId")+"");
-			payrolModifyResp=commonDao.getBatchUpdates(batchIdOrHeaderId);
-		}
-		
-		if(!"".equals(payrolModifyResp.get("timecardHeaderId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("timecardHeaderId")+"");
-			payrolModifyResp=commonDao.getTimecardUpdates(batchIdOrHeaderId);
-		}
-		//save API LOg
-		commonDao.saveAPILog("payrollModificationsNotifier","notifier", payrolModifyResp+"", "");
-		//integrate capspayOne notification method here
-	}
 
     @RequestMapping(value = "/externalController/getTCRFileURL", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
