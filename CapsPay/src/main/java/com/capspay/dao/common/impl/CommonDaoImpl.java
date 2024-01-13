@@ -228,4 +228,15 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public void updateAuthToken(ExternalAppProperties tokenDetails) {		
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
+
+	@Override
+	public Map<String, Object> getBatchUpdates(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates",batchId);
+	
+	}
+
+	@Override
+	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
+	}
 }

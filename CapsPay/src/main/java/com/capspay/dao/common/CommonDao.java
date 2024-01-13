@@ -43,4 +43,8 @@ public interface CommonDao {
 	ExternalAppProperties getAuthToken(String appName, Integer appId);
 
 	void updateAuthToken(ExternalAppProperties tokenDetails);
+
+	Map<String, Object> getBatchUpdates(Long batchId);
+
+	Map<String, Object> getTimecardUpdates(Long batchIdOrHeaderId);
 }

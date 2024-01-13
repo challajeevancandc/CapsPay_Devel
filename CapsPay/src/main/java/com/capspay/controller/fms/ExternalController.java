@@ -1,6 +1,7 @@
 package com.capspay.controller.fms;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -254,6 +255,9 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	S3Service s3Service;
+
+    @Autowired
+    TimecardController timecardController;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -1801,6 +1805,16 @@ public class ExternalController extends ErrorHandlingController {
 						// logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						 throw e;
 					 }
+					 try {
+						 Map<String,Object> input =new HashMap<String,Object>();
+							input.put("batchId",batchId);
+							input.put("action","updateBatchStatus");
+							
+							payrollModificationsNotifier(input);
+					 }catch(Exception e) {
+						 
+					 }
+					 
 					 rtnStatus = ApplicationConstants.BatchING_Success_Status;
 				 }
 				 else 
@@ -3435,6 +3449,16 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setException(e.getMessage());
 		}
 		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		
+	try {
+		Map<String,Object> input =new HashMap<String,Object>();
+		input.put("batchId",batchDto.getBatchId() );
+		input.put("action","saveOrUpdateBatch");
+		
+		payrollModificationsNotifier(input);
+	}catch(Exception e) {
+		//write loge here
+	}
 		return response;
 	}
 	 
@@ -4009,6 +4033,17 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setException(e.getMessage());
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+			
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",timecardCreationDto.getBatchId());
+				input.put("action","saveTimecard");
+				
+				payrollModificationsNotifier(input);
+				//Capspayone api calling with action 
+			}catch(Exception e) {
+				//write log here
+			}
 			return responses;
 		}
 		  
@@ -4045,6 +4080,19 @@ public class ExternalController extends ErrorHandlingController {
 
 			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+			
+			try {
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",timecardCreationDto.getBatchId());
+				input.put("action","updateTimecard");
+				
+				payrollModificationsNotifier(input);
+				//Capspayone api calling with action 
+			}
+			catch(Exception e) {
+				//write log here
+			}
 			return responses;
 		}
 
@@ -4138,6 +4186,15 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 		}
 
+		try {
+			Map<String,Object> input =new HashMap<String,Object>();
+			input.put("timecardHeaderIds",timecardHeaderIds);
+			input.put("action","moveTimecard");
+			
+			payrollModificationsNotifier(input);
+		}catch(Exception e) {
+			//write log here
+		}
 		return moveTimecardResponseDto;
 	}
 
@@ -4326,6 +4383,16 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			if(payrollInput.getPayrollInputId()!=null) {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",batchId);
+				input.put("action","deleteTimecard");
+				
+				payrollModificationsNotifier(input);
+			}catch(Exception e) {
+				
 			}
 			return deleteTimecardResponse;
 		}
@@ -5501,6 +5568,16 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInputData.setException(e.getMessage());
 		}
 		payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+		
+		try {
+			Map<String,Object> input =new HashMap<String,Object>();
+			input.put("batchId",batchId);
+			input.put("action","updateBatchStatusByBatchId");
+			
+			payrollModificationsNotifier(input);
+		}catch(Exception e) {
+			//write log here
+		}
 		return updateBatchresponse;
 	}
 	@RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -5613,6 +5690,16 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInput.setException(e.getMessage());
 		}
 		payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+		try {
+			Map<String,Object> input =new HashMap<String,Object>();
+			input.put("timecardHeaderId",timecardHeaderId);
+			input.put("action","saveTimecard");
+			
+			payrollModificationsNotifier(input);
+		}catch(Exception e) {
+			
+		}
+		
 		return timecardResponse;
 	}
 
@@ -5844,5 +5931,22 @@ public class ExternalController extends ErrorHandlingController {
 			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
+	}
+	
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) {
+		
+		Long batchIdOrHeaderId=null;
+		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
+			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("batchId")+"");
+			payrolModifyResp=commonDao.getBatchUpdates(batchIdOrHeaderId);
+		}
+		
+		if(!"".equals(payrolModifyResp.get("timecardHeaderId")+"")) {
+			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("timecardHeaderId")+"");
+			payrolModifyResp=commonDao.getTimecardUpdates(batchIdOrHeaderId);
+		}
+		//save API LOg
+		commonDao.saveAPILog("payrollModificationsNotifier","notifier", payrolModifyResp+"", "");
+		//integrate capspayOne notification method here
 	}
 } 
