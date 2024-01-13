@@ -239,4 +239,21 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
 	}
+	
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) {
+		
+		Long batchIdOrHeaderId=null;
+		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
+			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("batchId")+"");
+			payrolModifyResp=this.getBatchUpdates(batchIdOrHeaderId);
+		}
+		
+		if(!"".equals(payrolModifyResp.get("timecardHeaderId")+"")) {
+			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("timecardHeaderId")+"");
+			payrolModifyResp=this.getTimecardUpdates(batchIdOrHeaderId);
+		}
+		//save API LOg
+		this.saveAPILog("payrollModificationsNotifier","notifier", payrolModifyResp+"", "");
+		//integrate capspayOne notification method here
+	}
 }

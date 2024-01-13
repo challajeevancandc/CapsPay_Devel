@@ -173,6 +173,15 @@ public class BatchController extends ErrorHandlingController {
 				return batchDto;
 			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",batchDto.getBatchId());
+				input.put("action","saveOrUpdateBatch");
+				
+				commonDao.payrollModificationsNotifier(input);
+			}catch(Exception e) {
+			//write log here	
+			}
 			return batchDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

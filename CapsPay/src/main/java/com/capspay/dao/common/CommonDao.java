@@ -47,4 +47,5 @@ public interface CommonDao {
 	Map<String, Object> getBatchUpdates(Long batchId);
 
 	Map<String, Object> getTimecardUpdates(Long batchIdOrHeaderId);
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp);
 }

@@ -203,6 +203,15 @@ public class TimecardController extends ErrorHandlingController {
 	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");
 		try {
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",batchId);
+				input.put("action","matchEorEmployee");
+				
+				commonDao.payrollModificationsNotifier(input);
+			}catch(Exception e) {
+			//write log here	
+			}
 			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 		} catch (Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -229,6 +238,15 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("timecardHeaderId",timecardHeaderIds);
+				input.put("action","deleteTimecards");
+				
+				commonDao.payrollModificationsNotifier(input);
+			}catch(Exception e) {
+			//write log here	
+			}
 			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -257,6 +275,15 @@ public class TimecardController extends ErrorHandlingController {
 			text = escapeHtml(text);
 			List<Long> batchIdList =  new ArrayList<Long>();
 			batchIdList.add(batchId);
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("batchId",batchId);
+				input.put("action","updateBatch");
+				
+				commonDao.payrollModificationsNotifier(input);
+			}catch(Exception e) {
+			//write log here	
+			}
 			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -413,6 +440,15 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("timecardHeaderIds",timecardHeaderIds);
+				input.put("action","moveTimecardsToOtherBatch");
+				
+				commonDao.payrollModificationsNotifier(input);
+			}catch(Exception e) {
+			//write log here	
+			}
 			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -697,6 +733,15 @@ public class TimecardController extends ErrorHandlingController {
 			computeBatchDto.setBatchErrorStatus("Errored");
 		}
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
+		try {
+			Map<String,Object> input =new HashMap<String,Object>();
+			input.put("batchId",batchId);
+			input.put("action","computebatch");
+			
+			commonDao.payrollModificationsNotifier(input);
+		}catch(Exception e) {
+		//write log here	
+		}
 		return computeBatchDto;
 	}
 	
@@ -734,6 +779,15 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
+		try {
+			Map<String,Object> input =new HashMap<String,Object>();
+			input.put("batchId",batchId);
+			input.put("action","approveBatch");
+			
+			commonDao.payrollModificationsNotifier(input);
+		}catch(Exception e) {
+		//write log here	
+		}
 		return timecardService.approveBatch(batchId, userId);
 	}
 	
