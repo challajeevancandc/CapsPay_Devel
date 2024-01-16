@@ -1,53 +1,25 @@
 package com.capspay.controller.fms;
 
-import java.math.BigDecimal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.ResourceBundle;
-import java.util.Set;
-import java.util.regex.Pattern;
-import javax.annotation.Nullable;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.ApproveBatchDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
@@ -68,8 +40,7 @@ import com.capspay.model.common.Country;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
-import com.capspay.quartz.schedule.AutomateCheckStubService;
-import com.capspay.quartz.schedule.AutomateInvoicePacketsService;
+import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.rabbit.ConsumerProcessService;
@@ -81,6 +52,7 @@ import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
@@ -94,32 +66,12 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
-import com.capspay.service.timecard.AutomationTimecardService;
-import com.capspay.service.timecard.CrewTimecardService;
-import com.capspay.service.timecard.FringeService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
-import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
-import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
-import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
-import com.capspay.utils.ParamsEnum.GetReimbursementParams;
-import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
-import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
-import com.capspay.utils.ParamsEnum.UnconsolidateParams;
-import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
-import com.capspay.utils.ProcessTypeEnum;
+import com.capspay.service.timecard.*;
+import com.capspay.utils.*;
 import com.capspay.utils.ResponseList;
-import com.capspay.utils.SourceUtil;
+import com.capspay.utils.ParamsEnum.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.BeanUtil;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.CoordinatorDto;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -151,25 +103,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
->>>>>>> 7e427ebcf6 (#17693 resolving conflicts)
 import java.util.stream.Collectors;
-import com.capspay.dao.client.ClientCoordinatorDao;
-import com.capspay.model.security.User;
-import static com.capspay.utils.ApplicationConstants.INVALID_USER;
-import com.capspay.dao.timecard.ExpenseDao;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.common.BatchResponse;
-import com.capspay.dto.common.DeleteTimecardResponseDto;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
-import com.capspay.dto.common.ProjectSettingResponseDto;
-import com.capspay.dto.common.TimecardCreationDto;
-import com.capspay.dto.common.TimecardDetailsResponseDto;
-import com.capspay.dao.client.ClientEmployeeDao;
-import java.util.LinkedHashMap;
 
-import com.capspay.dto.common.MoveTimecardResponseDto;
-import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -185,6 +121,9 @@ public class ExternalController extends ErrorHandlingController {
 	@Autowired
 	private BatchService batchService;
 	
+	@Autowired
+	private ProjectService projectService;
+
 	@Autowired
 	UploadAPIService uploadAPIService;
 	
@@ -222,44 +161,80 @@ public class ExternalController extends ErrorHandlingController {
 	SymmetryAddressVerificationService addressVerificationService;
 	
 	@Autowired
-	AutomateInvoicePacketsService automateInvoicePacketsService;
-	
-	@Autowired
-	AutomateCheckStubService automateCheckStubService;
-	
-	@Autowired
-	ConsumerProcessService consumerProcessService;
-	
-	@Autowired
 	ProjectLocationService projectLocationService;
-		
+	
 	@Autowired
 	ProjectDao projectDao;
 	
 	@Autowired
-	ProjectLocationDao projectLocationDao;
-		
-	@Autowired
-	ContractService contractService;	
+	ContractService contractService;
 	
 	@Autowired
-    BatchDao batchDao;
-
+	ProjectLocationDao projectLocationDao;
+	
+	@Autowired	
+	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
+	
+	@Autowired
+	FringeService fringeService;
+	
+	@Autowired
+	TimecardIoService timecardIoService;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
+	
 	@Autowired
 	ClientDao clientDao;
 	
 	@Autowired
-	ProjectService projectService;
-
-	@Autowired
-	GtnService gtnService;
+	RestTemplate restTemplate; 
 	
 	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
+    @Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
-
+	
+    @Autowired
+	ConsumerProcessService consumerProcessService;
+	
+    @Autowired
+    GtnService gtnService;
+    
+    @Autowired
+    UnionService unionService;
+    
+    @Autowired
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    
+	@Autowired
+    ProjectDao projectdao;
+	
+	@Autowired
+	ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
+	
+	@Autowired
+    BatchDao batchDao;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
+	
 	@Autowired
 	UserService userService;
-	
+
+	@Autowired
+	HireLocationDao	hireLocationDao;
+
+	@Autowired
+	ExpenseDao expenseDao;
+
 	@Autowired
 	WorkZoneService workZoneService;
 
@@ -268,15 +243,6 @@ public class ExternalController extends ErrorHandlingController {
 
 	@Autowired
 	ClientCoordinatorDao clientCoordinatorDao;
-	
-	@Autowired	
-	ExpenseDao expenseDao;
-	
-	@Autowired
-	ClientEmployeeDao clientEmployeeDao;
-	
-	@Autowired
-	CrewTimecardService crewTimecardService;
 	
 	@Autowired
 	ClientEmployeeDao clientEmployeeDao;
@@ -375,7 +341,6 @@ public class ExternalController extends ErrorHandlingController {
 		logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
-			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
 			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
 				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
@@ -2009,7 +1974,6 @@ public class ExternalController extends ErrorHandlingController {
 	 	 
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
->>>>>>> 7e427ebcf6 (#17693 resolving conflicts)
 	 public @ResponseBody
 	    NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
 			if(CommonUtil.nullCheck(noteDto.getUpdateUser()) != 0){
@@ -3447,7 +3411,7 @@ public class ExternalController extends ErrorHandlingController {
 	 }
 	 
 	// @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
-	public String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception {
+	 public String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception {
 		 Gson gson = new Gson();	
 		 String errorMessage = "";
 		 Long batchId = onBoardingDirectDepositDto.getBatchId();
@@ -4001,11 +3965,13 @@ public class ExternalController extends ErrorHandlingController {
 			if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 				 results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
 				 if(results!=null && !results.isEmpty()) {
-					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+					 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results saved successfully "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
 				 }
 			 }else {
-				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch"+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
-			 }		
+				 commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results are empty "+invoiceGroupId,userId+ApplicationConstants.EMPTY_STRING);
+			 }	
+			gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,userId);
+			
 		 return results;
 	 }
 		
@@ -4531,10 +4497,6 @@ public class ExternalController extends ErrorHandlingController {
 					        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
 							}
-						}
-						if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
-							String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 						}
 					}
 				}catch(Exception e) {
