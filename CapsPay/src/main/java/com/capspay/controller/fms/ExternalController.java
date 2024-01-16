@@ -3059,7 +3059,7 @@ public class ExternalController extends ErrorHandlingController {
 						sortEorEmployeeDirectDepositList.add(ddSortDto);						
 				}					
 				//deleting all the DD records
-				eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), 1);					
+				eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), 0);					
 				List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
 				if (!eorEmployeeDDDetails.isEmpty()) {							
 					List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
