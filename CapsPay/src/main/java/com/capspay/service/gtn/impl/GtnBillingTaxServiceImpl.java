@@ -196,6 +196,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 					gtnData.setOverTimeWage(grossRow.getOverTimeWage());
+					gtnData.setOverTimeWageHours(grossRow.getOverTimeWageHours());
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
 					// Load deductions

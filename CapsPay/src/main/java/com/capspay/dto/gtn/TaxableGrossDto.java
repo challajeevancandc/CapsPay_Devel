@@ -83,6 +83,16 @@ public class TaxableGrossDto implements Serializable {
 
 	private BigDecimal overTimeWage = BigDecimal.ZERO;
 
+	private BigDecimal overTimeWageHours;
+
+	public BigDecimal getOverTimeWageHours() {
+		return overTimeWageHours;
+	}
+
+	public void setOverTimeWageHours(BigDecimal overTimeWageHours) {
+		this.overTimeWageHours = overTimeWageHours;
+	}
+
 	public BigDecimal getOverTimeWage() {
 		return overTimeWage;
 	}

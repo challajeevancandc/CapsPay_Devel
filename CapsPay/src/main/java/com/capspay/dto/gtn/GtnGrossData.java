@@ -336,6 +336,16 @@ public class GtnGrossData implements Serializable {
 		this.overTimeWage = overTimeWage;
 	}
 
+	private BigDecimal overTimeWageHours;
+
+	public BigDecimal getOverTimeWageHours() {
+		return overTimeWageHours;
+	}
+
+	public void setOverTimeWageHours(BigDecimal overTimeWageHours) {
+		this.overTimeWageHours = overTimeWageHours;
+	}
+
 	private BigDecimal totalNonTaxableStateWages = BigDecimal.ZERO;
 	
 	private BigDecimal totalTaxableStateWages = BigDecimal.ZERO;

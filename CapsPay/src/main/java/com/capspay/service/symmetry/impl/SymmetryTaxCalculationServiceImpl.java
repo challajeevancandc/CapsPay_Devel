@@ -276,8 +276,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else if(locationStateCode.equals("01") && gtnData.getOverTimeWage().compareTo(BigDecimal.ZERO) > 0) {
 							ste.setWages(locationGrossDetail.getLocationCode(),
 									WageType.OVERTIME,
-									getHours(locationGrossDetail.getHours()),  // hours
-									getMoney(locationGrossDetail.getWages()),  // wages
+									getHours(gtnData.getOverTimeWageHours()),  // hours
+									getMoney(gtnData.getOverTimeWage()),  // wages
 									Money.zero(), 					  // MTD
 									Money.zero(), 					  // QTD
 									Money.zero()); // YTD
@@ -304,8 +304,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else if (locationStateCode.equals("01") && gtnData.getOverTimeWage().compareTo(BigDecimal.ZERO)>0) {
 							ste.setWages(locationGrossDetail.getLocationCode(),
 									WageType.OVERTIME,
-									getHours(locationGrossDetail.getHours()),  // hours
-									getMoney(locationGrossDetail.getWages()),  // wages
+									getHours(gtnData.getOverTimeWageHours()),  // hours
+									getMoney(gtnData.getOverTimeWage()),  // wages
 									Money.zero(), 					  // MTD
 									Money.zero(), 					  // QTD
 									Money.zero()); // YTD
