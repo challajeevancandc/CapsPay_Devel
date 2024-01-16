@@ -17,12 +17,12 @@ public class S3Controller {
     S3Service s3Service;
 
     @RequestMapping(value = "/s3/sendtoS3", method = RequestMethod.GET, headers = "Accept=application/json")
-    public ResponseEntity<Map<String,String>> sendtoS3(@RequestParam("sourcePath") String sorcePath, @RequestParam("fileName") String fileName) throws Exception {
-        return s3Service.sendtoS3(sorcePath, fileName);
+    public ResponseEntity<Map<String,String>> sendtoS3(@RequestParam("sourcePath") String sorcePath, @RequestParam("fileName") String fileName, @RequestParam("targetFileName") String targetFileName, @RequestParam("targetPath") String targetPath) throws Exception {
+        return s3Service.sendtoS3(sorcePath, fileName, targetFileName, targetPath);
     }
 
     @RequestMapping(value = "/s3/getFromS3", method = RequestMethod.GET, headers = "Accept=application/json")
-    public ResponseEntity<byte[]> getFromS3(@RequestParam("fileKey") String fileKey) throws Exception {
-        return s3Service.getFromS3(fileKey);
+    public ResponseEntity<byte[]> getFromS3(@RequestParam("fileKey") String fileKey, @RequestParam("versionId") String versionId) throws Exception {
+        return s3Service.getFromS3(fileKey,versionId);
     }
 }
