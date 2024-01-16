@@ -91,7 +91,19 @@ public class CommonUtil {
 	}
 	
 	public static boolean validateBankRoutingNumber(String strBankRoute) {
+		int bankRoutingDigit, sum=0;
+		char[] bankRoute;
 		if(strBankRoute.length() > 9) {
+			return false;
+		}
+		sum=0;
+		bankRoute=strBankRoute.toCharArray();
+		for(int i=0 ; i<bankRoute.length; i++) {
+			sum+=Integer.parseInt(bankRoute[i]+"");
+		}
+		bankRoutingDigit = Integer.parseInt(strBankRoute.substring(0, 2));
+		if(sum%10 != 0 && !((bankRoutingDigit >= 0 && bankRoutingDigit <= 12) || (bankRoutingDigit >= 21 && bankRoutingDigit <= 32) 
+				|| (bankRoutingDigit >= 61 && bankRoutingDigit <= 72) || bankRoutingDigit == 80)) {
 			return false;
 		}
 		Integer bankRouteCheckSum = 3 * (Integer.parseInt("" + strBankRoute.charAt(0)) + Integer.parseInt("" + strBankRoute.charAt(3)) + Integer.parseInt("" + strBankRoute.charAt(6))) + 7 * (Integer.parseInt("" + strBankRoute.charAt(1)) + Integer.parseInt("" + strBankRoute.charAt(4)) + Integer.parseInt("" + strBankRoute.charAt(7)))

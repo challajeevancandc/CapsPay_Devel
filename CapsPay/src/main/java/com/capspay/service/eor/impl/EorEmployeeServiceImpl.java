@@ -3963,9 +3963,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	public String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception {
 		String errorMessage = "";
-		int sum=0;
-		char[] bankRoute;
-		int bankRouting2Digit;
 		List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = null;
 		String ssn = null;
 		if(onBoardingDirectDepositDto.getDirectDeposits().isEmpty()|| onBoardingDirectDepositDto.getDirectDeposits().size() == 0) {
@@ -4024,19 +4021,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}else {
 					if(Pattern.matches("4|5|9", ddSortDto.getBankRoute().substring(0, 1))) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
-					}
-					if(ddSortDto.getBankRoute().length() < 9) {
+					}else if(ddSortDto.getBankRoute().length() < 9) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
-					}
-					sum=0;
-					bankRoute=ddSortDto.getBankRoute().toCharArray();
-					for(int i=0 ; i<bankRoute.length; i++) {
-						sum+=Integer.parseInt(bankRoute[i]+"");
-					}
-					bankRouting2Digit = Integer.parseInt(ddSortDto.getBankRoute().substring(0, 2));
-					if(sum%10 != 0 && !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) || (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) 
-							|| (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) || bankRouting2Digit == 80)) {
-						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number":"Invalid bank routing number";
+					}else {
+						boolean validation = CommonUtil.validateBankRoutingNumber(ddSortDto.getBankRoute().trim());
+						if(!validation) {
+							errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
+						}
 					}
 				}
 				if(StringUtils.isBlank(ddSortDto.getSplitBy())) {
