@@ -33,7 +33,8 @@ public class PositivePayAutomationFileDto implements Serializable {
 	private String employerBankAccountNumber;
 	private Long psPaymentId;
 	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();
-
+	private Long size;
+	
 	public String getEmployeeBankAccountNumber() {
 		return employeeBankAccountNumber;
 	}
@@ -218,4 +219,11 @@ public class PositivePayAutomationFileDto implements Serializable {
 		this.psPaymentId = psPaymentId;
 	}
 
+	public Long getSize() {
+		return size;
+	}
+
+	public void setSize(Long size) {
+		this.size = size;
+	}
 }
