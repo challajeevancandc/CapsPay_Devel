@@ -10,10 +10,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---CapsPay.usp_process_payroll_Validation_timecards 37792,1531154,null
+----CapsPay.usp_process_payroll_Validation_timecards 37792,1531154,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 37918,
--- @P_Batch_Id BIGINT = 1477002,
+--DECLARE @P_Payroll_Input_Id BIGINT = 38253,
+--    @P_Batch_Id BIGINT = 1531311,
 -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -246,7 +246,7 @@ BEGIN
             dayOccupationCode VARCHAR(500) '$.occCode',
             dayJobTitle VARCHAR(1000) '$.occDesc'
         );
-		------Expenses json-------------------
+    ------Expenses json-------------------
     DROP TABLE IF EXISTS #timecard_expenses_details_gross;
     CREATE TABLE #timecard_expenses_details_gross
     (
@@ -256,7 +256,7 @@ BEGIN
         timecardHeaderId BIGINT,
         timecardExpenseDefId VARCHAR(20) NULL,
         timecardExpenseTrackingId VARCHAR(200),
-        expenseDate DATE,
+        expenseDate VARCHAR(20),
         isValidationFailed BIT NOT NULL
             DEFAULT ((0)),
         expenseMsgs VARCHAR(8000) NOT NULL
@@ -313,12 +313,12 @@ BEGIN
         (
             timecardExpenseTrackingId VARCHAR(200) '$.expenseItemId',
             timecardExpenseDefId VARCHAR(20) '$.expenseDefId',
-            expenseDate DATE '$.expenseDate',
+            expenseDate VARCHAR(20) '$.expenseDate',
             expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
             expenseRate DECIMAL(32, 6) '$.expenseRate',
             tk1value VARCHAR(20) '$.expenseTK1'
         );
-		---------Seprating gross data into header and day wise------------------
+    ---------Seprating gross data into header and day wise------------------
     DROP TABLE IF EXISTS #timecardheader;
     SELECT DISTINCT
            id,
@@ -371,188 +371,206 @@ BEGIN
            meal2TimeOut,
            meal2TimeIn,
            tk1value,
-           workStatus
+           workStatus,
+           unionLocalId
     INTO #timecardday
     FROM #timecard_details_gross;
 
--------------------VALIDATIONS BEGINS----------------------------------------------------------------------
+    -------------------VALIDATIONS BEGINS----------------------------------------------------------------------
 
-	------------Project location validation----------
-	IF EXISTS ( SELECT 1 FROM #timecardheader WHERE ISNULL(projectLocationID,0)!=0)
-	BEGIN
-    DROP TABLE IF EXISTS #projectLocationvalidation;
-    CREATE TABLE #projectLocationvalidation
+    ------------Project location validation----------
+    IF EXISTS
     (
-        id INT IDENTITY(1, 1),
-        projectLocationID BIGINT
-    );
-
-    INSERT INTO #projectLocationvalidation
-    (
-        projectLocationID
+        SELECT 1
+        FROM #timecardheader
+        WHERE ISNULL(projectLocationID, 0) != 0
     )
-    SELECT DISTINCT
-           timecardDetailsprojectLocationId
-    FROM #timecardday
-    WHERE ISNULL(timecardDetailsprojectLocationId, 0) != 0
-    UNION
-    SELECT DISTINCT
-           projectLocationID
-    FROM #timecardheader
-    WHERE ISNULL(projectLocationID, 0) != 0;
+    BEGIN
+        DROP TABLE IF EXISTS #projectLocationvalidation;
+        CREATE TABLE #projectLocationvalidation
+        (
+            id INT IDENTITY(1, 1),
+            projectLocationID BIGINT
+        );
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
-    FROM #timecardheader tc
-    WHERE EXISTS
-    (
-        SELECT 1
-        FROM #projectLocationvalidation cl
-            LEFT JOIN CapsPay.Cl_Project_Location val WITH (NOLOCK)
-                ON val.Project_Location_Id = cl.projectLocationID
-        WHERE val.Is_Deleted =0 AND val.Project_Location_Id IS NULL
-    );
+        INSERT INTO #projectLocationvalidation
+        (
+            projectLocationID
+        )
+        SELECT DISTINCT
+               timecardDetailsprojectLocationId
+        FROM #timecardday
+        WHERE ISNULL(timecardDetailsprojectLocationId, 0) != 0
+        UNION
+        SELECT DISTINCT
+               projectLocationID
+        FROM #timecardheader
+        WHERE ISNULL(projectLocationID, 0) != 0;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
-    FROM #timecardheader tc
-    WHERE NOT EXISTS
-    (
-        SELECT 1
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
         FROM #timecardheader tc
-            JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
+        WHERE EXISTS
+        (
+            SELECT 1
+            FROM #projectLocationvalidation cl
+                LEFT JOIN CapsPay.Cl_Project_Location val WITH (NOLOCK)
+                    ON val.Project_Location_Id = cl.projectLocationID
+            WHERE val.Is_Deleted = 0
+                  AND val.Project_Location_Id IS NULL
+        );
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
+        FROM #timecardheader tc
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM #timecardheader tc
+                JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
+                    ON tc.projectId = projloc.Project_Id
+                       AND projloc.Project_Location_Id = tc.projectLocationID
+            WHERE projloc.Is_Deleted = 0
+        );
+    END;
+    ELSE
+    BEGIN
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
+        FROM #timecardheader tc
+        WHERE ISNULL(tc.projectLocationID, 0) = 0;
+    END;
+
+
+    -------------occupation and job title validation-------------------------------
+    IF EXISTS
+    (
+        SELECT 1
+        FROM #timecardheader
+        WHERE (
+                  ISNULL(jobtitle, '') != ''
+                  OR ISNULL(occupationCode, '') != ''
+                  OR ISNULL(projectLocationID, 0) != 0
+              )
+    )
+    BEGIN
+        UPDATE tc
+        SET tc.clientId = cli.Client_Id
+        FROM #timecardheader tc
+            JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+                ON tc.projectId = proj.Project_Id
+            INNER JOIN CapsPay.Cl_Client cli WITH (NOLOCK)
+                ON cli.Client_Id = proj.Client_Id
+                   AND cli.Is_Deleted = 0
+        WHERE proj.Is_Deleted = 0
+              AND tc.clientId IS NULL;
+
+        DROP TABLE IF EXISTS #unionvalidation;
+        SELECT DISTINCT
+               schedocc.Description AS jobtitle,
+               t2.Union_Id AS unionId,
+               schedocc.Schedule_Occupation_Id AS scheduleOccupationId,
+               tc.startOfWeek
+        INTO #unionvalidation
+        FROM #timecardheader tc
+            INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
                 ON tc.projectId = projloc.Project_Id
                    AND projloc.Project_Location_Id = tc.projectLocationID
-        WHERE projloc.Is_Deleted = 0
-    );
-	END
-	ELSE
-	BEGIN
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
-    FROM #timecardheader tc
-    WHERE ISNULL(tc.projectLocationID, 0) = 0;
-	END
+            INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
+                ON projloc.Location_Id = contworkloc.Location_Id
+                   AND contworkloc.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
+                ON contworkloc.Contract_Id = t1.Contract_Id
+                   AND t1.Is_Deleted = 0
+            INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
+                ON t1.Union_Local_Id = t2.Union_Local_Id
+                   AND t2.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
+                ON co.Contract_Id = t1.Contract_Id
+                   AND co.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
+                ON s.Union_Contract_Id = t1.Union_Contract_Id
+                   AND s.Is_Deleted = 0
+            JOIN CapsPay.Hg_Schedule_Occupation schedocc WITH (NOLOCK)
+                ON schedocc.Schedule_Id = s.Schedule_Id
+                   AND schedocc.Is_Deleted = 0
+                   AND schedocc.Is_Active = 1
+                   AND
+                   (
+                       tc.occupationCode = schedocc.Occ_Code
+                       OR tc.jobtitle = schedocc.Description
+                   )
+            LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+                ON cc.Contract_Id = t1.Contract_Id
+                   AND cc.Is_Deleted = 0
+                   AND cc.Client_Id = tc.clientId
+            LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
+                ON prc.Contract_Id = t1.Contract_Id
+                   AND prc.Is_Deleted = 0
+                   AND prc.Project_Id = tc.projectId
+            INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
+                ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+        WHERE t1.Is_Deleted = 0
+              AND projloc.Is_Deleted = 0
+              AND
+              (
+                  cc.Contract_Id IS NOT NULL
+                  OR prc.Contract_Id IS NOT NULL
+              )
+              AND (s.Timecard_Type_Id != 5);
+
+        DROP TABLE IF EXISTS #timecardunion;
+        SELECT tc.jobtitle,
+               tc.unionId
+        INTO #timecardunion
+        FROM #timecardheader tc
+        WHERE ISNULL(tc.jobtitle, '') != ''
+              AND ISNULL(tc.unionId, '') != '';
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(
+                                     timecardMsgs,
+                                     ' | ',
+                                     'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
+                                 )
+        FROM #timecardheader tc
+        WHERE timecardMsgs NOT LIKE '%Invalid project Location details%'
+              AND NOT EXISTS
+        (
+            SELECT 1
+            FROM #timecardunion tc
+                JOIN #unionvalidation union_val
+                    ON union_val.jobtitle = tc.jobtitle
+                       AND union_val.unionId = tc.unionId
+        );
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week for Scale Rate')
+        FROM #timecardheader tc
+        WHERE ISNULL(startOfWeek, '') != ''
+              AND NOT EXISTS
+        (
+            SELECT 1
+            FROM #unionvalidation tcu
+                JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
+                    ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
+            WHERE scale_Rate.Is_Deleted = 0
+                  AND tcu.startOfWeek >= scale_Rate.Effective_Date
+        );
+    END;
 
 
-	-------------occupation and job title validation-------------------------------
-	IF EXISTS ( SELECT 1 FROM #timecardheader WHERE (ISNULL(jobtitle,'')!= '' OR ISNULL(occupationCode,'')!=''))
-	BEGIN
-    UPDATE tc
-    SET tc.clientId = cli.Client_Id
-    FROM #timecardheader tc
-        JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
-            ON tc.projectId = proj.Project_Id
-        INNER JOIN CapsPay.Cl_Client cli WITH (NOLOCK)
-            ON cli.Client_Id = proj.Client_Id
-               AND cli.Is_Deleted = 0
-    WHERE proj.Is_Deleted = 0
-          AND tc.clientId IS NULL;
-
-    DROP TABLE IF EXISTS #unionvalidation;
-    SELECT DISTINCT
-           schedocc.Description AS jobtitle,
-           t2.Union_Id AS unionId,
-           schedocc.Schedule_Occupation_Id AS scheduleOccupationId,
-           tc.startOfWeek
-    INTO #unionvalidation
-    FROM #timecardheader tc
-        INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
-            ON tc.projectId = projloc.Project_Id
-               AND projloc.Project_Location_Id = tc.projectLocationID
-        INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
-            ON projloc.Location_Id = contworkloc.Location_Id
-               AND contworkloc.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
-            ON contworkloc.Contract_Id = t1.Contract_Id
-               AND t1.Is_Deleted = 0
-        INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
-            ON t1.Union_Local_Id = t2.Union_Local_Id
-               AND t2.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
-            ON co.Contract_Id = t1.Contract_Id
-               AND co.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
-            ON s.Union_Contract_Id = t1.Union_Contract_Id
-               AND s.Is_Deleted = 0
-        JOIN CapsPay.Hg_Schedule_Occupation schedocc WITH (NOLOCK)
-            ON schedocc.Schedule_Id = s.Schedule_Id
-               AND schedocc.Is_Deleted = 0
-               AND schedocc.Is_Active = 1
-               AND
-               (
-                   tc.occupationCode = schedocc.Occ_Code
-                   OR tc.jobtitle = schedocc.Description
-               )
-        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-            ON cc.Contract_Id = t1.Contract_Id
-               AND cc.Is_Deleted = 0
-               AND cc.Client_Id = tc.clientId
-        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
-            ON prc.Contract_Id = t1.Contract_Id
-               AND prc.Is_Deleted = 0
-               AND prc.Project_Id = tc.projectId
-        INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
-            ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-    WHERE t1.Is_Deleted = 0
-          AND projloc.Is_Deleted = 0
-          AND
-          (
-              cc.Contract_Id IS NOT NULL
-              OR prc.Contract_Id IS NOT NULL
-          )
-          AND (s.Timecard_Type_Id != 5);
-
-	DROP TABLE IF EXISTS #timecardunion;
-    SELECT tc.jobtitle,
-           tc.unionId
-    INTO #timecardunion
-    FROM #timecardheader tc
-    WHERE ISNULL(tc.jobtitle, '') != ''
-          AND ISNULL(tc.unionId, '') != '';
-
-		      UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(
-                                 timecardMsgs,
-                                 ' | ',
-                                 'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
-                             )
-    FROM #timecardheader tc
-    WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM #timecardunion tc
-            JOIN #unionvalidation union_val
-                ON union_val.jobtitle = tc.jobtitle
-                   AND union_val.unionId = tc.unionId
-    );
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week/Scale Rate')
-    FROM #timecardheader tc
-    WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM #unionvalidation tcu
-            JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
-                ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
-        WHERE scale_Rate.Is_Deleted = 0
-              AND tcu.startOfWeek >= scale_Rate.Effective_Date
-    );
-		  END
-
-
-		  -------------occupation and job title validation for day-------------
+    -------------occupation and job title validation for day-------------
 
     IF EXISTS
     (
@@ -634,7 +652,8 @@ BEGIN
                                            'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
                                        )
         FROM #timecardday tc
-        WHERE NOT EXISTS
+        WHERE timecardDayMsgs NOT LIKE '%Invalid project Location details%'
+              AND NOT EXISTS
         (
             SELECT 1
             FROM #timecardunionday tc
@@ -646,9 +665,9 @@ BEGIN
     END;
 
 
-    
 
-		      -----------updating timecard header--------------------------------------------------------------------------------------------------------
+
+    -----------updating timecard header--------------------------------------------------------------------------------------------------------
 
 
 
@@ -710,14 +729,29 @@ BEGIN
         tc.headersourceTable = 'Timecard Header',
         tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Invalid negotiation Rate')
     FROM #timecardheader tc
-    WHERE ISNULL(tc.negotiationRate, 0) <= 0;
+    WHERE (
+              ISNULL(tc.negotiationRate, 0) <= 0
+              OR LEN(tc.negotiationRate) > 14
+              OR tc.negotiationRate > 999999999
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.headersourceTable = 'Timecard Header',
         tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Invalid guarantee Hours')
     FROM #timecardheader tc
-    WHERE ISNULL(tc.guaranteeHours, 0) >= 100;
+    WHERE (
+              LEN(tc.guaranteeHours) > 14
+              OR ISNULL(tc.guaranteeHours, 0) >= 100
+          );
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Invalid guarantee Hours')
+    FROM #timecardheader tc
+    WHERE LEN(tc.guaranteeHours) < 24
+          AND tc.rateUnit = 'W';
 
 
     UPDATE tc
@@ -757,11 +791,40 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid TIMEIN')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.timeIn, 0) != 0
+          AND tc.timeIn > 24;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid TIMEOUT')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.timeOut, 0) != 0
+          AND tc.timeOut > 99;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES ')
     FROM #timecardday tc
     WHERE ISNULL(tc.meal1TimeIn, 0) != 0
           AND ISNULL(tc.meal1TimeOut, 0) != 0
           AND (tc.meal1TimeIn < tc.meal1TimeOut);
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES ')
+    FROM #timecardday tc
+    WHERE ISNULL(tc.meal1TimeIn, 0) != 0
+          AND ISNULL(tc.meal1TimeOut, 0) != 0
+          AND
+          (
+              tc.meal1TimeIn > 99
+              OR tc.meal1TimeOut > 99
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -772,18 +835,17 @@ BEGIN
           AND ISNULL(tc.meal2TimeOut, 0) != 0
           AND (tc.meal2TimeIn < tc.meal2TimeOut);
 
-			---work status validation for day ---
+    ---work status validation for day ---
     IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
     BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
         SELECT DISTINCT
-               tcd.Work_Status AS WorkStatus
+               su.Work_Status_Desc AS WorkStatus
         INTO #checkworkStatus
-        FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
             JOIN #timecardday d
-                ON tcd.Project_Location_Id = ISNULL(d.timecardDetailsprojectLocationId, projectLocationID)
-        WHERE tcd.Is_Deleted = 0
-              AND ISNULL(tcd.Work_Status, '') != '';
+                ON d.unionLocalId = su.Union_Local_Id
+        WHERE su.Is_Deleted = 0;
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -795,20 +857,28 @@ BEGIN
                   SELECT WorkStatus FROM #checkworkStatus
               );
 
-			      UPDATE tc
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
+        FROM #timecardday tc
+        WHERE tc.workStatus LIKE '%travel%'
+              AND
+              (
+                  ISNULL(tc.timeIn, 0) != 0
+                  OR ISNULL(tc.timeOut, 0) != 0
+                  OR ISNULL(tc.meal1TimeIn, 0) != 0
+                  OR ISNULL(tc.meal1TimeOut, 0) != 0
+              );
+    END;
+
+    UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Tk1value')
     FROM #timecardday tc
-    WHERE tc.workStatus LIKE '%travel%'
-          AND
-          (
-              ISNULL(tc.timeIn, 0) != 0
-              OR ISNULL(tc.timeOut, 0) != 0
-              OR ISNULL(tc.meal1TimeIn, 0) != 0
-              OR ISNULL(tc.meal1TimeOut, 0) != 0
-          );
-    END;
+    WHERE ISNULL(tk1value, 0) != 0
+          AND LEN(tk1value) > 20;
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -830,7 +900,9 @@ BEGIN
             LEFT JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK)
                 ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
                    AND tks.Is_Deleted = 0
-        WHERE proj.Is_Deleted = 0 AND (
+        WHERE proj.Is_Deleted = 0
+              AND
+              (
                   tks.Is_Tk1_Req = 1
                   OR tks.Is_Tk2_Req = 1
                   OR tks.Is_Tk3_Req = 1
@@ -838,6 +910,14 @@ BEGIN
     );
 
     --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'Invalid Tk1value')
+    FROM #timecard_expenses_details_gross tc
+    WHERE ISNULL(tk1value, 0) != 0
+          AND LEN(tk1value) > 20;
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -858,7 +938,9 @@ BEGIN
             LEFT JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK)
                 ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
                    AND tks.Is_Deleted = 0
-        WHERE proj.Is_Deleted = 0 AND  (
+        WHERE proj.Is_Deleted = 0
+              AND
+              (
                   tks.Is_Tk1_Req = 1
                   OR tks.Is_Tk2_Req = 1
                   OR tks.Is_Tk3_Req = 1
@@ -885,18 +967,36 @@ BEGIN
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense expenseDate')
+    FROM #timecard_expenses_details_gross tcd
+    WHERE ISNULL(tcd.expenseDate, '') != ''
+          AND TRY_CONVERT(DATE, expenseDate) IS NULL;
+
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense rate')
     FROM #timecard_expenses_details_gross tcd
-    WHERE ISNULL(tcd.expenseRate, 0) = 0;
+    WHERE (
+              LEN(tcd.expenseRate) > 14
+              OR tcd.expenseRate > 999999999
+              OR ISNULL(tcd.expenseRate, 0) = 0
+          );
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense Quantity')
     FROM #timecard_expenses_details_gross tcd
-    WHERE ISNULL(tcd.expenseQuantity, 0) = 0;
+    WHERE (
+              LEN(tcd.expenseQuantity) > 13
+              OR tcd.expenseQuantity > 9999999
+              OR ISNULL(tcd.expenseQuantity, 0) = 0
+          );
 
 
-	-------------------------------------Final Result---------------------------------------------------------------------------------------------------
+
+
+
+    -------------------------------------Final Result---------------------------------------------------------------------------------------------------
 
     DROP TABLE IF EXISTS #result;
     SELECT *
@@ -925,7 +1025,8 @@ BEGIN
 
     IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 1)
     BEGIN
-        SELECT a.id,
+        SELECT DISTINCT
+               a.id,
                a.sourceTable,
                a.trackingKeyId AS trackingId,
                a.gridDate,
