@@ -5511,7 +5511,7 @@ SET
 		    BEGIN
 	        SELECT 
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
-	        1095 AS Report_Id,
+	        1094 AS Report_Id,
 	        'CapsPay.rp_cost_code_occ_new' AS SP_Name,
 	        SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 			NULL AS Sub_Report_Id
@@ -5918,7 +5918,7 @@ SET
 		 BEGIN
 	           SELECT 
 	           inv.Invoice_Group_Id AS Invoice_Group_Id,
-	           1095 AS Report_Id,
+	           1094 AS Report_Id,
 	           'CapsPay.rp_cost_code_occ_new' AS SP_Name,
 	           SUM(ISNULL(#tresult.linetotal,0)) AS Invoice_Total,
 			   NULL AS Sub_Report_Id

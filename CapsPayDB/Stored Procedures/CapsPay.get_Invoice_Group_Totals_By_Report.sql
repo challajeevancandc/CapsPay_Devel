@@ -78,7 +78,7 @@ BEGIN
     ),
     (1069 -- Report_Id - int
     ),
-    (1095 -- Report_Id - int
+    (1094 -- Report_Id - int
     ),
 	(1052 -- Report_Id - int
     ),
@@ -600,7 +600,7 @@ BEGIN
 		                                 @P_Is_Gtn = 1                     -- bit
 		END;
 
-		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1095)
+		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1094)
     BEGIN
         INSERT INTO #invoice_group_totals
         (
