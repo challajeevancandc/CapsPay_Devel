@@ -2642,6 +2642,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setParmValue("0");
 			stateParmsList.add(stateW4Dto);
 		}
+		if(stateCode !=null && stateCode.equals("13")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
+			stateW4Dto.setuTaxId("13-000-0000-ER_SUTA_SC-011");
+			stateW4Dto.setParmValue("True");
+			stateParmsList.add(stateW4Dto);
+
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -2808,6 +2816,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				break;
 			case "06":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.CALIFORNIA_EMPLOYMENT_TRAINING_TAX, new Rate(0), false);	
+				break;
+			case "08":
+				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-005")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SOLVENCY_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-063")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SUPPORT_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+				}
 				break;
 			case "10":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DELAWARE_TRAINING_TAX, new Rate(0), false);	
