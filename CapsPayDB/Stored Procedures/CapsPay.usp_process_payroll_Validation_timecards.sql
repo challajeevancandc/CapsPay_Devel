@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
