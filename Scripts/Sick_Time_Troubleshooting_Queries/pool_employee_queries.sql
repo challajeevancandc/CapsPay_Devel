@@ -372,7 +372,11 @@ FROM #tempsickhourdetails t
     JOIN #rehiredList2 r
         ON r.Rule_Id = t.Rule_Id
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id;
+           AND r.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+		    AND NOT EXISTS (SELECT 1
+		   FROM #rehiredate rd WHERE rd.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
+		   AND rd.Rule_Id = t.Rule_Id);;
 
 DROP TABLE IF EXISTS #rehiredate2;
 SELECT t.Client_Sick_Time_Pool_Id,
@@ -395,7 +399,11 @@ FROM #tempsickhourdetails t
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
            AND r.Rule_Id = t.Rule_Id
            AND t.Work_End_Date <= r.rehireDate
-           AND t.isDeleted = 0;
+           AND t.isDeleted = 0
+		    AND NOT EXISTS (SELECT 1
+		   FROM #rehiredate rd WHERE rd.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
+		   AND rd.Rule_Id = t.Rule_Id);;
 
 DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
