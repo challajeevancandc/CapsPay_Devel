@@ -2169,6 +2169,7 @@ public class ExternalController extends ErrorHandlingController {
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+		 OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
 		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 PayrollInput payrollInput = new PayrollInput();
@@ -2182,6 +2183,10 @@ public class ExternalController extends ErrorHandlingController {
 			 source= w9FormData.getSource();
 			 user = w9FormData.getUpdateUser();
 			 payrollInputType = "CREATE_W9_EMPLOYEE";
+		 }
+		 if(ddFormDto != null) {
+			 eorEmpMappingDto.setExceptionMessage("Direct Deposit cannot be sent in Create Request");
+			 return eorEmpMappingDto;
 		 }
 		 String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;	
 		 String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
