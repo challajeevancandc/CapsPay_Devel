@@ -370,7 +370,7 @@
 		  AND EXISTS(SELECT 1
 					 FROM CapsPay.Tc_Timecard_Gross tcg
 					 WHERE tcg.Project_Location_Id=projloc.Project_Location_Id AND tcg.Is_Deleted=0)
-		Order By cl.client_id asc,proj.Project_Id asc,projloc.Project_Location_Id DESC OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
+		Order By cl.client_id asc,proj.Project_Id asc,projloc.Project_Location_Id DESC OFFSET 0 ROWS FETCH NEXT 200000 ROWS ONLY
 	</select>
 	
 </mapper>
