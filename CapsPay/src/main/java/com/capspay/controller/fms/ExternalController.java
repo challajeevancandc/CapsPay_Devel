@@ -5798,6 +5798,7 @@ public class ExternalController extends ErrorHandlingController {
 			String reportName = "";
 			String targetFileName = "";
 			String targetPath = "";
+			String bucketName = environment.getProperty("S3_BUCKET_NAME");
 			Long batchId=0l;
 			String source="";
 			Integer updateUser=0;
@@ -5847,6 +5848,7 @@ public class ExternalController extends ErrorHandlingController {
 						response.put("isSuccess", 1);
 						response.put("FileRefId", s3Response.get("fileKey"));
 						response.put("versionId", s3Response.get("versionId"));
+						response.put("bucketName", bucketName);
 					}else{
 						response.put("isSuccess", 0);
 						response.put("message", s3Response.get("errorMessage"));
@@ -5884,6 +5886,7 @@ public class ExternalController extends ErrorHandlingController {
 			String reportName = "";
 			String targetFileName = "";
 			String targetPath = "";
+			String bucketName = environment.getProperty("S3_BUCKET_NAME");
 			Long batchId;
 			List<Long> timecardHeaderIds = new ArrayList<Long>();
 			String source;
@@ -5924,6 +5927,7 @@ public class ExternalController extends ErrorHandlingController {
 						response.put("isSuccess", 1);
 						response.put("FileRefId", s3Response.get("fileKey"));
 						response.put("versionId", s3Response.get("versionId"));
+						response.put("bucketName", bucketName);
 					}else{
 						response.put("isSuccess", 0);
 						response.put("message", s3Response.get("errorMessage"));
