@@ -22,8 +22,8 @@ public class ConcurrencyControllServiceUtility  {
 		return commonDao.getEntityById(entityName, id);		
 	}
 	
-	public void checkConcurrencyControl(int dtoUpdateCount, int dbUpdateCount) throws Exception {
-		if (dtoUpdateCount != dbUpdateCount) {
+	public void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
+		if (dtoUpdateCount!=null && dbUpdateCount!=null && dtoUpdateCount != dbUpdateCount) {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}

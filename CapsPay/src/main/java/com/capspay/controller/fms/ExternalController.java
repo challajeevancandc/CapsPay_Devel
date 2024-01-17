@@ -5837,7 +5837,7 @@ public class ExternalController extends ErrorHandlingController {
 			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
 			path = report.getPath();
 			reportName = report.getName();
-			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,null,null);
 			if(s3ResponseMap!=null){
 				Map<String,String> s3Response = s3ResponseMap.getBody();
 				if(s3Response != null ){
@@ -5912,7 +5912,7 @@ public class ExternalController extends ErrorHandlingController {
 			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
 			path = report.getPath();
 			reportName = report.getName();
-			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,null,null);
 			if(s3ResponseMap!=null){
 				Map<String,String> s3Response = s3ResponseMap.getBody();
 				if(s3Response != null ){
@@ -5931,6 +5931,21 @@ public class ExternalController extends ErrorHandlingController {
 			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
+	}
+
+	@RequestMapping(value = "/externalController/updateProjectLocations", method = RequestMethod.POST,headers = "Accept=application/json")
+	public void updateProjectLocations(Integer clientId,Integer projectId,String state){
+		logger.info("ProjectLocationServiceImpl -> updateProjectLocations");
+		List<ProjectLocationDto> projectLocations=projectLocationDao.fetchProjectLocations(clientId,projectId, state);
+		for(ProjectLocationDto projectLocationDto:projectLocations){
+			try {
+				projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+" Project Location saved successfully ", null);
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+"Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			}
+		}
 	}
 	
 	
