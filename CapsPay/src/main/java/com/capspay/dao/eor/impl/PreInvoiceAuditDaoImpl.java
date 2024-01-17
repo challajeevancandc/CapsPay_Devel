@@ -103,7 +103,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public Integer unConsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode1) {
-		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
+		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup " + invoiceGroupId);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("updateUser", updateUser);
 		parameters.put("invoiceGroupId", invoiceGroupId);
