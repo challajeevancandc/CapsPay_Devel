@@ -85,7 +85,9 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [IPCP_Assessment_Type] [tinyint] NULL DEFAULT ((0)),
 [Is_White_Listed_In_IPCP] [bit] NULL,
 [IPCP_Project_Id]  [INT] NULL,
-[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1))
+[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
+[Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tenant_Id] [INT] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC

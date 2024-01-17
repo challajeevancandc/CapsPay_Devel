@@ -171,7 +171,9 @@ public class ProjectDto implements Serializable {
 	private String  estimatedWrapDate;
 
 	private Integer isUseNondiscretionaryPaycodes=1;
-
+	
+	private Integer tenantId;
+	
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1324,4 +1326,13 @@ public class ProjectDto implements Serializable {
 	public void setEstimatedWrapDate(String estimatedWrapDate) {
 		this.estimatedWrapDate = estimatedWrapDate;
 	}
+
+	public Integer getTenantId() {
+		return tenantId;
+	}
+
+	public void setTenantId(Integer tenantId) {
+		this.tenantId = tenantId;
+	}
+	
 }
