@@ -553,6 +553,7 @@ public class GtnServiceHelper {
 		
 		Map<String, Boolean> isSuiSet = new HashMap<String, Boolean>();
 		String employeeTypeId = Integer.toString(gtnData.getEmployeeTypeId());
+		String citizenStatus = gtnData.getCitizenStatus();
 		// Load Non Symmetry tax
 		final List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = gtnData.getNonSymmetryTaxes();
 		
@@ -561,9 +562,14 @@ public class GtnServiceHelper {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
 				List<String> employeeTypes = new ArrayList<String>();
+				List<String> citizenStatuses = new ArrayList<String>();
 				
 				if (StringUtils.isNotBlank(nonSymmetryTax.getEmployeeTypes())) {
 					employeeTypes = Arrays.asList(nonSymmetryTax.getEmployeeTypes().split(ApplicationConstants.STR_COMMA));
+				}
+
+				if (StringUtils.isNotBlank(nonSymmetryTax.getCitizenStatusList())) {
+					citizenStatuses = Arrays.asList(nonSymmetryTax.getCitizenStatusList().split(ApplicationConstants.STR_COMMA));
 				}
 						
 				if ((employeeTypes == null || employeeTypes.isEmpty() // If Any employee Type
@@ -573,7 +579,10 @@ public class GtnServiceHelper {
 								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
 						&& (nonSymmetryTax.getExcludeWcCode() == null  // //also check for matching WC code, if any
 								|| StringUtils.isBlank(nonSymmetryTax.getExcludeWcCode())
-								|| !nonSymmetryTax.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))) {
+								|| !nonSymmetryTax.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))
+						&& (citizenStatuses == null || citizenStatuses.isEmpty() // If Any citizen Status
+								|| citizenStatuses.contains(citizenStatus))) // Or matching citizen Status
+				{
 					
 					//lookup wages for country / state / location
 					String geoCode = nonSymmetryTax.getStateCode() + "-000-0000";
@@ -745,7 +754,7 @@ public class GtnServiceHelper {
 							}
 						}
 						
-						if (GtnConstants.CORP_EMPLOYEE.equals(gtnData.getEmployeeType())) { 
+						if (GtnConstants.CORP_EMPLOYEE.equals(gtnData.getEmployeeType())) {
 							// CORP
 							if ((StringUtils.isBlank(state) || state.equals(GtnConstants.STR_ZERO)) 
 									&& !gtnData.getCitizenStatus().equals(GtnConstants.NON_CITIZEN)) {
