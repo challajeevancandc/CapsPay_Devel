@@ -5942,19 +5942,17 @@ public class ExternalController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "/externalController/updateProjectLocations", method = RequestMethod.POST,headers = "Accept=application/json")
-	public void updateProjectLocations(Integer clientId,Integer projectId,String state){
+	public void updateProjectLocations(@RequestBody Map<String, Object> params){
 		logger.info("ProjectLocationServiceImpl -> updateProjectLocations");
-		List<ProjectLocationDto> projectLocations=projectLocationDao.fetchProjectLocations(clientId,projectId, state);
+		List<ProjectLocationDto> projectLocations=projectLocationDao.fetchProjectLocations(params.get("clientId")!=null?Integer.valueOf(params.get("clientId").toString()):null,params.get("projectId")!=null?Integer.valueOf(params.get("projectId").toString()):null, params.get("state")!=null?params.get("state").toString():null);
 		for(ProjectLocationDto projectLocationDto:projectLocations){
 			try {
 				projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+" Project Location saved successfully ", null);
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+"Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+" Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			}
 		}
 	}
-	
-	
-} 
+}
