@@ -3,14 +3,14 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
     @P_User_Id INT
 )
 AS
-----CapsPay.usp_process_payroll_validation_timecards 37792,1531154,null
+----CapsPay.usp_process_payroll_validation_timecards 49712,1531154,null
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 38253,
 --    @P_Batch_Id BIGINT = 1531311,
@@ -377,6 +377,17 @@ BEGIN
     FROM #timecard_details_gross;
 
     -------------------VALIDATIONS BEGINS----------------------------------------------------------------------
+
+    DECLARE @contract_type_id INT =
+            (
+                SELECT TOP 1
+                       proj.Contract_Type_Id
+                FROM CapsPay.Cl_Project proj
+                    JOIN #timecardheader tcg
+                        ON proj.Project_Id = tcg.projectId
+                WHERE proj.Is_Deleted = 0
+                      AND isValidationFailed != 1
+            );
 
     ------------Project location validation----------
     IF EXISTS
@@ -839,13 +850,25 @@ BEGIN
     IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
     BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
+        CREATE TABLE #checkworkStatus
+        (
+            WorkStatus VARCHAR(20) NULL
+        );
+
+        INSERT INTO #checkworkStatus
         SELECT DISTINCT
                su.Work_Status_Desc AS WorkStatus
-        INTO #checkworkStatus
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
             JOIN #timecardday d
                 ON d.unionLocalId = su.Union_Local_Id
-        WHERE su.Is_Deleted = 0;
+        WHERE su.Is_Deleted = 0
+        UNION ALL
+        SELECT DISTINCT
+               su.Work_Status_Desc AS WorkStatus
+        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
+        WHERE su.Is_Deleted = 0
+              AND su.Contract_Type_Id = @contract_type_id;
+
 
         UPDATE tc
         SET isValidationFailed = 1,
