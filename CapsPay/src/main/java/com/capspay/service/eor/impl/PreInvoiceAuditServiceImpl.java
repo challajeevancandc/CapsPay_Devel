@@ -148,7 +148,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process, boolean isAdmin) throws Exception {
-		logger.info("PreInvoiceAuditServiceImpl -> unconsolidateInvoiceGroup");
+		logger.info("PreInvoiceAuditServiceImpl -> unconsolidateInvoiceGroup " + invoiceGroupId);
+		commonDao.saveAPILog("unconsolidateInvoiceGroup","Unconsolidate batch" ,"Unconsolidaiton initiated, InvoiceGroudId "+invoiceGroupId, updateUser.toString());
 		PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
 		try {
 			int isFinalized;
@@ -159,10 +160,16 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
 			
 			if(invoiceGroupDto.getStatus() != null && invoiceGroupDto.getStatus().equals(RUNNING)) {
+				commonDao.saveAPILog("unconsolidateInvoiceGroup","Unconsolidate batch" ," status is Running and unable to unconsolidate."+invoiceGroupId, updateUser.toString());
 				throw new Exception("Invoice " + invoiceGroupId + " status is Running and unable to unconsolidate.");
 			}
 			if (isLocked == 0) {
 				isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
+				if (isFinalized >= 1) {
+					commonDao.saveAPILog("unconsolidateInvoiceGroup", "Unconsolidate batch", "Unconsolidation succuesssful, InvoiceGroudId " + invoiceGroupId, updateUser.toString());
+				} else {
+					commonDao.saveAPILog("unconsolidateInvoiceGroup", "Unconsolidate batch", "Couldn't unconsoloidate batch, InvoiceGroudId " + invoiceGroupId, updateUser.toString());
+				}
 				preInvoiceAuditDto.setIsFinalized(isFinalized);
 			} else {
 				preInvoiceAuditDto.setErrorMessage("Invoice Group " + invoiceGroupId + " is locked. Cannot be Unconsolidated.");
