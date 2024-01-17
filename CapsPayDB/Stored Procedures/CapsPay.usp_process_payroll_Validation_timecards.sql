@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -13,8 +13,8 @@ AS
 ----CapsPay.usp_process_payroll_validation_timecards 37792,1531154,null
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 38450,
-       -- @P_Batch_Id BIGINT = 1531311,
-       -- @P_User_Id INT;
+-- @P_Batch_Id BIGINT = 1531311,
+-- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -779,6 +779,15 @@ BEGIN
               AND ISNULL(tc.guaranteeHours, 0) < 24
           );
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Guaranteed Days must be entered for a Week Rate Unit')
+    FROM #timecardheader tc
+    WHERE (
+              tc.rateUnit = 'W'
+              AND ISNULL(tc.guaranteeDays, 0) = 0
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -862,7 +871,13 @@ BEGIN
           AND (tc.meal2TimeIn < tc.meal2TimeOut);
 
     ---work status validation for day ---
-    IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '' AND ISNULL(unionLocalId,0)!=0)
+    IF EXISTS
+    (
+        SELECT 1
+        FROM #timecardday
+        WHERE ISNULL(workStatus, '') != ''
+              AND ISNULL(unionLocalId, 0) != 0
+    )
     BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
         SELECT DISTINCT
