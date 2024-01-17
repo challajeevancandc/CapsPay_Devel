@@ -167,7 +167,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 
-			if (projectLocationDto.getDeleted() != 1) {
+			if (projectLocationDto.getDeleted()!=null && projectLocationDto.getDeleted() != 1) {
 				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
 			}
 			if (duplicate > 0) {
@@ -412,4 +412,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		return message;
 	}
+
+
 }

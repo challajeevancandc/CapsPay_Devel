@@ -211,5 +211,8 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	}, {
 		name : 'isCalcOnExpense',
 		type : 'int'
+	}, {
+		name : 'citizenDes',
+		type : 'string'
 	}]
 });

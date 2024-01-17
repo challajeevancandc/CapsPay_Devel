@@ -45,4 +45,6 @@ public interface ProjectLocationDao {
 	ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser);
 	
 	void updateProjectLocationDetails(Integer projectLocationId,Integer deleted);
+
+    List<ProjectLocationDto> fetchProjectLocations(Integer clientId,Integer projectId,String state);
 }

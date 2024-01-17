@@ -250,24 +250,17 @@ public class Project implements Serializable {
 	@Column(name = "Last_Payroll_Input_Id")
 	private Long lastPayrollInputId;
 
-	@Column(name = "Is_Studio_Plus_Folder_Created") private Integer
-			isOnboardedToStudioPlus;
-
+	@Column(name = "Is_Studio_Plus_Folder_Created")
+	private Integer	isOnboardedToStudioPlus;
 
 	@Column(name = "IPCP_Project_Id")
 	private Integer ipcpProjectId;
-	public Integer getIpcpProjectId() {
-		return ipcpProjectId;
-	}
+	
+	@Column(name = "Is_White_Listed_In_IPCP")
+	private Integer	isWhiteListedInIPCP;
 
-	public void setIpcpProjectId(Integer ipcpProjectId) {
-		this.ipcpProjectId = ipcpProjectId;
-	}
-
-	@Column(name = "Is_White_Listed_In_IPCP") private Integer
-			isWhiteListedInIPCP;
-
-	@Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
+	@Column(name = "IPCP_Assessment_Type")
+	private Integer ipcpAssessmentType;
 
 	@Column(name = "Estimated_Wrap_Date")
 	private Date estimatedWrapDate;
@@ -277,6 +270,10 @@ public class Project implements Serializable {
 	
 	@Column(name = "source")
 	private String source;
+	
+	@Column(name="Tenant_Id")
+	private Integer tenantId;
+	
 
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -922,6 +919,14 @@ public class Project implements Serializable {
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
 	}
+	
+	public Integer getIpcpProjectId() {
+		return ipcpProjectId;
+	}
+
+	public void setIpcpProjectId(Integer ipcpProjectId) {
+		this.ipcpProjectId = ipcpProjectId;
+	}
 
 	public String getSource() {
 		return source;
@@ -929,6 +934,14 @@ public class Project implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getTenantId() {
+		return tenantId;
+	}
+
+	public void setTenantId(Integer tenantId) {
+		this.tenantId = tenantId;
 	}
 	
 	
