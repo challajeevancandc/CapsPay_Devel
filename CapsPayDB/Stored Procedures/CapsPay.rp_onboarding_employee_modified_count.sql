@@ -35,7 +35,8 @@ BEGIN
         eorEmployeeId VARCHAR(100),
         isReviewRequired BIT,
         isSkipped BIT,
-        fileType VARCHAR(5)
+        fileType VARCHAR(5),
+		isUpdate bit
     );
     DROP TABLE IF EXISTS #pdfPageNumber;
     CREATE TABLE #pdfPageNumber
@@ -97,7 +98,8 @@ BEGIN
             eorEmployeeId,
             isReviewRequired,
             isSkipped,
-            fileType
+            fileType,
+			isUpdate
         )
         SELECT ssn,
                employeeStatus,
@@ -107,7 +109,8 @@ BEGIN
                eorEmployeeId,
                isReviewRequired,
                isSkipped,
-               'W4'
+               'W4',
+			   0 AS  isUpdate
         FROM
             OPENJSON(@json, '$.w4FormDto')
             WITH
@@ -130,7 +133,8 @@ BEGIN
                eorEmployeeId,
                isReviewRequired,
                isSkipped,
-               'I9'
+               'I9',
+			   0 AS  isUpdate
         FROM
             OPENJSON(@json, '$.i9FormDto')
             WITH
@@ -153,7 +157,8 @@ BEGIN
                NULL AS eorEmployeeId,
                isReviewRequired,
                isSkipped,
-               'DD'
+               'DD',
+			   0 AS  isUpdate
         FROM
             OPENJSON(@json, '$.ddFormDto')
             WITH
@@ -176,7 +181,8 @@ BEGIN
                NULL AS eorEmployeeId,
                isReviewRequired,
                isSkipped,
-               'W9'
+               'W9',
+			   0 AS  isUpdate
         FROM
             OPENJSON(@json, '$.w9FormDto')
             WITH
@@ -226,6 +232,19 @@ BEGIN
         SET @k = @k + 1;
 
     END;
+
+	DROP TABLE IF EXISTS #tmp_fileLog
+	  CREATE TABLE #tmp_fileLog
+        (
+            Source_Id BIGINT,
+            Process_Type VARCHAR(500),
+            SSN VARCHAR(12),
+            last_NAME VARCHAR(50),
+            First_Name VARCHAR(50),
+			fileType VARCHAR(10)
+        )
+
+
 
     IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
@@ -409,12 +428,44 @@ BEGIN
         SET @m = @m + 1;
 
     END;
+	
+		INSERT INTO #tmp_fileLog
+		(
+		    Source_Id,
+		    Process_Type,
+		    SSN,
+		    last_NAME,
+		    First_Name,
+		    fileType
+		)
+
+EXEC CapsPay.rp_timecard_review_log @P_Batch_Id = @P_Batch_Id, -- bigint
+                                    @P_Report_Id = @P_Employee_Type-- int
+
 	UPDATE t 
 			 SET t.eorEmployeeId=emp.Eor_Employee_Id
 			 FROM #emp_list t
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
-			  AND emp.Is_Deleted=0
+			  AND emp.Is_Deleted=0;
+			  
+			UPDATE emp
+			SET emp.isUpdate=1
+FROM #emp_list emp
+    JOIN #tmp_fileLog flog
+        ON flog.fileType = emp.fileType --AND flog.SSN = emp.ssn
+           AND emp.lastName = flog.last_NAME
+           AND LTRIM(RTRIM(emp.firstName)) = LTRIM(RTRIM(flog.First_Name))
+WHERE (
+          flog.Process_Type LIKE ('%DD Validation : DD Failed due%')
+          OR flog.Process_Type LIKE ('% DD Skipped:%')
+          OR flog.Process_Type LIKE ('% DD Validation : Invalid ''SSN''%')
+      ) AND isReviewRequired=0;
+
+	  --SELECT DISTINCT * FROM #tmp_fileLog
+			 
+			  
+
         SELECT DISTINCT 
 			   emp.ssn  AS ssn,
                emp.lastName,
@@ -435,15 +486,15 @@ BEGIN
                CASE
                    WHEN
                    (
-                       isSkipped IS NULL
-                       OR isSkipped = 0
+                       emp.isSkipped IS NULL
+                       OR  emp.isSkipped = 0
                    ) THEN
                        'N'
                    ELSE
                        'Y'
                END AS isSkipped,
                 CASE
-                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+                   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  and emp.isUpdate= 0
 							THEN
                        'Y'
                    ELSE
@@ -474,20 +525,22 @@ BEGIN
                CASE
                    WHEN
                    (
-                       isSkipped IS NULL
-                       OR isSkipped = 0
+                       emp.isSkipped IS NULL
+                       OR  emp.isSkipped = 0
                    ) THEN
                        'N'
                    ELSE
                        'Y'
                END,
                 CASE
-                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+                   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  AND  emp.isUpdate= 0
 							THEN
                        'Y'
                    ELSE
                        'N'
 					   END;
+
+					  
 
     END;
     IF (@P_Output_Id = 2 AND @P_Employee_Type = 1)
@@ -682,11 +735,11 @@ BEGIN
 
 
 
-    DROP TABLE IF EXISTS #payroll_list;
-    DROP TABLE IF EXISTS #emp_list;
-    DROP TABLE IF EXISTS #pdfPageNumber;
-	DROP TABLE IF EXISTS #pdfPageNumberForDD;
-
+ --   DROP TABLE IF EXISTS #payroll_list;
+ --   DROP TABLE IF EXISTS #emp_list;
+ --   DROP TABLE IF EXISTS #pdfPageNumber;
+	--DROP TABLE IF EXISTS #pdfPageNumberForDD;
+	
 
 
 END;

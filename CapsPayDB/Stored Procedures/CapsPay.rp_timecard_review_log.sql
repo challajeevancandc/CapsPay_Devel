@@ -124,7 +124,8 @@ BEGIN
                Process_Type AS step,
                SSN,
                last_NAME,
-               First_Name
+               First_Name,
+			   'DD' AS fileType
         FROM #tmp_fileUploadDDLog
         ORDER BY SSN;
     END;
@@ -180,7 +181,8 @@ BEGIN
                Process_Type AS step,
                SSN,
                last_NAME,
-               First_Name
+               First_Name,
+			   'w9'  AS fileType
         FROM #tmp_fileUploadw9Log
         ORDER BY SSN;
     END;
