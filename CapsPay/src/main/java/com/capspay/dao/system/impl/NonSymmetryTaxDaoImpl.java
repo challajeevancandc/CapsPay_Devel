@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,7 +96,23 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 		logger.info("NonSymmetryTaxDaoImpl -> getHeadTaxComboList");
 		return sessionTemplate.selectList("nonSymmetryTaxSqlMap.getHeadTaxComboList");
     }
-	
+
+	@Override
+	public void deleteNonSymmetryTaxCitizenStatusListForTax(Integer nonSymmetryTaxId, Integer updateUser) {
+		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxCitizenStatusListForTax");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("nonSymmetryTaxId", nonSymmetryTaxId);
+		param.put("updateUser", updateUser);
+		sessionTemplate.update("nonSymmetryTaxSqlMap.deleteNonSymmetryTaxCitizenStatusForTax",param);
+	}
+
+	@Override
+	public NonSymmetryTaxCitizenStatus saveNonSymmetryTaxCitizenStatus(NonSymmetryTaxCitizenStatus nonSymmetryTaxCitizenStatus) {
+		logger.info("NonSymmetryTaxDaoImpl -> saveNonSymmetryTaxCitizenStatus");
+		nonSymmetryTaxCitizenStatus = entityManager.merge(nonSymmetryTaxCitizenStatus);
+		return nonSymmetryTaxCitizenStatus;
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
