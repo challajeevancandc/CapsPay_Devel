@@ -5625,6 +5625,8 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			String path = "";
 			String reportName = "";
+			String targetFileName = "";
+			String targetPath = "";
 			Long batchId=0l;
 			String source="";
 			Integer updateUser=0;
@@ -5655,7 +5657,7 @@ public class ExternalController extends ErrorHandlingController {
 			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
 			path = report.getPath();
 			reportName = report.getName();
-			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,targetFileName,	targetPath);
 			if(s3ResponseMap!=null){
 				Map<String,String> s3Response = s3ResponseMap.getBody();
 				if(s3Response != null ){
@@ -5698,6 +5700,8 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			String path = "";
 			String reportName = "";
+			String targetFileName = "";
+			String targetPath = "";
 			Long batchId;
 			List<Long> timecardHeaderIds = new ArrayList<Long>();
 			String source;
@@ -5730,7 +5734,7 @@ public class ExternalController extends ErrorHandlingController {
 			File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
 			path = report.getPath();
 			reportName = report.getName();
-			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,targetFileName,	targetPath);
 			if(s3ResponseMap!=null){
 				Map<String,String> s3Response = s3ResponseMap.getBody();
 				if(s3Response != null ){
