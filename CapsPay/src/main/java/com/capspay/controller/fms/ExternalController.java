@@ -176,6 +176,7 @@ import java.util.LinkedHashMap;
 
 import com.capspay.dto.common.MoveTimecardResponseDto;
 import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import org.apache.poi.hpsf.GUID;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -5342,4 +5343,26 @@ try {
 			throw e;
 		}
 	}
+		
+		@RequestMapping(value = "/externalController/getTCReportRefId", method = RequestMethod.POST,headers = "Accept=application/json")
+		@ResponseBody
+		public Map<String, Object> getTCReportRefId(Integer batchId, Integer timecardHeaderId) throws Exception {
+			Map<String, Object> response = new HashMap<String, Object>();
+			try {
+				if (CommonUtil.nullCheck(batchId) == 0) {
+					throw CommonUtil.invalidParams;
+				}
+				if (CommonUtil.nullCheck(timecardHeaderId) == 0) {
+					response.put("batchPayrollReportRefId", UUID.randomUUID());
+				} else {
+					response.put("timecardReportRefId", UUID.randomUUID());
+				}
+				response.put("isSuccess", 1);
+
+			} catch (Exception e) {
+				response.put("isSuccess", 0);
+				response.put("Message", e.getMessage() == null  ? "Reference Id not found" :  e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			}
+			return response;
+		}
 } 
