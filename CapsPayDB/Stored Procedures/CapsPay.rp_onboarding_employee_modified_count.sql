@@ -36,7 +36,9 @@ BEGIN
         isReviewRequired BIT,
         isSkipped BIT,
         fileType VARCHAR(5),
-		isUpdate bit
+		isUpdate BIT,
+		batchId BIGINT,
+		PayrollInputId bigint
     );
     DROP TABLE IF EXISTS #pdfPageNumber;
     CREATE TABLE #pdfPageNumber
@@ -60,6 +62,7 @@ BEGIN
         Payroll_Input_Id,
         Payroll_Input,
         Payroll_Input_Type
+		
     )
     SELECT pb.Batch_Id,
            cpinp.Payroll_Input_Id,
@@ -80,16 +83,19 @@ BEGIN
             (
                 SELECT COUNT(1)FROM #payroll_list
             );
+			
 
     DECLARE @j INT = 1;
     WHILE (@j <= @count)
     BEGIN
-        DECLARE @json VARCHAR(MAX) =
-                (
-                    SELECT Payroll_Input FROM #payroll_list WHERE Id = @j
-                );
+        DECLARE @json VARCHAR(MAX) ;
+		DECLARE @PayrollInputId BIGINT;
+                
+         SELECT @json=Payroll_Input, @PayrollInputId=Payroll_Input_Id 
+		 FROM #payroll_list WHERE Id = @j
+
         INSERT INTO #emp_list
-        (
+        (	
             ssn,
             employeeStatus,
             lastName,
@@ -99,7 +105,8 @@ BEGIN
             isReviewRequired,
             isSkipped,
             fileType,
-			isUpdate
+			isUpdate,
+			batchId,PayrollInputId
         )
         SELECT ssn,
                employeeStatus,
@@ -110,7 +117,9 @@ BEGIN
                isReviewRequired,
                isSkipped,
                'W4',
-			   0 AS  isUpdate
+			   0 AS  isUpdate,
+			   batchId,
+			   @PayrollInputId
         FROM
             OPENJSON(@json, '$.w4FormDto')
             WITH
@@ -122,7 +131,8 @@ BEGIN
                 middleInitial VARCHAR(50) '$.middleInitial',
                 eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
-                isSkipped INT '$.isSkipped'
+                isSkipped INT '$.isSkipped',
+				batchId BIGINT '$.batchId'
             )
         UNION ALL
         SELECT ssn,
@@ -134,7 +144,9 @@ BEGIN
                isReviewRequired,
                isSkipped,
                'I9',
-			   0 AS  isUpdate
+			   0 AS  isUpdate,
+			   batchId,
+			   @PayrollInputId
         FROM
             OPENJSON(@json, '$.i9FormDto')
             WITH
@@ -146,7 +158,8 @@ BEGIN
                 middleInitial VARCHAR(50) '$.middleInitial',
                 eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
-                isSkipped INT '$.isSkipped'
+                isSkipped INT '$.isSkipped',
+				batchId BIGINT '$.batchId'
             )
         UNION ALL
         SELECT ssn,
@@ -158,7 +171,9 @@ BEGIN
                isReviewRequired,
                isSkipped,
                'DD',
-			   0 AS  isUpdate
+			   0 AS  isUpdate,
+				batchId,
+			   @PayrollInputId
         FROM
             OPENJSON(@json, '$.ddFormDto')
             WITH
@@ -170,7 +185,8 @@ BEGIN
                 middleInitial VARCHAR(50) '$.middleName',
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isDDReviewRequired',
-                isSkipped INT '$.isDDSkipped'
+                isSkipped INT '$.isDDSkipped',
+				batchId BIGINT '$.batchId'
             )
 		UNION ALL
         SELECT ssn,
@@ -182,7 +198,9 @@ BEGIN
                isReviewRequired,
                isSkipped,
                'W9',
-			   0 AS  isUpdate
+			   0 AS  isUpdate,
+				batchId,
+			   @PayrollInputId
         FROM
             OPENJSON(@json, '$.w9FormDto')
             WITH
@@ -194,7 +212,8 @@ BEGIN
                 middleInitial VARCHAR(50) '$.middleInitial',
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
-                isSkipped INT '$.isSkipped'
+                isSkipped INT '$.isSkipped',
+				batchId BIGINT '$.batchId'
             );	
 
         SET @j = @j + 1;
@@ -427,20 +446,7 @@ BEGIN
 
         SET @m = @m + 1;
 
-    END;
-	
-		INSERT INTO #tmp_fileLog
-		(
-		    Source_Id,
-		    Process_Type,
-		    SSN,
-		    last_NAME,
-		    First_Name,
-		    fileType
-		)
-
-EXEC CapsPay.rp_timecard_review_log @P_Batch_Id = @P_Batch_Id, -- bigint
-                                    @P_Report_Id = @P_Employee_Type-- int
+    END; 
 
 	UPDATE t 
 			 SET t.eorEmployeeId=emp.Eor_Employee_Id
@@ -448,35 +454,26 @@ EXEC CapsPay.rp_timecard_review_log @P_Batch_Id = @P_Batch_Id, -- bigint
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0;
-			  
-			UPDATE emp
-			SET emp.isUpdate=1
-FROM #emp_list emp
-    JOIN #tmp_fileLog flog
-        ON flog.fileType = emp.fileType --AND flog.SSN = emp.ssn
-           AND emp.lastName = flog.last_NAME
-           AND LTRIM(RTRIM(emp.firstName)) = LTRIM(RTRIM(flog.First_Name))
-WHERE (
-          flog.Process_Type LIKE ('%DD Validation : DD Failed due%')
-          OR flog.Process_Type LIKE ('% DD Skipped:%')
-          OR flog.Process_Type LIKE ('% DD Validation : Invalid ''SSN''%')
-      ) AND isReviewRequired=0;
-
-	  --SELECT DISTINCT * FROM #tmp_fileLog
 			 
+			  UPDATE emp
+			  SET emp.isUpdate=1
+			  FROM hist.Eo_Eor_Employee_Payment payment 
+			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
+			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
 			  
-
-        SELECT DISTINCT 
+        SELECT DISTINCT emp.PayrollInputId,
 			   emp.ssn  AS ssn,
                emp.lastName,
                emp.firstName,
                emp.middleInitial,
                CONCAT(ISNULL(CONCAT(emp.lastName, ' '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')) AS Employee_Name,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N'
                    WHEN
                    (
-                       isReviewRequired IS NULL
-                       OR isReviewRequired = 0
+                       (isReviewRequired IS NULL
+                       OR isReviewRequired = 0) 
                    ) THEN
                        'N'
                    ELSE
@@ -484,22 +481,29 @@ WHERE (
                END AS needReview,
                'DD Form' AS fileType,
                CASE
-                   WHEN
+			   WHEN emp.isUpdate=0 THEN
+               'Y'
+			   ELSE 
+                  case WHEN
                    (
-                       emp.isSkipped IS NULL
-                       OR  emp.isSkipped = 0
+                       (emp.isSkipped IS NULL
+                       OR  emp.isSkipped = 0) 
                    ) THEN
                        'N'
                    ELSE
                        'Y'
-               END AS isSkipped,
-                CASE
-                   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  and emp.isUpdate= 0
+               END END AS isSkipped,
+                
+				CASE 
+				WHEN emp.isUpdate=0 THEN
+                'N'
+				else
+                  CASE   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  
 							THEN
                        'Y'
                    ELSE
                        'N'
-					   END AS updatedEmployee, 
+					   END END  AS updatedEmployee, 
                pdf.ddpdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumberForDD pdf
@@ -513,32 +517,41 @@ WHERE (
 			   emp.ssn,
                CONCAT(ISNULL(CONCAT(emp.lastName, ' '), ''), ISNULL(emp.firstName, ''), ISNULL(CONCAT(' ', emp.middleInitial), '')),
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N'
                    WHEN
                    (
-                       isReviewRequired IS NULL
-                       OR isReviewRequired = 0
+                       (isReviewRequired IS NULL
+                       OR isReviewRequired = 0)
                    ) THEN
                        'N'
                    ELSE
                        'Y'
                END,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+               'Y'
+			   ELSE 
+                  CASE
                    WHEN
                    (
-                       emp.isSkipped IS NULL
-                       OR  emp.isSkipped = 0
+                       (emp.isSkipped IS NULL
+                       OR  emp.isSkipped = 0) 
                    ) THEN
                        'N'
                    ELSE
                        'Y'
-               END,
-                CASE
-                   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  AND  emp.isUpdate= 0
+               END
+			   END,
+                CASE WHEN emp.isUpdate=0 THEN
+                'N'
+				else
+                   CASE WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  
 							THEN
                        'Y'
                    ELSE
                        'N'
-					   END;
+					   END END;
 
 					  
 
@@ -550,6 +563,12 @@ WHERE (
         DECLARE @totalcount INT;
         DECLARE @DDskipped INT;
         DECLARE @DDreviewRequired INT;
+		 
+			  UPDATE emp
+			  SET emp.isUpdate=1
+			  FROM hist.Eo_Eor_Employee_Payment payment 
+			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
+			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
 
 	   DROP TABLE IF EXISTS #tmp_isreview;
 	   SELECT DISTINCT
@@ -573,18 +592,17 @@ WHERE (
 	   WHERE emp.isReviewRequired = 0
 	   AND fileType IN ('DD');
 		 
-
         SELECT @totalcount = COUNT(DISTINCT ssn)
         FROM #emp_list;
 
         SELECT @DDskipped = COUNT(DISTINCT ssn)
-        FROM #emp_list
-        WHERE isSkipped = 1;
+         FROM #emp_list
+        WHERE isSkipped = 1 OR isUpdate=0;
 
 
         SELECT @DDreviewRequired = COUNT(DISTINCT ssn)
         FROM #emp_list
-        WHERE isReviewRequired = 1;
+        WHERE isReviewRequired = 1 AND isUpdate=1;
 
         SELECT DISTINCT @totalcount AS Total_Employees,
                @DDsuccessfully_ingested AS successfully_ingested,
