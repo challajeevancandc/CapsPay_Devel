@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -12,8 +12,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 AS
 ----CapsPay.usp_process_payroll_validation_timecards 49712,1531154,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 38253,
---    @P_Batch_Id BIGINT = 1531311,
+--DECLARE @P_Payroll_Input_Id BIGINT = 38450,
+-- @P_Batch_Id BIGINT = 1531311,
 -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -75,6 +75,7 @@ BEGIN
         timecardDayMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
         guaranteeHours DECIMAL(9, 2),
+        guaranteeDays INT,
         timecardDetailsprojectLocationId INT,
         clientId INT,
         dayOccupationCode VARCHAR(250),
@@ -110,6 +111,7 @@ BEGIN
         unionLocalId,
         timecardDetailsGridDate,
         guaranteeHours,
+        guaranteeDays,
         timecardDetailsprojectLocationId,
         clientId,
         dayOccupationCode,
@@ -155,6 +157,7 @@ BEGIN
            unionLocalId AS unionlocalId,
            timecardDetailsGridDate,
            guaranteeHours,
+           guaranteeDays,
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
@@ -189,7 +192,8 @@ BEGIN
             rateUnit VARCHAR(3) '$.rateUnit',
             occupation NVARCHAR(MAX) '$.occupation' AS JSON,
             [union] NVARCHAR(MAX) '$.union' AS JSON,
-            dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON
+            dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON,
+            guaranteeDays INT '$.guaranteedDays'
         )
         CROSS APPLY
         OPENJSON(employee)
@@ -342,6 +346,7 @@ BEGIN
            isValidationFailed,
            timecardMsgs,
            guaranteeHours,
+           guaranteeDays,
            clientId
     INTO #timecardheader
     FROM #timecard_details_gross;
@@ -377,6 +382,27 @@ BEGIN
     FROM #timecard_details_gross;
 
     -------------------VALIDATIONS BEGINS----------------------------------------------------------------------
+    ------------Project  validation----------
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project details')
+    FROM #timecardheader tc
+    WHERE ISNULL(tc.projectId, 0) = 0;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project details')
+    FROM #timecardheader tc
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Cl_Project WITH (NOLOCK)
+            INNER JOIN #timecardheader tc
+                ON Project_Id = tc.projectId
+        WHERE ISNULL(tc.projectId, 0) != 0
+    );
 
     DECLARE @contract_type_id INT =
             (
@@ -395,6 +421,7 @@ BEGIN
         SELECT 1
         FROM #timecardheader
         WHERE ISNULL(projectLocationID, 0) != 0
+              AND isValidationFailed != 1
     )
     BEGIN
         DROP TABLE IF EXISTS #projectLocationvalidation;
@@ -464,7 +491,9 @@ BEGIN
     (
         SELECT 1
         FROM #timecardheader
-        WHERE (
+        WHERE isValidationFailed != 1
+              AND
+              (
                   ISNULL(jobtitle, '') != ''
                   OR ISNULL(occupationCode, '') != ''
                   OR ISNULL(projectLocationID, 0) != 0
@@ -691,11 +720,6 @@ BEGIN
     WHERE ISNULL(tc.startOfWeek, '') = '';
 
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project details')
-    FROM #timecardheader tc
-    WHERE ISNULL(tc.projectId, 0) = 0;
 
 
     UPDATE tc
@@ -704,10 +728,6 @@ BEGIN
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid timecard Tracking key details')
     FROM #timecardheader tc
     WHERE ISNULL(tc.timecardTrackingId, '') = '';
-
-
-
-
     UPDATE tc
     SET isValidationFailed = 1,
         tc.headersourceTable = 'Timecard Header',
@@ -752,18 +772,33 @@ BEGIN
         tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Invalid guarantee Hours')
     FROM #timecardheader tc
     WHERE (
-              LEN(tc.guaranteeHours) > 14
+              LEN(tc.guaranteeHours) > 7
               OR ISNULL(tc.guaranteeHours, 0) >= 100
           );
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.headersourceTable = 'Timecard Header',
-        tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Invalid guarantee Hours')
+        tc.timecardMsgs = CONCAT(
+                                    tc.timecardMsgs,
+                                    ' | ',
+                                    'Guaranteed Hours less than 24 are invalid for a week rate unit'
+                                )
     FROM #timecardheader tc
-    WHERE LEN(tc.guaranteeHours) < 24
-          AND tc.rateUnit = 'W';
+    WHERE (
+              tc.rateUnit = 'W'
+              AND ISNULL(tc.guaranteeHours, 0) < 24
+          );
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Guaranteed Days must be entered for a Week Rate Unit')
+    FROM #timecardheader tc
+    WHERE (
+              tc.rateUnit = 'W'
+              AND ISNULL(tc.guaranteeDays, 0) = 0
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1108,9 +1143,3 @@ BEGIN
         FROM #result;
 
 END;
-
-
-
-
-
-
