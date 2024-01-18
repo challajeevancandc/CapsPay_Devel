@@ -614,6 +614,14 @@ BEGIN
     END;
 	IF (@P_Output_Id = 1 AND @P_Employee_Type = 2)
     BEGIN
+			  UPDATE emplist
+			  SET emplist.isUpdate=1
+			  FROM CapsPay.Eo_Eor_Employee emp
+			JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan 
+			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
+			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
+			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
+			  WHERE emp.Is_Deleted=0
 	SELECT DISTINCT
 			   ssn AS ssn,
                UPPER(lastName) AS lastName,
@@ -626,6 +634,9 @@ BEGIN
                            )
                     ) AS Employee_Name,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               ELSE CASE
                    WHEN
                    (
                        isReviewRequired IS NULL
@@ -634,9 +645,12 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END AS needReview,
+               END END AS needReview,
                emp.fileType,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y' 
+               ELSE CASE
                    WHEN
                    (
                        isSkipped IS NULL
@@ -645,9 +659,12 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END AS isSkipped,
+               END END AS isSkipped,
                CASE
-                   WHEN eorEmployeeId IS NULL THEN
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               else
+               CASE WHEN eorEmployeeId IS NULL THEN
                        'Y'
                    WHEN eorEmployeeId IS NULL
                         AND ssn IN
@@ -663,14 +680,17 @@ BEGIN
                        'Y'
                    ELSE
                        'N'
-               END AS newEmployee,
+               END END AS newEmployee,
                CASE
-                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+			   WHEN emp.isUpdate=1 then
+			   'Y'
+			   ELSE
+               CASE WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
                        'Y'
                    ELSE
                        'N'
-               END AS updatedEmployee,
+               END END AS updatedEmployee,
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
             JOIN #pdfPageNumber pdf
@@ -688,6 +708,9 @@ BEGIN
                            )
                     ) ,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N'
+			   ELSE CASE
                    WHEN
                    (
                        isReviewRequired IS NULL
@@ -696,9 +719,12 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END,
+               END END ,
                emp.fileType,
                CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y' 
+               ELSE CASE
                    WHEN
                    (
                        isSkipped IS NULL
@@ -707,14 +733,17 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END ,
+               END END ,
                CASE
+			   WHEN emp.isUpdate=1 then
+			   'Y'
+			   ELSE CASE
                    WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
                        'Y'
                    ELSE
                        'N'
-               END ,
+               END END ,
                pdf.pdfPageNumber ;
 	END;
 	IF (@P_Output_Id = 2 AND @P_Employee_Type = 2)
@@ -722,6 +751,16 @@ BEGIN
 	DECLARE @totalw9Employees INT;
         DECLARE @w9newEmployee INT;
         DECLARE @w9updatedEmployee INT;
+		DECLARE @w9isskipped INT;
+
+		UPDATE emplist
+			  SET emplist.isUpdate=1
+			  FROM CapsPay.Eo_Eor_Employee emp
+			JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan 
+			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
+			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
+			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
+			  WHERE emp.Is_Deleted=0
 
         SELECT @totalw9Employees = COUNT(DISTINCT ssn)
         FROM #emp_list
@@ -729,9 +768,13 @@ BEGIN
 
         SELECT @w9newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
-        WHERE eorEmployeeId IS NULL 
+        WHERE eorEmployeeId IS NULL  AND isUpdate=1
 		AND fileType IN ('W9');
 
+		SELECT @w9isskipped = COUNT(DISTINCT ssn)
+        FROM #emp_list
+        WHERE eorEmployeeId IS NULL AND isUpdate=0 
+		AND fileType IN ('W9');
 
         SELECT @w9updatedEmployee = COUNT(*)
         FROM
@@ -741,24 +784,21 @@ BEGIN
                    emp.firstName,
                    emp.ssn
             FROM #emp_list emp
-            WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
+            WHERE (emp.eorEmployeeId IS NOT NULL AND isskipped = 0 ) OR emp.isUpdate=1
 			AND emp.fileType IN ('W9')
         ) a;
         SELECT DISTINCT @totalw9Employees AS totalOnboardedEmployees,
                @w9newEmployee AS newEmployee,
-               @w9updatedEmployee AS updatedEmployee
+               @w9updatedEmployee AS updatedEmployee,
+			   @w9isskipped AS Skipped
 			   FROM #emp_list
 			   WHERE fileType IN ('W9')
 		END;
-
-
 
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
     DROP TABLE IF EXISTS #pdfPageNumber;
 	DROP TABLE IF EXISTS #pdfPageNumberForDD;
-	
-
 
 END;
 GO
