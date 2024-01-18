@@ -98,10 +98,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
 				tcReviewBtn.show();
-				if(record[0].enableUploadButton == 0){
-				uploadBtn.disable();
-				}
-			} else if(record[0].enableUploadButton == 0){
+			}
+			if(record[0].enableTCReviewLog != 1 && record[0].enableUploadButton == 0){
 				uploadBtn.disable();
 			}
 			Helper.setCurrentBatchData(record[0]);
@@ -2646,7 +2644,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
+					if(payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
