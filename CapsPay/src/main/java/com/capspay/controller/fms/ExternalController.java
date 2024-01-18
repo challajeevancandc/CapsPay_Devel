@@ -5629,7 +5629,7 @@ public class ExternalController extends ErrorHandlingController {
 						for (MessageDto messages : timecardHeaderDto.getMessageList()) {
 							if(messages.getIsError()==1){
 								String errorMessage = messages.getMessage();
-								if(!messages.toString().contains("is expired. Please select another job title")) {
+								if(!errorMessage.contains("is expired. Please select another job title")) {
 									htgErrorMessageList.add(errorMessage);
 								}	
 							}else{
