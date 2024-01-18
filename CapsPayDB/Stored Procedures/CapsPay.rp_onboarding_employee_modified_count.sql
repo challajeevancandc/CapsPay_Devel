@@ -457,7 +457,7 @@ BEGIN
 			 
 			  UPDATE emp
 			  SET emp.isUpdate=1
-			  FROM hist.Eo_Eor_Employee_Payment payment 
+			  FROM CapsPay.Eo_Eor_Employee_Payment payment 
 			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
 			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
 			  
@@ -566,7 +566,7 @@ BEGIN
 		 
 			  UPDATE emp
 			  SET emp.isUpdate=1
-			  FROM hist.Eo_Eor_Employee_Payment payment 
+			  FROM CapsPay.Eo_Eor_Employee_Payment payment 
 			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
 			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
 
@@ -753,10 +753,10 @@ BEGIN
 
 
 
- --   DROP TABLE IF EXISTS #payroll_list;
- --   DROP TABLE IF EXISTS #emp_list;
- --   DROP TABLE IF EXISTS #pdfPageNumber;
-	--DROP TABLE IF EXISTS #pdfPageNumberForDD;
+    DROP TABLE IF EXISTS #payroll_list;
+    DROP TABLE IF EXISTS #emp_list;
+    DROP TABLE IF EXISTS #pdfPageNumber;
+	DROP TABLE IF EXISTS #pdfPageNumberForDD;
 	
 
 
