@@ -460,6 +460,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						valueField : 'citizenId',
 						displayField : 'citizenDes',
 						queryMode : 'local',
+						value : ['C', 'G', 'A', 'N'],
 						bind : {
 							store : '{employeeCitizenStatusList}'
 						},
