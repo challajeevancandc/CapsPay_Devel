@@ -3,16 +3,16 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards 
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
     @P_User_Id INT
 )
 AS
-----CapsPay.usp_process_payroll_validation_timecards 49712,1531154,null
+--CapsPay.usp_process_payroll_validation_timecards 38583,1531455,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 38450,
+--DECLARE @P_Payroll_Input_Id BIGINT = 38768,
 -- @P_Batch_Id BIGINT = 1531311,
 -- @P_User_Id INT;
 BEGIN
@@ -842,6 +842,13 @@ BEGIN
     WHERE ISNULL(tc.timeIn, 0) != 0
           AND tc.timeIn > 24;
 
+		      UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter TIMEIN/TIMEOUT')
+    FROM #timecardday tc
+    WHERE (ISNULL(tc.timeIn, 0) = 0
+          OR ISNULL(tc.timeOut, 0) = 0);
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
