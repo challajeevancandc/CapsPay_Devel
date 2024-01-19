@@ -32,7 +32,7 @@ import java.util.Map;
 @Service(value = "S3Service")
 @PropertySource("file:///var/capspay/login.properties")
 public class S3ServiceImpl implements S3Service {
-    private final AmazonS3ClientBuilder amazonS3ClientBuilder;
+    private  AmazonS3ClientBuilder amazonS3ClientBuilder;
 
     private static final Logger logger = LoggerFactory.getLogger(S3ServiceImpl.class);
 
@@ -40,11 +40,6 @@ public class S3ServiceImpl implements S3Service {
     Environment environment;
     @Autowired
     CommonDao commonDao;
-
-    @Autowired
-    public S3ServiceImpl(AmazonS3ClientBuilder amazonS3ClientBuilder) {
-        this.amazonS3ClientBuilder = amazonS3ClientBuilder;
-    }
 
     public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
         Map<String, String> s3ResponseMap = null;
