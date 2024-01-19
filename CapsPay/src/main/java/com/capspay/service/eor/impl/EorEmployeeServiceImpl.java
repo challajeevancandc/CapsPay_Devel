@@ -82,7 +82,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.SourceUtil;
-
+import org.apache.commons.collections4.CollectionUtils;
 /**
  * This service class performs CRUD operation for the (eor employee) table
  * 
@@ -251,7 +251,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 
 			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
-			if(eorEmployeeIds.size()==0) {
+			if(CollectionUtils.isEmpty(eorEmployeeIds) && CommonUtil.nullCheck(employeeId) !=0) {
 				eorEmployeeIds.add(employeeId);
 			}
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
@@ -2029,7 +2029,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 	
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-					if(eorEmployeeIds.size()>0) {
+					if(CollectionUtils.isNotEmpty(eorEmployeeIds)) {
 						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P",eorEmployeeDataDto.getUpdateUser());
 					}
