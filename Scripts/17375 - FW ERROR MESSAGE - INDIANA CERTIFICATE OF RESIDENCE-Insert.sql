@@ -29,3 +29,7 @@ insert into capsPay.Symmetry_Taxes_State_Parms ( stateabbrev, stateno,  descript
 , defaultvalue, sortorder, helptext, Is_Current_State_W4,uTaxID) values 
 ( 'IN',18,  'Additional County Withholding', 'ADDITIONALCOUNTYWITHHOLDING' , '^([0-9]+([.][0-9]{0,2})?)$',
 '1', '0', 'The additional withholding for the county on form WH-4', 'Form WH-4, Line 10', '2023-09-15', '9999-12-31', '', '0', 2, 'The additional withholding for the county on form WH-4', '0', '18-000-0000-CNTY-000');
+
+
+
+update capsPay.Symmetry_Taxes_State_Parms set is_deleted = 1 where internalparmname = 'NONRESCERTIFICATE'
