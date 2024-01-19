@@ -3357,7 +3357,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (cmb.getSelectedRecord()) {
 			employeeType = cmb.getSelectedRecord().get('employeeType');
 		}
-
+		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var nfNumAllowances = me.lookupReference('nfNumAllowances');
 		var cbFwtExempt = me.lookupReference('cbFwtExempt');
@@ -3461,6 +3461,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					dtCurrentExemptExpiry.disable();
 				}
 			}
+		}
+		if(employeeCitizen==="A" && !(employeeType==="CORP" || employeeType==="W2" ||employeeType==="NRAS1")){
+			me.lookupReference('feldsetCurrentW4Federal').disable();
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
 		if (cmb.getRawValue().startsWith("NRA")) {
