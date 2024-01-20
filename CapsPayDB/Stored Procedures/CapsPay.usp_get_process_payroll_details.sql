@@ -3,78 +3,99 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_process_payroll_details
-    @P_Batch_Id BIGINT,
-    @P_Timecard_Header_Id BIGINT,
-    @P_Output_Id TINYINT
+CREATE PROCEDURE CapsPay.usp_get_process_payroll_details @P_Batch_Id BIGINT
 AS
---DECLARE @P_Batch_Id BIGINT = 1477877,
---        @P_Timecard_Header_Id BIGINT = 9640692,
---        @P_Output_Id TINYINT = 2;
---CapsPay.usp_get_process_payroll_details 1477877,9640692,1
+--DECLARE @P_Batch_Id BIGINT = 1477002;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+    BEGIN TRY
 
-    IF ISNULL(@P_Batch_Id, 0) = 0
-        RETURN;
-    IF @P_Output_Id = 1
-    BEGIN
 
-        SELECT DISTINCT
-               pb.Batch_Id AS batchId,
-               tcd.G_Guarantee_Hours AS guaranteeHours,
-               tch.Guarantee_Days AS guaranteeDays,
-               tch.Tc_Automation_Tracking_Id AS headerItemId,
-               hire_loc.Hire_Location_Id AS hireLocationId,
-               CONVERT(DECIMAL(16, 2), tch.Pay_Rate) AS negotiationRate,
-               tch.Is_Pay_Premium_Ot AS isPayPremiumOt,
-               proj.Project_Id AS projectId,
-               tch.Timecard_Header_Id AS timecardHeaderId,
-               tcd.Timecard_Day_Id AS timecardDayId,
-               tcg.Work_Start_Date AS startOfWeek,
-               tch.Eor_Employee_Id AS eorEmployeeId,
-               emp_type.Employee_Type_Id AS employeeTypeId,
-               sched_occ.Description AS occDesc,
-               sched_occ.Occ_Code AS occCode,
-               pb.Notes AS notes,
-               tch.Rate_Units AS rateUnit,
-               tcg.Union_Local_Id AS unionLocalId,
-               tcg.Union_Id AS unionId,
-               tcd.G_Guarantee_Hours AS guaranteeHours,
-               tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
-               tcd.G_Is_Apply_Grace_Period_2 AS isApplyGracePeriod2,
-               tcd.G_Is_Apply_Wrap_Period AS isApplyWrapPeriod,
-               tcd.G_Is_Half_Day AS isHalfDay,
-               tcd.G_Is_Ndb AS isNdb,
-               G_Is_Walking_M1 AS isWalkingMeal1,
-               tcd.Tk1_Val AS tk1Value,
-               tcd.Tk2_Val AS tk2Value,
-               tcd.Tk3_Val AS tk3Value,
-               tcd.Tk4_Val AS tk4Value,
-               tcd.Tk5_Val AS tk5Value,
-               tcd.Tk6_Val AS tk6Value,
-               tcd.Tk7_Val AS tk7Value,
-               tcd.Tk8_Val AS tk8Value,
-               tcd.Tk9_Val AS tk9Value,
-               tcd.Tk10_Val AS tk10Value,
-               tcd.G_Unpaid_Travel_Hours_From AS unPaidTravelHoursFrom,
-               tcd.G_Unpaid_Travel_Hours_To AS unPaidTravelHoursTo,
-               tcd.G_Date AS gridDate,
-               tcg.Work_State AS dayworkLocation,
-               tcd.Project_Location_Id AS dayProjectLocationId,
-               tcd.G_Time_In AS timeIn,
-               tcd.G_Time_Out AS [timeOut],
-               tcd.G_Time_M1_Out AS meal1TimeOut,
-               tcd.G_Time_M1_In AS meal1TimeIn,
-               tcd.G_Time_M2_Out AS meal2TimeOut,
-               tcd.G_Time_M2_In AS meal2TimeIn,
-               tch.Timecard_Type_Id AS timecardTypeId,
-               tcd.Work_Status AS workStatus,
-               tcd.G_Work_Zone AS workZone,
-               tch.Is_Cfwt_Exempt AS isCfwtExempt,
-               tcd.G_Travel_Hours AS travelHours
+        IF ISNULL(@P_Batch_Id, 0) = 0
+            RETURN;
+
+        SELECT DISTINCT TOP 5
+               pb.Batch_Id AS BatchId,
+               tcd.G_Guarantee_Hours AS GuaranteeHours,
+               tch.Guarantee_Days AS GuaranteeDays,
+               tch.Tc_Automation_Tracking_Id AS HeaderItemId,
+               hire_loc.Hire_Location_Id AS HireLocationId,
+               --interface_id,
+               tch.Pay_Rate AS NegotiatedRate,
+               tch.Is_Pay_Premium_Ot AS PayPremiumOverTime,
+               --pb.Payroll_batch_Id,
+               proj.Project_Id AS PayrollProjectId,
+               --PayrollReferenceId,
+               tch.Timecard_Header_Id AS TimecardId,
+               tcg.Work_Start_Date AS WorkStartDate,
+               tcg.Work_End_Date AS WorkEndDate,
+               proj_loc.Zip AS Zipcode,
+               emp.Eor_Employee_Id AS EorEmployeeId,
+               cl_emp.Employee_Id AS EmployeeId,
+               emp_type.Employee_Type_Id AS EmployeeTypeId,
+               RIGHT(mas.SSN, 4) AS Last4SSN,
+               --PayrollReferenceId,
+               --Code,
+               occ.Occupation_Id AS OccupationId,
+               sched_occ.Description AS OriginalValue,
+               sched_occ.Occ_Code AS MappedValue,
+               --PayrollReferenceId,
+               -- cont.Notes,
+               --CreationTime,
+               --CreatorUserId,
+               tch.Rate_Units AS RateUnit,
+               tcg.Union_Local_Id AS UnionLocalId,
+               tcg.Union_Id AS UnionId,
+               loc.Location_Id AS LocationId,
+               loc.Loc_Code AS LocCode,
+               loc.Loc_Name AS LocName,
+               sched.Is_Hide_Drive_Time AS DriveTime,
+               tcg.G_Gross AS Gross,
+               tcd.G_Guarantee_Hours AS GuaranteedHours,
+               tcd.G_Is_Apply_Grace_Period_1 AS IsGraceMeal1,
+               tcd.G_Is_Apply_Grace_Period_2 AS IsGraceMeal2,
+               tcd.G_Is_Apply_Wrap_Period AS IsGraceWrap,
+               tcd.G_Is_Half_Day AS IsHalfDay,
+               tcd.G_Is_Ndb AS IsNDB,
+               G_Is_Walking_M1 AS IsWalkingMeal,
+               -- LineItemId,
+               pb.Notes AS Notes,
+               --PayrollReferenceId,
+               tcd.Pay_Rate AS Rate,
+               Tks.Set_Name AS [SET],
+               --SuggestedRate,
+               tcd.Tk1_Val AS Tk1Value,
+               tcd.Tk2_Val AS Tk2Value,
+               tcd.Tk3_Val AS Tk3Value,
+               tcd.Tk4_Val AS Tk4Value,
+               tcd.Tk5_Val AS Tk5Value,
+               tcd.Tk6_Val AS Tk6Value,
+               tcd.Tk7_Val AS Tk7Value,
+               tcd.Tk8_Val AS Tk8Value,
+               tcd.Tk9_Val AS Tk9Value,
+               tcd.Tk10_Val AS Tk10Value,
+               tcd.G_Unpaid_Travel_Hours_From AS UnPaidTravelHoursFrom,
+               tcd.G_Unpaid_Travel_Hours_To AS UnPaidTravelHoursTo,
+               loc.City AS WorkCity,
+               tcd.G_Date AS WorkDate,
+               tcg.Work_State AS WorkState,
+               --AccountingFields,
+               --AdditionalJobTitle,
+               --AdditionalLocation,
+               tcd.G_Time_In AS TimeIn,
+               tcd.G_Time_Out AS TimeOut,
+               tch.Timecard_Type_Id AS TimecardTimeType,
+               tcd.Work_Status AS WorkStatus,
+               tcd.G_Work_Zone AS WorkZone,
+               tce.Expense_Date AS ExpenseDate,
+               exp_def.Expense_Definition_Id AS ExpenseDefId,
+               exp_def.Expense_Name AS ExpenseName,
+               tce.Expense_Quantity AS ExpenseQuantity,
+               tce.Expense_Rate AS ExpenseRate,
+               tce.Tk1_Val AS ExpenseTK1
+        --ReimbursementItemId
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
@@ -83,55 +104,59 @@ BEGIN
                 ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcd.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Gross tcg
-                ON tcg.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+                ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
                 ON pb.Project_Id = proj.Project_Id
                    AND proj.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project_Location proj_loc
-                ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+                ON proj_loc.Project_Id = proj.Project_Id
                    AND proj_loc.Is_Deleted = 0
+            INNER JOIN CapsPay.Tc_Expense tce
+                ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+            INNER JOIN CapsPay.As_Expense_Definition exp_def
+                ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
+            INNER JOIN CapsPay.Em_Project_Employee proj_emp
+                ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
+                   AND proj_emp.Is_Deleted = 0
+            INNER JOIN CapsPay.Em_Employee cl_emp
+                ON proj_emp.Employee_Id = cl_emp.Employee_Id
+                   AND cl_emp.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee emp
-                ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+                ON emp.Eor_Employee_Id = cl_emp.Eor_Employee_Id
                    AND emp.Is_Deleted = 0
+            INNER JOIN CapsPay.Eo_Eor_Employee_Master mas
+                ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+                   AND mas.Is_Deleted = 0
             INNER JOIN CapsPay.Aa_Employee_Type emp_type
                 ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
-                   AND emp_type.Is_Deleted = 0
-            INNER JOIN CapsPay.Em_Occupation occ
-                ON tcg.Occupation_Id = occ.Occupation_Id
+            LEFT JOIN CapsPay.Em_Occupation occ
+                ON tch.Occupation_Id = occ.Occupation_Id
                    AND occ.Is_Deleted = 0
-            INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+            LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
             LEFT JOIN CapsPay.Su_Hire_Location hire_loc
-                ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
-                   AND hire_loc.Is_Deleted = 0
+                ON proj_emp.Hire_Location_Id = hire_loc.Hire_Location_Id
+            LEFT JOIN CapsPay.Su_Location loc
+                ON pb.Location_Id = loc.Location_Id
+                   AND loc.Is_Deleted = 0
+            LEFT JOIN CapsPay.Su_Tracking_Key_Set Tks
+                ON proj.Tracking_Key_Set_Id = Tks.Tracking_Key_Set_Id
+                   AND Tks.Is_Deleted = 0
+            LEFT JOIN CapsPay.Hg_Schedule sched
+                ON sched_occ.Schedule_Id = sched.Schedule_Id
+                   AND sched.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND pb.Batch_Id = @P_Batch_Id
-              AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
-    END;
-    IF @P_Output_Id = 2
-    BEGIN
-        SELECT DISTINCT
-               tch.Timecard_Header_Id AS timecardHeaderId,
-               tch.Batch_Id AS batchId,
-               tce.Expense_Date AS expenseDate,
-               exp_def.Expense_Definition_Id AS expenseDefId,
-               exp_def.Expense_Name AS expenseName,
-               tce.Expense_Quantity AS expenseQuantity,
-               tce.Expense_Rate AS expenseRate,
-               tce.Tk1_Val AS expenseTK1
-        FROM CapsPay.Tc_Timecard_Header tch
-            INNER JOIN CapsPay.Tc_Expense tce
-                ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
-                   AND tce.Is_Deleted = 0
-            INNER JOIN CapsPay.As_Expense_Definition exp_def
-                ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
-                   AND exp_def.Is_Deleted = 0
-        WHERE tch.Is_Deleted = 0
-              AND tch.Batch_Id = @P_Batch_Id
-              AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
-    END;
-END;
+              AND pb.Is_Deleted = 0
+              AND
+              (
+                  @P_Batch_Id = 0
+                  OR pb.Batch_Id = @P_Batch_Id
+              );
 
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH;
+END;
