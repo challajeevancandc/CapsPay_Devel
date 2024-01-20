@@ -5509,8 +5509,9 @@ try {
 		}
 		return response;
 	}
-	@RequestMapping(value = "/externalController/getBatchDeatils", method = RequestMethod.POST,headers = "Accept=application/json")
-	public Map<String, Object>  getBatchDeatils(@RequestParam Long batchId) throws Exception{		Map<String, Object> responseParams=new HashMap<String,Object>();
+	@RequestMapping(value = "/externalController/getBatchDetails", method = RequestMethod.POST,headers = "Accept=application/json")
+	public Map<String, Object>  getBatchDetails(@RequestParam Long batchId) throws Exception{
+	Map<String, Object> responseParams=new HashMap<String,Object>();
 	Map<String, Object> response=new HashMap<String,Object>();
 	
 	try {
