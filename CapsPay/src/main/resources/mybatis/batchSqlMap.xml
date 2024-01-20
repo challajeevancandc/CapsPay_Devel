@@ -453,9 +453,10 @@
 
 	
 	<select id="getBatchDetails" parameterType="java.lang.Long" resultType = "java.util.Map"> 
-	select batch_description AS batchDescription,Project_Location_id AS projectLocationId,Work_Start_Date AS workStartDate,Batch_Status AS batchStatus
+	select DISTINCT batch_description AS batchDescription,Project_Location_id AS projectLocationId,Work_Start_Date AS workStartDate,Batch_Status AS batchStatus
 	FROM CapsPay.Pa_Batch WITH(NOLOCK)
 	WHERE batch_id=#{batchId} 
+	AND Is_Deleted = 0;
 	</select>
 	
 </mapper>
