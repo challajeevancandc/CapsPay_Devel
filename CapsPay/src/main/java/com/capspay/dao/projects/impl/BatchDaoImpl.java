@@ -500,4 +500,9 @@ public class BatchDaoImpl implements BatchDao {
 	public Batch getBatchDetailsByBatchId(Long batchId) {
 		return entityManager.find(Batch.class, batchId);
 	}
+	@Override
+	public Map<String,Object> getBatchDetails(Long batchId) {
+	return sessionTemplate.selectOne("batchSqlMap.getBatchDetails", batchId);
+	
+	}
 }

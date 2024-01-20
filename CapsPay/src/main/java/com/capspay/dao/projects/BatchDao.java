@@ -1,6 +1,7 @@
 package com.capspay.dao.projects;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -109,4 +110,6 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
 
 	Batch getBatchDetailsByBatchId(Long batchId);
+	
+	public Map<String,Object> getBatchDetails(Long batchId);
 }
