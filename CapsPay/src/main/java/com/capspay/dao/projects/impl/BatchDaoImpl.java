@@ -494,4 +494,10 @@ public class BatchDaoImpl implements BatchDao {
 		Integer result = sessionTemplate.selectOne("batchSqlMap.isUnclaimedBatchExist", params);
 		return CommonUtil.nullCheck(result) == 1 ? true : false;
 	}
+
+	@Override
+	public Map<String,Object> getBatchDetails(Long batchId) {
+	return sessionTemplate.selectOne("batchSqlMap.getBatchDetails", batchId);
+	
+	}
 }

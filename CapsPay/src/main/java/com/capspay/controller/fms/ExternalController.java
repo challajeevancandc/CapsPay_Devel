@@ -5509,6 +5509,25 @@ try {
 		}
 		return response;
 	}
+	@RequestMapping(value = "/externalController/getBatchDeatils", method = RequestMethod.POST,headers = "Accept=application/json")
+	public Map<String, Object>  getBatchDeatils(@RequestBody Long batchId) throws Exception{
+		Map<String, Object> responseParams=new HashMap<String,Object>();
+		try {
+		if(CommonUtil.nullCheck(batchId)==0) {
+			throw CommonUtil.invalidParams;
+		}
+		
+		responseParams=batchDao.getBatchDetails(batchId);
 
-} 
-
+		if(responseParams ==null) {
+			responseParams.put("isSuccess", 0);
+			responseParams.put("Message", "Batch details not found for this combination" );
+		}
+		}
+		catch (Exception e) {
+			responseParams.put("isSuccess", 0);
+			responseParams.put("Message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return responseParams;
+	}
+}
