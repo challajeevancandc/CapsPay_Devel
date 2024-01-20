@@ -5510,7 +5510,7 @@ try {
 		return response;
 	}
 	@RequestMapping(value = "/externalController/getBatchDeatils", method = RequestMethod.POST,headers = "Accept=application/json")
-	public Map<String, Object>  getBatchDeatils(@RequestBody Long batchId) throws Exception{
+	public Map<String, Object>  getBatchDeatils(@RequestParam Long batchId) throws Exception{
 		Map<String, Object> responseParams=new HashMap<String,Object>();
 		try {
 		if(CommonUtil.nullCheck(batchId)==0) {
