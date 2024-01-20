@@ -5962,24 +5962,33 @@ public class ExternalController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "/externalController/getBatchDeatils", method = RequestMethod.POST,headers = "Accept=application/json")
-	public Map<String, Object>  getBatchDeatils(@RequestParam Long batchId) throws Exception{
-		Map<String, Object> responseParams=new HashMap<String,Object>();
-		try {
-		if(CommonUtil.nullCheck(batchId)==0) {
-			throw CommonUtil.invalidParams;
-		}
-		
-		responseParams=batchDao.getBatchDetails(batchId);
+	public Map<String, Object>  getBatchDeatils(@RequestParam Long batchId) throws Exception{		Map<String, Object> responseParams=new HashMap<String,Object>();
+	Map<String, Object> response=new HashMap<String,Object>();
+	
+	try {
+	if(CommonUtil.nullCheck(batchId)==0) {
+		throw CommonUtil.invalidParams;
+	}
+	
+	response=batchDao.getBatchDetails(batchId);
+	responseParams.put("batchDetails", response);
 
-		if(responseParams ==null) {
-			responseParams.put("isSuccess", 0);
-			responseParams.put("Message", "Batch details not found for this combination" );
+	if(response ==null) {
+		responseParams=new HashMap<String,Object>();
+		responseParams.put("isSuccess", 0);
+		responseParams.put("Message", "Batch details not found for this combination");
+		responseParams.put("batchDetails", null);
 		}
+	else {
+		responseParams.put("isSuccess", 1);
+		responseParams.put("Message", "Batch details retrieved successfully");
+	}
+	}
+	catch (Exception e) {
+		responseParams.put("isSuccess", 0);
+		responseParams.put("Message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		responseParams.put("batchDetails", null);	
 		}
-		catch (Exception e) {
-			responseParams.put("isSuccess", 0);
-			responseParams.put("Message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-		}
-		return responseParams;
+	return responseParams;
 	}
 }
