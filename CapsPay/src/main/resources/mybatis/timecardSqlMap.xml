@@ -902,16 +902,16 @@
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
 	<select id="getBatchUpdates" parameterType = "java.util.Map" resultType = "java.lang.Long">
-	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
+	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
 	FROM CapsPay.Pa_Batch pb 
 	JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{batchId} AND proj.source='capspayone'
+	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 	
 	<select id="getTimecardUpdates" parameterType = "java.util.Map" resultType = "java.lang.Long">
-	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
+	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
 	FROM CapsPay.Pa_Batch pb 
 	JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{tcHeaderId} AND proj.source='capspayone'
+	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{tcHeaderId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 </mapper>
