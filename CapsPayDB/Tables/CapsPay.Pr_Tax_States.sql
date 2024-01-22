@@ -8,7 +8,10 @@ CREATE TABLE [CapsPay].[Pr_Tax_States]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF__Pr_Tax_St__Is_De__5F6D17C6] DEFAULT ((0)),
 [Created_On] [datetime] NULL CONSTRAINT [DF__Pr_Tax_St__Creat__60613BFF] DEFAULT (getdate()),
 [Updated_On] [datetime] NULL CONSTRAINT [DF__Pr_Tax_St__Updat__61556038] DEFAULT (getdate()),
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Nondiscretionary] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Nondiscretionary] DEFAULT((0)),
+[Is_Affects_MP_Rule] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Affects_MP_Rule] DEFAULT((0)),
+[Is_Affects_OT_Rule] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Affects_OT_Rule] DEFAULT((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_States] ADD CONSTRAINT [PK__Pr_Tax_S__1E472F79DF421DE4] PRIMARY KEY CLUSTERED  ([Pr_Tax_States_Id]) ON [PRIMARY]
