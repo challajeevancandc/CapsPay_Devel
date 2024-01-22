@@ -4,6 +4,8 @@ import com.amazonaws.HttpMethod;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
+import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
+import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.awsS3.S3Service;
 import org.apache.commons.io.FileUtils;
@@ -32,7 +34,6 @@ import java.util.Map;
 @Service(value = "S3Service")
 @PropertySource("file:///var/capspay/login.properties")
 public class S3ServiceImpl implements S3Service {
-    private  AmazonS3ClientBuilder amazonS3ClientBuilder;
 
     private static final Logger logger = LoggerFactory.getLogger(S3ServiceImpl.class);
 
@@ -40,6 +41,8 @@ public class S3ServiceImpl implements S3Service {
     Environment environment;
     @Autowired
     CommonDao commonDao;
+    @Autowired
+    AmazonS3ClientBuilder amazonS3ClientBuilder;
 
     public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
         Map<String, String> s3ResponseMap = null;
@@ -47,7 +50,7 @@ public class S3ServiceImpl implements S3Service {
             logger.info("sendtoS3 - Started");
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
-            s3ResponseMap = new HashMap<String, String>();
+            s3ResponseMap = new HashMap<>();
             if (sourcePath != null && !sourcePath.isEmpty()) {
                 targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
                 Path sourceFilePath = Paths.get(sourcePath);
@@ -56,8 +59,37 @@ public class S3ServiceImpl implements S3Service {
                 // Upload the file to S3
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
+
+                /*BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                        .withId("ExpireRule")
+                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                        .withStatus(BucketLifecycleConfiguration.ENABLED)
+                        .withExpirationInDays(30);
+
+                BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
+                SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
+                amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);*/
+
+                int expirationTimeInMinutes = 10;
+                Date expiration = new Date();
+                long expTimeMillis = expiration.getTime();
+                expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
+                expiration.setTime(expTimeMillis);
+
+                // Generate the pre-signed URL
+                GeneratePresignedUrlRequest generatePresignedUrlRequest =
+                        new GeneratePresignedUrlRequest(bucketName, targetPath)
+                                .withMethod(HttpMethod.GET)
+                                .withExpiration(expiration);
+
+               URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+
+                logger.info("presignedURL: " + presignedURL.toString());
+
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
+                s3ResponseMap.put("preSignedURL",presignedURL.toString());
+                s3ResponseMap.put("expTimeSeconds",String.valueOf(expTimeMillis/1000));
                 s3ResponseMap.put("errorMessage", "");
 
 

@@ -88,6 +88,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			// parameters.put("", reportFileName);
 			String headerKey = params.get("header_key");
 			String batchKey = params.get("batch_key");
+			String tcJson = params.get("tcJson");
 			String onlyFlagged = params.get("only_flagged");
 			String onlyHavingNotes = params.get("only_having_notes");
 
@@ -96,10 +97,18 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 				parameters.put("header_key", headerKey != null ? headerKey : null);
 			}
 
+			if(params.containsKey("batch_key")) {
 				parameters.put("batch_key", Long.valueOf(batchKey).longValue());
+			}
 
+			if(params.containsKey("tcJson")){
+				parameters.put("PJson", tcJson != null ? tcJson : null);
+			}
+
+			if(params.containsKey("only_flagged")) {
 				parameters.put("only_flagged", Integer.parseInt(onlyFlagged));
-
+			}
+			
 			if(params.containsKey("only_having_notes")){
 				parameters.put("only_having_notes", onlyHavingNotes != null ? Integer.parseInt(onlyHavingNotes) : 0);
 			}

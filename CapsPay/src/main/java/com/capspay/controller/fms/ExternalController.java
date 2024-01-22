@@ -5627,7 +5627,6 @@ public class ExternalController extends ErrorHandlingController {
 			String reportName = "";
 			String targetFileName = "";
 			String targetPath = "";
-			String bucketName = environment.getProperty("S3_BUCKET_NAME");
 			Long batchId=0l;
 			String source="";
 			Integer updateUser=0;
@@ -5664,9 +5663,8 @@ public class ExternalController extends ErrorHandlingController {
 				if(s3Response != null ){
 					if("".equals(s3Response.get("errorMessage"))){
 						response.put("isSuccess", 1);
-						response.put("FileRefId", s3Response.get("fileKey"));
-						response.put("versionId", s3Response.get("versionId"));
-						response.put("bucketName", bucketName);
+						response.put("preSignedURL", s3Response.get("preSignedURL"));
+						response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
 					}else{
 						response.put("isSuccess", 0);
 						response.put("message", s3Response.get("errorMessage"));
@@ -5704,7 +5702,6 @@ public class ExternalController extends ErrorHandlingController {
 			String reportName = "";
 			String targetFileName = "";
 			String targetPath = "";
-			String bucketName = environment.getProperty("S3_BUCKET_NAME");
 			Long batchId;
 			List<Long> timecardHeaderIds = new ArrayList<Long>();
 			String source;
@@ -5743,9 +5740,8 @@ public class ExternalController extends ErrorHandlingController {
 				if(s3Response != null ){
 					if("".equals(s3Response.get("errorMessage"))){
 						response.put("isSuccess", 1);
-						response.put("FileRefId", s3Response.get("fileKey"));
-						response.put("versionId", s3Response.get("versionId"));
-						response.put("bucketName", bucketName);
+						response.put("preSignedURL", s3Response.get("preSignedURL"));
+						response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
 					}else{
 						response.put("isSuccess", 0);
 						response.put("message", s3Response.get("errorMessage"));
@@ -5759,28 +5755,67 @@ public class ExternalController extends ErrorHandlingController {
 		return response;
 	}
 
-    private void validateInputParams(Map<String, Object> params, Enum[] validParams) throws Exception {
-        // Validate the required fields in the input JSON
-        for (Enum validParam : validParams) {
-            if (!params.containsKey(validParam.toString())) {
-                throw new Exception("Missing Valid parameter");
-            }
-        }
-        // Validate that params do not contain any other keys
-        for (String key : params.keySet()) {
-            boolean isValidKey = false;
-            for (Enum validParam : validParams) {
-                if (key.equals(validParam.toString())) {
-                    isValidKey = true;
-                    break;
-                }
-            }
+    @RequestMapping(value = "/externalController/getTCRFileURL", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getTCRFileURL(@RequestBody Map<String, Object> params) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<>();
+		try {
+			// Validate input parameters
+			validateInputParams(params);
+			String path = "";
+			String reportName = "";
+			String targetFileName = "";
+			String targetPath = "";
 
-            if (!isValidKey) {
-                throw new Exception("Invalid parameter: " + key);
-            }
-        }
-    }
+			String source = params.get("source").toString();
+			Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
+
+				Map<String, String> requestParams = new LinkedHashMap<>();
+
+				RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+				HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+			// Serialize the params map to a JSON string
+			ObjectMapper objectMapper = new ObjectMapper();
+			String jsonParams = objectMapper.writeValueAsString(params);
+
+			    requestParams.put("tcJson", jsonParams);
+				requestParams.put("only_flagged", "0");
+				requestParams.put("only_having_notes", "0");
+				requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
+				Map<String, String> results = timecardService.generateTcReport(requestParams);
+				File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+				path = report.getPath();
+				reportName = report.getName();
+				ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+				if (s3ResponseMap != null) {
+					Map<String, String> s3Response = s3ResponseMap.getBody();
+					if (s3Response != null) {
+						if ("".equals(s3Response.get("errorMessage"))) {
+							response.put("isSuccess", 1);
+							response.put("preSignedURL", s3Response.get("preSignedURL"));
+							response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+						} else {
+							response.put("isSuccess", 0);
+							response.put("message", s3Response.get("errorMessage"));
+						}
+					}
+				}
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
+
+	private void validateInputParams(Map<String, Object> params) throws Exception {
+		// Validate the required fields in the input JSON
+		if (params == null || params.isEmpty()  || !params.containsKey("source") || !params.containsKey("updateUser") || !params.containsKey("parameters")) {
+			throw CommonUtil.invalidParams;
+		}
+	}
+
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
