@@ -64,18 +64,6 @@ public class Project implements Serializable {
 	@Column(name = "Contact_Email")
 	private String contactEmail;
 
-	@Column(name = "Contract_Type_Id")
-	private Integer contractTypeId;
-
-	@Column(name = "Budget_Type_Id")
-	private Integer budgetTypeId;
-
-	@Column(name = "Project_Category_Id")
-	private Integer projectCategoryId;
-
-	@Column(name = "Project_Special_Rule_Id")
-	private Integer projectSpecialRuleId;
-
 	@Column(name = "Start_Of_Producers_Week")
 	private String startOfProducersWeek;
 
@@ -118,8 +106,6 @@ public class Project implements Serializable {
 	@Column(name = "Is_Use_Costcode_Mapping")
 	private int isUseCostCodeMapping;
 
-	@Column(name = "Department_Id")
-	private Integer departmentId;
 
 	@Column(name = "Default_Work_Zone")
 	private String defaultWorkZone;
@@ -201,6 +187,18 @@ public class Project implements Serializable {
 	@Column(name = "Is_Other_Pay")
 	private int isSession;
 
+	@Column(name = "Is_Deleted")
+	private int deleted;
+
+	@Column(name = "Update_Count")
+	private int updateCount;
+
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
+
+	@Column(name = "Updated_By")
+	private Integer updateUser;
+
 	@Column(name = "Is_Cfwt_Exempt")
 	private int isCFWTExempt;
 
@@ -213,62 +211,76 @@ public class Project implements Serializable {
 	@Column(name = "Disk_Format_Id")
 	private Integer diskFormatId;
 
-	@Column(name = "Is_Deleted")
-	private int deleted;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
-	@Column(name = "Update_Count")
-	private int updateCount;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
-	@Column(name = "Updated_By")
-	private Integer updateUser;
-	
+	@Column(name = "Department_Id")
+	private Integer departmentId;
+
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
+
 	@Column(name = "Garnishment_Work_Week")
 	private Integer garnishmentWorkWeek;
-	
+
+	@Column(name = "CC_project")
+	private Long cCproject;
+
 	@Column(name = "Product_Line_Id")
 	private Integer productLineId;
-	
+
 	@Column(name = "is_Allow_Special_Character_TK_Values")
 	private Integer isAllowSpecialCharacterTKValues;
-	
+
 	@Column(name= "Pay_Frequency")
 	private String payFrequency;
-	
+
 	@Column(name = "Extras_Project_Type_Id")
 	private Integer extrasProjectTypeId;
-	
-	
+
+	@Column(name = "Project_Org_Id")
+	private Integer projectOrgId;
+
 	@Column(name = "Is_Tax_Incentive_Project")
 	private Integer isTaxIncentiveProject;
-	
+
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
-	
-	@Column(name = "Last_Payroll_Input_Id")
-	private Long lastPayrollInputId;
+
+	@Column(name = "Project_Org_Edits_Id")
+	private Integer projectOrgEditsId;
+
+	@Column(name = "Project_Org_Invoices_Id")
+	private Integer projectOrgInvoicesId;
 
 	@Column(name = "Is_Studio_Plus_Folder_Created")
 	private Integer	isOnboardedToStudioPlus;
 
-	@Column(name = "IPCP_Project_Id")
-	private Integer ipcpProjectId;
-	
+	@Column(name = "IPCP_Assessment_Type")
+	private Integer ipcpAssessmentType;
+
 	@Column(name = "Is_White_Listed_In_IPCP")
 	private Integer	isWhiteListedInIPCP;
 
-	@Column(name = "IPCP_Assessment_Type")
-	private Integer ipcpAssessmentType;
+	@Column(name = "IPCP_Project_Id")
+	private Integer ipcpProjectId;
+
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	@Column(name = "Estimated_Wrap_Date")
 	private Date estimatedWrapDate;
 
 	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
 	private Integer isUseNondiscretionaryPaycodes;
-	
-	@Column(name = "source")
+
+	@Column(name = "Source")
 	private String source;
 	
 	@Column(name="Tenant_Id")
@@ -877,9 +889,7 @@ public class Project implements Serializable {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 
-
-	public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;
-	}
+	public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;}
 
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus; }
@@ -943,6 +953,29 @@ public class Project implements Serializable {
 	public void setTenantId(Integer tenantId) {
 		this.tenantId = tenantId;
 	}
-	
-	
+
+	public Long getCCproject() {
+		return cCproject;
+	}
+
+	public void setcCproject(Long cCproject) {this.cCproject = cCproject;}
+
+	public Integer getProjectOrgId() {
+		return projectOrgId;
+	}
+
+	public void setProjectOrgId(Integer projectOrgId) {this.projectOrgId = projectOrgId;}
+
+	public Integer getProjectOrgEditsId() {
+		return projectOrgEditsId;
+	}
+
+	public void setProjectOrgEditsId(Integer projectOrgEditsId) {this.projectOrgEditsId = projectOrgEditsId;}
+
+	public Integer getProjectOrgInvoicesId() {
+		return projectOrgInvoicesId;
+	}
+
+	public void setProjectOrgInvoicesId(Integer projectOrgInvoicesId) {this.projectOrgInvoicesId = projectOrgInvoicesId;}
+
 }
