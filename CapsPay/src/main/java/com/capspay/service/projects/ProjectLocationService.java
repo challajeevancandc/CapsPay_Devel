@@ -15,7 +15,7 @@ public interface ProjectLocationService {
 
 	ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception;
 	
-	List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception;
+	List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer contractTypeId,Integer isExternalUser) throws Exception;
 	
 	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId, Integer isExternalUser) throws Exception;
 

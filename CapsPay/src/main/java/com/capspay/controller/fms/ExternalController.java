@@ -2973,14 +2973,14 @@ public class ExternalController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, @RequestParam Integer isExternalUser) throws Exception {
+	Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId,@RequestParam Integer contractTypeId, @RequestParam Integer isExternalUser) throws Exception {
 		 Map<String, Object> response = new LinkedHashMap<String, Object>();
 		try {
 			if(CommonUtil.nullCheck(clientId) == 0)
 				throw CommonUtil.invalidParams;
 			List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
 			isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
-			locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+			locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId,contractTypeId, isExternalUser);
 			if(locationComboDtoList.isEmpty()){
 				throw new Exception("No Project Work Location found.");
 			}
