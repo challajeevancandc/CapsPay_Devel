@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			fieldLabel : 'Corporate Name',
 			margin : '5 0 0 5',
 			width : 300,
-			maxLength : 45,
+			maxLength : 50,
 			allowBlank : false,
 			reference : 'txtEorCorpName',
 			name : 'corpName'
