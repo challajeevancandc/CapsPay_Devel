@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="caps_tc_batch" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="10" rightMargin="10" topMargin="20" bottomMargin="20" uuid="6206bed0-14c3-453b-8206-4696d638749e">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rp_caps_tc_batch_multiple_inputs" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="10" rightMargin="10" topMargin="20" bottomMargin="20" uuid="6206bed0-14c3-453b-8206-4696d638749e">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6105100000000008"/>
