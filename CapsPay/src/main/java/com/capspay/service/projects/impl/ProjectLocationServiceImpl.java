@@ -309,14 +309,14 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
+	public List<LocationComboDto> getClientWorkLocationList(Integer clientId,Integer contractTypeId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> getClientWorkLocationList");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			if (isExternalUser == null || isExternalUser == 0) {
 				isExternalUser = 0;
 			}
-			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId, isExternalUser);
+			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId,contractTypeId, isExternalUser);
 			return locationComboDto;
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "ProjectLocations", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);

@@ -16,7 +16,7 @@ public interface ProjectLocationDao {
 
 	void insertAllLocations(Integer projectId, Integer updateUser);
 
-	List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser);
+	List<LocationComboDto> getClientWorkLocationList(Integer clientId,Integer contractTypeId, Integer isExternalUser);
 
 	Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId);
 

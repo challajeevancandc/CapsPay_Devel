@@ -59,7 +59,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 	List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationController -> getClientWorkLocationList");
 		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
-		locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+		locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId,null, isExternalUser);
 		return locationComboDtoList;
 	}
 	
