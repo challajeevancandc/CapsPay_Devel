@@ -649,11 +649,12 @@ FROM #tempsickhours
 GROUP BY Client_Sick_Time_Pool_Id,
          Eor_Employee_Id,
          Rule_Id;
-SELECT cl.Client_Id,
+
+SELECT DISTINCT
        sp.Eor_Employee_Id,
 	   mp.Rule_Id,
-       cl.Client_Name,
-       cl.Am_Customer_Num,
+       --cl.Client_Name,
+       --cl.Am_Customer_Num,
 	   sru.Rule_Name,
 	   em.First_Name,
        em.Last_Name,
@@ -707,71 +708,18 @@ FROM #tempsickhours t
    ON sr.Sick_Time_Rule_Id=sru.Rule_Id
    AND sru.Is_Deleted=0
    AND sru.Is_Active=1
-         JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
-           AND cl.Is_Deleted = 0
+        -- JOIN CapsPay.Cl_Client cl
+        --ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+        --   AND cl.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee ee
         ON ee.Eor_Employee_Id = t.Eor_Employee_Id
            AND ee.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
-WHERE
---t.totalAccruedHours != sp.Total_Sick_Time_Availble 
---AND
---(
-
---(t.totalAccruedHours != sp.Total_Sick_Time_Availble
---AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble)>0.1)
-
---OR
---(t.totalAccruedHours != sp.Total_Sick_Time_Availble
---AND (sp.Total_Sick_Time_Availble - t.totalAccruedHours)>0.1)
-
---)
-
---(
-
---(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
---AND (t.totalSickTakenHours - sp.Total_Sick_Time_Taken)>0.1)
-
---OR
---(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
---AND (sp.Total_Sick_Time_Taken - t.totalSickTakenHours)>0.1)
-
---)
-
---(
-
---(t.totalWorkedHours != sp.Total_Worked_Hours
---AND (t.totalWorkedHours - sp.Total_Worked_Hours)>0.1)
-
---OR
---(t.totalWorkedHours != sp.Total_Worked_Hours
---AND (sp.Total_Worked_Hours - t.totalWorkedHours)>0.1)
-
---)
-
-(
-
-(t.PYC != sp.prev_year_sick_time_available
-AND (t.PYC - sp.prev_year_sick_time_available)>0.1)
-
-OR
-(t.PYC != sp.prev_year_sick_time_available
-AND (sp.prev_year_sick_time_available - t.PYC)>0.1)
-
+WHERE(
+sp.Total_Worked_Hours!=t.totalWorkedHours
+OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
+OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
+OR t.PYC!=sp.prev_year_sick_time_available
 )
-
-
-
---(sp.Total_Worked_Hours!=t.totalWorkedHours
---OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
---OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
---OR ((t.PYC!=sp.prev_year_sick_time_available
---AND (t.PYC-sp.prev_year_sick_time_available)>0.1) 
---))
-
-ORDER BY sr.Client_Sick_Time_Pool_Id,
-         sp.Eor_Employee_Id,
-         sp.rule_id;

@@ -666,11 +666,11 @@ WHERE t.PYC != 0
 
 
 
-SELECT cl.Client_Id,
+SELECT DISTINCT cl.Client_Sick_Time_Pool_Id,
        sp.Eor_Employee_Id,
        mp.Rule_Id,
-       cl.Client_Name,
-       cl.Am_Customer_Num,
+       --cl.Client_Name,
+       --cl.Am_Customer_Num,
        sru.Rule_Name,
        em.First_Name,
        em.Last_Name,

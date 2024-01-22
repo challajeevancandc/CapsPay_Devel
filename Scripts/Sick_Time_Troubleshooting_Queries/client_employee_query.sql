@@ -699,7 +699,7 @@ GROUP BY Client_Id,
 
 
 
-SELECT cl.Client_Id,
+SELECT DISTINCT cl.Client_Id,
        sp.Eor_Employee_Id,
        mp.Rule_Id,
        cl.Client_Name,
@@ -776,61 +776,9 @@ FROM #tempsickhours t
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
-WHERE --t.totalAccruedHours != sp.Total_Sick_Time_Availble 
-    --AND
---(
-
-    --(t.totalAccruedHours != sp.Total_Sick_Time_Availble
---AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble)>0.1)
-
-    --OR
---(t.totalAccruedHours != sp.Total_Sick_Time_Availble
---AND (sp.Total_Sick_Time_Availble - t.totalAccruedHours)>0.1)
-
-    --)
-
-    --(
-
-    --(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
---AND (t.totalSickTakenHours - sp.Total_Sick_Time_Taken)>0.1)
-
-    --OR
---(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
---AND (sp.Total_Sick_Time_Taken - t.totalSickTakenHours)>0.1)
-
-    --)
-
-    --(
-
-    --(t.totalWorkedHours != sp.Total_Worked_Hours
---AND (t.totalWorkedHours - sp.Total_Worked_Hours)>0.1)
-
-    --OR
---(t.totalWorkedHours != sp.Total_Worked_Hours
---AND (sp.Total_Worked_Hours - t.totalWorkedHours)>0.1)
-
-    --)
-
-    (
-        (
-            t.PYC != sp.prev_year_sick_time_available
-            AND (t.PYC - sp.prev_year_sick_time_available) > 0.1
-        )
-        OR
-        (
-            t.PYC != sp.prev_year_sick_time_available
-            AND (sp.prev_year_sick_time_available - t.PYC) > 0.1
-        )
-    )
-
-
-
---(sp.Total_Worked_Hours!=t.totalWorkedHours
---OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
---OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
---OR ((t.PYC!=sp.prev_year_sick_time_available
---AND (t.PYC-sp.prev_year_sick_time_available)>0.1) 
---))
-ORDER BY csr.Client_Id,
-         sp.Eor_Employee_Id,
-         sp.rule_id;
+WHERE(
+sp.Total_Worked_Hours!=t.totalWorkedHours
+OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
+OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
+OR t.PYC!=sp.prev_year_sick_time_available
+)
