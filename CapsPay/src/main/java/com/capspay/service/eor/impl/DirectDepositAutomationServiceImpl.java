@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -57,6 +58,9 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	
 	@Autowired
 	EmailService emailService;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
@@ -128,6 +132,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				psPaymentIds += directDepositAutomationDto.getPsPaymentId().toString();
 			}
 			int isDDGenerated = directDepositAutomationDao.checkDDGeneratedOrNot(checkNumbers, psPaymentIds);
+			commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "isDDGenerated : " + isDDGenerated);
 			if (isDDGenerated == 1) {
 				directDepositAutomation.setErrorMessage("Warning - DD is already being generated for some Check Numbers for DD Effective Date " + directDepositData.get(0).getDdEffectiveDate() + ".");
 				logger.info("Warning - DD is already being generated for some Check Numbers for DD Effective Date " + directDepositData.get(0).getDdEffectiveDate());
@@ -155,7 +160,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					
 					BigDecimal sumOfCredits = BigDecimal.ZERO;
 					BigDecimal sumOfDebits = BigDecimal.ZERO;
-					
+					commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "File writing initiated for file " + sourceFileName);
 					// Header lines
 					directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() 
 							+ ddInfo.getAchFileHeaderPriorityCode()  
@@ -257,7 +262,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write("\r\n");
 					bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
 					isSuccess = true;
-				
+					commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "File writing finished for file " + sourceFileName);
+
 				} catch (IOException e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				} finally {
