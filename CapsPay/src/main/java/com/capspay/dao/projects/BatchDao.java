@@ -111,5 +111,5 @@ public interface BatchDao {
 
 	Batch getBatchDetailsByBatchId(Long batchId);
 	
-	public Map<String,Object> getBatchDetails(Long batchId);
+	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
 }
