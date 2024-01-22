@@ -197,6 +197,7 @@ public class ApplicationConstants {
 	public static final String INVALID_REQUEST = "Invalid Request";
 
 	public static final String tcReportName = "caps_tc_batch";
+	public static final String TC_MULTIPLE_BATCHES_REPORTNAME = "caps_tc_batch_multiple_inputs";
 
 
 }
