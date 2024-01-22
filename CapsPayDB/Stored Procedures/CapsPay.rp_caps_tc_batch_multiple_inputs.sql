@@ -4,18 +4,14 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_multiple_inputs]
 (
-    @P_Batch_Id BIGINT = NULL,
-    @P_Timecard_Header_Id VARCHAR(MAX) = NULL,
     @P_Only_Flagged BIT = 0,
     @P_Only_Having_Notes BIT = 0,
     @P_json VARCHAR(MAX) = NULL
 )
 WITH RECOMPILE
 AS
---DECLARE @P_Batch_Id BIGINT
---    = NULL,
---        @P_Timecard_Header_Id VARCHAR(MAX) = NULL,
---        @P_Only_Flagged BIT = 0,
+--DECLARE @P_Only_Flagged BIT
+--    = 0,
 --        @P_Only_Having_Notes BIT = 0,
 --        @P_json NVARCHAR(MAX) = N'{
 --	"source": "CapsPayOne",
@@ -23,21 +19,15 @@ AS
 --	"parameters": [
 --		{
 --			"batchId": 1477475,
---			"timecardHeaderIds": [
---				9639973
---			]
+--			"timecardHeaderIds": [9639973,9639981]
 --		},
 --		{
 --			"batchId": 1477474,
---			"timecardHeaderIds": [
---				9639983
---			]
+--			"timecardHeaderIds": [9639983]
 --		},
 --		{
 --			"batchId": 1477480,
---			"timecardHeaderIds": [
---				9639993
---			]
+--			"timecardHeaderIds": [9639993,9640003]
 --		}
 --	]
 --}';
@@ -78,7 +68,7 @@ BEGIN
         (
             Timecard_Header_Id
         )
-        SELECT TRIM(timecardHeaderIds)
+        SELECT CONVERT(BIGINT, TRIM(timecardHeaderIds)) AS Timecard_Header_Id
         FROM #jsondata2rows;
 
 
@@ -133,8 +123,8 @@ BEGIN
                        AND 0 = tcg.Is_Deleted
                 INNER JOIN #tmp_batch_id tmp_pb
                     ON tmp_pb.Batch_Id = pb.Batch_Id
-            --INNER JOIN #tmp_timecard_header_id tmp_h
-            --ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
+                INNER JOIN #tmp_timecard_header_id tmp_h
+                    ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             WHERE pb.Is_Deleted = 0
                   AND tcg.Pay_Type_Code = 'PF'
             GROUP BY tch.Timecard_Header_Id,
@@ -177,8 +167,8 @@ BEGIN
                        AND 0 = tcd.Is_Deleted
                 INNER JOIN #tmp_batch_id tmp_pb
                     ON tmp_pb.Batch_Id = pb.Batch_Id
-            --INNER JOIN #tmp_timecard_header_id tmp_h
-            --ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
+                INNER JOIN #tmp_timecard_header_id tmp_h
+                    ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             WHERE pb.Is_Deleted = 0
             GROUP BY tch.Timecard_Header_Id),
               expense
@@ -333,8 +323,8 @@ BEGIN
                            AND 0 = exp_def.Is_Deleted
                     INNER JOIN #tmp_batch_id tmp_pb
                         ON tmp_pb.Batch_Id = pb.Batch_Id
-                --INNER JOIN #tmp_timecard_header_id tmp_h
-                --ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
+                    INNER JOIN #tmp_timecard_header_id tmp_h
+                        ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
                 WHERE pb.Is_Deleted = 0
                 GROUP BY tch.Timecard_Header_Id,
                          exp_def.Expense_Code,
@@ -344,7 +334,8 @@ BEGIN
                      RowNumber,
                      AICP_Code,
                      Expense_Code)
-        SELECT tch.Timecard_Header_Id AS idtimecard_header,
+        SELECT DISTINCT
+               tch.Timecard_Header_Id AS idtimecard_header,
                cl.Client_Name,
                cl.Am_Customer_Num,
                CONCAT(   proj.Proj_Name,
@@ -521,8 +512,8 @@ BEGIN
                    AND dept.Is_Deleted = 0
             INNER JOIN #tmp_batch_id tmp_pb
                 ON tmp_pb.Batch_Id = pb.Batch_Id
-            --INNER JOIN #tmp_timecard_header_id tmp_h
-            --ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
+            INNER JOIN #tmp_timecard_header_id tmp_h
+                ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             LEFT JOIN
             (
                 SELECT st.Parent_Key AS timecard_header_id,
@@ -538,8 +529,6 @@ BEGIN
                             JOIN CapsPay.Tc_Timecard_Header tch
                                 ON st.Parent_Key = tch.Timecard_Header_Id
                                    AND tch.Is_Deleted = 0
-                        --INNER JOIN #tmp_timecard_header_id tmp_h
-                        --ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
                         WHERE st.Is_Deleted = 0
                               AND (st.Parent_Table = 'TCH')
                               AND LEN(RTRIM(LTRIM(st.Comment))) > 0
