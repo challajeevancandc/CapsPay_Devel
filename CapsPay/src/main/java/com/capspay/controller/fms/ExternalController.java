@@ -5510,16 +5510,20 @@ try {
 		return response;
 	}
 	@RequestMapping(value = "/externalController/getBatchDetails", method = RequestMethod.POST,headers = "Accept=application/json")
-	public Map<String, Object>  getBatchDetails(@RequestParam Long batchId) throws Exception{
-	Map<String, Object> responseParams=new HashMap<String,Object>();
+	public Map<String, Object>  getBatchDetails(@RequestBody Map<String, Object> batchInput) throws Exception{		Map<String, Object> responseParams=new HashMap<String,Object>();
 	Map<String, Object> response=new HashMap<String,Object>();
 	
 	try {
-	if(CommonUtil.nullCheck(batchId)==0) {
+	if("".equals(CommonUtil.nullCheck(batchInput.get("batchId")+""))) {
 		throw CommonUtil.invalidParams;
 	}
+	if("".equals(CommonUtil.nullCheck(batchInput.get("projectId")+""))) {
+		throw CommonUtil.invalidParams;
+	}
+	Long batchId=Long.valueOf(batchInput.get("batchId")+"");
+	Long projectId=Long.valueOf(batchInput.get("projectId")+"");
 	
-	response=batchDao.getBatchDetails(batchId);
+	response=batchDao.getBatchDetails(batchId,projectId);
 	responseParams.put("batchDetails", response);
 
 	if(response ==null) {
