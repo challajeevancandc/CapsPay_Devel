@@ -69,6 +69,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String zip;
 	private String country;
 	private int isFMSRequest = 0;
+	private Long lastPayrollInputId;
 	
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
@@ -547,6 +548,14 @@ public class EorEmployeeDeductionDto implements Serializable {
 
 	public void setIsFMSRequest(int isFMSRequest) {
 		this.isFMSRequest = isFMSRequest;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 	
 
