@@ -1173,16 +1173,36 @@ public class ExternalController extends ErrorHandlingController {
 		EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 				throws Exception {
 		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
-			try {
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 PayrollInput payrollInput = new PayrollInput();
+		     try {
+				ObjectMapper mapper = new ObjectMapper();		    
+				//capture payload into payrollInput
+				// PayrollInput payrollInput = new PayrollInput();
+				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeMinorTrustFundDto));	
+				 payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUpdateUser()+"");
+				 payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
+				 payrollInput.setIsErrored(0);
+				 payrollInput.setIsProcessed(0);
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
+				 
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
 					eorEmployeeService.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeMinorTrustFundDto.getEorEmployeeId(),eorEmployeeMinorTrustFundDto.getUpdateUser());
 				}
 				eorEmployeeMinorTrustFundDto.setIsFMSRequest(1);
+				eorEmployeeMinorTrustFundDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeMinorTrustFundDto));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
+			//	payrollInput.setException(e.getLocalizedMessage());
+				String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+				payrollInput.setException(errorMessage);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
+			//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());	
 				throw e;
 			}
 		}

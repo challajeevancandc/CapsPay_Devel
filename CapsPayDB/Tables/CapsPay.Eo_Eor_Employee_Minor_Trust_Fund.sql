@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund]
 [Bank_City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_State] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Preferred_Payment_Method] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Preferred_Payment_Method] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Last_Payroll_Input_Id] [bigint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ADD CONSTRAINT [PK_Eo_Eor_Employee_Minor_Trust_Fund] PRIMARY KEY CLUSTERED  ([Eor_Employee_Minor_Trust_Fund_Id]) ON [PRIMARY]

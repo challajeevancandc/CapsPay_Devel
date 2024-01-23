@@ -53,6 +53,7 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	private String zip;
 	private String preferredPaymentMethod;
 	private int isFMSRequest = 0;
+	private Long lastPayrollInputId;
 	
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
@@ -380,6 +381,14 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 
 	public void setIsFMSRequest(int isFMSRequest) {
 		this.isFMSRequest = isFMSRequest;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 	
 
