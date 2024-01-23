@@ -90,6 +90,9 @@ public class EorEmployeeMaster implements Serializable {
 	@Column(name = "Is_Paperless_W2_Opt_In")
 	private Integer isPaperlessW2OptIn;
 
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+
 	public Integer getEorEmployeeMasterId() {
 		return eorEmployeeMasterId;
 	}
@@ -280,6 +283,14 @@ public class EorEmployeeMaster implements Serializable {
 
 	public void setIsPaperlessW2OptIn(Integer isPaperlessW2OptIn) {
 		this.isPaperlessW2OptIn = isPaperlessW2OptIn;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 	
 	

@@ -115,6 +115,9 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "LOI_Updated_On")
 	private Date loiUpdateDatetime;
 
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -369,6 +372,14 @@ public class EorEmployeeData implements Serializable {
 
 	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
 		this.loiUpdateDatetime = loiUpdateDatetime;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 
 }

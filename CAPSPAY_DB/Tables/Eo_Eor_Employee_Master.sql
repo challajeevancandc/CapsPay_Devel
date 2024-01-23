@@ -20,7 +20,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Update_Count] [int] NULL,
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Last_Payroll_Input_Id] [bigint] NULL
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBB239190D] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id])
