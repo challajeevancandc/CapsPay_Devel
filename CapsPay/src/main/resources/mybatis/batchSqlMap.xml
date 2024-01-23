@@ -449,7 +449,6 @@
 		AND Project_Id = #{projectId}
 		AND Is_Deleted=0
     </select>
-	</mapper>
 
 	
 	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map"> 
