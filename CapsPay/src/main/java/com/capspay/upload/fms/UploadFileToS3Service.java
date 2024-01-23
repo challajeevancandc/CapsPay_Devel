@@ -226,6 +226,7 @@ public class UploadFileToS3Service {
 				
 			//Step 3 : Initiating Simple file upload
 			LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization")+" - "+new Timestamp(System.currentTimeMillis()));
+			commonDao.saveScheduleJobLog(paramId, jobType, "simple file upload URL :"+fMSUploadUtilVO.getURL()+" &&& body :"+fMSUploadUtilVO.getBody());
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "Simple file upload status  : "+ httpResponse.getStatusLine().getStatusCode());
