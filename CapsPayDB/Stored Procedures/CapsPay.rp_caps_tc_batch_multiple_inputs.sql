@@ -31,6 +31,28 @@ AS
 --		}
 --	]
 --}';
+--DECLARE @P_Only_Flagged BIT
+--    = 0,
+--        @P_Only_Having_Notes BIT = 0,
+--        @P_json NVARCHAR(MAX) = N'{
+--	"source": "CapsPayOne",
+--	"updateUser": 1234,
+--	"parameters": [
+--		{
+--			"batchId": 1477475,
+--			"timecardHeaderIds": []
+			
+--		},
+--		{
+--			"batchId": 1477474,
+--			"timecardHeaderIds": []
+--		},
+--		{
+--			"batchId": 1477480,
+--			"timecardHeaderIds": []
+--		}
+--	]
+--}';
 BEGIN
     BEGIN TRY
         SET NOCOUNT ON;
@@ -123,7 +145,7 @@ BEGIN
                        AND 0 = tcg.Is_Deleted
                 INNER JOIN #tmp_batch_id tmp_pb
                     ON tmp_pb.Batch_Id = pb.Batch_Id
-                INNER JOIN #tmp_timecard_header_id tmp_h
+                LEFT JOIN #tmp_timecard_header_id tmp_h
                     ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             WHERE pb.Is_Deleted = 0
                   AND tcg.Pay_Type_Code = 'PF'
@@ -167,7 +189,7 @@ BEGIN
                        AND 0 = tcd.Is_Deleted
                 INNER JOIN #tmp_batch_id tmp_pb
                     ON tmp_pb.Batch_Id = pb.Batch_Id
-                INNER JOIN #tmp_timecard_header_id tmp_h
+                LEFT JOIN #tmp_timecard_header_id tmp_h
                     ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             WHERE pb.Is_Deleted = 0
             GROUP BY tch.Timecard_Header_Id),
@@ -323,7 +345,7 @@ BEGIN
                            AND 0 = exp_def.Is_Deleted
                     INNER JOIN #tmp_batch_id tmp_pb
                         ON tmp_pb.Batch_Id = pb.Batch_Id
-                    INNER JOIN #tmp_timecard_header_id tmp_h
+                    LEFT JOIN #tmp_timecard_header_id tmp_h
                         ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
                 WHERE pb.Is_Deleted = 0
                 GROUP BY tch.Timecard_Header_Id,
@@ -512,7 +534,7 @@ BEGIN
                    AND dept.Is_Deleted = 0
             INNER JOIN #tmp_batch_id tmp_pb
                 ON tmp_pb.Batch_Id = pb.Batch_Id
-            INNER JOIN #tmp_timecard_header_id tmp_h
+            LEFT JOIN #tmp_timecard_header_id tmp_h
                 ON tmp_h.Timecard_Header_Id = tch.Timecard_Header_Id
             LEFT JOIN
             (
