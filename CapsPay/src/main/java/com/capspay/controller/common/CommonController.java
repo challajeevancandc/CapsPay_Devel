@@ -699,6 +699,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
+		id=id==0?null:id;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 		if(displayName != null && displayName.contains("\"")){
@@ -708,18 +709,6 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
-		/*Client Level
-		 * id-->clientOrgId
-		 * parentId--->parent client org Id
-		 * displayname ---->clientName
-		 * external id---> clientId
-		 */
-		/*Project Level
-		 * id-->projectOrgId
-		 * parentId--->client org Id
-		 * displayname ---->projectName
-		 * external id---> projectId
-		 */
 
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
 			commonDao.saveScheduleJobLog(params, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId+" and ID :"+id);

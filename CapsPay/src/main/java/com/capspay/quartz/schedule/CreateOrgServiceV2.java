@@ -150,6 +150,7 @@ public class CreateOrgServiceV2 {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
+		id=id==0?null:id;
 		try {
 		if(displayName != null && displayName.contains("\"")){
 			displayName = displayName.replaceAll("\"", " ");
@@ -285,64 +286,6 @@ public class CreateOrgServiceV2 {
 			throw e;
 		}
 		return getOrganizationsVOs;
-	}
-	
-	
-	/**
-	 * @author vyella
-	 * @param parentId
-	 * @param displayName
-	 * @param token
-	 * @param externalId
-	 * @return
-	 * @throws Exception 
-	 */
-	public  Integer updateOrganization(String displayName, String token, Integer externalId, Integer organizationId,Long invceGrpId) throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		StringEntity input = null;
-		ResponseVO responseVO = null;
-		
-		String paramId=invceGrpId+"";
-		if(token == null) {
-			commonDao.saveScheduleJobLog(paramId, "invp", "Regenerating for create org - "+organizationId);
-			AuthResponse authResponse = commonController.fmsAuthentication("updateOrganization");
-			if(authResponse == null || authResponse.getAccessToken() == null) {
-				throw new AuthenticationException();
-			}
-			else {
-			token = authResponse.getAccessToken();
-			}
-	
-		}
-		if(displayName != null && displayName.contains("\"")){
-			displayName = displayName.replaceAll("\"", " ");
-		}
-		if(displayName != null &&  displayName.contains("\\")) {
-			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
-			displayName = displayName.replaceAll("\\\\\\\\", " ");
-		}
-		
-		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
-		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
-		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
-		input.setContentType("application/json");
-		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
-		
-		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
-		HttpEntity responseEntity  = httpResponse.getEntity();
-		ObjectMapper objectMapper = new ObjectMapper(); 
-		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		
-		if(httpResponse.getStatusLine().getStatusCode() == 200) {
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
-			commonDao.saveScheduleJobLog(paramId, "invp", "Updated org successfully in FMS for - "+organizationId);
-			return createOrgResponse.getId();
-		}else{
-			commonDao.saveScheduleJobLog(paramId, "invp", "Failed to Update Org in FMS for - "+organizationId+"- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
-		} //else condition is not required ? updateMissingOrganizationInfoInCapsPay()
-		return null;
 	}
 	
 }
