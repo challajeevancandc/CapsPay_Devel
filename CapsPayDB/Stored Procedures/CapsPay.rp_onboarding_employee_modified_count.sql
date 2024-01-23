@@ -457,7 +457,7 @@ BEGIN
 			 
 			  UPDATE emp
 			  SET emp.isUpdate=1
-			  FROM HIST.Eo_Eor_Employee_Payment payment 
+			  FROM hist.Eo_Eor_Employee_Payment payment 
 			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
 			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
 			  
@@ -682,8 +682,8 @@ BEGIN
                        'N'
                END END AS newEmployee,
                CASE
-			   WHEN emp.isUpdate=1 then
-			   'Y'
+			   WHEN emp.isUpdate=0 then
+			   'N'
 			   ELSE
                CASE WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
@@ -735,10 +735,10 @@ BEGIN
                        'Y'
                END END ,
                CASE
-			   WHEN emp.isUpdate=1 then
-			   'Y'
-			   ELSE CASE
-                   WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
+			   WHEN emp.isUpdate=0 then
+			   'N'
+			   ELSE
+               CASE WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
                        'Y'
                    ELSE
