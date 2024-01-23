@@ -30,17 +30,11 @@ public class Client implements Serializable {
 	@Column(name = "Client_Name")
 	private String clientName;
 
-	@Column(name = "Client_Type_Id")
-	private Integer clientTypeId;
-
 	@Column(name = "Tracking_Key_Set_Id")
 	private Integer trackingKeySetId;
 
 	@Column(name = "Wcomp_Type_Code")
 	private String wcompTypeCode;
-
-	@Column(name = "Department_Id")
-	private Integer departmentId;
 
 	@Column(name = "User_Id_Prefix")
 	private String userIdPrefix;
@@ -63,11 +57,8 @@ public class Client implements Serializable {
 	@Column(name = "Ignore_Premium_Ot")
 	private Integer ignorePremiumOt;
 
-/*	@Column(name = "incl_gold_hrs_in_weekly_gty")
+	@Column(name = "incl_gold_hrs_in_weekly_gty")
 	private Integer inclGoldHrsInWeeklyGty;
-
-	@Column(name = "calc_fringes")
-	private Integer calcFringes;*/
 
 	@Column(name = "Is_Calc_Taxes")
 	private Integer calcTaxes;
@@ -77,9 +68,6 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Allow_Client_Use")
 	private Integer allowClientUse;
-
-	@Column(name = "Project_Special_Rule_Id")
-	private Integer projectSpecialRuleId;
 
 	@Column(name = "Is_Hide_Gross_From_Project_User")
 	private Integer hideGrossFromProjectUser;
@@ -132,12 +120,6 @@ public class Client implements Serializable {
 	@Column(name = "Client_Parent_Id")
 	private Integer clientParentId;
 
-/*	@Column(name = "is_use_show_maint")
-	private Integer isUseShowMaint;
-
-	@Column(name = "is_calc_flat_percent")
-	private Integer isCalcFlatPercent;*/
-
 	@Column(name = "Is_Active")
 	private Integer isActive;
 
@@ -168,8 +150,29 @@ public class Client implements Serializable {
 	@Column(name = "Client_Billing_Pool_Id")
 	private Integer clientBillingPoolId;
 
+	@Column(name = "Max_Invoice_Amt")
+	private Double maxInvoiceAmt;
+
 	@Column(name = "Created_On", updatable = false)
 	private Date createDate;
+
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
+	@Column(name = "Updated_By")
+	private Integer updateUser;
+
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
+
+	@Column(name = "Client_R10_Id")
+	private Integer clientR10Id;
+
+	@Column(name = "Client_Prod_Id")
+	private Integer clientProdId;
 
 	@Column(name = "Is_Wage_Base_Per_Client")
 	private Integer wageBasePerClient;
@@ -179,37 +182,51 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Sick_Time_Accrual")
 	private Integer isSickTimeAccrual;
-	
-	@Column(name = "is_Negative_Sick_Time_Warning")
-	private Integer isNegativeSickTimeWarning;
-
-	@Column(name = "Is_Deleted")
-	private Integer deleted;
-
-	@Column(name = "Update_Count")
-	private Integer updateCount;
-
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
-
-	@Column(name = "Updated_By")
-	private Integer updateUser;
 
 	@Column(name = "Is_Egnyte")
 	private Integer isEgnyte;
 	
 	@Column(name = "has_outstanding_balance")
 	private Integer hasOutstandingBalance;
+
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
+
+	@Column(name = "Department_Id")
+	private Integer departmentId;
+
+	@Column(name = "Client_Type_Id")
+	private Integer clientTypeId;
 	
 	@Column(name = "CC_ProdCo")
 	private Long ccProdCo;
-	
+
+	@Column(name = "ACH_Debit_Consolidate_To_One_Transaction")
+	private Integer achDebitConsolidateToOneTransaction;
+
+	@Column(name = "ACH_Debit_Special_Requirements")
+	private Integer achDebitSpecialRequirements;
+
+    @Column(name = "ACH_Debit_Notes")
+	private String achDebitNotes;
+
+	@Column(name = "is_Negative_Sick_Time_Warning")
+	private Integer isNegativeSickTimeWarning;
+
+	@Column(name = "Client_Sick_Time_Pool_Id")
+	private Integer clientSickTimePoolId;
+
 	@Column(name = "AKA_Name")
 	private String akaName;
-	
+
 	@Column(name = "is_Allow_Special_Character_TK_Values")
 	private Integer isAllowSpecialCharacterTKValues;
-	
+
+	@Column(name = "Client_Org_Id")
+	private Integer clientOrgId;
+
+	@Column(name = "Parent_Client_Org_Id")
+	private Integer parentClientOrgId;
 	@Column(name = "Has_Pay_Period")
 	private Integer hasPayPeriod;
 	
@@ -221,12 +238,13 @@ public class Client implements Serializable {
 	
 	@Column(name = "Is_AICP_Member")
 	private Integer isAICPMember;
-	
-	
+
+	@Column(name = "External_Id")
+	private Integer externalId;
+
 	@Column(name = "Is_Studio_Plus_Folder_Created")
 	private Integer isOnboardedToStudioPlus;
 
-	
 	@Column(name = "Is_Self_Insured")
 	private Integer isSelfInsured;
 	
@@ -361,21 +379,13 @@ public class Client implements Serializable {
 		this.ignorePremiumOt = ignorePremiumOt;
 	}
 
-/*	public Integer getInclGoldHrsInWeeklyGty() {
+	public Integer getInclGoldHrsInWeeklyGty() {
 		return inclGoldHrsInWeeklyGty;
 	}
 
 	public void setInclGoldHrsInWeeklyGty(Integer inclGoldHrsInWeeklyGty) {
 		this.inclGoldHrsInWeeklyGty = inclGoldHrsInWeeklyGty;
 	}
-
-	public Integer getCalcFringes() {
-		return calcFringes;
-	}
-
-	public void setCalcFringes(Integer calcFringes) {
-		this.calcFringes = calcFringes;
-	}*/
 
 	public Integer getCalcTaxes() {
 		return calcTaxes;
@@ -545,22 +555,6 @@ public class Client implements Serializable {
 	public void setClientParentId(Integer clientParentId) {
 		this.clientParentId = clientParentId;
 	}
-
-/*	public Integer getIsUseShowMaint() {
-		return isUseShowMaint;
-	}
-
-	public void setIsUseShowMaint(Integer isUseShowMaint) {
-		this.isUseShowMaint = isUseShowMaint;
-	}
-
-	public Integer getIsCalcFlatPercent() {
-		return isCalcFlatPercent;
-	}
-
-	public void setIsCalcFlatPercent(Integer isCalcFlatPercent) {
-		this.isCalcFlatPercent = isCalcFlatPercent;
-	}*/
 
 	public Integer getIsActive() {
 		return isActive;
@@ -857,17 +851,6 @@ public class Client implements Serializable {
 	public void setProjectCategoryId(Integer projectCategoryId) {
 		this.projectCategoryId = projectCategoryId;
 	}
-	/*
-	 * public Integer getProjectCount() { return projectCount; }
-	 * 
-	 * public void setProjectCount(Integer projectCount) { this.projectCount =
-	 * projectCount; }
-	 * 
-	 * public Integer getInvoiceCount() { return invoiceCount; }
-	 * 
-	 * public void setInvoiceCount(Integer invoiceCount) { this.invoiceCount =
-	 * invoiceCount; }
-	 */
 
 	public Integer getIsAicp401k() {
 		return isAicp401k;
@@ -883,5 +866,85 @@ public class Client implements Serializable {
 
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
+
+	public Double maxInvoiceAmt() {
+		return maxInvoiceAmt;
+	}
+
+	public void setMaxInvoiceAmt(Double maxInvoiceAmt) {
+		this.maxInvoiceAmt = maxInvoiceAmt;
+	}
+
+	public Integer clientR10Id() {
+		return clientR10Id;
+	}
+
+	public void setClientR10Id(Integer clientR10Id) {
+		this.clientR10Id = clientR10Id;
+	}
+
+	public Integer clientProdId() {
+		return clientProdId;
+	}
+
+	public void setClientProdId(Integer clientProdId) {
+		this.clientProdId = clientProdId;
+	}
+
+	public Integer achDebitConsolidateToOneTransaction() {
+		return achDebitConsolidateToOneTransaction;
+	}
+
+	public void setAchDebitConsolidateToOneTransaction(Integer achDebitConsolidateToOneTransaction) {
+		this.achDebitConsolidateToOneTransaction = achDebitConsolidateToOneTransaction;
+	}
+
+	public Integer achDebitSpecialRequirements() {
+		return achDebitSpecialRequirements;
+	}
+
+	public void setAchDebitSpecialRequirements(Integer achDebitSpecialRequirements) {
+		this.achDebitSpecialRequirements = achDebitSpecialRequirements;
+	}
+
+	public String achDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public void setAchDebitNotes(String achDebitNotes) {
+		this.achDebitNotes = achDebitNotes;
+	}
+
+	public Integer clientSickTimePoolId() {
+		return clientSickTimePoolId;
+	}
+
+	public void setClientSickTimePoolId(Integer clientSickTimePoolId) {
+		this.clientSickTimePoolId = clientSickTimePoolId;
+	}
+
+	public Integer clientOrgId() {
+		return clientOrgId;
+	}
+
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
+	}
+
+	public Integer parentClientOrgId() {
+		return parentClientOrgId;
+	}
+
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
+	}
+
+	public Integer externalId() {
+		return externalId;
+	}
+
+	public void setExternalId(Integer externalId) {
+		this.externalId = externalId;
 	}
 }
