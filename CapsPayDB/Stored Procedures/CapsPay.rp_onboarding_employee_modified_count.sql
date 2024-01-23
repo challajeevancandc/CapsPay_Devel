@@ -617,7 +617,7 @@ BEGIN
 			  UPDATE emplist
 			  SET emplist.isUpdate=1
 			  FROM CapsPay.Eo_Eor_Employee emp
-			JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan 
+			JOIN HIST.Eo_Eor_Loan_Out_Corp loan 
 			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
 			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
 			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
@@ -756,7 +756,7 @@ BEGIN
 		UPDATE emplist
 			  SET emplist.isUpdate=1
 			  FROM CapsPay.Eo_Eor_Employee emp
-			JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan 
+			JOIN HIST.Eo_Eor_Loan_Out_Corp loan 
 			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
 			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
 			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
