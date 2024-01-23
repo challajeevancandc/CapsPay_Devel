@@ -154,6 +154,9 @@ public class EorEmployeeDeduction implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
 	}
@@ -512,6 +515,14 @@ public class EorEmployeeDeduction implements Serializable {
 
 	public void setIsRestrictToClientParent(Integer isRestrictToClientParent) {
 		this.isRestrictToClientParent = isRestrictToClientParent;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 
 }

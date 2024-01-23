@@ -44,7 +44,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Deduction]
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Deduction_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Restrict_To_Client_Parent] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Is_Re__114F5774] DEFAULT ((0))
+[Is_Restrict_To_Client_Parent] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Is_Re__114F5774] DEFAULT ((0)),
+[Last_Payroll_Input_Id] [bigint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] ADD CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED  ([Eor_Employee_Deduction_Id]) ON [PRIMARY]

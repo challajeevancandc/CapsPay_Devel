@@ -54,6 +54,9 @@ public class EorEmployeeW4State implements Serializable {
 	@Column(name = "Is_Current_State_W4")
 	private Integer isCurrentStateW4;
 
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+	
 	public Long getEorEmployeeW4StateId() {
 		return eorEmployeeW4StateId;
 	}
@@ -148,6 +151,14 @@ public class EorEmployeeW4State implements Serializable {
 
 	public void setIsCurrentStateW4(Integer isCurrentStateW4) {
 		this.isCurrentStateW4 = isCurrentStateW4;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 
 }
