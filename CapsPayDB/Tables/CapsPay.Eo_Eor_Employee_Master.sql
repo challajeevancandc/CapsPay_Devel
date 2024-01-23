@@ -26,6 +26,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Paperless_W2_Opt_In] [bit] NULL  DEFAULT ((0)),
+[Last_Payroll_Input_Id] [bigint] NULL,
  CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Master_Id] ASC
