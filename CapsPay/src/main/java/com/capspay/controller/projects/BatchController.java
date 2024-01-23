@@ -40,6 +40,7 @@ import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -86,6 +87,8 @@ public class BatchController extends ErrorHandlingController {
 	@Autowired
 	ProjectDao projectDao;
 	
+	@Autowired
+	CreateOrgServiceV2 createOrgServiceV2;
 	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -297,9 +300,10 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
 			
-			//Create Org structure on FMS for client
+			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+		/*	//Create Org structure on FMS for client
 			if(fileDataVO.getClientOrganizationId() == null) {
-				Integer clientOrgId = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
+
 				fileDataVO.setClientOrganizationId(clientOrgId);
 			}
 			//Create Org structure on FMS for project
@@ -308,6 +312,7 @@ public class BatchController extends ErrorHandlingController {
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
 			}
+			*/
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);

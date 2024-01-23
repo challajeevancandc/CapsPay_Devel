@@ -79,12 +79,12 @@ public class CreateOrgServiceV2 {
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 
-		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
+		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
 			Integer clientParentOrgId  = null;
 			
 			//Create Client Organization
-			clientParentOrgId = createOrganization(null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, paramId, jobType);
+			clientParentOrgId = createOrganization(fileDataVO.getClientParentOrgId(),null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, paramId, jobType);
 		 
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
@@ -98,12 +98,11 @@ public class CreateOrgServiceV2 {
 			fileDataVO.setClientParentOrgId(clientParentOrgId);
 		}
 
-		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client");
 			Integer clientOrgId  = null;
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
+			clientOrgId = createOrganization(fileDataVO.getClientOrganizationId(),fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
 
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
@@ -113,15 +112,15 @@ public class CreateOrgServiceV2 {
 			}
 
 			//fileDataVO.setClientOrganizationId(clientOrgId);
-		}
+		
 
-		if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
+
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for project");
 			Integer projectOrgId = fileDataVO.getProjectOrganizationId();
 			
 			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
 				//Create Project Organization
-				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, paramId, jobType);
+				projectOrgId = createOrganization(fileDataVO.getProjectOrganizationId(),fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, paramId, jobType);
 				
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
@@ -130,7 +129,7 @@ public class CreateOrgServiceV2 {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Project org created successfully " + projectOrgId);
 				}
 			}	
-		}
+		
 		
 		return fileDataVO;
 	}
@@ -147,7 +146,7 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private  Integer createOrganization(Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
+	private  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
@@ -160,13 +159,13 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
-			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId);
-			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8");  
+			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId+" and ID :"+id);
+			input = new StringEntity("{\"id\":" + id + " , \"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8");  
 		} else {
-			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" when parent is null");
-			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
+			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and ID :"+id+" when parent is null");
+			input = new StringEntity("{\"id\":" + id + " ,\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
 		}
-		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+input.getContent()+"");
+		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+String.valueOf(input)+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));

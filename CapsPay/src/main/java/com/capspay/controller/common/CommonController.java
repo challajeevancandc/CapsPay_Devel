@@ -695,7 +695,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 	}
-	public  Integer createOrganization(Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String params, String jobType) throws ClientProtocolException, IOException {
+	public  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String params, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
@@ -708,13 +708,27 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
+		/*Client Level
+		 * id-->clientOrgId
+		 * parentId--->parent client org Id
+		 * displayname ---->clientName
+		 * external id---> clientId
+		 */
+		/*Project Level
+		 * id-->projectOrgId
+		 * parentId--->client org Id
+		 * displayname ---->projectName
+		 * external id---> projectId
+		 */
+
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
-			commonDao.saveScheduleJobLog(params, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId);
-			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8");  
+			commonDao.saveScheduleJobLog(params, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId+" and ID :"+id);
+			input = new StringEntity("{\"id\":" + id + " , \"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8");  
 		} else {
-			commonDao.saveScheduleJobLog(params, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" when parent is null");
-			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
+			commonDao.saveScheduleJobLog(params, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and ID :"+id+" when parent is null");
+			input = new StringEntity("{\"id\":" + id + " ,\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
 		}
+		commonDao.saveScheduleJobLog(params, jobType, "creating org with input: "+String.valueOf(input)+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
@@ -766,7 +780,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			Integer clientParentOrgId  = null;
 			commonDao.saveScheduleJobLog(params, jobType, "Creating Org for client parent");
 			//Create Client Organization
-			clientParentOrgId = createOrganization(null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, params, jobType);
+			clientParentOrgId = createOrganization(fileDataVO.getClientParentOrgId(),null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, params, jobType);
 		 
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
@@ -785,7 +799,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, params, jobType);
+			clientOrgId = createOrganization(fileDataVO.getClientOrganizationId(),fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, params, jobType);
 			
 			if(clientOrgId != null) {
 				commonDao.saveScheduleJobLog(params, jobType, "Client org created successfully"+clientOrgId);
@@ -802,7 +816,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			commonDao.saveScheduleJobLog(params, jobType, "Creating Org for project");
 			if( fileDataVO.getClientOrganizationId() != null) {
 				//Create Project Organization
-				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, params, jobType);
+				projectOrgId = createOrganization(fileDataVO.getProjectOrganizationId(),fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, params, jobType);
 				if(projectOrgId != null) {
 					commonDao.saveScheduleJobLog(params, jobType, "Project org created successfully " + projectOrgId);
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);

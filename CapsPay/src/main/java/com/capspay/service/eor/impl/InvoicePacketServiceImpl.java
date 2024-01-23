@@ -212,6 +212,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 				//Create Org structure on FMS
+				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
+				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completed");
+				/*
 				if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationId() == 0) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
@@ -227,7 +231,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
 				}
-				
+				*/
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
 				File costCodeResultFile = null;
@@ -631,6 +635,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetails.setFileExtn("xls");
 			fileDetails.setDestinationSourceId(null);
 			
+			commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);
+			fileDetails = createOrgServiceV2.createOrg(fileDetails,authResponse);
+			commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completedfor batch "+batchId);
+			/*
 			if(fileDetails.getProjectOrganizationId() == null || fileDetails.getProjectOrganizationId() == 0) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);
 				fileDetails = createOrgServiceV2.createOrg(fileDetails,authResponse);
@@ -646,6 +654,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			//	createOrgServiceV2.updateOrganization(fileDetails.getProjectName(), fileDetails.getToken(), fileDetails.getProjectId(), fileDetails.getProjectOrganizationId(),fileDetails.getInvoiceGroupId());
 			}
+			*/
 			
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");
 					

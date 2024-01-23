@@ -53,6 +53,9 @@ public class AutomateUploadPrintedCheckService {
 	@Autowired	
 	EorDao eorDao;
 	
+	@Autowired
+	CreateOrgServiceV2 createOrgServiceV2;
+	
 	public void uploadOriginalChecksToFMS() {
 		
 		logger.info("AutomatePrintedCheckService -> uploadPrintedChecks");
@@ -115,11 +118,13 @@ public class AutomateUploadPrintedCheckService {
 				fileDataVO.setClientOrganizationId(clientOrgId);
 			}*/
 			//Create Org structure on FMS for project
-			if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
+			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+			/*if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
+				
 				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,StringEscapeUtils.escapeHtml("PCHK"),"");
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
-			}
+			}*/
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, StringEscapeUtils.escapeHtml("printedCheckUpload"),StringEscapeUtils.escapeHtml("PCHK"),params);
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());

@@ -318,6 +318,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 
 			if (StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName)&& StringUtils.isNotEmpty(pasword)) {
 				// Create Org structure on FMS
+				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
+				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
+				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
+				/*
 				if (fileDetailsVo.getProjectOrganizationId() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
@@ -333,6 +337,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), URLEncoder.encode(fileDetailsVo.getToken()),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(), fileDetailsVo.getInvoiceGroupId());
 				}
+				*/
 				String regex = ".*[a-zA-Z].*";
 				if (!fileName.matches(regex)) {
 					throw new Exception("In valid File");

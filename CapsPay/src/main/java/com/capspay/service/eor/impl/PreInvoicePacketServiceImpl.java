@@ -215,6 +215,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					
 					if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 
+						fileDetailsVo =	createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+						/*
 					//Create Org structure on FMS
 					if(fileDetailsVo.getProjectOrganizationId() == null) {
 		//				logger.info("Creating Org structure on FMS");
@@ -230,6 +232,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 						createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 		//				createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),fileDetailsVo.getInvoiceGroupId());
 					}
+					*/
 
 					//If files not available on Capspay-directory then below process will re-generate them
 					if(reportFilesMap.keySet()!=null) {
