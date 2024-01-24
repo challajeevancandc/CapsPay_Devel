@@ -173,6 +173,7 @@ AS
                                                  END)
                       AND (@P_Is_Client_User = 0
                             OR Pb.is_internal_use = 0)
+		AND Pb.Batch_Status != 'Unclaimed'
   ORDER           BY
     Pb.Batch_id DESC Offset 0 Rows FETCH Next 1000 Rows ONLY
     

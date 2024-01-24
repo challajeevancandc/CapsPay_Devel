@@ -448,6 +448,7 @@
 		WHERE Batch_Description = #{batchDesc}
 		AND Project_Id = #{projectId}
 		AND Is_Deleted=0
+		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
     </select>
 
 	
