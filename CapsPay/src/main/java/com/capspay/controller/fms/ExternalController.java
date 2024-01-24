@@ -37,6 +37,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
+import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -3662,10 +3663,28 @@ public class ExternalController extends ErrorHandlingController {
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 			if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
-				eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-				return errorMessage = ApplicationConstants.Inactivating_DD;
+				List<OnboardingDirectDepositDetailsDto> eorEmployeeDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
+				if(!eorEmployeeDetails.isEmpty()) {
+					for (OnboardingDirectDepositDetailsDto onboardingDirectDepositDetailsDto : eorEmployeeDetails) {
+						EorEmployeeData eorEmployeeData = new EorEmployeeData();
+						eorEmployeeData = commonDao.getEntityById(EorEmployeeData.class, onboardingDirectDepositDetailsDto.getEorEmployeeId());
+						if(Pattern.matches("A|D|P", eorEmployeeData.getEmployeeStatus())) {
+							eorEmployeeData.setIsDirectDeposit(0);
+							eorEmployeeData.setSource(onBoardingDirectDepositDto.getSource());
+							eorEmployeeData.setLastPayrollInputId(payrollInput.getPayrollInputId());
+							eorEmployeeData.setUpdateCount(eorEmployeeData.getUpdateCount() + 1);
+							eorEmployeeData.setUpdateDatetime(new Date());
+							eorEmployeeData.setUpdateUser(onBoardingDirectDepositDto.getUpdateUser());
+							eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
+						}
+					}
+					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					return errorMessage = ApplicationConstants.Inactivating_DD;
+				}else {
+					batchDao.saveFileReviewLog(fileInputId, "DD Validation : Employee with SSN : "+errorMessage+" | SSN : "+ssn.substring(5,9)+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName()+" not found", batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					return errorMessage;
+				}				
 			}
 			errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
 			if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
@@ -3854,6 +3873,9 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			List<Map<String, Object>> getJobTitlesResponses = new ArrayList<Map<String, Object>>();
 			Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, unionLocalId);
+			if (CommonUtil.isNullOrEmpty(inputParams)) {
+						throw new Exception("No Job Titles found for this combination");
+					}
 			Integer clientId = inputParams.get("clientId");
 			Integer locationId = inputParams.get("locationId");
 			String contractType = inputParams.get("contractType") + "";
@@ -5830,8 +5852,8 @@ public class ExternalController extends ErrorHandlingController {
 
 			String rptName = submitReportService.getBatchEntryAuditReportName(projectId);
 			Map<String, Object> parameters = new HashMap<String, Object>();
-			parameters.put("pBatch_from", batchId);
-			parameters.put("pBatch_to", batchId);
+			parameters.put("pBatch_from", batchId.toString());
+			parameters.put("pBatch_to", batchId.toString());
 			parameters.put("pUserId", Long.valueOf(updateUser).longValue());
 			parameters.put("pAggregateBy", "Timecard");
 			parameters.put("pRadioButton", "Contract Type");

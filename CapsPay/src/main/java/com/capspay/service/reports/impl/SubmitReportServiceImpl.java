@@ -682,6 +682,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
+			commonDao.saveAPILog("saveSubmitReportAuditRow","Saving Submit Reports", "ReportId:: "+auditRow.getReportId()+"  IsUserViewable::"+auditRow.isUserViewable()+" reportParams::"+auditRow.getReportParams()+" invoiceGroupId::"+auditRow.getInvoiceGroupId()+" batchId::"+auditRow.getBatchId() , "");
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 			logger.info("Report Audit Mergerd Sucessfully");
 			try {

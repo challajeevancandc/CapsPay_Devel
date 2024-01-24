@@ -98,10 +98,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
 				tcReviewBtn.show();
-			}
-			if(record[0].enableTCReviewLog != 1 && record[0].enableUploadButton == 0){
-				uploadBtn.disable();
-			}
+				if(record[0].enableUploadButton == 0){
+					uploadBtn.disable();
+				}
+			}else if(record[0].enableUploadButton == 0 && record[0].enableTCReviewLog == 1) {
+					uploadBtn.disable();
+				}
 			Helper.setCurrentBatchData(record[0]);
 			Helper.setBatchId(record[0].batchId);
 		}

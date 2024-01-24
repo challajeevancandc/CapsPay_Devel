@@ -41,6 +41,9 @@ public class ExternalAppProperties {
 	@Column(name = "Update_Count")
 	Integer updateCount;
 
+	@Column(name = "User_Id")
+	Integer userId;
+
 	public Integer getExternalAppID() {
 		return externalAppID;
 	}
@@ -111,6 +114,13 @@ public class ExternalAppProperties {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+	public Integer getUserId() {
+		return userId;
+	}
+
+	public void setUserId(Integer userId) {
+		this.userId = userId;
 	}
 	
 }

@@ -329,7 +329,7 @@ AS
                                                        AND COALESCE(sched.is_deleted, 0) = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                AND COALESCE(un_cont.is_deleted, 0) = 0
-          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tch.union_local_id,un_cont.union_local_id)
                                                        AND COALESCE(un.is_deleted, 0) = 0
           LEFT OUTER JOIN Capspay.Su_Location tch_loc ON tch_loc.location_id = Tch.location_id
                                                          AND COALESCE(tch_loc.is_deleted, 0) = 0
@@ -735,7 +735,7 @@ SELECT          DISTINCT
                                                        AND COALESCE(sched.is_deleted, 0) = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                AND COALESCE(un_cont.is_deleted, 0) = 0
-          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(un_cont.union_local_id,tch.union_local_id)
+          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tch.union_local_id,un_cont.union_local_id)
                                                        AND COALESCE(un.is_deleted, 0) = 0
           LEFT OUTER JOIN Capspay.Su_Location tch_loc ON tch_loc.location_id = Tch.location_id
                                                          AND COALESCE(tch_loc.is_deleted, 0) = 0

@@ -10,7 +10,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
-----CapsPay.usp_process_payroll_validation_timecards 39009,1531464,null
+----CapsPay.usp_process_payroll_validation_timecards 53576,1531464,null
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 39009,
 --        @P_Batch_Id BIGINT = 1531311,
@@ -65,8 +65,8 @@ BEGIN
         occupationCode VARCHAR(250),
         jobtitle VARCHAR(500),
         negotiationRate DECIMAL(32, 6),
-        unionId VARCHAR(50),
-        unionLocalId VARCHAR(50),
+        unionId VARCHAR(25),
+        unionLocalId INT,
         timecardDetailsGridDate VARCHAR(50),
         isValidationFailed BIT NOT NULL
             DEFAULT ((0)),
@@ -88,10 +88,10 @@ BEGIN
         meal2TimeIn DECIMAL(4, 2) NULL,
         tk1value VARCHAR(15),
         workStatus VARCHAR(30),
-        unPaidTravelHoursFrom VARCHAR(50),
-        unPaidTravelHoursTo VARCHAR(50),
-        workZone VARCHAR(30),
-        travelHours VARCHAR(50)
+        unPaidTravelHoursFrom DECIMAL(9, 2),
+        unPaidTravelHoursTo DECIMAL(9, 2),
+        workZone VARCHAR(20),
+        travelHours DECIMAL(9, 2)
     );
 
     INSERT INTO #timecard_details_gross
@@ -193,15 +193,15 @@ BEGIN
         OPENJSON(timecards)
         WITH
         (
-            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+            timecardHeaderId BIGINT '$.timecardHeaderId',
             timecardTrackingId VARCHAR(100) '$.headerItemId',
             startOfWeek DATE '$.startOfWeek',
-            clientId VARCHAR(200) '$.clientId',
-            projectId VARCHAR(200) '$.projectId',
+            clientId BIGINT '$.clientId',
+            projectId BIGINT '$.projectId',
             employee NVARCHAR(MAX) '$.employee' AS JSON,
             timecardDetails NVARCHAR(MAX) '$.timecardDetails' AS JSON,
             projectLocationId VARCHAR(30) '$.projectLocationId',
-            rateUnit VARCHAR(3) '$.rateUnit',
+            rateUnit VARCHAR(5) '$.rateUnit',
             occupation NVARCHAR(MAX) '$.occupation' AS JSON,
             [union] NVARCHAR(MAX) '$.union' AS JSON,
             dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON,
@@ -211,7 +211,7 @@ BEGIN
         OPENJSON(employee)
         WITH
         (
-            eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
+            eorEmployeeId BIGINT '$.eorEmployeeId',
             ssn VARCHAR(20) '$.Code',
             firstName VARCHAR(200) '$.firstName',
             lastName VARCHAR(200) '$.lastName'
@@ -228,7 +228,7 @@ BEGIN
         WITH
         (
             unionId VARCHAR(50) '$.unionId',
-            unionLocalId VARCHAR(50) '$.unionLocalId'
+            unionLocalId INT '$.unionLocalId'
         )
         CROSS APPLY
         OPENJSON(occupation)
@@ -242,8 +242,8 @@ BEGIN
         WITH
         (
             timecardDayTrackingId VARCHAR(100) '$.lineItemId',
-            timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardDetailsGridDate VARCHAR(50) '$.gridDate',
+            timecardDetailsTimecardHeaderId BIGINT '$.timecardHeaderId',
+            timecardDetailsGridDate DATE '$.gridDate',
             timecardDetailsprojectLocationId INT '$.projectLocationId',
             timecardDetailsOccupation NVARCHAR(MAX) '$.occupation' AS JSON,
             timecardDetailsTimeIn DECIMAL(18, 2) '$.timeIn',
@@ -252,12 +252,12 @@ BEGIN
             timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
             timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
             timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
-            tk1value VARCHAR(50) '$.tk1Value',
-            workStatus VARCHAR(100) '$.workStatus',
-            unPaidTravelHoursFrom VARCHAR(50) '$.unPaidTravelHoursFrom',
-            unPaidTravelHoursTo VARCHAR(50) '$.unPaidTravelHoursTo',
-            workZone VARCHAR(10) '$.workZone',
-            travelHours VARCHAR(50) '$.travelHours'
+            tk1value VARCHAR(20) '$.tk1Value',
+            workStatus VARCHAR(30) '$.workStatus',
+            unPaidTravelHoursFrom  DECIMAL(18, 2) '$.unPaidTravelHoursFrom',
+            unPaidTravelHoursTo  DECIMAL(18, 2) '$.unPaidTravelHoursTo',
+            workZone VARCHAR(20) '$.workZone',
+            travelHours DECIMAL(9, 2) '$.travelHours'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
