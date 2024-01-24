@@ -72,6 +72,9 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	
 	@Column(name = "Percent_Amount")
 	private Integer percentAmount;
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -216,4 +219,14 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	public void setPercentAmount(Integer percentAmount) {
 		this.percentAmount = percentAmount;
 	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
+	
+	
 }

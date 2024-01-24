@@ -1121,6 +1121,16 @@ public class ExternalController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		PayrollInput payrollInput = new PayrollInput();
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			// PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));	
+			 payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser()+"");
+			 payrollInput.setPayrollInputType("EorEmployeeDD");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+			Long lastPayrollInputId = payrollInput.getPayrollInputId();
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -1135,11 +1145,19 @@ public class ExternalController extends ErrorHandlingController {
 						break;
 						}
 					}
+				eorEmployeeDirectDepositDto.forEach(lastPayrollInput->lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
+				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDirectDepositDto));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				errorMessage = "Direct Deposit information updated successfully";
 			}
 			return errorMessage;
 		} catch (Exception e) {
+			//payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
 			throw e;
 		}
 	}
