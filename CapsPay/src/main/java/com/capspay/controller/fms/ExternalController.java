@@ -5849,8 +5849,8 @@ public class ExternalController extends ErrorHandlingController {
 
 			String rptName = submitReportService.getBatchEntryAuditReportName(projectId);
 			Map<String, Object> parameters = new HashMap<String, Object>();
-			parameters.put("pBatch_from", batchId);
-			parameters.put("pBatch_to", batchId);
+			parameters.put("pBatch_from", batchId.toString());
+			parameters.put("pBatch_to", batchId.toString());
 			parameters.put("pUserId", Long.valueOf(updateUser).longValue());
 			parameters.put("pAggregateBy", "Timecard");
 			parameters.put("pRadioButton", "Contract Type");
