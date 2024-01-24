@@ -3873,6 +3873,9 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			List<Map<String, Object>> getJobTitlesResponses = new ArrayList<Map<String, Object>>();
 			Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, unionLocalId);
+			if (CommonUtil.isNullOrEmpty(inputParams)) {
+						throw new Exception("No Job Titles found for this combination");
+					}
 			Integer clientId = inputParams.get("clientId");
 			Integer locationId = inputParams.get("locationId");
 			String contractType = inputParams.get("contractType") + "";
