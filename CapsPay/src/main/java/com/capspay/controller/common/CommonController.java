@@ -228,6 +228,7 @@ public class CommonController extends ErrorHandlingController {
 			String appName=SourceUtil.getSourceByValue(appId);
 			String tokenName=SourceUtil.getSourceByValue(-1);
 			String resultToken="";
+			Integer userId=null;
 			Long propertyId= 0L;
 			Date expiryTime = null;
 			String redisToken ="";
@@ -247,6 +248,7 @@ public class CommonController extends ErrorHandlingController {
 			}
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
+				userId=externalAppProperties.getUserId();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
 				expiryTime= externalAppProperties.getExpiryDateTime();
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"resultToken from DB - "+resultToken, null);
@@ -289,6 +291,7 @@ public class CommonController extends ErrorHandlingController {
 					tokenDetails.setExternalAppID(appId);
 					tokenDetails.setExpiryDateTime(cal.getTime());
 			        tokenDetails.setRequestedBy(jobType);
+					tokenDetails.setUserId(authResponse.getUserId());
 			        ExternalAppProperties latestDetails =commonDao.getAuthToken(appName,appId);			        
 			        if(externalAppProperties != null) {
 			          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
@@ -324,11 +327,13 @@ public class CommonController extends ErrorHandlingController {
 			} else {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
 				authResponse.setAccessToken(resultToken);
+				authResponse.setUserId(userId);
 				return authResponse;
 			}
 			}else{
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"in appproperties redisToken - "+redisToken, null);
 				authResponse.setAccessToken(redisToken);
+				authResponse.setUserId(userId);
 				return authResponse;
 			}
 		}
