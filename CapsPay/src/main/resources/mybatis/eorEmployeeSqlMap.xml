@@ -744,6 +744,7 @@
 		WHERE     t0.taxactivationdate <= GETDATE()
 		          AND t0.taxterminationdate >= GETDATE()
 		          AND t0.stateabbrev = #{state}
+				  AND t0.is_deleted = 0
 		ORDER     BY
 		  t0.sortorder;]]>
   	</select>
