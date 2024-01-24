@@ -5145,37 +5145,41 @@ try {
 		 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST,headers = "Accept=application/json")
 			public @ResponseBody
 			List<Map<String,Object>> getJobTitlesByParams(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
-			 List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
-			 try {
-				 if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
-					 throw new Exception("Invalid request parameters");
-				 }
-				 Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, unionLocalId);
-				 Integer clientId = inputParams.get("clientId");
-				 Integer locationId = inputParams.get("locationId");
-				 String contractType = inputParams.get("contractType") + "";
-				 String unionId = inputParams.get("unionId") + "";
-				 List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
-				 timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
-				 if(timecardOccupationComboDto != null && timecardOccupationComboDto.size()>0) {
-					 timecardOccupationComboDto.stream().forEach(
-							 timecardOccupationComboDto1 -> {
-								 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
-								 jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
-								 jobTitleMap.put("occCode", timecardOccupationComboDto1.getOccupationCode());
-								 response.add(jobTitleMap);
-							 }
-					 );
-				 }
-
-			 } catch (Exception e) {
-				 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				 Map<String, Object> jobTitleMap = new HashMap<String, Object>();
-				 jobTitleMap.put("Message", "Invalid request parameters".equals(e.getMessage()) ? e.getMessage() : "Error while fetching job titles");
-				 response.add(jobTitleMap);
-			 }
-			 return response;
-		 }
+				Map<String, Object> response = new LinkedHashMap<String, Object>();
+				try {
+					if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
+						throw CommonUtil.invalidParams;
+					}
+					List<Map<String, Object>> getJobTitlesResponses = new ArrayList<Map<String, Object>>();
+					Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, unionLocalId);
+					Integer clientId = inputParams.get("clientId");
+					Integer locationId = inputParams.get("locationId");
+					String contractType = inputParams.get("contractType") + "";
+					String unionId = inputParams.get("unionId") + "";
+					List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
+					timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
+					if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
+						timecardOccupationComboDto.stream().forEach(
+								timecardOccupationComboDto1 -> {
+									Map<String, Object> jobTitleMap = new HashMap<String, Object>();
+									jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
+									jobTitleMap.put("occCode", timecardOccupationComboDto1.getOccupationCode());
+									getJobTitlesResponses.add(jobTitleMap);
+								}
+						);
+					}
+					if (getJobTitlesResponses.isEmpty()) {
+						throw new Exception("No Job Titles found for this combination");
+					}
+					response.put("isSuccess", 1);
+					response.put("jobTitles", getJobTitlesResponses);
+					response.put("message", "Job Titles retrieved successfully ");
+				} catch (Exception e) {
+					response.put("isSuccess", 0);
+					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+				}
+				return response;
+			}
 		 
 		 @RequestMapping(value = "/externalController/getHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 			public @ResponseBody List<HireLocationComboDto> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
