@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
@@ -64,6 +65,7 @@ import com.capspay.model.eor.EorEmployeeW4State;
  * 
  */
 @Repository
+@Transactional
 public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
     private static final Logger logger = LoggerFactory.getLogger(EorEmployeeDaoImpl.class);
