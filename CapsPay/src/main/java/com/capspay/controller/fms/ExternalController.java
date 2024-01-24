@@ -4298,45 +4298,59 @@ try {
 				return eorEmpMappingDataDto;
 		 	 }
 		 }
-		 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST,headers = "Accept=application/json")
+		 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST, headers = "Accept=application/json")
 			public @ResponseBody
-			List<TrackingKey> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
+			Map<String, Object> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
+				Map<String, Object> response = new LinkedHashMap<String, Object>();
 				TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
-				List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
+				List<TrackingKey> tklist = new ArrayList<TrackingKey>();
 				try {
-					if(CommonUtil.nullCheck(projectId)==0){
-						throw new Exception("Project Id cannot be null or empty");
+					if (CommonUtil.nullCheck(projectId) == 0) {
+						throw CommonUtil.invalidParams;
 					}
 					trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
-					if(trackingKeyDetails == null) {
-						throw new Exception("No Tracking Key Details Found.");
+					if (trackingKeyDetails == null) {
+						throw new Exception("No Tracking Key Details found for this combination.");
 					}
-					if(!"".equals(trackingKeyDetails.getTk1().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk1());}
-					if(!"".equals(trackingKeyDetails.getTk2().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk2());}
-					if(!"".equals(trackingKeyDetails.getTk3().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk3());}
-					if(!"".equals(trackingKeyDetails.getTk4().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk4());}
-					if(!"".equals(trackingKeyDetails.getTk5().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk5());}
-					if(!"".equals(trackingKeyDetails.getTk6().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk6());}
-					if(!"".equals(trackingKeyDetails.getTk7().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk7());}
-					if(!"".equals(trackingKeyDetails.getTk8().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk8());}
-					if(!"".equals(trackingKeyDetails.getTk9().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk9());}
-					if(!"".equals(trackingKeyDetails.getTk10().getHeader())) {
-					tklist.add(trackingKeyDetails.getTk10());}
+					if (!"".equals(trackingKeyDetails.getTk1().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk1());
+					}
+					if (!"".equals(trackingKeyDetails.getTk2().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk2());
+					}
+					if (!"".equals(trackingKeyDetails.getTk3().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk3());
+					}
+					if (!"".equals(trackingKeyDetails.getTk4().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk4());
+					}
+					if (!"".equals(trackingKeyDetails.getTk5().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk5());
+					}
+					if (!"".equals(trackingKeyDetails.getTk6().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk6());
+					}
+					if (!"".equals(trackingKeyDetails.getTk7().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk7());
+					}
+					if (!"".equals(trackingKeyDetails.getTk8().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk8());
+					}
+					if (!"".equals(trackingKeyDetails.getTk9().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk9());
+					}
+					if (!"".equals(trackingKeyDetails.getTk10().getHeader())) {
+						tklist.add(trackingKeyDetails.getTk10());
+					}
+					response.put("isSuccess", 1);
+					response.put("trackingKeyDetails", tklist);
+					response.put("message", "Tracking Key Details retrieved successfully ");
 				} catch (Exception e) {
-					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-					throw e;
+					response.put("isSuccess", 0);
+					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 				}
-				return tklist;
-			}
+				return response;
+			}	
 
 		@RequestMapping(value = "/externalController/getWorkStatusByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody Map<String, Object> getWorkStatusByParams(@RequestBody Map<String, Object> workStatus)throws Exception {
@@ -5142,9 +5156,9 @@ try {
 			 }
 		 }
 		 
-		 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST,headers = "Accept=application/json")
+		 @RequestMapping(value = "/fmsController/getJobTitlesByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 			public @ResponseBody
-			List<Map<String,Object>> getJobTitlesByParams(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
+			Map<String, Object> getJobTitlesByParams(Integer projectId, Integer projectLocationId, Integer unionLocalId) throws Exception {
 				Map<String, Object> response = new LinkedHashMap<String, Object>();
 				try {
 					if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0) {
