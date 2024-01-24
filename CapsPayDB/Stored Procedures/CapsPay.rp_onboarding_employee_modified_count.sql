@@ -300,6 +300,8 @@ BEGIN
                        'Y'
                END AS isSkipped,
                CASE
+			   WHEN emp.isSkipped=1 THEN 
+				'N'
                    WHEN eorEmployeeId IS NULL THEN
                        'Y'
                    WHEN eorEmployeeId IS NULL
@@ -394,7 +396,10 @@ BEGIN
             WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0
         ) a;
 
-		  SELECT @totalOnboardedEmployees = ISNULL(@newEmployee,0) + ISNULL(@updatedEmployee,0)
+		SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
+        FROM #emp_list
+		WHERE fileType IN ('I9','W4');
+
 
         SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
                ISNULL(@newEmployee,0) AS newEmployee,

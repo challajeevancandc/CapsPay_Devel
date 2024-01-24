@@ -41,7 +41,7 @@
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Onboarded List of Employees]]></text>
+				<text><![CDATA[List of Employees]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="cc94cc10-f8aa-4e8e-b861-fec9d7ddf9eb" x="412" y="0" width="65" height="20"/>
