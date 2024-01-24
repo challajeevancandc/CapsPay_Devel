@@ -749,6 +749,6 @@ FROM #tempsickhours t
            AND em.Is_Deleted = 0
 WHERE (
           sp.Total_Worked_Hours != t.totalWorkedHours
-          OR sp.Total_Sick_Time_Availble != t.modifiedAccruedHours
+          OR sp.Total_Sick_Time_Availble != t.totalAccruedHours
           OR sp.Total_Sick_Time_Taken != t.totalSickTakenHours
       );
