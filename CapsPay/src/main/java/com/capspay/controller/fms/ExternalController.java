@@ -4691,30 +4691,35 @@ try {
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 			 return draftEmployeeResponse;
 		 }
-		 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
-		    @ResponseBody
-			public List<Map<String, Object>> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+		
+		 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST, headers = "Accept=application/json")
+			@ResponseBody
+			public Map<String, Object> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+				Map<String, Object> response = new LinkedHashMap<String, Object>();
 				try {
-					searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
-					if(CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId())==0){
+					searchProjectEmployeeDto = encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
+					if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
 						throw CommonUtil.invalidParams;
 					}
-					if("".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))){
-						throw CommonUtil.invalidParams;
+					if (searchProjectEmployeeDto.getSsn().length() < 4) {
+						throw new Exception("Invalid ssn");
 					}
-					if(searchProjectEmployeeDto.getSsn().length()<4){
-						throw CommonUtil.invalidParams;
-					}
-					if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
+					if (CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId()) == 0) {
 						searchProjectEmployeeDto.setProjectId(null);
 					}
 					List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
-					return projectEmpolyeeSerach;
+					if (projectEmpolyeeSerach.isEmpty()) {
+						throw new Exception("No Project Employee found for this combination.");
+					}
+					response.put("isSuccess", 1);
+					response.put("projectEmpolyeeList", projectEmpolyeeSerach);
+					response.put("message", "Project Empolyee List retrieved successfully ");
+
 				} catch (Exception e) {
-					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-					throw e;
+					response.put("isSuccess", 0);
+					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 				}
-				
+				return response;
 			}
 		 
 		 @RequestMapping(value = "/fmsController/moveTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
