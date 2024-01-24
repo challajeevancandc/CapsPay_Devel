@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.Map.Entry;
 
 import org.slf4j.Logger;
@@ -16,7 +15,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.BankAccountDao;
 import com.capspay.dao.eor.DirectDepositAutomationDao;
 import com.capspay.dao.eor.EorDao;
@@ -26,7 +24,6 @@ import com.capspay.dto.eor.EorDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
 @Component("automateDDService")
@@ -51,26 +48,20 @@ public class AutomateDDService {
 	@Autowired
 	Environment environment;
 	
-	@Autowired
-	CommonDao commonDao;
-	
 	public void processDirectDepositGeneration() {
-		String param = "";
-		String jobType = "Direct Deposit";
 		try {
-			
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			commonDao.saveScheduleJobLog(param, jobType, "Entry into process DirectDepositGeneration scheduleStatus " + scheduleStatus + new Date().toString());
+			logger.info("Entry into processDirectDepositGeneration scheduleStatus " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				commonDao.saveScheduleJobLog(param, jobType, "Started process for automate DD " + new Date().toString());
+				logger.info("Started process for automate DD " + new Date().toString());
+				
 				List<EorDto> eorList = eorDao.getEorList();
 				for (EorDto eorDto : eorList) {
 					//Reading Bank Account List For Combo
-					param = eorDto.getEorId()+"";
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					commonDao.saveScheduleJobLog(param, jobType, "Bank account list size  : " + bankAccountList.size());
+					logger.info("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<DirectDepositAutomationDto> updatedDirectDepositAutomationList = new ArrayList<DirectDepositAutomationDto>();
@@ -83,26 +74,24 @@ public class AutomateDDService {
 								}
 							}
 							if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
-								commonDao.saveScheduleJobLog(param, jobType, "Data dd generation  found " + directDepositAutomationList.size());
+								logger.info("Data dd generation  found " + directDepositAutomationList.size());
 								this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
 							} else {
-								commonDao.saveScheduleJobLog(param, jobType,"Data dd generation not found " + directDepositAutomationList.size());
-
+								logger.info("Data dd generation not found " + directDepositAutomationList.size());
 							}
+
 						}
 					} else {
-						commonDao.saveScheduleJobLog(param, jobType,"No Checks found to generate to DD");
-
+						logger.info("No Checks found to generate to DD");
 					}
 				}
 				
 			} else {
-				commonDao.saveScheduleJobLog(param, jobType,"No schedule");
+				logger.info("No schedule");
 			}
 			
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(param, jobType,"Error occurred processDirectDepositGeneration "+ "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-
+			logger.error("Error occurred processDirectDepositGeneration");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 
@@ -114,7 +103,6 @@ public class AutomateDDService {
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();
-		commonDao.saveScheduleJobLog(batchNumber+"", "Direct Deposit", "entry into generateDDFile");
 		bankId = directDepositData.get(0).getBankId();
 		directDepositData.get(0).setBatchNumber(batchNumber);
 		List<DirectDepositAutomationDto> updatedSplitList = null;
@@ -129,61 +117,31 @@ public class AutomateDDService {
 			splitMapByEffectiveDate.put(ddDto.getDdEffectiveDate(), updatedSplitList);
 
 		}
-		commonDao.saveScheduleJobLog(batchNumber+"", "Direct Deposit",("".equals(updatedSplitList.size()+"") ? "null" : updatedSplitList.size()+"" ));
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		int status = 0;
-		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {			
-			try {
-				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
-				if(directDepositAutomationDto != null && directDepositAutomationDto.getSize() != null) {
-					if( directDepositAutomationDto.getSize() != 0  ) {
-						Thread.sleep(2000);
-						commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
-							// update aa_bank
-							directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
-							// update ps_payment
-							 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
-						}else {
-							throw new Exception("File has no data");
-							}	
-						}else {
-							throw new Exception("Empty data returned");
-						}
-				}
-			catch(Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());        
-					String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
-	                String tempCcEmail = "";
-	                String subject = "";
-	                String message = "";
-	                Date date = new Date();
-	                ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-	                String serverEnvironment = resource.getString("serverEnvironment");
-	                String enivironment = "";
-	                if(!"PROD".equals(serverEnvironment)) {
-	                	enivironment = serverEnvironment;
-	                }
-	                if(e != null && "File has no data".equals(e.getMessage())) {
-		                subject = "Errored : Direct Deposit files generated with no data "+ enivironment +" "+format.format(date) ;
-		                message = "File "+ directDepositAutomationDto.getGeneratedFileName()+" has no data in it " ;
-	                }else {
-		                subject = "Errored : Direct Deposit file got errored "+ enivironment +" "+format.format(date) ;
-						message = "File "+( "".equals((directDepositAutomationDto != null && directDepositAutomationDto.getGeneratedFileName() != null ? directDepositAutomationDto.getGeneratedFileName() : "")) ?  "not generated." :  directDepositAutomationDto.getGeneratedFileName())+" Generation failed due to  " +("Empty data returned".equals((e != null ? e.getMessage() : "") ) ? "Empty data returned" : e );
-						}
-	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);      	
+		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
+			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+			Thread.sleep(2000);
+			if (directDepositAutomationDto != null) {
+				logger.info("update batch number for bank and sent to bank details in payment table. batchNumber: "+batchNumber+" bank id: "+bankId);
+				// update aa_bank
+				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+
+				// update ps_payment
+				 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
 			logger.info("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
-				 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-	                String serverEnvironment = resource.getString("serverEnvironment");
-	                String enivironment = "";
-	                if(!"PROD".equals(serverEnvironment)) {
-	                	enivironment = serverEnvironment;
-	                }
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
+				logger.info(message);
 				Date date  = new Date();
-				String subject = "Direct Deposit Files Generated ON - " + enivironment +" "+ format.format(date); 
+				String subject = "Direct Deposit Files Generated ON - " + format.format(date);
+				logger.info("Sending direct deposit files generated email with subject :"+subject);
 				emailService.sendEmail(email, ccEmail, subject, message);
+				
+			}
+			else {
+				logger.info("filename is : "+directDepositAutomationDto.getGeneratedFileName());
 			}
 		}
 		return directDepositAutomationDto;
@@ -200,4 +158,6 @@ public class AutomateDDService {
 		}
 		return directDepositDataList;
 	}
+
+
 }
