@@ -116,8 +116,8 @@ BEGIN
             timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
             timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
             startOfWeek DATE '$.startOfWeek',
-            clientId VARCHAR(200) '$.clientId',
-            projectId VARCHAR(200) '$.projectId',
+            clientId INT '$.clientId',
+            projectId INT '$.projectId',
             employee NVARCHAR(MAX) '$.employee' AS JSON,
             timecardDetails NVARCHAR(MAX) '$.timecardDetails' AS JSON
         )
@@ -134,10 +134,10 @@ BEGIN
         OPENJSON(timecardDetails)
         WITH
         (
-            timecardDetailsTimecardDayId INT '$.timecardDayId',
+            timecardDetailsTimecardDayId BIGINT '$.timecardDayId',
             timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
-            timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardDetailsGridDate VARCHAR(100) '$.gridDate'
+            timecardDetailsTimecardHeaderId BIGINT '$.timecardHeaderId',
+            timecardDetailsGridDate DATE '$.gridDate'
         );
 
 
@@ -168,14 +168,14 @@ BEGIN
         OPENJSON(timecards)
         WITH
         (
-            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+            timecardHeaderId BIGINT '$.timecardHeaderId',
             expenses NVARCHAR(MAX) '$.reimbursements' AS JSON
         )
         CROSS APPLY
         OPENJSON(expenses)
         WITH
         (
-            timecardExpenseId VARCHAR(100) '$.timecardExpenseId'
+            timecardExpenseId BIGINT '$.timecardExpenseId'
         );
 
 
