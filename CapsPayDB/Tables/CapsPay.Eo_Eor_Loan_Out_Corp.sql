@@ -2,7 +2,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 (
 [Eor_Loan_Out_Corp_Id] [int] NOT NULL IDENTITY(12437, 1) NOT FOR REPLICATION,
 [Eor_Id] [tinyint] NULL,
-[Corp_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Corp_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Fed_Id] [varchar] (11) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Addr_Line_1] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Addr_Line_2] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
