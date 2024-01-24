@@ -11,7 +11,6 @@
 	<bean id="basicCredentials"
 		class="com.amazonaws.auth.DefaultAWSCredentialsProviderChain" />
 
-
 	<bean id="ClientBuilder"
 		class="com.amazonaws.services.sqs.AmazonSQSClientBuilder"
 		factory-method="standard">
@@ -20,20 +19,12 @@
 	</bean>
 
 	<!-- JMS setup for backup -->
-
 	<bean id="snsSendMessage"
 		class="com.capspay.util.aws.SNSSendMessage">
 		<constructor-arg name="topicArn"
 			value="${SNS_TOPIC_ARN}" />
 		<constructor-arg name="region" value="${AWS_REGION}" />
 	</bean>
-
-    <bean id="amazonS3Client" class="com.amazonaws.services.s3.AmazonS3ClientBuilder" factory-method="standard">
-        <property name="region">
-            <value>${AWS_REGION}</value>
-        </property>
-        <property name="credentials" ref="basicCredentials"/>
-    </bean>
 
 	<bean id="consumerProcessService"
 		class="com.capspay.queue.rabbit.ConsumerProcessService" />

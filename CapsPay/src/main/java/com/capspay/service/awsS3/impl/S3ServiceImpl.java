@@ -1,14 +1,12 @@
 package com.capspay.service.awsS3.impl;
 
 import com.amazonaws.HttpMethod;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
-import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
-import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.awsS3.S3Service;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,17 +14,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.Files;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,8 +37,6 @@ public class S3ServiceImpl implements S3Service {
     Environment environment;
     @Autowired
     CommonDao commonDao;
-    @Autowired
-    AmazonS3ClientBuilder amazonS3ClientBuilder;
 
     public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
         Map<String, String> s3ResponseMap = null;
@@ -55,7 +49,10 @@ public class S3ServiceImpl implements S3Service {
                 targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
                 Path sourceFilePath = Paths.get(sourcePath);
                 logger.info("targetPath: " + targetPath);
-                AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
+                AmazonS3 amazonS3Client = AmazonS3ClientBuilder.standard()
+                        .withRegion(environment.getProperty("AWS_REGION"))
+                        .withCredentials(new DefaultAWSCredentialsProviderChain())
+                        .build();
                 // Upload the file to S3
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
@@ -65,7 +62,6 @@ public class S3ServiceImpl implements S3Service {
                         .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
                         .withStatus(BucketLifecycleConfiguration.ENABLED)
                         .withExpirationInDays(30);
-
                 BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
                 SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
                 amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);*/
@@ -84,18 +80,13 @@ public class S3ServiceImpl implements S3Service {
 
                URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
 
-                logger.info("presignedURL: " + presignedURL.toString());
-
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
                 s3ResponseMap.put("preSignedURL",presignedURL.toString());
                 s3ResponseMap.put("expTimeSeconds",String.valueOf(expTimeMillis/1000));
                 s3ResponseMap.put("errorMessage", "");
-
-
+                
                 Files.delete(sourceFilePath);
-                logger.info("Uploaded File Key: " + s3ResponseMap.get("fileKey"));
-                logger.info("S3 file upload = " + result.getETag());
             }
 
         } catch (AmazonS3Exception s3Exception) {
@@ -119,7 +110,10 @@ public class S3ServiceImpl implements S3Service {
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             if (fileKey != null && !fileKey.isEmpty()) {
-                AmazonS3 amazonS3Client = amazonS3ClientBuilder.build();
+                AmazonS3 amazonS3Client = AmazonS3ClientBuilder.standard()
+                        .withRegion(environment.getProperty("AWS_REGION"))
+                        .withCredentials(new DefaultAWSCredentialsProviderChain())
+                        .build();
 
                 // Download the file from S3
                 GetObjectRequest downloadRequest = null;
