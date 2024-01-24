@@ -91,7 +91,7 @@ public class CreateOrgServiceV2 {
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
 			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
-			  addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
+			//addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
 			  fileDataVO.setClientParentOrgId(clientParentOrgId);
 			//  LOGGER.info("Client parent org created successfully : " + clientParentOrgId);
 			  commonDao.saveScheduleJobLog(paramId, jobType, "Client parent org created successfully"+clientParentOrgId);
@@ -110,7 +110,7 @@ public class CreateOrgServiceV2 {
 			clientOrgId = createOrganization(fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
-				addUserInOrganization(clientOrgId, userId, token, paramId, jobType);//Duplicate user check not required ?
+			//addUserInOrganization(clientOrgId, userId, token, paramId, jobType);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 			//	LOGGER.info("Client org created successfully : " + clientOrgId);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Client org created successfully " + clientOrgId);
@@ -217,7 +217,7 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token, String paramId, String jobType) throws ClientProtocolException, IOException {
+/*	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token, String paramId, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		//LOGGER.info("adding user to project org");
@@ -237,7 +237,7 @@ public class CreateOrgServiceV2 {
 		//	LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
 			commonDao.saveScheduleJobLog(paramId, jobType, "Added User "+userId+" Successfully in FMS "+organizationUnitId);
 		} 
-	}	
+	}	*/
 
 	
 	private Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType)throws IOException {

@@ -708,7 +708,7 @@ public class CommonController extends ErrorHandlingController {
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
 			  commonDao.saveScheduleJobLog(params, jobType, "Client parent org created successfully"+clientParentOrgId);
 			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
-			  addUserInOrganization(params, jobType, clientParentOrgId, userId, token);//Duplicate usercheck not required ?
+		   // addUserInOrganization(params, jobType, clientParentOrgId, userId, token);//Duplicate usercheck not required ?
 			  fileDataVO.setClientParentOrgId(clientParentOrgId);			  
 			  }
 			 
@@ -727,7 +727,7 @@ public class CommonController extends ErrorHandlingController {
 				commonDao.saveScheduleJobLog(params, jobType, "Client org created successfully"+clientOrgId);
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				
-				addUserInOrganization(params, jobType,clientOrgId, userId, token);//Duplicate user check not required ?
+			//	addUserInOrganization(params, jobType,clientOrgId, userId, token);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 				
 				return clientOrgId;
@@ -755,7 +755,7 @@ public class CommonController extends ErrorHandlingController {
 		
 	}
 
-	private void addUserInOrganization(String params, String jobType, Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
+/*	private void addUserInOrganization(String params, String jobType, Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		commonDao.saveScheduleJobLog(params, jobType, "Adding user to project org");
@@ -769,7 +769,7 @@ public class CommonController extends ErrorHandlingController {
 			//logger.debug(organizationUnitId + " user  " +userId +" added Successfully ");
 			commonDao.saveScheduleJobLog(params, jobType, organizationUnitId + " user  " +userId +" added Successfully ");			
 		} 
-	}
+	}*/
 	public Integer updateMissingOrganizationdebugInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String params, String jobType)throws IOException {
 		commonDao.saveScheduleJobLog(params, jobType, "Updating Missing orgid on CapsPay  by FMS, externalId:"+externalId+" and displayName: "+displayName);
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(params, jobType, token, externalId);
