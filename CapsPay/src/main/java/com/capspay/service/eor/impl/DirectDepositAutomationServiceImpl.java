@@ -60,7 +60,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 
 	@Override
 	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
-		logger.info("DirectDepositAutomationServiceImpl -> getDirectDepositAutomationList bankId : "+ bankId);
+		logger.info("DirectDepositAutomationServiceImpl -> getDirectDepositAutomationList");
 		try {
 			StringBuilder filterParams = getFilterParams(filter);
 			List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankId, pageOffset, sortColumn, sortOrder, pageLimit, filterParams.toString(), eorId);
@@ -150,7 +150,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				
 				try {
 					sourceFileName = new File(directoryName, uniqueFileName);
-					bfw = new BufferedWriter(new FileWriter(sourceFileName.getCanonicalPath()));
+					bfw = new BufferedWriter(new FileWriter(sourceFileName));
 					Integer sequenceNumber = 1;
 					
 					BigDecimal sumOfCredits = BigDecimal.ZERO;
@@ -257,7 +257,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write("\r\n");
 					bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
 					isSuccess = true;
-				
 				} catch (IOException e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				} finally {
@@ -279,11 +278,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				}*/
 				
 				// TODO : Email communication to group
-			
 				if (isSuccess) {
-					Long bytes = sourceFileName.length();
-					directDepositAutomation.setSize(bytes);
-					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setCheckCount(directDepositData.size());
@@ -299,7 +294,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 
 	@Override
 	public int updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception {
-		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank ");
+		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank");
 		return directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
 	}
 
