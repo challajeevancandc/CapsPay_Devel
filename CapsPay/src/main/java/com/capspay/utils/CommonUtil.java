@@ -13,6 +13,7 @@ import java.time.Period;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -220,6 +221,10 @@ public class CommonUtil {
 	public static BigDecimal nullCheck(BigDecimal value) { 
 		String bigDecimal=value+""; 
 		return value = "null".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value.setScale(2); 
+	}
+	
+	public static boolean isNullOrEmpty(final Map<?, ?> m) {
+	    return m == null || m.isEmpty();
 	}
 	
 	public static StringBuilder getFilterParams(String filterParam) {
