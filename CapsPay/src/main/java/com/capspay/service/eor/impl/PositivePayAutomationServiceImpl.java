@@ -7,10 +7,8 @@ import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
 import static com.capspay.utils.ApplicationConstants.STR_ZERO;
 import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -19,7 +17,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.ResourceBundle;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -104,6 +101,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 	
 	@Override
 	public PositivePayAutomationFileDto generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayFileData) throws Exception {
+		logger.info("PositivePayAutomationServiceImpl -> generatePositivePayFile");
 		
 		PositivePayAutomationFileDto positivePayFileDto = new PositivePayAutomationFileDto();
 		List<PaymentRecordUpdateDto> paymentList = new ArrayList<PaymentRecordUpdateDto>();
@@ -163,12 +161,11 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO); 
 				
 				bfw.write(StringUtils.rightPad(positivePayFooterRecord, 316, EMPTY_STRING));
-					
+				
 				isSuccess = true;
 			} catch (IOException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;	
-			}finally {
+			} finally {
 				IOUtils.closeQuietly(bfw);
 			}
 			
@@ -185,13 +182,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}*/
-/*
- * BufferedReader reader = new BufferedReader(new FileReader(sourceFileName));
- * int lines = 0; if (reader.readLine() != null) { lines++; }
- * positivePayFileDto.setLineCountInFile(lines) ;
- */	
-			Long bytes = sourceFileName.length();
-			 positivePayFileDto.setSize(bytes);
+			
 			if (isSuccess) {
 				positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
 				positivePayFileDto.setGeneratedFileName(uniqueFileName);
