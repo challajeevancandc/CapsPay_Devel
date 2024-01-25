@@ -459,14 +459,23 @@ BEGIN
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0;
+
+			UPDATE emplist
+			SET emplist.isUpdate=1 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			WHERE EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
+
+			   UPDATE emplist
+			SET emplist.isUpdate=1 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0
+			WHERE  EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee_Payment hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0)
 			 
-			  UPDATE emp
-			  SET emp.isUpdate=1
-			  FROM hist.Eo_Eor_Employee_Payment payment 
-			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
-			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
-			  
-        SELECT DISTINCT emp.PayrollInputId,
+        SELECT DISTINCT emp.PayrollInputId,emp.eorEmployeeId,emp.isUpdate,
 			   emp.ssn  AS ssn,
                emp.lastName,
                emp.firstName,
@@ -568,12 +577,27 @@ BEGIN
         DECLARE @totalcount INT;
         DECLARE @DDskipped INT;
         DECLARE @DDreviewRequired INT;
-		 
-			  UPDATE emp
-			  SET emp.isUpdate=1
-			  FROM HIST.Eo_Eor_Employee_Payment payment 
-			  JOIN #emp_list emp ON payment.Eor_Employee_Id=emp.eorEmployeeId  
-			  AND payment.Last_Payroll_Input_Id=emp.PayrollInputId
+		 UPDATE t 
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id
+			 FROM #emp_list t
+			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0;
+			 
+			 UPDATE emplist
+			SET emplist.isUpdate=1 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			WHERE EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
+
+			   UPDATE emplist
+			SET emplist.isUpdate=1 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0
+			WHERE  EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee_Payment hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0)
 
 	   DROP TABLE IF EXISTS #tmp_isreview;
 	   SELECT DISTINCT
@@ -588,15 +612,16 @@ BEGIN
 	           ON pin.Batch_Id = pb.Batch_Id
 	   WHERE pin.Payroll_Input_Type = 'DD_BY_FORM'
 	         AND fi.Source_Id = @P_Batch_Id
-	         AND fi.Process_Type LIKE 'DD Completed%';
-	   
+			 ;
+	  
 	   SELECT @DDsuccessfully_ingested = COUNT(emp.isReviewRequired)
 	   FROM #emp_list emp
-	       JOIN #tmp_isreview treview
-	           ON SUBSTRING(emp.ssn, 6, 4) = treview.ssN
+	       --JOIN #tmp_isreview treview
+	       --    ON SUBSTRING(emp.ssn, 6, 4) = treview.ssN
 	   WHERE emp.isReviewRequired = 0
-	   AND fileType IN ('DD');
+	   AND fileType IN ('DD') AND emp.isSkipped=0 AND emp.isUpdate=1;
 		 
+
         SELECT @totalcount = COUNT(DISTINCT ssn)
         FROM #emp_list;
 
@@ -789,7 +814,7 @@ BEGIN
                    emp.firstName,
                    emp.ssn
             FROM #emp_list emp
-            WHERE (emp.eorEmployeeId IS NOT NULL AND isskipped = 0 ) OR emp.isUpdate=1
+            WHERE (emp.eorEmployeeId IS NOT NULL AND isskipped = 0 ) and emp.isUpdate=1
 			AND emp.fileType IN ('W9')
         ) a;
         SELECT DISTINCT @totalw9Employees AS totalOnboardedEmployees,
