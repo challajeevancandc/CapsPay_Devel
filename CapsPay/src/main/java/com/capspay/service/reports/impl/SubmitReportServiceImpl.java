@@ -888,7 +888,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				parameters.put("fileExt", "pdf");
 				if (auditRow != null) {
-					auditRow.setUserViewable(false);
+					auditRow.setUserViewable(true);
 					auditRow.setFileExt(parameters.get("fileExt"));
 				}
 			}else {
