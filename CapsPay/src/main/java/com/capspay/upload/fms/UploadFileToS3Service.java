@@ -99,7 +99,7 @@ public class UploadFileToS3Service {
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred in uploadStep1API : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred in uploadStep1API : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
@@ -238,7 +238,8 @@ public class UploadFileToS3Service {
 				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID: "+refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Failed to uploaded to FMS - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+			    throw new Exception("Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
 			}			
 		}
 		return null;

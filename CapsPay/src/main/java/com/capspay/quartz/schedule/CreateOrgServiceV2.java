@@ -83,8 +83,8 @@ public class CreateOrgServiceV2 {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
 			Integer clientParentOrgId  = null;
 			
-			//Create Client Organization
-			clientParentOrgId = createOrganization(fileDataVO.getClientParentOrgId(),null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, paramId, jobType);
+			//Create/update Client Organization
+			clientParentOrgId = createOrUpdateOrganization(fileDataVO.getClientParentOrgId(),null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, paramId, jobType);
 		 
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
@@ -101,8 +101,8 @@ public class CreateOrgServiceV2 {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client");
 			Integer clientOrgId  = null;
 			
-			//Create Client Organization
-			clientOrgId = createOrganization(fileDataVO.getClientOrganizationId(),fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
+			//Create/update Client Organization
+			clientOrgId = createOrUpdateOrganization(fileDataVO.getClientOrganizationId(),fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
 
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
@@ -119,8 +119,8 @@ public class CreateOrgServiceV2 {
 			Integer projectOrgId = fileDataVO.getProjectOrganizationId();
 			
 			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
-				//Create Project Organization
-				projectOrgId = createOrganization(fileDataVO.getProjectOrganizationId(),fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, paramId, jobType);
+				//Create/update Project Organization
+				projectOrgId = createOrUpdateOrganization(fileDataVO.getProjectOrganizationId(),fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, paramId, jobType);
 				
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
@@ -146,7 +146,7 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
+	private  Integer createOrUpdateOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
@@ -160,36 +160,55 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
-			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId+" and ID :"+id);
+			commonDao.saveScheduleJobLog(paramId, jobType, "create/update org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId+" and ID :"+id);
 			input = new StringEntity("{\"id\":" + id + " , \"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8");  
 		} else {
-			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and ID :"+id+" when parent is null");
+			commonDao.saveScheduleJobLog(paramId, jobType, "create/update org for displayName: "+displayName+" and externalId: "+externalId+" and ID :"+id+" when parent is null");
 			input = new StringEntity("{\"id\":" + id + " ,\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
 		}
-		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+String.valueOf(input)+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
-		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization : Create org call to FMS");
+		if(CommonUtil.nullCheck(id)==0) {
+			commonDao.saveScheduleJobLog(paramId, jobType, "Create org call to FMS for externalId: "+externalId);
+		}else {
+			commonDao.saveScheduleJobLog(paramId, jobType, "Update org call to FMS for externalId: "+externalId);
+		}		
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		commonDao.saveScheduleJobLog(paramId, jobType, "createOrganization Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode());
+		if(CommonUtil.nullCheck(id)==0) {
+		  commonDao.saveScheduleJobLog(paramId, jobType, "Create Organization for externalId "+externalId+" Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode());
+		}else {
+		  commonDao.saveScheduleJobLog(paramId, jobType, "Update Organization for externalId "+externalId+" Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode());	
+		}
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
-			commonDao.saveScheduleJobLog(paramId, jobType, "OrgId created Successfully by FMS :"+createOrgResponse.getId());
+			if(CommonUtil.nullCheck(id)==0) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId created Successfully for externalId "+externalId+" by FMS :"+createOrgResponse.getId());
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId updated Successfully for externalId "+externalId+" by FMS :"+createOrgResponse.getId());
+			}
 			return createOrgResponse.getId();
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			commonDao.saveScheduleJobLog(paramId, jobType, "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+			if(CommonUtil.nullCheck(id)==0) {
+			  commonDao.saveScheduleJobLog(paramId, jobType, "error in OrgId creation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+			}else{
+			  commonDao.saveScheduleJobLog(paramId, jobType, "error in OrgId updation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase());	
+			}
 			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
 			/*
 			 * && responseVO.getError().getMessage().contains(ApplicationConstants.
 			 * FMS_DUPLICATE_OR_ERROR)
 			 */) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Error in creating orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
+				if(CommonUtil.nullCheck(id)==0) {					
+				  commonDao.saveScheduleJobLog(paramId, jobType, "Error in creating orgid for externalId "+externalId+" on CapsPay  by FMS :"+responseVO.getError().getMessage());
+				}else {
+				  commonDao.saveScheduleJobLog(paramId, jobType, "Error in updating orgid for externalId "+externalId+" on CapsPay  by FMS :"+responseVO.getError().getMessage());
+				}
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName,paramId,jobType); // -1 implementation ?
 			}

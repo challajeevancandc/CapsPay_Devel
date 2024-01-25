@@ -415,7 +415,7 @@ public class CommonController extends ErrorHandlingController {
 			return headers;
 		}
 
-	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
+	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) throws Exception {
 			try {
 				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
@@ -433,14 +433,14 @@ public class CommonController extends ErrorHandlingController {
 					if(status == 200 ) {
 						return true;
 					} else {
-						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 :"+response.getStatusLine().getReasonPhrase());
-						return false;
+						commonDao.saveScheduleJobLog(params,jobType, "unable to upload File to S3 due to:"+response.getStatusLine().getReasonPhrase());
+						throw new Exception("unable to upload File to S3 due to:"+response.getStatusLine().getReasonPhrase());
 					}
 				} 
 
 			} catch (Exception e) {
 				commonDao.saveScheduleJobLog(params,jobType, "Error in upload File to S3 :"+e.getMessage());
-				return false;
+				throw e;
 			} 
 			return false;
 		}

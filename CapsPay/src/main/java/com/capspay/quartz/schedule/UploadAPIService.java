@@ -494,6 +494,7 @@ public class UploadAPIService {
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		String url="";
+		try {
 		if((fileDataVO.getIsInvoiceReport()!=null && fileDataVO.getIsInvoiceReport()) ||  fileDataVO.isStudioPlusRequest()) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL;
 		}else {
@@ -533,6 +534,10 @@ public class UploadAPIService {
 				throw new Exception("Upload failed from FMS");
 			}
 
+		}
+		}catch(Exception e){
+			commonDao.saveScheduleJobLog(paramId, jobType, e.getMessage());
+			throw e;
 		}
 		return null;
 	}
