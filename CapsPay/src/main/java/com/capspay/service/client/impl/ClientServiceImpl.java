@@ -197,6 +197,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
+			Integer clientParentId = client.getClientParentId();
 			BeanUtils.copyProperties(clientDto, client);
 
 			//Save/Update
@@ -269,6 +270,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			
 			client.setUpdateDatetime(new Date());
+			if(client != null && client.getClientId() != null){
+				if(clientParentId != client.getClientParentId()){
+					client.setParentClientOrgId(null);
+				}
+			}
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());
