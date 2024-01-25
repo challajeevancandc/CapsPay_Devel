@@ -301,18 +301,8 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
 			
 			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
-		/*	//Create Org structure on FMS for client
-			if(fileDataVO.getClientOrganizationId() == null) {
-
-				fileDataVO.setClientOrganizationId(clientOrgId);
-			}
-			//Create Org structure on FMS for project
-			if(fileDataVO.getProjectOrganizationId() == null) {
-				Integer projectOrgId  = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
-				fileDataVO.setProjectOrganizationId(projectOrgId);
-				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
-			}
-			*/
+			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
+		
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);

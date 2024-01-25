@@ -321,23 +321,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-				/*
-				if (fileDetailsVo.getProjectOrganizationId() == null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
-					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
-					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-				}
-				if (projectInfoVO.getClientOrgId() != null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"Update Client Org in FMS");
-					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), URLEncoder.encode(fileDetailsVo.getToken()),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(), fileDetailsVo.getInvoiceGroupId());
-				}
-				if (projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
-					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-			//		createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), URLEncoder.encode(fileDetailsVo.getToken()),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(), fileDetailsVo.getInvoiceGroupId());
-				}
-				*/
+
 				String regex = ".*[a-zA-Z].*";
 				if (!fileName.matches(regex)) {
 					throw new Exception("In valid File");

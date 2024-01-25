@@ -79,7 +79,7 @@ public class CreateOrgServiceV2 {
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 
-		if(CommonUtil.nullCheck(fileDataVO.getClientParentOrgId())!=0) {
+		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0) {
 			if(CommonUtil.nullCheck(fileDataVO.getClientParentOrgId())==0) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent "+fileDataVO.getClientParentId());
 			}else {
@@ -94,7 +94,7 @@ public class CreateOrgServiceV2 {
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
 			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
-			  addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
+		   // addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
 			  fileDataVO.setClientParentOrgId(clientParentOrgId);
 			  if(CommonUtil.nullCheck(fileDataVO.getClientParentOrgId())==0) {
 			   commonDao.saveScheduleJobLog(paramId, jobType, "Org for clientParent "+fileDataVO.getClientParentId()+" org created successfully "+clientParentOrgId);
@@ -116,7 +116,7 @@ public class CreateOrgServiceV2 {
 
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
-				addUserInOrganization(clientOrgId, userId, token, paramId, jobType);//Duplicate user check not required ?
+			//	addUserInOrganization(clientOrgId, userId, token, paramId, jobType);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 				if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())==0) {
 				 commonDao.saveScheduleJobLog(paramId, jobType, "Org for client "+fileDataVO.getClientId()+" created successfully " + clientOrgId);
@@ -135,7 +135,7 @@ public class CreateOrgServiceV2 {
             }			
 			Integer projectOrgId = fileDataVO.getProjectOrganizationId();
 			
-			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
+			if(fileDataVO.getClientOrganizationId() != null) {
 				//Create/update Project Organization
 				projectOrgId = createOrUpdateOrganization(fileDataVO.getProjectOrganizationId(),fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false, paramId, jobType);
 				
@@ -250,7 +250,7 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token, String paramId, String jobType) throws ClientProtocolException, IOException {
+/*	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token, String paramId, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		commonDao.saveScheduleJobLog(paramId, jobType, "Adding user "+userId+" to org"+organizationUnitId); 
@@ -266,7 +266,7 @@ public class CreateOrgServiceV2 {
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Added User "+userId+" Successfully in FMS "+organizationUnitId);
 		} 
-	}	
+	}	*/
 	
 	private Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType)throws IOException {
 		commonDao.saveScheduleJobLog(paramId, jobType, "Updating Missing orgid on CapsPay  by FMS, externalId:"+externalId+" and displayName: "+displayName);

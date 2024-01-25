@@ -874,8 +874,7 @@
 		SELECT  Property_Value AS propertyValue, External_App_Property_Id AS externalAppPropertyId,
 		External_App_Name AS externalAppName, Property_Name AS propertyName,
 		External_App_ID AS externalAppID, Requested_By AS requestedBy,
-		Expiry_Date_Time AS expiryDateTime, ISNULL(Update_Count,0) AS updateCount,
-		User_Id AS userId
+		Expiry_Date_Time AS expiryDateTime, ISNULL(Update_Count,0) AS updateCount
 		FROM CapsPay.External_App_Properties WITH(NOLOCK)
 		WHERE External_App_Name =#{appName}
 		AND	External_App_Id =#{appId}

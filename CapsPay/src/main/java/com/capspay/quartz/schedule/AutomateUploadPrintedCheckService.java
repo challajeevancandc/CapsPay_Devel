@@ -112,19 +112,11 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setClientParentName(invcDtls.getParentClientName());			
 
 			fileDataVO.setToken(token);
-			/*//Create Org structure on FMS for client
-			if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) == 0) {
-				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
-				fileDataVO.setClientOrganizationId(clientOrgId);
-			}*/
+			
 			//Create Org structure on FMS for project
 			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
-			/*if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
-				
-				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,StringEscapeUtils.escapeHtml("PCHK"),"");
-				fileDataVO.setProjectOrganizationId(projectOrgId);
-				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
-			}*/
+			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
+			
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, StringEscapeUtils.escapeHtml("printedCheckUpload"),StringEscapeUtils.escapeHtml("PCHK"),params);
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
