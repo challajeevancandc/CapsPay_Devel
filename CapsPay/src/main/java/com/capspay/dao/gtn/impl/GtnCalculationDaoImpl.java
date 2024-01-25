@@ -688,7 +688,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	@Override
 	public SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow) {
-		commonDao.saveAPILog("saveSubmitReportAuditRow","Saving Submit Reports", "ReportId:: "+auditRow.getReportId()+"  IsUserViewable::"+auditRow.isUserViewable()+" reportParams::"+auditRow.getReportParams()+" invoiceGroupId::"+auditRow.getInvoiceGroupId()+" batchId::"+auditRow.getBatchId() , "");
+		commonDao.saveAPILog("saveSubmitReportAuditRow","GtnCalculationDaoImpl -> saveSubmitReportAuditRow ", ""+auditRow , "");
 		auditRow = entityManager.merge(auditRow);
 		entityManager.flush();
 		return auditRow;

@@ -1220,7 +1220,8 @@ import com.symmetry.ste.FederalFilingStatus;
 		}
 		logger.info("report is going to save submit ");
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
-		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+			commonDao.saveAPILog("saveSubmitReportAuditRow","GtnCalculationServiceImpl -> saveSubmitReportAuditRow", ""+reportAudit , "");
+			auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		logger.info("report is going to set the value ");
 		}
 		catch (Exception e) {

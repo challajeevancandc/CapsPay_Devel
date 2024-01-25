@@ -281,5 +281,35 @@ public class SubmitReportAudit implements Serializable {
 	public void setError(boolean isError) {
 		this.isError = isError;
 	}
+
+	@Override
+	public String toString() {
+		return "SubmitReportAudit{" +
+				"reportAuditId=" + reportAuditId +
+				", fileName='" + fileName + '\'' +
+				", fileExt='" + fileExt + '\'' +
+				", reportId=" + reportId +
+				", reportNameId='" + reportNameId + '\'' +
+				", securityUserId=" + securityUserId +
+				", eorId=" + eorId +
+				", invoiceGroupId=" + invoiceGroupId +
+				", reportParams='" + reportParams + '\'' +
+				", createdOn=" + createdOn +
+				", reportCompleteDatetime=" + reportCompleteDatetime +
+				", buildElapTime=" + buildElapTime +
+				", reportSubmitType='" + reportSubmitType + '\'' +
+				", isCrystal=" + isCrystal +
+				", isPdfOnly=" + isPdfOnly +
+				", isUserViewable=" + isUserViewable +
+				", viewedDatetime=" + viewedDatetime +
+				", viewerId=" + viewerId +
+				", viewedCount=" + viewedCount +
+				", removeDatetime=" + removeDatetime +
+				", reportGroupId=" + reportGroupId +
+				", projectId=" + projectId +
+				", batchId=" + batchId +
+				", isError=" + isError +
+				'}';
+	}
 	
 }
