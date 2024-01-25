@@ -2397,8 +2397,9 @@ public class ExternalController extends ErrorHandlingController {
 					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: |"+errorMessage+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 					eorEmployeeDataDto.setEmployeeStatus("P");	
 				}
-				 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-				 batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+				eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
+				eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+				batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 			 } catch (Exception e) {
 				// TODO: handle exception
 				String errorMessage = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
@@ -4661,7 +4662,8 @@ public class ExternalController extends ErrorHandlingController {
 						String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
 						if(!emptyString.equals(errorMessage)) {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| "+errorMessage+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-						}						
+						}
+						eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
 						eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						batchDao.saveFileReviewLog(fileInputId, "W9 Update Completed:"+" | "+"SSN : "+w9FormData.getSsn().substring(5, 9)+" | "+"LastName : "+w9FormData.getLastName()+" | "+"FirstName : "+w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 					} catch (Exception e) {
