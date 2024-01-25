@@ -4046,6 +4046,10 @@ public class ExternalController extends ErrorHandlingController {
 				payrollInput.setPayrollInputType("SaveTimecard");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
+				if(!SourceUtil.checkSource(timecardCreationDto.getSource())) {
+					throw new Exception("Given source is not valid");
+
+				}
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,timecardCreationDto.getUpdateUser());
 				timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
@@ -4055,7 +4059,7 @@ public class ExternalController extends ErrorHandlingController {
 			} catch (Exception e) {
 				Map<String,Object> timecardResponse = new HashMap<String,Object>();
 				timecardResponse.put("isSuccess", 0);
-				timecardResponse.put("message", "Timecard creation failed");
+				timecardResponse.put("message", "Timecard creation failed due to "+e.getMessage());
 				responses.add(timecardResponse);
 				payrollInput.setException(e.getMessage());
 			}
