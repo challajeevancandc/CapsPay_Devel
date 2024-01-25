@@ -644,14 +644,34 @@ BEGIN
     END;
 	IF (@P_Output_Id = 1 AND @P_Employee_Type = 2)
     BEGIN
-			  UPDATE emplist
+			 	UPDATE emplist
 			  SET emplist.isUpdate=1
-			  FROM CapsPay.Eo_Eor_Employee emp
-			JOIN HIST.Eo_Eor_Loan_Out_Corp loan 
-			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
-			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
-			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
-			  WHERE emp.Is_Deleted=0
+			  FROM #emp_list emplist
+			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   WHERE EXISTS
+			   (
+			   SELECT 1 FROM HIST.Eo_Eor_Loan_Out_Corp hcorp 
+			   WHERE hcorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND hcorp.Is_Deleted=0
+			   );
+
+			   UPDATE emplist
+			  SET emplist.isUpdate=1
+			  FROM #emp_list emplist
+			   JOIN HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   WHERE EXISTS
+			   (
+			   SELECT 1 FROM CapsPay.Eo_Eor_Loan_Out_Corp ccorp 
+			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
+			   );
+
+			   SELECT * FROM #emp_list emplist
+			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   WHERE EXISTS
+			   (
+			   SELECT 1 FROM HIST.Eo_Eor_Loan_Out_Corp hcorp 
+			   WHERE hcorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND hcorp.Is_Deleted=0
+			   );
+
 	SELECT DISTINCT
 			   ssn AS ssn,
                UPPER(lastName) AS lastName,
@@ -785,12 +805,24 @@ BEGIN
 
 		UPDATE emplist
 			  SET emplist.isUpdate=1
-			  FROM CapsPay.Eo_Eor_Employee emp
-			JOIN HIST.Eo_Eor_Loan_Out_Corp loan 
-			 ON loan.Eor_Loan_Out_Corp_Id=emp.Eor_Loan_Out_Corp_Id AND loan.Is_Deleted=0
-			  JOIN #emp_list emplist ON emp.Eor_Employee_Id=emplist.eorEmployeeId  
-			  AND loan.Last_Payroll_Input_Id=emplist.PayrollInputId
-			  WHERE emp.Is_Deleted=0
+			  FROM #emp_list emplist
+			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   WHERE EXISTS
+			   (
+			   SELECT 1 FROM HIST.Eo_Eor_Loan_Out_Corp hcorp 
+			   WHERE hcorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND hcorp.Is_Deleted=0
+			   );
+
+			   UPDATE emplist
+			  SET emplist.isUpdate=1
+			  FROM #emp_list emplist
+			   JOIN HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   WHERE EXISTS
+			   (
+			   SELECT 1 FROM CapsPay.Eo_Eor_Loan_Out_Corp ccorp 
+			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
+			   );
+
 
         SELECT @totalw9Employees = COUNT(DISTINCT ssn)
         FROM #emp_list
