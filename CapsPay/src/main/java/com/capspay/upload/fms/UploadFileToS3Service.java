@@ -240,9 +240,11 @@ public class UploadFileToS3Service {
 				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID: "+refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Failed to uploaded to FMS - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+			    throw new Exception("Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+			
 			}			
-		return null;
+		//return null;
 	}
 
 }

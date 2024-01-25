@@ -35,7 +35,7 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
-import com.capspay.quartz.schedule.CreateOrgService;
+
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -77,8 +77,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Autowired
 	SubmitReportService submitReportService;
 	
-	@Autowired
-	CreateOrgService createOrgService;
 	
 
 	@Autowired
@@ -149,7 +147,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(automationDetail == null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Reports list is empty(automationDetail for project id "+preInvoiceAuditDto.getProjectId()+" and report group id "+preInvoiceAuditDto.getReportGroupId());
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, automationDetail.size()+"");
+				commonDao.saveScheduleJobLog(paramId, jobType, "ReportGroupAutomationDetailList Size"+automationDetail.size()+"");
 			}
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());			
@@ -209,22 +207,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 				//Create Org structure on FMS
-				if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationId() == 0) {
-					commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
-					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-					commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completed");
-				}
-				if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
-					commonDao.saveScheduleJobLog(paramId, jobType, "Update Client Org in FMS");
-					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-				//	createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId(),fileDetailsVo.getInvoiceGroupId());
-				}
-				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					commonDao.saveScheduleJobLog(paramId, jobType, "Update Project Org in FMS");
-					createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-				//	createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
-				}
-				
+				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
+				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completed");
+								
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
 				File costCodeResultFile = null;
@@ -627,22 +613,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetails.setFileExtn("xls");
 			fileDetails.setDestinationSourceId(null);
 			
-			if(fileDetails.getProjectOrganizationId() == null || fileDetails.getProjectOrganizationId() == 0) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);
-				fileDetails = createOrgServiceV2.createOrg(fileDetails,authResponse);
-				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completedfor batch "+batchId);
-			}
-			if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Update Client Org in FMSfor batch "+batchId);
-				createOrgServiceV2.createOrg(fileDetails,authResponse);
-			//	createOrgServiceV2.updateOrganization(fileDetails.getClientName(), fileDetails.getToken(), fileDetails.getClientId(), fileDetails.getClientOrganizationId(),fileDetails.getInvoiceGroupId());
-			}
-			if(projectInfoVO.getProjectOrgId() != null && fileDetails.getProjectOrganizationId() != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Update Project Org in FMSfor batch "+batchId);
-				createOrgServiceV2.createOrg(fileDetails,authResponse);
-			//	createOrgServiceV2.updateOrganization(fileDetails.getProjectName(), fileDetails.getToken(), fileDetails.getProjectId(), fileDetails.getProjectOrganizationId(),fileDetails.getInvoiceGroupId());
-			}
-			
+			commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);
+			fileDetails = createOrgServiceV2.createOrg(fileDetails,authResponse);
+			commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completedfor batch "+batchId);
+						
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ " Started");
 					
 			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();

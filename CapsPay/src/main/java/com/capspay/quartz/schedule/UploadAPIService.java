@@ -507,6 +507,7 @@ public class UploadAPIService {
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		String url="";
+		try {
 		if((fileDataVO.getIsInvoiceReport()!=null && fileDataVO.getIsInvoiceReport()) ||  fileDataVO.isStudioPlusRequest()) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL;
 		}else {
@@ -543,11 +544,13 @@ public class UploadAPIService {
 				//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 				commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadInvoiceTabfile ENDS");
 				return refId;
-			} else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Tabfile FAILED Status code - " + httpResponse.getStatusLine().getStatusCode());
-				throw new Exception("Upload failed from FMS");
+				} else {
+				throw new Exception("Upload SimpleFile to FMS failed  :"+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
 			}
-
+		}
+		}catch(Exception e){
+			commonDao.saveScheduleJobLog(paramId, jobType, e.getMessage());
+			throw e;
 		}
 		return null;
 	}
