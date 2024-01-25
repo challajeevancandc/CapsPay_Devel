@@ -696,4 +696,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return batchDto;
 	}
 
+	@Override
+	public void updateBatchStatusByBatchId(Long batchId, String batchStatus, Integer userId, String source)
+			throws Exception {
+		Batch batch = new Batch();
+		batch = batchDao.getBatchDetailsByBatchId(batchId);
+		batch.setBatchId(batchId);
+		batch.setBatchStatus(batchStatus);
+		batch.setUpdateUser(userId);
+		batch.setUpdateDatetime(new Date());
+		batch.setUpdateCount(batch.getUpdateCount()+1);
+		batchDao.saveOrUpdateBatch(batch);
+	}
+
 }

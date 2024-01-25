@@ -49,4 +49,6 @@ public interface BatchService {
 
 	BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception;
 
+	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
+
 }
