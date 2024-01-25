@@ -16,14 +16,14 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         ON sr.Rule_Id = pser.Sick_Time_Rule_Id
            AND sr.Is_Deleted = 0
 WHERE pser.Is_Active = 1
-      AND sr.Is_Active = 1
+      AND sr.Is_Active = 1 AND sp.is_deleted=0
 	  
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
-                                       sr.Rule_Id,
-                                       YEAR(ps.Pay_Date)
+                                       sr.Rule_Id--,
+                                     --  YEAR(ps.Pay_Date)
                           ORDER BY ps.Pay_Date,
                                    tcg.Work_End_Date
                          ) AS rowNum,
@@ -33,8 +33,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id,
-                                                           YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id--,
+                                                          -- YEAR(ps.Pay_Date)
                                               ORDER BY ps.Pay_Date,
                                                        tcg.Work_End_Date
                                              ),
@@ -47,8 +47,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id,
-                                                                       YEAR(ps.Pay_Date)
+                                                                       sr.Rule_Id--,
+                                                                     --  YEAR(ps.Pay_Date)
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
@@ -199,8 +199,8 @@ WHERE
 INSERT INTO #tempsickhourdetails
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                        ps.Eor_Employee_Id,
-                                       sr.Rule_Id,
-                                       YEAR(ps.Pay_Date)
+                                       sr.Rule_Id--,
+                                     --  YEAR(ps.Pay_Date)
                           ORDER BY ps.Pay_Date,
                                    tcg.Work_End_Date
                          ) AS rowNum,
@@ -210,8 +210,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id,
-                                                           YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id--,
+                                                          -- YEAR(ps.Pay_Date)
                                               ORDER BY ps.Pay_Date,
                                                        tcg.Work_End_Date
                                              ),
@@ -224,8 +224,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id,
-                                                                       YEAR(ps.Pay_Date)
+                                                                       sr.Rule_Id--,
+                                                                     --  YEAR(ps.Pay_Date)
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date

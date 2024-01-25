@@ -7,7 +7,7 @@ SELECT DISTINCT
 INTO #test_sick_data
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
 
-WHERE 
+WHERE sp.is_deleted=0 AND 
 --sp.Eor_Employee_Id=1493026 AND 
 NOT EXISTS
 (
@@ -16,15 +16,15 @@ NOT EXISTS
     WHERE sp.Eor_Employee_Id = pesr.Eor_Employee_Id
           AND sp.Client_Sick_Time_Pool_Id = pesr.Client_Sick_Time_Pool_Id
           AND sp.rule_id = pesr.Sick_Time_Rule_Id
-          AND pesr.Is_Deleted = 0
+          AND pesr.Is_Deleted = 0 
           AND pesr.Is_Apply_Sick_Time = 1
 );
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                        ps.Eor_Employee_Id,
-                                       sr.Rule_Id,
-                                       YEAR(ps.Pay_Date)
+                                       sr.Rule_Id--,
+                                       --YEAR(ps.Pay_Date)
                           ORDER BY tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
@@ -33,8 +33,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id,
-                                                           YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id--,
+                                                          -- YEAR(ps.Pay_Date)
                                               ORDER BY tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -191,8 +191,8 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
 INSERT INTO #tempsickhourdetails
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                        ps.Eor_Employee_Id,
-                                       sr.Rule_Id,
-                                       YEAR(ps.Pay_Date)
+                                       sr.Rule_Id--,
+                                      -- YEAR(ps.Pay_Date)
                           ORDER BY tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
@@ -201,8 +201,8 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id,
-                                                           YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id--,
+                                                          -- YEAR(ps.Pay_Date)
                                               ORDER BY tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -679,14 +679,26 @@ SELECT DISTINCT
        sr.Balance_Carry_Over_Cap,
        sr.Is_Balance_Carry_Over,
        sp.Rehire_Date,
-	   'UPDATE sp SET sp.Total_Worked_Hours='+CONVERT(VARCHAR(100),t.totalWorkedHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
-AS workedhoursdiff,
-	   'UPDATE sp SET sp.Total_Sick_Time_Availble='+CONVERT(VARCHAR(100),t.totalAccruedHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
-AS AccruedHoursDiff,
-	   'UPDATE sp SET sp.prev_year_sick_time_available='+CONVERT(VARCHAR(100),t.PYC)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
-AS pychoursdiff,
-	   'UPDATE sp SET sp.Total_Sick_Time_Taken='+CONVERT(VARCHAR(100),t.totalSickTakenHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
-AS takenhoursdif
+       '--"Total PYC: "' + CONVERT(VARCHAR(100), sp.prev_year_sick_time_available) + CHAR(10)
+       + ' UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff,
+       '--"Total Worked Hours: "' + CONVERT(VARCHAR(100), sp.Total_Worked_Hours) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
+       '--"Total Accrued Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Availble) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
+       '--"Total Taken Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Taken) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
 FROM #tempsickhours t
 
     JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
