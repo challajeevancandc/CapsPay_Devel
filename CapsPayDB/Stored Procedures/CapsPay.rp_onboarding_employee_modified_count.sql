@@ -664,14 +664,6 @@ BEGIN
 			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
 			   );
 
-			   SELECT * FROM #emp_list emplist
-			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
-			   WHERE EXISTS
-			   (
-			   SELECT 1 FROM HIST.Eo_Eor_Loan_Out_Corp hcorp 
-			   WHERE hcorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND hcorp.Is_Deleted=0
-			   );
-
 	SELECT DISTINCT
 			   ssn AS ssn,
                UPPER(lastName) AS lastName,
