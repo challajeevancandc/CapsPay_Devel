@@ -10,9 +10,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
-----CapsPay.usp_process_payroll_validation_timecards 53576,1531464,null
+--CapsPay.usp_process_payroll_validation_timecards 53830,1531577,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 39009,
+--DECLARE @P_Payroll_Input_Id BIGINT = 39220,
 --        @P_Batch_Id BIGINT = 1531311,
 --        @P_User_Id INT;
 BEGIN
@@ -91,7 +91,10 @@ BEGIN
         unPaidTravelHoursFrom DECIMAL(9, 2),
         unPaidTravelHoursTo DECIMAL(9, 2),
         workZone VARCHAR(20),
-        travelHours DECIMAL(9, 2)
+        travelHours DECIMAL(9, 2),
+        isHalfDay BIT NOT NULL
+            DEFAULT ((0)),
+        hireLocationId INT
     );
 
     INSERT INTO #timecard_details_gross
@@ -131,7 +134,9 @@ BEGIN
         unPaidTravelHoursFrom,
         unPaidTravelHoursTo,
         workZone,
-        travelHours
+        travelHours,
+        isHalfDay,
+        hireLocationId
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -181,7 +186,9 @@ BEGIN
            unPaidTravelHoursFrom,
            unPaidTravelHoursTo,
            workZone,
-           travelHours
+           travelHours,
+           isHalfDay,
+           hireLocationId
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -205,7 +212,8 @@ BEGIN
             occupation NVARCHAR(MAX) '$.occupation' AS JSON,
             [union] NVARCHAR(MAX) '$.union' AS JSON,
             dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON,
-            guaranteeDays INT '$.guaranteedDays'
+            guaranteeDays INT '$.guaranteedDays',
+            hireLocationId INT '$.hireLocationId'
         )
         CROSS APPLY
         OPENJSON(employee)
@@ -254,10 +262,11 @@ BEGIN
             timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
             tk1value VARCHAR(20) '$.tk1Value',
             workStatus VARCHAR(30) '$.workStatus',
-            unPaidTravelHoursFrom  DECIMAL(18, 2) '$.unPaidTravelHoursFrom',
-            unPaidTravelHoursTo  DECIMAL(18, 2) '$.unPaidTravelHoursTo',
+            unPaidTravelHoursFrom DECIMAL(18, 2) '$.unPaidTravelHoursFrom',
+            unPaidTravelHoursTo DECIMAL(18, 2) '$.unPaidTravelHoursTo',
             workZone VARCHAR(20) '$.workZone',
-            travelHours DECIMAL(9, 2) '$.travelHours'
+            travelHours DECIMAL(9, 2) '$.travelHours',
+            isHalfDay VARCHAR(3) '$.isHalfDay'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -274,7 +283,7 @@ BEGIN
         sourceTable VARCHAR(50),
         eorEmployeeId INT,
         timecardHeaderId BIGINT,
-        timecardExpenseDefId VARCHAR(20) NULL,
+        timecardExpenseDefId INT NULL,
         timecardExpenseTrackingId VARCHAR(200),
         expenseDate VARCHAR(20),
         isValidationFailed BIT NOT NULL
@@ -363,7 +372,8 @@ BEGIN
            timecardMsgs,
            guaranteeHours,
            guaranteeDays,
-           clientId
+           clientId,
+           hireLocationId
     INTO #timecardheader
     FROM #timecard_details_gross;
 
@@ -397,7 +407,8 @@ BEGIN
            unPaidTravelHoursFrom,
            unPaidTravelHoursTo,
            workZone,
-           travelHours
+           travelHours,
+           isHalfDay
     INTO #timecardday
     FROM #timecard_details_gross;
 
@@ -748,6 +759,19 @@ BEGIN
     -----------updating timecard header--------------------------------------------------------------------------------------------------------
 
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Hire Location')
+    FROM #timecardheader tc
+    WHERE tc.hireLocationId <= 0;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Batch id')
+    FROM #timecardheader tc
+    WHERE ISNULL(tc.batchId, 0) <= 0;
 
 
     UPDATE tc
@@ -831,12 +855,44 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(
+                                    tc.timecardMsgs,
+                                    ' | ',
+                                    'Guaranteed Hours of 24 or less must be specified for a Day Rate Unit'
+                                )
+    FROM #timecardheader tc
+    WHERE (
+              tc.rateUnit = 'D'
+              AND
+              (
+                  ISNULL(tc.guaranteeHours, 0) <= 0
+                  OR ISNULL(tc.guaranteeHours, 0) > 24
+              )
+          );
+
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
         tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Guaranteed Days must be entered for a Week Rate Unit')
     FROM #timecardheader tc
     WHERE (
               tc.rateUnit = 'W'
-              AND ISNULL(tc.guaranteeDays, 0) = 0
+              AND ISNULL(tc.guaranteeDays, 0) < 1
           );
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(tc.timecardMsgs, ' | ', 'Guaranteed Days cannot be more than 7 for a Week Rate Unit')
+    FROM #timecardheader tc
+    WHERE (
+              tc.rateUnit = 'W'
+              AND ISNULL(tc.guaranteeDays, 0) > 7
+          );
+
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1052,6 +1108,25 @@ BEGIN
               AND ISNULL(tc.meal2TimeOut, 0) = 0
           );
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter times when a Half Day is specified')
+    FROM #timecardday tc
+    WHERE isHalfDay = 1
+          AND
+          (
+              ISNULL(timeIn, 0) != 0
+              OR ISNULL(timeOut, 0) != 0
+              OR ISNULL(tc.travelHours, 0) != 0
+              OR ISNULL(meal1TimeIn, 0) != 0
+              OR ISNULL(meal1TimeOut, 0) != 0
+              OR ISNULL(meal2TimeIn, 0) != 0
+              OR ISNULL(meal2TimeOut, 0) != 0
+              OR ISNULL(unPaidTravelHoursTo, 0) != 0
+              OR ISNULL(unPaidTravelHoursFrom, 0) != 0
+          );
+
     ---work status validation for day ---
     IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
     BEGIN
@@ -1206,7 +1281,7 @@ BEGIN
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense defination')
     FROM #timecard_expenses_details_gross tcd
-    WHERE ISNULL(tcd.timecardExpenseDefId, '') = '';
+    WHERE ISNULL(tcd.timecardExpenseDefId, 0) = 0;
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
