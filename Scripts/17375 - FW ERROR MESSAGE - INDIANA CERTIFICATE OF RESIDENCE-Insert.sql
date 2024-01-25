@@ -1,3 +1,7 @@
+
+update capsPay.Symmetry_Taxes_State_Parms set is_deleted = 1 where stateno = 18 and internalparmname = 'PRINCIPALEMPLOYMENT'
+
+
 insert into capsPay.Symmetry_Taxes_State_Parms ( stateabbrev, stateno,  description, internalparmname, regex, regextype, internaluseonly, regexdescription, certificatelineno, taxactivationdate, taxterminationdate, listvalues
 , defaultvalue, sortorder, helptext, Is_Current_State_W4,uTaxID) values 
 ( 'IN',18,  'Indiana County of Principal Employment as of January 1', 'PRINCIPALEMPLOYMENT', '^(0|000|001|003|005|007|009|011|013|015|017|019|021|023|025|027|029|031|033|035|037|039|041|043|045|047|049|051|053|055|057|059|061|063|065|067|069|071|073|075|077|079|081|083|085|087|091|093|095|097|099|101|103|105|107|109|111|113|115|117|119|121|123|125|127|131|133|135|137|139|141|143|145|147|149|151|155|157|159|161|163|165|167|169|171|173|175|177|179|181|183|129|153|089)$', 
@@ -31,5 +35,7 @@ insert into capsPay.Symmetry_Taxes_State_Parms ( stateabbrev, stateno,  descript
 '1', '0', 'The additional withholding for the county on form WH-4', 'Form WH-4, Line 10', '2023-09-15', '9999-12-31', '', '0', 2, 'The additional withholding for the county on form WH-4', '0', '18-000-0000-CNTY-000');
 
 
-
 update capsPay.Symmetry_Taxes_State_Parms set is_deleted = 1 where internalparmname = 'NONRESCERTIFICATE'
+
+
+
