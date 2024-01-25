@@ -10,7 +10,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---CapsPay.usp_process_payroll_validation_timecards 53830,1531577,null
+--CapsPay.usp_process_payroll_validation_timecards 39319,1531577,null
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 39220,
 --        @P_Batch_Id BIGINT = 1531311,
@@ -1125,6 +1125,17 @@ BEGIN
               OR ISNULL(meal2TimeOut, 0) != 0
               OR ISNULL(unPaidTravelHoursTo, 0) != 0
               OR ISNULL(unPaidTravelHoursFrom, 0) != 0
+          );
+
+		    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Half day permitted on travel, Idle and Cancelled days only')
+    FROM #timecardday tc
+    WHERE isHalfDay = 1
+          AND
+          ( 
+              tc.workStatus!= 'IDLE' OR tc.workStatus != 'TRVD' OR tc.workStatus!= 'IDLE' OR tc.workStatus!= 'CANC'
           );
 
     ---work status validation for day ---
