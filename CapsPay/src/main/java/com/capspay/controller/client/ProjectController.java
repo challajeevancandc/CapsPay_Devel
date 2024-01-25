@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.projects.BatchService;
@@ -42,8 +41,6 @@ public class ProjectController extends ErrorHandlingController {
 	@Autowired
 	private ProjectService projectService;	
 	
-	@Autowired
-	CreateOrgService createOrgService;
 	
 	@Autowired
 	Environment environment;
