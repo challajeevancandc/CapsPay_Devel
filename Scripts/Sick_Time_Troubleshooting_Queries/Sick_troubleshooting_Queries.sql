@@ -9,6 +9,7 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
 AND cl.Is_Deleted=0 AND sp.is_deleted=0
 WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
+--AND sp.Eor_Employee_Id=1878479
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
@@ -327,7 +328,20 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
+    LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
+        ON csr.Client_Id = cl.Client_Id
+           AND csr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND csr.Is_Deleted = 0
+           AND csr.Is_Active = 1
+    LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
+        ON cesr.Client_Id = cl.Client_Id
+           AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND cesr.Is_Deleted = 0
+           AND cesr.Is_Apply_Sick_Time = 1
+           
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
+      AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
+      AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
       AND tch.Is_Sick_Time_Processed = 1
       AND ig.Is_Sent_To_Accounting = 1
       AND
