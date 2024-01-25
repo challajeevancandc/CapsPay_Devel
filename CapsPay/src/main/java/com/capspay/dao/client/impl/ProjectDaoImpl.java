@@ -22,6 +22,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
@@ -460,4 +461,14 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Map<String,Object> getProjectDetailsByBatchId(Long batchId) {
 		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByBatchId",batchId);
 	}
+	
+	@Override
+	public List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
+		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
+		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
+	}
+
 }

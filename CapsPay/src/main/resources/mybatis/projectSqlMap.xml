@@ -379,5 +379,9 @@
 		  AND pb.Is_Deleted=0
 	</select>
 
+	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
+	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
+	</select>
+	 
 </mapper>
 

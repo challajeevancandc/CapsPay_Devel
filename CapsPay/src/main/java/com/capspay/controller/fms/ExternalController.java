@@ -70,6 +70,7 @@ import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
@@ -5527,7 +5528,32 @@ try {
 				}
 				return responseWorkZoneList;
 			}
-		
+		 
+		 @RequestMapping(value = "/fmsController/getCostCodeByParam", method = RequestMethod.POST, headers = "Accept=application/json")
+			@ResponseBody
+			public Map<String, Object> getCostCodeByParam(Integer projectId, String tk1Value, String searchString) throws Exception {
+				Map<String, Object> response = new LinkedHashMap<String, Object>();
+				try {
+					tk1Value = escapeHtml(tk1Value);
+					searchString = escapeHtml(searchString);
+					if (CommonUtil.nullCheck(projectId) == 0) {
+						throw CommonUtil.invalidParams;
+					}
+					List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId, CommonUtil.nullCheck(tk1Value), CommonUtil.nullCheck(searchString));
+					if (tkOneSearchDto.isEmpty()) {
+						throw new Exception("No Cost Code found.");
+					}
+					response.put("isSuccess", 1);
+					response.put("costCode", tkOneSearchDto);
+					response.put("message", "Cost Code retrieved successfully ");
+
+				} catch (Exception e) {
+					response.put("isSuccess", 0);
+					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+				}
+				return response;
+				}
+
 	@RequestMapping(value = "/externalController/getBEARFileRefId", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getBEARFileRefId(@RequestBody Map<String, Object> params) throws Exception {
