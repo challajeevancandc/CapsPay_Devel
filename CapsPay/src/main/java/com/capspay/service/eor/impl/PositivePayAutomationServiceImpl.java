@@ -21,6 +21,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -61,6 +62,9 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 	
 	@Autowired
 	EmailService emailService;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<PositivePayAutomationFileDto> getPositivePayAutomationDataList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
@@ -123,6 +127,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			PositivePayAutomationFileDto positivePayData = positivePayFileData.get(0);
 			String uniqueFileName = (positivePayData.getEorId() == 1 ? "CAPS_POS_" : "PAI_POS_") + positivePayData.getEmployerBankAccountNumber() + UNDER_SCORE + positivePayData.getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			try {
+				commonDao.saveScheduleJobLog((positivePayData.getCheckNumber() != null ? positivePayData.getCheckNumber()+"" : ""  ) , "posPay", "File writing initiated for file "+uniqueFileName );
 				sourceFileName = new File(directoryName, uniqueFileName);
 				bfw = new BufferedWriter(new FileWriter(sourceFileName.getCanonicalPath()));
 				
@@ -163,8 +168,6 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO); 
 				
 				bfw.write(StringUtils.rightPad(positivePayFooterRecord, 316, EMPTY_STRING));
-				
-				
 				isSuccess = true;
 			} catch (IOException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -191,15 +194,17 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
  * BufferedReader reader = new BufferedReader(new FileReader(sourceFileName));
  * int lines = 0; if (reader.readLine() != null) { lines++; }
  * positivePayFileDto.setLineCountInFile(lines) ;
- */	
-			Long bytes = sourceFileName.length();
-			 positivePayFileDto.setSize(bytes);
+ */
 			if (isSuccess) {
+				commonDao.saveScheduleJobLog((positivePayData.getCheckNumber() != null ? positivePayData.getCheckNumber()+"" : ""  ) , "posPay", "File writing completed for file "+ sourceFileName + " with size "+sourceFileName.length() );
+				positivePayFileDto.setSize(sourceFileName.length());
 				positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
 				positivePayFileDto.setGeneratedFileName(uniqueFileName);
 				positivePayFileDto.setCheckCount(positivePayFileData.size());
 				positivePayFileDto.setCheckNumbers(paymentList);
 			} else {
+				commonDao.saveScheduleJobLog((positivePayData.getCheckNumber() != null ? positivePayData.getCheckNumber()+"" : ""  ) , "posPay", "File writing failed "+sourceFileName  );
+
 				positivePayFileDto = null;
 			}
 		}

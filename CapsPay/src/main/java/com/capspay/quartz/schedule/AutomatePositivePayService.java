@@ -70,7 +70,7 @@ public class AutomatePositivePayService {
 			commonDao.saveScheduleJobLog(params, jobType, "Entry into processPositivePayDataAutomation scheduleStatus : " + scheduleStatus);
 				for (EorDto eorDto : eorList) {
 				if(scheduleStatus != null && scheduleStatus.equals("true")) {
-					String message  = "Started process for automate POS "; // + new Date().toString();
+					String message  = "Started process for automate Positive Pay "; // + new Date().toString();
 					params =eorDto.getEorId()+"";
 					commonDao.saveScheduleJobLog(params, jobType, message);
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
@@ -118,8 +118,8 @@ public class AutomatePositivePayService {
 		PositivePayAutomationFileDto positivePayAutomationFileDto = new PositivePayAutomationFileDto();
 		try {
 			positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
-			if( positivePayAutomationFileDto.getSize() != null && positivePayAutomationFileDto.getSize() != 0  ) {
-				if (positivePayAutomationFileDto != null) {
+			if( positivePayAutomationFileDto != null && positivePayAutomationFileDto.getSize() != null   ) {
+				if (positivePayAutomationFileDto.getSize() != 0 ) {
 					//update ps_payment
 					int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
 					logger.info("status :" + status);
@@ -132,23 +132,24 @@ public class AutomatePositivePayService {
 						if(!"PROD".equals(serverEnvironment)) {
 							enivironment = serverEnvironment;
 						}
-						String subject = "Positive Pay Files Generated  " + enivironment + " "+format.format(date); 
+						String subject = "Positive Pay Files Generated  " + enivironment + " "+format.format(date);
 						emailService.sendEmail(email, ccEmail, subject, message);
 					}
-				  }
-				}
-				else {
+				}else {
 					throw new Exception("File has no data");
 				}
+			}else{
+				throw new Exception("Empty data returned");
+			}
 		}
-		 catch(Exception e) {
-	        	
-	        	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				//SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
-	    		String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
-	    		String tempCcEmail = "";
-	    		String subject = "";
-                String message = "";
+		catch(Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+			if(e != null && !"File has no data".equals(e.getMessage()) && !"Empty data returned".equals(e.getMessage()) ) {
+				String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
+				String tempCcEmail = "";
+				String subject = "";
+				String message = "";
 				Date date = new Date();
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				String serverEnvironment = resource.getString("serverEnvironment");
@@ -156,18 +157,13 @@ public class AutomatePositivePayService {
 				if(!"PROD".equals(serverEnvironment)) {
 					enivironment = serverEnvironment;
 				}
-				if(e.equals("File has no data")) {
-					 subject = "Error : Positive Pay File generated with no data "+ enivironment + " " + format.format(date) ;
-					 message = "file "+positivePayAutomationFileDto.getGeneratedFileName()+" has no data in it";
-				}else {
-					 subject =  "Errored : Positive Pay File got errored "+ enivironment +" "+format.format(date) ;
-					 message =  "File "+( "".equals(CommonUtil.nullCheck(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName() )+" Generation failed due to  "+e.getMessage() ;
-				}
-				
+				subject = "Errored : Positive Pay File got errored " + enivironment + " " + format.format(date);
+				message = "File " + ("".equals(CommonUtil.nullCheck(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName()) + " Generation failed due to  " + (e != null && e.getMessage() != null ? e.getMessage() : "null");
 				emailService.sendEmail(tempEmail, tempCcEmail, subject, message);
-	        
-	        }
-
+			}else{
+				commonDao.saveScheduleJobLog((bankAccountId != null ? bankAccountId.toString() : ""), "posPay",(e!= null && e.getMessage() != null ? e.getMessage() : "null"));
+			}
+		}
 	}
        
 }

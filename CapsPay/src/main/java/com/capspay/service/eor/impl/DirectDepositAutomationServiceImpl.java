@@ -262,7 +262,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write("\r\n");
 					bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
 					isSuccess = true;
-					commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "File writing finished for file " + sourceFileName);
 
 				} catch (IOException e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -287,14 +286,15 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				// TODO : Email communication to group
 			
 				if (isSuccess) {
-					Long bytes = sourceFileName.length();
-					directDepositAutomation.setSize(bytes);
+					commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "File writing finished for file " + sourceFileName + "with size "+sourceFileName.length() );
+					directDepositAutomation.setSize(sourceFileName.length());
 					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 					directDepositAutomation.setGeneratedFileName(uniqueFileName);
 					directDepositAutomation.setCheckCount(directDepositData.size());
 					directDepositAutomation.setCheckNumbers(paymentList);
 				} else {
+					commonDao.saveScheduleJobLog(checkNumbers, "Direct Deposit", "File writing failed " + sourceFileName  );
 					directDepositAutomation = null;
 				}	
 			}
