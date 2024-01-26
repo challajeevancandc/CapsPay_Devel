@@ -152,7 +152,7 @@ public class AutomateDDService {
 				}
 			catch(Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				if(e != null && !("File has no data".equals(e.getMessage()) || "Empty data returned".equals(e.getMessage()))) {
+				if(e != null && !"File has no data".equals(e.getMessage()) && !"Empty data returned".equals(e.getMessage())) {
 					String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
 					String tempCcEmail = "";
 					String subject = "";
