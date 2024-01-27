@@ -20,13 +20,7 @@ WHERE pser.Is_Active = 1
 	  
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                     --  YEAR(ps.Pay_Date)
-                          ORDER BY ps.Pay_Date,
-                                   tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
@@ -35,8 +29,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id--,
                                                           -- YEAR(ps.Pay_Date)
-                                              ORDER BY ps.Pay_Date,
-                                                       tcg.Work_End_Date
+                                              ORDER BY  tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
              ) AS Previous_Work_End_Date,
@@ -197,14 +190,7 @@ WHERE
 
 	
 INSERT INTO #tempsickhourdetails
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                     --  YEAR(ps.Pay_Date)
-                          ORDER BY ps.Pay_Date,
-                                   tcg.Work_End_Date
-                         ) AS rowNum,
-       ps.Eor_Employee_Id,
+SELECT ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
        tcg.Timecard_Gross_Id,
@@ -212,7 +198,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id--,
                                                           -- YEAR(ps.Pay_Date)
-                                              ORDER BY ps.Pay_Date,
+                                              ORDER BY --ps.Pay_Date,
                                                        tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -406,7 +392,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,

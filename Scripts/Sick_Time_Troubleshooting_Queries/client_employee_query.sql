@@ -17,20 +17,13 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         ON sr.Rule_Id = pser.Sick_Time_Rule_Id
            AND sr.Is_Deleted = 0
 WHERE pser.Is_Apply_Sick_Time = 1 AND sp.is_deleted=0
+--AND sp.Eor_Employee_Id=1689855
       AND sr.Is_Active = 1;
 
 
 
-
-
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                      -- YEAR(ps.Pay_Date)
-                          ORDER BY ps.Pay_Date,
-                                   tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
@@ -39,7 +32,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id--,
                                                            --YEAR(ps.Pay_Date)
-                                              ORDER BY ps.Pay_Date,
+                                              ORDER BY --ps.Pay_Date,
                                                        tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -180,7 +173,7 @@ FROM #test_sick_data t
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
-      AND tch.Is_Sick_Time_Processed = 1
+      AND tch.Is_Sick_Time_Processed = 1 --AND ig.Invoice_Group_Id=1152596
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
@@ -188,6 +181,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           OR tcg.Is_Sick_Pay = 1
       )
       AND
+	  
       (
           zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL
           AND ISNULL(sr.City, '') = zip.City
@@ -197,13 +191,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
 
 
 INSERT INTO #tempsickhourdetails
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                       --YEAR(ps.Pay_Date)
-                          ORDER BY ps.Pay_Date,
-                                   tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
@@ -212,7 +200,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id--,
                                                           -- YEAR(ps.Pay_Date)
-                                              ORDER BY ps.Pay_Date,
+                                              ORDER BY --ps.Pay_Date,
                                                        tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -300,11 +288,11 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
 
 
---SELECT 1	   
+--SELECT t.Client_Id,proj.Client_Id	   
 FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
-           AND ps.Is_Deleted = 0
+           AND ps.Is_Deleted = 0 --AND ps.Invoice_Group_Id=1152599
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -323,7 +311,7 @@ FROM #test_sick_data t
            AND cl.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 --AND ig.Invoice_Group_Id=1152599
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
@@ -340,7 +328,7 @@ FROM #test_sick_data t
            AND csr.Sick_Time_Rule_Id = sr.Rule_Id
            AND csr.Is_Deleted = 0
            AND csr.Is_Active = 1
-		       INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
+    INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
         ON cesr.Client_Id = cl.Client_Id
            AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
            AND cesr.Eor_Employee_Id=ps.Eor_Employee_Id
@@ -356,10 +344,10 @@ FROM #test_sick_data t
 --	   AND tcg.Work_Start_Date>=zip.effective_date
 --	   AND tcg.Work_End_Date>=zip.effective_date
 --	   AND sr.Rule_Id=zip.sick_rule_id           
-WHERE cl.Client_Sick_Time_Pool_Id IS NULL
-      --AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
-    --AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
-      AND tch.Is_Sick_Time_Processed = 1
+WHERE cl.Client_Sick_Time_Pool_Id IS NULL --AND ig.Invoice_Group_Id=1152599
+      AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
+    AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+      AND tch.Is_Sick_Time_Processed = 1 
       --AND ps.Eor_Employee_Id=1635902
       AND ig.Is_Sent_To_Accounting = 1
       AND
@@ -417,7 +405,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,
@@ -633,7 +621,6 @@ BEGIN
           AND sr.Front_Load_Hours != 0
           AND p.Id = @i;
 	
-
 
     SET @i = @i + 1;
 END;

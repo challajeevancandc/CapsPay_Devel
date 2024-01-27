@@ -9,17 +9,24 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
 AND cl.Is_Deleted=0 AND sp.is_deleted=0
 WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
+AND NOT EXISTS  (SELECT 1
+FROM capspay.Client_Sick_Time_Accrual_Rule csr 
+WHERE csr.Sick_Time_Rule_Id=sp.rule_id
+AND csr.Client_Id=sp.client_id
+AND csr.is_deleted=0 AND csr.Is_Active=1)
+AND NOT EXISTS  (SELECT 1
+FROM capspay.Client_Employee_Sick_Time_Accrual csr 
+WHERE csr.Sick_Time_Rule_Id=sp.rule_id
+AND csr.Client_Id=sp.client_id
+AND csr.Eor_Employee_Id=sp.Eor_Employee_Id
+AND csr.is_deleted=0 AND csr.Is_Apply_Sick_Time=1)
+
+
 --AND sp.Eor_Employee_Id=1878479
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                      -- YEAR(ps.Pay_Date)
-                          ORDER BY ps.Pay_Date,
-						  tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
@@ -191,12 +198,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
 	);
 
 INSERT INTO #tempsickhourdetails
-SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
-                                       cl.Client_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id
-                          ORDER BY tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT
        ps.Eor_Employee_Id,
        cl.Client_Id,
        sr.Rule_Id,
@@ -369,8 +371,6 @@ FROM #tempsickhourdetails t
 
 
 
-
-
 DROP TABLE IF EXISTS #rehiredate;
 SELECT t.Client_Id,
        t.Eor_Employee_Id,
@@ -405,7 +405,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,

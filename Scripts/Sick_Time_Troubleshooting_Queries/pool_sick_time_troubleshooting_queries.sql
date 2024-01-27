@@ -21,12 +21,7 @@ NOT EXISTS
 );
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                       --YEAR(ps.Pay_Date)
-                          ORDER BY tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Sick_Time_Pool_Id,
        sr.Rule_Id,
@@ -173,7 +168,7 @@ FROM #test_sick_data t
            --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
-      --AND tch.Is_Sick_Time_Processed=1
+      AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
       --AND sr.Rule_Id=1
       AND
@@ -189,12 +184,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND sr.Rule_Id != 45;
 
 INSERT INTO #tempsickhourdetails
-SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id--,
-                                      -- YEAR(ps.Pay_Date)
-                          ORDER BY tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT
        ps.Eor_Employee_Id,
        cl.Client_Sick_Time_Pool_Id,
        sr.Rule_Id,
@@ -329,16 +319,16 @@ FROM #test_sick_data t
            AND psr.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 1
-    JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
-        ON zip.State = tcg.Work_State
-           AND projloc.Zip
-           BETWEEN zip.zip_from AND zip.zip_to
-           AND zip.is_deleted = 0
-           AND tcg.Work_Start_Date >= zip.effective_date
+    --JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+    --    ON zip.State = tcg.Work_State
+    --       AND projloc.Zip
+    --       BETWEEN zip.zip_from AND zip.zip_to
+    --       AND zip.is_deleted = 0
+    --       AND tcg.Work_Start_Date >= zip.effective_date
            --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
-      --AND tch.Is_Sick_Time_Processed=1
+      AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
       --AND sr.Rule_Id=1
       AND
@@ -399,7 +389,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,

@@ -17,12 +17,7 @@ WHERE pser.Is_Apply_Sick_Time = 1 AND sp.is_deleted=0
       AND sr.Is_Active = 1;
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
-SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
-                                       cl.Client_Sick_Time_Pool_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id
-                          ORDER BY tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Sick_Time_Pool_Id,
        sr.Rule_Id,
@@ -174,12 +169,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND sr.Rule_Id != 45;
 
 INSERT INTO #tempsickhourdetails
-SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
-                                       cl.Client_Sick_Time_Pool_Id,
-                                       ps.Eor_Employee_Id,
-                                       sr.Rule_Id
-                          ORDER BY tcg.Work_End_Date
-                         ) AS rowNum,
+SELECT 
        ps.Eor_Employee_Id,
        cl.Client_Sick_Time_Pool_Id,
        sr.Rule_Id,
@@ -363,7 +353,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,
