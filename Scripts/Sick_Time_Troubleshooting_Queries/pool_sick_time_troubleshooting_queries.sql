@@ -326,7 +326,7 @@ FROM #test_sick_data t
     --       AND zip.is_deleted = 0
     --       AND tcg.Work_Start_Date >= zip.effective_date
            --AND tcg.Work_End_Date >= zip.effective_date
-           AND sr.Rule_Id = zip.sick_rule_id
+           --AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
