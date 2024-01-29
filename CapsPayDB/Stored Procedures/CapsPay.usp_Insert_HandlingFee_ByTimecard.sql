@@ -4,7 +4,6 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_Insert_HandlingFee_ByTimecard] 
    @P_Invoice_Group_Id BIGINT
 AS
-
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -271,17 +270,16 @@ BEGIN
               AND PTNS.Is_Calc_On_HF = 1
               AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0;
 
-
         /* Mark as Deleted */
         UPDATE TAX
-        SET TAX.Is_deleted = 1 
-        FROM CapsPay.Tc_Timecard_Billing_Tax TAX  	
-        INNER JOIN #handling_fee_Keys keys 
-        	ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id
- 
+        SET TAX.Is_Deleted = 1
+        FROM CapsPay.Tc_Timecard_Billing_Tax TAX
+            INNER JOIN #handling_fee_Keys keys
+                ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id;
+
         DROP TABLE IF EXISTS #HandlingFees;
         SELECT Tax.Timecard_Header_Id,
-			   ps.Invoice_Group_Id,
+               ps.Invoice_Group_Id,
                Tax.Work_Date,
                SUM(ISNULL(Tax.Amount, 0)) AS amount,
                SUM(ISNULL(Tax.Amount_Billed_On, 0)) AS billed_on
@@ -320,7 +318,7 @@ BEGIN
                tcg.Work_Start_Date,
                tcg.Location_Id,
                hfk.Tax_Type_Id,
-               ndf.Tax_Rate,
+               nsf.Tax_Rate,
                SUM(tcg.G_Gross) AS gross,
                tcg.Schedule_Occupation_Id,
                hf.Invoice_Group_Id,
@@ -341,8 +339,8 @@ BEGIN
                        tcg.Location_Id,
                        tcg.Work_State,
                        tcg.Work_Start_Date,
-					   tcg.G_Gross AS G_Gross,
-					   tcg.Schedule_Occupation_Id
+                       tcg.G_Gross AS G_Gross,
+                       tcg.Schedule_Occupation_Id
                 FROM CapsPay.Tc_Timecard_Gross tcg
                     JOIN #handling_fee_Keys hf
                         ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -360,17 +358,17 @@ BEGIN
                  tcg.Work_State,
                  tcg.Work_Start_Date,
                  tcg.Location_Id,
-                 ndf.Tax_Type_Id,
+                 hfk.Tax_Type_Id,
                  tcg.Schedule_Occupation_Id,
-                 nonsym.Tax_Rate,
+                 nsf.Tax_Rate,
                  hf.Invoice_Group_Id;
 
-     DROP TABLE IF EXISTS #fee_rate;
-     SELECT Invoice_Group_Id,
-       ROUND((SUM(ISNULL(amount,0) )/ SUM(ISNULL(billed_on,0)) * 100), 2)AS rate
-       INTO #fee_rate
-       FROM #HandlingFees
-	   GROUP BY Invoice_Group_Id;
+        DROP TABLE IF EXISTS #fee_rate;
+        SELECT Invoice_Group_Id,
+               ROUND((SUM(ISNULL(amount, 0)) / SUM(ISNULL(billed_on, 0)) * 100), 2) AS rate
+        INTO #fee_rate
+        FROM #HandlingFees
+        GROUP BY Invoice_Group_Id;
 
 
         UPDATE calcamt
