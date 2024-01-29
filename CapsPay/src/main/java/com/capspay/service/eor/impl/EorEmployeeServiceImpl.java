@@ -2297,10 +2297,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) throws Exception {
+	public void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit, Long payrollInputId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> deleteEorEmployeeDirectDepositData");
 		try {
-			eorEmployeeDao.deleteEorEmployeeDirectDepositData(ssn, employeeTypeId, updateUser, isDirectDeposit);
+			eorEmployeeDao.deleteEorEmployeeDirectDepositData(ssn, employeeTypeId, updateUser, isDirectDeposit, payrollInputId);
 		} catch (Exception e) {
 			throw e;
 		}

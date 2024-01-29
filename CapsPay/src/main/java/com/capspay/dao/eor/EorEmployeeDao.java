@@ -187,7 +187,7 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(EorEmployeeDirectDepositDto empDirectDepositDto);
 	
-	void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit);
+	void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit, Long payrollInputId);
 	
 	void updateMaryandStateW4Param(Integer eorEmployeeId, Integer updateUser);
 	
@@ -225,8 +225,6 @@ public interface EorEmployeeDao {
 
 	Integer getValidUserAccess(String eorData,String eorTab);
 	
-	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
-	
 	void updatePaperlessW2OptIn(PaperlessW2Dto paperlessW2);
 
 	Integer isSSNValid(String vlaidateSSN);
@@ -251,8 +249,6 @@ public interface EorEmployeeDao {
 	
 	List<String> getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId, Integer eorId, String fEIN);
 	
-	void updateOnboardingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit);
-	
 	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId);
 	
 	List<Integer> getEorEmployeesIdByTypeId(Integer masterId, Integer eorEmplyeeTypeId);
@@ -261,4 +257,5 @@ public interface EorEmployeeDao {
 
 	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country);
 
+	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
 }

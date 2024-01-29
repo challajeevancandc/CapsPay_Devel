@@ -376,7 +376,7 @@ public class ExternalController extends ErrorHandlingController {
                 logger.info("Entering updateIsDirectDepositFlag");
                 eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
                 eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
-                eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
+                eorEmployeeDao.updatingIsDirectDepositFlag(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), payrollInput.getPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 return errorMessage = ApplicationConstants.Inactivating_DD;
             }
             //errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -394,7 +394,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
 
                 //deleting all the DD records
-                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), eorEmployeeDirectDepositDto.get(0).getUpdateUser(), eorEmployeeDirectDepositDto.get(0).getIsDirectDeposit());
+                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), eorEmployeeDirectDepositDto.get(0).getUpdateUser(), eorEmployeeDirectDepositDto.get(0).getIsDirectDeposit(), payrollInput.getPayrollInputId());
 
                 if (!sortEorEmployeeDirectDepositList.isEmpty()) {
                     if (sortEorEmployeeDirectDepositList.size() > 3) {
@@ -463,8 +463,7 @@ public class ExternalController extends ErrorHandlingController {
 							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
 							   && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 							   && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-                                eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
-
+								eorEmployeeDao.updatingIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
 								break;
 							}
 						}
@@ -1103,7 +1102,7 @@ public class ExternalController extends ErrorHandlingController {
 
                 for (EorEmployeeDirectDepositDto ddFlagDto : eorEmployeeDirectDepositDto) {
                     if (ddFlagDto.getIsDirectDeposit() == 1) {
-                        eorEmployeeDao.updateIsDirectDepositFlag(ddFlagDto);
+                        eorEmployeeDao.updatingIsDirectDepositFlag(ddFlagDto.getSsn(), ddFlagDto.getEmployeeTypeId(), lastPayrollInputId, ddFlagDto.getIsDirectDeposit(), null, ddFlagDto.getUpdateUser());
                         break;
                     }
                 }
@@ -3560,28 +3559,10 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
             batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus() + " | " + "SSN : " + ssn.substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
             if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
-				List<OnboardingDirectDepositDetailsDto> eorEmployeeDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
-				if(!eorEmployeeDetails.isEmpty()) {
-					for (OnboardingDirectDepositDetailsDto onboardingDirectDepositDetailsDto : eorEmployeeDetails) {
-						EorEmployeeData eorEmployeeData = new EorEmployeeData();
-						eorEmployeeData = commonDao.getEntityById(EorEmployeeData.class, onboardingDirectDepositDetailsDto.getEorEmployeeId());
-						if(Pattern.matches("A|D|P", eorEmployeeData.getEmployeeStatus())) {
-							eorEmployeeData.setIsDirectDeposit(0);
-							eorEmployeeData.setSource(onBoardingDirectDepositDto.getSource());
-							eorEmployeeData.setLastPayrollInputId(payrollInput.getPayrollInputId());
-							eorEmployeeData.setUpdateCount(eorEmployeeData.getUpdateCount() + 1);
-							eorEmployeeData.setUpdateDatetime(new Date());
-							eorEmployeeData.setUpdateUser(onBoardingDirectDepositDto.getUpdateUser());
-							eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
-						}
-					}
-					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					return errorMessage = ApplicationConstants.Inactivating_DD;
-				}else {
-					batchDao.saveFileReviewLog(fileInputId, "DD Validation : Employee with SSN : "+errorMessage+" | SSN : "+ssn.substring(5,9)+" | "+" LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName()+" not found", batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-					return errorMessage;
-				}				
+			   eorEmployeeDao.updatingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), payrollInput.getPayrollInputId(), onBoardingDirectDepositDto.getIsDirectDepositActive(), onBoardingDirectDepositDto.getSource(), onBoardingDirectDepositDto.getUpdateUser());
+			   batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+			   batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+			   return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
             errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
             if (!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
@@ -3598,7 +3579,7 @@ public class ExternalController extends ErrorHandlingController {
                     sortEorEmployeeDirectDepositList.add(ddSortDto);
                 }
                 //deleting all the DD records
-                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 0);
+                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), 0, payrollInput.getPayrollInputId());
                 List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
                 if (!eorEmployeeDDDetails.isEmpty()) {
                     List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
@@ -3620,9 +3601,7 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
                     eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositList);
-                    if (onBoardingDirectDepositDto.getIsDirectDepositActive() != 0) {
-                        eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 1);
-                    }
+                    eorEmployeeDao.updatingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), payrollInput.getPayrollInputId(), onBoardingDirectDepositDto.getIsDirectDepositActive(), onBoardingDirectDepositDto.getSource(), onBoardingDirectDepositDto.getUpdateUser());
                     errorMessage = "Direct Deposit information updated successfully";
                     batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus() + " | " + "SSN : " + onBoardingDirectDepositDto.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
                     return errorMessage;

@@ -1,9 +1,11 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -16,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
@@ -58,6 +61,7 @@ import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
 import com.capspay.model.eor.EorEmployeeW4State;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -79,6 +83,8 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
 
+	@Autowired
+	CommonDao commonDao;
 
     @Override
     public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
@@ -733,15 +739,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) {
+    public void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit, Long payrollInputId) {
 		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeDirectDepositData");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("ssn", ssn);
 		params.put("employeeTypeId", employeeTypeId);		
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeDirectDepositData", params);
-		params.put("isDirectDeposit", isDirectDeposit);
-		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", params);
+		this.updatingIsDirectDepositFlag(ssn, employeeTypeId, payrollInputId, isDirectDeposit, null, updateUser);
 	}
 	
 	@Override
@@ -885,12 +890,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) {
-		logger.info("EorEmployeeDaoImpl -> updateIsDirectDepositFlag");
-		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", eorEmployeeDirectDepositDto);
-    }
-	
-	@Override
     public EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
     	logger.info("EorEmployeeDaoImpl -> getEorEmployeeMappingData");
     	Map<String, Object> params = new HashMap<String, Object>();
@@ -982,17 +981,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public void updateOnboardingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) {
-		logger.info("EorEmployeeDaoImpl -> updateIsDirectDepositFlag");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", ssn);
-		params.put("employeeTypeId", employeeTypeId);
-		params.put("updateUser", updateUser);
-		params.put("isDirectDeposit", isDirectDeposit);
-		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", params);
-	}
-	
-	@Override
 	public List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId){
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("ssn", ssn);
@@ -1032,5 +1020,22 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("country", country);
 		List<Map<String, Object>> eorEmployeeDetails  = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
 		return eorEmployeeDetails;
+	
+	@Override
+	public void updatingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser){
+		List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = this.getOnboardingEmployeeDDDetailsBySSN(ssn, employeeTypeId);
+		for (OnboardingDirectDepositDetailsDto onboardingDirectDepositDetailsDto : eorEmployeeDDDetails) {
+			EorEmployeeData eorEmployeeData = new EorEmployeeData();
+			eorEmployeeData = commonDao.getEntityById(EorEmployeeData.class, onboardingDirectDepositDetailsDto.getEorEmployeeId());
+			if(Pattern.matches("A|D|P", eorEmployeeData.getEmployeeStatus())) {
+				eorEmployeeData.setIsDirectDeposit(isDirectDeposit);
+				eorEmployeeData.setSource(source == null ? eorEmployeeData.getSource() : source);
+				eorEmployeeData.setLastPayrollInputId(payrollInputId == null ? eorEmployeeData.getLastPayrollInputId() : payrollInputId);
+				eorEmployeeData.setUpdateCount(eorEmployeeData.getUpdateCount() + 1);
+				eorEmployeeData.setUpdateDatetime(new Date());
+				eorEmployeeData.setUpdateUser(updateUser);
+				eorEmployeeData = this.saveOrUpdateEorEmployeeData(eorEmployeeData);
+			}
+		}
 	}
 }

@@ -1052,20 +1052,6 @@
 		       AND emp.Status IN ('A','D','P');
     </update>
     
-    <update id="updateEorEmployeeDirectDepositFlagForFMS" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
-    	UPDATE emp
-		SET    is_direct_deposit = #{isDirectDeposit},
-		       updated_on = GETDATE(),
-		       updated_by = #{updateUser}
-		FROM   CapsPay.Eo_Eor_Employee_Master emp_m
-		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
-		                                           AND emp.Is_Deleted = 0
-		WHERE  emp_m.Is_Deleted = 0
-		       AND emp_m.SSN = #{ssn}
-		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
-		       AND emp.Status IN ('A','D','P');
-    </update>
-    
     <update id="updateMaryandStateW4Param" parameterType="java.util.Map">
     	UPDATE CapsPay.Eo_Eor_Employee_W4_State
 		SET    Value = 'false',
