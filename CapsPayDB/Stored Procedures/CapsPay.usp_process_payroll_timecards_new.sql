@@ -503,7 +503,7 @@ BEGIN
                 timecardDetailsGridDate VARCHAR(50) '$.gridDate',
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
                 timecardDetailsTimeIn DECIMAL(18, 2) '$.timeIn',
-                timecardDetailsIsNdb VARCHAR(3) '$.isNdb',
+                timecardDetailsIsNdb BIT '$.isNdb',
                 timecardDetailsMeal1TimeOut DECIMAL(18, 2) '$.meal1TimeOut',
                 timecardDetailsMeal1TimeIn DECIMAL(18, 2) '$.meal1TimeIn',
                 timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
@@ -2534,29 +2534,29 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
               AND tc.projectEmployeeId IS NOT NULL;
 
 
-			 UPDATE tc
-		SET tc.hireLocationId = ISNULL(hire_loc.Hire_Location_Id, proj_emp.Hire_Location_Id)
-		FROM #timecard_details tc
-		    JOIN CapsPay.Em_Project_Employee proj_emp
-		        ON proj_emp.Employee_Id = tc.employeeId
-		           AND proj_emp.Project_Id = tc.projectId
-		           AND proj_emp.Is_Deleted = 0
-		    INNER JOIN CapsPay.Em_Employee ee
-		        ON tc.employeeId = ee.Employee_Id
-		           AND ee.Is_Deleted = 0
-		    LEFT JOIN CapsPay.Su_Hire_Location hire_loc
-		        ON hire_loc.Hire_Location_Id = proj_emp.Hire_Location_Id
-		           AND hire_loc.Is_Deleted = 0
-		WHERE tc.hireLocationId IS NULL;
+		--	 UPDATE tc
+		--SET tc.hireLocationId = ISNULL(hire_loc.Hire_Location_Id, proj_emp.Hire_Location_Id)
+		--FROM #timecard_details tc
+		--    JOIN CapsPay.Em_Project_Employee proj_emp
+		--        ON proj_emp.Employee_Id = tc.employeeId
+		--           AND proj_emp.Project_Id = tc.projectId
+		--           AND proj_emp.Is_Deleted = 0
+		--    INNER JOIN CapsPay.Em_Employee ee
+		--        ON tc.employeeId = ee.Employee_Id
+		--           AND ee.Is_Deleted = 0
+		--    LEFT JOIN CapsPay.Su_Hire_Location hire_loc
+		--        ON hire_loc.Hire_Location_Id = proj_emp.Hire_Location_Id
+		--           AND hire_loc.Is_Deleted = 0
+		--WHERE tc.hireLocationId IS NULL;
 		
 		
-		UPDATE tc
-		SET tc.hireLocationId = hire_loc.Hire_Location_Id
-		FROM #timecard_details tc
-		    JOIN CapsPay.Su_Hire_Location hire_loc
-		        ON tc.locationCode = hire_loc.Hire_Location_Code
-		WHERE hire_loc.Is_Deleted = 0
-		      AND tc.hireLocationId IS NULL;
+		--UPDATE tc
+		--SET tc.hireLocationId = hire_loc.Hire_Location_Id
+		-- FROM #timecard_details tc
+		--    JOIN CapsPay.Su_Hire_Location hire_loc
+		--        ON tc.locationCode = hire_loc.Hire_Location_Code
+		--WHERE hire_loc.Is_Deleted = 0
+		--      AND tc.hireLocationId IS NULL;
               
         INSERT INTO CapsPay.Em_Project_Employee	
         (
@@ -4069,7 +4069,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
-
+			
 END;
 		
 GO
