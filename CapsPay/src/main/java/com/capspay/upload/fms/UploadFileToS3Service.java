@@ -21,6 +21,7 @@ import org.apache.http.entity.FileEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
+import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -167,6 +168,7 @@ public class UploadFileToS3Service {
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		String fileExt = fileDataVO.getFileExtn();
+		fileDataVO.setProjectOrganizationId(fileDataVO.getProjectOrganizationId()==0?null:fileDataVO.getProjectOrganizationId());
 		//Step 1 : Getting PreSigned URL from FMS 
 		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
 		commonDao.saveScheduleJobLog(paramId, jobType, "Generating Presigned URL");
@@ -207,7 +209,7 @@ public class UploadFileToS3Service {
 			}
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started for org: "+fileDataVO.getProjectOrganizationId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "inoivce templateId ::: "+fileDataVO.getTemplateId()+
 						"invoice metadata string ::: "+fileDataVO.getMetadata()
 						+"invoice file ref ::: "+fileDataVO.getFileRefId());
@@ -215,35 +217,34 @@ public class UploadFileToS3Service {
 						"BAE metadata string ::: "+fileDataVO.getBatchEntryAuditMetadata()
 						+"BAE file ref ::: "+fileDataVO.getBatchEntryFileRefId());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload to FMS Request Completed");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload to FMS Request Completed for org: "+fileDataVO.getProjectOrganizationId());
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started for org: "+fileDataVO.getProjectOrganizationId());
 
 				commonDao.saveScheduleJobLog(paramId, jobType, "Two invoice meta data :::"+fileDataVO.getInvoiceAuditMetadataMap()+" &&&  invoice meta data :::"+fileDataVO.getBatchEntryAuditMetadata());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed for org: "+fileDataVO.getProjectOrganizationId());
 			}
 				
 			//Step 3 : Initiating Simple file upload
-			LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization")+" - "+new Timestamp(System.currentTimeMillis()));
-			commonDao.saveScheduleJobLog(paramId, jobType, "simple file upload URL :"+fMSUploadUtilVO.getURL()+" &&& body :"+fMSUploadUtilVO.getBody());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file ref Id to FMS for "+paramId+" into orgid "+fileDataVO.getProjectOrganizationId());
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "Simple file upload status  : "+ httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Successfully file uploaded to FMS");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Successfully file uploaded to FMS for "+paramId);
 				//LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
-				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID: "+refId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID : "+refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
-			    throw new Exception("Simple File Upload to FMS failed - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Simple File Upload to FMS failed for : "+paramId+" - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
+			    throw new Exception("Simple File Upload to FMS failed for: "+paramId+" - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
 			
-			}			
+			}	
 		//return null;
 	}
 
