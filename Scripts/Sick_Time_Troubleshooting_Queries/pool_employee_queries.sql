@@ -9,6 +9,7 @@ FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
     JOIN CapsPay.Pool_Employee_Sick_Time_Accrual pser
         ON pser.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
            AND pser.Eor_Employee_Id = sp.Eor_Employee_Id
+		   AND pser.Sick_Time_Rule_Id=sp.rule_id
            AND pser.Is_Deleted = 0
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = pser.Sick_Time_Rule_Id
@@ -349,6 +350,8 @@ INTO #rehiredList2
 FROM #tempsickhourdetails t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = t.Rule_Id
+		       AND sr.Is_Carry_On_Rehire = 1
+           AND sr.Rehired_Days > 0
 WHERE t.isDeleted = 0
 GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,

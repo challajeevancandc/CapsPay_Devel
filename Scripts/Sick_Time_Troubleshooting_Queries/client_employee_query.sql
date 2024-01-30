@@ -402,6 +402,8 @@ FROM #tempsickhourdetails t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = t.Rule_Id
 WHERE t.isDeleted = 0
+    AND sr.Is_Carry_On_Rehire = 1
+           AND sr.Rehired_Days > 0
 GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id

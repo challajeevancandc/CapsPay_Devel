@@ -20,7 +20,7 @@ WHERE csr.Sick_Time_Rule_Id=sp.rule_id
 AND csr.Client_Id=sp.client_id
 AND csr.Eor_Employee_Id=sp.Eor_Employee_Id
 AND csr.is_deleted=0 AND csr.Is_Apply_Sick_Time=1)
-
+--AND sp.Eor_Employee_Id=1937988
 
 --AND sp.Eor_Employee_Id=1878479
 
@@ -196,6 +196,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
 	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
 	  AND me.Client_Sick_Time_Pool_Id IS NULL
 	);
+
 
 INSERT INTO #tempsickhourdetails
 SELECT
@@ -402,6 +403,8 @@ FROM #tempsickhourdetails t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = t.Rule_Id
 WHERE t.isDeleted = 0
+       AND sr.Is_Carry_On_Rehire = 1
+           AND sr.Rehired_Days > 0
 GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
