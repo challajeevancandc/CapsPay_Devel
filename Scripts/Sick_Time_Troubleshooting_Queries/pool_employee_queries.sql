@@ -741,7 +741,13 @@ FROM #tempsickhours t
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
 WHERE (
-          sp.Total_Worked_Hours != t.totalWorkedHours
-          OR sp.Total_Sick_Time_Availble != t.totalAccruedHours
-          OR sp.Total_Sick_Time_Taken != t.totalSickTakenHours
+         ( sp.Total_Worked_Hours != t.totalWorkedHours
+		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.1 OR (sp.totalWorkedHours-t.Total_Worked_Hours)>0.1))
+          OR (sp.Total_Sick_Time_Availble != t.totalAccruedHours
+		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (sp.totalAccruedHours-t.Total_Sick_Time_Availble)>0.1))
+          OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
+		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (sp.totalSickTakenHours-t.Total_Sick_Time_Taken)>0.1))
+          OR (t.PYC!=sp.prev_year_sick_time_available
+		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (sp.PYC-t.prev_year_sick_time_available)>0.1))
+
       );
