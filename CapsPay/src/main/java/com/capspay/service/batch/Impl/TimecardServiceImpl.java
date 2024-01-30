@@ -1269,14 +1269,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : dateWiseList) {
 			Map<String, Object> res  = new HashMap<String, Object>();
-			Object tcHeaderId = list.get(0).get("timecardHeaderID");
+			Object tcHeaderId = list.get(0).get("timecardHeaderId");
 			Object workStartDate = list.get(0).get("workStartDate");
 			Object occCode = list.get(0).get("occCode");
-			res.put("timecardHeaderID", tcHeaderId);
+			res.put("timecardHeaderId", tcHeaderId);
 			res.put("workStartDate", workStartDate);
 			res.put("occCode", occCode);
 			for(Map<String, Object> ls :list) {
-				ls.remove("timecardHeaderID");
+				ls.remove("timecardHeaderId");
 				ls.remove("workStartDate");
 				ls.remove("occCode");
 			}
@@ -1284,12 +1284,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			dateWiseResults.add(res);
 		}
 		
-		List<Object> distTcHeaderIds = dateWiseResults.stream().map(o -> o.get("timecardHeaderID")).distinct().collect(Collectors.toList());
+		List<Object> distTcHeaderIds = dateWiseResults.stream().map(o -> o.get("timecardHeaderId")).distinct().collect(Collectors.toList());
 		List<List<Map<String, Object>>> headerWiseList = new ArrayList<List<Map<String, Object>>>(); 
 		for(Object tcHeaderId : distTcHeaderIds){
 			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
 			for(Map<String, Object> dateWiseResult : dateWiseResults) {
-				if(tcHeaderId.equals(dateWiseResult.get("timecardHeaderID"))){
+				if(tcHeaderId.equals(dateWiseResult.get("timecardHeaderId"))){
 					distData.add(dateWiseResult);
 				}
 			}
@@ -1298,10 +1298,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : headerWiseList) {
 			Map<String, Object> res  = new HashMap<String, Object>();
-			Object tcHeaderId = list.get(0).get("timecardHeaderID");
-			res.put("timecardHeaderID", tcHeaderId);
+			Object tcHeaderId = list.get(0).get("timecardHeaderId");
+			res.put("timecardHeaderId", tcHeaderId);
 			for(Map<String, Object> ls :list) {
-				ls.remove("timecardHeaderID");
+				ls.remove("timecardHeaderId");
 			}
 			res.put("timecardDayDetails", list);
 			headerWiseResults.add(res);
