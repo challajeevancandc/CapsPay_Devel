@@ -22,6 +22,10 @@ public enum ParamsEnum {
 		batchIds, updateUser;
 	}
 
+	public enum GetHireLocationsParams {
+		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
+	}
+
 	public enum GetReimbursementParams {
 		 searchParam, updateUser, source;
 	}
@@ -30,15 +34,16 @@ public enum ParamsEnum {
 		projectId, unionId, updateUser, source;
 	}
 
-	public enum GetHireLocationsParams {
-		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
-	}
 	public enum getContractAndScheduleInformationParams {
 		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source, hireLocationId;
 	}
 
 	public enum getReportsParams {
 		batchId, timecardHeaderIds, updateUser, source;
+	}
+
+	public enum GetTimecardDetailsByBatchIdParams {
+		batchId, timecardHeaderId, updateUser, source;
 	}
 
 	public enum GetProjectDetailsByProjectIdParams {

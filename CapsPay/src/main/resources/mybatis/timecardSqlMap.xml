@@ -858,6 +858,19 @@
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
         WHERE Timecard_Header_Id=#{timecardHeaderId}
 	</update>
+
+	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
+		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
+    </select>
+
+	<select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
+    	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId}, #{outputId};
+    </select>
+
+		<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+		EXEC CapsPay.usp_get_timecard_count_by_timecards_list #{batchId}, #{timecardHedaerIds};
+	</select>
+
     <select id="getTokenByAppId" parameterType="java.util.Map" resultType="com.capspay.model.common.ExternalAppProperties">
 		SELECT  Property_Value AS propertyValue, External_App_Property_Id AS externalAppPropertyId,
 		External_App_Name AS externalAppName, Property_Name AS propertyName,
@@ -870,14 +883,6 @@
 		Order By External_App_Property_Id desc offset 0 rows fetch next 1 rows only;
 	</select>
 	
-	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
-		EXEC CapsPay.usp_get_timecard_count_by_timecards_list #{batchId}, #{timecardHedaerIds};
-	</select>
-	
-	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
-		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
-    </select>
-    
     <select id="validateTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
 		IF EXISTS
 		(
@@ -892,8 +897,8 @@
 		ELSE
 		SELECT 0 AS isTimecardExists;
 	</select>
-	
-	<select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
-    	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId}, #{outputId};
-    </select>
+
+	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
+		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
+	</select>
 </mapper>

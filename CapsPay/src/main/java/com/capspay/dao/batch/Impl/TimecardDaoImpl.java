@@ -614,15 +614,6 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchId", batchId);
-		params.put("timecardHedaerIds",timecardHedaerIds);
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
-
-	}
-	
-	@Override
 	public Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		Map<String, Integer> result = new HashMap<String, Integer>();
@@ -634,14 +625,6 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Integer validateTimecardHeaderId(Long timecardHeaderId){
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("timecardHeaderId",timecardHeaderId);
-		return sessionTemplate.selectOne("timecardSqlMap.validateTimecardHeaderId", param);
-
-	}
-	
-	@Override
 	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId,Integer outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
@@ -649,6 +632,33 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("outputId",outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
+	}
+
+	@Override
+	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("timecardHedaerIds",timecardHedaerIds);
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
+
+	}
+
+	@Override
+	public Integer validateTimecardHeaderId(Long timecardHeaderId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		return sessionTemplate.selectOne("timecardSqlMap.validateTimecardHeaderId", param);
+
+	}
+
+	@Override
+	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId,Integer outputId) {
+		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		param.put("batchId",batchId);
+		param.put("outputId",outputId);
+		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimecardDetailsByBatchId", param);
 		return tcDetails;
 	}
 }
