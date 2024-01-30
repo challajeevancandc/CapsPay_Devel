@@ -321,11 +321,84 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public void saveIpcpOnboardingDetails(IpcpProjectDto projectDto) {
 		logger.info("projectDaoImpl -> saveIpcpOnboardingDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectDto.getProjectNumber());
-		param.put("assessmentType", projectDto.getProjectAssessmentType());
-		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
-		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
+//		Map<String, Object> param = new HashMap<String, Object>();
+//		param.put("projectId", projectDto.getProjectNumber());
+//		param.put("assessmentType", projectDto.getProjectAssessmentType());
+//		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
+//		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
+
+
+		Project project = new Project();
+		project = commonDao.getEntityById(Project.class, projectDto.getProjectNumber());
+		project.setIpcpAssessmentType(projectDto.getProjectAssessmentType());
+		project.setIpcpProjectId( projectDto.getId()!=null ? projectDto.getId() : 0);
+		if (project.getIsUseFrenchHours() == null) {
+			project.setIsUseFrenchHours(0);
+		}
+		if (project.getIsAllowWalkingMeals() == null) {
+			project.setIsAllowWalkingMeals(0);
+		}
+		if (project.getIsOptionToWaiveMP() == null) {
+			project.setIsOptionToWaiveMP(0);
+		}
+		if (project.getIsWaiveMP() == null) {
+			project.setIsWaiveMP(0);
+		}
+		if (project.getIsIgnorePremiumOT() == null) {
+			project.setIsIgnorePremiumOT(0);
+		}
+		if (project.getIsTravelAtOTpremiumRate() == null) {
+			project.setIsTravelAtOTpremiumRate(0);
+		}
+		if (project.getIsForceZeroScale() == null) {
+			project.setIsForceZeroScale(0);
+		}
+		if (project.getIsAllowPayBelowScale() == null) {
+			project.setIsAllowPayBelowScale(0);
+		}
+		if (project.getIsUseCostCodeMapping() == null) {
+			project.setIsUseCostCodeMapping(0);
+		}
+		if (project.getIsAllowClientUse() == null) {
+			project.setIsAllowClientUse(0);
+		}
+		if (project.getIsDefaultSUIOnResident() == null) {
+			project.setIsDefaultSUIOnResident(0);
+		}
+		if (project.getIsDefaultWCOnResident() == null) {
+			project.setIsDefaultWCOnResident(0);
+		}
+		if (project.getIsNoBillingCutOffs() == null) {
+			project.setIsNoBillingCutOffs(0);
+		}
+		if (project.getIsSendCheckToClient() == null) {
+			project.setIsSendCheckToClient(0);
+		}
+		if (project.getIsEmailReportsToClient() == null) {
+			project.setIsEmailReportsToClient(0);
+		}
+		if (project.getIsActive() == null) {
+			project.setIsActive(0);
+		}
+		if (project.getIsInternalUse() == null) {
+			project.setIsInternalUse(0);
+		}
+		if (project.getIsSession() == null) {
+			project.setIsSession(0);
+		}
+		if (project.getDeleted() == null) {
+			project.setDeleted(0);
+		}
+		if (project.getUpdateCount() == null) {
+			project.setUpdateCount(0);
+		}
+		if (project.getIsCFWTExempt() == null) {
+			project.setIsCFWTExempt(0);
+		}
+		if (project.getIsSickTimeAccrual() == null) {
+			project.setIsSickTimeAccrual(0);
+		}
+		entityManager.merge(project);
 	}
 	
 	@Override
