@@ -1,0 +1,69 @@
+package com.capspay.service.common.impl;
+
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
+import com.amazonaws.services.sns.model.PublishRequest;
+import com.amazonaws.services.sns.model.PublishResult;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.service.common.PayrollModificationsNotifier;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Map;
+
+@Service(value = "PayrollModificationsNotifier")
+@PropertySource("file:///var/capspay/login.properties")
+public class PayrollModificationsNotifierImpl implements PayrollModificationsNotifier {
+
+    private static final Logger logger = LoggerFactory.getLogger(PayrollModificationsNotifierImpl.class);
+
+    @Autowired
+    private Environment environment;
+    @Autowired
+    CommonDao commonDao;
+
+    public void sendtoNotifierApi(Map<String, Object> payrolModifyDetails)throws Exception {
+        String response= "";
+        try {
+            logger.info("callNotifierApi - Started");
+            String apiUrl = environment.getProperty("PMN_API_URL");
+            String apiKey = environment.getProperty("PMN_API_KEY");
+            // Build requestBody
+            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\"}";
+            // Build apiUrlWithParams
+            String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
+                    "&Action="+ payrolModifyDetails.get("action") +
+                    "&TenantId=" + payrolModifyDetails.get("tenantId");
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-api-key", apiKey);
+
+            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
+            logger.info("callNotifierApi - response : " + response);
+
+            //save API LOg
+            ObjectMapper objectMapper = new ObjectMapper();
+            String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
+            commonDao.saveAPILog("sendtoNotifierApi","PayrollModificationsNotifierImpl", "Request : "+requestDetails+", Response :"+ response , "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+        }
+    }
+}

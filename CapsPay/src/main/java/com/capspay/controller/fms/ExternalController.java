@@ -1755,22 +1755,24 @@ public class ExternalController extends ErrorHandlingController {
                             // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
                             batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
                         }
+						rtnStatus = ApplicationConstants.BatchING_Success_Status;
                     } catch (Exception e) {
                         commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
                         // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
                         throw e;
                     }
-					try {
-						 Map<String,Object> input =new HashMap<String,Object>();
-							input.put("batchId",batchId);
-							input.put("action","updateBatchStatus");
-							
-							commonDao.payrollModificationsNotifier(input);
-					 }catch(Exception e) {
-						 
+					 if (!rtnStatus.equals("") ) {
+						 try {
+							 Map<String, Object> input = new HashMap<String, Object>();
+							 input.put("batchId", batchId);
+							 input.put("action", "updateBatchStatus");
+
+							 payrollInputDao.payrollModificationsNotifier(input);
+						 } catch (Exception e) {
+
+						 }
 					 }
-					 
-                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
+                    
                 } else
                     return ApplicationConstants.BatchING_Status_Error;
 
@@ -3400,13 +3402,16 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         		
-		try {
-			Map<String,Object> input =new HashMap<String,Object>();
-			input.put("batchId",batchDto.getBatchId() );
-			input.put("action","saveOrUpdateBatch");
-			commonDao.payrollModificationsNotifier(input);
-		}catch(Exception e) {
-		//write loge here
+		if(response.getIsSuccess() ==1) {
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("batchId", batchDto.getBatchId());
+				input.put("action", step);
+
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				//write loge here
+			}
 		}
 		return response;
     }
@@ -3888,17 +3893,17 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setException(e.getMessage());
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-		
-		try {
+		if( responses.get(0).get("isSuccess").equals(1) ){
+			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",timecardCreationDto.getBatchId());
 				input.put("action","saveTimecard");
-				
-				commonDao.payrollModificationsNotifier(input);
-				//Capspayone api calling with action 
-		}catch(Exception e) {
-			//write log here
-		}
+
+				payrollInputDao.payrollModificationsNotifier(input);
+				}catch(Exception e) {
+				//write log here
+			}
+			}
 		return responses;
     }
 
@@ -3936,19 +3941,18 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 		
-		try {
-				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",timecardCreationDto.getBatchId());
-				input.put("action","updateTimecard");
-				
-				commonDao.payrollModificationsNotifier(input);
-				//Capspayone api calling with action 
-			}
-			catch(Exception e) {
-				//write log here
-			}
+		if( responses.get(0).get("isSuccess").equals(1) ) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("batchId", timecardCreationDto.getBatchId());
+					input.put("action", "updateTimecard");
 
+					payrollInputDao.payrollModificationsNotifier(input);
+					//Capspayone api calling with action
+				} catch (Exception e) {
+					//write log here
+				}
+			}
 			return responses;
     }
 
@@ -4041,15 +4045,16 @@ public class ExternalController extends ErrorHandlingController {
         if (payrollInput.getPayrollInputId() != null) {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         }
-
+		if(moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1){
 		try {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("timecardHeaderIds",timecardHeaderIds);
 			input.put("action","moveTimecard");
-			
-			commonDao.payrollModificationsNotifier(input);
+
+			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 			//write log here
+		}
 		}
         return moveTimecardResponseDto;
     }
@@ -4237,15 +4242,16 @@ public class ExternalController extends ErrorHandlingController {
 			if(payrollInput.getPayrollInputId()!=null) {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			}
+			if(deleteTimecardResponse != null && deleteTimecardResponse.getIsSuccess() == 1) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("batchId", batchId);
+					input.put("action", "deleteTimecard");
 
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",batchId);
-				input.put("action","deleteTimecard");
-				
-				commonDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-				
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+
+				}
 			}
 			return deleteTimecardResponse;
 		}
@@ -5458,15 +5464,16 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setException(e.getMessage());
         }
         payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
-        
-		try {
-			Map<String,Object> input =new HashMap<String,Object>();
-			input.put("batchId",batchId);
-			input.put("action","updateBatchStatusByBatchId");
-			
-			commonDao.payrollModificationsNotifier(input);
-		}catch(Exception e) {
-			//write log here
+        if(updateBatchresponse.get("isSuccess").equals(1)) {
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("batchId", batchId);
+				input.put("action", "updateBatchStatusByBatchId");
+
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				//write log here
+			}
 		}
 		return updateBatchresponse;
     }
@@ -5580,14 +5587,16 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setException(e.getMessage());
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-		try {
-			Map<String,Object> input =new HashMap<String,Object>();
-			input.put("timecardHeaderId",timecardHeaderId);
-			input.put("action","saveTimecard");
-			
-			commonDao.payrollModificationsNotifier(input);
-		}catch(Exception e) {
-			
+		if(timecardResponse.get("isSuccess").equals(1) ) {
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("timecardHeaderId", timecardHeaderId);
+				input.put("action", "calculateAndUpdateTimecard");
+
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+
+			}
 		}
         return timecardResponse;
     }

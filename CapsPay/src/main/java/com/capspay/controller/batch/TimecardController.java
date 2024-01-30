@@ -17,6 +17,7 @@ import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -122,6 +123,9 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
 
+	@Autowired
+	PayrollInputDao payrollInputDao;
+
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
@@ -131,7 +135,7 @@ public class TimecardController extends ErrorHandlingController {
 			input.put("batchId",batchId);
 			input.put("action","approveBatch");
 			
-			commonDao.payrollModificationsNotifier(input);
+			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 		//write log here	
 		}
@@ -447,8 +451,8 @@ public class TimecardController extends ErrorHandlingController {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("batchId",batchId);
 			input.put("action","computebatch");
-			
-			commonDao.payrollModificationsNotifier(input);
+
+			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
 		//write log here	
 		}
@@ -466,7 +470,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("timecardHeaderId",timecardHeaderIds);
 				input.put("action","deleteTimecards");
 				
-				commonDao.payrollModificationsNotifier(input);
+				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 			//write log here	
 			}
@@ -866,7 +870,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("batchId",batchId);
 				input.put("action","matchEorEmployee");
 				
-				commonDao.payrollModificationsNotifier(input);
+				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 			//write log here	
 			}
@@ -889,7 +893,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("timecardHeaderIds",timecardHeaderIds);
 				input.put("action","moveTimecardsToOtherBatch");
 				
-				commonDao.payrollModificationsNotifier(input);
+				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 			//write log here	
 			}
@@ -963,7 +967,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("batchId",batchId);
 				input.put("action","updateBatch");
 				
-				commonDao.payrollModificationsNotifier(input);
+				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 			//write log here	
 			}

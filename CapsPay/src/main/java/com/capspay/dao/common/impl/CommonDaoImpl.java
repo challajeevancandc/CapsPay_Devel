@@ -236,34 +236,4 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return tokenDetails;
 	}
 
-
-	@Override
-	public Map<String, Object> getBatchUpdates(Long batchId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates",batchId);
-	
-	}
-
-	@Override
-	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
-	}
-
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) throws JsonProcessingException {
-		
-		Long batchIdOrHeaderId=null;
-		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("batchId")+"");
-			payrolModifyResp=this.getBatchUpdates(batchIdOrHeaderId);
-		}
-		
-		if(!"".equals(payrolModifyResp.get("timecardHeaderId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("timecardHeaderId")+"");
-			payrolModifyResp=this.getTimecardUpdates(batchIdOrHeaderId);
-		}
-		//save API LOg
-		ObjectMapper objectMapper = new ObjectMapper();
-	    String jsonResp = objectMapper.writeValueAsString(payrolModifyResp);
-		this.saveAPILog("payrollModificationsNotifier","notifier",jsonResp , "");
-		//integrate capspayOne notification method here
-	}
 }
