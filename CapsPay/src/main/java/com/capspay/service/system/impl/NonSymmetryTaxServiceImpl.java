@@ -139,7 +139,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 
 			if (nonSymmetryTaxDto.getNonSymmetryTaxCitizenStatusDtoList() != null && !nonSymmetryTaxDto.getNonSymmetryTaxCitizenStatusDtoList().isEmpty()) {
 				List<NonSymmetryTaxCitizenStatusDto> nonSymmetryTaxCitizenStatusDtoList = new ArrayList<NonSymmetryTaxCitizenStatusDto>();
-				for (NonSymmetryTaxCitizenStatusDto nonSymmetryTaxCitizenStatusDto : nonSymmetryTaxDto.getNonSymmetryTaxCitizenStatusDtoList()) {
+				/*for (NonSymmetryTaxCitizenStatusDto nonSymmetryTaxCitizenStatusDto : nonSymmetryTaxDto.getNonSymmetryTaxCitizenStatusDtoList()) {
 					NonSymmetryTaxCitizenStatus nonSymmetryTaxCitizenStatus = new NonSymmetryTaxCitizenStatus();
 					if (nonSymmetryTaxCitizenStatusDto.getNonSymmetryTaxId() == null || nonSymmetryTaxCitizenStatusDto.getNonSymmetryTaxId() < 1) {
 						nonSymmetryTaxCitizenStatusDto.setNonSymmetryTaxId(nonSymmetryTax.getNonSymmetryTaxId());
@@ -152,7 +152,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 					nonSymmetryTaxCitizenStatus = nonSymmetryTaxDao.saveNonSymmetryTaxCitizenStatus(nonSymmetryTaxCitizenStatus);
 					BeanUtils.copyProperties(nonSymmetryTaxCitizenStatus, nonSymmetryTaxCitizenStatusDto);
 					nonSymmetryTaxCitizenStatusDtoList.add(nonSymmetryTaxCitizenStatusDto);
-				}
+				}*/
 				nonSymmetryTaxDto.setNonSymmetryTaxCitizenStatusDtoList(nonSymmetryTaxCitizenStatusDtoList);
 			}
 
