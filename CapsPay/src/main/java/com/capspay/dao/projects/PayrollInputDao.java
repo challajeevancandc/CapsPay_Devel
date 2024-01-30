@@ -1,9 +1,11 @@
 package com.capspay.dao.projects;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.projects.PayrollInput;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 public interface PayrollInputDao {
 	
@@ -24,5 +26,7 @@ public interface PayrollInputDao {
 	Integer getReviewLogIdForFile(Long batchId, String fileName);
 	
 	Integer updateStatusForFile(Integer fileInputId, Integer updateUser);
+
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp)throws JsonProcessingException;
 }
 

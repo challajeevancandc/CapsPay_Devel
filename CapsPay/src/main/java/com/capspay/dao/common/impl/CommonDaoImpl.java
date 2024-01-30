@@ -1,14 +1,11 @@
 package com.capspay.dao.common.impl;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.model.common.*;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,19 +14,9 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.combo.EmployeeTypeComboDto;
-import com.capspay.dto.common.StateDto;
-import com.capspay.dto.eor.OriginalCheckFMSDto;
-import com.capspay.dto.eor.UploadBatchFMSDto;
-import com.capspay.model.common.APILog;
-import com.capspay.model.common.Country;
-import com.capspay.model.common.DeductionClass;
-import com.capspay.model.common.ExternalAppProperties;
-import com.capspay.model.common.ScheduleJobLog;
-import com.capspay.model.common.UploadReportsFileReference;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import java.util.*;
 
 @Repository
 @SuppressWarnings("unchecked")
@@ -43,6 +30,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
 	/**
 	 * to get the all country list
 	 * 
@@ -231,33 +219,4 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
 
-	@Override
-	public Map<String, Object> getBatchUpdates(Long batchId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates",batchId);
-	
-	}
-
-	@Override
-	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
-	}
-	
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp) throws JsonProcessingException {
-		
-		Long batchIdOrHeaderId=null;
-		if(!"".equals(payrolModifyResp.get("batchId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("batchId")+"");
-			payrolModifyResp=this.getBatchUpdates(batchIdOrHeaderId);
-		}
-		
-		if(!"".equals(payrolModifyResp.get("timecardHeaderId")+"")) {
-			batchIdOrHeaderId=Long.valueOf(payrolModifyResp.get("timecardHeaderId")+"");
-			payrolModifyResp=this.getTimecardUpdates(batchIdOrHeaderId);
-		}
-		//save API LOg
-		ObjectMapper objectMapper = new ObjectMapper();
-	    String jsonResp = objectMapper.writeValueAsString(payrolModifyResp);
-		this.saveAPILog("payrollModificationsNotifier","notifier",jsonResp , "");
-		//integrate capspayOne notification method here
-	}
 }

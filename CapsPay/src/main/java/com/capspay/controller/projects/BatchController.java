@@ -11,6 +11,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
@@ -89,6 +90,9 @@ public class BatchController extends ErrorHandlingController {
 	
 	@Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -180,8 +184,8 @@ public class BatchController extends ErrorHandlingController {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchDto.getBatchId());
 				input.put("action","saveOrUpdateBatch");
-				
-				commonDao.payrollModificationsNotifier(input);
+
+				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
 			//write log here	
 			}

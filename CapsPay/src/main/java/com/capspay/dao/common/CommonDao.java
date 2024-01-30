@@ -45,8 +45,4 @@ public interface CommonDao {
 
 	void updateAuthToken(ExternalAppProperties tokenDetails);
 
-	Map<String, Object> getBatchUpdates(Long batchId);
-
-	Map<String, Object> getTimecardUpdates(Long batchIdOrHeaderId);
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp)throws JsonProcessingException ;
 }

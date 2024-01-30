@@ -9,12 +9,16 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.service.common.PayrollModificationsNotifier;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.PayrollInputDao;
@@ -35,6 +39,11 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	PayrollModificationsNotifier payrollModificationsNotifier;
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public PayrollInput saveOrUpdatePayrollInput(PayrollInput payrollInput, Integer userId) {
@@ -133,6 +142,43 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		params.put("fileInputId", fileInputId);
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("batchSqlMap.updateStatusForFile", params);
+	}
+
+	public Map<String, Object> getBatchUpdates(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates",batchId);
+
+	}
+
+	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates",tcHeaderId);
+	}
+	@Override
+	public void payrollModificationsNotifier(Map<String, Object> payrolModifyDetails) throws JsonProcessingException {
+		try {
+			Long batchIdOrHeaderId = null;
+			Map<String, Object> payrolModifySouceDetails = new HashMap<String, Object>();
+			if (payrolModifyDetails.containsKey("batchId")) {
+				if (!"".equals(payrolModifyDetails.get("batchId") + "")) {
+					batchIdOrHeaderId = (Long) payrolModifyDetails.get("batchId");
+					payrolModifySouceDetails = this.getBatchUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails.put("entity", "Batch");
+				}
+			}else{
+				if (!"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
+					batchIdOrHeaderId =(Long) payrolModifyDetails.get("timecardHeaderId");
+					payrolModifySouceDetails = this.getTimecardUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails.put("entity", "Timecard");
+				}
+			}
+			payrolModifySouceDetails.put("action", payrolModifyDetails.get("action"));
+			//integrate capspayOne notification method here
+			if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() >0) {
+				payrollModificationsNotifier.sendtoNotifierApi(payrolModifySouceDetails);
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "CommonDaoImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+		}
 	}
 
 }
