@@ -11,7 +11,7 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -28,7 +28,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-           AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -40,6 +40,7 @@ BEGIN
           AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
           AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
           AND ISNULL(tch.Timecard_Type_Id, '') <> 5
+          AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
     GROUP BY CASE
                  WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
                      ''
@@ -49,7 +50,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -66,7 +67,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-           AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -88,7 +89,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -105,7 +106,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-           AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -127,7 +128,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -144,7 +145,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			 AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -165,7 +166,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -182,7 +183,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -203,7 +204,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -220,7 +221,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -241,7 +242,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -258,7 +259,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -279,7 +280,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -296,7 +297,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			    AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -317,7 +318,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -334,7 +335,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -355,7 +356,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -372,7 +373,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			    AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -393,7 +394,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -410,7 +411,7 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -431,7 +432,7 @@ BEGIN
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
     UNION ALL
-    SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
            tcg.Work_Start_Date AS workStartDate,
            CASE
                WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
@@ -451,7 +452,7 @@ BEGIN
                AND cont.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-			    AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcd.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
             ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
@@ -475,83 +476,84 @@ BEGIN
              END,
              tcg.Timecard_Header_Id,
              tcg.Work_Start_Date
-			 UNION all
-SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
-       tcg.Work_Start_Date AS workStartDate,
-       CASE
-           WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-               ''
-           ELSE
-               ISNULL(sch.Occ_Code, '')
-       END AS occCode,
-       'MP1 ' AS htgPayCode,
-       ISNULL(SUM(tcg.G_Mp1units), 0) AS Hours,
-       --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-       IIF(ISNULL(SUM(tcg.G_Mp1units), 0)=0,0,SUM(ISNULL(tcg.G_Gross, 0))) AS gross
-FROM CapsPay.vw_Tc_Timecard_Gross tcg
-    INNER JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-           AND tch.Is_Deleted = 0
-    INNER JOIN CapsPay.Tc_Timecard_Day tcd
-        ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-           AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-           AND tcd.Is_Deleted = 0
-    LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-        ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-           AND sch.Is_Deleted = 0
-WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-      AND tcg.Is_Deleted = 0
-      AND ISNULL(tcg.G_Mult, 0) != 0
-      AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
-      AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-      AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-      AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-GROUP BY CASE
-             WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                 ''
-             ELSE
-                 ISNULL(sch.Occ_Code, '')
-         END,
-         tcg.Timecard_Header_Id,
-         tcg.Work_Start_Date
-		 UNION ALL
-SELECT tcg.Timecard_Header_Id AS timecardHeaderID,
-       tcg.Work_Start_Date AS workStartDate,
-       CASE
-           WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-               ''
-           ELSE
-               ISNULL(sch.Occ_Code, '')
-       END AS occCode,
-       'MP2 ' AS htgPayCode,
-       ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-       --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-       IIF(ISNULL(SUM(tcg.G_Mp2units), 0)=0,0,SUM(ISNULL(tcg.G_Gross, 0))) AS gross
-FROM CapsPay.vw_Tc_Timecard_Gross tcg
-    INNER JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-           AND tch.Is_Deleted = 0
-    INNER JOIN CapsPay.Tc_Timecard_Day tcd
-        ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-           AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-           AND tcd.Is_Deleted = 0
-    LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-        ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-           AND sch.Is_Deleted = 0
-WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-      AND tcg.Is_Deleted = 0
-      AND ISNULL(tcg.G_Mult, 0) != 0
-      AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
-      AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-      AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-      AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-GROUP BY CASE
-             WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                 ''
-             ELSE
-                 ISNULL(sch.Occ_Code, '')
-         END,
-         tcg.Timecard_Header_Id,
-         tcg.Work_Start_Date
-		 ORDER BY timecardHeaderID,workStartDate
+    UNION ALL
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
+           tcg.Work_Start_Date AS workStartDate,
+           CASE
+               WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
+                   ''
+               ELSE
+                   ISNULL(sch.Occ_Code, '')
+           END AS occCode,
+           'MP1' AS htgPayCode,
+           ISNULL(SUM(tcg.G_Mp1units), 0) AS Hours,
+           --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
+           IIF(ISNULL(SUM(tcg.G_Mp1units), 0) = 0, 0, SUM(ISNULL(tcg.G_Gross, 0))) AS gross
+    FROM CapsPay.vw_Tc_Timecard_Gross tcg
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Day tcd
+            ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Is_Deleted = 0
+        LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
+            ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
+               AND sch.Is_Deleted = 0
+    WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND tcg.Is_Deleted = 0
+          AND ISNULL(tcg.G_Mult, 0) != 0
+          AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
+          AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
+          AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
+          AND ISNULL(tch.Timecard_Type_Id, '') <> 5
+    GROUP BY CASE
+                 WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
+                     ''
+                 ELSE
+                     ISNULL(sch.Occ_Code, '')
+             END,
+             tcg.Timecard_Header_Id,
+             tcg.Work_Start_Date
+    UNION ALL
+    SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
+           tcg.Work_Start_Date AS workStartDate,
+           CASE
+               WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
+                   ''
+               ELSE
+                   ISNULL(sch.Occ_Code, '')
+           END AS occCode,
+           'MP2' AS htgPayCode,
+           ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
+           --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
+           IIF(ISNULL(SUM(tcg.G_Mp2units), 0) = 0, 0, SUM(ISNULL(tcg.G_Gross, 0))) AS gross
+    FROM CapsPay.vw_Tc_Timecard_Gross tcg
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Day tcd
+            ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+               AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+               AND tcd.Is_Deleted = 0
+        LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
+            ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
+               AND sch.Is_Deleted = 0
+    WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND tcg.Is_Deleted = 0
+          AND ISNULL(tcg.G_Mult, 0) != 0
+          AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
+          AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
+          AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
+          AND ISNULL(tch.Timecard_Type_Id, '') <> 5
+    GROUP BY CASE
+                 WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
+                     ''
+                 ELSE
+                     ISNULL(sch.Occ_Code, '')
+             END,
+             tcg.Timecard_Header_Id,
+             tcg.Work_Start_Date
+    ORDER BY timecardHeaderId,
+             workStartDate;
 END;
