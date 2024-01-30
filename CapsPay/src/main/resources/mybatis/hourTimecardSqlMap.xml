@@ -330,21 +330,21 @@
      </select>
      
      <select id="getTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
-
+     
 		SELECT  tch.timecard_header_id AS timecardHeaderId,
 				tch.Timecard_Header_Overriden_From_Id AS timecardHeaderOverridenFromId,
 		        tch.batch_id AS batchId,
 		        proj.project_id AS projectId,
 		        tch.project_employee_id AS projectEmployeeId,
 		        tch.occupation_id AS occupationId,
-		        tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
+		        tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId, 
 		        tcha.timecard_header_id AS timecardHeaderAdjustmentId,
-		        tcha.is_negative_adjustment AS isNegativeAdjustment,
-		        tcha.is_adjust_billing AS isAdjustBilling,
-		        tcha.is_adjust_eor AS isAdjustEOR,
-		        tcha.is_void_check AS isVoidCheck,
-		        tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
-		        tcha.is_adjust_pending_eor_tax AS isAdjustPendingEORTax,
+		        tcha.is_negative_adjustment AS isNegativeAdjustment,	     
+		        tcha.is_adjust_billing AS isAdjustBilling,			
+		        tcha.is_adjust_eor AS isAdjustEOR,				  
+		        tcha.is_void_check AS isVoidCheck,				  
+		        tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,	  
+		        tcha.is_adjust_pending_eor_tax AS isAdjustPendingEORTax, 
 		        tch.resident_geocode AS residentGeoCode,
 		        tch.work_period_d AS workPeriodD,
 		        tch.work_period_w AS workPeriodW,
@@ -465,7 +465,7 @@
 								COALESCE(empag.[State], ''),
 								' ',
 								COALESCE(empag.Zip, '')
-							)) AS agentAddress,
+							)) AS agentAddress,							
 				tch.Rounded_Gross AS roundedGross
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
 		        INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
@@ -505,15 +505,15 @@
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH (NOLOCK) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
 		                                                              AND tcha.is_deleted = 0
-                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id AND ag.Is_Deleted=0 AND ag.Is_Active=1
-		                      AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1
-		        LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1
-		                     AND ISNULL(emp.Is_Pay_To_Agent,0)=1
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		                      AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
+		        LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		                     AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
 		WHERE   tch.is_deleted = 0
 		        AND proj_emp.is_deleted = 0
-
+		        
 		        AND cl_emp.is_deleted = 0
-		        AND tch.timecard_header_id = #{timecardHeaderId};
+		        AND tch.timecard_header_id = #{timecardHeaderId}; 
 
      </select>
      
