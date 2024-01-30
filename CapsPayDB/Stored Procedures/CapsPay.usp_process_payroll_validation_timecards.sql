@@ -781,8 +781,15 @@ BEGIN
     FROM #timecardheader tc
     WHERE ISNULL(tc.startOfWeek, '') = '';
 
-
-
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Start of week is greater then grid date')
+    FROM #timecardheader tc
+    WHERE startOfWeek >
+    (
+        SELECT MIN(timecardDetailsGridDate)FROM #timecardday
+    );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1127,15 +1134,18 @@ BEGIN
               OR ISNULL(unPaidTravelHoursFrom, 0) != 0
           );
 
-		    UPDATE tc
+    UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Half day permitted on travel, Idle and Cancelled days only')
     FROM #timecardday tc
     WHERE isHalfDay = 1
           AND
-          ( 
-              tc.workStatus!= 'IDLE' OR tc.workStatus != 'TRVD' OR tc.workStatus!= 'IDLE' OR tc.workStatus!= 'CANC'
+          (
+              tc.workStatus != 'IDLE'
+              OR tc.workStatus != 'TRVD'
+              OR tc.workStatus != 'IDLE'
+              OR tc.workStatus != 'CANC'
           );
 
     ---work status validation for day ---
@@ -1367,7 +1377,6 @@ BEGIN
     IF EXISTS (SELECT 1 FROM #result WHERE isValidationFailed = 1)
     BEGIN
         SELECT DISTINCT
-               a.id,
                a.sourceTable,
                a.trackingKeyId AS trackingId,
                a.gridDate,
