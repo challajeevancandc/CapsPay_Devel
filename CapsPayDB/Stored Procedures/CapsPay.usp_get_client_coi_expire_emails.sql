@@ -30,7 +30,7 @@ BEGIN
                CONCAT(clb.Contact_First_Name,' ',clb.Contact_Last_Name) AS clientBillingContact,
 			   ISNULL(clb.Email,'') AS clientBillingContactEmail,
                ISNULL(clpro.Client_Contacts,'') AS clientProtocols,
-			   offi.Process_Center_Name
+			   offi.Process_Center_Name AS officeName
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
