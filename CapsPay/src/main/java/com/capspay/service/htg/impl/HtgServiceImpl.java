@@ -116,16 +116,10 @@ public class HtgServiceImpl implements HtgService
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtgD=new TcHtgLog();
 		logHtgD.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
-		htgLog.forEach((logK,logV ) -> {
-			if (CommonUtil.nullCheck(logV.getHeaderId())!=0 ) 
-				logHtgD.setHeaderId(logV.getHeaderId());
-			if(!"".equals(CommonUtil.nullCheck(logV.getFirstName())))
-				logHtgD.setFirstName(logV.getFirstName());
-			if(!"".equals(CommonUtil.nullCheck(logV.getLastName())))
-				logHtgD.setLastName(logV.getLastName());
-			if(!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
-				logHtgD.setLast4Ssn(logV.getLast4Ssn());
-			});
+		logHtgD.setFirstName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getFirstName()));
+		logHtgD.setHeaderId(tch.getTimecardHeaderId());
+		logHtgD.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
+		logHtgD.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
 		logHtgD.setMessage("applyHtgRules starts");
 		logHtgD.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 		logHtgD.setStep(methodName+"-starts");
