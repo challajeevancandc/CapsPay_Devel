@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Count_Review_log_subreport" pageWidth="580" pageHeight="800" columnWidth="580" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
-	<property name="ireport.zoom" value="1.6528925619834718"/>
-	<property name="ireport.x" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Count_Review_log_subreport" pageWidth="610" pageHeight="800" columnWidth="610" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
+	<property name="ireport.zoom" value="2.4200000000000013"/>
+	<property name="ireport.x" value="474"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
@@ -19,7 +19,7 @@
 	<pageHeader>
 		<band height="49" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="5fb06ccc-69f1-4fd3-be1e-552fb2d2b4f3" x="400" y="33" width="180" height="12"/>
+				<reportElement uuid="5fb06ccc-69f1-4fd3-be1e-552fb2d2b4f3" x="400" y="33" width="200" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 					<paragraph rightIndent="2"/>
@@ -48,7 +48,7 @@
 				<text><![CDATA[Total No Of Employees]]></text>
 			</staticText>
 			<line>
-				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="40" y="45" width="530" height="1"/>
+				<reportElement uuid="a0393965-32e1-4f1e-bd88-ea50fbd58cb4" x="40" y="45" width="560" height="1"/>
 			</line>
 		</band>
 	</pageHeader>
@@ -69,14 +69,14 @@
 				<textFieldExpression><![CDATA[$F{newEmployee}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="95480b39-1341-4caf-9610-35905c5bbf78" x="400" y="1" width="180" height="12"/>
+				<reportElement uuid="95480b39-1341-4caf-9610-35905c5bbf78" x="400" y="1" width="200" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{updatedEmployee}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="77091007-2541-449d-89cf-d8ede24b86f5" x="40" y="13" width="530" height="1"/>
+				<reportElement uuid="77091007-2541-449d-89cf-d8ede24b86f5" x="40" y="13" width="560" height="1"/>
 			</line>
 		</band>
 	</detail>
