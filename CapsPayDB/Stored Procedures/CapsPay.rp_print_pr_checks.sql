@@ -206,7 +206,7 @@ AS
         social_security VARCHAR(50),
         employee_type VARCHAR(5),
         employee_fed_id VARCHAR(11),
-        employee_corp_name VARCHAR(45),
+        employee_corp_name VARCHAR(50),
         employee_corp_address1 VARCHAR(100),
         employee_corp_address2 VARCHAR(100),
         employee_corp_city VARCHAR(50),

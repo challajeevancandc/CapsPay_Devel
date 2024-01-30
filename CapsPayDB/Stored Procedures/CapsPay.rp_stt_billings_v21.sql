@@ -140,7 +140,7 @@ AS
 			   am_employee_num             VARCHAR(15),
 			   ideor                       BIGINT,
 			   eor_corp_code               VARCHAR(8),
-			   eor_corp_name               VARCHAR(45),
+			   eor_corp_name               VARCHAR(50),
 			   idoffice                    BIGINT,
 			   process_center_name         VARCHAR(45),
 			   office_process_center_name  VARCHAR(45),

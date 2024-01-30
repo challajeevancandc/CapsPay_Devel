@@ -324,7 +324,7 @@ GO
            emp_address            VARCHAR(171) DEFAULT NULL,
            agent_name             VARCHAR(40),
            agent_address          VARCHAR(157) DEFAULT NULL,
-           corp_name              VARCHAR(45) DEFAULT NULL,
+           corp_name              VARCHAR(50) DEFAULT NULL,
            fed_id                 VARCHAR(11) DEFAULT NULL,
            corp_address           VARCHAR(192) DEFAULT NULL,
            is_corp                INT DEFAULT NULL,
