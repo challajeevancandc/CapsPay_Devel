@@ -44,4 +44,8 @@ public enum ParamsEnum {
 		batchId, timecardHeaderIds, updateUser, source;
 	}
 
+	public enum GetTimecardDetailsByBatchIdParams {
+		batchId, timecardHeaderId, updateUser, source;
+	}
+
 }

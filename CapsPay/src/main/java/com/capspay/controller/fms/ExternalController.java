@@ -6057,4 +6057,59 @@ public class ExternalController extends ErrorHandlingController {
 		}
 	return responseParams;
 	}
+
+    @RequestMapping(value = "/externalController/getTimecardDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> getTimecardDetailsByBatchId(@RequestBody Map<String, Object> params) throws Exception {
+        Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+        try {
+            GetTimecardDetailsByBatchIdParams[] valEnums = GetTimecardDetailsByBatchIdParams.values();
+            Set<String> vals = params.keySet();
+            for (String val : vals) {
+                Boolean match = false;
+                for (GetTimecardDetailsByBatchIdParams valEnum : valEnums) {
+                    if (valEnum.toString().equals(val)) {
+                        match = true;
+                        break;
+                    }
+                }
+                if (!match) {
+                    throw CommonUtil.invalidParams;
+                }
+            }
+            Long batchId;
+            Long timecardHeaderId;
+            String source;
+            Integer updateUser;
+            try {
+                batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
+                timecardHeaderId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.timecardHeaderId.toString()).toString());
+                updateUser = (Integer) params.get(GetTimecardDetailsByBatchIdParams.updateUser.toString());
+                source = params.get(GetTimecardDetailsByBatchIdParams.source.toString()).toString();
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(batchId) == 0
+                    || CommonUtil.nullCheck(timecardHeaderId) == 0
+                    || CommonUtil.nullCheck(updateUser) == 0
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            String responses = timecardService.getTimecardDetailsByBatchId(batchId, timecardHeaderId);
+
+            if (responses == null || responses.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "Timecard Detail not found this combination");
+                responseParams.put("timecardDetails", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Batch details retrieved successfully");
+                responseParams.put("timecardDetails", responses);
+            }
+        } catch (Exception e) {
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("timecardDetails", null);
+        }
+        return responseParams;
+    }
 }

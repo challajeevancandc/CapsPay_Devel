@@ -107,4 +107,6 @@ public interface TimecardService {
 	String validateMoveTimecards(Long targetBatchId, Long serviceBatchId, List<Long> timecardHeaderIds);
 
 	String getTimcardDetails(Long batchId, Long timecardHeaderId)throws Exception;
+
+	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 }

@@ -122,4 +122,6 @@ public interface TimecardDao {
 
 	Integer validateTimecardHeaderId(Long timecardHedaerId);
 
+	List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId, Integer outputId);
+
 }
