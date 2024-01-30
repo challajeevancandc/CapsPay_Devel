@@ -191,14 +191,14 @@ public class UploadFileToS3Service {
 				}
 			}
 			//Uploading file to S3 bucket
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket for "+paramId+" : "+fileDataVO.getFileName());
 			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO,jobType,paramId);
 			
 			if(!status) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed "+fileDataVO.getFileName());								
+				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed for "+paramId+" : "+fileDataVO.getFileName());								
 				return null;
 			}	
-			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success "+fileDataVO.getFileName());
+			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success for "+paramId+" : "+fileDataVO.getFileName());
 			fileDataVO.setFileName(file.getName());
 			if((environment.getProperty("BEA_TEMPLATE_ID")+"").equals(fileDataVO.getTemplateId()+"")) {
 				fileDataVO.setBatchEntryFileRefId(getPreSignedURLResponseVO.getFileKey());
@@ -209,7 +209,7 @@ public class UploadFileToS3Service {
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started for org: "+fileDataVO.getProjectOrganizationId());
-				commonDao.saveScheduleJobLog(paramId, jobType, "inoivce templateId ::: "+fileDataVO.getTemplateId()+
+				commonDao.saveScheduleJobLog(paramId, jobType, "invoice templateId ::: "+fileDataVO.getTemplateId()+
 						"invoice metadata string ::: "+fileDataVO.getMetadata()
 						+"invoice file ref ::: "+fileDataVO.getFileRefId());
 				commonDao.saveScheduleJobLog(paramId, jobType, 
@@ -227,7 +227,7 @@ public class UploadFileToS3Service {
 				
 			//Step 3 : Initiating Simple file upload
 			//LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization")+" - "+new Timestamp(System.currentTimeMillis()));
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file ref Id to FMS for "+ fileDataVO.getInvoiceGroupId()+" into orgid "+fileDataVO.getProjectOrganizationId());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file ref Id to FMS for "+paramId+" into orgid "+fileDataVO.getProjectOrganizationId());
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "Simple file upload status  : "+ httpResponse.getStatusLine().getStatusCode());
@@ -238,7 +238,7 @@ public class UploadFileToS3Service {
 				String refId = String.valueOf(responseVO.getResult());
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
-				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID: "+refId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref ID : "+refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Simple File Upload to FMS failed for : "+paramId+" - "+httpResponse.getStatusLine().getStatusCode()+" Due to "+httpResponse.getStatusLine().getReasonPhrase());
