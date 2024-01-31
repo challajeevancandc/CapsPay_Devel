@@ -2898,9 +2898,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				message.append("AUTO: " + coiDet.getGlExpirationDates() + "</br>");
 				message.append("UMBRELLA: " + coiDet.getAutoExpirationDates() + "</br>");
 				message.append("WC: " + coiDet.getWCompExpirationDates() + " </br>");
-				message.append("</br><b>Client Billing Contact : </b>").append(coiDet.getClientBillingContact() != null ? coiDet.getClientBillingContact() : " " + "</br>");
-				message.append("</br> " + coiDet.getClientBillingContactEmail() != null ? coiDet.getClientBillingContactEmail() : " " + "</br></br>");
-				message.append("</br><b>Client Protocols - Client Contact(s) : </b>").append(coiDet.getClientProtocols() != null ? coiDet.getClientProtocols() : " " + "</br></br>");
+				message.append("</br><b>Client Billing Contact : </b>"+"</br>");
+				message.append(coiDet.getClientBillingContact() != null ? coiDet.getClientBillingContact() : " " + "</br>");
+				message.append("</br>");
+				message.append(coiDet.getClientBillingContactEmail() != null ? coiDet.getClientBillingContactEmail() : " " + "</br></br>");
+				message.append("</b></br>");
+				message.append("</br><b>Client Protocols - Client Contact(s) : </b> "+ "</br>");
+				message.append("</b></br>"+ coiDet.getClientProtocols() != null ? coiDet.getClientProtocols() : " " + "</br></br>");
 				message.append("</br></br>" + coiDet.getOfficeName() + ":</br></br>");
 				emailService.sendEmailInHTMLFormat(toAddress, ccAddress, subject, message.toString());
 				emailStatus = " Email sent successfully";

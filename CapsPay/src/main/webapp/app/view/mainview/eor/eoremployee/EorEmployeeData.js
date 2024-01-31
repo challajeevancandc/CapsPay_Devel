@@ -360,6 +360,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						allowBlank : false,
 						reference : 'cmbEmployeeCitizen',
 						name : 'citizenStatus',
+						listeners : {
+							change : 'onCitizenStatusComboSelect'
+						},
 						tabIndex : 3
 					}, {
 						xtype : 'datefield',

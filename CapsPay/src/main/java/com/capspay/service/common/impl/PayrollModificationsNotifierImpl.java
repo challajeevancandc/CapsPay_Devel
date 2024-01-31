@@ -37,11 +37,9 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
         String response= "";
         try {
             logger.info("callNotifierApi - Started");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "Started" , "");
             String apiUrl = environment.getProperty("PMN_API_URL");
             String apiKey = environment.getProperty("PMN_API_KEY");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "apiUrl :"+ apiUrl +"apiKey : "+apiKey , "");
-            // Build requestBody
+             // Build requestBody
             String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\"}";
             // Build apiUrlWithParams
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
@@ -55,12 +53,11 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             headers.set("x-api-key", apiKey);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "requestEntity ="+requestEntity , "");
+
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
             logger.info("callNotifierApi - response : " + response);
             commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "response ="+response , "");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "payrolModifyDetails ="+payrolModifyDetails , "");
             //save API LOg
             ObjectMapper objectMapper = new ObjectMapper();
             String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
