@@ -9,8 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import com.capspay.dto.common.ProcessTimecardDto;
-import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.common.*;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -22,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
-import com.capspay.dto.common.ComputeTimecardDetailsDto;
-import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -374,6 +371,17 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
 		response = sessionTemplate.selectList("crewTimecardSqlMap.validateTimecardDetails", params);
+		return response;
+	}
+
+	@Override
+	public ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId,Integer clientId){
+		ClientCOIDetailsDto response = new ClientCOIDetailsDto();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timeCardHeaderId", timeCardHeaderId);
+		params.put("batchId", batchId);
+		params.put("clientId", clientId);
+		response = sessionTemplate.selectOne("crewTimecardSqlMap.getDetailsForClientCOIExpired", params);
 		return response;
 	}
 }

@@ -57,7 +57,7 @@ public interface CrewTimecardService {
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 	
-	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
+	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber, Long timeCardHeaderId);
 
 	ComputeTimecardDetailsDto calculateTimecards(Long batchId, Long timecardHeaderId, Integer updatedUser);
 
