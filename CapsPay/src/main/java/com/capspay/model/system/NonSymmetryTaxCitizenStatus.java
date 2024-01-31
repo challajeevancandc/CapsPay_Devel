@@ -7,13 +7,13 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
+
+@NamedQueries({
+        @NamedQuery(name = "NonSymmCit.getNSymmCitizenList",
+                query = "SELECT f FROM NonSymmetryTaxCitizenStatus f WHERE f.deleted = 0 and f.nonSymmetryTaxId =:nonSymmetryTaxId")
+})
 @Entity
 @Table(name = "Pr_Tax_Non_Symmetry_Citizen_Status")
 @Data
@@ -22,6 +22,8 @@ import javax.persistence.Table;
 public class NonSymmetryTaxCitizenStatus implements Serializable {
 
     private static final long serialVersionUID = 9008975011471560979L;
+
+    public static final String GET_NON_SYMM_CITIZEN_STATUS_BY_TAX_NON_SYMM_ID = "NonSymmCit.getNSymmCitizenList";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
