@@ -157,6 +157,7 @@ FROM #test_sick_data t
            AND sr.Rule_Id = zip.sick_rule_id
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND ig.Is_Sent_To_Accounting = 1
+	  AND tch.Is_Sick_Time_Processed=1
       AND
       (
           tcg.Is_Pay_Type_Sick_Time_Accrual = 1
@@ -302,6 +303,7 @@ FROM #test_sick_data t
            --AND tcg.Work_End_Date >= sr.Effective_Date
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND ig.Is_Sent_To_Accounting = 1
+	  AND tch.Is_Sick_Time_Processed=1
       AND
       (
           tcg.Is_Pay_Type_Sick_Time_Accrual = 1
