@@ -7032,6 +7032,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var diffOfDD=day1-day2;
 		
 		return [diffOfYYYY,diffOfMM,diffOfDD];
-	}    
+	},
+	onCitizenStatusComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var employeeCitizen = '';
+		employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
+		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		if(employeeCitizen==="A" && !(employeeType=="1" || employeeType=="2" ||employeeType=="5") && employeeType!=null){
+			me.lookupReference('feldsetCurrentW4Federal').disable();
+		}else{
+			me.lookupReference('feldsetCurrentW4Federal').enable();
+		}
+
+	}
 	
 });
