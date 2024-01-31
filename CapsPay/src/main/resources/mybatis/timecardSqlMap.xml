@@ -896,18 +896,19 @@
 		ELSE
 		SELECT 0 AS isTimecardExists;
 	</select>
-	<select id="getBatchUpdates" parameterType = "java.util.Map" resultType = "java.lang.Long">
-	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
-	FROM CapsPay.Pa_Batch pb 
-	JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
+	<select id="getBatchUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS payrollId,pb.Batch_Status AS batchStatus
+		FROM CapsPay.Pa_Batch pb
+				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{batchId} AND pb.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
-	
-	<select id="getTimecardUpdates" parameterType = "java.util.Map" resultType = "java.lang.Long">
-	SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS batchId,pb.Batch_Status AS batchStatus
-	FROM CapsPay.Pa_Batch pb 
-	JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-	WHERE pb.Is_Deleted=0 AND pb.Batch_Id=#{tcHeaderId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
+
+	<select id="getTimecardUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT pb.Project_Id AS projectId ,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,tch.Timecard_Header_Id AS payrollId,pb.Batch_Status AS batchStatus
+		FROM CapsPay.Tc_Timecard_Header tch
+				 JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		WHERE tch.Timecard_Header_Id=#{tcHeaderId} AND pb.source='capspayone'  AND proj.Tenant_ID IS NOT NULL
 	</select>
 
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
