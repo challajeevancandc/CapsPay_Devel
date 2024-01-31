@@ -34,7 +34,7 @@ public class ProcessTimecardDto {
     private String geocode;
     private String locationCode;
     private Integer unionLocalId;
-    private Integer unionId;
+    private String unionId;
     private String contractType;
     private String occupationCode;
     private Integer updateUser;
@@ -366,11 +366,11 @@ public class ProcessTimecardDto {
         this.unionLocalId = unionLocalId;
     }
 
-    public Integer getUnionId() {
+    public String getUnionId() {
         return unionId;
     }
 
-    public void setUnionId(Integer unionId) {
+    public void setUnionId(String unionId) {
         this.unionId = unionId;
     }
 
