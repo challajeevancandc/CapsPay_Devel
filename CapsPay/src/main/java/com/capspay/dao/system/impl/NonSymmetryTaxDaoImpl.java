@@ -7,7 +7,9 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
+import com.capspay.model.rules.NightPremiumDetail;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -98,21 +100,27 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
     }
 
 	@Override
-	public void deleteNonSymmetryTaxCitizenStatusListForTax(Integer nonSymmetryTaxId, Integer updateUser) {
-		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxCitizenStatusListForTax");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("nonSymmetryTaxId", nonSymmetryTaxId);
-		param.put("updateUser", updateUser);
-		sessionTemplate.update("nonSymmetryTaxSqlMap.deleteNonSymmetryTaxCitizenStatusForTax",param);
-	}
-
-	@Override
 	public NonSymmetryTaxCitizenStatus saveNonSymmetryTaxCitizenStatus(NonSymmetryTaxCitizenStatus nonSymmetryTaxCitizenStatus) {
 		logger.info("NonSymmetryTaxDaoImpl -> saveNonSymmetryTaxCitizenStatus");
 		nonSymmetryTaxCitizenStatus = entityManager.merge(nonSymmetryTaxCitizenStatus);
 		return nonSymmetryTaxCitizenStatus;
 	}
 
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<NonSymmetryTaxCitizenStatus> getNonSymmCitizenList(Integer nonSymmetryTaxId) {
+		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmCitizenList");
+		List<NonSymmetryTaxCitizenStatus> nonSymmetryTaxCitizenStatusList = new ArrayList<NonSymmetryTaxCitizenStatus>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(NonSymmetryTaxCitizenStatus.GET_NON_SYMM_CITIZEN_STATUS_BY_TAX_NON_SYMM_ID);
+			resultQuery.setParameter("nonSymmetryTaxId", nonSymmetryTaxId);
+			nonSymmetryTaxCitizenStatusList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return nonSymmetryTaxCitizenStatusList;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

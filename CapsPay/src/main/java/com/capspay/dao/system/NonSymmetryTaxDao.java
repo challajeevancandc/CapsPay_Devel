@@ -28,7 +28,7 @@ public interface NonSymmetryTaxDao {
 	
 	List<HeadTaxComboDto> getHeadTaxComboList();
 
-	void deleteNonSymmetryTaxCitizenStatusListForTax(Integer nonSymmetryTaxId, Integer updateUser);
-
 	NonSymmetryTaxCitizenStatus saveNonSymmetryTaxCitizenStatus(NonSymmetryTaxCitizenStatus nonSymmetryTaxCitizenStatus);
+
+	List<NonSymmetryTaxCitizenStatus> getNonSymmCitizenList(Integer nonSymmetryTaxId);
 }
