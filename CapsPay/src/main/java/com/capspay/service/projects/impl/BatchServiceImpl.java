@@ -507,11 +507,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setIsErrored(1);
 				batchDto.setErrorMessage("Invalid Batch Status to create batch.");
 				return batchDto;
-			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
-				if (!batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName())) {
+			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus()) && CommonUtil.nullCheck(batchDto.getBatchId()) == 0) {
+				Long batchId = batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName());
+				if (batchId == 0) {
 					batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
 					batchDto.setBatchDescription("Unclaimed batch for " + details.getProjectName());
 				} else {
+					batchDto.setBatchId(batchId);
 					batchDto.setIsErrored(1);
 					batchDto.setErrorMessage("Unclaimed batch is already existed for this project");
 					return batchDto;

@@ -378,8 +378,8 @@
 		ORDER BY 1
     </select>
     
-    <select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT 1
+    <select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
+		SELECT Batch_Id
 		FROM CapsPay.Pa_Batch
 		WHERE Batch_Description = #{batchDesc}
 		AND Project_Id = #{projectId}

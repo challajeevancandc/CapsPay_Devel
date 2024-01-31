@@ -95,7 +95,7 @@ public interface BatchDao {
 	
 	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
 
-	Boolean isUnclaimedBatchExist(Integer projectId, String projectName);
+	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 	
 	List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId);
 	
