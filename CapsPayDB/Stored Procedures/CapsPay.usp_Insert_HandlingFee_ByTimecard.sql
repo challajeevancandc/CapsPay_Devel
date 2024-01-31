@@ -58,17 +58,7 @@ BEGIN
                tcg.Work_State,
                tcg.Location_Id,
                SUM(tcg.G_Gross) AS Amount_Billed_On,
-               tcg.Tk1_Val,
                tch.Client_Prod_Job_Num_Id,
-               tcg.Tk3_Val,
-               tcg.Tk2_Val,
-               tcg.Tk4_Val,
-               tcg.Tk5_Val,
-               tcg.Tk6_Val,
-               tcg.Tk7_Val,
-               tcg.Tk8_Val,
-               tcg.Tk9_Val,
-               tcg.Tk10_Val,
                tcg.Temp_Id,
                empadd.State,
                empadd.Country,
@@ -118,18 +108,8 @@ BEGIN
                  tcg.Schedule_Occupation_Id,
                  tcg.Work_Start_Date,
                  tcg.Work_State,
-                 tcg.Tk1_Val,
                  tcg.Location_Id,
                  tch.Client_Prod_Job_Num_Id,
-                 tcg.Tk3_Val,
-                 tcg.Tk2_Val,
-                 tcg.Tk4_Val,
-                 tcg.Tk5_Val,
-                 tcg.Tk6_Val,
-                 tcg.Tk7_Val,
-                 tcg.Tk8_Val,
-                 tcg.Tk9_Val,
-                 tcg.Tk10_Val,
                  tcg.Temp_Id,
                  empadd.State,
                  empadd.Country,
@@ -190,16 +170,16 @@ BEGIN
                msg.State AS State,
                msg.Client_Prod_Job_Num_Id AS Client_Prod_Job_Num_Id,
                NULL AS Tk1_Val_Fringe,
-               msg.Tk1_Val AS Tk1_Val,
-               msg.Tk2_Val AS Tk2_Val,
-               msg.Tk3_Val AS Tk3_Val,
-               msg.Tk4_Val AS Tk4_Val,
-               msg.Tk5_Val AS Tk5_Val,
-               msg.Tk6_Val AS Tk6_Val,
-               msg.Tk7_Val AS Tk7_Val,
-               msg.Tk8_Val AS Tk8_Val,
-               msg.Tk9_Val AS Tk9_Val,
-               msg.Tk10_Val AS Tk10_Val,
+               NULL AS Tk1_Val,
+               NULL AS Tk2_Val,
+               NULL AS Tk3_Val,
+               NULL AS Tk4_Val,
+               NULL AS Tk5_Val,
+               NULL AS Tk6_Val,
+               NULL AS Tk7_Val,
+               NULL AS Tk8_Val,
+               NULL AS Tk9_Val,
+               NULL AS Tk10_Val,
                msg.Work_State AS Tk_Work_State,
                nsf.Tax_Type AS Tax_Type,
                0 AS Is_Deleted,
@@ -313,17 +293,27 @@ BEGIN
 
  
         DROP TABLE IF EXISTS #calculatedAmount;
-        SELECT hf.Timecard_Header_Id,
+        SELECT DISTINCT hf.Timecard_Header_Id,
                tcg.Work_State,
                tcg.Work_Start_Date,
                tcg.Location_Id,
                hfk.Tax_Type_Id,
                nsf.Tax_Rate,
-               SUM(tcg.G_Gross) AS gross,
+               tcg.G_Gross AS gross,
                tcg.Schedule_Occupation_Id,
                hf.Invoice_Group_Id,
                CONVERT(DECIMAL(18, 2), 0.000) AS handling_fee, --SUM(tcg.G_Gross) AS LocationTotalGross,
-               CONVERT(DECIMAL(18, 2), 0.000) AS amount
+               CONVERT(DECIMAL(18, 2), 0.000) AS amount,
+			   tcg.Tk1_Val,
+			   tcg.Tk2_Val,
+			   tcg.Tk3_Val,
+			   tcg.Tk4_Val,
+			   tcg.Tk5_Val,
+			   tcg.Tk6_Val,
+			   tcg.Tk7_Val,
+			   tcg.Tk8_Val,
+			   tcg.Tk9_Val,
+			   tcg.Tk10_Val
         INTO #calculatedAmount
         FROM
         (
@@ -334,18 +324,46 @@ BEGIN
         ) hfk
             JOIN
             (
-                SELECT DISTINCT
-                       tcg.Timecard_Header_Id,
-                       tcg.Location_Id,
-                       tcg.Work_State,
-                       tcg.Work_Start_Date,
-                       tcg.G_Gross AS G_Gross,
-                       tcg.Schedule_Occupation_Id
-                FROM CapsPay.Tc_Timecard_Gross tcg
-                    JOIN #handling_fee_Keys hf
-                        ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
-                WHERE tcg.Is_Deleted = 0
-                      AND tcg.Is_Taxable = 1
+               SELECT tcg.Timecard_Header_Id,
+			       SUM(tcg.G_Gross) AS G_Gross,
+			       tcg.Work_State,
+			       tcg.Work_Start_Date,
+			       tcg.Location_Id,
+				   tcg.Schedule_Occupation_Id,
+				   tcg.Tk1_Val,
+				   tcg.Tk2_Val,
+				   tcg.Tk3_Val,
+				   tcg.Tk4_Val,
+				   tcg.Tk5_Val,
+				   tcg.Tk6_Val,
+				   tcg.Tk7_Val,
+				   tcg.Tk8_Val,
+				   tcg.Tk9_Val,
+				   tcg.Tk10_Val
+			FROM CapsPay.Tc_Timecard_Header tch
+			    JOIN CapsPay.Tc_Timecard_Gross tcg
+			        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+			           AND tcg.Is_Deleted = 0
+				 JOIN CapsPay.Ps_Pay_Sheet ps
+				  ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted=0
+			WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id
+			      AND tch.Is_Deleted = 0
+			      AND tcg.Is_Taxable = 1 
+			GROUP BY tcg.Timecard_Header_Id,
+			         tcg.Work_State,
+			         tcg.Work_Start_Date,
+			         tcg.Location_Id,
+					 tcg.Schedule_Occupation_Id,
+					 tcg.Tk1_Val,
+				     tcg.Tk2_Val,
+				     tcg.Tk3_Val,
+				     tcg.Tk4_Val,
+				     tcg.Tk5_Val,
+				     tcg.Tk6_Val,
+				     tcg.Tk7_Val,
+				     tcg.Tk8_Val,
+				     tcg.Tk9_Val,
+				     tcg.Tk10_Val
             ) tcg
                 ON tcg.Timecard_Header_Id = hfk.Timecard_Header_Id
             JOIN #nonsymlistcalconhf  nsf
@@ -353,15 +371,7 @@ BEGIN
 			AND nsf.Tax_Type_Id = hfk.Tax_Type_Id
             JOIN #HandlingFees hf
                 ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tcg.Work_Start_Date = hf.Work_Date
-        GROUP BY hf.Timecard_Header_Id,
-                 tcg.Work_State,
-                 tcg.Work_Start_Date,
-                 tcg.Location_Id,
-                 hfk.Tax_Type_Id,
-                 tcg.Schedule_Occupation_Id,
-                 nsf.Tax_Rate,
-                 hf.Invoice_Group_Id;
+                   AND tcg.Work_Start_Date = hf.Work_Date;
 
         DROP TABLE IF EXISTS #fee_rate;
         SELECT Invoice_Group_Id,
@@ -448,16 +458,16 @@ BEGIN
                hfk.State,
                hfk.Client_Prod_Job_Num_Id,
                hfk.Tk1_Val_Fringe,
-               hfk.Tk1_Val,
-               hfk.Tk2_Val,
-               hfk.Tk3_Val,
-               hfk.Tk4_Val,
-               hfk.Tk5_Val,
-               hfk.Tk6_Val,
-               hfk.Tk7_Val,
-               hfk.Tk8_Val,
-               hfk.Tk9_Val,
-               hfk.Tk10_Val,
+               TCG.Tk1_Val,
+               TCG.Tk2_Val,
+               TCG.Tk3_Val,
+               TCG.Tk4_Val,
+               TCG.Tk5_Val,
+               TCG.Tk6_Val,
+               TCG.Tk7_Val,
+               TCG.Tk8_Val,
+               TCG.Tk9_Val,
+               TCG.Tk10_Val,
                hfk.Tk_Work_State,
                hfk.Tax_Type,
                0 AS IS_Deleted,
