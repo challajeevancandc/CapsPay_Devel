@@ -161,23 +161,29 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		try {
 			Long batchIdOrHeaderId = null;
 			Map<String, Object> payrolModifySouceDetails = new HashMap<String, Object>();
+			commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "Started payrolModifyDetails= "+payrolModifyDetails , "");
 			if (payrolModifyDetails.containsKey("batchId")) {
 				if (!"".equals(payrolModifyDetails.get("batchId") + "")) {
 					batchIdOrHeaderId = (Long) payrolModifyDetails.get("batchId");
 					payrolModifySouceDetails = this.getBatchUpdates(batchIdOrHeaderId);
 					payrolModifySouceDetails.put("entity", "Batch");
+					commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "Batch SouceDetails = "+payrolModifySouceDetails , "");
 				}
 			}else{
 				if (!"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
 					batchIdOrHeaderId =(Long) payrolModifyDetails.get("timecardHeaderId");
 					payrolModifySouceDetails = this.getTimecardUpdates(batchIdOrHeaderId);
 					payrolModifySouceDetails.put("entity", "Timecard");
+					commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "Time Card SouceDetails = "+payrolModifySouceDetails , "");
 				}
 			}
 			payrolModifySouceDetails.put("action", payrolModifyDetails.get("action"));
+			commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", " Size = "+payrolModifySouceDetails.size() , "");
 			//integrate capspayOne notification method here
 			if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() >0) {
+				commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", " Before notifier Call " , "");
 				payrollModificationsNotifier.sendtoNotifierApi(payrolModifySouceDetails);
+				commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", " After notifier Call " , "");
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
