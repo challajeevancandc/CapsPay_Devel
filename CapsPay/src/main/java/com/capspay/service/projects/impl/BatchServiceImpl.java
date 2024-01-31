@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 package com.capspay.service.projects.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -594,7 +593,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
+	public BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception {
 		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
 		BatchDto details=null;
 		if(CollectionUtils.isEmpty(detailsList)){
@@ -625,9 +624,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setIsErrored(1);
 				batchDto.setErrorMessage("Invalid Batch Status to create batch.");
 				return batchDto;
-			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus()) && CommonUtil.nullCheck(batchDto.getBatchId()) == 0) {
+			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus()) ) {
 				Long batchId = batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName());
-				if (batchId == 0) {
+				if (batchId == 0 || "UpdateBatch".equalsIgnoreCase(step) ) {
 					batchDto.setBatchStatus(BatchStatus.Unclaimed.getStatus());
 					batchDto.setBatchDescription("Unclaimed batch for " + details.getProjectName());
 				} else {

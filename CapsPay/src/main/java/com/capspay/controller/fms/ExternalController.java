@@ -2732,7 +2732,7 @@ public class ExternalController extends ErrorHandlingController {
 		public @ResponseBody
 		Map<String, Object> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable Integer projectId, @RequestParam Integer isExternalUser, String source) throws Exception {
 			Map<String, Object> response = new LinkedHashMap<String, Object>();
-			try {
+		try {
 				if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(clientId) == 0) {
 					throw CommonUtil.invalidParams;
 				}
@@ -5206,7 +5206,7 @@ try {
 						throw new Exception(validationMessage);
 					}
 					//Setting Batch Default
-					batchDto = batchService.SetBatchDefaults(batchDto);
+					batchDto = batchService.SetBatchDefaults(batchDto, step);
 					if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
 						commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), updateUser);
 						if("Unclaimed batch is already existed for this project".equalsIgnoreCase(batchDto.getErrorMessage())){

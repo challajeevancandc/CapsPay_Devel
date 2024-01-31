@@ -47,7 +47,7 @@ public interface BatchService {
 
 	String batchServiceValidations(BatchDto batchDto, String step) throws Exception;
 
-	BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception;
+	BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception;
 
 	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
 
