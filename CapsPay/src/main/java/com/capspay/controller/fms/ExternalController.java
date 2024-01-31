@@ -5845,6 +5845,12 @@ public class ExternalController extends ErrorHandlingController {
                     || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
             }
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid Source");
+			}
+			if (userService.isExternalUser(updateUser, null, null) == 0) {
+				throw new Exception("Invalid User");
+			}
             String responses = timecardService.getTimecardDetailsByBatchId(batchId, timecardHeaderId);
 
             if (responses == null || responses.isEmpty()) {
