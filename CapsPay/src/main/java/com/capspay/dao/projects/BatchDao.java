@@ -94,7 +94,7 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
 	
 	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
-	
+
 	List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId);
 	
 	List<PayrollInputDataDto> getW9DataForCreateRequest(Long batchId);
@@ -106,10 +106,10 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
 	
 	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
-
-	Boolean isUnclaimedBatchExist(Integer projectId, String projectName);
 	
-	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
+	Long isUnclaimedBatchExist(Integer projectId, String projectName);
+
+		public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
 
 	Batch getBatchDetailsByBatchId(Long batchId);
 }

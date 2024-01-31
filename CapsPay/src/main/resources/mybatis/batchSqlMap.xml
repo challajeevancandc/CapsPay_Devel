@@ -442,8 +442,8 @@
 	   AND cpinp.Payroll_Input_Type='UPDATE_W4_EMPLOYEE' 
 	</select>
 
-	<select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT 1
+	<select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
+		SELECT Batch_Id
 		FROM CapsPay.Pa_Batch
 		WHERE Batch_Description = #{batchDesc}
 		AND Project_Id = #{projectId}
@@ -451,7 +451,7 @@
 		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
     </select>
 
-	
+
 	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map"> 
 	select DISTINCT batch_description AS batchDescription,Project_Location_id AS projectLocationId,Work_Start_Date AS workStartDate,Batch_Status AS batchStatus
 	FROM CapsPay.Pa_Batch WITH(NOLOCK)
