@@ -6133,4 +6133,55 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+	@RequestMapping(value = "/externalController/getPointZeroFileURL", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getPointZeroFileURL(@RequestBody Map<String, Object> params) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<>();
+		try {
+			// Validate input parameters
+			validatePointZeroParams(params);
+			String path = "";
+			String reportName = "";
+			String targetFileName = "";
+			String targetPath = "";
+
+			Integer batchId = (Integer) params.get("batchId");
+		//	Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
+
+			Map<String, String> requestParams = new LinkedHashMap<>();
+
+			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+			File report = submitReportService.pointZeroReport(batchId, responses);
+			path = report.getPath();
+			reportName = report.getName();
+			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+			if (s3ResponseMap != null) {
+				Map<String, String> s3Response = s3ResponseMap.getBody();
+				if (s3Response != null) {
+					if ("".equals(s3Response.get("errorMessage"))) {
+						response.put("isSuccess", 1);
+						response.put("preSignedURL", s3Response.get("preSignedURL"));
+						response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+					} else {
+						response.put("isSuccess", 0);
+						response.put("message", s3Response.get("errorMessage"));
+					}
+				}
+			}
+
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
+	private void validatePointZeroParams(Map<String, Object> params) throws Exception {
+		// Validate the required fields in the input JSON
+		if (params == null || params.isEmpty() || !params.containsKey("batchId")) {
+			throw CommonUtil.invalidParams;
+		}
+	}
 }
