@@ -892,9 +892,6 @@ public class Client implements Serializable {
 		this.clientProdId = clientProdId;
 	}
 
-	public Integer achDebitConsolidateToOneTransaction() {
-		return achDebitConsolidateToOneTransaction;
-	}
 
 	public void setAchDebitConsolidateToOneTransaction(Integer achDebitConsolidateToOneTransaction) {
 		this.achDebitConsolidateToOneTransaction = achDebitConsolidateToOneTransaction;
@@ -946,5 +943,45 @@ public class Client implements Serializable {
 
 	public void setExternalId(Integer externalId) {
 		this.externalId = externalId;
+	}
+
+	public Double getMaxInvoiceAmt() {
+		return maxInvoiceAmt;
+	}
+
+	public Integer getClientR10Id() {
+		return clientR10Id;
+	}
+
+	public Integer getClientProdId() {
+		return clientProdId;
+	}
+
+	public Integer getAchDebitConsolidateToOneTransaction() {
+		return achDebitConsolidateToOneTransaction;
+	}
+
+	public Integer getAchDebitSpecialRequirements() {
+		return achDebitSpecialRequirements;
+	}
+
+	public String getAchDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public Integer getClientSickTimePoolId() {
+		return clientSickTimePoolId;
+	}
+
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+
+	public Integer getExternalId() {
+		return externalId;
 	}
 }

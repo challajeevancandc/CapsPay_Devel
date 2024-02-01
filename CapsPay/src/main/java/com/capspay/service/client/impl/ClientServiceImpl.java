@@ -276,6 +276,108 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					client.setParentClientOrgId(null);
 				}
 			}
+			if(client!=null && client.getWaiveMp()==null) {
+				client.setWaiveMp(0);
+			}
+			if(client!=null && client.getCalcTaxes()==null) {
+				client.setCalcTaxes(0);
+			}
+			if(client!=null && client.getUseCostcodeMapping()==null){
+				client.setUseCostcodeMapping(0);
+			}
+			if(client!=null && client.getAllowClientUse()==null){
+				client.setAllowClientUse(0);
+			}
+			if(client!=null && client.getHideGrossFromProjectUser()==null){
+				client.setHideGrossFromProjectUser(0);
+			}
+			if(client!=null && client.getUnlockCommercialOccPayRates()==null){
+				client.setUnlockCommercialOccPayRates(0);
+			}
+			if(client!=null && client.getIsAutoTimecardRefresh()==null){
+				client.setIsAutoTimecardRefresh(0);
+			}
+			if(client!=null && client.getIsAllowEmployeePunch()==null){
+				client.setIsAllowEmployeePunch(0);
+			}
+			if(client!=null && client.getIsForceSuiOnRes()==null){
+				client.setIsForceSuiOnRes(0);
+			}
+			if(client!=null && client.getIsForceWcOnRes()==null){
+				client.setIsForceWcOnRes(0);
+			}
+			if(client!=null && client.getIsForceNoFringeCalc()==null){
+				client.setIsForceNoFringeCalc(0);
+			}
+			if(client!=null && client.getIsNoBillingCutoffs()==null){
+				client.setIsNoBillingCutoffs(0);
+			}
+			if(client!=null && client.getIsNoBillFutaCr()==null){
+				client.setIsNoBillFutaCr(0);
+			}
+			if(client!=null && client.getIsSendCheckToClient()==null){
+				client.setIsSendCheckToClient(0);
+			}
+			if(client!=null && client.getIsActive()==null){
+				client.setIsActive(0);
+			}
+//			if(client!=null && client.getDiskFormatId()==null){
+//				client.setDiskFormatId(0);
+//			}
+			if(client!=null && client.getDeleted()==null){
+				client.setDeleted(0);
+			}
+			if(client!=null && client.getWageBasePerClient()==null){
+				client.setWageBasePerClient(0);
+			}
+			if(client!=null && client.getIsSickTimeAccrual()==null){
+				client.setIsSickTimeAccrual(0);
+			}
+			if(client!=null && client.getIsEgnyte()==null){
+				client.setIsEgnyte(0);
+			}
+			if(client!=null && client.getIsNegativeSickTimeWarning()==null){
+				client.setIsNegativeSickTimeWarning(0);
+			}
+			if(client!=null && client.getIsAllowSpecialCharacterTKValues()==null){
+				client.setIsAllowSpecialCharacterTKValues(0);
+			}
+			if(client!=null && client.getIsAICPMember()==null){
+				client.setIsAICPMember(0);
+			}
+			if(client!=null && client.getIsOnboardedToStudioPlus()==null){
+				client.setIsOnboardedToStudioPlus(0);
+			}
+			if(client!=null && client.getIsSelfInsured()==null){
+				client.setIsSelfInsured(0);
+			}
+			if(client!=null && client.getIsVolumeBasedRebate()==null){
+				client.setIsVolumeBasedRebate(0);
+			}
+			if(client!=null && client.getIsAutoSendInvoice()==null){
+				client.setIsAutoSendInvoice(0);
+			}
+			if(client!=null && client.getIsOtAcrossProjects()==null){
+				client.setIsOtAcrossProjects(0);
+			}
+			if(client!=null && client.getIsEnabledForAutomation()==null){
+				client.setIsEnabledForAutomation(0);
+			}
+			if(client!=null && client.getIsAicp401k()==null){
+				client.setIsAicp401k(0);
+			}
+			if(client!=null && client.getIsUseNondiscretionaryPaycodes()==null){
+				client.setIsUseNondiscretionaryPaycodes(0);
+			}
+			if(client!=null && client.getAchDebitConsolidateToOneTransaction()==null){
+				client.setAchDebitConsolidateToOneTransaction(0);
+			}
+			if(client!=null && client.getAchDebitNotes()==null){
+				client.setAchDebitNotes("");
+			}
+			if(client!=null && client.getAchDebitSpecialRequirements()==null){
+				client.setAchDebitSpecialRequirements(0);
+			}
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());
