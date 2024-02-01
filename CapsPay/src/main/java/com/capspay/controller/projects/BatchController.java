@@ -167,6 +167,12 @@ public class BatchController extends ErrorHandlingController {
 		logger.info("BatchController -> saveOrUpdateBatch");
 		try {
 			batchDto = encodeClass(BatchDto.class, batchDto);
+			String action="";
+			if(batchDto.getBatchId() != null && batchDto.getBatchId() >0) {
+				action="Update";
+			}else {
+				action="Add";
+			}
 			Integer isClientActive = batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId());
 			if(isClientActive == null || isClientActive == 0 ) {
 				batchDto.setMessage("Client is Inactive.");
@@ -176,7 +182,7 @@ public class BatchController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchDto.getBatchId());
-				input.put("action","saveOrUpdateBatch");
+				input.put("action",action);
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
