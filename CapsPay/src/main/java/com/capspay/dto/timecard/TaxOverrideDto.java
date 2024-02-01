@@ -16,6 +16,9 @@ public class TaxOverrideDto implements Serializable{
 	private BigDecimal gtnTaxAmount;
 	private Long paySheetId;
 
+
+	private Integer isErrored;
+
 	public Long getPaySheetId() {
 		return paySheetId;
 	}
@@ -78,5 +81,9 @@ public class TaxOverrideDto implements Serializable{
 	public void setGtnTaxAmount(BigDecimal gtnTaxAmount) {
 		this.gtnTaxAmount = gtnTaxAmount;
 	}
+
+	public Integer getIsErrored() {return isErrored;}
+
+	public void setIsErrored(Integer isErrored) {this.isErrored = isErrored;}
 
 }

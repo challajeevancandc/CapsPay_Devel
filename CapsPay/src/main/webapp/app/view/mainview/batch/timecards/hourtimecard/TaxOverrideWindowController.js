@@ -15,7 +15,7 @@
 		 me.batchStatus = batchStatus;
 		var paramsObject = {
 			timecardHeaderId : me.timecardHeaderId
-		};	
+		};
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'hourTimecardController/getTaxTypeList', 
@@ -30,14 +30,15 @@
 					taxOverrideGridStore.loadData(record);
 					me.netAmount = record[0].netAmount;	
 					me.lookupReference('netAmount').setValue(record[0].netAmount);
-					} catch (ex) {
+					me.batchStatus = record[0].isErrored == 1 ? "Errored" : me.batchStatus ;
+				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					    Ext.MessageBox.hide();
 						var message = ex.message;
 						Ext.Msg.alert('Status', 'Exception: ' + message);
 					
-					}
-			    },
+				}
+			},
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
@@ -52,11 +53,11 @@
 		var gridStore = me.lookupReference('taxOverrideWindowGrid').getStore().data;
 		for (var i = 0; i < gridStore.length; i++) {
 			if (gridStore.getAt(i).data.taxOverrideAmount != null) {
-				taxOverrideAmountOnClear = (me.batchStatus != "Open" && me.batchStatus!= "Approved") ? taxOverrideAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount : null;
+				taxOverrideAmountOnClear = (me.batchStatus != "Open" && me.batchStatus!= "Approved" && me.batchStatus != "Errored") ? taxOverrideAmountOnClear + gridStore.getAt(i).data.taxOverrideAmount : null;
 				gridStore.getAt(i).set('taxOverrideAmount', null);
 			}
 		}
-		if (me.batchStatus != "Open" && me.batchStatus!= "Approved" ){
+		if (me.batchStatus != "Open" && me.batchStatus!= "Approved" && me.batchStatus != "Errored" ){
 			if (!me.isNetAmountChanged) {
 				me.newNetAmount = me.netAmount + taxOverrideAmountOnClear;
 				me.isNetAmountChanged = true;
@@ -160,7 +161,7 @@
 		},
 	onAmountChange : function(field, newVal, oldVal){
 		var me = this;
-		if(me.batchStatus != "Open" && me.batchStatus!= "Approved" ) {
+		if(me.batchStatus != "Open" && me.batchStatus!= "Approved" && me.batchStatus != "Errored" ) {
 			var dif = (newVal == null ? 0 : newVal) - (oldVal == null ? 0 : oldVal);
 			if (!me.isNetAmountChanged) {
 				me.newNetAmount = me.netAmount - dif;
