@@ -273,5 +273,11 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isUseNondiscretionaryPaycodes',
 		type : 'int'
+	},{
+		name : 'clientOrgId',
+		type : 'int'
+	},{
+		name : 'parentClientOrgId',
+		type : 'int'
 	}]
 });

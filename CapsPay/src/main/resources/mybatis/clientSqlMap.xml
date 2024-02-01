@@ -27,6 +27,8 @@
                     t1.start_of_producers_week AS startOfProducersWeek,
                     t1.start_of_work_period AS startOfWorkPeriod,
                     t1.is_unlock_comm_occ_pay_rates AS unlockCommercialOccPayRates,
+				    t1.Client_Org_Id AS clientOrgId,
+				    t1.Parent_Client_Org_Id AS parentClientOrgId,
                     t1.is_auto_timecard_refresh AS isAutoTimecardRefresh,
                     t1.is_allow_employee_punches AS isAllowEmployeePunch,
                     t1.is_force_sui_on_res AS isForceSuiOnRes,
