@@ -98,6 +98,17 @@ public class ClientDto implements Serializable {
 	private Integer  isAicp401k;
 	private Integer isUseNondiscretionaryPaycodes;
 
+	private Integer achDebitConsolidateToOneTransaction;
+	private Integer externalId;
+	private Integer parentClientOrgId;
+	private Integer clientOrgId;
+	private Integer clientSickTimePoolId;
+	private String achDebitNotes;
+	Integer achDebitSpecialRequirements;
+	Integer clientProdId;
+	Integer clientR10Id;
+	Double maxInvoiceAmt;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -801,5 +812,85 @@ public class ClientDto implements Serializable {
 
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
+
+	public Integer getAchDebitConsolidateToOneTransaction() {
+		return achDebitConsolidateToOneTransaction;
+	}
+
+	public void setAchDebitConsolidateToOneTransaction(Integer achDebitConsolidateToOneTransaction) {
+		this.achDebitConsolidateToOneTransaction = achDebitConsolidateToOneTransaction;
+	}
+
+	public Integer getExternalId() {
+		return externalId;
+	}
+
+	public void setExternalId(Integer externalId) {
+		this.externalId = externalId;
+	}
+
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
+	}
+
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
+	}
+
+	public Integer getClientSickTimePoolId() {
+		return clientSickTimePoolId;
+	}
+
+	public void setClientSickTimePoolId(Integer clientSickTimePoolId) {
+		this.clientSickTimePoolId = clientSickTimePoolId;
+	}
+
+	public String getAchDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public void setAchDebitNotes(String achDebitNotes) {
+		this.achDebitNotes = achDebitNotes;
+	}
+
+	public Integer getAchDebitSpecialRequirements() {
+		return achDebitSpecialRequirements;
+	}
+
+	public void setAchDebitSpecialRequirements(Integer achDebitSpecialRequirements) {
+		this.achDebitSpecialRequirements = achDebitSpecialRequirements;
+	}
+
+	public Integer getClientProdId() {
+		return clientProdId;
+	}
+
+	public void setClientProdId(Integer clientProdId) {
+		this.clientProdId = clientProdId;
+	}
+
+	public Integer getClientR10Id() {
+		return clientR10Id;
+	}
+
+	public void setClientR10Id(Integer clientR10Id) {
+		this.clientR10Id = clientR10Id;
+	}
+
+	public Double getMaxInvoiceAmt() {
+		return maxInvoiceAmt;
+	}
+
+	public void setMaxInvoiceAmt(Double maxInvoiceAmt) {
+		this.maxInvoiceAmt = maxInvoiceAmt;
 	}
 }
