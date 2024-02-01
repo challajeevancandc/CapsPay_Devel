@@ -3432,7 +3432,7 @@ public class ExternalController extends ErrorHandlingController {
 			batchDto = batchService.SetBatchDefaults(batchDto, step);
 			if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
 				commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), updateUser);
-				if("Unclaimed batch is already existed for this project".equalsIgnoreCase(batchDto.getErrorMessage())){
+				if("Unclaimed batch already exists for this project".equalsIgnoreCase(batchDto.getErrorMessage())){
 					response.setIsSuccess(1);
 					response.setMessage(batchDto.getErrorMessage());
 					response.setBatchId(batchDto.getBatchId());

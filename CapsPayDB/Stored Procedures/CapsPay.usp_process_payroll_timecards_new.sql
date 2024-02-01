@@ -450,7 +450,7 @@ BEGIN
                 projectLocationId INT '$.projectLocationId',
                 hireLocationId INT '$.hireLocationId',
                 rateUnit VARCHAR(3) '$.rateUnit',
-                dmGuaranteedDays INT '$.guaranteedDays',
+                dmGuaranteedDays INT '$.guaranteeDays',
                 employee NVARCHAR(MAX) '$.employee' AS JSON,
                 occupation NVARCHAR(MAX) '$.occupation' AS JSON,
                 [union] NVARCHAR(MAX) '$.union' AS JSON,

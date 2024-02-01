@@ -102,7 +102,7 @@ BEGIN
 				  AND ips.Employee_Type_Id!=2
                   AND PTNS.Is_Active = 1
                   AND PTNS.Is_Calc_On_HF = 1
-                  AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                  --AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
         )
         GROUP BY tch.Timecard_Header_Id,
                  tcg.Schedule_Occupation_Id,
@@ -277,7 +277,7 @@ BEGIN
                 ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcha.Is_Deleted = 0
         WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
-              AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+              --AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
               AND
               (
                   cfty.Description LIKE '%HANDLING FEE%'

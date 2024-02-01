@@ -1,5 +1,6 @@
 package com.capspay.service.common;
 
+import com.capspay.utils.CommonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +24,7 @@ public class ConcurrencyControllServiceUtility  {
 	}
 	
 	public void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
-		if (dtoUpdateCount!=null && dbUpdateCount!=null && dtoUpdateCount != dbUpdateCount) {
+		if (!CommonUtil.nullCheck(dtoUpdateCount).equals(CommonUtil.nullCheck(dbUpdateCount))) {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}
