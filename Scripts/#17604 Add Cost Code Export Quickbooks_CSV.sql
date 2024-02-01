@@ -57,7 +57,7 @@ BEGIN
 
 
 			   SELECT @Report_Id = Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS_CSV' AND Is_Deleted = 0;
-			   IF @Report_Id IS NOT NULL AND EXISTS (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'Cost Code Export (Quickbooks_CSV)' AND Is_Deleted = 0)
+			   IF @Report_Id IS NOT NULL AND EXISTS (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS_CSV' AND Is_Deleted = 0)
 			   BEGIN
 				   INSERT INTO [CapsPay].[rp_report_param]
 						   ([Report_Id]
