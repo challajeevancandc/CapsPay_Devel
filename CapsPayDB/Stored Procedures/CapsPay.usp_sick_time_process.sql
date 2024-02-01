@@ -1796,7 +1796,6 @@ AS
           DECLARE @prevyearscount INT=DATEDIFF(YEAR, @minworkeddate, @maxworkeddate)
           DECLARE @p INT=1;
 
-           	DROP TABLE IF EXISTS #tmpyear     
           CREATE TABLE #tmpyear
             (
                curyear   INT,
@@ -1804,14 +1803,7 @@ AS
                iteration INT,
                prev_data BIT
             );
-           	DROP TABLE IF EXISTS #tmpyear2
-			      CREATE TABLE #tmpyear2
-            (
-               curyear   INT,
-               preyear   INT,
-               iteration INT,
-               prev_data BIT
-            );
+
           IF (@V_Prev_Data = 1
               AND @prevyearscount > 1)
             BEGIN
@@ -1833,31 +1825,13 @@ AS
                         @P_Invoice_Group_Ids,
                         @P_Rerun_Start_Date,
                         @P_Rerun_End_Date;
-                        
-                 		INSERT INTO #tmpyear2
-                    (
-                        curyear,
-                        preyear,
-                        iteration,
-                        prev_data
-                    )
-                    SELECT curyear,
-                           preyear,
-                           iteration,
-                           prev_data
-                    FROM #tmpyear;
 
                       TRUNCATE TABLE #tmpyear;
 
                       SET @p=@p + 1;
                       SET @minworkeddate=DATEADD(YEAR, 1, @minworkeddate);
                   END
-              IF NOT EXISTS (
-               SELECT 1
-               FROM #tmpyear2 t
-               WHERE t.curyear = YEAR(ISNULL(@P_Start_Date, @maxworkeddate))
-               AND t.preyear = YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1)
-			         BEGIN 
+
                 TRUNCATE TABLE #tmpyear;
 
                 INSERT #tmpyear
@@ -1875,7 +1849,6 @@ AS
                   @P_Invoice_Group_Ids,
                   @P_Rerun_Start_Date,
                   @P_Rerun_End_Date;
-            END
             END
           ELSE IF (@V_Prev_Data = 1)
             BEGIN
