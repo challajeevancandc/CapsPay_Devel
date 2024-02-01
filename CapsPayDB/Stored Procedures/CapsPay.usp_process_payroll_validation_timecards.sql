@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---CapsPay.usp_process_payroll_validation_timecards 39319,1531577,null
+--CapsPay.usp_process_payroll_validation_timecards 39579,1531577,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 39220,
---        @P_Batch_Id BIGINT = 1531311,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 39579,
+--  @P_Batch_Id BIGINT = 1531727,
+--  @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -494,6 +494,24 @@ BEGIN
         UPDATE tc
         SET isValidationFailed = 1,
             tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'project Location Hided on external portal')
+        FROM #timecardheader tc
+        WHERE EXISTS
+        (
+            SELECT 1
+            FROM #projectLocationvalidation cl
+                JOIN CapsPay.Cl_Project_Location val WITH (NOLOCK)
+                    ON val.Project_Location_Id = cl.projectLocationID
+                JOIN CapsPay.Su_Location su
+                    ON su.Location_Id = val.Location_Id
+            WHERE val.Is_Deleted = 0
+                  AND su.Is_Deleted = 0
+                  AND su.Is_Hide_On_External = 1
+        );
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
             timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid project Location details')
         FROM #timecardheader tc
         WHERE NOT EXISTS
@@ -780,6 +798,58 @@ BEGIN
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid start Week')
     FROM #timecardheader tc
     WHERE ISNULL(tc.startOfWeek, '') = '';
+
+    DROP TABLE IF EXISTS #TimeCardSow;
+    CREATE TABLE #TimeCardSow
+    (
+        Time_Card_Sow VARCHAR(10) NULL,
+        clientId INT
+    );
+    INSERT INTO #TimeCardSow
+    (
+        Time_Card_Sow,
+        clientId
+    )
+    SELECT DISTINCT
+           Time_Card_Sow,
+           cl.Client_Id
+    FROM CapsPay.Cl_Client cl
+        JOIN #timecardheader tc
+            ON cl.Client_Id = tc.clientId
+    WHERE cl.Is_Deleted = 0
+          AND
+          (
+              cl.Time_Card_Sow = 'SUNONLY'
+              OR cl.Time_Card_Sow = 'MONONLY'
+          );
+
+    UPDATE #TimeCardSow
+    SET Time_Card_Sow = 'Sunday'
+    WHERE Time_Card_Sow = 'SUNONLY';
+
+    UPDATE #TimeCardSow
+    SET Time_Card_Sow = 'Monday'
+    WHERE Time_Card_Sow = 'MONONLY';
+
+    IF EXISTS (SELECT 1 FROM #TimeCardSow)
+    BEGIN
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.headersourceTable = 'Timecard Header',
+            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Start of week entered doesnot fall in client SOW')
+        FROM #timecardheader tc
+        WHERE ISNULL(tc.startOfWeek, '') != ''
+              AND NOT EXISTS
+        (
+            SELECT 1
+            FROM #timecardheader tc
+                JOIN #TimeCardSow sow
+                    ON sow.clientId = tc.clientId
+                       AND sow.Time_Card_Sow = DATENAME(dw, tc.startOfWeek)
+        );
+
+    END;
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1118,6 +1188,21 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Meals are out of order on day')
+    FROM #timecardday tc
+    WHERE (
+              timeIn > meal1TimeOut
+              AND meal1TimeOut > 0
+          )
+          OR
+          (
+              meal1TimeOut > meal2TimeOut
+              AND meal2TimeOut > 0
+          );
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter times when a Half Day is specified')
     FROM #timecardday tc
     WHERE isHalfDay = 1
@@ -1196,6 +1281,26 @@ BEGIN
                   OR ISNULL(tc.meal1TimeOut, 0) != 0
               );
     END;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel  days')
+    FROM #timecardday tc
+    WHERE (
+              tc.workStatus LIKE '%IDLE%'
+              OR tc.workStatus LIKE '%canc%'
+          )
+          AND
+          (
+              ISNULL(tc.timeIn, 0) != 0
+              OR ISNULL(tc.timeOut, 0) != 0
+              OR ISNULL(tc.meal1TimeIn, 0) != 0
+              OR ISNULL(tc.meal1TimeOut, 0) != 0
+              OR ISNULL(tc.meal2TimeIn, 0) != 0
+              OR ISNULL(tc.meal2TimeOut, 0) != 0
+              OR ISNULL(tc.travelHours, 0) != 0
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
