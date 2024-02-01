@@ -274,7 +274,7 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
 	private Integer isUseNondiscretionaryPaycodes;
-	
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -291,14 +291,6 @@ public class Client implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public Integer getClientTypeId() {
-		return clientTypeId;
-	}
-
-	public void setClientTypeId(Integer clientTypeId) {
-		this.clientTypeId = clientTypeId;
-	}
-
 	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
@@ -313,14 +305,6 @@ public class Client implements Serializable {
 
 	public void setWcompTypeCode(String wcompTypeCode) {
 		this.wcompTypeCode = wcompTypeCode;
-	}
-
-	public Integer getDepartmentId() {
-	    return departmentId;
-	}
-
-	public void setDepartmentId(Integer departmentId) {
-	    this.departmentId = departmentId;
 	}
 
 	public String getUserIdPrefix() {
@@ -411,14 +395,6 @@ public class Client implements Serializable {
 		this.allowClientUse = allowClientUse;
 	}
 
-	public Integer getProjectSpecialRuleId() {
-		return projectSpecialRuleId;
-	}
-
-	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
-		this.projectSpecialRuleId = projectSpecialRuleId;
-	}
-
 	public Integer getHideGrossFromProjectUser() {
 		return hideGrossFromProjectUser;
 	}
@@ -447,8 +423,7 @@ public class Client implements Serializable {
 		return unlockCommercialOccPayRates;
 	}
 
-	public void setUnlockCommercialOccPayRates(
-			Integer unlockCommercialOccPayRates) {
+	public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
 		this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
 	}
 
@@ -636,12 +611,68 @@ public class Client implements Serializable {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
+	public Double getMaxInvoiceAmt() {
+		return maxInvoiceAmt;
+	}
+
+	public void setMaxInvoiceAmt(Double maxInvoiceAmt) {
+		this.maxInvoiceAmt = maxInvoiceAmt;
+	}
+
 	public Date getCreateDate() {
 		return createDate;
 	}
 
 	public void setCreateDate(Date createDate) {
 		this.createDate = createDate;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getClientR10Id() {
+		return clientR10Id;
+	}
+
+	public void setClientR10Id(Integer clientR10Id) {
+		this.clientR10Id = clientR10Id;
+	}
+
+	public Integer getClientProdId() {
+		return clientProdId;
+	}
+
+	public void setClientProdId(Integer clientProdId) {
+		this.clientProdId = clientProdId;
 	}
 
 	public Integer getWageBasePerClient() {
@@ -668,46 +699,6 @@ public class Client implements Serializable {
 		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
-	public Integer getIsNegativeSickTimeWarning() {
-		return isNegativeSickTimeWarning;
-	}
-
-	public void setIsNegativeSickTimeWarning(Integer isNegativeSickTimeWarning) {
-		this.isNegativeSickTimeWarning = isNegativeSickTimeWarning;
-	}
-
-	public Integer getDeleted() {
-		return deleted;
-	}
-
-	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
-	}
-
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
-	public Integer getUpdateUser() {
-		return updateUser;
-	}
-
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
-
 	public Integer getIsEgnyte() {
 		return isEgnyte;
 	}
@@ -724,12 +715,76 @@ public class Client implements Serializable {
 		this.hasOutstandingBalance = hasOutstandingBalance;
 	}
 
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public Integer getDepartmentId() {
+		return departmentId;
+	}
+
+	public void setDepartmentId(Integer departmentId) {
+		this.departmentId = departmentId;
+	}
+
+	public Integer getClientTypeId() {
+		return clientTypeId;
+	}
+
+	public void setClientTypeId(Integer clientTypeId) {
+		this.clientTypeId = clientTypeId;
+	}
+
 	public Long getCcProdCo() {
 		return ccProdCo;
 	}
 
 	public void setCcProdCo(Long ccProdCo) {
 		this.ccProdCo = ccProdCo;
+	}
+
+	public Integer getAchDebitConsolidateToOneTransaction() {
+		return achDebitConsolidateToOneTransaction;
+	}
+
+	public void setAchDebitConsolidateToOneTransaction(Integer achDebitConsolidateToOneTransaction) {
+		this.achDebitConsolidateToOneTransaction = achDebitConsolidateToOneTransaction;
+	}
+
+	public Integer getAchDebitSpecialRequirements() {
+		return achDebitSpecialRequirements;
+	}
+
+	public void setAchDebitSpecialRequirements(Integer achDebitSpecialRequirements) {
+		this.achDebitSpecialRequirements = achDebitSpecialRequirements;
+	}
+
+	public String getAchDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public void setAchDebitNotes(String achDebitNotes) {
+		this.achDebitNotes = achDebitNotes;
+	}
+
+	public Integer getIsNegativeSickTimeWarning() {
+		return isNegativeSickTimeWarning;
+	}
+
+	public void setIsNegativeSickTimeWarning(Integer isNegativeSickTimeWarning) {
+		this.isNegativeSickTimeWarning = isNegativeSickTimeWarning;
+	}
+
+	public Integer getClientSickTimePoolId() {
+		return clientSickTimePoolId;
+	}
+
+	public void setClientSickTimePoolId(Integer clientSickTimePoolId) {
+		this.clientSickTimePoolId = clientSickTimePoolId;
 	}
 
 	public String getAkaName() {
@@ -746,6 +801,22 @@ public class Client implements Serializable {
 
 	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
+	}
+
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
 	}
 
 	public Integer getHasPayPeriod() {
@@ -780,6 +851,22 @@ public class Client implements Serializable {
 		this.isAICPMember = isAICPMember;
 	}
 
+	public Integer getExternalId() {
+		return externalId;
+	}
+
+	public void setExternalId(Integer externalId) {
+		this.externalId = externalId;
+	}
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
+	}
+
 	public Integer getIsSelfInsured() {
 		return isSelfInsured;
 	}
@@ -791,7 +878,7 @@ public class Client implements Serializable {
 	public String getOriginalSetupDate() {
 		return originalSetupDate;
 	}
-	
+
 	public void setOriginalSetupDate(String originalSetupDate) {
 		this.originalSetupDate = originalSetupDate;
 	}
@@ -820,14 +907,6 @@ public class Client implements Serializable {
 		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
-	public Integer getIsOnboardedToStudioPlus() {
-		return isOnboardedToStudioPlus;
-	}
-
-	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
-		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
-	}
-
 	public Integer getIsOtAcrossProjects() {
 		return isOtAcrossProjects;
 	}
@@ -843,7 +922,7 @@ public class Client implements Serializable {
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
 	}
-	
+
 	public Integer getProjectCategoryId() {
 		return projectCategoryId;
 	}
@@ -866,122 +945,5 @@ public class Client implements Serializable {
 
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
-	}
-
-	public Double maxInvoiceAmt() {
-		return maxInvoiceAmt;
-	}
-
-	public void setMaxInvoiceAmt(Double maxInvoiceAmt) {
-		this.maxInvoiceAmt = maxInvoiceAmt;
-	}
-
-	public Integer clientR10Id() {
-		return clientR10Id;
-	}
-
-	public void setClientR10Id(Integer clientR10Id) {
-		this.clientR10Id = clientR10Id;
-	}
-
-	public Integer clientProdId() {
-		return clientProdId;
-	}
-
-	public void setClientProdId(Integer clientProdId) {
-		this.clientProdId = clientProdId;
-	}
-
-
-	public void setAchDebitConsolidateToOneTransaction(Integer achDebitConsolidateToOneTransaction) {
-		this.achDebitConsolidateToOneTransaction = achDebitConsolidateToOneTransaction;
-	}
-
-	public Integer achDebitSpecialRequirements() {
-		return achDebitSpecialRequirements;
-	}
-
-	public void setAchDebitSpecialRequirements(Integer achDebitSpecialRequirements) {
-		this.achDebitSpecialRequirements = achDebitSpecialRequirements;
-	}
-
-	public String achDebitNotes() {
-		return achDebitNotes;
-	}
-
-	public void setAchDebitNotes(String achDebitNotes) {
-		this.achDebitNotes = achDebitNotes;
-	}
-
-	public Integer clientSickTimePoolId() {
-		return clientSickTimePoolId;
-	}
-
-	public void setClientSickTimePoolId(Integer clientSickTimePoolId) {
-		this.clientSickTimePoolId = clientSickTimePoolId;
-	}
-
-	public Integer clientOrgId() {
-		return clientOrgId;
-	}
-
-	public void setClientOrgId(Integer clientOrgId) {
-		this.clientOrgId = clientOrgId;
-	}
-
-	public Integer parentClientOrgId() {
-		return parentClientOrgId;
-	}
-
-	public void setParentClientOrgId(Integer parentClientOrgId) {
-		this.parentClientOrgId = parentClientOrgId;
-	}
-
-	public Integer externalId() {
-		return externalId;
-	}
-
-	public void setExternalId(Integer externalId) {
-		this.externalId = externalId;
-	}
-
-	public Double getMaxInvoiceAmt() {
-		return maxInvoiceAmt;
-	}
-
-	public Integer getClientR10Id() {
-		return clientR10Id;
-	}
-
-	public Integer getClientProdId() {
-		return clientProdId;
-	}
-
-	public Integer getAchDebitConsolidateToOneTransaction() {
-		return achDebitConsolidateToOneTransaction;
-	}
-
-	public Integer getAchDebitSpecialRequirements() {
-		return achDebitSpecialRequirements;
-	}
-
-	public String getAchDebitNotes() {
-		return achDebitNotes;
-	}
-
-	public Integer getClientSickTimePoolId() {
-		return clientSickTimePoolId;
-	}
-
-	public Integer getClientOrgId() {
-		return clientOrgId;
-	}
-
-	public Integer getParentClientOrgId() {
-		return parentClientOrgId;
-	}
-
-	public Integer getExternalId() {
-		return externalId;
 	}
 }
