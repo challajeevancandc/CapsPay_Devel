@@ -109,7 +109,6 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<NonSymmetryTaxCitizenStatus> getNonSymmCitizenList(Integer nonSymmetryTaxId) {
-		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmCitizenList");
 		List<NonSymmetryTaxCitizenStatus> nonSymmetryTaxCitizenStatusList = new ArrayList<NonSymmetryTaxCitizenStatus>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(NonSymmetryTaxCitizenStatus.GET_NON_SYMM_CITIZEN_STATUS_BY_TAX_NON_SYMM_ID);
