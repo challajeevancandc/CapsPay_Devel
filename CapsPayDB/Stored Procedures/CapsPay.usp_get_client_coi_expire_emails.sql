@@ -37,9 +37,9 @@ BEGIN
                IIF(coi.Is_WComp_Expiration=1,CONCAT(coi.WComp_Expiration_Start_Date,' - ',coi.WComp_Expiration_End_Date),'') AS wCompExpirationDates,
                ISNULL(coi.Policy_Holder_Broker,'') AS policyHolderBroker,
                CONCAT(clb.Contact_First_Name,' ',clb.Contact_Last_Name) AS clientBillingContact,
-			   ISNULL(clb.Email,'') AS clientBillingContactEmail,
+               ISNULL(clb.Email,'') AS clientBillingContactEmail,
                ISNULL(clpro.Client_Contacts,'') AS clientProtocols,
-			   offi.Process_Center_Name AS officeName
+               offi.Process_Center_Name AS officeName
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
@@ -57,8 +57,8 @@ BEGIN
                 ON coi.Client_Id = cl.Client_Id
                    AND coi.Is_Deleted = 0
             LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb
-                 ON clb.Client_Billing_Contact_Id = proj.Client_Billing_Contact_Id
-                    AND clb.Is_Deleted=0
+                 ON clb.Client_Id=cl.Client_Id
+                    AND clb.Is_Deleted=0 and clb.Addr_Type='P'
             LEFT JOIN CapsPay.Cl_Client_Protocol clpro
                 ON clpro.Client_Id = cl.Client_Id
                    AND clpro.Is_Deleted = 0
