@@ -2745,8 +2745,8 @@ public class ExternalController extends ErrorHandlingController {
 				projectList = this.projectDao.projectDtoList(clientId, projectId, isExternalUser);
 				if (projectList.isEmpty()) {
 					throw new Exception("No Project found");
-				}
-				response.put("isSuccess", 1);
+			}
+			response.put("isSuccess", 1);
 				response.put("projectList", projectList);
 				response.put("message", "Project List retrieved successfully");
 			} catch (Exception e) {
@@ -5209,7 +5209,7 @@ try {
 					batchDto = batchService.SetBatchDefaults(batchDto, step);
 					if(CommonUtil.nullCheck(batchDto.getIsErrored())==1){
 						commonDao.saveAPILog(methodName, step, batchDto.getErrorMessage(), updateUser);
-						if("Unclaimed batch is already existed for this project".equalsIgnoreCase(batchDto.getErrorMessage())){
+						if("Unclaimed batch already exists for this project".equalsIgnoreCase(batchDto.getErrorMessage())){
 							response.setIsSuccess(1);
 							response.setMessage(batchDto.getErrorMessage());
 							response.setBatchId(batchDto.getBatchId());

@@ -632,7 +632,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				} else {
 					batchDto.setBatchId(batchId);
 					batchDto.setIsErrored(1);
-					batchDto.setErrorMessage("Unclaimed batch is already existed for this project");
+					batchDto.setErrorMessage("Unclaimed batch already exists for this project");
 					return batchDto;
 				}
 			}
