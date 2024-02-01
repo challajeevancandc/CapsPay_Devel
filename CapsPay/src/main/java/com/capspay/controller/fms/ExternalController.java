@@ -1807,7 +1807,7 @@ public class ExternalController extends ErrorHandlingController {
 						 try {
 							 Map<String, Object> input = new HashMap<String, Object>();
 							 input.put("batchId", batchId);
-							 input.put("action", "updateBatchStatus");
+							 input.put("action", "Update");
 
 							 payrollInputDao.payrollModificationsNotifier(input);
 						 } catch (Exception e) {
@@ -3465,7 +3465,7 @@ public class ExternalController extends ErrorHandlingController {
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("batchId", batchDto.getBatchId());
-				input.put("action", step);
+				input.put("action", step.equals("CreateBatch") ? "Add" : "Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {
@@ -4055,7 +4055,7 @@ public class ExternalController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",timecardCreationDto.getBatchId());
-				input.put("action","saveTimecard");
+				input.put("action","Add");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 				}catch(Exception e) {
@@ -4103,7 +4103,7 @@ public class ExternalController extends ErrorHandlingController {
 				try {
 					Map<String, Object> input = new HashMap<String, Object>();
 					input.put("batchId", timecardCreationDto.getBatchId());
-					input.put("action", "updateTimecard");
+					input.put("action", "Update");
 
 					payrollInputDao.payrollModificationsNotifier(input);
 					//Capspayone api calling with action
@@ -4207,7 +4207,7 @@ public class ExternalController extends ErrorHandlingController {
 		try {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("timecardHeaderIds",timecardHeaderIds);
-			input.put("action","moveTimecard");
+			input.put("action","Update");
 
 			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
@@ -4407,7 +4407,7 @@ public class ExternalController extends ErrorHandlingController {
 				try {
 					Map<String, Object> input = new HashMap<String, Object>();
 					input.put("batchId", batchId);
-					input.put("action", "deleteTimecard");
+					input.put("action", "Delete");
 
 					payrollInputDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
@@ -5593,7 +5593,7 @@ public class ExternalController extends ErrorHandlingController {
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("batchId", batchId);
-				input.put("action", "updateBatchStatusByBatchId");
+				input.put("action", "Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {
@@ -5716,7 +5716,7 @@ public class ExternalController extends ErrorHandlingController {
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("timecardHeaderId", timecardHeaderId);
-				input.put("action", "calculateAndUpdateTimecard");
+				input.put("action", "Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {

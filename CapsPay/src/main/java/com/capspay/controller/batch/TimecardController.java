@@ -210,7 +210,7 @@ public class TimecardController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchId);
-				input.put("action","matchEorEmployee");
+				input.put("action","Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
@@ -245,7 +245,7 @@ public class TimecardController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("timecardHeaderId",timecardHeaderIds);
-				input.put("action","deleteTimecards");
+				input.put("action","Delete");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
@@ -282,7 +282,7 @@ public class TimecardController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchId);
-				input.put("action","updateBatch");
+				input.put("action","Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
@@ -447,7 +447,7 @@ public class TimecardController extends ErrorHandlingController {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("timecardHeaderIds",timecardHeaderIds);
-				input.put("action","moveTimecardsToOtherBatch");
+				input.put("action","Update");
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception e) {
@@ -740,7 +740,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("batchId",batchId);
-			input.put("action","computebatch");
+			input.put("action","Update");
 
 			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
@@ -786,7 +786,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("batchId",batchId);
-			input.put("action","approveBatch");
+			input.put("action","Update");
 
 			payrollInputDao.payrollModificationsNotifier(input);
 		}catch(Exception e) {
