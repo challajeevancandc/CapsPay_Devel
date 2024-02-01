@@ -8,7 +8,7 @@ INTO #test_sick_data
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
 
 WHERE sp.is_deleted=0 AND 
---sp.Eor_Employee_Id=1493026 AND 
+--sp.Eor_Employee_Id=1492501 AND 
 NOT EXISTS
 (
     SELECT 1
@@ -413,8 +413,8 @@ SELECT
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
                            AND tcg.Is_Pay_Type_Sick_Time_Accrual= 1 THEN
-                          IIF((tcg.Sick_Time_Hours * psr.Accrual_Rate) = 0, 0, IIF(psr.Accrual_Min_Hours>0,(tcg.Sick_Time_Hours * psr.Accrual_Rate)
-                          / psr.Accrual_Min_Hours,0))
+                          IIF((tcg.Sick_Time_Hours * IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Rate)) = 0, 0, IIF(IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,30,psr.Accrual_Min_Hours)>0,(tcg.Sick_Time_Hours * IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Rate))
+                          / IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Min_Hours),0))
                       ELSE
                           0
                   END
@@ -478,7 +478,12 @@ FROM #test_sick_data t
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 0
            AND psr.Effective_Date <= tcg.Work_Start_Date
-           --AND sr.Effective_Date <= tcg.Work_End_Date
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psra
+        ON psra.Sick_Time_Rule_Id = t.rule_id
+           AND psra.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
+           AND psra.Is_Deleted = 0
+           AND psra.Is_Active = 1
+           AND psra.Effective_Date > tcg.Work_Start_Date
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
@@ -576,8 +581,8 @@ SELECT
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
                            AND tcg.Is_Pay_Type_Sick_Time_Accrual= 1 THEN
-                          IIF((tcg.Sick_Time_Hours * psr.Accrual_Rate) = 0, 0, IIF(psr.Accrual_Min_Hours>0,(tcg.Sick_Time_Hours * psr.Accrual_Rate)
-                          / psr.Accrual_Min_Hours,0))
+                          IIF((tcg.Sick_Time_Hours * IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Rate)) = 0, 0, IIF(IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,30,psr.Accrual_Min_Hours)>0,(tcg.Sick_Time_Hours * IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Rate))
+                          / IIF(psr.Pool_Sick_Time_Accrual_Rule_Id=1,1,psr.Accrual_Min_Hours),0))
                       ELSE
                           0
                   END
@@ -640,14 +645,12 @@ FROM #test_sick_data t
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 0
            AND psr.Effective_Date <= tcg.Work_Start_Date
-    --JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
-    --    ON zip.State = tcg.Work_State
-    --       AND projloc.Zip
-    --       BETWEEN zip.zip_from AND zip.zip_to
-    --       AND zip.is_deleted = 0
-    --       AND tcg.Work_Start_Date >= zip.effective_date
-           --AND tcg.Work_End_Date >= zip.effective_date
-           --AND sr.Rule_Id = zip.sick_rule_id
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psra
+        ON psra.Sick_Time_Rule_Id = t.rule_id
+           AND psra.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
+           AND psra.Is_Deleted = 0
+           AND psra.Is_Active = 1
+           AND psra.Effective_Date > tcg.Work_Start_Date
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
@@ -784,17 +787,13 @@ SELECT t.Eor_Employee_Id,
        MAX(t.Front_Load_All_Employees) AS Front_Load_All_Employees
 INTO #Front_Load_All_Employees
 FROM #tempsickhourdetails t
-JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr 
-ON sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
 WHERE t.isDeleted = 0 AND t.isCurrentYear=0
 AND ISNULL(t.Front_Load_All_Employees,0)>0
-AND sr.Is_Active=0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id
 
-		
-UPDATE t 
+UPDATE t
 SET t.totalPrevAccruedHours=f.Front_Load_All_Employees
 FROM #tempsickhours t 
 JOIN #Front_Load_All_Employees f
@@ -802,6 +801,22 @@ ON f.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
 AND f.Eor_Employee_Id = t.Eor_Employee_Id
 AND f.Rule_Id = t.Rule_Id
 
+UPDATE t 
+SET t.totalPrevAccruedHours=0
+FROM #tempsickhours t 
+JOIN CapsPay.Pool_Employee_Sick_Time_Accrual f
+ON f.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+AND f.Eor_Employee_Id = t.Eor_Employee_Id
+AND f.Sick_Time_Rule_Id = t.Rule_Id AND f.Is_Apply_Sick_Time=0
+
+UPDATE t 
+SET t.totalPrevAccruedHours=0
+FROM #tempsickhours t 
+JOIN CapsPay.Pool_Sick_Time_Accrual_Rule f
+ON f.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+--AND f.Eor_Employee_Id = t.Eor_Employee_Id
+AND f.Sick_Time_Rule_Id = t.Rule_Id AND f.is_active=0
+--AND f.Front_Load_All_Employees>0 AND t.totalPrevSickTakenHours=0
 
 DROP TABLE IF EXISTS #paidYears;
 CREATE TABLE #paidYears
@@ -823,7 +838,6 @@ DECLARE @i INT = 1;
 WHILE (@i <= (SELECT COUNT(*)FROM #paidYears))
 BEGIN
 
-
     UPDATE t
     SET t.PYC = tp.PYC
     FROM #tempsickhours t
@@ -840,8 +854,6 @@ BEGIN
 	UPDATE t SET t.PYC=0
 	FROM #tempsickhours t
 	WHERE t.PYC IS NULL
-
-
 
 	UPDATE t
 		SET t.totalPrevAccruedHours=IIF(t.Front_Load_All_Employees>0,t.Front_Load_All_Employees,IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
@@ -1055,6 +1067,13 @@ WHERE (
           OR (t.PYC!=sp.prev_year_sick_time_available
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
 
-      )
+      ) AND sp.rule_id=1
+	  --AND pyc<0
+	  --AND sp.prev_year_sick_time_available=0 and pyc=80
 	 -- AND t.pyc<0
-	  --AND sp.Eor_Employee_Id=1492652
+	  --AND sp.Eor_Employee_Id=1492501
+
+	  --SELECT *
+	  --FROM #tempsickhourdetails
+	  --WHERE Eor_Employee_Id=1492501 AND Rule_Id=1
+
