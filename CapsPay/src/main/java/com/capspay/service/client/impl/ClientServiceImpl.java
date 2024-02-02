@@ -269,6 +269,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
 			}
 			
+			client.setClientOrgId(client.getClientOrgId() != null && client.getClientOrgId() == 0 ? null : client.getClientOrgId());
+			client.setParentClientOrgId(client.getParentClientOrgId() != null && client.getParentClientOrgId() == 0 ? null : client.getParentClientOrgId());
+
 			client.setUpdateDatetime(new Date());
 			if(client != null && client.getClientId() != null){
 				if(clientParentId != client.getClientParentId()){
