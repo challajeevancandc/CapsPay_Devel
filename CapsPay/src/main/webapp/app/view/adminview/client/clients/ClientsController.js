@@ -268,9 +268,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var txtFeinNumber = me.lookupReference('txtFeinNumber').getValue();
 		txtFeinNumber = txtFeinNumber.replace("-", "");
 		var formFieldValues = me.currentForm.getValues();
-		var selecectedClientRecord = me.currentGrid.getSelection()[0].getData();
-		formFieldValues.parentClientOrgId = selecectedClientRecord.parentClientOrgId;
-		formFieldValues.clientOrgId = selecectedClientRecord.clientOrgId;
+		const selectedClient = me.currentGrid.getSelection();
+		if(selectedClient && selectedClient.length > 0){
+			var selecectedClientRecord = selectedClient[0].getData();
+			formFieldValues.parentClientOrgId = selecectedClientRecord.parentClientOrgId;
+			formFieldValues.clientOrgId = selecectedClientRecord.clientOrgId;
+		}
 		formFieldValues.feinNumber = txtFeinNumber;
 		formFieldValues.eorId = eorCombo.getValue();
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
