@@ -400,5 +400,9 @@
             		AND stud.Is_Deleted       	= 0 
 			)
     </select>
+
+	<select id="getclientDetailsByclientId" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_client_details_by_client_Id #{clientId}
+	</select>
     
 </mapper>

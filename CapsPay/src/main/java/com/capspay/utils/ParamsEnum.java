@@ -44,4 +44,7 @@ public enum ParamsEnum {
 		projectId, updateUser, source;
 	}
 
+	public enum GetClientDetailsByProjectIdParams {
+		clientId, updateUser, source;
+	}
 }

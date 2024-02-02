@@ -1,6 +1,7 @@
 package com.capspay.dao.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
@@ -70,8 +71,9 @@ public interface ClientDao {
 
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndIsExternalForAll(Integer clientId, Integer userId);
 	public <T>  T getEntityById(Class<T> entityName, final Integer id)throws Exception;
-  
 	
 	Integer checkIsAmCustomerNum(String amCustomerNum, Integer clientId);
+
+	List<Map<String,Object>> getclientDetailsByclientId(Integer clientId);
 	
 }
