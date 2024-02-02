@@ -100,6 +100,8 @@ SELECT  tcg.Timecard_Gross_Id
 ,tcg.Is_Cfwt_Exempt
 ,tcg.Created_On
 ,tcg.IS_sick_pay
+,tcg.Is_Meal_Penalty
+,tcg.Is_Nondiscretionary
 FROM CapsPay.Tc_Timecard_Gross  AS tcg WITH (NOLOCK)
 JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)
 ON tcg.Timecard_Header_Id=Tch.Timecard_Header_Id

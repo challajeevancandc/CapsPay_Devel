@@ -50,7 +50,8 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Is_Supplemental_Pay] [bit] NULL,
 [Pay_Type_Id] [int] NULL,
 [is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__4855739B] DEFAULT ((0)),
-[project_employee_expense_id] [int] NULL
+[project_employee_expense_id] [int] NULL,
+[Is_Nondiscretionary] [bit] NULL
 )
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])

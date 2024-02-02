@@ -15,26 +15,27 @@ AS
 	 SET TRANSACTION Isolation Level READ Uncommitted;
 
       UPDATE CapsPay.tc_expense
-      SET    is_vacation = Pt.is_vacation,
-             is_taxable = Pt.is_taxable,
-             is_expense = Pt.is_expense,
-             is_multiple = Pt.is_multiple,
-             is_holiday = Pt.is_holiday,
-             is_fringeable = Pt.is_fringeable,
-             is_compable = Pt.is_compable,
-             is_usage = Pt.is_usage,
-             is_misc = Pt.is_misc,
-             is_feesable = Pt.is_feesable,
-             is_commissionable = Pt.is_commissionable,
-             is_supplemental_pay = Pt.is_supplemental_pay,
-             exp_mask = Pt.exp_mask,
-             exp_mask_corp = Pt.exp_mask_corp,
-             rev_mask = Pt.rev_mask,
-             rev_mask_corp = Pt.rev_mask_corp,
+      SET    is_vacation = ISNULL(Pt.is_vacation,0),
+             is_taxable = ISNULL(Pt.is_taxable,0),
+             is_expense = ISNULL(Pt.is_expense,0),
+             is_multiple = ISNULL(Pt.is_multiple,0),
+             is_holiday = ISNULL(Pt.is_holiday,0),
+             is_fringeable = ISNULL(Pt.is_fringeable,0),
+             is_compable = ISNULL(Pt.is_compable,0),
+             is_usage = ISNULL(Pt.is_usage,0),
+             is_misc = ISNULL(Pt.is_misc,0),
+             is_feesable = ISNULL(Pt.is_feesable,0),
+             is_commissionable = ISNULL(Pt.is_commissionable,0),
+             is_supplemental_pay = ISNULL(Pt.is_supplemental_pay,0),
+             exp_mask = ISNULL(Pt.exp_mask,0),
+             exp_mask_corp = ISNULL(Pt.exp_mask_corp,0),
+             rev_mask = ISNULL(Pt.rev_mask,0),
+             rev_mask_corp = ISNULL(Pt.rev_mask_corp,0),
              pay_type_id = pt.pay_type_id,
 		   Sort_Order=pt.Sort_Order,
 		   Scale=pt.Scale,
-		   Is_Session=pt.Is_Other_Pay
+		   Is_Session=pt.Is_Other_Pay,
+		   Is_Nondiscretionary=ISNULL(pt.Is_Nondiscretionary,0)
       FROM   Capspay.Tc_Timecard_Header tch
              INNER JOIN CapsPay.tc_expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
                                                   AND Tce.is_deleted = 0

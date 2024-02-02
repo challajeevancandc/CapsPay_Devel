@@ -56,7 +56,8 @@ SELECT
 ,tce.Is_Supplemental_Pay    
 ,tce.Pay_Type_Id    
 ,tce.is_worked_hours    
-,tce.project_employee_expense_id    
+,tce.project_employee_expense_id  
+,tce.Is_Nondiscretionary
 FROM capspay.Tc_Expense  AS tce WITH (NOLOCK)    
 JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)    
 ON tch.Timecard_Header_Id = tce.Timecard_Header_Id    

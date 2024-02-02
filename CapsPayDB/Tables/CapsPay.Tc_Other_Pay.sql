@@ -45,7 +45,8 @@ CREATE TABLE [CapsPay].[Tc_Other_Pay]
 [Exp_Mask_Corp] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supplemental_Pay] [bit] NULL,
 [Pay_Type_Id] [int] NULL,
-[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Other___is_wo__4A3DBC0D] DEFAULT ((0))
+[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Other___is_wo__4A3DBC0D] DEFAULT ((0)),
+[Is_Nondiscretionary] [bit] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] ADD CONSTRAINT [PK_Tc_Other_Pay] PRIMARY KEY CLUSTERED  ([Timecard_Other_Pay_Id]) ON [PRIMARY]

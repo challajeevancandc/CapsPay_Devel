@@ -52,6 +52,7 @@ tco.Timecard_Other_Pay_Id
 ,tco.Is_Supplemental_Pay
 ,tco.Pay_Type_Id
 ,tco.is_worked_hours
+,tco.Is_Nondiscretionary
 FROM capspay.Tc_Other_Pay tco WITH (NOLOCK)
 JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)
 ON tch.Timecard_Header_Id = tco.Timecard_Header_Id

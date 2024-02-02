@@ -154,7 +154,9 @@ AS
                                                                           AND tch.is_sick_time_accrual = 1, tcgross.sick_time_hours, 0)),
                  is_pay_type_sick_time_accrual = pt.is_sicktime_accrual,
                  scale = IIF(tcgross.g_mult BETWEEN 100 AND 8000, ROUND(tcgross.g_mult / 100, 4), pt.scale),
-				 Is_Sick_Pay=pt.Is_Sick_Pay
+				 Is_Sick_Pay=pt.Is_Sick_Pay,
+				 Is_Meal_Penalty = pt.Is_Meal_Penalty,
+				 Is_Nondiscretionary=ISNULL(pt.Is_Nondiscretionary,0)
           FROM   CapsPay.Tc_Timecard_Gross tcgross
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcgross.timecard_header_id
                                                               AND tch.is_deleted = 0
@@ -166,22 +168,22 @@ AS
                  AND tcgross.timecard_header_id = @P_Timecard_Header_Id
 
           UPDATE tcexpense
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
+          SET    is_vacation = ISNULL(pt.is_vacation,0),
+                 is_taxable = ISNULL(pt.is_taxable,0),
+                 is_expense = ISNULL(pt.is_expense,0),
+                 is_multiple = ISNULL(pt.is_multiple,0),
+                 is_holiday = ISNULL(pt.is_holiday,0),
+                 is_fringeable = ISNULL(pt.is_fringeable,0),
+                 is_compable = ISNULL(pt.is_compable,0),
+                 is_usage = ISNULL(pt.is_usage,0),
+                 is_misc = ISNULL(pt.is_misc,0),
+                 is_feesable = ISNULL(pt.is_feesable,0),
+                 is_commissionable = ISNULL(pt.is_commissionable,0),
+                 is_supplemental_pay = ISNULL(pt.is_supplemental_pay,0),
+                 exp_mask = ISNULL(pt.exp_mask,0),
+                 exp_mask_corp = ISNULL(pt.exp_mask_corp,0),
+                 rev_mask = ISNULL(pt.rev_mask,0),
+                 rev_mask_corp = ISNULL(pt.rev_mask_corp,0),
                  pay_type_id = pt.pay_type_id,
                  sort_order = pt.sort_order,
                  scale = pt.scale,
@@ -200,7 +202,8 @@ AS
                                         1.0
                                       ELSE
                                         tcexpense.expense_quantity
-                                    END
+                                    END,
+				Is_Nondiscretionary=ISNULL(pt.Is_Nondiscretionary,0)
           FROM   Capspay.Tc_Timecard_Header tch
 				JOIN CapsPay.Tc_Expense tcexpense ON tch.timecard_header_id=tcexpense.timecard_header_id
                             and tcexpense.is_deleted=0
@@ -213,22 +216,22 @@ AS
                  AND tch.timecard_header_id = @P_Timecard_Header_Id;
 
           UPDATE tcotherpay
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
+          SET    is_vacation = ISNULL(pt.is_vacation,0),
+                 is_taxable = ISNULL(pt.is_taxable,0),
+                 is_expense = ISNULL(pt.is_expense,0),
+                 is_multiple = ISNULL(pt.is_multiple,0),
+                 is_holiday = ISNULL(pt.is_holiday,0),
+                 is_fringeable = ISNULL(pt.is_fringeable,0),
+                 is_compable = ISNULL(pt.is_compable,0),
+                 is_usage = ISNULL(pt.is_usage,0),
+                 is_misc = ISNULL(pt.is_misc,0),
+                 is_feesable = ISNULL(pt.is_feesable,0),
+                 is_commissionable = ISNULL(pt.is_commissionable,0),
+                 is_supplemental_pay = ISNULL(pt.is_supplemental_pay,0),
+                 exp_mask = ISNULL(pt.exp_mask,0),
+                 exp_mask_corp = ISNULL(pt.exp_mask_corp,0),
+                 rev_mask = ISNULL(pt.rev_mask,0),
+                 rev_mask_corp = ISNULL(pt.rev_mask_corp,0),
                  pay_type_id = pt.pay_type_id,
                  sort_order = pt.sort_order,
                  scale = pt.scale,
@@ -245,7 +248,8 @@ AS
                                           1.0
                                         ELSE
                                           tcotherpay.other_pay_quantity
-                                      END
+                                      END,
+				 Is_Nondiscretionary=ISNULL(pt.Is_Nondiscretionary,0)
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN CapsPay.Tc_Other_Pay tcotherpay ON tcotherpay.Timecard_Header_Id=tch.Timecard_Header_Id
                  and tcotherpay.is_deleted = 0
