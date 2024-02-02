@@ -48,4 +48,8 @@ public enum ParamsEnum {
 		batchId, timecardHeaderId, updateUser, source;
 	}
 
+	public enum GetProjectDetailsByProjectIdParams {
+		projectId, updateUser, source;
+	}
+
 }

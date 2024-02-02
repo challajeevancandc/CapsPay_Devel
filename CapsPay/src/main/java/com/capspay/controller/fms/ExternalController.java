@@ -6184,4 +6184,64 @@ public class ExternalController extends ErrorHandlingController {
 			throw CommonUtil.invalidParams;
 		}
 	}
+
+	@RequestMapping(value = "/externalController/getProjectDetailsByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public Map<String, Object> getProjectDetailsByProjectId(@RequestBody Map<String, Object> params) throws Exception {
+		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+		try {
+			GetProjectDetailsByProjectIdParams[] valEnums = GetProjectDetailsByProjectIdParams.values();
+			Set<String> vals = params.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (GetProjectDetailsByProjectIdParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match) {
+					throw CommonUtil.invalidParams;
+				}
+			}
+			Integer projectId;
+			Long timecardHeaderId;
+			String source;
+			Integer updateUser;
+			try {
+				projectId = (Integer) params.get(GetProjectDetailsByProjectIdParams.projectId.toString());
+				updateUser = (Integer) params.get(GetProjectDetailsByProjectIdParams.updateUser.toString());
+				source = params.get(GetProjectDetailsByProjectIdParams.source.toString()).toString();
+			} catch (Exception e) {
+				throw CommonUtil.invalidParams;
+			}
+			if (CommonUtil.nullCheck(projectId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0
+					|| "".equals(CommonUtil.nullCheck(source))) {
+				throw CommonUtil.invalidParams;
+			}
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid Source");
+			}
+			if (userService.isExternalUser(updateUser, null, null) == 0) {
+				throw new Exception("Invalid User");
+			}
+			Map<String, Object> responses = projectDao.getProjectDetailsByProjectId(projectId);
+
+			if (responses == null || responses.isEmpty()) {
+				responseParams.put("isSuccess", 0);
+				responseParams.put("message", "Project details not found.");
+				responseParams.put("projectDetails", null);
+			} else {
+				responses.put("isTaxIncentiveProject", responses.get("isTaxIncentiveProject") == null ? 0 : responses.get("isTaxIncentiveProject").equals(true) ? 1 :0);
+				responseParams.put("isSuccess", 1);
+				responseParams.put("message", "Project details retrieved successfully");
+				responseParams.put("projectDetails", responses);
+			}
+		} catch (Exception e) {
+			responseParams.put("isSuccess", 0);
+			responseParams.put("message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			responseParams.put("projectDetails", null);
+		}
+		return responseParams;
+	}
 }

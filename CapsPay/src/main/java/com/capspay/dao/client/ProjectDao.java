@@ -110,4 +110,6 @@ public interface ProjectDao {
 	String getContractTypeByProjectId(Integer projectId);
 
 	Map<String,Object> getProjectDetailsByBatchId(Long batchId);
+
+	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 }

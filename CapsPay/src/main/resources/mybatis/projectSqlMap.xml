@@ -390,5 +390,8 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		  AND pb.Is_Deleted=0
 	</select>
 
+    <select id="getProjectDetailsByProjectId" parameterType="java.util.Map" resultType="java.util.Map">
+        EXEC CapsPay.usp_get_project_details_by_project_id #{projectId};
+    </select>
 </mapper>
 
