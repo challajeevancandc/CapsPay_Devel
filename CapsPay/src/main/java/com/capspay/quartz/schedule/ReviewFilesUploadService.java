@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.model.projects.Batch;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.service.batch.TimecardService;
@@ -176,23 +179,45 @@ public class ReviewFilesUploadService {
 						 if(obj.contains("[{}]") && obj.indexOf("[{}]")==21) {
 							 obj=obj.replace("[{}]", "[]");
 						 }
-						jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
-						
-						commonDao.saveAPILog(methodName, step,"Json for Batch "+batchId+ " is - "+jsonObj, updateUser.toString());
-						auth = counter % 10 == 0 ? null : auth;
-						commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
-						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
-						commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
-						if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
-							final AutomationInput input = new AutomationInput();
-							input.setPackageTrackingId(response.getResult());
-							input.setPayrollInputStr(CommonUtil.convertObjectToStr(jsonObj));
-							input.setSource(2);
-							input.setIpcpUser(updateUser);
-							payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
-							commonDao.saveAPILog(methodName, step,"Automation Payload Saved", updateUser.toString());
-							batchDao.updateReviewBatchDetails(batchId, payrollInputId,
-									BatchStatus.SubmittedING.getStatus(), updateUser);
+						 jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
+
+							commonDao.saveAPILog(methodName, step,"Saving Json while sending timecards to IPCP for Batch "+batchId, updateUser.toString());
+							PayrollInput payrollInput = new PayrollInput();
+							payrollInput.setPayrollInput(CommonUtil.convertObjectToStr(jsonObj));
+							payrollInput.setIsErrored(0);
+							payrollInput.setIsProcessed(0);
+							payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+							commonDao.saveAPILog(methodName, step,"Updating payrollInputId | "+payrollInput.getPayrollInputId()+ " | for Batch "+batchId, updateUser.toString());
+							Batch batch = new Batch();
+							batch = commonDao.getEntityById(Batch.class, batchId);
+							batch.setPayrollInputId(payrollInput.getPayrollInputId());
+							batch.setUpdateCount(batch.getUpdateCount() + 1);
+							batch.setUpdateDatetime(new Date());
+							batch.setUpdateUser(updateUser);
+							batch = batchDao.saveOrUpdateBatch(batch);
+
+							auth = counter % 10 == 0 ? null : auth;
+							commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
+							response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
+							commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
+							if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
+								final AutomationInput input = new AutomationInput();
+								input.setPackageTrackingId(response.getResult());
+								input.setPayrollInputStr(CommonUtil.convertObjectToStr(jsonObj));
+								input.setSource(2);
+								input.setIpcpUser(updateUser);
+								payrollInputId = automationTimecardService.saveAutomationPayload(input, 0, payrollInput.getPayrollInputId());
+								commonDao.saveAPILog(methodName, step,"Automation Payload Saved for this batch | "+batchId+" | and payrollInputId"+payrollInputId, updateUser.toString());
+
+								batch.setBatchStatus(BatchStatus.SubmittedING.getStatus());
+								batch.setUpdateUser(updateUser);
+								batch.setUpdateCount(batch.getUpdateCount() + 1);
+								batch.setUpdateDatetime(new Date());
+								batch = batchDao.saveOrUpdateBatch(batch);
+								commonDao.saveAPILog(methodName, step,"Batch status updated to SubmittedING: "+batchId, updateUser.toString());
+//							batchDao.updateReviewBatchDetails(batchId, payrollInputId,
+//									BatchStatus.SubmittedING.getStatus(), updateUser);
 							
 							batchLst=batchDao.getFileInputIds(batchId);
 							for(int fileInputId : batchLst) {

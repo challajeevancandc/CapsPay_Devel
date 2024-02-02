@@ -32,6 +32,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @Repository
+@Transactional
 public class BatchDaoImpl implements BatchDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchDaoImpl.class);
@@ -353,16 +354,16 @@ public class BatchDaoImpl implements BatchDao {
 		entityManager.flush();
 	}
 	
-	@Override
-	public void updateReviewBatchDetails(Long batchId, Long payrollInputId, String batchStatus, Integer updateUserId) {
-		logger.info("BatchDaoImpl -> updateReviewBatchDetails" + batchId);
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchId", batchId);
-		params.put("batchStatus", batchStatus);
-		params.put("updateUserId", updateUserId);
-		params.put("payrollInputId", payrollInputId);
-		sessionTemplate.update("batchSqlMap.updateReviewBatchDetails", params);
-	}
+//	@Override
+//	public void updateReviewBatchDetails(Long batchId, Long payrollInputId, String batchStatus, Integer updateUserId) {
+//		logger.info("BatchDaoImpl -> updateReviewBatchDetails" + batchId);
+//		Map<String, Object> params = new HashMap<String, Object>();
+//		params.put("batchId", batchId);
+//		params.put("batchStatus", batchStatus);
+//		params.put("updateUserId", updateUserId);
+//		params.put("payrollInputId", payrollInputId);
+//		sessionTemplate.update("batchSqlMap.updateReviewBatchDetails", params);
+//	}
 	
 	@Override
 	public void updatedReviewLogByFileName(String fileName, String status, Long batchId, Integer updatedBy){

@@ -204,7 +204,7 @@
 		where File_Reference_Id=#{fileRefId} AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	
-	<update id="updateReviewBatchDetails" parameterType="java.util.Map">
+	<!-- <update id="updateReviewBatchDetails" parameterType="java.util.Map">
  		UPDATE Capspay.Pa_Batch
         SET    batch_status = #{batchStatus},
         	   payroll_input_id=#{payrollInputId},
@@ -212,7 +212,7 @@
                updated_on = GETDATE(),
                update_count = update_count + 1
         WHERE  batch_id = #{batchId} 
-    </update>
+    </update> -->
     
     <insert id="updatedReviewLogByFileName" parameterType="java.util.Map">
  		INSERT INTO CapsPay.File_Review_Log 

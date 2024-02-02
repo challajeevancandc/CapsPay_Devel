@@ -155,7 +155,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 
 
 	@Override
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception {
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored, Long payrollInputId) throws Exception {
 		logger.info("AutomationTimercardService -> saveIpcpPayload");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
@@ -165,6 +165,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		try {
 			payrollIp = new PayrollInput();
+			if(payrollInputId != null) {
+				payrollIp = commonDao.getEntityById(PayrollInput.class, payrollInputId);
+			}
 			if(isErrored==0) {
 				//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				if(input.getSource()==1) {
@@ -209,7 +212,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			
 			if(payrollInputId==0) {
-				payrollInputId = saveAutomationPayload(input, 1);
+				payrollInputId = saveAutomationPayload(input, 1, null);
 				
 			}else if (payrollInputId>0) {
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
