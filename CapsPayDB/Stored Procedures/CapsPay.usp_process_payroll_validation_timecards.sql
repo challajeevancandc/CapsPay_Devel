@@ -212,7 +212,7 @@ BEGIN
             occupation NVARCHAR(MAX) '$.occupation' AS JSON,
             [union] NVARCHAR(MAX) '$.union' AS JSON,
             dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON,
-            guaranteeDays INT '$.guaranteedDays',
+            guaranteeDays INT '$.guaranteeDays',
             hireLocationId INT '$.hireLocationId'
         )
         CROSS APPLY
