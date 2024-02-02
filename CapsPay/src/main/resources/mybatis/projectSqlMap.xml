@@ -383,5 +383,8 @@
 	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
 	</select>
 	 
+    <select id="getProjectDetailsByProjectId" parameterType="java.util.Map" resultType="java.util.Map">
+        EXEC CapsPay.usp_get_project_details_by_project_id #{projectId};
+    </select>
 </mapper>
 

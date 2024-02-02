@@ -471,4 +471,8 @@ public class ProjectDaoImpl implements ProjectDao {
 		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
 	}
 
+	@Override
+	public Map<String,Object> getProjectDetailsByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByProjectId",projectId);
+	}
 }

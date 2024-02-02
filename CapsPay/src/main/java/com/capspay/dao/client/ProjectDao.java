@@ -106,4 +106,5 @@ public interface ProjectDao {
 
 	List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString);
 
+	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 }
