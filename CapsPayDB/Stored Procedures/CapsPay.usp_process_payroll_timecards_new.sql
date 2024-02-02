@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_timecards_new 45867,1477142,null
+--CapsPay.usp_process_payroll_timecards_new 40012,1531847,null
 
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
@@ -12,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 46615,
-   --     @P_Batch_Id BIGINT = 1476632,
-     --   @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 40007,
+       -- @P_Batch_Id BIGINT = 1531847,
+      --  @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -449,7 +449,7 @@ BEGIN
                 projectLocationId INT '$.projectLocationId',
                 hireLocationId INT '$.hireLocationId',
                 rateUnit VARCHAR(3) '$.rateUnit',
-                dmGuaranteedDays INT '$.guaranteedDays',
+                dmGuaranteedDays INT '$.guaranteeDays',
                 employee NVARCHAR(MAX) '$.employee' AS JSON,
                 occupation NVARCHAR(MAX) '$.occupation' AS JSON,
                 [union] NVARCHAR(MAX) '$.union' AS JSON,
@@ -1942,7 +1942,7 @@ BEGIN
                    AND t1.Is_Deleted = 0
             INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
                 ON t1.Union_Local_Id = t2.Union_Local_Id
-                   AND t2.Is_Deleted = 0
+                   AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid)
             --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0  
             INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
                 ON co.Contract_Id = t1.Contract_Id
@@ -3546,9 +3546,11 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			UPDATE e
 			SET e.timecardExpenseId = tce.Timecard_Expense_Id
 			FROM #earnings e
-			JOIN CapsPay.Tc_Expense tce
+				JOIN CapsPay.Tc_Expense tce
 			ON e.timecardHeaderId = tce.Timecard_Header_Id
-			WHERE tce.Is_Deleted = 0		          
+			AND e.expenseDate = tce.Expense_Date
+			AND	e.expenseId = tce.Expense_Definition_Id
+			WHERE tce.Is_Deleted = 0
             COMMIT TRANSACTION expenses;
         END TRY
         BEGIN CATCH
@@ -3616,6 +3618,28 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             THROW;
         END CATCH;
 
+        
+			INSERT INTO CapsPay.Su_Text
+            (
+                Parent_Table,
+                Parent_Key,
+                Updated_On,
+                Comment,
+                Is_Show_On_Invoice,
+                Is_Deleted,
+                Update_Count,
+                Updated_By
+            )
+            SELECT DISTINCT
+                   'TCH',
+                   tc.timecardHeaderId,
+                   GETDATE(),
+                   tc.comment,
+                   0,
+                   0,
+                   0,
+                   ISNULL(tc.updateUser, @P_User_Id)
+            FROM #timecard_details tc;
 
         BEGIN TRY
             BEGIN TRANSACTION worklistcheckbox;
