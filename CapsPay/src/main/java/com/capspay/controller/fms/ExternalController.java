@@ -5834,15 +5834,15 @@ try {
 		return responseParams;
 	}
 
-	@RequestMapping(value = "/externalController/getClientDetailsByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
-	public Map<String, Object> getClientDetailsByProjectId(@RequestBody Map<String, Object> params) throws Exception {
+	@RequestMapping(value = "/externalController/getClientDetailsByClientId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public Map<String, Object> getClientDetailsByClientId(@RequestBody Map<String, Object> params) throws Exception {
 		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
 		try {
-			GetClientDetailsByProjectIdParams[] valEnums = GetClientDetailsByProjectIdParams.values();
+			GetClientDetailsByClientIdParams[] valEnums = GetClientDetailsByClientIdParams.values();
 			Set<String> vals = params.keySet();
 			for (String val : vals) {
 				Boolean match = false;
-				for (GetClientDetailsByProjectIdParams valEnum : valEnums) {
+				for (GetClientDetailsByClientIdParams valEnum : valEnums) {
 					if (valEnum.toString().equals(val)) {
 						match = true;
 						break;
@@ -5857,9 +5857,9 @@ try {
 			String source;
 			Integer updateUser;
 			try {
-				clientId = (Integer) params.get(GetClientDetailsByProjectIdParams.clientId.toString());
-				updateUser = (Integer) params.get(GetClientDetailsByProjectIdParams.updateUser.toString());
-				source = params.get(GetClientDetailsByProjectIdParams.source.toString()).toString();
+				clientId = (Integer) params.get(GetClientDetailsByClientIdParams.clientId.toString());
+				updateUser = (Integer) params.get(GetClientDetailsByClientIdParams.updateUser.toString());
+				source = params.get(GetClientDetailsByClientIdParams.source.toString()).toString();
 			} catch (Exception e) {
 				throw CommonUtil.invalidParams;
 			}
