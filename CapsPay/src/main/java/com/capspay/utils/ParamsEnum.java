@@ -60,4 +60,7 @@ public enum ParamsEnum {
 		batchId;
 	}
 
+	public enum GetClientDetailsByProjectIdParams {
+		clientId, updateUser, source;
+	}
 }

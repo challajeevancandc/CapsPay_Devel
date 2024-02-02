@@ -288,4 +288,9 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("clientId", clientId);
 		return sessionTemplate.selectOne("clientHeaderComboSqlMap.checkIsAmCustomerNum", params);
 	}
+
+	@Override
+	public List<Map<String,Object>> getclientDetailsByclientId(Integer clientId) {
+		return sessionTemplate.selectList("clientSqlMap.getclientDetailsByclientId",clientId);
+	}
 }

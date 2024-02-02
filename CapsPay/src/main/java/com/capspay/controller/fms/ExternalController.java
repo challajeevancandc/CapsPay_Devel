@@ -6259,4 +6259,73 @@ public class ExternalController extends ErrorHandlingController {
 		}
 		return responseParams;
 	}
+
+	@RequestMapping(value = "/externalController/getClientDetailsByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public Map<String, Object> getClientDetailsByProjectId(@RequestBody Map<String, Object> params) throws Exception {
+		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+		try {
+			GetClientDetailsByProjectIdParams[] valEnums = GetClientDetailsByProjectIdParams.values();
+			Set<String> vals = params.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (GetClientDetailsByProjectIdParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match) {
+					throw CommonUtil.invalidParams;
+				}
+			}
+			Integer clientId;
+			Long timecardHeaderId;
+			String source;
+			Integer updateUser;
+			try {
+				clientId = (Integer) params.get(GetClientDetailsByProjectIdParams.clientId.toString());
+				updateUser = (Integer) params.get(GetClientDetailsByProjectIdParams.updateUser.toString());
+				source = params.get(GetClientDetailsByProjectIdParams.source.toString()).toString();
+			} catch (Exception e) {
+				throw CommonUtil.invalidParams;
+			}
+			if (CommonUtil.nullCheck(clientId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0
+					|| "".equals(CommonUtil.nullCheck(source))) {
+				throw CommonUtil.invalidParams;
+			}
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid Source");
+			}
+			if (userService.isExternalUser(updateUser, null, null) == 0) {
+				throw new Exception("Invalid User");
+			}
+			List<Map<String,Object>> dbResponses = clientDao.getclientDetailsByclientId(clientId);
+			if (dbResponses == null || dbResponses.isEmpty()) {
+				responseParams.put("isSuccess", 0);
+				responseParams.put("message", "Client details not found.");
+				responseParams.put("clientDetails", null);
+			} else {
+				Map<String, Object> parentClient	= new LinkedHashMap<String, Object>();
+				List<Map<String,Object>> childClients	= new ArrayList<Map<String,Object>>();
+				dbResponses.stream().forEach(o -> {
+					Integer responseClientId = (Integer) o.get("clientId");
+					if(!clientId.equals(responseClientId)){
+						childClients.add(o);
+					}else{
+						parentClient.putAll(o);
+					}
+				});
+				parentClient.put("childClients", childClients);
+				responseParams.put("isSuccess", 1);
+				responseParams.put("message", "Client details retrieved successfully");
+				responseParams.put("clientDetails", parentClient);
+			}
+		} catch (Exception e) {
+			responseParams.put("isSuccess", 0);
+			responseParams.put("message", e.getMessage() == null ? "Client details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+			responseParams.put("clientDetails", null);
+		}
+		return responseParams;
+	}
 }
