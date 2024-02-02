@@ -1,0 +1,20 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[usp_htg_calc_Nondiscretionary_gross] 
+   @P_Invoice_Group_Id BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	   BEGIN TRY
+	   
+		PRINT 1
+	    END TRY
+
+    BEGIN CATCH
+        THROW;
+    END CATCH;
+END;
+ 
+GO
