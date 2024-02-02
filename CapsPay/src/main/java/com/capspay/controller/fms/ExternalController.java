@@ -5967,7 +5967,9 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> response = new LinkedHashMap<>();
 		try {
 			// Validate input parameters
-			validateInputParams(params);
+			tcrFileValidParams[] validParams = tcrFileValidParams.values();
+			validateInputParams(params, validParams);
+
 			String path = "";
 			String reportName = "";
 			String targetFileName = "";
@@ -6015,12 +6017,28 @@ public class ExternalController extends ErrorHandlingController {
 		return response;
 	}
 
-	private void validateInputParams(Map<String, Object> params) throws Exception {
-		// Validate the required fields in the input JSON
-		if (params == null || params.isEmpty()  || !params.containsKey("source") || !params.containsKey("updateUser") || !params.containsKey("parameters")) {
-			throw CommonUtil.invalidParams;
-		}
-	}
+    private void validateInputParams(Map<String, Object> params, Enum[] validParams) throws Exception {
+        // Validate the required fields in the input JSON
+        for (Enum validParam : validParams) {
+            if (!params.containsKey(validParam.toString())) {
+                throw new Exception("Missing " + validParam.toString() + " parameter");
+            }
+        }
+        // Validate that params do not contain any other keys
+        for (String key : params.keySet()) {
+            boolean isValidKey = false;
+            for (Enum validParam : validParams) {
+                if (key.equals(validParam.toString())) {
+                    isValidKey = true;
+                    break;
+                }
+            }
+
+            if (!isValidKey) {
+                throw new Exception("Invalid parameter: " + key);
+            }
+        }
+    }
 
 	@RequestMapping(value = "/externalController/updateProjectLocations", method = RequestMethod.POST,headers = "Accept=application/json")
 	public void updateProjectLocations(@RequestBody Map<String, Object> params){
@@ -6140,16 +6158,19 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> response = new LinkedHashMap<>();
 		try {
 			// Validate input parameters
-			validatePointZeroParams(params);
+			pointZerovalidParams [] validParams = pointZerovalidParams.values();
+			validateInputParams(params, validParams);
+
 			String path = "";
 			String reportName = "";
 			String targetFileName = "";
 			String targetPath = "";
 
 			Integer batchId = (Integer) params.get("batchId");
-		//	Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
 
-			Map<String, String> requestParams = new LinkedHashMap<>();
+			if (CommonUtil.nullCheck(batchId) == 0) {
+				throw CommonUtil.invalidParams;
+			}
 
 			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
 			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
@@ -6177,12 +6198,6 @@ public class ExternalController extends ErrorHandlingController {
 			response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
-	}
-	private void validatePointZeroParams(Map<String, Object> params) throws Exception {
-		// Validate the required fields in the input JSON
-		if (params == null || params.isEmpty() || !params.containsKey("batchId")) {
-			throw CommonUtil.invalidParams;
-		}
 	}
 
 	@RequestMapping(value = "/externalController/getProjectDetailsByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")

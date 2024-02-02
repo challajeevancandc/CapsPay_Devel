@@ -52,4 +52,12 @@ public enum ParamsEnum {
 		projectId, updateUser, source;
 	}
 
+	public enum tcrFileValidParams {
+		source, updateUser, parameters;
+	}
+
+	public enum pointZerovalidParams {
+		batchId;
+	}
+
 }
