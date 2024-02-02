@@ -59,43 +59,7 @@
 	</select>
 	
 	<select id="getInvoiceGroupById" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
-		SELECT 
-		    	invoice_group_id AS invoiceGroupId,
-			    eor_id AS eorId,
-			    client_id AS clientId,
-			    project_id AS projectId,
-			    office_id AS officeId,
-			    invoice_office_id AS invoiceOfficeId,
-			    wc_group_id AS wcGroupId,
-		     	due_date AS dueDate,
-			    pay_date AS payDate,
-			    status AS status,
-		     	is_gtn_ran AS isGtnRan,
-			    is_error AS isError,
-			    is_finalized AS isFinalized,
-			    is_check_reissue AS isCheckReissue,
-			    is_check_numbers_assigned AS isCheckNumbersAssigned,
-			    is_checks_printed AS isChecksPrinted,
-			    is_dd_created AS isDdCreated,
-			    is_sent_to_accounting AS isSentToAccounting,
-			    is_on_hold AS isOnHold,
-			    is_deleted AS isDeleted,
-			    update_count AS updateCount,
-			    created_on AS createdOn,
-			    finalized_date AS finalizedDate,
-			    updated_on AS updatedOn,
-			    updated_by AS updatedBy,
-			    bank_id AS bankId,
-			    bank_dd_id AS bankDdId,
-			    is_executive_pay AS isExecutivePay,
-			    is_prior_year_w2 AS isPriorYearW2,
-			    is_adjusted_pre_close_w2 AS isAdjustedPreCloseW2,
-			    Dd_Effective_Date AS ddEffectiveDate,
-                Is_Invoice_Locked_For_ACH_Debit AS isInvoiceLockedForACHDebit,
-                is_ach_debit AS isAchDebit
-		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
-		WHERE   invoice_group_id = #{invoiceGroupId}
-		        AND is_deleted = 0; 		 
+	    EXEC capspay.usp_get_invoice_group_by_id #{invoiceGroupId};		 
 	</select>
 	
 	<select id="getReportGroupByProjectId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
