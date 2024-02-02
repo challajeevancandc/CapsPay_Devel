@@ -10,7 +10,7 @@ import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
 
 public interface AutomationTimecardService {
 
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception;
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored, Long payrollInputId) throws Exception;
 	
 	public void createDefaultBatch(AutomationInput input, Long payrollInputId) throws Exception;
 	

@@ -1261,7 +1261,7 @@ public class ExternalController extends ErrorHandlingController {
 				switch (inputJson.getPayrollInputType()) {
 				 	case 1:
 				 		//Create Timecard
-						payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
+						payrollInputId = automationTimecardService.saveAutomationPayload(input, 0, null);
 						
 				 		break;
 				
