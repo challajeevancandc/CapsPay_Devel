@@ -108,7 +108,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("updateUser", updateUser);
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("procedureReturnCode", procedureReturnCode1);
-		rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.unConsolidateInvoiceGroup", parameters);
+		sessionTemplate.selectOne("preInvoiceAuditSqlMap.unConsolidateInvoiceGroup", parameters);
 		return Integer.parseInt(parameters.get("procedureReturnCode").toString());
 	}
 	
