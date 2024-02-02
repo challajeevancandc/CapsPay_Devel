@@ -159,7 +159,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		//logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupById",null);
+		commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupById: "+invoiceGroupId,null);
 		try {
 		return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
 		}catch(Exception e) {
