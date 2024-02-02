@@ -23,6 +23,7 @@ BEGIN
                 SELECT Updated_By
                 FROM CapsPay.Pr_Invoice_Group
                 WHERE Invoice_Group_Id = @P_Invoice_Group_Id
+					and Is_Deleted = 0
             );
     BEGIN TRY
         IF @P_Invoice_Group_Id IS NULL
@@ -255,7 +256,8 @@ BEGIN
         SET TAX.Is_Deleted = 1
         FROM CapsPay.Tc_Timecard_Billing_Tax TAX
             INNER JOIN #handling_fee_Keys keys
-                ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id;
+                ON keys.Timecard_Billing_Tax_Id = TAX.Timecard_Billing_Tax_Id
+				and tax.Is_Deleted = 0;
 
         DROP TABLE IF EXISTS #HandlingFees;
         SELECT Tax.Timecard_Header_Id,
@@ -273,11 +275,13 @@ BEGIN
                    AND Tax.Is_Deleted = 0
             JOIN CapsPay.Cf_Fee_Type cfty
                 ON cfty.Fee_Type_Id = Tax.Fee_Type_Id
+					and cfty.Is_Deleted = 0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
                 ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcha.Is_Deleted = 0
         WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
               --AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+			  and ps.Is_Deleted = 0
               AND
               (
                   cfty.Description LIKE '%HANDLING FEE%'
