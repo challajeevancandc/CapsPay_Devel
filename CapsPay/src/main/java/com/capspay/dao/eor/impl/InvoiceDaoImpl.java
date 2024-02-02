@@ -161,7 +161,8 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupById: "+invoiceGroupId,null);
 		try {
-		InvoiceGroupDto invoiceGroup = rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+		InvoiceGroupDto invoiceGroup = sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+		commonDao.saveAPILog(methodName, "GTN", "After getInvoiceGroupById: "+invoiceGroup.getInvoiceGroupId()+" with status: "+invoiceGroup.getStatus(),null);
 		return invoiceGroup;
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "Exception", "Exception Message for "+invoiceGroupId+" due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
