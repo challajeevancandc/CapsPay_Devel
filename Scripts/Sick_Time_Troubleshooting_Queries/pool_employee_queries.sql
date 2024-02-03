@@ -155,14 +155,16 @@ FROM #test_sick_data t
            AND tcg.Work_Start_Date >= zip.effective_date
            --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND ig.Is_Sent_To_Accounting = 1
 	  AND tch.Is_Sick_Time_Processed=1
-      AND
-      (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
-          OR tcg.Is_Sick_Pay = 1
-      )
+	  AND (pt.Is_Sicktime_Accrual=1 OR pt.Is_Sick_Pay=1)
+      --AND
+      --(
+      --    tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+      --    OR tcg.Is_Sick_Pay = 1
+      --)
       AND
       (
           zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL
@@ -301,14 +303,16 @@ FROM #test_sick_data t
            AND sr.Rule_Id = t.rule_id
            AND tcg.Work_Start_Date >= sr.Effective_Date
            --AND tcg.Work_End_Date >= sr.Effective_Date
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND ig.Is_Sent_To_Accounting = 1
 	  AND tch.Is_Sick_Time_Processed=1
-      AND
-      (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
-          OR tcg.Is_Sick_Pay = 1
-      )
+	  AND (pt.Is_Sicktime_Accrual=1 OR pt.Is_Sick_Pay=1)
+      --AND
+      --(
+      --    tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+      --    OR tcg.Is_Sick_Pay = 1
+      --)
       AND ISNULL(sr.City, '') = ''
       AND sr.Rule_Id != 45;
 
