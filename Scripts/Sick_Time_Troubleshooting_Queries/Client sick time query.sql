@@ -20,7 +20,7 @@ WHERE pser.Is_Active = 1 --AND sp.Eor_Employee_Id=1856234
 	  AND NOT(sp.rule_id=26 AND sp.Client_Id=7867)
 	  AND NOT(sp.rule_id=25 AND sp.Client_Id=7867)
 	  AND sp.Client_Id!=7867 --AND sp.rule_id=1
-      AND sp.Client_Id NOT IN ( 10379, 12922 );	
+      AND sp.Client_Id NOT IN ( 10379, 12922,12276 );	
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT 

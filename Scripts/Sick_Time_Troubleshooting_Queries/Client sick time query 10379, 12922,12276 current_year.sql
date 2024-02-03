@@ -17,7 +17,7 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
            AND sr.Is_Deleted = 0
 WHERE pser.Is_Active = 1 --AND sp.Eor_Employee_Id=1759713
       AND sr.Is_Active = 1 AND sp.is_deleted=0
-      AND sp.Client_Id IN ( 10379, 12922 );
+      AND sp.Client_Id IN ( 10379, 12922,12276 );
 	
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
@@ -719,11 +719,6 @@ SELECT DISTINCT cl.Client_Id,
        sr.Is_Balance_Carry_Over,
        sp.Rehire_Date,
        csr.Front_Load_All_Employees,
-       '--"Total PYC: "' + CONVERT(VARCHAR(100), sp.prev_year_sick_time_available) + CHAR(10)
-       + ' UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
-       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
-       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff,
        '--"Total Worked Hours: "' + CONVERT(VARCHAR(100), sp.Total_Worked_Hours) + CHAR(10)
        + ' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
