@@ -19,12 +19,9 @@ WHERE pser.Is_Active = 1 --AND sp.Eor_Employee_Id=1856234
       AND sr.Is_Active = 1 AND sp.is_deleted=0
 	  AND NOT(sp.rule_id=26 AND sp.Client_Id=7867)
 	  AND NOT(sp.rule_id=25 AND sp.Client_Id=7867)
-	  AND sp.Client_Id!=7867
-	  
-	  --SELECT * FROM #tempsickhourdetails
-	  --SELECT *
-	  --FROM CapsPay.Client_Sick_Time_Accrual_Rule
-	  --WHERE Sick_Time_Rule_Id=13
+	  AND sp.Client_Id!=7867 --AND sp.rule_id=1
+      AND sp.Client_Id NOT IN ( 10379, 12922 );	
+
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT 
        ps.Eor_Employee_Id,
