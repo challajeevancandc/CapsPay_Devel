@@ -146,7 +146,7 @@ FROM #test_sick_data t
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 AND t.Client_Id=ig.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -154,13 +154,6 @@ FROM #test_sick_data t
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Id = ig.Client_Id
            AND cl.Is_Deleted = 0
@@ -295,7 +288,7 @@ FROM #test_sick_data t
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 AND t.Client_Id=ig.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -303,20 +296,12 @@ FROM #test_sick_data t
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Id = ig.Client_Id
            AND cl.Is_Deleted = 0
      JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-           --AND projloc.Project_Id = proj.Project_Id
     JOIN #Sick_Time_Accrual_Rule_H sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
@@ -672,7 +657,7 @@ FROM #test_sick_data t
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 AND t.Client_Id=ig.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -680,13 +665,6 @@ FROM #test_sick_data t
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Id = ig.Client_Id
            AND cl.Is_Deleted = 0
@@ -821,7 +799,7 @@ FROM #test_sick_data t
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 AND t.Client_Id=ig.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -1096,7 +1074,7 @@ GROUP BY Client_Id,
          Eor_Employee_Id,
          Rule_Id;
 
-		 --SELECT c.*,h.*
+
 UPDATE c SET c.PYC=IIF(sr.Balance_Carry_Over_Cap>0,
 				   IIF(sr.Balance_Carry_Over_Cap<(c.PYC+h.PYC),sr.Balance_Carry_Over_Cap,(c.PYC+h.PYC)),c.PYC+h.PYC)
 FROM #tempsickhours_C c
@@ -1110,7 +1088,16 @@ AND maxhistory.Eor_Employee_Id = h.Eor_Employee_Id
 AND maxhistory.Rule_Id = h.Rule_Id
 AND maxhistory.paidYear = h.paidYear
 JOIN #Sick_Time_Accrual_Rule_C sr ON sr.Rule_Id = c.Rule_Id
-WHERE c.isCurrentYear=1		
+WHERE c.isCurrentYear=1	
+
+UPDATE c SET c.totalAccruedHours=IIF(sr.Max_Accrual_Per_Year>0,
+				   IIF(sr.Max_Accrual_Per_Year<(c.PYC+c.totalAccruedHours),
+				   IIF(sr.Max_Accrual_Per_Year-(c.PYC+c.totalAccruedHours)<0,0,
+				   sr.Max_Accrual_Per_Year-(c.PYC+c.totalAccruedHours)),c.totalAccruedHours),c.totalAccruedHours)
+FROM #tempsickhours_C c
+JOIN #Sick_Time_Accrual_Rule_C sr ON sr.Rule_Id = c.Rule_Id
+WHERE c.isCurrentYear=1	
+
 
 SELECT cl.Client_Id,
 	   mp.Rule_Id,
@@ -1199,3 +1186,8 @@ WHERE (
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
 
       );
+
+--SELECT *
+--FROM #tempsickhours_H
+--SELECT *
+--FROM #tempsickhours_C
