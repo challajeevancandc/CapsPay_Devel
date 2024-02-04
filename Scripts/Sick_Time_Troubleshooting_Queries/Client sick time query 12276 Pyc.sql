@@ -18,7 +18,7 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE pser.Is_Active = 1 --AND sp.Eor_Employee_Id=1851985
       AND sr.Is_Active = 1
       AND sp.is_deleted = 0
-      AND sp.Client_Id IN ( 12276 );
+      AND sp.Client_Id = 12276;
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails;

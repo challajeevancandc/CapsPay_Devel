@@ -7,8 +7,9 @@ SELECT DISTINCT
 INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
-AND cl.Is_Deleted=0 AND sp.is_deleted=0
+AND cl.Is_Deleted=0 AND sp.is_deleted=0 AND cl.Client_Sick_Time_Pool_Id IS NULL
 WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
+AND sp.rule_id!=45 AND sp.rule_id!=47
 AND NOT EXISTS  (SELECT 1
 FROM capspay.Client_Sick_Time_Accrual_Rule csr 
 WHERE csr.Sick_Time_Rule_Id=sp.rule_id
@@ -20,10 +21,11 @@ WHERE csr.Sick_Time_Rule_Id=sp.rule_id
 AND csr.Client_Id=sp.client_id
 AND csr.Eor_Employee_Id=sp.Eor_Employee_Id
 AND csr.is_deleted=0 AND csr.Is_Apply_Sick_Time=1)
---AND sp.Eor_Employee_Id=1937988
-
---AND sp.Eor_Employee_Id=1878479
-
+AND NOT EXISTS(SELECT 1
+FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data mg
+WHERE mg.Client_Id=sp.Client_Id
+and mg.Eor_Employee_Id=sp.Eor_Employee_Id
+AND mg.Rule_Id=sp.rule_id)
 
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT 
@@ -45,8 +47,7 @@ SELECT
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id--,
-                                                                       --YEAR(ps.Pay_Date)
+                                                                       sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
@@ -56,8 +57,8 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
-                          tcg.Sick_Time_Hours
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
+							  tcg.Sick_Time_Hours
                       ELSE
                           0
                   END
@@ -66,7 +67,7 @@ SELECT
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * sr.Accrual_Rate) = 0, 0,
 						   IIF(sr.Accrual_Min_Hours=0,0,
 						  (tcg.Sick_Time_Hours * sr.Accrual_Rate)
@@ -78,18 +79,16 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
                   END
               ) AS totalSickTakenHours,
-       --(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND tcg.Is_Pay_Type_Sick_Time_Accrual=1  THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)-
-       --(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END) AS PYC,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -99,7 +98,7 @@ SELECT
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * sr.Accrual_Rate) = 0, 0,
 						   IIF(sr.Accrual_Min_Hours = 0,0,
 						  (tcg.Sick_Time_Hours * sr.Accrual_Rate)
@@ -111,7 +110,7 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -128,12 +127,16 @@ FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
     JOIN CapsPay.Pa_Batch pb
         ON pb.Batch_Id = tch.Batch_Id
            AND pb.Is_Deleted = 0
@@ -142,11 +145,8 @@ FROM #test_sick_data t
            AND proj.Client_Id = t.Client_Id
            AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = proj.Client_Id
+        ON cl.Client_Id = ig.Client_Id
            AND cl.Is_Deleted = 0
-    JOIN CapsPay.Pr_Invoice_Group ig
-        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
@@ -154,49 +154,28 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
-    LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
-        ON csr.Client_Id = cl.Client_Id
-           AND csr.Sick_Time_Rule_Id = sr.Rule_Id
-           AND csr.Is_Deleted = 0
-           AND csr.Is_Active = 1
-    LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
-        ON cesr.Client_Id = cl.Client_Id
-           AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
-           AND cesr.Is_Deleted = 0
-           AND cesr.Is_Apply_Sick_Time = 1
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
            BETWEEN zip.zip_from AND zip.zip_to
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
-           --AND tcg.Work_End_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
-WHERE cl.Client_Sick_Time_Pool_Id IS NULL
-      AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
-      AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
-      AND tch.Is_Sick_Time_Processed = 1
+WHERE  tch.Is_Sick_Time_Processed = 1
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
-          OR tcg.Is_Sick_Pay=1
+          pt.Is_Sicktime_Accrual = 1
+          OR pt.Is_Sick_Pay=1
       )
       AND
       (
           zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
           OR ISNULL(sr.City, '') = zip.City
       )
-      AND sr.Rule_Id != 45
-	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
-	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
-	  AND me.Client_Sick_Time_Pool_Id IS NULL
-	);
-
 
 INSERT INTO #tempsickhourdetails
 SELECT
@@ -206,8 +185,7 @@ SELECT
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id--,
-                                                           --YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id
                                               ORDER BY ps.Pay_Date,
 											  tcg.Work_End_Date
                                              ),
@@ -219,8 +197,7 @@ SELECT
                    DAY,
                    ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                        ps.Eor_Employee_Id,
-                                                                       sr.Rule_Id--,
-                                                                      -- YEAR(ps.Pay_Date)
+                                                                       sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
                                                          ),
                              tcg.Work_Start_Date
@@ -230,7 +207,7 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -240,7 +217,7 @@ SELECT
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * sr.Accrual_Rate) = 0, 0, 
 						   IIF(sr.Accrual_Min_Hours=0,0,
 						  (tcg.Sick_Time_Hours * sr.Accrual_Rate)
@@ -252,18 +229,16 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
                   END
               ) AS totalSickTakenHours,
-       --(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND tcg.Is_Pay_Type_Sick_Time_Accrual=1  THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)-
-       --(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END) AS PYC,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -273,7 +248,7 @@ SELECT
                   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND tcg.Is_Pay_Type_Sick_Time_Accrual = 1 THEN
+                           AND pt.Is_Sicktime_Accrual = 1 THEN
                           IIF((tcg.Sick_Time_Hours * sr.Accrual_Rate) = 0, 0,
 						   IIF(sr.Accrual_Min_Hours=0,0,
 						  (tcg.Sick_Time_Hours * sr.Accrual_Rate)
@@ -285,7 +260,7 @@ SELECT
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
+                           AND ISNULL(pt.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -301,12 +276,16 @@ FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
     JOIN CapsPay.Pa_Batch pb
         ON pb.Batch_Id = tch.Batch_Id
            AND pb.Is_Deleted = 0
@@ -315,11 +294,8 @@ FROM #test_sick_data t
            AND proj.Client_Id = t.Client_Id
            AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = proj.Client_Id
+        ON cl.Client_Id = ig.Client_Id
            AND cl.Is_Deleted = 0
-    JOIN CapsPay.Pr_Invoice_Group ig
-        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
      JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
@@ -327,38 +303,17 @@ FROM #test_sick_data t
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
-           AND sr.Rule_Id = t.rule_id
-    LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
-        ON csr.Client_Id = cl.Client_Id
-           AND csr.Sick_Time_Rule_Id = sr.Rule_Id
-           AND csr.Is_Deleted = 0
-           AND csr.Is_Active = 1
-    LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
-        ON cesr.Client_Id = cl.Client_Id
-           AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
-           AND cesr.Is_Deleted = 0
-           AND cesr.Is_Apply_Sick_Time = 1
-           
-WHERE cl.Client_Sick_Time_Pool_Id IS NULL
-      AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
-      AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
-      AND tch.Is_Sick_Time_Processed = 1
+           AND sr.Rule_Id = t.rule_id           
+WHERE  tch.Is_Sick_Time_Processed = 1
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
-          OR tcg.Is_Sick_Pay=1
+          pt.Is_Sicktime_Accrual = 1
+          OR pt.Is_Sick_Pay=1
       )
-      AND ISNULL(sr.City, '') = ''
-      AND sr.Rule_Id != 45	
-	  AND NOT EXISTS (SELECT 1 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data me
-	  WHERE ps.Eor_Employee_Id=me.Eor_Employee_Id AND cl.Client_Id=me.Client_Id
-	  AND me.Client_Sick_Time_Pool_Id IS NULL);
-
-	--SELECT COUNT(DISTINCT Eor_Employee_Id) FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data
+      AND ISNULL(sr.City, '') = '';
 
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
@@ -563,21 +518,6 @@ UPDATE t
 				AND sr.Is_Deleted=0
 			    AND sr.Is_Active=1
     WHERE p.Id = @i;
-    UPDATE t
-    SET t.PYC = 0
-    FROM #tempsickhours t
-        --JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
-        JOIN CapsPay.Client_Employee_Sick_Time_Accrual sr
-            ON sr.Sick_Time_Rule_Id = IIF(t.Rule_Id = 8, 1, t.Rule_Id)
-               AND sr.Is_Deleted = 0
-               AND sr.Is_Apply_Sick_Time = 1
-               AND sr.Eor_Employee_Id = t.Eor_Employee_Id --AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
-        JOIN #paidYears p
-            ON p.paidyear = t.paidYear
-    WHERE t.PYC != 0
-          AND sr.Front_Load_Hours != 0
-          AND p.Id = @i;
-
 
     SET @i = @i + 1;
 END;
@@ -613,12 +553,9 @@ FROM #tempsickhours
 GROUP BY Client_Id,
          Eor_Employee_Id,
          Rule_Id;
-
-		 --SELECT  COUNT(DISTINCT Eor_Employee_Id) FROM #tempsickhours
-
 		
 
---/*
+/*
 SELECT cl.Client_Id,
 	   mp.Rule_Id,
        cl.Client_Name,
@@ -630,7 +567,6 @@ SELECT cl.Client_Id,
 	   sr.State,
 	   sr.City, 
        t.paidYear,
-      -- t.totalAccruedHours - sp.Total_Sick_Time_Availble,
        sp.Employee_Accrual_Id,
        sp.Client_Id,
        sp.Eor_Employee_Id,
@@ -707,4 +643,4 @@ WHERE (
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
 
       );
---*/
+*/

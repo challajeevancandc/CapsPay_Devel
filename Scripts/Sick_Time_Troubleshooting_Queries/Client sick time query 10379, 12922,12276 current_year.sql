@@ -673,7 +673,7 @@ FROM #tempsickhours t
            AND sr.Is_Active = 1
     JOIN #paidYears p
         ON p.paidyear = t.paidYear
-WHERE sr.Front_Load_All_Employees != 0
+WHERE sr.Front_Load_All_Employees > 0
       AND t.totalWorkedHours != 0
       AND p.paidyear = YEAR(GETDATE());
 
