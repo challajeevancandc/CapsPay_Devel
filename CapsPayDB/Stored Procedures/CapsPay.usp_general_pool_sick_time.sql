@@ -41,6 +41,169 @@ BEGIN
     WHERE sr.Rule_Name = 'GENERAL SICK TIME'
           AND sr.Is_Deleted = 0
           AND sr.Is_Active = 1;
+-- Client Sick Accrual
+    DROP TABLE IF EXISTS #tmp_Pool_sick_accrual_rule;
+    SELECT DISTINCT
+           cl_rle.Sick_Time_Rule_Id,
+           cl_rle.Client_Sick_Time_Pool_Id,
+           cl_rle.Effective_Date,
+           cl_rle.Employee_Min_Work_Hours,
+           cl_rle.Employee_Min_Work_Days,
+           cl_rle.Employee_Min_Weekly_Work_Hours,
+           cl_rle.Min_Employees_Count,
+           cl_rle.Max_Employee_Count,
+           cl_rle.Accrual_Min_Hours,
+           cl_rle.Accrual_Rate,
+           cl_rle.Max_Accrual_Per_Year,
+           cl_rle.Is_Balance_Carry_Over,
+           cl_rle.Is_Payout,
+           cl_rle.Is_Carry_On_Rehire,
+           cl_rle.Rehired_Days,
+           cl_rle.Wait_Period_Days,
+           cl_rle.Is_Show_On_Check_Stub,
+           cl_rle.Balance_Carry_Over_Cap,
+           cl_rle.Available_Balance_Cap,
+           cl_rle.Front_Load_All_Employees,
+           cl_rle.Is_Force_Eligibility,
+           cl_rle.Pool_Sick_Time_Accrual_Rule_Id
+    INTO #tmp_Pool_sick_accrual_rule
+    FROM  CapsPay.Pool_Sick_Time_Accrual_Rule cl_rle              
+        JOIN #tmp_main_sick_accrual_rule sr
+            ON sr.Rule_Id = cl_rle.Sick_Time_Rule_Id
+			 AND cl_rle.Is_Deleted = 0
+               AND cl_rle.Is_Active = 1
+               AND sr.Rule_Name NOT IN ( 'CA SB 95', 'CA SB 95 VARIABLE' );
+
+
+
+    -- Pool Employee Sick Accrual
+    DROP TABLE IF EXISTS #tmp_Pool_employee_sick_accrual_rule;
+    SELECT DISTINCT
+           ce_rle.Sick_Time_Rule_Id,
+           ce_rle.Client_Sick_Time_Pool_Id,
+           ce_rle.Eor_Employee_Id,
+           ce_rle.Max_Accrual_Per_Year,
+           ce_rle.Is_Apply_Sick_Time,
+           ce_rle.Available_Balance_Cap,
+           ce_rle.Front_Load_Hours,
+           ce_rle.Is_Force_Eligibility,
+           ce_rle.Pool_Employee_Sick_Time_Accrual_Id
+    INTO #tmp_Pool_employee_sick_accrual_rule
+    FROM  CapsPay.Pool_Employee_Sick_Time_Accrual ce_rle 
+        JOIN #tmp_main_sick_accrual_rule sr
+            ON sr.Rule_Id = ce_rle.Sick_Time_Rule_Id
+               AND ce_rle.Is_Deleted = 0
+               AND ce_rle.Is_Apply_Sick_Time = 1;
+
+    DROP TABLE IF EXISTS #tmp_sick_accrual_rule;
+    SELECT *
+    INTO #tmp_sick_accrual_rule
+    FROM
+    (
+        SELECT DISTINCT
+               Rule_Id,
+               State,
+               City,
+               Effective_Date,
+               Employee_Min_Work_Hours,
+               Employee_Min_Work_Days,
+               Employee_Min_Weekly_Work_Hours,
+               Min_Employees_Count,
+               Max_Employee_Count,
+               Accrual_Min_Hours,
+               Accrual_Rate,
+               Max_Accrual_Per_Year,
+               Is_Balance_Carry_Over,
+               Is_Payout,
+               Is_Carry_On_Rehire,
+               Rehired_Days,
+               Wait_Period_Days,
+               is_show_on_check_stub,
+               Balance_Carry_Over_Cap,
+               Available_Balance_Cap,
+               0 AS front_load_hours,
+               Is_Active,
+               Is_Deleted,
+               NULL AS client_id,
+               NULL AS eor_employee_id,
+               0 AS isforceeligibility,
+               NULL AS Pool_Sick_Time_Rule_Id,
+               NULL AS Pool_Employee_Sick_Time_Accrual_Id,
+               NULL AS Pool_Sick_Time_Accrual_Rule_Id,
+               NULL AS Client_Sick_Time_Pool_Id,
+               'Standard' AS Record_type
+        FROM #tmp_main_sick_accrual_rule
+        UNION ALL
+        SELECT DISTINCT
+               csr.Sick_Time_Rule_Id AS Rule_Id,
+               '' AS state,
+               '' AS city,
+               csr.Effective_Date,
+               csr.Employee_Min_Work_Hours,
+               csr.Employee_Min_Work_Days,
+               csr.Employee_Min_Weekly_Work_Hours,
+               csr.Min_Employees_Count,
+               csr.Max_Employee_Count,
+               csr.Accrual_Min_Hours,
+               csr.Accrual_Rate,
+               csr.Max_Accrual_Per_Year,
+               csr.Is_Balance_Carry_Over,
+               csr.Is_Payout,
+               csr.Is_Carry_On_Rehire,
+               csr.Rehired_Days,
+               csr.Wait_Period_Days,
+               csr.Is_Show_On_Check_Stub,
+               csr.Balance_Carry_Over_Cap,
+               csr.Available_Balance_Cap,
+               csr.Front_Load_All_Employees AS front_load_hours,
+               1 AS is_active,
+               0 AS is_deleted,
+               NULL AS client_id,
+               NULL AS eor_employee_id,
+               csr.Is_Force_Eligibility AS isforceeligibility,
+               csr.Pool_Sick_Time_Accrual_Rule_Id AS Pool_Sick_Time_Rule_Id,
+               NULL AS Pool_Employee_Sick_Time_Accrual_Id,
+               NULL AS Pool_Sick_Time_Accrual_Rule_Id,
+               NULL AS Client_Sick_Time_Pool_Id,
+               'Pool' AS Record_type
+        FROM #tmp_Pool_sick_accrual_rule csr          
+        UNION ALL
+		SELECT DISTINCT
+       srle.Rule_Id,
+       srle.State,
+       srle.City,
+       srle.Effective_Date AS Effective_Date,
+       srle.Employee_Min_Work_Hours AS employee_min_work_hours,
+       srle.Employee_Min_Work_Days AS employee_min_work_days,
+       srle.Employee_Min_Weekly_Work_Hours AS employee_min_weekly_work_hours,
+       srle.Max_Employee_Count AS max_employee_count,
+       srle.Min_Employees_Count AS min_employees_count,
+       srle.Accrual_Min_Hours AS accrual_min_hours,
+       srle.Accrual_Rate AS accrual_rate,
+       cerle.Max_Accrual_Per_Year,
+       srle.Is_Balance_Carry_Over AS is_balance_carry_over,
+       srle.Is_Carry_On_Rehire AS is_carry_on_rehire,
+       srle.Rehired_Days AS rehired_days,
+       srle.Wait_Period_Days AS wait_period_days,
+       srle.Is_Payout AS is_payout,
+       srle.is_show_on_check_stub AS is_show_on_check_stub,
+       srle.Balance_Carry_Over_Cap AS balance_carry_over_cap,
+       cerle.Available_Balance_Cap,
+       cerle.Front_Load_Hours,
+       cerle.Is_Apply_Sick_Time AS Is_Active,
+       srle.Is_Deleted,
+       cerle.Client_Sick_Time_Pool_Id,
+       cerle.Eor_Employee_Id,
+       cerle.Is_Force_Eligibility,
+       NULL AS Pool_Sick_Time_Rule_Id,
+       cerle.Pool_Employee_Sick_Time_Accrual_Id AS Pool_Employee_Sick_Time_Accrual_Id,
+       NULL AS Pool_Sick_Time_Accrual_Rule_Id,
+       NULL AS Client_Sick_Time_Pool_Id,
+       'Pool_Employee' AS Record_type
+FROM #tmp_Pool_employee_sick_accrual_rule cerle
+    JOIN #tmp_main_sick_accrual_rule srle
+        ON srle.Rule_Id = cerle.Sick_Time_Rule_Id
+    ) AS a;
 
 	BEGIN TRY 
 	BEGIN TRANSACTION Sick_Time_Data;
@@ -157,61 +320,7 @@ BEGIN
         THROW;
     END CATCH;
 
-    DROP TABLE IF EXISTS #Dayworkstart;
-    SELECT sp.Client_Sick_Time_Pool_Id,
-           sp.Eor_Employee_Id,
-           MIN(sp.Work_Start_Date) AS Day_Work_start
-    INTO #Dayworkstart
-    FROM CapsPay.Sick_Time_Data sp
-        JOIN CapsPay.Cl_Client cl
-            ON cl.Client_Id = sp.Client_Id
-               AND cl.Is_Deleted = 0
-        JOIN CapsPay.Cl_Project proj
-            ON cl.Client_Id = proj.Client_Id
-               AND proj.Is_Deleted = 0
-        JOIN CapsPay.Pa_Batch pb
-            ON pb.Project_Id = proj.Project_Id
-               AND pb.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Header tch
-            ON tch.Batch_Id = pb.Batch_Id
-               AND tch.Is_Deleted = 0
-        JOIN CapsPay.tc_timecard_gross tcg
-            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcg.Is_Deleted = 0
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-               AND ps.Is_Deleted = 0
-        JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcha.Is_Deleted = 0
-    WHERE sp.Is_Expired = 0
-          AND tcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id
-		  AND
-          (
-              @P_Eor_Employee_Id IS NULL
-              OR ps.Eor_Employee_Id = @P_Eor_Employee_Id
-          )
-    GROUP BY sp.Client_Sick_Time_Pool_Id,
-             sp.Eor_Employee_Id;
-
-	BEGIN TRY 
-	BEGIN TRANSACTION Day_Work_Start;
-    UPDATE sp
-    SET sp.Day_Work_Start = dws.Day_Work_start
-    FROM CapsPay.Sick_Time_Data sp
-        JOIN #Dayworkstart dws
-            ON dws.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
-               AND dws.Eor_Employee_Id = sp.Eor_Employee_Id
-    WHERE sp.Day_Work_Start IS NULL;
-	COMMIT TRANSACTION Day_Work_Start;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Day_Work_Start;
-        THROW;
-    END CATCH;
+   
 
     DROP TABLE IF EXISTS #Sick_Time_Data_details;
     SELECT std.*,
@@ -225,203 +334,14 @@ BEGIN
           AND std.Is_Processed = 0
           AND std.Client_Sick_Time_Pool_Id IS NOT NULL;
 
-    -- Client Sick Accrual
-    DROP TABLE IF EXISTS #tmp_Pool_sick_accrual_rule;
-    SELECT DISTINCT
-           cl_rle.Sick_Time_Rule_Id,
-           cl_rle.Client_Sick_Time_Pool_Id,
-           cl_rle.Effective_Date,
-           cl_rle.Employee_Min_Work_Hours,
-           cl_rle.Employee_Min_Work_Days,
-           cl_rle.Employee_Min_Weekly_Work_Hours,
-           cl_rle.Min_Employees_Count,
-           cl_rle.Max_Employee_Count,
-           cl_rle.Accrual_Min_Hours,
-           cl_rle.Accrual_Rate,
-           cl_rle.Max_Accrual_Per_Year,
-           cl_rle.Is_Balance_Carry_Over,
-           cl_rle.Is_Payout,
-           cl_rle.Is_Carry_On_Rehire,
-           cl_rle.Rehired_Days,
-           cl_rle.Wait_Period_Days,
-           cl_rle.Is_Show_On_Check_Stub,
-           cl_rle.Balance_Carry_Over_Cap,
-           cl_rle.Available_Balance_Cap,
-           cl_rle.Front_Load_All_Employees,
-           cl_rle.Is_Force_Eligibility,
-           cl_rle.Pool_Sick_Time_Accrual_Rule_Id
-    INTO #tmp_Pool_sick_accrual_rule
-    FROM #Sick_Time_Data_details std
-        INNER JOIN CapsPay.Pool_Sick_Time_Accrual_Rule cl_rle
-            ON cl_rle.Client_Sick_Time_Pool_Id = std.Client_Sick_Time_Pool_Id
-               AND cl_rle.Is_Deleted = 0
-               AND cl_rle.Is_Active = 1
-        JOIN #tmp_main_sick_accrual_rule sr
-            ON sr.Rule_Id = cl_rle.Sick_Time_Rule_Id
-               AND sr.Rule_Name NOT IN ( 'CA SB 95', 'CA SB 95 VARIABLE' );
-
-
-
-    -- Client Employee Sick Accrual
-    DROP TABLE IF EXISTS #tmp_Pool_employee_sick_accrual_rule;
-    SELECT DISTINCT
-           ce_rle.Sick_Time_Rule_Id,
-           ce_rle.Client_Sick_Time_Pool_Id,
-           ce_rle.Eor_Employee_Id,
-           ce_rle.Max_Accrual_Per_Year,
-           ce_rle.Is_Apply_Sick_Time,
-           ce_rle.Available_Balance_Cap,
-           ce_rle.Front_Load_Hours,
-           ce_rle.Is_Force_Eligibility,
-           ce_rle.Pool_Employee_Sick_Time_Accrual_Id
-    INTO #tmp_Pool_employee_sick_accrual_rule
-    FROM #Sick_Time_Data_details std
-        INNER JOIN CapsPay.Pool_Employee_Sick_Time_Accrual ce_rle
-            ON ce_rle.Client_Sick_Time_Pool_Id = std.Client_Sick_Time_Pool_Id
-               AND ce_rle.Eor_Employee_Id = std.Eor_Employee_Id
-               AND ce_rle.Is_Deleted = 0
-               AND ce_rle.Is_Apply_Sick_Time = 1
-        JOIN #tmp_main_sick_accrual_rule sr
-            ON sr.Rule_Id = ce_rle.Sick_Time_Rule_Id;
-
-    DROP TABLE IF EXISTS #tmp_sick_accrual_rule;
-    SELECT *
-    INTO #tmp_sick_accrual_rule
-    FROM
-    (
-        SELECT DISTINCT
-               Rule_Id,
-               State,
-               City,
-               Effective_Date,
-               Employee_Min_Work_Hours,
-               Employee_Min_Work_Days,
-               Employee_Min_Weekly_Work_Hours,
-               Min_Employees_Count,
-               Max_Employee_Count,
-               Accrual_Min_Hours,
-               Accrual_Rate,
-               Max_Accrual_Per_Year,
-               Is_Balance_Carry_Over,
-               Is_Payout,
-               Is_Carry_On_Rehire,
-               Rehired_Days,
-               Wait_Period_Days,
-               is_show_on_check_stub,
-               Balance_Carry_Over_Cap,
-               Available_Balance_Cap,
-               0 AS front_load_hours,
-               Is_Active,
-               Is_Deleted,
-               NULL AS client_id,
-               NULL AS eor_employee_id,
-               0 AS isforceeligibility,
-               NULL AS Pool_Sick_Time_Rule_Id,
-               NULL AS Pool_Employee_Sick_Time_Accrual_Id,
-               NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-               NULL AS Client_Sick_Time_Pool_Id,
-               'Standard' AS Record_type
-        FROM #tmp_main_sick_accrual_rule
-        UNION ALL
-        SELECT DISTINCT
-               csr.Sick_Time_Rule_Id AS Rule_Id,
-               sr.State AS state,
-               sr.City AS city,
-               csr.Effective_Date,
-               csr.Employee_Min_Work_Hours,
-               csr.Employee_Min_Work_Days,
-               csr.Employee_Min_Weekly_Work_Hours,
-               csr.Min_Employees_Count,
-               csr.Max_Employee_Count,
-               csr.Accrual_Min_Hours,
-               csr.Accrual_Rate,
-               csr.Max_Accrual_Per_Year,
-               csr.Is_Balance_Carry_Over,
-               csr.Is_Payout,
-               csr.Is_Carry_On_Rehire,
-               csr.Rehired_Days,
-               csr.Wait_Period_Days,
-               csr.Is_Show_On_Check_Stub,
-               csr.Balance_Carry_Over_Cap,
-               csr.Available_Balance_Cap,
-               csr.Front_Load_All_Employees AS front_load_hours,
-               1 AS is_active,
-               0 AS is_deleted,
-               NULL AS client_id,
-               NULL AS eor_employee_id,
-               csr.Is_Force_Eligibility AS isforceeligibility,
-               csr.Pool_Sick_Time_Accrual_Rule_Id AS Pool_Sick_Time_Rule_Id,
-               NULL AS Pool_Employee_Sick_Time_Accrual_Id,
-               NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-               NULL AS Client_Sick_Time_Pool_Id,
-               'Pool' AS Record_type
-        FROM #tmp_Pool_sick_accrual_rule csr
-            JOIN CapsPay.Sick_Time_Accrual_Rule sr
-                ON sr.Rule_Id = csr.Sick_Time_Rule_Id
-                   AND sr.Is_Deleted = 0
-                   AND sr.Is_Active = 1
-        UNION ALL
-        SELECT DISTINCT
-               srle.Rule_Id,
-               srle.State,
-               srle.City,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Effective_Date, srle.Effective_Date) AS Effective_Date,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                csrle.Employee_Min_Work_Hours,
-                srle.Employee_Min_Work_Hours) AS employee_min_work_hours,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                csrle.Employee_Min_Work_Days,
-                srle.Employee_Min_Work_Days) AS employee_min_work_days,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                   csrle.Employee_Min_Weekly_Work_Hours,
-                   srle.Employee_Min_Weekly_Work_Hours) AS employee_min_weekly_work_hours,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Min_Employees_Count, srle.Min_Employees_Count) AS min_employees_count,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Max_Employee_Count, srle.Max_Employee_Count) AS max_employee_count,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Accrual_Min_Hours, srle.Accrual_Min_Hours) AS accrual_min_hours,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Accrual_Rate, srle.Accrual_Rate) AS accrual_rate,
-               cerle.Max_Accrual_Per_Year,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                csrle.Is_Balance_Carry_Over,
-                srle.Is_Balance_Carry_Over) AS is_balance_carry_over,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Is_Payout, srle.Is_Payout) AS is_payout,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Is_Carry_On_Rehire, srle.Is_Carry_On_Rehire) AS is_carry_on_rehire,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Rehired_Days, srle.Rehired_Days) AS rehired_days,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL, csrle.Wait_Period_Days, srle.Wait_Period_Days) AS wait_period_days,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                csrle.Is_Show_On_Check_Stub,
-                srle.is_show_on_check_stub) AS is_show_on_check_stub,
-               IIF(csrle.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL,
-                csrle.Balance_Carry_Over_Cap,
-                srle.Balance_Carry_Over_Cap) AS balance_carry_over_cap,
-               cerle.Available_Balance_Cap,
-               cerle.Front_Load_Hours,
-               cerle.Is_Apply_Sick_Time AS Is_Active,
-               srle.Is_Deleted,
-               cerle.Client_Sick_Time_Pool_Id,
-               cerle.Eor_Employee_Id,
-               cerle.Is_Force_Eligibility,
-               NULL AS Pool_Sick_Time_Rule_Id,
-               cerle.Pool_Employee_Sick_Time_Accrual_Id AS Pool_Employee_Sick_Time_Accrual_Id,
-               NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-               NULL AS Client_Sick_Time_Pool_Id,
-               'Pool_Employee' AS Record_type
-        FROM #tmp_Pool_employee_sick_accrual_rule cerle
-            JOIN #tmp_main_sick_accrual_rule srle
-                ON srle.Rule_Id = cerle.Sick_Time_Rule_Id
-            LEFT JOIN #tmp_Pool_sick_accrual_rule csrle
-                ON cerle.Sick_Time_Rule_Id = csrle.Sick_Time_Rule_Id
-                   AND csrle.Client_Sick_Time_Pool_Id = cerle.Client_Sick_Time_Pool_Id
-            LEFT JOIN #Sick_Time_Data_details STD
-                ON STD.Client_Sick_Time_Pool_Id = cerle.Client_Sick_Time_Pool_Id
-                   AND STD.Eor_Employee_Id = cerle.Eor_Employee_Id
-    ) AS a;
-
+    
     UPDATE sp
     SET sp.Rule_Id = sr.Rule_Id
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON 1 = 1
-               AND sr.Record_type = 'Standard';
+               AND sr.Record_type = 'Standard'
+			   AND sr.Effective_Date<=sp.Work_Start_Date;
 
     UPDATE sp
     SET sp.Pool_Employee_Sick_Time_Accrual_Id = sr.Pool_Employee_Sick_Time_Accrual_Id
@@ -429,14 +349,19 @@ BEGIN
         JOIN #tmp_sick_accrual_rule sr
             ON sp.Rule_Id = sr.Rule_Id
                AND sr.eor_employee_id = sp.Eor_Employee_Id
-               AND sr.Record_type = 'Pool_Employee';
+               AND sr.Record_type = 'Pool_Employee'
+			   AND sr.Effective_Date<=sp.Work_Start_Date;
+			   ;
 
     UPDATE sp
     SET sp.pool_Sick_Time_Rule_Id = sr.Pool_Sick_Time_Rule_Id
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON sp.Rule_Id = sr.Rule_Id
-               AND sr.Record_type = 'Pool';
+               AND sr.Record_type = 'Pool'
+			   AND sr.Effective_Date<=sp.Work_Start_Date;
+			  
+			   DELETE FROM #Sick_Time_Data_details WHERE Rule_Id IS NULL
 
     DROP TABLE IF EXISTS #recalac_days_gap;
     SELECT std.Client_Sick_Time_Pool_Id,
@@ -900,8 +825,7 @@ BEGIN
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id
-    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
-	AND SP.is_deleted=0;
+    WHERE SP.is_deleted=0;
 
     INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
     (
@@ -977,7 +901,6 @@ BEGIN
             ON ach.Client_Sick_Time_Pool_Id = sh.Client_Sick_Time_Pool_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-               AND COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
     WHERE NOT EXISTS
     (
         SELECT 1
