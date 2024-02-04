@@ -308,9 +308,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
     (
         SELECT 1
         FROM CapsPay.Sick_Time_Data std
-        WHERE std.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
-              AND std.Eor_Employee_Id = ps.Eor_Employee_Id
-              AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+        WHERE std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 			  AND STD.Is_Deleted=0
     );
 	COMMIT TRANSACTION Sick_Time_Data;

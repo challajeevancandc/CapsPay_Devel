@@ -56,6 +56,8 @@ CREATE INDEX [IX_Sick_Time_Data_Is_Expired_Is_Deleted_Is_Processed_Client_Sick_T
 GO
 CREATE INDEX [IX_Sick_Time_Data_Timecard_Gross_Id_Days_Gap_Is_Expired] ON [CapsPay].[Sick_Time_Data] ([Timecard_Gross_Id], [Days_Gap], [Is_Expired])
 GO
+CREATE INDEX IX_Sick_Time_Data_Timecard_Gross_Id ON CapsPay.Sick_Time_Data (Timecard_Gross_Id)
+GO 
 
 
 
