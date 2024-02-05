@@ -843,7 +843,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				}
 				var textTitle = me.lookupReference('titleInfo').html;
-				me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+				if(!Helper.isProjectUser()){
+					me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+				}
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
 				var paramsObject = {
 					batchId : batchId,
@@ -2726,9 +2728,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 		if (batchStatus != null && batchStatus != "" && batchStatus.length > 0) {
 			var isHasOutstandingBalance = (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && Helper.getUserType() == "I");
-			me.lookupReference('titleInfo').setText(
-					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:red;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
-							+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
+			if(Helper.isClientUser() && Helper.isProjectUser()){
+				batchStatus = (batchStatus != "Open" || batchStatus != "Completed") ? "Submitted" : batchStatus;
+				me.lookupReference('titleInfo').setText(
+					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
+			}else if(Helper.isClientUser()){
+				batchStatus = (batchStatus.endsWith("-ING")) ? "Submitted" : batchStatus;
+				me.lookupReference('titleInfo').setText(
+				timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+				+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
+			}else{
+				me.lookupReference('titleInfo').setText(
+					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
+			}
 		}
 
 		var batchCompleteBtn = Ext.ComponentQuery.query('#tbBatchCompleteBtnItemId')[0];
@@ -3534,7 +3548,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		
 		var textTitle = me.lookupReference('titleInfo').html;
-		me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+		if(!Helper.isProjectUser()){
+			me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+		}
 		me.lookupReference('bottomToolbar').setDisabled(true);
 
 		Ext.Ajax.setTimeout(600000);
@@ -3549,7 +3565,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
 					if(result != null && result.errorList != null && result.errorList.length > 0) {
-						me.lookupReference('titleInfo').setText(textTitle.replace('/ RUNNING', ''));
+						if(!Helper.isProjectUser()){
+							me.lookupReference('titleInfo').setText(textTitle.replace('/ RUNNING', ''));
+						}
 						result = result.errorList;
 						/*if (result != null) {
 							for (var i = 0; i < result.length; i++ ) {
