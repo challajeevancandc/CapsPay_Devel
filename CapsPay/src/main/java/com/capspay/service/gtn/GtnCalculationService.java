@@ -173,8 +173,6 @@ public interface GtnCalculationService {
 	int setAutoChecksPrinted(Long invoiceGroupId);
 
 	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
-	
-	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 	
