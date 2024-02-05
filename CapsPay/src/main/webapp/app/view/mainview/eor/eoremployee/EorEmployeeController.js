@@ -3399,7 +3399,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 		}
-		if(employeeCitizen==="A" && !(employeeType==="CORP" || employeeType==="W2" ||employeeType==="NRAS1")){
+		if(employeeCitizen==="A" && !(employeeType==="W2" ||employeeType==="NRAS1")){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
@@ -7033,10 +7033,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var employeeCitizen = '';
 		employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
 		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
-		if(employeeCitizen==="A" && !(employeeType===1 || employeeType===2 ||employeeType===5) && employeeType!=null){
+		if(employeeCitizen==="A" && !(employeeType===1 ||employeeType===5) && employeeType!=null){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
 		}else{
 			me.lookupReference('feldsetCurrentW4Federal').enable();
+		}
+		if((employeeCitizen==="N" || employeeCitizen==="G" || employeeCitizen==="A" || employeeCitizen==="C") && (employeeType===2) && employeeType!=null) {
+			me.lookupReference('feldsetCurrentW4Federal').disable();
 		}
 
 	}
