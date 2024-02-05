@@ -5850,19 +5850,7 @@ try {
 		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
 		try {
 			GetProjectDetailsByProjectIdParams[] valEnums = GetProjectDetailsByProjectIdParams.values();
-			Set<String> vals = params.keySet();
-			for (String val : vals) {
-				Boolean match = false;
-				for (GetProjectDetailsByProjectIdParams valEnum : valEnums) {
-					if (valEnum.toString().equals(val)) {
-						match = true;
-						break;
-					}
-				}
-				if (!match) {
-					throw CommonUtil.invalidParams;
-				}
-			}
+			validateInputParams(params, valEnums);
 			Integer projectId;
 			Long timecardHeaderId;
 			String source;
