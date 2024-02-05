@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.model.projects.PayrollInput;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -119,6 +121,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	LookupService lookupService;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	@Autowired
 	CommonDao commonDao;
@@ -329,6 +334,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateDatetime(new Date());
 					
 					project = this.projectDao.saveOrUpdateProject(project);
+					if (project.getProjectId() != null && project.getProjectId() > 0) {
+						try {
+							Map<String, Object> input = new HashMap<String, Object>();
+							input.put("project_id", project.getProjectId());
+							input.put("action", "Add");
+							input.put("updateUser", CommonUtil.nullCheck(projectDto.getUpdateUser()));
+							payrollInputDao.payrollModificationsNotifier(input);
+
+						} catch (Exception e) {
+
+						}
+					}
 					if (projectDto.getIsExternalUser().equals(1)) {
 						if ((project.getProjectId() != null) && project.getProjectId() > 0 && project.getContactEmail() != null && !project.getContactEmail().isEmpty()) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
@@ -409,6 +426,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
+						if (project.getProjectId() != null && project.getProjectId() > 0) {
+							try {
+								Map<String, Object> input = new HashMap<String, Object>();
+								input.put("project_id", project.getProjectId());
+								input.put("action", "Update");
+								input.put("updateUser", CommonUtil.nullCheck(project.getUpdateUser()));
+								payrollInputDao.payrollModificationsNotifier(input);
+
+							} catch (Exception e) {
+
+							}
+						}
 						BeanUtils.copyProperties(project, projectDto);
 						if (projectDto.getDeleted() == 1) {
 							userService.deleteProjectUser(projectDto.getProjectId(),projectDto.getUpdateUser());

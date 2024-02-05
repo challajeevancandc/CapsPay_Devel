@@ -163,6 +163,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
 		Integer duplicate = 0;
+		int save =0
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 
@@ -251,6 +252,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setUpdateCount(0);
 				} else {
 					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
+					save =1;
 				}
 				projectLocation.setUpdateDatetime(new Date());
 
@@ -262,7 +264,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						input.put("Project_location_id", projectLocation.getProjectLocationId());
 						input.put("action", "Update");
 						payrollInputDao.payrollModificationsNotifier(input);
-
+						input.put("action", save==1?"Update":"Add");
 					} catch (Exception e) {
 
 					}
