@@ -81,6 +81,9 @@ public class FringeRuleLineDetail implements Serializable {
 	
 	@Column(name = "Min_Amt_Daily")
 	private BigDecimal minAmtDaily;
+	
+	@Column(name="ER_MATCH_MAX_PERCENT")
+	private BigDecimal erMatchMaxPercent;
 
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
@@ -249,4 +252,13 @@ public class FringeRuleLineDetail implements Serializable {
 	public void setMinAmtDaily(BigDecimal minAmtDaily) {
 		this.minAmtDaily = minAmtDaily;
 	}
+
+	public BigDecimal getErMatchMaxPercent() {
+		return erMatchMaxPercent;
+	}
+
+	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
+		this.erMatchMaxPercent = erMatchMaxPercent;
+	}
+	
 }

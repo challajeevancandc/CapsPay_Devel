@@ -112,6 +112,9 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 		name : 'roundingCode',
 		type : 'string'
 	}, {
+		name : 'erMatchMaxPercent',
+		type : 'float'
+	},{
 		name : 'minimumUnits',
 		type : 'float'
 	}, {
