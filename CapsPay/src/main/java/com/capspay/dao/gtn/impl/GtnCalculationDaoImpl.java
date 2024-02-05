@@ -905,9 +905,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 
 	@Override
 	public void updateInvoiceGroupStatus(List<Long> invoiceGroupIds) {		
-		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
-		
+		InvoiceGroup invoiceGroup = new InvoiceGroup();
+		for(Long invoiceGroupId : invoiceGroupIds) {			
+			invoiceGroup=commonDao.getEntityById(InvoiceGroup.class,invoiceGroupId);
+		    invoiceGroup.setInvoiceGroupId(invoiceGroupId);
+			invoiceGroup.setStatus("QUEUE");
+			invoiceGroup= entityManager.merge(invoiceGroup);			
+		}		
 	}
+	
 	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
