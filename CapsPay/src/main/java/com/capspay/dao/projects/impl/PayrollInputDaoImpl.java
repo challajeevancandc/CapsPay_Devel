@@ -156,6 +156,9 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	public Map<String, Object> getProjectLocationUpdates(Long prLocationId) {
 		return sessionTemplate.selectOne("timecardSqlMap.getProjectLocationUpdates",prLocationId);
 	}
+	public Map<String, Object> getProjectUpdates(Long project_id) {
+		return sessionTemplate.selectOne("timecardSqlMap.getProjectUpdates",project_id);
+	}
 	@Override
 	public void payrollModificationsNotifier(Map<String, Object> payrolModifyDetails) throws JsonProcessingException {
 		try {
@@ -167,6 +170,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 					batchIdOrHeaderId = (Long) payrolModifyDetails.get("batchId");
 					payrolModifySouceDetails = this.getBatchUpdates(batchIdOrHeaderId);
 					payrolModifySouceDetails.put("entity", "Batch");
+					payrolModifySouceDetails.put("payrollUserId",payrolModifyDetails.get("updateUser"));
 					commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "Batch SouceDetails = "+payrolModifySouceDetails , "");
 				}
 			}
@@ -178,7 +182,16 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 					commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "ProjectLocation SouceDetails = "+payrolModifySouceDetails , "");
 				}
 
-			}else{
+			}else if(payrolModifyDetails.containsKey("project_id")){
+				if (!"".equals(payrolModifyDetails.get("project_id") + "")) {
+					batchIdOrHeaderId =(Long) payrolModifyDetails.get("project_id");
+					payrolModifySouceDetails = this.getProjectUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails.put("entity", "Project");
+					commonDao.saveAPILog("payrollModificationsNotifier ","PayrollInputDaoImpl", "ProjectLocation SouceDetails = "+payrolModifySouceDetails , "");
+				}
+
+			}
+			else{
 				if (!"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
 					batchIdOrHeaderId =(Long) payrolModifyDetails.get("timecardHeaderId");
 					payrolModifySouceDetails = this.getTimecardUpdates(batchIdOrHeaderId);

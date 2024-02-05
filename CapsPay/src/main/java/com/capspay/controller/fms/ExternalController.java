@@ -3466,6 +3466,7 @@ public class ExternalController extends ErrorHandlingController {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("batchId", batchDto.getBatchId());
 				input.put("action", step.equals("CreateBatch") ? "Add" : "Update");
+				input.put("updateUser", step.equals("CreateBatch") ? batchDto.getCreatedUser() : batchDto.getUpdateUser());
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {

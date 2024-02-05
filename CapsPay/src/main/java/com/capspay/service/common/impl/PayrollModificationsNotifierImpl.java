@@ -40,7 +40,7 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             String apiUrl = environment.getProperty("PMN_API_URL");
             String apiKey = environment.getProperty("PMN_API_KEY");
              // Build requestBody
-            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\"}";
+            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\", \"PayrollUserId\":\"" + payrolModifyDetails.get("payrollUserId") + "\"}";
 
             // Build apiUrlWithParams
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
