@@ -5,7 +5,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
 DECLARE @ruleid INT=1
-DECLARE @clientid VARCHAR(MAX) ='10379'
+DECLARE @clientid VARCHAR(MAX) ='8648,10057,10379,11447,11452'
 DECLARE @eoremployeeid INT
 
 DECLARE @sql NVARCHAR(MAX)
@@ -798,9 +798,6 @@ SELECT ps.Eor_Employee_Id,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear,
        cesr.Front_Load_All_Employees
 INTO #tempsickhourdetails_C
-
-
---SELECT 1	   
 FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
@@ -1400,7 +1397,22 @@ SELECT DISTINCT
        + ' UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND Sick_Time_Rule_Id=' + CONVERT(VARCHAR(100), t.Sick_Time_Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff
+       + ' AND Sick_Time_Rule_Id=' + CONVERT(VARCHAR(100), t.Sick_Time_Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff,
+	          '--"Total Worked Hours: "' + CONVERT(VARCHAR(100), sp.Total_Worked_Hours) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
+       '--"Total Accrued Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Availble) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
+       '--"Total Taken Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Taken) + CHAR(10)
+       + ' UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
 FROM #tempsickhours_C t
     JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
         ON sp.Client_Id = t.Client_Id
@@ -1432,6 +1444,13 @@ FROM #tempsickhours_C t
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
 WHERE (
+          ( sp.Total_Worked_Hours != t.totalWorkedHours
+		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.1 OR (t.totalWorkedHours-sp.Total_Worked_Hours)>0.1))
+          OR (sp.Total_Sick_Time_Availble != t.totalAccruedHours
+		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
+          OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
+		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
+
     (
         t.PYC != sp.prev_year_sick_time_available
         AND

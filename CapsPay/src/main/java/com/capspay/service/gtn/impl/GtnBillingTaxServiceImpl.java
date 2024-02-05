@@ -96,22 +96,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				Map<String, BigDecimal> billingSutaRates = gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, payDate);
 				
 				// Load EOR non symmetry taxes
-				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
-				
-				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
-				
-				for (GtnNonSymmetryTaxDataDto billingNonSymmetryTaxDto : billingNonSymmetryTaxList)
-		        {
-		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
-		            {
-		            	if(billingNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && billingNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
-		            		billingNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
-		            	}
-		            }
-		        }				
+				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);				
 				
 				GtnGrossData gtnData = null;
-				
 				GtnGrossData gtnDataDto = new GtnGrossData();
 				gtnDataDto.setInvoiceGroupId(invoiceGroupId);
 				gtnDataDto.setEorId(eorId);
@@ -156,8 +143,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setApplicableTaxList(billingTaxList);
 					
 					gtnData.setSutaRates(billingSutaRates);
-					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
-					gtnData.setHandlingFee(grossRow.getHfAmount());					
+					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);		
 					gtnData.setFcrList(billingFcrList);					
 					grossRow.setEorId(eorId);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();

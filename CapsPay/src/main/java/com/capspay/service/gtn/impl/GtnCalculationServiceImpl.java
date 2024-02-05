@@ -1422,13 +1422,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
 		
 	}
-	
-	@Override
-	public List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId) {
-		logger.info("getEmployeeHandlingFee");
-		return gtnCalculationDao.getEmployeeHandlingFee(invoiceGroupId);
-	}
-	
+		
 	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupIdsByProcessStatus");

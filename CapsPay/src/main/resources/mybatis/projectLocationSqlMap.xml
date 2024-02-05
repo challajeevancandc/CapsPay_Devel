@@ -355,7 +355,7 @@
 	<select id="fetchProjectLocations" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
 		SELECT projloc.Project_Location_Id as projectLocationId,projloc.Location_Id as locationId,projloc.Project_Id as projectId,projloc.Addr_Line_1 as address1,
 			   projloc.City as city,projloc.State,projloc.Zip,projloc.Country,projloc.Geocode,projloc.Municipality_Code as municipalityCode,
-			   projloc.School_District_Code as schoolDistrictCode,projloc.Transit_District_Code as transitDistrictCode,projloc.Is_Deleted as deleted
+			   projloc.School_District_Code as schoolDistrictCode,projloc.Transit_District_Code as transitDistrictCode,projloc.Is_Deleted as deleted, projloc.Update_Count as updateCount
 		FROM capspay.cl_project_location projloc
 				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = projloc.Project_Id
 				 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0

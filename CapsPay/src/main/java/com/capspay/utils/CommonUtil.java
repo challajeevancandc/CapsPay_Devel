@@ -205,23 +205,19 @@ public class CommonUtil {
     }
 	public static String nullCheck(String value) 
 	{
-		value=value+"";
-		return value = "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
-		 
+		return value==null ? "" : value.trim();
 	}
 	public static Integer nullCheck(Integer value) 
 	{
-		return value = value == null ? 0 : value;
-	
+		return value == null ? 0 : value;
 	}
 	public static Long nullCheck(Long value) 
 	{
-		return value = value == null ? 0 : value;
-	
-	}	
-	public static BigDecimal nullCheck(BigDecimal value) { 
-		String bigDecimal=value+""; 
-		return value = "null".equalsIgnoreCase(bigDecimal.trim())? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value; 
+		return value == null ? 0 : value;
+	}
+
+	public static BigDecimal nullCheck(BigDecimal value) {
+		return  value == null ? BigDecimal.ZERO.setScale(2) : value;
 	}
 	
 	public static boolean isNullOrEmpty(final Map<?, ?> m) {
@@ -359,5 +355,9 @@ public class CommonUtil {
 			// TODO Auto-generated catch block
 			return value;
 		}		
+	}
+   //Added for default value assignment
+	public static <T> T assignDefaultValue(T value, T defaultValue) {
+		return (value != null) ? value : defaultValue;
 	}
 }

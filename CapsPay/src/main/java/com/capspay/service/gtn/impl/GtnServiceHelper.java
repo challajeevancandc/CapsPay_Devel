@@ -923,24 +923,15 @@ public class GtnServiceHelper {
 						
 						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
-							if (taxRate.compareTo(BigDecimal.ZERO) != 0 && gtnData.getHandlingFee().compareTo(BigDecimal.ZERO) == 0) {
-								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
-								calcPercent = nonSymmetryTax.getTaxRate();
-							}else if (taxRate.compareTo(BigDecimal.ZERO) != 0 && gtnData.getHandlingFee().compareTo(BigDecimal.ZERO) == 1) {
-								//calculatedOn = gtnData.getHandlingFee();
-								calculatedOn = nonSymmetryTax.getHfByEmpLocation();
+							if (taxRate.compareTo(BigDecimal.ZERO) != 0) {
 								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
 								calcPercent = nonSymmetryTax.getTaxRate();
 							} else {
 								tax = BigDecimal.ZERO;
-								calcPercent = BigDecimal.ZERO;
-							}
+								calcPercent = BigDecimal.ZERO;							}
 							
 						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 							// flat
-							if(gtnData.getHandlingFee().compareTo(BigDecimal.ZERO) == 1) {
-								calculatedOn = gtnData.getHandlingFee();
-							}
 							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? nonSymmetryTax.getTaxRate() : BigDecimal.ZERO;
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.PAY_RATE_FLAT;
@@ -949,9 +940,7 @@ public class GtnServiceHelper {
 							// Per hour
 							calculateBy = GtnConstants.STR_HOURS;
 							calculatedOn = calculatedOn.compareTo(taxable) == 0 ? hours : BigDecimal.ZERO; 		 //Substitute Hours for calculation : Wage Base reached
-							if(gtnData.getHandlingFee().compareTo(BigDecimal.ZERO) == 1) {
-								calculatedOn = gtnData.getHandlingFee();
-							}
+							
 							tax = (calculatedOn.multiply(nonSymmetryTax.getTaxRate())).setScale(2, RoundingMode.HALF_UP);
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.STR_HOURS;

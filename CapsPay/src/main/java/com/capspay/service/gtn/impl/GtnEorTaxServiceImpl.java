@@ -132,19 +132,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR);
 				commonDao.saveAPILog(methodName, "EORTax", eorNonSymmetryTaxList.size()+" EOR non symmetry taxes loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				
-				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
-				commonDao.saveAPILog(methodName, "EORTax", eorEmployeeHandlingFeeList.size()+" EOR Employee Handling Fee loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
-				
-				for (GtnNonSymmetryTaxDataDto eorNonSymmetryTaxDto : eorNonSymmetryTaxList)
-		        {
-		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
-		            {
-		            	if(eorNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && eorNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
-		            		eorNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
-		            	}
-		            }
-		        }
-				
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
 				gtnDataDto.setInvoiceGroupId(invoiceGroupId);
@@ -188,8 +175,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 					gtnData.setApplicableTaxList(eorTaxList);
 										
-					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
-					gtnData.setHandlingFee(grossRow.getHfAmount());					
+					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);			
 					grossRow.setEorId(eorId);
 					gtnData.setFcrList(eorFcrList);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();

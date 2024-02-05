@@ -528,7 +528,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			/*Carried JS Validation - Start*/
 			Integer isExternalUser = userService.isExternalUser(Integer.valueOf(crewTimecardDto.getUpdateUser()), null, null) ;
 			if(!"".equals(crewTimecardDto) && !"".equals(CommonUtil.nullCheck(crewTimecardDto.getBatchStatus())) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Open.getStatus())
-					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) || !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) || !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
+					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
 				throw new Exception("The Batch is not in an 'Open' Status - No changes allowed.");
 			}
 		if (isExternalUser==0) {
