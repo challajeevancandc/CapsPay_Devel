@@ -115,7 +115,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : 120,
 			// flex : 1,
 			dataIndex : 'roundingCode'
-		}, {
+		}, 
+		{
+			text : 'ER Match Max Percent',
+			minWidth : 200,
+			width : 200,
+			// flex : 1,
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
+			dataIndex : 'erMatchMaxPercent'
+		}, 
+		
+		{
 			text : 'Min Units',
 			minWidth : 80,
 			width : 90,

@@ -53,6 +53,7 @@ public class FringeRuleLineDto implements Serializable {
 	private BigDecimal capAnnualPerClient;
 	private Integer inUse;
 	private Integer isHNWDoNotCalculate;
+	private BigDecimal erMatchMaxPercent;
 		
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
 	
@@ -417,5 +418,13 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setIsHNWDoNotCalculate(Integer isHNWDoNotCalculate) {
 		this.isHNWDoNotCalculate = isHNWDoNotCalculate;
+	}
+
+	public BigDecimal getErMatchMaxPercent() {
+		return erMatchMaxPercent;
+	}
+
+	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
+		this.erMatchMaxPercent = erMatchMaxPercent;
 	}
 }

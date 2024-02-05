@@ -21,6 +21,7 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Min_Amt_Daily] [decimal] (9, 2) NULL,
+[ER_MATCH_MAX_PERCENT] [decimal] (9, 4)  NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_ER_MATCH_MAX_PERCENT] DEFAULT ((0.0000)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED 
@@ -37,13 +38,13 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Line_Detail] )
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Effective_Date_Expiry_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] (  Is_Deleted ASC  , Effective_Date ASC  , Expiry_Date ASC  )   INCLUDE ( Fr_Fringe_Line_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Amount], [Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Pr_Vendor_Id], [Rounding_Code], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Amount], [Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Pr_Vendor_Id], [Rounding_Code],[ER_MATCH_MAX_PERCENT], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted_Effective_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Is_Deleted], [Effective_Date]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Amount] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Is_Deleted], [Amount]) INCLUDE ([Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Effective_Date], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Fr_Fringe_Line_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Rounding_Code]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Amount] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Is_Deleted], [Amount]) INCLUDE ([Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Effective_Date], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Fr_Fringe_Line_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Rounding_Code],[ER_MATCH_MAX_PERCENT]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Multiplier_Code_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Multiplier_Code], [Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id]) ON [PRIMARY]
 GO
