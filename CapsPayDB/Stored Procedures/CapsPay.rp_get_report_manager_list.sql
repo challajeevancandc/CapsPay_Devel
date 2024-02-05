@@ -30,13 +30,13 @@ AS
                 AND rp.is_user_viewable = 1
                 AND rp.remove_datetime IS NULL
                 AND (@P_Report_Inteval = 1
-                      OR rp.created_on >= iif(@P_Report_Inteval = 5, DATEADD(Day, -5, CONVERT(DATE, GETDATE())), iif(@P_Report_Inteval = 30, DATEADD(Month, -1, CONVERT(DATE, GETDATE())),
+                      OR rp.created_on >= iif(@P_Report_Inteval = 5, DATEADD(Day, -5, CONVERT(DATE, GETDATE())), iif(@P_Report_Inteval = 15, DATEADD(Day, -15, CONVERT(DATE, GETDATE())),IIF(@P_Report_Inteval = 30, DATEADD(Month, -1, CONVERT(DATE, GETDATE())),
                                                                                                                                       iif(@P_Report_Inteval = 90, DATEADD(Quarter, -1,
                                                                                                                                                                   CONVERT(DATE, GETDATE()
                                                                                                                                                                   )), iif(
                                                                                                                                       @P_Report_Inteval = 365,
                                                                                                                                       DATEADD(Year, -1,
-                                                                                                                                      CONVERT(DATE, GETDATE())), CONVERT(DATE, GETDATE()))))))
+                                                                                                                                      CONVERT(DATE, GETDATE())), CONVERT(DATE, GETDATE())))))))
                 AND (@P_Based_On_Id IS NULL
                       OR iif(@P_Based_On = 'Batch', rp.batch_id, iif(@P_Based_On = 'Invoice Group', rp.invoice_group_id, iif(@P_Based_On = 'Client', invGrp.client_id, @P_Based_On_Id))) =
                          @P_Based_On_Id)
