@@ -5901,7 +5901,7 @@ public class ExternalController extends ErrorHandlingController {
         // Validate the required fields in the input JSON
         for (Enum validParam : validParams) {
             if (!params.containsKey(validParam.toString())) {
-                throw new Exception("Missing " + validParam.toString() + " parameter");
+                throw new Exception("Missing Valid parameter");
             }
         }
         // Validate that params do not contain any other keys
