@@ -11,6 +11,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -332,72 +333,28 @@ public class ProjectDaoImpl implements ProjectDao {
 		project = commonDao.getEntityById(Project.class, projectDto.getProjectNumber());
 		project.setIpcpAssessmentType(projectDto.getProjectAssessmentType());
 		project.setIpcpProjectId( projectDto.getId()!=null ? projectDto.getId() : 0);
-		if (project.getIsUseFrenchHours() == null) {
-			project.setIsUseFrenchHours(0);
-		}
-		if (project.getIsAllowWalkingMeals() == null) {
-			project.setIsAllowWalkingMeals(0);
-		}
-		if (project.getIsOptionToWaiveMP() == null) {
-			project.setIsOptionToWaiveMP(0);
-		}
-		if (project.getIsWaiveMP() == null) {
-			project.setIsWaiveMP(0);
-		}
-		if (project.getIsIgnorePremiumOT() == null) {
-			project.setIsIgnorePremiumOT(0);
-		}
-		if (project.getIsTravelAtOTpremiumRate() == null) {
-			project.setIsTravelAtOTpremiumRate(0);
-		}
-		if (project.getIsForceZeroScale() == null) {
-			project.setIsForceZeroScale(0);
-		}
-		if (project.getIsAllowPayBelowScale() == null) {
-			project.setIsAllowPayBelowScale(0);
-		}
-		if (project.getIsUseCostCodeMapping() == null) {
-			project.setIsUseCostCodeMapping(0);
-		}
-		if (project.getIsAllowClientUse() == null) {
-			project.setIsAllowClientUse(0);
-		}
-		if (project.getIsDefaultSUIOnResident() == null) {
-			project.setIsDefaultSUIOnResident(0);
-		}
-		if (project.getIsDefaultWCOnResident() == null) {
-			project.setIsDefaultWCOnResident(0);
-		}
-		if (project.getIsNoBillingCutOffs() == null) {
-			project.setIsNoBillingCutOffs(0);
-		}
-		if (project.getIsSendCheckToClient() == null) {
-			project.setIsSendCheckToClient(0);
-		}
-		if (project.getIsEmailReportsToClient() == null) {
-			project.setIsEmailReportsToClient(0);
-		}
-		if (project.getIsActive() == null) {
-			project.setIsActive(0);
-		}
-		if (project.getIsInternalUse() == null) {
-			project.setIsInternalUse(0);
-		}
-		if (project.getIsSession() == null) {
-			project.setIsSession(0);
-		}
-		if (project.getDeleted() == null) {
-			project.setDeleted(0);
-		}
-		if (project.getUpdateCount() == null) {
-			project.setUpdateCount(0);
-		}
-		if (project.getIsCFWTExempt() == null) {
-			project.setIsCFWTExempt(0);
-		}
-		if (project.getIsSickTimeAccrual() == null) {
-			project.setIsSickTimeAccrual(0);
-		}
+		project.setIsUseFrenchHours(CommonUtil.nullCheck(project.getIsUseFrenchHours()));
+		project.setIsAllowWalkingMeals(CommonUtil.nullCheck(project.getIsAllowWalkingMeals()));
+		project.setIsOptionToWaiveMP(CommonUtil.nullCheck(project.getIsOptionToWaiveMP()));
+		project.setIsWaiveMP(CommonUtil.nullCheck(project.getIsWaiveMP()));
+		project.setIsIgnorePremiumOT(CommonUtil.nullCheck(project.getIsIgnorePremiumOT()));
+		project.setIsTravelAtOTpremiumRate(CommonUtil.nullCheck(project.getIsTravelAtOTpremiumRate()));
+		project.setIsForceZeroScale(CommonUtil.nullCheck(project.getIsForceZeroScale()));
+		project.setIsAllowPayBelowScale(CommonUtil.nullCheck(project.getIsAllowPayBelowScale()));
+		project.setIsUseCostCodeMapping(CommonUtil.nullCheck(project.getIsUseCostCodeMapping()));
+		project.setIsAllowClientUse(CommonUtil.nullCheck(project.getIsAllowClientUse()));
+		project.setIsDefaultSUIOnResident(CommonUtil.nullCheck(project.getIsDefaultSUIOnResident()));
+		project.setIsDefaultWCOnResident(CommonUtil.nullCheck(project.getIsDefaultWCOnResident()));
+		project.setIsNoBillingCutOffs(CommonUtil.nullCheck(project.getIsNoBillingCutOffs()));
+		project.setIsSendCheckToClient(CommonUtil.nullCheck(project.getIsSendCheckToClient()));
+		project.setIsEmailReportsToClient(CommonUtil.nullCheck(project.getIsEmailReportsToClient()));
+		project.setIsActive(CommonUtil.nullCheck(project.getIsActive()));
+		project.setIsInternalUse(CommonUtil.nullCheck(project.getIsInternalUse()));
+		project.setIsSession(CommonUtil.nullCheck(project.getIsSession()));
+		project.setDeleted(CommonUtil.nullCheck(project.getDeleted()));
+		project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
+		project.setIsCFWTExempt(CommonUtil.nullCheck(project.getIsCFWTExempt()));
+		project.setIsSickTimeAccrual(CommonUtil.nullCheck(project.getIsSickTimeAccrual()));
 		entityManager.merge(project);
 	}
 	

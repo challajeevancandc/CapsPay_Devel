@@ -38,6 +38,7 @@ public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
     public static final ObjectMapper mapper = new ObjectMapper();
     public static final Exception invalidParams=new Exception("Invalid request parameters");
+	
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
 		str = (str == "undefined" || str == "null") ? "" : str;
@@ -132,7 +133,7 @@ public class CommonUtil {
         	count = count + 1;
         	try {
 	        	if (count == 1) {
-	        		logger.info("JSCH: Trying to reconnect SSH host after 30 seconds");
+	        		logger.debug("JSCH: Trying to reconnect SSH host after 30 seconds");
 	        		Thread.sleep(30000L);
 	        		session = createSSHSession(hostName, sftpPort, userName, password, count);
 	        	}
@@ -205,22 +206,19 @@ public class CommonUtil {
 	public static String nullCheck(String value) 
 	{
 		value=value+"";
-		return value = "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
-		 
+		return "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
 	}
 	public static Integer nullCheck(Integer value) 
 	{
-		return value = value == null ? 0 : value;
-	
+		return value == null ? 0 : value;
 	}
 	public static Long nullCheck(Long value) 
 	{
-		return value = value == null ? 0 : value;
-	
-	}	
-	public static BigDecimal nullCheck(BigDecimal value) { 
-		String bigDecimal=value+""; 
-		return value = "null".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value.setScale(2); 
+		return value == null ? 0 : value;
+	}
+
+	public static BigDecimal nullCheck(BigDecimal value) {
+		return  value == null ? BigDecimal.ZERO.setScale(2) : value;
 	}
 	
 	public static boolean isNullOrEmpty(final Map<?, ?> m) {
@@ -249,14 +247,37 @@ public class CommonUtil {
 					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
+				} else if ("unionId".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND unionId LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("AND unionId LIKE '%" + filter.getValue() + "%'");
+				} else if ("scheduleCode".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND scheduleCode LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("scheduleCode LIKE '%" + filter.getValue() + "%'");
+				} else if ("occupationCode".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("occupationCode LIKE '%" + filter.getValue() + "%'");
+				} else if ("employeeType".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND employeeType LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("employeeType LIKE '%" + filter.getValue() + "%'");
+				} else if ("corporationName".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND corporationName LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("corporationName LIKE '%" + filter.getValue() + "%'");
 				}
 			}
-		} 
+		}
 		else {
 			filterParams.append(" 1 = 1 ");
 		}
-			;
-		
 		return filterParams;
 	}
 	//Adding Files to Zip
@@ -360,5 +381,15 @@ public class CommonUtil {
 			// TODO Auto-generated catch block
 			return value;
 		}		
+	}
+   //Added for default value assignment
+	public static <T> T assignDefaultValue(T value, T defaultValue) {
+		return (value != null) ? value : defaultValue;
+	}
+
+	public static void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
+		if (!nullCheck(dtoUpdateCount).equals(nullCheck(dbUpdateCount))) {
+			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
+		}
 	}
 }

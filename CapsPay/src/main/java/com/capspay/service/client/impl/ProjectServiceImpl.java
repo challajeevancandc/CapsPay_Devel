@@ -437,72 +437,28 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setIsAllowSpecialCharacterTKValues(CommonUtil.nullCheck(project.getIsAllowSpecialCharacterTKValues()));
 						project.setIsExcludeFromWCompValidation(CommonUtil.nullCheck(project.getIsExcludeFromWCompValidation()));
 						//project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
-						if (project != null && project.getIsUseFrenchHours() == null) {
-							project.setIsUseFrenchHours(0);
-						}
-						if (project != null && project.getIsAllowWalkingMeals() == null) {
-							project.setIsAllowWalkingMeals(0);
-						}
-						if (project != null && project.getIsOptionToWaiveMP() == null) {
-							project.setIsOptionToWaiveMP(0);
-						}
-						if (project != null && project.getIsWaiveMP() == null) {
-							project.setIsWaiveMP(0);
-						}
-						if (project != null && project.getIsIgnorePremiumOT() == null) {
-							project.setIsIgnorePremiumOT(0);
-						}
-						if (project != null && project.getIsTravelAtOTpremiumRate() == null) {
-							project.setIsTravelAtOTpremiumRate(0);
-						}
-						if (project != null && project.getIsForceZeroScale() == null) {
-							project.setIsForceZeroScale(0);
-						}
-						if (project != null && project.getIsAllowPayBelowScale() == null) {
-							project.setIsAllowPayBelowScale(0);
-						}
-						if (project != null && project.getIsUseCostCodeMapping() == null) {
-							project.setIsUseCostCodeMapping(0);
-						}
-						if (project != null && project.getIsAllowClientUse() == null) {
-							project.setIsAllowClientUse(0);
-						}
-						if (project != null && project.getIsDefaultSUIOnResident() == null) {
-							project.setIsDefaultSUIOnResident(0);
-						}
-						if (project != null && project.getIsDefaultWCOnResident() == null) {
-							project.setIsDefaultWCOnResident(0);
-						}
-						if (project != null && project.getIsNoBillingCutOffs() == null) {
-							project.setIsNoBillingCutOffs(0);
-						}
-						if (project != null && project.getIsSendCheckToClient() == null) {
-							project.setIsSendCheckToClient(0);
-						}
-						if (project != null && project.getIsEmailReportsToClient() == null) {
-							project.setIsEmailReportsToClient(0);
-						}
-						if (project != null && project.getIsActive() == null) {
-							project.setIsActive(0);
-						}
-						if (project != null && project.getIsInternalUse() == null) {
-							project.setIsInternalUse(0);
-						}
-						if (project != null && project.getIsSession() == null) {
-							project.setIsSession(0);
-						}
-						if (project != null && project.getDeleted() == null) {
-							project.setDeleted(0);
-						}
-						if (project != null && project.getUpdateCount() == null) {
-							project.setUpdateCount(0);
-						}
-						if (project != null && project.getIsCFWTExempt() == null) {
-							project.setIsCFWTExempt(0);
-						}
-						if (project != null && project.getIsSickTimeAccrual() == null) {
-							project.setIsSickTimeAccrual(0);
-						}
+						project.setIsUseFrenchHours(CommonUtil.nullCheck(project.getIsUseFrenchHours()));
+						project.setIsAllowWalkingMeals(CommonUtil.nullCheck(project.getIsAllowWalkingMeals()));
+						project.setIsOptionToWaiveMP(CommonUtil.nullCheck(project.getIsOptionToWaiveMP()));
+						project.setIsWaiveMP(CommonUtil.nullCheck(project.getIsWaiveMP()));
+						project.setIsIgnorePremiumOT(CommonUtil.nullCheck(project.getIsIgnorePremiumOT()));
+						project.setIsTravelAtOTpremiumRate(CommonUtil.nullCheck(project.getIsTravelAtOTpremiumRate()));
+						project.setIsForceZeroScale(CommonUtil.nullCheck(project.getIsForceZeroScale()));
+						project.setIsAllowPayBelowScale(CommonUtil.nullCheck(project.getIsAllowPayBelowScale()));
+						project.setIsUseCostCodeMapping(CommonUtil.nullCheck(project.getIsUseCostCodeMapping()));
+						project.setIsAllowClientUse(CommonUtil.nullCheck(project.getIsAllowClientUse()));
+						project.setIsDefaultSUIOnResident(CommonUtil.nullCheck(project.getIsDefaultSUIOnResident()));
+						project.setIsDefaultWCOnResident(CommonUtil.nullCheck(project.getIsDefaultWCOnResident()));
+						project.setIsNoBillingCutOffs(CommonUtil.nullCheck(project.getIsNoBillingCutOffs()));
+						project.setIsSendCheckToClient(CommonUtil.nullCheck(project.getIsSendCheckToClient()));
+						project.setIsEmailReportsToClient(CommonUtil.nullCheck(project.getIsEmailReportsToClient()));
+						project.setIsActive(CommonUtil.nullCheck(project.getIsActive()));
+						project.setIsInternalUse(CommonUtil.nullCheck(project.getIsInternalUse()));
+						project.setIsSession(CommonUtil.nullCheck(project.getIsSession()));
+						project.setDeleted(CommonUtil.nullCheck(project.getDeleted()));
+						project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
+						project.setIsCFWTExempt(CommonUtil.nullCheck(project.getIsCFWTExempt()));
+						project.setIsSickTimeAccrual(CommonUtil.nullCheck(project.getIsSickTimeAccrual()));
 						project = this.projectDao.saveOrUpdateProject(project);
 
 						BeanUtils.copyProperties(project, projectDto);
