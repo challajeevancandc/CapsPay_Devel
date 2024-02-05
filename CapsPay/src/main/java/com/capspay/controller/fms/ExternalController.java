@@ -5839,19 +5839,8 @@ try {
 		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
 		try {
 			GetClientDetailsByClientIdParams[] valEnums = GetClientDetailsByClientIdParams.values();
-			Set<String> vals = params.keySet();
-			for (String val : vals) {
-				Boolean match = false;
-				for (GetClientDetailsByClientIdParams valEnum : valEnums) {
-					if (valEnum.toString().equals(val)) {
-						match = true;
-						break;
-					}
-				}
-				if (!match) {
-					throw CommonUtil.invalidParams;
-				}
-			}
+			validateInputParams(params, valEnums);
+			
 			Integer clientId;
 			Long timecardHeaderId;
 			String source;
