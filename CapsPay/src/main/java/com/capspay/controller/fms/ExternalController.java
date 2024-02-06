@@ -4470,7 +4470,7 @@ public class ExternalController extends ErrorHandlingController {
 			}
 			timecardDetailsResponseDto.put("isSuccess", 1);
 			timecardDetailsResponseDto.put("timecardDetails", details);
-			timecardDetailsResponseDto.put("message", "Timecardn Details retrieved successfully");
+			timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
 
 		} catch (Exception e) {
 			timecardDetailsResponseDto.put("isSuccess", 0);

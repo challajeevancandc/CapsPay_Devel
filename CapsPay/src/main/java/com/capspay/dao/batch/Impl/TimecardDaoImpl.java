@@ -630,11 +630,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId) {
+	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId,Integer outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		params.put("batchId", batchId);
 		params.put("timecardHeaderId",timecardHeaderId);
+		params.put("outputId",outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
 		return tcDetails;
 	}
