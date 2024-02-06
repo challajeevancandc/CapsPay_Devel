@@ -6076,8 +6076,8 @@ public class ExternalController extends ErrorHandlingController {
 		return responseList;
 	}
 
-	@RequestMapping(value = "/externalController/getBatchDetails", method = RequestMethod.POST,headers = "Accept=application/json")
-	public Map<String, Object>  getBatchDetails(@RequestBody Map<String, Object> batchInput) throws Exception{		Map<String, Object> responseParams=new HashMap<String,Object>();
+	@RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
+	public Map<String, Object>  getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception{		Map<String, Object> responseParams=new HashMap<String,Object>();
 	Map<String, Object> response=new HashMap<String,Object>();
 	
 	try {
