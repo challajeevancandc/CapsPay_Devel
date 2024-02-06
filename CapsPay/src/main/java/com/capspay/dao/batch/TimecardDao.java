@@ -116,7 +116,7 @@ public interface TimecardDao {
 
 	Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds);
 
-	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
+	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId, Integer outputId);
 
 	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
 
