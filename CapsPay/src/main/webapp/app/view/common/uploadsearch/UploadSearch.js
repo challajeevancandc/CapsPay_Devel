@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	closable : false, 
 	width : 770,
 	height : 500,
-	title : 'Import File Screen',
+	title : 'Directly upload to CAPS by selecting one or more files',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
