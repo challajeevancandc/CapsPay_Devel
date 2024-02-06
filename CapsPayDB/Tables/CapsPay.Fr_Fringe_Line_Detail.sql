@@ -21,9 +21,10 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Min_Amt_Daily] [decimal] (9, 2) NULL,
-[ER_MATCH_MAX_PERCENT] [decimal] (9, 4)  NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_ER_MATCH_MAX_PERCENT] DEFAULT ((0.0000)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Er_Match_Max_Percent] [decimal] (9, 4)  NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Er_Match_Max_Percent] DEFAULT ((0.0000))
+
  CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Line_Detail_Id] ASC
