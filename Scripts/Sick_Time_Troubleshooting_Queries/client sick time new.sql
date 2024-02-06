@@ -704,16 +704,6 @@ WHERE sr.Front_Load_All_Employees != 0
 	  AND sr.Front_Load_All_Employees>0;
 
 
-DROP TABLE IF EXISTS #maxpaidyear;
-SELECT Client_Id,
-       Eor_Employee_Id,
-       Sick_Time_Rule_Id,
-       MAX(paidYear) AS paidYear
-INTO #maxpaidyear
-FROM #tempsickhours_H
-GROUP BY Client_Id,
-         Eor_Employee_Id,
-         Sick_Time_Rule_Id;
 
 		 
 DROP TABLE IF EXISTS #tempsickhourdetails_C;
@@ -1125,6 +1115,34 @@ GROUP BY t.Eor_Employee_Id,
          t.Sick_Time_Rule_Id,
          ISNULL(t.isCurrentYear, 0),
          YEAR(t.Work_Start_Date);
+		 
+DROP TABLE IF EXISTS #tempsickhours_Rehire;
+SELECT t.Eor_Employee_Id,
+       t.Client_Id,
+       t.Sick_Time_Rule_Id,
+       YEAR(t.Work_Start_Date) AS paidYear,
+       0 AS totalWorkedHours,
+       0 AS totalAccruedHours,
+       0 AS totalSickTakenHours,
+       0 AS totalPrevAccruedHours,
+       0 AS totalPrevSickTakenHours,
+       0 AS PYC,
+       0 AS workedhours,
+	   ISNULL(t.isCurrentYear,0) AS isCurrentYear,
+	   ISNULL(t.Front_Load_All_Employees,0) AS frontLoadHours
+INTO #tempsickhours_Rehire
+FROM #tempsickhourdetails_H t
+WHERE NOT EXISTS(SELECT 1
+FROM #tempsickhours_H th
+WHERE t.Eor_Employee_Id=th.Eor_Employee_Id
+AND t.Client_Id=th.Client_Id
+AND t.Sick_Time_Rule_Id=th.Sick_Time_Rule_Id)
+GROUP BY t.Eor_Employee_Id,
+         t.Client_Id,
+         t.Sick_Time_Rule_Id,
+		   ISNULL(t.isCurrentYear,0),
+         YEAR(t.Work_Start_Date),
+		 ISNULL(t.Front_Load_All_Employees,0);
 
 DROP TABLE IF EXISTS #prevFrontLoadHours_c;
 SELECT t.Eor_Employee_Id,
@@ -1344,16 +1362,7 @@ WHERE sr.Front_Load_All_Employees != 0
       AND t.totalWorkedHours != 0
       AND p.paidyear = YEAR(GETDATE());
 
-DROP TABLE IF EXISTS #maxpaidyear_C;
-SELECT Client_Id,
-       Eor_Employee_Id,
-       Sick_Time_Rule_Id,
-       MAX(paidYear) AS paidYear
-INTO #maxpaidyear_C
-FROM #tempsickhours_C
-GROUP BY Client_Id,
-         Eor_Employee_Id,
-         Sick_Time_Rule_Id;
+
 
 
 UPDATE c SET c.PYC=IIF(sr.Balance_Carry_Over_Cap>0,
@@ -1379,6 +1388,126 @@ UPDATE c SET c.totalAccruedHours=IIF(sr.Max_Accrual_Per_Year>0,
 FROM #tempsickhours_C c
 JOIN #Sick_Time_Accrual_Rule_C sr ON sr.Sick_Time_Rule_Id = c.Sick_Time_Rule_Id
 WHERE c.isCurrentYear=1
+
+
+
+DROP TABLE IF EXISTS #missingcurrentemployees
+SELECT h.Eor_Employee_Id,h.Client_Id,h.Sick_Time_Rule_Id,MAX(h.paidYear) as paidyear
+INTO #missingcurrentemployees
+FROM #tempsickhours_H h
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Sick_Time_Rule_Id=c.Sick_Time_Rule_Id)
+GROUP BY h.Eor_Employee_Id,h.Client_Id,h.Sick_Time_Rule_Id
+
+INSERT INTO #tempsickhours_C
+(
+Eor_Employee_Id,
+Client_Id,
+Sick_Time_Rule_Id,
+paidYear,
+totalWorkedHours,
+totalAccruedHours,
+totalSickTakenHours	,
+totalPrevAccruedHours,
+totalPrevSickTakenHours,
+PYC,
+workedhours,
+isCurrentYear,
+frontLoadHours
+)
+SELECT h.Eor_Employee_Id,
+h.Client_Id,
+h.Sick_Time_Rule_Id,
+h.paidYear,
+h.totalWorkedHours,
+h.totalAccruedHours,
+h.totalSickTakenHours	,
+h.totalPrevAccruedHours,
+h.totalPrevSickTakenHours,
+h.PYC,
+h.workedhours,
+1 AS isCurrentYear,
+h.frontLoadHours
+FROM #tempsickhours_H h
+JOIN #missingcurrentemployees m ON  m.Client_Id = h.Client_Id
+AND m.Eor_Employee_Id = h.Eor_Employee_Id
+AND m.paidyear = h.paidYear
+AND m.Sick_Time_Rule_Id = h.Sick_Time_Rule_Id
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Sick_Time_Rule_Id=c.Sick_Time_Rule_Id)
+
+
+DROP TABLE IF EXISTS #missingrehireemployees
+SELECT h.Eor_Employee_Id,h.Client_Id,h.Sick_Time_Rule_Id,MAX(h.paidYear) as paidyear
+INTO #missingrehireemployees
+FROM #tempsickhours_Rehire h
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Sick_Time_Rule_Id=c.Sick_Time_Rule_Id)
+GROUP BY h.Eor_Employee_Id,h.Client_Id,h.Sick_Time_Rule_Id
+
+INSERT INTO #tempsickhours_C
+(
+Eor_Employee_Id,
+Client_Id,
+Sick_Time_Rule_Id,
+paidYear,
+totalWorkedHours,
+totalAccruedHours,
+totalSickTakenHours	,
+totalPrevAccruedHours,
+totalPrevSickTakenHours,
+PYC,
+workedhours,
+isCurrentYear,
+frontLoadHours
+)
+SELECT h.Eor_Employee_Id,
+h.Client_Id,
+h.Sick_Time_Rule_Id,
+h.paidYear,
+h.totalWorkedHours,
+h.totalAccruedHours,
+h.totalSickTakenHours	,
+h.totalPrevAccruedHours,
+h.totalPrevSickTakenHours,
+h.PYC,
+h.workedhours,
+1 AS isCurrentYear,
+h.frontLoadHours
+FROM #tempsickhours_Rehire h
+JOIN #missingrehireemployees m ON  m.Client_Id = h.Client_Id
+AND m.Eor_Employee_Id = h.Eor_Employee_Id
+AND m.paidyear = h.paidYear
+AND m.Sick_Time_Rule_Id = h.Sick_Time_Rule_Id
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Sick_Time_Rule_Id=c.Sick_Time_Rule_Id)
+
+DROP TABLE IF EXISTS #maxpaidyear_C;
+SELECT Client_Id,
+       Eor_Employee_Id,
+       Sick_Time_Rule_Id,
+       MAX(paidYear) AS paidYear
+INTO #maxpaidyear_C
+FROM #tempsickhours_C
+GROUP BY Client_Id,
+         Eor_Employee_Id,
+         Sick_Time_Rule_Id;
 -- */
 SELECT DISTINCT
        cl.Client_Id,
@@ -1407,7 +1536,7 @@ SELECT DISTINCT
        sr.Max_Accrual_Per_Year,
        sr.Balance_Carry_Over_Cap,
        sr.Is_Balance_Carry_Over,
-       sp.Rehire_Date,
+       sp.Rehire_Date,	 
        csr.Front_Load_All_Employees,
        '--"Total PYC: "' + CONVERT(VARCHAR(100), sp.prev_year_sick_time_available) + CHAR(10)
        + ' UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
@@ -1418,30 +1547,29 @@ SELECT DISTINCT
        + ' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Sick_Time_Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
        '--"Total Accrued Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Availble) + CHAR(10)
        + ' UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Sick_Time_Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
        '--"Total Taken Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Taken) + CHAR(10)
        + ' UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Sick_Time_Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff	
 FROM #tempsickhours_C t
     JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Sick_Time_Rule_Id
-
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = sp.rule_id
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
-    JOIN #maxpaidyear mp
+    JOIN #maxpaidyear_C mp
         ON mp.Client_Id = t.Client_Id
            AND mp.Eor_Employee_Id = t.Eor_Employee_Id
            AND mp.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
