@@ -11,11 +11,8 @@ import static com.capspay.utils.HtgConstants.HOMESTATE;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -1258,10 +1255,39 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
+		Integer tcOutputId = 1;
+		Integer expenseOutputId = 2;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
-		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId);
+		List<Map<String, Object>> expenseLists = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> expenseDetails = new ArrayList<Map<String, Object>>();
+		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId, tcOutputId);
+		expenseLists = timecardDao.getTimcardDetails(batchId, timecardHeaderId, expenseOutputId);
+
+		List<Object> distExprnseDates = expenseLists.stream().map(o -> o.get("expenseDate")).distinct().collect(Collectors.toList());
+		List<List<Map<String, Object>>> dateWiseExpenseList = new ArrayList<List<Map<String, Object>>>();
+		for (Object date : distExprnseDates) {
+			List<Map<String, Object>> distData = new ArrayList<Map<String, Object>>();
+			for (Map<String, Object> expenseList : expenseLists) {
+				if (date.equals(expenseList.get("expenseDate"))) {
+					distData.add(expenseList);
+				}
+			}
+			dateWiseExpenseList.add(distData);
+		}
+		List<Map<String, Object>> dateWiseExpenseResults = new ArrayList<Map<String, Object>>();
+		for (List<Map<String, Object>> list : dateWiseExpenseList) {
+			Map<String, Object> res = new LinkedHashMap<String, Object>();
+			Object expenseDate = list.get(0).get("expenseDate");
+			res.put("expenseDate", expenseDate);
+			for (Map<String, Object> ls : list) {
+				ls.remove("expenseDate");
+			}
+			res.put("expenseDetails", list);
+			dateWiseExpenseResults.add(res);
+		}
+
 		List<Object> distDates = tcDetails.stream().map(o -> o.get("workStartDate")).distinct().collect(Collectors.toList());
 		List<List<Map<String, Object>>> dateWiseList = new ArrayList<List<Map<String, Object>>>(); 
 		for(Object date : distDates) {
@@ -1273,8 +1299,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 			dateWiseList.add(distData);
 		}
-		
-		
+
 		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : dateWiseList) {
 			Map<String, Object> res  = new HashMap<String, Object>();
@@ -1306,13 +1331,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : headerWiseList) {
-			Map<String, Object> res  = new HashMap<String, Object>();
+			Map<String, Object> res  = new LinkedHashMap<String, Object>();
 			Object tcHeaderId = list.get(0).get("timecardHeaderId");
 			res.put("timecardHeaderId", tcHeaderId);
 			for(Map<String, Object> ls :list) {
 				ls.remove("timecardHeaderId");
 			}
 			res.put("timecardDayDetails", list);
+			res.put("reimbursementDetails", dateWiseExpenseResults);
 			headerWiseResults.add(res);
 		}
 		

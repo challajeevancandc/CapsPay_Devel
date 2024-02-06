@@ -119,5 +119,5 @@ public interface TimecardDao {
 
 	Integer validateTimecardHeaderId(Long timecardHedaerId);
 
-	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId);
+	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId, Integer outputId);
 }
