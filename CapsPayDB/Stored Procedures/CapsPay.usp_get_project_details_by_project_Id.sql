@@ -17,7 +17,8 @@ BEGIN
            proj.Description AS projectDescription,
            proj.Contract_Type_Id AS projectTypeId,
            ct.Contract_Type AS projectType,
-           proj.Is_Tax_Incentive_Project AS isTaxIncentiveProject
+           proj.Is_Tax_Incentive_Project AS isTaxIncentiveProject,
+           proj.Is_Deleted AS isDeleted
     FROM CapsPay.Cl_Project proj
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
@@ -29,5 +30,4 @@ BEGIN
             ON ct.Contract_Type_Id = proj.Contract_Type_Id
                AND ct.Is_Deleted = 0
     WHERE proj.Project_Id = @P_Project_Id
-          AND proj.Is_Deleted = 0;
 END;

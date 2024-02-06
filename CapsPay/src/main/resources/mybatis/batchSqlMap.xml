@@ -452,12 +452,16 @@
     </select>
 
 
-	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map"> 
-	select DISTINCT batch_description AS batchDescription,Project_Location_id AS projectLocationId,Work_Start_Date AS workStartDate,Batch_Status AS batchStatus
-	FROM CapsPay.Pa_Batch WITH(NOLOCK)
-	WHERE batch_id=#{batchId} 
-	AND project_id=#{projectId}
-	AND Is_Deleted = 0;
+	
+	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map">
+		select DISTINCT batch_description   AS batchDescription,
+						Project_Location_id AS projectLocationId,
+						Work_Start_Date     AS workStartDate,
+						Batch_Status        AS batchStatus,
+						Is_Deleted          AS isDeleted
+		FROM CapsPay.Pa_Batch WITH(NOLOCK)
+		WHERE batch_id=#{batchId}
+		  AND project_id=#{projectId};
 	</select>
 	
 </mapper>
