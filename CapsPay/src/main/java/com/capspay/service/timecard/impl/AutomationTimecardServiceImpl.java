@@ -639,7 +639,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr, int retryCount, long batchId, int updateUser) throws Exception {
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr, int retryCount, long batchId, int updateUser, Long payrollInputId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "BatchRF","Sending Batch Timecards To Ipcp for batch "+batchId+" with retryCount : "+retryCount, null);
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
@@ -690,12 +690,16 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			retryCount-=1;
 			Thread.sleep(10000);
 			if(retryCount==0) {
+				PayrollInput payrollInput = new PayrollInput();
+				payrollInput = commonDao.getEntityById(PayrollInput.class, payrollInputId);
+				payrollInput.setException("Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				commonDao.saveAPILog(methodName,"BatchRF","Exception thrown for batch "+batchId+ " after retry count - "+retryCount, null);				
 				commonDao.saveAPILog(methodName,"BatchRF","Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "
 						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
 				throw e;
 			}	
-			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser);
+			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser, payrollInputId);
 			
 		}catch (Exception ex) {
 			commonDao.saveAPILog(methodName,"BatchRF","Exception in Class : " + ex.getStackTrace()[1].getClassName() + " and Method : "

@@ -200,7 +200,7 @@ public class ReviewFilesUploadService {
 
 							auth = counter % 10 == 0 ? null : auth;
 							commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
-							response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
+							response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser, payrollInput.getPayrollInputId());
 							commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
 							if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
 								final AutomationInput input = new AutomationInput();
