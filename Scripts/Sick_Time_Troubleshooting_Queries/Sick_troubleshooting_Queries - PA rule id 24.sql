@@ -4,6 +4,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
+DECLARE @enddate DATE='02/05/2024'
 DECLARE @ruleid INT=24
 DECLARE @eoremployeeid INT
 
@@ -49,13 +50,12 @@ AND mg.Rule_Id=sp.rule_id)
 DROP TABLE IF EXISTS #tempsickhourdetails_H;
 SELECT 
        ps.Eor_Employee_Id,
-       cl.Client_Id,
+       t.Client_Id,
        sr.Rule_Id,
        tcg.Timecard_Gross_Id,
-       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                            ps.Eor_Employee_Id,
-                                                           sr.Rule_Id--,
-                                                          -- YEAR(ps.Pay_Date)
+                                                           sr.Rule_Id
                                               ORDER BY tcg.Work_End_Date
                                              ),
                  tcg.Work_Start_Date
@@ -64,7 +64,7 @@ SELECT
        tcg.Work_End_Date,
        DATEDIFF(
                    DAY,
-                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
@@ -156,17 +156,7 @@ FROM #test_sick_data t
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = ig.Client_Id
-           AND cl.Is_Deleted = 0
-    JOIN CapsPay.Cl_Project_Location projloc
+	JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
     JOIN #Sick_Time_Accrual_Rule_H sr
@@ -174,7 +164,7 @@ FROM #test_sick_data t
            AND sr.Effective_Date <= tcg.Work_Start_Date
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
-           AND sr.Rule_Id = t.rule_id
+           AND sr.Rule_Id = t.rule_id 
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
@@ -199,10 +189,10 @@ WHERE  tch.Is_Sick_Time_Processed = 1
 INSERT INTO #tempsickhourdetails_H
 SELECT
        ps.Eor_Employee_Id,
-       cl.Client_Id,
+       t.Client_Id,
        sr.Rule_Id,
        tcg.Timecard_Gross_Id,
-       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id
                                               ORDER BY ps.Pay_Date,
@@ -214,7 +204,7 @@ SELECT
        tcg.Work_End_Date,
        DATEDIFF(
                    DAY,
-                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
@@ -304,21 +294,11 @@ FROM #test_sick_data t
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
-	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = ig.Client_Id
-           AND cl.Is_Deleted = 0
-     JOIN CapsPay.Cl_Project_Location projloc
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
+	AND pt.Is_Deleted=0
+	JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-           --AND projloc.Project_Id = proj.Project_Id
     JOIN #Sick_Time_Accrual_Rule_H sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
@@ -384,6 +364,8 @@ GROUP BY t.Client_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
 HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+
+
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,
@@ -575,10 +557,10 @@ GROUP BY Client_Id,
 DROP TABLE IF EXISTS #tempsickhourdetails_C;
 SELECT 
        ps.Eor_Employee_Id,
-       cl.Client_Id,
+       t.Client_Id,
        sr.Rule_Id,
        tcg.Timecard_Gross_Id,
-       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id--,
                                                           -- YEAR(ps.Pay_Date)
@@ -590,7 +572,7 @@ SELECT
        tcg.Work_End_Date,
        DATEDIFF(
                    DAY,
-                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
@@ -682,16 +664,6 @@ FROM #test_sick_data t
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = ig.Client_Id
-           AND cl.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
@@ -721,14 +693,15 @@ WHERE  tch.Is_Sick_Time_Processed = 1
           OR ISNULL(sr.City, '') = zip.City
       )
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn)
+	  AND ig.Hold_Release_On<=@enddate
 
 INSERT INTO #tempsickhourdetails_C
 SELECT
        ps.Eor_Employee_Id,
-       cl.Client_Id,
+       t.Client_Id,
        sr.Rule_Id,
        tcg.Timecard_Gross_Id,
-       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                            ps.Eor_Employee_Id,
                                                            sr.Rule_Id
                                               ORDER BY ps.Pay_Date,
@@ -740,7 +713,7 @@ SELECT
        tcg.Work_End_Date,
        DATEDIFF(
                    DAY,
-                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY t.Client_Id,
                                                                        ps.Eor_Employee_Id,
                                                                        sr.Rule_Id
                                                           ORDER BY tcg.Work_End_Date
@@ -830,21 +803,11 @@ FROM #test_sick_data t
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
-	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-    --JOIN CapsPay.Pa_Batch pb
-    --    ON pb.Batch_Id = tch.Batch_Id
-    --       AND pb.Is_Deleted = 0
-    --JOIN CapsPay.Cl_Project proj
-    --    ON proj.Project_Id = pb.Project_Id
-    --       AND proj.Client_Id = t.Client_Id
-    --       AND proj.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = ig.Client_Id
-           AND cl.Is_Deleted = 0
-     JOIN CapsPay.Cl_Project_Location projloc
+	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
+	AND pt.Is_Deleted=0
+      JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-           --AND projloc.Project_Id = proj.Project_Id
     JOIN #Sick_Time_Accrual_Rule_C sr
         ON sr.State = tcg.Work_State
            AND sr.Effective_Date <= tcg.Work_Start_Date
@@ -860,6 +823,7 @@ WHERE  tch.Is_Sick_Time_Processed = 1
       )
       AND ISNULL(sr.City, '') = ''
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn)
+	  AND ig.Hold_Release_On<=@enddate
 
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
@@ -974,6 +938,32 @@ GROUP BY t.Eor_Employee_Id,
 		 ISNULL(t.isCurrentYear,0),
          YEAR(t.Work_Start_Date);
 
+		 DROP TABLE IF EXISTS #tempsickhours_Rehire;
+SELECT t.Eor_Employee_Id,
+       t.Client_Id,
+       t.Rule_Id,
+       YEAR(t.Work_Start_Date) AS paidYear,
+       0 AS totalWorkedHours,
+       0 AS totalAccruedHours,
+       0 AS totalSickTakenHours,
+       0 AS totalPrevAccruedHours,
+       0 AS totalPrevSickTakenHours,
+       0 AS PYC,
+       0 AS workedhours,
+	   ISNULL(t.isCurrentYear,0) AS isCurrentYear
+INTO #tempsickhours_Rehire
+FROM #tempsickhourdetails_H t
+WHERE NOT EXISTS(SELECT 1
+FROM #tempsickhours_H th
+WHERE t.Eor_Employee_Id=th.Eor_Employee_Id
+AND t.Client_Id=th.Client_Id
+AND t.Rule_Id=th.Rule_Id)
+GROUP BY t.Eor_Employee_Id,
+         t.Client_Id,
+         t.Rule_Id,
+		   ISNULL(t.isCurrentYear,0),
+         YEAR(t.Work_Start_Date)
+
 DROP TABLE IF EXISTS #paidYears_C;
 CREATE TABLE #paidYears_C
 (
@@ -1087,16 +1077,7 @@ WHERE sr.Max_Accrual_Per_Year > 0
       AND sr.Max_Accrual_Per_Year < (t.totalAccruedHours + t.PYC)
       AND p.paidyear = YEAR(GETDATE());
 
-DROP TABLE IF EXISTS #maxpaidyear_C;
-SELECT Client_Id,
-       Eor_Employee_Id,
-       Rule_Id,
-       MAX(paidYear) AS paidYear
-INTO #maxpaidyear_C
-FROM #tempsickhours_C
-GROUP BY Client_Id,
-         Eor_Employee_Id,
-         Rule_Id;
+
 
 		 --SELECT c.*,h.*
 UPDATE c SET c.PYC=IIF(sr.Balance_Carry_Over_Cap>0,
@@ -1123,6 +1104,120 @@ FROM #tempsickhours_C c
 JOIN #Sick_Time_Accrual_Rule_C sr ON sr.Rule_Id = c.Rule_Id
 WHERE c.isCurrentYear=1	
 
+
+DROP TABLE IF EXISTS #missingcurrentemployees
+SELECT h.Eor_Employee_Id,h.Client_Id,h.Rule_Id,MAX(h.paidYear) as paidyear
+INTO #missingcurrentemployees
+FROM #tempsickhours_H h
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Rule_Id=c.Rule_Id)
+GROUP BY h.Eor_Employee_Id,h.Client_Id,h.Rule_Id
+
+INSERT INTO #tempsickhours_C
+(
+Eor_Employee_Id,
+Client_Id,
+Rule_Id,
+paidYear,
+totalWorkedHours,
+totalAccruedHours,
+totalSickTakenHours	,
+totalPrevAccruedHours,
+totalPrevSickTakenHours,
+PYC,
+workedhours,
+isCurrentYear
+)
+SELECT h.Eor_Employee_Id,
+h.Client_Id,
+h.Rule_Id,
+h.paidYear,
+h.totalWorkedHours,
+h.totalAccruedHours,
+h.totalSickTakenHours	,
+h.totalPrevAccruedHours,
+h.totalPrevSickTakenHours,
+h.PYC,
+h.workedhours,
+1 AS isCurrentYear
+FROM #tempsickhours_H h
+JOIN #missingcurrentemployees m ON  m.Client_Id = h.Client_Id
+AND m.Eor_Employee_Id = h.Eor_Employee_Id
+AND m.paidyear = h.paidYear
+AND m.Rule_Id = h.Rule_Id
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Rule_Id=c.Rule_Id)
+
+
+DROP TABLE IF EXISTS #missingrehireemployees
+SELECT h.Eor_Employee_Id,h.Client_Id,h.Rule_Id,MAX(h.paidYear) as paidyear
+INTO #missingrehireemployees
+FROM #tempsickhours_Rehire h
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Rule_Id=c.Rule_Id)
+GROUP BY h.Eor_Employee_Id,h.Client_Id,h.Rule_Id
+
+INSERT INTO #tempsickhours_C
+(
+Eor_Employee_Id,
+Client_Id,
+Rule_Id,
+paidYear,
+totalWorkedHours,
+totalAccruedHours,
+totalSickTakenHours	,
+totalPrevAccruedHours,
+totalPrevSickTakenHours,
+PYC,
+workedhours,
+isCurrentYear
+)
+SELECT h.Eor_Employee_Id,
+h.Client_Id,
+h.Rule_Id,
+h.paidYear,
+h.totalWorkedHours,
+h.totalAccruedHours,
+h.totalSickTakenHours	,
+h.totalPrevAccruedHours,
+h.totalPrevSickTakenHours,
+h.PYC,
+h.workedhours,
+1 AS isCurrentYear
+FROM #tempsickhours_Rehire h
+JOIN #missingrehireemployees m ON  m.Client_Id = h.Client_Id
+AND m.Eor_Employee_Id = h.Eor_Employee_Id
+AND m.paidyear = h.paidYear
+AND m.Rule_Id = h.Rule_Id
+WHERE NOT EXISTS(
+SELECT 1
+FROM #tempsickhours_C c
+WHERE h.Eor_Employee_Id=c.Eor_Employee_Id
+AND h.Client_Id =c.Client_Id
+AND h.Rule_Id=c.Rule_Id)
+
+DROP TABLE IF EXISTS #maxpaidyear_C;
+SELECT Client_Id,
+       Eor_Employee_Id,
+       Rule_Id,
+       MAX(paidYear) AS paidYear
+INTO #maxpaidyear_C
+FROM #tempsickhours_C
+GROUP BY Client_Id,
+         Eor_Employee_Id,
+         Rule_Id;
 
 SELECT cl.Client_Id,
 	   mp.Rule_Id,
