@@ -205,7 +205,8 @@ public class CommonUtil {
     }
 	public static String nullCheck(String value) 
 	{
-		return value==null ? "" : value.trim();
+		value=value+"";
+		return "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
 	}
 	public static Integer nullCheck(Integer value) 
 	{
