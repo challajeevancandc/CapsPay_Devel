@@ -3466,6 +3466,7 @@ public class ExternalController extends ErrorHandlingController {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("batchId", batchDto.getBatchId());
 				input.put("action", step.equals("CreateBatch") ? "Add" : "Update");
+				input.put("updateUser", step.equals("CreateBatch") ? batchDto.getCreatedUser() : batchDto.getUpdateUser());
 
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {
@@ -6041,18 +6042,38 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 	@RequestMapping(value = "/externalController/updateProjectLocations", method = RequestMethod.POST,headers = "Accept=application/json")
-	public void updateProjectLocations(@RequestBody Map<String, Object> params){
+	public List<Map<String, Object>> updateProjectLocations(@RequestBody Map<String, Object> params) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> updateProjectLocations");
+		List<Map<String, Object>> responseList = new ArrayList<>();
+		Map<String, Object> response;
+		// Validate input parameters
+		FetchProjectLocationParams[] validParams = FetchProjectLocationParams.values();
+		validateInputParams(params, validParams);
 		List<ProjectLocationDto> projectLocations=projectLocationDao.fetchProjectLocations(params.get("clientId")!=null?Integer.valueOf(params.get("clientId").toString()):null,params.get("projectId")!=null?Integer.valueOf(params.get("projectId").toString()):null, params.get("state")!=null?params.get("state").toString():null);
+		if (projectLocations != null && projectLocations.isEmpty()) {
+			response = new HashMap<>();
+			response.put("isSuccess", 0);
+			response.put("message", "No Project Locations found for this combination");
+			responseList.add(response);
+		}
 		for(ProjectLocationDto projectLocationDto:projectLocations){
 			try {
 				projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+" Project Location saved successfully ", null);
+				response = new HashMap<>();
+				response.put("isSuccess", 1);
+				response.put("message", projectLocationDto.getProjectLocationId() +" Project Location saved successfully");
+				responseList.add(response);
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId()+" Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+				response = new HashMap<>();
+				response.put("isSuccess", 0);
+				response.put("message", e.getMessage().toLowerCase().contains("exception") ? projectLocationDto.getProjectLocationId() + " Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage() : e.getMessage());
+				responseList.add(response);
 			}
 		}
+		return responseList;
 	}
 
 	@RequestMapping(value = "/externalController/getBatchDetails", method = RequestMethod.POST,headers = "Accept=application/json")
@@ -6205,19 +6226,7 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
 		try {
 			GetProjectDetailsByProjectIdParams[] valEnums = GetProjectDetailsByProjectIdParams.values();
-			Set<String> vals = params.keySet();
-			for (String val : vals) {
-				Boolean match = false;
-				for (GetProjectDetailsByProjectIdParams valEnum : valEnums) {
-					if (valEnum.toString().equals(val)) {
-						match = true;
-						break;
-					}
-				}
-				if (!match) {
-					throw CommonUtil.invalidParams;
-				}
-			}
+			validateInputParams(params, valEnums);
 			Integer projectId;
 			Long timecardHeaderId;
 			String source;
@@ -6265,19 +6274,8 @@ public class ExternalController extends ErrorHandlingController {
 		Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
 		try {
 			GetClientDetailsByClientIdParams[] valEnums = GetClientDetailsByClientIdParams.values();
-			Set<String> vals = params.keySet();
-			for (String val : vals) {
-				Boolean match = false;
-				for (GetClientDetailsByClientIdParams valEnum : valEnums) {
-					if (valEnum.toString().equals(val)) {
-						match = true;
-						break;
-					}
-				}
-				if (!match) {
-					throw CommonUtil.invalidParams;
-				}
-			}
+			validateInputParams(params, valEnums);
+			
 			Integer clientId;
 			Long timecardHeaderId;
 			String source;

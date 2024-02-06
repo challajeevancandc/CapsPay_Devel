@@ -330,6 +330,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 					store : '{roundingCodeList}'
 				},
 				name : 'roundingCode'
+			},
+			{
+				xtype : 'customnumberfield',
+				fieldLabel : 'ER Match Max Percent',
+				width : '30%',
+				maxWidth : 130,
+				margin : '0 0 0 10',
+				decimalPrecision : 4,
+				name : 'erMatchMaxPercent',
+				reference : 'erMatchMaxPercentField'
 			}]
 		},
 		/* 5th row */
