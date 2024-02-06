@@ -2,6 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
+DECLARE @enddate DATE='02/05/2024'
 DECLARE @sicktimeruleid INT=1
 DECLARE @eoremployeeid INT
 DECLARE @clientsicktimepoolid INT =5
@@ -146,7 +147,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.state=tcg.work_state
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
     JOIN CapsPay.Cl_Client cl
@@ -614,7 +615,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.state=tcg.work_state
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
     JOIN CapsPay.Cl_Client cl
@@ -635,6 +636,7 @@ WHERE  /*tch.Is_Sick_Time_Processed=1
       AND*/ ig.Is_Sent_To_Accounting = 1
 	  AND (pt.Is_Sicktime_Accrual=1 OR pt.Is_Sick_Pay=1)
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn)
+	  and ig.hold_release_on<=@enddate
   
 
 
