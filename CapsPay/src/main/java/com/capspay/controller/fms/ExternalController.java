@@ -6091,7 +6091,6 @@ public class ExternalController extends ErrorHandlingController {
 	Long projectId=Long.valueOf(batchInput.get("projectId")+"");
 	
 	response=batchDao.getBatchDetails(batchId,projectId);
-	responseParams.put("batchDetails", response);
 
 	if(response ==null) {
 		responseParams=new HashMap<String,Object>();
@@ -6100,8 +6099,10 @@ public class ExternalController extends ErrorHandlingController {
 		responseParams.put("batchDetails", null);
 		}
 	else {
+		response.put("isDeleted", response.get("isDeleted") == null ? 0 : response.get("isDeleted").equals(true) ? 1 :0);
 		responseParams.put("isSuccess", 1);
 		responseParams.put("Message", "Batch details retrieved successfully");
+		responseParams.put("batchDetails", response);
 	}
 	}
 	catch (Exception e) {
@@ -6257,6 +6258,7 @@ public class ExternalController extends ErrorHandlingController {
 				responseParams.put("projectDetails", null);
 			} else {
 				responses.put("isTaxIncentiveProject", responses.get("isTaxIncentiveProject") == null ? 0 : responses.get("isTaxIncentiveProject").equals(true) ? 1 :0);
+				responses.put("isDeleted", responses.get("isDeleted") == null ? 0 : responses.get("isDeleted").equals(true) ? 1 :0);
 				responseParams.put("isSuccess", 1);
 				responseParams.put("message", "Project details retrieved successfully");
 				responseParams.put("projectDetails", responses);
@@ -6308,6 +6310,7 @@ public class ExternalController extends ErrorHandlingController {
 				List<Map<String,Object>> childClients	= new ArrayList<Map<String,Object>>();
 				dbResponses.stream().forEach(o -> {
 					Integer responseClientId = (Integer) o.get("clientId");
+					o.put("isDeleted", o.get("isDeleted") == null ? 0 : o.get("isDeleted").equals(true) ? 1 :0);
 					if(!clientId.equals(responseClientId)){
 						childClients.add(o);
 					}else{

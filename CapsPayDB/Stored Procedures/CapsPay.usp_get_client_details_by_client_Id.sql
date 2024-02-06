@@ -12,12 +12,12 @@ BEGIN
         cl.client_id AS clientId,
         cl.client_name AS clientName,
         cl.Am_Customer_Num AS clientNumber,
+        cl.Is_Deleted AS isDeleted,
         clt.client_type AS clientType
     FROM CapsPay.Cl_Client cl
         JOIN CapsPay.Cl_Client_Type clt
         ON clt.Client_Type_Id = cl.Client_Type_Id
             AND clt.Is_Deleted = 0
-    WHERE cl.Is_Deleted = 0
-        AND (cl.Client_Id = @P_Client_Id 
+    WHERE (cl.Client_Id = @P_Client_Id 
                 OR cl.Client_Parent_Id = @P_Client_Id);
 END;
