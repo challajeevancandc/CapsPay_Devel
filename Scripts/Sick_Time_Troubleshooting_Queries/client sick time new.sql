@@ -1,62 +1,78 @@
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
---/*
-
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @ruleid INT=1
-DECLARE @clientid VARCHAR(MAX) ='8648,10057,10379,11447,11452'
+DECLARE @sicktimeruleid INT
 DECLARE @eoremployeeid INT
+DECLARE @clientid INT 
 
-DECLARE @sql NVARCHAR(MAX)
+DROP TABLE IF EXISTS #historyrules
+SELECT h.Client_Id,h.Sick_Time_Rule_Id,MAX(Valid_To) AS Valid_To
+INTO #historyrules
+FROM hist.Client_Sick_Time_Accrual_Rule h
+WHERE h.Is_Deleted=0 AND (@clientid IS NULL OR h.Client_Id=@clientid)
+AND (@sicktimeruleid IS NULL OR h.Sick_Time_Rule_Id=@sicktimeruleid)
+AND EXISTS(SELECT 1
+FROM CapsPay.Client_Sick_Time_Accrual_Rule c
+where c.Client_Id=h.Client_Id
+AND c.Sick_Time_Rule_Id=h.Sick_Time_Rule_Id
+AND c.Is_Deleted=0)
+GROUP BY h.Client_Id,h.Sick_Time_Rule_Id
 
-DROP TABLE IF EXISTS #tmp_client_id
-   CREATE TABLE #tmp_client_id
-            (
-               client_id BIGINT
-            );
+DROP TABLE IF EXISTS #currentrules
+SELECT c.Client_Id,c.Sick_Time_Rule_Id,c.Valid_To
+INTO #currentrules
+FROM CapsPay.Client_Sick_Time_Accrual_Rule c
+WHERE c.Is_Deleted=0 AND (@clientid IS NULL OR c.Client_Id=@clientid)
+AND (@sicktimeruleid IS NULL OR c.Sick_Time_Rule_Id=@sicktimeruleid)
+AND NOT EXISTS(SELECT 1
+FROM hist.Client_Sick_Time_Accrual_Rule h
+WHERE h.Is_Deleted=0
+AND h.Client_Id=c.Client_Id
+AND h.Sick_Time_Rule_Id=c.Sick_Time_Rule_Id)
 
-          SET @Sql = 'INSERT INTO #tmp_client_id Select '
-                     + REPLACE( @clientid, ',', ' UNION ALL Select ' );
-
-          EXEC sys.sp_executesql
-            @Sql;
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
-SELECT    *
+SELECT *
 INTO #Sick_Time_Accrual_Rule_H
-FROM HIST.Client_Sick_Time_Accrual_Rule
-WHERE Sick_Time_Rule_Id=@ruleid  AND Client_Id IN (SELECT DISTINCT client_id FROM #tmp_client_id)
-AND Valid_To='2024-01-01 16:15:18.4155023'
-AND Is_Deleted=0
+FROM (SELECT hr.*
+FROM HIST.Client_Sick_Time_Accrual_Rule hr
+JOIN #historyrules h ON h.Client_Id = hr.Client_Id AND h.Sick_Time_Rule_Id = hr.Sick_Time_Rule_Id
+AND h.Valid_To = hr.Valid_To
+WHERE hr.Is_Deleted=0
+UNION ALL
+SELECT hr.*
+FROM CapsPay.Client_Sick_Time_Accrual_Rule hr
+JOIN #currentrules h ON h.Client_Id = hr.Client_Id AND h.Sick_Time_Rule_Id = hr.Sick_Time_Rule_Id
+WHERE hr.Is_Deleted=0) AS a
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_C
-SELECT *
+SELECT hr.*
 INTO #Sick_Time_Accrual_Rule_C
-FROM CapsPay.Client_Sick_Time_Accrual_Rule
-WHERE Sick_Time_Rule_Id=@ruleid  AND Client_Id IN (SELECT DISTINCT client_id FROM #tmp_client_id)
-AND Is_Deleted=0 
+FROM CapsPay.Client_Sick_Time_Accrual_Rule hr
+JOIN #currentrules h ON h.Client_Id = hr.Client_Id AND h.Sick_Time_Rule_Id = hr.Sick_Time_Rule_Id
+WHERE hr.Is_Deleted=0
 
-
-	  DROP TABLE IF EXISTS #test_sick_data;
+DROP TABLE IF EXISTS #test_sick_data;
 SELECT DISTINCT
        sp.*
 INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-    JOIN CapsPay.Client_Sick_Time_Accrual_Rule pser
-        ON pser.Client_Id = sp.Client_Id
-           AND pser.Is_Deleted = 0
-           AND sp.rule_id = pser.Sick_Time_Rule_Id
-           AND pser.Is_Active = 1
-    JOIN CapsPay.Sick_Time_Accrual_Rule sr
-        ON sr.Rule_Id = pser.Sick_Time_Rule_Id
-           AND sr.Is_Deleted = 0
-WHERE pser.Is_Active = 1 --AND sp.Eor_Employee_Id=1851985
-      AND
-	  sr.Is_Active = 1
-      AND sp.is_deleted = 0
-      AND sp.Client_Id IN (SELECT DISTINCT client_id FROM #tmp_client_id)
-	  AND sp.rule_id=@ruleid
-	   AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid);
+JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr ON sr.Client_Id = sp.Client_Id
+and sp.rule_id=sr.Sick_Time_Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+WHERE sp.is_deleted=0 
+AND (@sicktimeruleid IS NULL OR sp.rule_id=@sicktimeruleid)
+AND (@clientid IS NULL OR sp.Client_Id=@clientid)
+AND 
+NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Client_Employee_Sick_Time_Accrual pesr
+    WHERE sp.Eor_Employee_Id = pesr.Eor_Employee_Id
+          AND sp.Client_Id = pesr.Client_Id
+          AND sp.rule_id = pesr.Sick_Time_Rule_Id
+          AND pesr.Is_Deleted = 0 
+          AND pesr.Is_Apply_Sick_Time = 1
+);
 
 DROP TABLE IF EXISTS #tempsickhourdetails_H;
 SELECT ps.Eor_Employee_Id,
@@ -1450,7 +1466,7 @@ WHERE (
 		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
           OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
 		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
-
+OR
     (
         t.PYC != sp.prev_year_sick_time_available
         AND
