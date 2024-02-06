@@ -1,10 +1,13 @@
+USE Caps_Pay_Payroll_Prod
+GO
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
+DECLARE @enddate DATE='02/05/2024'
 DECLARE @sicktimeruleid INT
 DECLARE @eoremployeeid INT
-DECLARE @clientid INT 
+DECLARE @clientid INT =8648
 
 DROP TABLE IF EXISTS #historyrules
 SELECT h.Client_Id,h.Sick_Time_Rule_Id,MAX(Valid_To) AS Valid_To
@@ -14,7 +17,7 @@ WHERE h.Is_Deleted=0 AND (@clientid IS NULL OR h.Client_Id=@clientid)
 AND (@sicktimeruleid IS NULL OR h.Sick_Time_Rule_Id=@sicktimeruleid)
 AND EXISTS(SELECT 1
 FROM CapsPay.Client_Sick_Time_Accrual_Rule c
-where c.Client_Id=h.Client_Id
+WHERE c.Client_Id=h.Client_Id
 AND c.Sick_Time_Rule_Id=h.Sick_Time_Rule_Id
 AND c.Is_Deleted=0)
 GROUP BY h.Client_Id,h.Sick_Time_Rule_Id
@@ -61,6 +64,7 @@ JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr ON sr.Client_Id = sp.Client_Id
 and sp.rule_id=sr.Sick_Time_Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 WHERE sp.is_deleted=0 
 AND (@sicktimeruleid IS NULL OR sp.rule_id=@sicktimeruleid)
+AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
 AND (@clientid IS NULL OR sp.Client_Id=@clientid)
 AND 
 NOT EXISTS
@@ -173,6 +177,8 @@ SELECT ps.Eor_Employee_Id,
        cesr.Front_Load_All_Employees
 INTO #tempsickhourdetails_H
 FROM #test_sick_data t
+   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = t.rule_id
+   AND sr.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
@@ -185,7 +191,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND sr.State=tcg.Work_State
     JOIN CapsPay.Pr_Pay_Type pt
         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
            AND pt.Is_Deleted = 0
@@ -197,6 +203,7 @@ FROM #test_sick_data t
            AND cesr.Sick_Time_Rule_Id = t.rule_id
            AND cesr.Is_Deleted = 0          
            AND cesr.Effective_Date <= tcg.Work_Start_Date
+		   AND sr.Rule_Id=cesr.Sick_Time_Rule_Id
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
@@ -204,11 +211,7 @@ FROM #test_sick_data t
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
            AND cesr.Sick_Time_Rule_Id = zip.sick_rule_id
-   JOIN CapsPay.Sick_Time_Accrual_Rule sr 
-   ON sr.Rule_Id=cesr.Sick_Time_Rule_Id
-   AND sr.Is_Deleted=0
-WHERE tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -321,19 +324,21 @@ SELECT ps.Eor_Employee_Id,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear,
        cesr.Front_Load_All_Employees
 FROM #test_sick_data t
+   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = t.rule_id
+   AND sr.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 
 		   AND ig.Client_Id = t.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND sr.State=tcg.Work_State
     JOIN CapsPay.Pr_Pay_Type pt
         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
            AND pt.Is_Deleted = 0
@@ -343,21 +348,17 @@ FROM #test_sick_data t
     INNER JOIN #Sick_Time_Accrual_Rule_H cesr
         ON cesr.Client_Id = ig.Client_Id
            AND cesr.Sick_Time_Rule_Id = t.rule_id
-           AND cesr.Is_Deleted = 0
+           AND cesr.Is_Deleted = 0          
            AND cesr.Effective_Date <= tcg.Work_Start_Date
-    JOIN CapsPay.Sick_Time_Accrual_Rule sr 
-        ON sr.Rule_Id=cesr.Sick_Time_Rule_Id
-        AND sr.Is_Deleted=0
-WHERE tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+		   AND sr.Rule_Id=cesr.Sick_Time_Rule_Id
+WHERE  ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
           OR pt.Is_Sick_Pay = 1
   )      
   AND ISNULL(sr.City, '') = ''
-	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On<@holdReleaseOn)
-   
+	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On<@holdReleaseOn)   
 
 
 
@@ -805,6 +806,8 @@ SELECT ps.Eor_Employee_Id,
        cesr.Front_Load_All_Employees
 INTO #tempsickhourdetails_C
 FROM #test_sick_data t
+   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = t.rule_id
+   AND sr.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
@@ -817,18 +820,19 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND sr.State=tcg.Work_State
     JOIN CapsPay.Pr_Pay_Type pt
         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
            AND pt.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-    INNER JOIN #Sick_Time_Accrual_Rule_C cesr
+    INNER JOIN #Sick_Time_Accrual_Rule_H cesr
         ON cesr.Client_Id = ig.Client_Id
            AND cesr.Sick_Time_Rule_Id = t.rule_id
            AND cesr.Is_Deleted = 0          
            AND cesr.Effective_Date <= tcg.Work_Start_Date
+		   AND sr.Rule_Id=cesr.Sick_Time_Rule_Id
     JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
@@ -837,11 +841,7 @@ FROM #test_sick_data t
            AND tcg.Work_Start_Date >= zip.effective_date
            AND tcg.Work_End_Date >= zip.effective_date
            AND cesr.Sick_Time_Rule_Id = zip.sick_rule_id
-    JOIN CapsPay.Sick_Time_Accrual_Rule sr 
-	ON sr.Rule_Id = cesr.Sick_Time_Rule_Id
-	AND sr.Is_Deleted=0
-WHERE tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -853,8 +853,9 @@ WHERE tch.Is_Sick_Time_Processed = 1
           AND ISNULL(sr.City, '') = zip.City
       )  
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn)
+	  AND ig.Hold_Release_On<=@enddate
 
-
+	  
 
 INSERT INTO #tempsickhourdetails_C
 SELECT ps.Eor_Employee_Id,
@@ -954,35 +955,34 @@ SELECT ps.Eor_Employee_Id,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear,
        cesr.Front_Load_All_Employees
 FROM #test_sick_data t
+   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = t.rule_id
+   AND sr.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0
+           AND ig.Is_Deleted = 0 
 		   AND ig.Client_Id = t.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND sr.State=tcg.Work_State
     JOIN CapsPay.Pr_Pay_Type pt
         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
            AND pt.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-    INNER JOIN #Sick_Time_Accrual_Rule_C cesr
+    INNER JOIN #Sick_Time_Accrual_Rule_H cesr
         ON cesr.Client_Id = ig.Client_Id
            AND cesr.Sick_Time_Rule_Id = t.rule_id
-           AND cesr.Is_Deleted = 0
+           AND cesr.Is_Deleted = 0          
            AND cesr.Effective_Date <= tcg.Work_Start_Date
-     INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr
-	 ON sr.Rule_Id = cesr.Sick_Time_Rule_Id
-	 AND sr.Is_Deleted=0
-WHERE tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+		   AND sr.Rule_Id=cesr.Sick_Time_Rule_Id
+WHERE  ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -990,6 +990,7 @@ WHERE tch.Is_Sick_Time_Processed = 1
   )     
   AND ISNULL(sr.City, '') = ''
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn) 
+	  AND ig.Hold_Release_On<=@enddate
 
 
 
@@ -1607,7 +1608,17 @@ OR
 --AND  t.PYC<0
 --AND sp.Eor_Employee_Id=1759713
 
---SELECT *
---FROM #tempsickhours_H
---SELECT *
---FROM #tempsickhours_C
+SELECT *
+FROM #tempsickhours_C
+where eor_employee_id=622776
+
+SELECT *
+FROM #tempsickhourdetails_C
+where Eor_Employee_Id=622776
+
+SELECT *
+FROM #test_sick_data
+WHERE Eor_Employee_Id=622776
+
+
+
