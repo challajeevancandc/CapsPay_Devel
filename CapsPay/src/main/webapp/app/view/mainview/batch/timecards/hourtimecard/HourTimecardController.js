@@ -2120,8 +2120,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	getPayTypeDetailByPayType : function(record,field, e) {
 		var me = this;
-		var unionLocalCombo=me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId;
-		var isDisplayMp=me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP;
+		var unionLocalCombo=me.lookupReference('unionLocalCombo').getRawValue();
+		var isDisplayMp=0;
+		for(i=0;i<me.lookupReference("unionLocalCombo").getStore().getCount();i++){
+				if(me.lookupReference('unionLocalCombo').store.data.items[i].data.unionId=='399'){
+					isDisplayMp =me.lookupReference('unionLocalCombo').store.data.items[i].data.isDispalyMP;
+			}
+		}
 		if (me.lookupReference('payTypeTxtField').getValue() != "") {
 			var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
 				'payType' : me.lookupReference('payTypeTxtField').getValue()
