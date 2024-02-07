@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -165,6 +166,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	CommonController commonController;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -427,6 +431,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("timecardHeaderId",timecardHeaderIds);
+				input.put("action","Delete");
+				payrollInputDao.payrollModificationsNotifier(input);
+			}catch(Exception patRollException) {
+				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
+			}
 		} else {
 			timecardDto.setErrorMessage("Cannot be deleted");
 		}

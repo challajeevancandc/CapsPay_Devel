@@ -134,10 +134,9 @@ public class TimecardController extends ErrorHandlingController {
 			Map<String,Object> input =new HashMap<String,Object>();
 			input.put("batchId",batchId);
 			input.put("action","Update");
-			
 			payrollInputDao.payrollModificationsNotifier(input);
-		}catch(Exception e) {
-		//write log here	
+		}catch(Exception patRollException) {
+			logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
 		}
 		return timecardService.approveBatch(batchId, userId);
 	}
@@ -448,13 +447,12 @@ public class TimecardController extends ErrorHandlingController {
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes,
 				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
 		try {
-			Map<String,Object> input =new HashMap<String,Object>();
-			input.put("batchId",batchId);
-			input.put("action","Update");
-
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("batchId", batchId);
+			input.put("action", "Update");
 			payrollInputDao.payrollModificationsNotifier(input);
-		}catch(Exception e) {
-		//write log here	
+		} catch (Exception patRollException) {
+			logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
 		}
 		return computeBatchDto;
 	}
@@ -465,15 +463,6 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("timecardHeaderId",timecardHeaderIds);
-				input.put("action","Delete");
-				
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-			//write log here	
-			}
 			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -865,16 +854,18 @@ public class TimecardController extends ErrorHandlingController {
 	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");
 		try {
+			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
+			if (response.equals("Success")) {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchId);
 				input.put("action","Update");
-				
 				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-			//write log here	
+			}catch(Exception patRollException) {
+					logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
+				}
 			}
-			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
+			return response;
 		} catch (Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
@@ -886,18 +877,23 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
+		String responce = "";
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
+			
+			responce = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+			if(!"".equals(responce)) {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("timecardHeaderIds",timecardHeaderIds);
 				input.put("action","Update");
 				
 				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-			//write log here	
+			}catch(Exception patRollException) {
+				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
 			}
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+			}
+			return responce;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -966,10 +962,9 @@ public class TimecardController extends ErrorHandlingController {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchId);
 				input.put("action","Update");
-				
 				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-			//write log here	
+			}catch(Exception patRollException) {
+				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
 			}
 			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 		} catch (Exception e) {
