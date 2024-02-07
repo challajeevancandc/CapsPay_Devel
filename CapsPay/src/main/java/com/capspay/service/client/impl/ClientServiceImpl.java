@@ -2,12 +2,10 @@ package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,6 +82,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
@@ -201,16 +202,19 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			Integer clientParentId = client.getClientParentId();
 			BeanUtils.copyProperties(clientDto, client);
-			
+
+			String action="";
 			//Save/Update
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
 				client.setUpdateCount(0);
 				client.setIsActive(1);
 				client.setCreateDate(new Date());
+				action="Add";
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 				clientDao.deleteClientTrainingTrustLimitMetList(clientDto.getClientId(), clientDto.getUpdateUser());
+				action="Update";
 			}
 			
 			if (client.getDiskFormatId() == null || client.getDiskFormatId() == 0) {
@@ -384,7 +388,19 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());
-				
+				action="Delete";
+			}
+			if (client.getClientId() != null && client.getClientId() > 0) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("client_id", client.getClientId());
+					input.put("action", action);
+					input.put("updateUser", CommonUtil.nullCheck(client.getUpdateUser()));
+					payrollInputDao.payrollModificationsNotifier(input);
+
+				} catch (Exception e) {
+
+				}
 			}
 			BeanUtils.copyProperties(client, clientDto);
 			
