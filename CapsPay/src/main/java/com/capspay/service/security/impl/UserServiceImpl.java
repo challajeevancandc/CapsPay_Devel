@@ -196,7 +196,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 						user.setSalt(PasswordEncryptionService.getSalt());
 						user.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 					} else {
-						securityUserDto.setUpdateCount(securityUserDto.getUpdateCount() + 1);
+						user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 //						userDao.updateUser(securityUserDto);
 					}
 					user = userDao.saveOrUpdateUser(user);

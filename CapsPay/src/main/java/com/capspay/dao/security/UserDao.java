@@ -56,11 +56,9 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
-	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId,Integer isActive);
-	
-	void reActivateUser(SecurityUserDto projectUser) throws Exception;
 	
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
+
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
 
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);

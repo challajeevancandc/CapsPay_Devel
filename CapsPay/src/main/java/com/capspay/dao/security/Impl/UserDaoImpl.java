@@ -189,30 +189,7 @@ public class UserDaoImpl implements UserDao {
 	public void deleteSysUserCryptoDetils(Integer userId) {
 		sessionTemplate.update("userSqlMap.deleteSysUserCryptoDetils", userId);
 	}
-	
-	@Override
-	public Integer isDuplicateProjectCoordinator(String email, Integer projectId,Integer isActive) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("email", email);
-		params.put("projectId", projectId);
-		params.put("isActive", isActive);
-		
-		Integer result = sessionTemplate.selectOne("userSqlMap.isDuplicateProjectCoordinator", params);
-		return result;
-	}
-	
-	@Override
-	public void reActivateUser(SecurityUserDto projectUser) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectUser.getProjectId());
-		params.put("email", projectUser.getEmail());
-		params.put("phone", projectUser.getPhone());
-		params.put("firstName", projectUser.getFirstName());
-		params.put("lastName", projectUser.getLastName());
-		params.put("updateUser", projectUser.getUpdateUser());
-		
-		sessionTemplate.update("userSqlMap.reActivateUser",params);
-	}
+
 
 	@Override
 	public List<User> getSysSecurityUserDetails(String firstName, String lastName,String email,Integer projectId) {
