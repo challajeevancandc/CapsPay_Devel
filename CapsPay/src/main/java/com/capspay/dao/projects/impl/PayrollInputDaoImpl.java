@@ -149,61 +149,50 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	}
 
 	public Map<String, Object> getEntityUpdates(Long batchId, String entity) {
-		return sessionTemplate.selectOne("timecardSqlMap.get"+entity+"Updates", batchId);
+		return sessionTemplate.selectOne("timecardSqlMap.get" + entity + "Updates", batchId);
 	}
 
 	@Override
 	public void payrollModificationsNotifier(Map<String, Object> payrolModifyDetails) throws JsonProcessingException {
 		try {
-			Long batchIdOrHeaderId = null;
+			Long entityId = null;
 			Map<String, Object> payrolModifySouceDetails = new HashMap<String, Object>();
 
-			if (payrolModifyDetails.containsKey("batchId")) {
-				if (!"".equals(payrolModifyDetails.get("batchId") + "")) {
-					batchIdOrHeaderId = (Long) payrolModifyDetails.get("batchId");
-					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Batch");
-					payrolModifySouceDetails.put("entity", "Batch");
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Batch", "Batch SouceDetails = " + payrolModifySouceDetails, "");
-				}
-			} else if (payrolModifyDetails.containsKey("Project_location_id")) {
-				if (!"".equals(payrolModifyDetails.get("Project_location_id") + "")) {
-					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("Project_location_id"));
-					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "ProjectLocation");
-					payrolModifySouceDetails.put("entity", "ProjectLocation");
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl ProjectLocation", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
-				}
-
-			} else if (payrolModifyDetails.containsKey("project_id")) {
-				if (!"".equals(payrolModifyDetails.get("project_id") + "")) {
-					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
-					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Project");
-					payrolModifySouceDetails.put("entity", "Project");
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
-				}
-
-			} else if (payrolModifyDetails.containsKey("client_id")) {
-				if (!"".equals(payrolModifyDetails.get("client_id") + "")) {
-					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("client_id"));
-					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Client");
-					payrolModifySouceDetails.put("entity", "Client");
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Client", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
-				}
-
-			} else {
-				if (!"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
-					batchIdOrHeaderId = (Long) payrolModifyDetails.get("timecardHeaderId");
-					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Timecard");
-					payrolModifySouceDetails.put("entity", "Timecard");
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Timecard", "Time Card SouceDetails = " + payrolModifySouceDetails, "");
-				}
+			if (payrolModifyDetails.containsKey("batchId") && !"".equals(payrolModifyDetails.get("batchId") + "")) {
+				entityId = (Long) payrolModifyDetails.get("batchId");
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Batch");
+				payrolModifySouceDetails.put("entity", "Batch");
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Batch", "Batch SouceDetails = " + payrolModifySouceDetails, "");
+			} else if (payrolModifyDetails.containsKey("Project_location_id") && !"".equals(payrolModifyDetails.get("Project_location_id") + "")) {
+				entityId = Long.valueOf((Integer) payrolModifyDetails.get("Project_location_id"));
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "ProjectLocation");
+				payrolModifySouceDetails.put("entity", "ProjectLocation");
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl ProjectLocation", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
+			} else if (payrolModifyDetails.containsKey("project_id") && !"".equals(payrolModifyDetails.get("project_id") + "")) {
+				entityId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Project");
+				payrolModifySouceDetails.put("entity", "Project");
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
+			} else if (payrolModifyDetails.containsKey("client_id") && !"".equals(payrolModifyDetails.get("client_id") + "")) {
+				entityId = Long.valueOf((Integer) payrolModifyDetails.get("client_id"));
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Client");
+				payrolModifySouceDetails.put("entity", "Client");
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Client", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
+			} else if (payrolModifyDetails.containsKey("timecardHeaderId") && !"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
+				entityId = (Long) payrolModifyDetails.get("timecardHeaderId");
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Timecard");
+				payrolModifySouceDetails.put("entity", "Timecard");
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Timecard", "Time Card SouceDetails = " + payrolModifySouceDetails, "");
 			}
 			commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl", " Size = " + payrolModifySouceDetails.size(), "");
+
 			//integrate capspayOne notification method here
 			if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
 				payrolModifySouceDetails.put("action", payrolModifyDetails.get("action"));
 				payrollModificationsNotifier.sendtoNotifierApi(payrolModifySouceDetails);
 				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl", " After notifier Call ", "");
 			}
+
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "CommonDaoImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
