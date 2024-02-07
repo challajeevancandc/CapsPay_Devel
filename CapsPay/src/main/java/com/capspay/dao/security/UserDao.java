@@ -56,9 +56,6 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
-
-	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId,Integer isActive);
-
 	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);

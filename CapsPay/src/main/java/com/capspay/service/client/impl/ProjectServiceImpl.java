@@ -1249,6 +1249,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		for (SecurityUserDto projectUser : projectCoordinatorList) {
 			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 			Integer securityUserId = null;
+			Integer updateCount = 0;
+			Boolean isReactivate = false;
 			List<User> user = userDao.getSysSecurityUserDetails(projectUser.getFirstName(), projectUser.getLastName(), projectUser.getEmail(), projectUser.getProjectId());
 			if (user != null && !user.isEmpty()) {
 				if (user.size() > 1) {
@@ -1259,6 +1261,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					return responseListVo;
 				}
 				securityUserId = user.get(0).getSecurityUserId();
+				updateCount = user.get(0).getUpdateCount();
+				if (user.get(0).getIsActive() == 0 && projectUser.getIsActive() == 1) {
+					isReactivate = true;
+				}
 			}
 			try {
 				if (projectUser.getIsActive() == 1) {
@@ -1304,6 +1310,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						securityUserDto.setUpdateUser(projectUser.getUpdateUser());
 						securityUserDto.setIsExternalUser(1);
 						securityUserDto.setSource(projectUser.getSource());
+						securityUserDto.setUpdateCount(updateCount);
 						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 						UserRolesMappingDto userRoles = new UserRolesMappingDto();
 						userRoles.setSecurityRoleId(7);
@@ -1316,7 +1323,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 						if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 							responseVo.setIsSuccess(1);
-							responseVo.setMessage(securityUserDto.getUpdateCount() > 0 ? "Project Coordinator Updated successfully" : "Project Coordinator added successfully");
+							responseVo.setMessage(securityUserDto.getUpdateCount() > 0 ? isReactivate ? "Project Coordinator Reactivated successfully" :"Project Coordinator Updated successfully" : "Project Coordinator Added successfully");
 							responseVo.setEmail(securityUserDto.getEmail());
 						} else if (securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty()) {
 							responseVo.setIsSuccess(0);
@@ -1333,6 +1340,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						User usr = user.get(0);
 						usr.setIsActive(projectUser.getIsActive());
 						usr.setUpdateUser(projectUser.getUpdateUser());
+						usr.setUpdateCount(updateCount);
 						List<UserRolesMappingDto> roleList = userDao.getUserMappedRoles(usr.getSecurityUserId());
 						List<UserRolesMapping> userRoleMappingList = new ArrayList<UserRolesMapping>();
 						for (UserRolesMappingDto role : roleList) {
@@ -1344,7 +1352,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						User user2 = userDao.saveOrUpdateUser(usr);
 						if (user2.getIsActive() == 0) {
 							responseVo.setIsSuccess(1);
-							responseVo.setMessage("Project Coordinator deactivated successfully");
+							responseVo.setMessage("Project Coordinator Deactivated successfully");
 							responseVo.setEmail(user2.getEmail());
 							responseListVo.add(responseVo);
 						}
@@ -1393,11 +1401,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
-		}
-		//duplicate user
-		activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
-		if(CommonUtil.nullCheck(activeDuplicateEmail)>0) {
-			return	"Coordinator Already exists";
 		}
 		return message;
 	}
