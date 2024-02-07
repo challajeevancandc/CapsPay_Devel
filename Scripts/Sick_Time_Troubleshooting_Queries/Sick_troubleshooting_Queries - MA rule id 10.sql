@@ -4,7 +4,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @holdReleaseOn DATE='01/01/2024'
 DECLARE @enddate DATE='02/05/2024'
 DECLARE @ruleid INT=10
-DECLARE @eoremployeeid INT=1646945
+DECLARE @eoremployeeid INT
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 SELECT *
@@ -406,7 +406,7 @@ FROM #tempsickhourdetails_H t
 	ON rd.Client_Id = r.Client_Id
 	AND rd.Eor_Employee_Id = r.Eor_Employee_Id
 	AND rd.Rule_Id = r.Rule_Id
-	AND rd.rehireDate<r.lastWorkedDate
+	AND rd.rehireDate<r.rehireDate
 
 DROP TABLE IF EXISTS #tempsickhours_H;
 SELECT t.Eor_Employee_Id,
@@ -917,7 +917,7 @@ FROM #tempsickhourdetails_C t
 	ON rd.Client_Id = r.Client_Id
 	AND rd.Eor_Employee_Id = r.Eor_Employee_Id
 	AND rd.Rule_Id = r.Rule_Id
-	AND rd.rehireDate<r.lastWorkedDate
+	AND rd.rehireDate<r.rehireDate
 		   AND t.isDeleted=0;
 
 DROP TABLE IF EXISTS #tempsickhours_C;
