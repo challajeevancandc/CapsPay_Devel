@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
-----CapsPay.usp_process_payroll_validation_timecards 40173,1478113,null
+------CapsPay.usp_process_payroll_validation_timecards 40365,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 40170,
-     --   @P_Batch_Id BIGINT = 1478113,
-     --   @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 40365,
+       -- @P_Batch_Id BIGINT = 1478113,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -96,6 +96,8 @@ BEGIN
             DEFAULT ((0)),
         hireLocationId INT,
         isWalkingMeal1 BIT NOT NULL
+            DEFAULT ((0)),
+        isPayPremiumOt BIT NOT NULL
             DEFAULT ((0))
     );
 
@@ -139,7 +141,8 @@ BEGIN
         travelHours,
         isHalfDay,
         hireLocationId,
-        isWalkingMeal1
+        isWalkingMeal1,
+        isPayPremiumOt
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -192,7 +195,8 @@ BEGIN
            travelHours,
            isHalfDay,
            hireLocationId,
-           isWalkingMeal1
+           isWalkingMeal1,
+           isPayPremiumOt
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -217,7 +221,8 @@ BEGIN
             [union] NVARCHAR(MAX) '$.union' AS JSON,
             dealmemo NVARCHAR(MAX) '$.dealMemo' AS JSON,
             guaranteeDays INT '$.guaranteeDays',
-            hireLocationId INT '$.hireLocationId'
+            hireLocationId INT '$.hireLocationId',
+            isPayPremiumOt VARCHAR(30) '$.isPayPremiumOt'
         )
         CROSS APPLY
         OPENJSON(employee)
@@ -378,7 +383,8 @@ BEGIN
            guaranteeHours,
            guaranteeDays,
            clientId,
-           hireLocationId
+           hireLocationId,
+           isPayPremiumOt
     INTO #timecardheader
     FROM #timecard_details_gross;
 
@@ -988,6 +994,22 @@ BEGIN
     WHERE ISNULL(tc.unionLocalId, 0) = 0
           AND ISNULL(unionId, '') = '';
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        tc.timecardMsgs = CONCAT(
+                                    timecardMsgs,
+                                    ' | ',
+                                    'You can only specify ''Pay Premium OT'' when Guaranteed Hours are 10 or 12. Either uncheck ''Pay Premium OT'' or change the ''Guar Hours'''
+                                )
+    FROM #timecardheader tc
+    WHERE tc.isPayPremiumOt = 1
+          AND
+          (
+              tc.guaranteeHours != 10
+              AND tc.guaranteeHours != 12
+          );
+
     ------------------------ updating timecard day  -------------------------------------------------------------------------------------------------------
 
     UPDATE tc
@@ -1008,10 +1030,9 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid TIMEIN/TIMEOUT')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid IN/OUT TIMES')
     FROM #timecardday tc
     WHERE ISNULL(tc.timeIn, 0) != 0
-          AND ISNULL(tc.timeOut, 0) != 0
           AND (tc.timeOut < tc.timeIn);
 
     UPDATE tc
@@ -1025,11 +1046,18 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter TIMEIN/TIMEOUT')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
     FROM #timecardday tc
     WHERE (
               ISNULL(tc.timeIn, 0) = 0
               OR ISNULL(tc.timeOut, 0) = 0
+          )
+          AND
+          (
+              tc.workStatus NOT LIKE '%canc%'
+              AND tc.workStatus NOT LIKE '%Hol%'
+              AND workStatus NOT LIKE '%HNW%'
+              AND workStatus NOT LIKE '%travel%'
           );
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1041,22 +1069,12 @@ BEGIN
 
     --------------------------------MEAL VALIDATION-----------------------------------------
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES')
-    FROM #timecardday tc
-    WHERE (
-              ISNULL(tc.meal1TimeIn, 0) != 0
-              AND ISNULL(tc.meal1TimeOut, 0) != 0
-          )
-          AND (tc.meal1TimeIn < tc.meal1TimeOut);
 
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Meal 1 Out/In times')
     FROM #timecardday tc
     WHERE timecardDayMsgs NOT LIKE '%MEAL1OUT/MEAL1IN%'
           AND
@@ -1071,34 +1089,6 @@ BEGIN
           )
           OR (meal1TimeOut > meal1TimeIn);
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES')
-    FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%MEAL1OUT/MEAL1IN%'
-          AND meal1TimeOut < timeIn
-          AND meal1TimeOut != 0;
-
-
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL1OUT/MEAL1IN TIMES')
-    FROM #timecardday tc
-    WHERE ISNULL(timecardDayMsgs, '') != ''
-          AND timecardDayMsgs NOT LIKE '%Invalid MEAL1OUT/MEAL1IN TIMES%'
-          AND
-          (
-              ISNULL(tc.meal1TimeIn, 0) = 0
-              AND ISNULL(tc.meal1TimeOut, 0) != 0
-          )
-          OR
-          (
-              ISNULL(tc.meal1TimeIn, 0) != 0
-              AND ISNULL(tc.meal1TimeOut, 0) = 0
-          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1114,14 +1104,6 @@ BEGIN
               OR tc.meal1TimeOut > 99
           );
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES ')
-    FROM #timecardday tc
-    WHERE ISNULL(tc.meal2TimeIn, 0) != 0
-          AND ISNULL(tc.meal2TimeOut, 0) != 0
-          AND (tc.meal2TimeIn < tc.meal2TimeOut);
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1131,10 +1113,12 @@ BEGIN
     WHERE (
               meal2TimeOut > 0
               AND ISNULL(timeOut, 0) = 0
-              AND (tc.meal1TimeOut > tc.timeOut)
           )
-          OR (meal2TimeIn > timeOut)
-          OR (meal1TimeIn > timeOut);
+          OR meal1TimeOut > timeOut
+          OR meal2TimeIn > timeOut
+          OR meal1TimeIn > timeOut;
+
+
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1155,20 +1139,24 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Meal 2 Mismatched In and Out Times')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Meal timings are greater then out Times')
     FROM #timecardday tc
-    WHERE (meal1TimeIn > timeOut)
-          OR (meal1TimeIn > timeOut);
+    WHERE (
+              (meal1TimeIn > timeOut)
+              OR (meal2TimeIn > timeOut)
+          )
+          AND ISNULL(meal1TimeIn, 0) != 0
+          AND ISNULL(meal2TimeIn, 0) != 0
+          AND ISNULL(timeOut, 0) != 0;
+
 
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Meal 2 Out/In times')
     FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%Invalid MEAL2OUT/MEAL2IN TIMES'
-          AND
-          (
+    WHERE (
               ISNULL(meal2TimeOut, 0) > 0
               AND ISNULL(meal2TimeIn, 0) = 0
           )
@@ -1176,55 +1164,14 @@ BEGIN
           (
               ISNULL(meal2TimeOut, 0) = 0
               AND ISNULL(meal2TimeIn, 0) > 0
-          );
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES ')
-    FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%Invalid MEAL2OUT/MEAL2IN TIMES'
-          AND (meal2TimeOut > meal2TimeIn)
+          )
+          OR (meal2TimeOut > meal2TimeIn)
           OR
           (
               meal2TimeOut < timeIn
               AND ISNULL(meal2TimeOut, 0) != 0
           );
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES ')
-    FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%Invalid MEAL2OUT/MEAL2IN TIMES'
-          AND
-          (
-              meal2TimeOut > 0
-              AND meal2TimeIn = 0
-          )
-          OR
-          (
-              meal2TimeOut = 0
-              AND meal2TimeIn > 0
-          );
-
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid MEAL2OUT/MEAL2IN TIMES ')
-    FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%Invalid MEAL2OUT/MEAL2IN TIMES'
-          AND
-          (
-              ISNULL(tc.meal2TimeIn, 0) = 0
-              AND ISNULL(tc.meal2TimeOut, 0) != 0
-          )
-          OR
-          (
-              ISNULL(tc.meal2TimeIn, 0) != 0
-              AND ISNULL(tc.meal2TimeOut, 0) = 0
-          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1312,14 +1259,20 @@ BEGIN
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
-            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You can only use work status like ''HOL'' on Holidays ')
+            timecardDayMsgs = CONCAT(
+                                        timecardDayMsgs,
+                                        ' | ',
+                                        'You can only use work status',
+                                        ' ',
+                                        tc.workStatus,
+                                        ' ',
+                                        'on Holidays'
+                                    )
         FROM #timecardday tc
         WHERE timecardDayMsgs NOT LIKE '%Invalid workstatus%'
               AND
               (
-                  tc.workStatus LIKE '%IDLE%'
-                  OR tc.workStatus LIKE '%canc%'
-                  OR tc.workStatus LIKE '%Hol%'
+                  tc.workStatus LIKE '%HOL%'
                   OR workStatus = 'HNW'
               )
               AND NOT EXISTS
@@ -1347,7 +1300,10 @@ BEGIN
             tc.daysourceTable = 'Timecard Day',
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
         FROM #timecardday tc
-        WHERE tc.workStatus LIKE '%travel%'
+        WHERE (
+                  tc.workStatus = 'TRVD'
+                  OR tc.workStatus LIKE '%travel%'
+              )
               AND
               (
                   ISNULL(tc.timeIn, 0) != 0
@@ -1356,13 +1312,23 @@ BEGIN
                   OR ISNULL(tc.meal1TimeOut, 0) != 0
               );
     END;
-
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel/Holiday  days')
+        --  timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel/Holiday  days')
+        timecardDayMsgs = CONCAT(
+                                    timecardDayMsgs,
+                                    ' | ',
+                                    'You must not enter any times on ',
+                                    ' ',
+                                    tc.workStatus,
+                                    ' ',
+                                    'days '
+                                )
     FROM #timecardday tc
-    WHERE (
+    WHERE tc.workStatus != '7TH AFTER IDLE'
+          AND
+          (
               tc.workStatus LIKE '%IDLE%'
               OR tc.workStatus LIKE '%canc%'
               OR tc.workStatus LIKE '%Hol%'
@@ -1377,7 +1343,7 @@ BEGIN
               OR ISNULL(tc.meal2TimeIn, 0) != 0
               OR ISNULL(tc.meal2TimeOut, 0) != 0
               OR ISNULL(tc.travelHours, 0) != 0
-          );
+    );
 
     UPDATE tc
     SET isValidationFailed = 1,
