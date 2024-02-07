@@ -147,7 +147,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0 AND t.state=tcg.work_state
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.work_state
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
     JOIN CapsPay.Cl_Client cl
@@ -615,7 +615,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0 AND t.state=tcg.work_state
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.work_state
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
     JOIN CapsPay.Cl_Client cl
