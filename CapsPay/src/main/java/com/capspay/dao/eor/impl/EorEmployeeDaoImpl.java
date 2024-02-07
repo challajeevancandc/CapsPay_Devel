@@ -70,7 +70,6 @@ import com.capspay.utils.ApplicationConstants;
  * 
  */
 @Repository
-@Transactional
 public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
     private static final Logger logger = LoggerFactory.getLogger(EorEmployeeDaoImpl.class);
@@ -192,6 +191,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
+    @Transactional
     public EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeData");
 		eorEmployeeData = entityManager.merge(eorEmployeeData);
