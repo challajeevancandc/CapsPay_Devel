@@ -170,8 +170,8 @@ FROM #test_sick_data t
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  /*tch.Is_Sick_Time_Processed = 1
+      AND*/ ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -303,8 +303,8 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id           
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  /*tch.Is_Sick_Time_Processed = 1
+      AND*/ ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -678,8 +678,8 @@ FROM #test_sick_data t
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  /*tch.Is_Sick_Time_Processed = 1
+      AND*/ ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -812,8 +812,8 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id           
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE  /*tch.Is_Sick_Time_Processed = 1
+      AND*/ ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
