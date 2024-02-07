@@ -144,25 +144,8 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		return sessionTemplate.update("batchSqlMap.updateStatusForFile", params);
 	}
 
-	public Map<String, Object> getBatchUpdates(Long batchId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getBatchUpdates", batchId);
-
-	}
-
-	public Map<String, Object> getTimecardUpdates(Long tcHeaderId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardUpdates", tcHeaderId);
-	}
-
-	public Map<String, Object> getProjectLocationUpdates(Long prLocationId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getProjectLocationUpdates", prLocationId);
-	}
-
-	public Map<String, Object> getProjectUpdates(Long project_id) {
-		return sessionTemplate.selectOne("timecardSqlMap.getProjectUpdates", project_id);
-	}
-
-	public Map<String, Object> getClientUpdates(Long client_id) {
-		return sessionTemplate.selectOne("timecardSqlMap.getClientUpdates", client_id);
+	public Map<String, Object> getEntityUpdates(Long batchId, String entity) {
+		return sessionTemplate.selectOne("timecardSqlMap.get"+entity+"Updates", batchId);
 	}
 
 	@Override
@@ -174,15 +157,14 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 			if (payrolModifyDetails.containsKey("batchId")) {
 				if (!"".equals(payrolModifyDetails.get("batchId") + "")) {
 					batchIdOrHeaderId = (Long) payrolModifyDetails.get("batchId");
-					payrolModifySouceDetails = this.getBatchUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Batch");
 					payrolModifySouceDetails.put("entity", "Batch");
-					payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("updateUser"));
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Batch", "Batch SouceDetails = " + payrolModifySouceDetails, "");
 				}
 			} else if (payrolModifyDetails.containsKey("Project_location_id")) {
 				if (!"".equals(payrolModifyDetails.get("Project_location_id") + "")) {
 					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("Project_location_id"));
-					payrolModifySouceDetails = this.getProjectLocationUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "ProjectLocation");
 					payrolModifySouceDetails.put("entity", "ProjectLocation");
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl ProjectLocation", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				}
@@ -190,7 +172,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 			} else if (payrolModifyDetails.containsKey("project_id")) {
 				if (!"".equals(payrolModifyDetails.get("project_id") + "")) {
 					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
-					payrolModifySouceDetails = this.getProjectUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Project");
 					payrolModifySouceDetails.put("entity", "Project");
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				}
@@ -198,7 +180,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 			} else if (payrolModifyDetails.containsKey("client_id")) {
 				if (!"".equals(payrolModifyDetails.get("client_id") + "")) {
 					batchIdOrHeaderId = Long.valueOf((Integer) payrolModifyDetails.get("client_id"));
-					payrolModifySouceDetails = this.getClientUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Client");
 					payrolModifySouceDetails.put("entity", "Client");
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Client", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				}
@@ -206,7 +188,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 			} else {
 				if (!"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
 					batchIdOrHeaderId = (Long) payrolModifyDetails.get("timecardHeaderId");
-					payrolModifySouceDetails = this.getTimecardUpdates(batchIdOrHeaderId);
+					payrolModifySouceDetails = this.getEntityUpdates(batchIdOrHeaderId, "Timecard");
 					payrolModifySouceDetails.put("entity", "Timecard");
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollInputDaoImpl Timecard", "Time Card SouceDetails = " + payrolModifySouceDetails, "");
 				}

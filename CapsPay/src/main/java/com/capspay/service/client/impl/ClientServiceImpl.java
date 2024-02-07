@@ -395,7 +395,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					Map<String, Object> input = new HashMap<String, Object>();
 					input.put("client_id", client.getClientId());
 					input.put("action", action);
-					input.put("updateUser", CommonUtil.nullCheck(client.getUpdateUser()));
 					payrollInputDao.payrollModificationsNotifier(input);
 
 				} catch (Exception e) {
