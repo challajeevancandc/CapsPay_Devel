@@ -9,16 +9,26 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id   BIGINT,
                                                                @P_Batch_Id BIGINT
 WITH RECOMPILE
-AS                                                           
+AS       
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN TRY
+     BEGIN TRY
           IF @P_Tch_Id = 0
              AND @P_Batch_Id = 0
             RETURN;
 			
+			DROP TABLE IF EXISTS #tmp_Work_Start_Date
+			SELECT DISTINCT Timecard_Header_Id,Work_Start_Date
+			INTO #tmp_Work_Start_Date
+			FROM CapsPay.Tc_Timecard_Gross 
+			WHERE Timecard_Header_Id =@P_Tch_Id AND Is_Deleted =0
+
+			IF NOT EXISTS (SELECT 1 FROM CapsPay.Tc_Timecard_Header
+			WHERE  Timecard_Header_Id =@P_Tch_Id AND Is_Deleted =0 AND Tc_Automation_Tracking_Id IS NOT NULL)
+
+			BEGIN
           -----Results
           SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
@@ -305,6 +315,7 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
+		      LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -421,11 +432,13 @@ AS
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
                                                                                       OR COALESCE(iscale_rate.contract_type_id, '') = '')
-                                                                                AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
+                                                                                AND COALESCE(#tmp_wsd.Work_Start_Date,Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                 iscale_rate.effective_date DESC)))																 
-     UNION ALL	
+                                                                 iscale_rate.effective_date DESC)))		
+																 END
+  ELSE
+  BEGIN
 SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
                           tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
@@ -711,6 +724,7 @@ SELECT          DISTINCT
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
+		      LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
           LEFT JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           LEFT JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -813,10 +827,11 @@ SELECT          DISTINCT
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
                                                                                       OR COALESCE(iscale_rate.contract_type_id, '') = '')
-                                                                                AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
+                                                                                AND COALESCE(#tmp_wsd.Work_Start_Date,Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                 iscale_rate.effective_date DESC)))																
+                                                                 iscale_rate.effective_date DESC)))	
+																 END
       END TRY
 
       BEGIN CATCH
