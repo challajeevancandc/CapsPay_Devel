@@ -305,7 +305,6 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
-		      INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted =0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -422,7 +421,7 @@ AS
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
                                                                                       OR COALESCE(iscale_rate.contract_type_id, '') = '')
-                                                                                AND COALESCE(tcg.Work_Start_Date, pb.work_start_date) >= iscale_rate.effective_date
+                                                                                AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
                                                                  iscale_rate.effective_date DESC)))																 
@@ -712,7 +711,6 @@ SELECT          DISTINCT
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
-		      INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted =0
           LEFT JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           LEFT JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -815,7 +813,7 @@ SELECT          DISTINCT
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
                                                                                       OR COALESCE(iscale_rate.contract_type_id, '') = '')
-                                                                                AND COALESCE(tcg.Work_Start_Date, pb.work_start_date) >= iscale_rate.effective_date
+                                                                                AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
                                                                  iscale_rate.effective_date DESC)))																
