@@ -32,7 +32,6 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @Repository
-@Transactional
 public class BatchDaoImpl implements BatchDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchDaoImpl.class);
@@ -134,6 +133,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
+	@Transactional
 	public Batch saveOrUpdateBatch(Batch batch) {
 		logger.info("BatchDaoImpl -> saveOrUpdateBatch");
 		batch =  entityManager.merge(batch);
