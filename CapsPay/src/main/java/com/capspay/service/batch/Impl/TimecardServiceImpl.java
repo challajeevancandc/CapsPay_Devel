@@ -455,16 +455,24 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(readOnly = true)
 	public Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"generateTcReport", "TimecardServiceImpl -> generateTcReport STARTS",null);
 		logger.info("TimecardServiceImpl -> generateTcReport");
 		try {
+			Map<String, String> result = new HashMap<String, String>();
 			ReportComboDto report = new ReportComboDto();
 			report.setReportName((String) parameters.get("reportName"));
 			report.setFileName(report.getReportName());
 			report.setIsTcReport(1);
 			report.setIsCrystal(0);
 			report.setIsKodakReport(0);
-			return buildJasperReport(report, parameters);
+			commonDao.saveAPILog(methodName,"generateTcReport", "Parameters to build jasper report : "+CommonUtil.convertObjectToStr(report),null);
+			result = buildJasperReport(report, parameters);
+			commonDao.saveAPILog(methodName,"generateTcReport", "Result : "+CommonUtil.convertObjectToStr(result),null);
+			commonDao.saveAPILog(methodName,"generateTcReport", "TimecardServiceImpl -> generateTcReport ENDS",null);
+			return result;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"generateTcReport", "Generating report failed due to : "+e.getMessage(),null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}

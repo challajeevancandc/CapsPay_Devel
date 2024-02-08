@@ -158,7 +158,7 @@ public class TimecardController extends ErrorHandlingController {
 		} else if (ApplicationConstants.AIR.equalsIgnoreCase(reportCode)) {
 			reportId = submitReportService.getReportId(reportCode);
 			parameters.put("reportName", "Automation Ingestion Report");
-		}
+	}
 		parameters.put("batchId", batchId);
 		parameters.put("reportId", reportId.toString());
 		parameters.put("Rpt_Fmt", "PDF");
@@ -488,24 +488,28 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/generateTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> generateTcReport(String params) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"generateTcReport", "TimecardController -> generateTcReport STARTS",null);
 		logger.info("TimecardController -> generateTcReport");
 		try {
 			params = escapeHtml(params);
 			params = unescapeHtml(params);
+			commonDao.saveAPILog(methodName,"generateTcReport", "Parameters : "+params,null);
 			final Map<String, String> parameter = new ObjectMapper().readValue(params,
 					new TypeReference<Map<String, String>>() {
 					});
 			final Map<String, String> results = timecardService.generateTcReport(parameter);
-			if (results.containsKey("ERROR") && results.get("ERROR") != null) {
+			if(results.containsKey("ERROR") && results.get("ERROR") != null) {
 				throw new Exception();
 			}
 			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
 				results.put("fileName", parameter.get("reportName"));
 			}
+			commonDao.saveAPILog(methodName,"generateTcReport", "TimecardController -> generateTcReport ENDS",null);
 			return results;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			//commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
+			commonDao.saveAPILog(methodName,"generateTcReport", "Generating report failed due to : "+e.getMessage(),null);
 			throw e;
 		}
 	}
