@@ -43,7 +43,7 @@ AS
                       emp.employee_type_id AS employeeTypeId,
 					  cl_emp.employee_id
       FROM            Capspay.Em_Employee cl_emp
-      LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+      INNER JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                      AND Emp.is_deleted = 0
                                                      AND emp.eor_id = @P_Eor_Id
       LEFT JOIN       Capspay.Eo_Eor_Employee_Master emp_m ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
