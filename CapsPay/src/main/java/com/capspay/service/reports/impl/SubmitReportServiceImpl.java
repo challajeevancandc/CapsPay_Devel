@@ -3261,29 +3261,39 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	@Override
 	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId, String reportName) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyNameForPreinvoice" + invoiceNumber +  " , " + batchNumber);
+
+		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "fetchReport", "get report for invgrp: "+invoiceGroupId,null);
 		Map<String, Object> map = new HashMap<String, Object>();
 		if(reportName.equalsIgnoreCase("Pre Invoice Audit")) {
 			reportName = this.prepareReportNameByType(reportName, invoiceGroupId.toString());
 		}
 		map.put("REPORT_NAME", reportName);
+		commonDao.saveAPILog(methodName, "checkFileExistOrNot", "before checkFileExistOrNot for invgrp: "+invoiceGroupId,null);
 		this.checkFileExistOrNot(reportName, invoiceGroupId, null);
+		commonDao.saveAPILog(methodName, "checkFileExistOrNot", "after checkFileExistOrNot for invgrp: "+invoiceGroupId,null);
 		return map;
 	}
 	
 	private PreInvoiceAuditDto  checkFileExistOrNot(String reportNameByInvoiceGrpName, Integer invoiceGroupId, PreInvoiceAuditDto dataFromDbForReport) throws Exception {
-		logger.info("entry into checkFileExistOrNot " + (reportNameByInvoiceGrpName+ ".pdf"));
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "FileExistOrNot", "entry into checkFileExistOrNot : "+(reportNameByInvoiceGrpName+ ".pdf"),null);
 		if(reportNameByInvoiceGrpName.contains("%")) {
 			reportNameByInvoiceGrpName = reportNameByInvoiceGrpName.replace("%", "");
 		}
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
 		PreInvoiceAuditDto  preInvoiceAuditDto = null;
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
-			logger.info("File exist with data");
+			
+			commonDao.saveAPILog(methodName, "FileExistOrNot", "File exist with data "+resultFile,null);
 		} else {
-			logger.info("File not exist *******************" + resultFile);
+			commonDao.saveAPILog(methodName, "FileExistOrNot", "File not exist for invgrpid: "+invoiceGroupId,null);
 			List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 			if(!dataFromDbForReports1.isEmpty()) {
-				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), true);
+				commonDao.saveAPILog(methodName, "FileExistOrNot", "before generating reports for invgrpId: "+invoiceGroupId,null);
+				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), false);
+				commonDao.saveAPILog(methodName, "FileExistOrNot", "after generating reports for invgrpId: "+invoiceGroupId,null);
 			}
 		}
 		return preInvoiceAuditDto;
@@ -3311,12 +3321,16 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	@Override
 	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId, String reportName)throws Exception {
 		Map<String, Object> map = new HashMap<String, Object>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if(reportName.equalsIgnoreCase("Invoice Report")) {
 			 reportName = this.prepareReportNameByType(reportName, invoiceGroupId.toString());
 		 }
 			map.put("REPORT_NAME", reportName);
-			this.checkFileExistOrNot(reportName, invoiceGroupId, null);
-			return map;
+		commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "before checkReportFileExistOrNot for invgrp:"+invoiceGroupId,null);
+		this.checkFileExistOrNot(reportName, invoiceGroupId, null);
+		commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after checkReportFileExistOrNot for invgrp:"+invoiceGroupId,null);
+
+		return map;
 	}
 
 	/**
@@ -3854,14 +3868,19 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	public Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
 			Integer invoiceGroupId, String reportName)throws Exception {
 		Map<String, Object> map = new HashMap<String, Object>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "enter checkReportFileExistOrNot for invgrp: "+invoiceGroupId,null);
 		if(reportName != null && reportName.equalsIgnoreCase("Invoice Report")) {
 			this.prepareReportNameByType(reportName, invoiceGroupId.toString());
 		}
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName+ ".pdf");
+		commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after checkReportFileExistOrNot for invgrp: "+resultFile,null);
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "file exists "+resultFile,null);
 			map.put("REPORT_NAME", reportName);
 			return map;
 		}else {
+			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "file does not exists "+resultFile,null);
 			return null;
 		}
 	}

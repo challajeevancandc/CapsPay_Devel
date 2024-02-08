@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -127,6 +128,9 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@Autowired
 	CommonController commonController ;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -283,16 +287,20 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/checkStubReportFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")	
 	@ResponseBody
 	public String checkStubReportFromFMS(String checkNumber, String sscn) throws Exception  {
-		logger.info("SubmitReportController -> checkStubReportFromFMS"); 
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		checkNumber = escapeHtml(checkNumber);
+		commonDao.saveAPILog(methodName, "", "SubmitReportController -> checkStubReportFromFMS for check: "+checkNumber,null);
 		sscn = escapeHtml(sscn);
 		try {
-				  AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
+			commonDao.saveAPILog(methodName, "", "before Auth call: "+checkNumber,null);
+			AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
+			commonDao.saveAPILog(methodName, "", "after Auth call: "+checkNumber,null);
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
 	            	CloseableHttpClient client = HttpClients.createDefault();
-					HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
+			        commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "before getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
+			        HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
 				    URI uri = new URIBuilder(httpPost.getURI()).build();
 				    httpPost.setURI(uri);
 				    JSONObject json = new JSONObject();
@@ -307,8 +315,9 @@ public class SubmitReportController extends ErrorHandlingController {
 					ObjectMapper objectMapper = new ObjectMapper(); 
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
-					res =objectMapper.convertValue(responseData.getResult(),Object[].class);						
-					if(res != null) {
+					res =objectMapper.convertValue(responseData.getResult(),Object[].class);
+			        commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
+                    if(res != null) {
 					for(Object obj:res) {
 						result.putAll((Map<String,Object>)obj);
 					}				
@@ -317,18 +326,19 @@ public class SubmitReportController extends ErrorHandlingController {
 					if(filePath != null) {
 						return filePath;
 					}else {
+						commonDao.saveAPILog(methodName, "exception", "Unable to get the report from S3, filepath is null",null);
 						throw new Exception("Unable to get the report from S3, filepath is null");
 					}
 					
 					}else {						
 						if(responseData.getError()!=null) {
-							logger.info("Response Error msg:"+responseData.getError().getMessage().substring(0,responseData.getError().getMessage().length()>99?99:responseData.getError().getMessage().length()));
-						}
+							commonDao.saveAPILog(methodName, "exception", "Response Error msg: "+responseData.getError().getMessage().substring(0,responseData.getError().getMessage().length()>99?99:responseData.getError().getMessage().length()),null);
+                        }
 						throw new Exception("Unsuccessful Response");
 					}
 				} catch (Exception e) {
-					System.err.println("Error occurred in API : " + e.getMessage());
-					throw new Exception("Unable to get the report from S3");
+			        commonDao.saveAPILog(methodName, "exception", "Unable to get the report from S3"+e.getMessage(),null);
+                    throw new Exception("Unable to get the report from S3");
 				}
 		
 	}
