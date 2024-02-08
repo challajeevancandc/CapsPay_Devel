@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
-------CapsPay.usp_process_payroll_validation_timecards 40365,1478113,null
+--------CapsPay.usp_process_payroll_validation_timecards 40365,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 40365,
-       -- @P_Batch_Id BIGINT = 1478113,
-       -- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 57056,
+   --     @P_Batch_Id BIGINT = 1478113,
+     --   @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1228,24 +1228,45 @@ BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
         CREATE TABLE #checkworkStatus
         (
-            WorkStatus VARCHAR(20) NULL
+            WorkStatus VARCHAR(20) NULL,
+            Statuscode VARCHAR(20) NULL
         );
 
         INSERT INTO #checkworkStatus
         SELECT DISTINCT
-               su.Work_Status_Desc AS WorkStatus
+               su.Work_Status_Desc,
+               su.Work_Status AS WorkStatus
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
             JOIN #timecardday d
                 ON d.unionLocalId = su.Union_Local_Id
         WHERE su.Is_Deleted = 0
         UNION ALL
         SELECT DISTINCT
-               su.Work_Status_Desc AS WorkStatus
+               su.Work_Status_Desc,
+               su.Work_Status AS WorkStatus
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
         WHERE su.Is_Deleted = 0
               AND su.Contract_Type_Id = @contract_type_id;
 
 
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You can only enter Set to Hotel Time on worked days')
+        FROM #timecardday tc
+        WHERE (
+                  ISNULL(unPaidTravelHoursFrom, 0) != 0
+                  OR ISNULL(unPaidTravelHoursTo, 0) != 0
+              )
+              AND tc.Statuscode != 'WORK'
+              AND ISNULL(tc.timeIn, 0) = 0
+              AND ISNULL(tc.timeOut, 0) = 0
+              AND ISNULL(tc.meal1TimeIn, 0) = 0
+              AND ISNULL(tc.meal1TimeOut, 0) = 0
+              AND ISNULL(tc.meal2TimeIn, 0) = 0
+              AND ISNULL(tc.meal2TimeOut, 0) = 0
+              AND ISNULL(tc.travelHours, 0) = 0;
+              
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
@@ -1343,7 +1364,7 @@ BEGIN
               OR ISNULL(tc.meal2TimeIn, 0) != 0
               OR ISNULL(tc.meal2TimeOut, 0) != 0
               OR ISNULL(tc.travelHours, 0) != 0
-    );
+          );
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1382,7 +1403,7 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Tk1value')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'tracking Key is required')
     FROM #timecardday tc
     WHERE timecardDayMsgs NOT LIKE '%Invalid Tk1value%'
           AND ISNULL(tk1value, 0) = 0
