@@ -248,7 +248,6 @@ public class EtcController extends ErrorHandlingController {
 		Map<String, String> map = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
         String fileRefID = map.get("file_reference_id");
         String ssn = map.get("Ssn");
-        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "SSN from CapsPay:"+ssn);
         commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is: "+fileRefID);
        if(fileRefID == null) {
 			commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Generate new report frm capspay,fileRefId is: "+fileRefID);

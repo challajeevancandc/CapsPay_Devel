@@ -705,6 +705,10 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized, String reportName ) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "fetchReport", "getReportAuditIdByFuzzyName for invgrp: "+invoiceGroupId,null);
+
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
 		reportName = escapeHtml(reportName);
@@ -716,10 +720,16 @@ public class GtnController  extends ErrorHandlingController {
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;
 		if(invoiceStatus && isSent.intValue() == 1) {
+			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "before checkReportFileExistOrNot for invgrp: "+invoiceGroupId,null);
 			result = submitReportService.checkReportFileExistOrNot(invoiceNumber, batchNumber, invoiceGroupId, reportName);
+			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after checkReportFileExistOrNot for invgrp:"+invoiceGroupId+" result: "+result,null);
 			if(result == null) {
+				commonDao.saveAPILog(methodName, "getFMSUploadURL", "before getFMSUploadURL for invgrp: "+invoiceGroupId,null);
 				result = getFMSUploadURL(invoiceGroupId);
 				//result.put("REPORT_NAME", reportName.trim());
+
+				commonDao.saveAPILog(methodName, "getFMSUploadURL", "after getFMSUploadURL for invgrp: "+invoiceGroupId,null);
+
 			}	
 		}
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
@@ -746,8 +756,11 @@ public class GtnController  extends ErrorHandlingController {
 	}
 
 	private Map<String, Object> getFMSUploadURL(Integer invoiceGroupId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "getPresignedURL", "before fetch preSignedURL for invoiceGroupId: "+invoiceGroupId,null);
 		try {
 			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+			commonDao.saveAPILog(methodName, "getPresignedURL", "fileRefId for invgrpid: "+invoiceGroupId+" is "+fileRefId,null);
 			if (fileRefId != null) {
 				String url = uploadAPIService.getPreSignedURLByReferenceID(fileRefId);
 				if(url == null || url.isEmpty()) {
@@ -755,8 +768,12 @@ public class GtnController  extends ErrorHandlingController {
 				}
 				Map<String, Object> result = new HashMap<String, Object>();
 				result.put("url", url);
+
+				commonDao.saveAPILog(methodName, "getPresignedURL", "after fetch preSignedURL for invoiceGroupId: "+invoiceGroupId,null);
+
 				return result;
 			} else {
+				commonDao.saveAPILog(methodName, "processInvoicePacket", "",null);
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
 						invoiceGroupId.longValue(), null, null, null, null, null, null, null, 0, 0, null, null, null, 0,
 						400, 1);
