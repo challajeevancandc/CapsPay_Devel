@@ -3264,7 +3264,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "fetchReport", "get report for invgrp: "+invoiceGroupId,null);
+		commonDao.saveAPILog(methodName, "fetchReport", "get report for invgrp: "+invoiceGroupId+" and batchNumber: "+batchNumber,null);
 		Map<String, Object> map = new HashMap<String, Object>();
 		if(reportName.equalsIgnoreCase("Pre Invoice Audit")) {
 			reportName = this.prepareReportNameByType(reportName, invoiceGroupId.toString());
@@ -3876,7 +3876,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName+ ".pdf");
 		commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after checkReportFileExistOrNot for invgrp: "+resultFile,null);
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
-			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "file exists "+resultFile,null);
+			commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "file exists for invgrp: "+invoiceGroupId+" that is "+resultFile,null);
 			map.put("REPORT_NAME", reportName);
 			return map;
 		}else {
