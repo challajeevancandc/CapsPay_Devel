@@ -15,6 +15,9 @@ import javax.naming.InitialContext;
 import javax.servlet.ServletOutputStream;
 import javax.sql.DataSource;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
@@ -38,8 +41,12 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 	@Autowired
 	Environment environment;
 
-	protected Map<String, String> buildJasperReport(ReportComboDto report, Map<String, String> params) throws JRException {
+	@Autowired
+	CommonDao commonDao;
 
+	protected Map<String, String> buildJasperReport(ReportComboDto report, Map<String, String> params) throws JRException {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"generateTcReport", "TimecardReportServiceImpl -> buildJasperReport STARTS",null);
 		String reportName = report.getReportName() + ".jasper";
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
 		String reportFileName = reportDir + reportName;
@@ -73,7 +80,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 				return results;
 			}
 			results.put("reportName", printFile);
-
+			commonDao.saveAPILog(methodName,"generateTcReport", "Setting parameters for "+printFile ,null);
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			parameters.put("SUBREPORT_DIR", reportDir);
 			// parameters.put("", reportFileName);
@@ -82,7 +89,8 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			String tcJson = params.get("tcJson");
 			String onlyFlagged = params.get("only_flagged");
 			String onlyHavingNotes = params.get("only_having_notes");
-			
+
+			commonDao.saveAPILog(methodName,"generateTcReport", "Setting Header_key for : "+printFile ,null);
 			if(params.containsKey("header_key")){
 				parameters.put("header_key", headerKey != null ? headerKey : null);
 			}
@@ -90,11 +98,10 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if(params.containsKey("batch_key")) {
 				parameters.put("batch_key", Long.valueOf(batchKey).longValue());
 			}
-
+			commonDao.saveAPILog(methodName,"generateTcReport", "Setting tcJson for : "+printFile ,null);
 			if(params.containsKey("tcJson")){
 				parameters.put("PJson", tcJson != null ? tcJson : null);
 			}
-
 			if(params.containsKey("only_flagged")) {
 				parameters.put("only_flagged", Integer.parseInt(onlyFlagged));
 			}
@@ -106,24 +113,29 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if(params.containsKey("hide_gross") && params.get("hide_gross") != null) {
 				parameters.put("hide_gross", Integer.parseInt(params.get("hide_gross")));
 			}
+			commonDao.saveAPILog(methodName,"generateTcReport", "Parameters for "+printFile +"\n "+ CommonUtil.convertObjectToStr(parameters),null);
 
 			DataSource dataSource = (DataSource) contextConnection;
 			connection = dataSource.getConnection();
 			connection.setReadOnly(true);
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			commonDao.saveAPILog(methodName,"generateTcReport", "Fill jasper report STARTED",null);
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, parameters, connection);
-
+			commonDao.saveAPILog(methodName,"generateTcReport", "Fill jasper report END",null);
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"generateTcReport", "Generating report failed due to : "+e.getMessage(),null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
+					commonDao.saveAPILog(methodName,"generateTcReport", "Exceotion while closing Connection : "+e.getMessage(),null);
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
+		commonDao.saveAPILog(methodName,"generateTcReport", "TimecardReportServiceImpl -> buildJasperReport ENDS",null);
 		return results;
 	}
 	

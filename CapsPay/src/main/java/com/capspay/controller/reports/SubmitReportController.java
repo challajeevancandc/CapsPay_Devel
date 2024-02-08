@@ -291,17 +291,17 @@ public class SubmitReportController extends ErrorHandlingController {
 	public String checkStubReportFromFMS(String checkNumber, String sscn) throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		checkNumber = escapeHtml(checkNumber);
-		commonDao.saveAPILog(methodName, "", "SubmitReportController -> checkStubReportFromFMS for check: "+checkNumber,null);
+		commonDao.saveAPILog(methodName, "getEmployeeCheck", "SubmitReportController -> checkStubReportFromFMS for check: "+checkNumber,null);
 		sscn = escapeHtml(sscn);
 		try {
-			commonDao.saveAPILog(methodName, "", "before Auth call: "+checkNumber,null);
+			commonDao.saveAPILog(methodName, "getEmployeeCheck", "before Auth call: "+checkNumber,null);
 			AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
-			commonDao.saveAPILog(methodName, "", "after Auth call: "+checkNumber,null);
+			commonDao.saveAPILog(methodName, "getEmployeeCheck", "after Auth call: "+checkNumber,null);
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
 	            	CloseableHttpClient client = HttpClients.createDefault();
-			        commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "before getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
+			        commonDao.saveAPILog(methodName, "getEmployeeCheck", "before getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
 			        HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
 				    URI uri = new URIBuilder(httpPost.getURI()).build();
 				    httpPost.setURI(uri);
@@ -318,7 +318,7 @@ public class SubmitReportController extends ErrorHandlingController {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
 					res =objectMapper.convertValue(responseData.getResult(),Object[].class);
-			        commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "after getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
+			        commonDao.saveAPILog(methodName, "getEmployeeCheck", "after getEmployeeCheckImageInfo api call for check: "+checkNumber,null);
                     if(res != null) {
 					for(Object obj:res) {
 						result.putAll((Map<String,Object>)obj);
@@ -326,6 +326,7 @@ public class SubmitReportController extends ErrorHandlingController {
 					client.close();
 					String filePath = result.get("filePath").toString();
 					if(filePath != null) {
+						commonDao.saveAPILog(methodName, "getEmployeeCheck", "filepath exists for checknumber: "+checkNumber,null);
 						return filePath;
 					}else {
 						commonDao.saveAPILog(methodName, "exception", "Unable to get the report from S3, filepath is null",null);

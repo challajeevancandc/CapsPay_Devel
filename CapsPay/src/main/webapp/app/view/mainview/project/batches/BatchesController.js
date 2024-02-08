@@ -381,7 +381,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('eCAD').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
-		} 
+		}
 		me.setShootDateField();
 		me.setFieldValues();
 	},

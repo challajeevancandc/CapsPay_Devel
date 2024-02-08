@@ -40,6 +40,8 @@ AS
                              AND Pb.is_rxd_from_client = 1
                              AND Pb.batch_status = 'Open' THEN
                           'Submitted'
+					          	   WHEN @P_Is_Client_User =1 AND pb.Batch_Status LIKE '%-ING' THEN
+						            'Submitted'
                         WHEN Ig.is_finalized IS NULL THEN
                           Pb.batch_status
                         WHEN Ig.is_finalized = 0 THEN
