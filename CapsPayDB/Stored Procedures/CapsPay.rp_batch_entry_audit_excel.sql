@@ -1,26 +1,26 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit_excel] @P_Client_Id VARCHAR(MAX),
-        @P_Project_Id VARCHAR(MAX),
-        @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-        @P_Invoice_Group_Id_From BIGINT,
-        @P_Invoice_Group_Id_To BIGINT,
-        @P_Invoice_Num_From BIGINT,
-        @P_Invoice_Num_To BIGINT,
-        @P_Batch_Id_From BIGINT ,
-        @P_Batch_Id_To BIGINT ,
-        @P_Ssn_From VARCHAR(10),
-        @P_Ssn_To VARCHAR(10),
-        @P_Invoice_Date_From DATE,
-        @P_Invoice_Date_To DATE,
-        @P_Aggregate_By VARCHAR(50),
-        @P_Eor_Id TINYINT ,
-        @P_User_Id INT ,
-        @P_Report_Id TINYINT , --1 - Batch Entry Audit, 2 - Features, 3 - BMP
-        @P_Is_Gtn_Process BIT,
-        @P_Is_Gtn BIT,
-        @P_ReportId INT
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit_excel] 
+	    @P_Client_Id							VARCHAR(MAX),
+        @P_Project_Id							VARCHAR(MAX),
+        @P_Client_Prod_Job_Num_Id				VARCHAR(MAX),
+        @P_Invoice_Group_Id_From				BIGINT,
+        @P_Invoice_Group_Id_To					BIGINT,
+        @P_Invoice_Num_From						BIGINT,
+        @P_Invoice_Num_To						BIGINT,
+        @P_Batch_Id_From						BIGINT ,
+        @P_Batch_Id_To							BIGINT,
+		@P_Invoice_Date_From					DATE,
+        @P_Invoice_Date_To						DATE,
+        @P_Ssn_From								VARCHAR(10),
+        @P_Ssn_To								VARCHAR(10),
+        @P_Aggregate_By							VARCHAR(50),
+		@P_RadioButton							VARCHAR(100),
+		@P_PrintParams							VARCHAR(20),
+		@P_Rpt_Fmt								VARCHAR(50),
+        @P_User_Id								VARCHAR(50),
+        @P_Eor_Id								VARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -34,6 +34,7 @@ BEGIN
     DECLARE @V_Errors_Count INT;
     DECLARE @Report_name VARCHAR(10);
     DECLARE @V_Delimiter VARCHAR(10) = ',';
+	DECLARE @P_Report_Id VARCHAR(10);--1 - Batch Entry Audit, 2 - Features, 3 - BMP
 
     IF @P_Report_Id IS NULL
         SET @P_Report_Id = 1;
@@ -74,15 +75,18 @@ BEGIN
     DROP TABLE IF EXISTS #beatx;
     DROP TABLE IF EXISTS #beatxgartrust;
     DROP TABLE IF EXISTS #beaagg;
-    DROP TABLE IF EXISTS #tmp_results;
     DROP TABLE IF EXISTS #tmp_client_id;
     DROP TABLE IF EXISTS #tmp_project_id;
     DROP TABLE IF EXISTS #tmp_client_prod_job_num_id;
     DROP TABLE IF EXISTS #tmp_gross_lines;
     DROP TABLE IF EXISTS #tmp_gross_occ;
     DROP TABLE IF EXISTS #tmp_total;
-    DROP TABLE IF EXISTS #tmpsubtotal;
-    DROP TABLE IF EXISTS #tmp_pre_results;
+	DROP TABLE IF EXISTS #tmp_details;
+	DROP TABLE IF EXISTS #tmp_sum_results;
+	DROP TABLE IF EXISTS #tmp_Pre_total;
+	DROP TABLE IF EXISTS #tmpsubtotal;
+	DROP TABLE IF EXISTS #tmp_pre_results;
+	DROP TABLE IF EXISTS  #tmp_result;
 
     CREATE TABLE #beakeys
     (
@@ -1421,7 +1425,7 @@ BEGIN
            #beatx.calc_rate,
            #beatx.pay_amount AS pay_amount,
            tch.Timecard_Header_Id
-    INTO #tmp_results
+    INTO #tmp_details
     FROM #beakeys
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = #beakeys.timecard_header_id
@@ -1464,8 +1468,8 @@ BEGIN
            SUM(ISNULL(pay_units, 0)) AS pay_units,
            calc_rate,
            SUM(ISNULL(pay_amount, 0)) AS pay_amount
-    INTO #tmp_pre_results
-    FROM #tmp_results
+    INTO #tmp_sum_results
+    FROM #tmp_details
     GROUP BY Proj_Name,
              batches,
              ideor_employee,
@@ -1490,10 +1494,10 @@ BEGIN
     SELECT rownum,
            SUM(pay_amount) AS subtotal
     INTO #tmpsubtotal
-    FROM #tmp_pre_results
+    FROM #tmp_sum_results
     GROUP BY rownum;
    
-    CREATE TABLE #tmp_total
+    CREATE TABLE #tmp_Pre_total
     (
         rownum INT,
         Proj_Name VARCHAR(45),
@@ -1516,7 +1520,7 @@ BEGIN
 		[subtotals] VARCHAR(50) 
     );
 	--ALTER TABLE #tmp_total ALTER COLUMN subtotals ADD HIDDEN;
-    INSERT INTO #tmp_total
+    INSERT INTO #tmp_Pre_total
     SELECT t1.rownum,
            Proj_Name,
            Eor_Last_Name,
@@ -1536,7 +1540,7 @@ BEGIN
            CONVERT(VARCHAR, calc_rate) AS pay_rate,
            pay_amount AS wages,
 		   '' 
-    FROM #tmp_pre_results t1;
+    FROM #tmp_sum_results t1;
     --ORDER BY t1.rownum;
     INSERT INTO #tmp_total
     SELECT rownum,
@@ -1560,40 +1564,155 @@ BEGIN
 		   'Subtotal'
     FROM #tmpsubtotal
     ORDER BY rownum ASC;
+	DROP TABLE IF EXISTS  #tmp_result
 
-    SELECT 
-    Proj_Name AS 'Project Name',
-    Eor_Last_Name AS 'Last Name',
-    Eor_First_Name AS 'First Name',
-    SUBSTRING(SSN,8,4) AS 'SSN' ,
-    batches AS 'Batch Num',
-    work_state AS 'Work ',
-    zip AS 'ZIP',
-    occ_description AS 'Title',
-    cost_code AS 'Cost Code',
-    cost_code AS 'Cost Code Description',
-    work_start_date AS 'Work Start Date',
-    work_end_date AS 'Work End Date',
-    payment_type AS 'Pay Type Descrip',
-    units AS 'Units',
-    pay_rate AS 'Pay Rate',
-    wages AS 'Wages',
-	subtotals AS " "
+	CREATE TABLE #tmp_result
+	(RECORDNUM INT,
+	rownum INT,
+        Proj_Name VARCHAR(45),
+        Eor_Last_Name VARCHAR(50),
+        Eor_First_Name VARCHAR(50),
+		SSN VARCHAR(20),
+        batches VARCHAR(15),
+        work_state VARCHAR(100),
+        zip VARCHAR(10),
+        occ_description VARCHAR(255),
+        cost_code VARCHAR(50),
+        work_start_date VARCHAR(50),
+        work_end_date VARCHAR(50),
+        payment_type VARCHAR(50),
+        units VARCHAR(25),
+        pay_rate VARCHAR(25),
+        wages VARCHAR(100),
+		[subtotals] VARCHAR(50) 
+	)
+	INSERT INTO #tmp_result
+	SELECT DENSE_RANK()OVER( ORDER BY rownum,subtotals ) AS RECORDNUM,
+	rownum,
+    Proj_Name ,
+    Eor_Last_Name ,
+    Eor_First_Name ,
+     SSN  ,
+    batches ,
+    work_state ,
+    zip ,
+    occ_description ,
+    cost_code ,
+    work_start_date ,
+    work_end_date ,
+    payment_type ,
+    units ,
+    pay_rate,
+    wages ,
+	subtotals 	
     FROM #tmp_total
-    ORDER BY rownum,subtotals;
+	ORDER BY RECORDNUM
+
+	DROP TABLE IF EXISTS #tExport;
+      CREATE TABLE #tExport
+      (
+          rec_id BIGINT IDENTITY NOT NULL,
+          record_order INT,
+          data_record VARCHAR(MAX),
+          PRIMARY KEY (rec_id)
+      );
+      INSERT #tExport
+      SELECT 1 AS Record_order,
+             CONCAT(
+                       'Project Name',
+                       @V_Delimiter,
+                       'Last Name',
+                       @V_Delimiter,
+                       'First Name',
+                       @V_Delimiter,
+                       'SSN',
+                       @V_Delimiter,
+                       'Batch Num',
+                       @V_Delimiter,
+                       'Work Loc',
+                       @V_Delimiter,
+                       'Work ZIP',
+                       @V_Delimiter,
+                       'Title',
+                       @V_Delimiter,
+                       'Cost Code',
+                       @V_Delimiter,
+                       'Work Start Date',
+                       @V_Delimiter,
+                       'Work End Dates',
+                       @V_Delimiter,
+                       'Pay Type Description',
+                       @V_Delimiter,
+                       'Units',
+                       @V_Delimiter,
+                       'Pay rate',
+                       @V_Delimiter,
+                       'Wages',
+                       @V_Delimiter,
+                       ' '
+                   );
+      
+      
+      INSERT #tExport
+      SELECT 2 AS Record_order,
+             CONCAT(
+                       REPLACE(Proj_Name, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(Eor_Last_Name, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(Eor_First_Name, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(SSN, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(batches, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(work_state, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(zip, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(occ_description, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(cost_code, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(work_start_date, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(work_end_date, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(payment_type, ',', ' '),
+                       @V_Delimiter,
+                       units,
+                       @V_Delimiter,
+                       pay_rate,
+                       @V_Delimiter,
+                       wages,
+                       @V_Delimiter,
+                       subtotals
+                   )
+      FROM #tmp_result
+      ORDER BY RECORDNUM;
+      SELECT data_record
+      FROM #tExport
+      ORDER BY record_order,
+               rec_id;
+	  
+
 
       DROP TABLE IF EXISTS #beakeys;
       DROP TABLE IF EXISTS #beatx;
       DROP TABLE IF EXISTS #beatxgartrust;
       DROP TABLE IF EXISTS #beaagg;
       DROP TABLE IF EXISTS #tmp_results;
-      DROP TABLE IF EXISTS #tmp_client_id
-      DROP TABLE IF EXISTS #tmp_project_id
-      DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
-      DROP TABLE IF EXISTS #tmp_gross_lines
-      DROP TABLE IF EXISTS #tmp_gross_occ
-	  DROP TABLE IF EXISTS #tmp_total;
+      DROP TABLE IF EXISTS #tmp_client_id;
+      DROP TABLE IF EXISTS #tmp_project_id;
+      DROP TABLE IF EXISTS #tmp_client_prod_job_num_id;
+      DROP TABLE IF EXISTS #tmp_gross_lines;
+      DROP TABLE IF EXISTS #tmp_gross_occ;
+	  DROP TABLE IF EXISTS #tmp_details;
+	  DROP TABLE IF EXISTS #tmp_sum_results;
+	  DROP TABLE IF EXISTS #tmp_Pre_total;
 	  DROP TABLE IF EXISTS #tmpsubtotal;
 	  DROP TABLE IF EXISTS #tmp_pre_results;
+	  DROP TABLE IF EXISTS  #tmp_result;
+	  
 END;
 GO
