@@ -5894,17 +5894,4 @@ try {
 		}
 		return responseParams;
 	}
-	
-	@RequestMapping(value = "/externalController/deleteFileFromServer", method = RequestMethod.GET, headers = "Accept=application/json")
-	public String deleteFileFromServer(String fileName) {
-		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-				fileName + ".pdf");
-		if(resultFile.exists()) {
-			resultFile.delete();	
-			return "File Deleted Successfully";
-		}else {
-			return "File does not exist";
-		}
-		
-	}
 }
