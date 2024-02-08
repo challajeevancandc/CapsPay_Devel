@@ -788,7 +788,7 @@ public class GtnController  extends ErrorHandlingController {
 				commonDao.saveAPILog(methodName, "getPresignedURL", "after fetch preSignedURL for invoiceGroupId: "+invoiceGroupId,null);
 				return result;
 			} else {
-				commonDao.saveAPILog(methodName, "processInvoicePacket", "",null);
+				commonDao.saveAPILog(methodName, "getPresignedURL", "fileRefId is null for invoiceGroupId: "+invoiceGroupId,null);
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
 						invoiceGroupId.longValue(), null, null, null, null, null, null, null, 0, 0, null, null, null, 0,
 						400, 1);
@@ -807,7 +807,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return null;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "exception", "Exception in Class :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
 			return null;
 		}
 	}
