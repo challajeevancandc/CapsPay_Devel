@@ -306,19 +306,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				'batchStatus' : searchBatchStatus,
 				'clientUser' : clientUser
 			});
-			batchStore.load(function (records, operation, success) {
-				if (success) {
-					if (Helper.isClientUser()) {
-						records.forEach(function (record) {
-							var batchStatus = record.get('batchStatus');
-							if (batchStatus && batchStatus.trim() !== '') {
-								batchStatus = batchStatus.endsWith("-ING") ? "Submitted" : batchStatus;
-								record.set('batchStatus', batchStatus);
-							}
-						});
-					}
-				}
-			});
+			batchStore.load();
 		}
 
 		// to load project location combo
