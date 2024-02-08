@@ -328,7 +328,9 @@ public class UploadAPIService {
 	}
 
 	public String getPreSignedURLByReferenceID(String referenceId) throws Exception {
-		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method STARTS");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method STARTS filerefid: "+referenceId,null);
+
 		ResponseVO responseVO = checkTenantExist();
 		if(responseVO == null) {
 			throw new AuthenticationException();
@@ -339,7 +341,9 @@ public class UploadAPIService {
 			e1.printStackTrace();
 		}
 		//LOGGER.debug("Tenant exist in FMS ");
+		commonDao.saveAPILog(methodName, "invp/chkstub", "Auth call starts for filereid: "+referenceId,null);
 		AuthResponse authResponse = commonController.fmsAuthentication("getPreSignedURLByReferenceID");
+		commonDao.saveAPILog(methodName, "invp/chkstub", "Auth call ends for filerefid: "+referenceId,null);
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -354,10 +358,13 @@ public class UploadAPIService {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
 			//LOGGER.debug(FileReferenceVO.getSuccess() + "");
-			commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method STARTS");
+			commonDao.saveAPILog(methodName, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method ends filerefid: "+referenceId,null);
+
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
 			commonDao.saveScheduleJobLog(null, "invp/chkstub", e.getMessage());
+			commonDao.saveAPILog(methodName, "exception", "error due to "+e.getMessage(),null);
+
 			//System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
