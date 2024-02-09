@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---------CapsPay.usp_process_payroll_validation_timecards 40365,1478113,null
+--------CapsPay.usp_process_payroll_validation_timecards 40434,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 57056,
-   --     @P_Batch_Id BIGINT = 1478113,
-     --   @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 40434,
+--        @P_Batch_Id BIGINT = 1478113,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1258,14 +1258,15 @@ BEGIN
                   ISNULL(unPaidTravelHoursFrom, 0) != 0
                   OR ISNULL(unPaidTravelHoursTo, 0) != 0
               )
-              AND tc.Statuscode != 'WORK'
               AND ISNULL(tc.timeIn, 0) = 0
               AND ISNULL(tc.timeOut, 0) = 0
               AND ISNULL(tc.meal1TimeIn, 0) = 0
               AND ISNULL(tc.meal1TimeOut, 0) = 0
               AND ISNULL(tc.meal2TimeIn, 0) = 0
               AND ISNULL(tc.meal2TimeOut, 0) = 0
-              AND ISNULL(tc.travelHours, 0) = 0;
+              AND ISNULL(tc.travelHours, 0) = 0
+			  AND EXISTS ( SELECT DISTINCT Statuscode FROM #checkworkStatus
+			  WHERE Statuscode = 'WORK')
               
         UPDATE tc
         SET isValidationFailed = 1,
