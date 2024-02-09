@@ -3131,9 +3131,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			//	More than one contract found; check for hire location
 			tch.setIsRequiredHireLocation(1);
 			if (tch.getHireLocationId() == null || tch.getHireLocationId() == 0) {
+				StringBuilder ids = new StringBuilder();
 				// Throw error message as hire location is required.
 				tch.setIsSucces(0);
 				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided."));
+				for (int i = 0; i < contractIds.size(); i++) {
+					ids.append(i == 0 ? contractIds.get(i) : ", " + contractIds.get(i));
+				}
+				contractHireLocationList = contractHireLocationDao.getContractHireLocationsByContractIds(ids.toString());
+				for(ContractHireLocationDto contractHireLocation: contractHireLocationList){
+					HireLocationComboDto hireLocation = new HireLocationComboDto();
+					hireLocation.setHireLocationId(contractHireLocation.getHireLocationId());
+					hireLocation.setHireLocationName(contractHireLocation.getHireLocationName());
+					hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
+					hireLocationList.add(hireLocation);
+				}
+				crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
+
 				return crewTimeCardHtgDetails;
 			}
 			params.put("hireLocationId", tch.getHireLocationId());
@@ -3181,21 +3195,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (contractInfoList.size() > 1 && tch.getProjectEmployeeId() != null && tch.getProjectEmployeeId() > 0) {
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
-		} else {
-			crewTimeCardHtgDetails = contractInfoList.get(0);
-			contractHireLocationList = contractHireLocationDao.getContractHireLocationsList((Integer) params.get("contractId"),0,tch.getUpdateUser());
-			for(ContractHireLocationDto contractHireLocation: contractHireLocationList){
-				HireLocationComboDto hireLocation = new HireLocationComboDto();
-				hireLocation.setHireLocationId(contractHireLocation.getHireLocationId());
-				hireLocation.setHireLocationName(contractHireLocation.getHireLocationName());
-				hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
-				hireLocationList.add(hireLocation);
-			}
-			crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
 		}
 		return crewTimeCardHtgDetails;
 	}
-
-
 
 }

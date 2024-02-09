@@ -5472,10 +5472,15 @@ public class ExternalController extends ErrorHandlingController {
 				throw new Exception(tch.getMessageList().get(0).getMessage());
 			}
 			response.put("isSuccess", 1);
+			response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation()));
 			response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
 			response.put("message","Contract And Schedule Information retrievd successfully" );
 
 		} catch (Exception e) {
+			if (CommonUtil.nullCheck(tch.getIsRequiredHireLocation())==1){
+				response.put("isHireLocationRequired", 1);
+				response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+			}
 			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
