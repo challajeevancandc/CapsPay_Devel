@@ -5413,12 +5413,16 @@ public class ExternalController extends ErrorHandlingController {
 		String source = null;
 		Integer updateUser = null;
 		String contractType = null;
+		Integer hireLocationId = null;
 		String clientType = null;
 		Integer unionLocalId = null;
 		String workStartDate = null;
 
 		if (errorMessage == null) {
 			try {
+				if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.hireLocationId.toString())!=null){
+					hireLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.hireLocationId.toString());
+				}
 				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
 				projectLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectLocationId.toString());
 				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
@@ -5466,6 +5470,7 @@ public class ExternalController extends ErrorHandlingController {
 			tch.setUnionLocalId(unionLocalId);
 			tch.setWorkStartDate(workStartDate);
 			tch.setUpdateUser(updateUser);
+			tch.setHireLocationId(hireLocationId);
 
 			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
 			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
@@ -5474,14 +5479,23 @@ public class ExternalController extends ErrorHandlingController {
 			response.put("isSuccess", 1);
 			response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation()));
 			response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+			response.put("hireLocationList",null);
 			response.put("message","Contract And Schedule Information retrievd successfully" );
-
 		} catch (Exception e) {
 			if (CommonUtil.nullCheck(tch.getIsRequiredHireLocation())==1){
+				List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
+				response.put("isSuccess", 0);
 				response.put("isHireLocationRequired", 1);
-				response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+				response.put("contractAndScheduleInformation",null);
+				crewTimeCardHtgDetails.getHireLocationList().stream().forEach(o ->{
+					Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
+					responseHireLocation.put("hireLocationId", o.getHireLocationId());
+					responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
+					responseHireLocation.put("hireLocationName", o.getHireLocationName());
+					responseHireLocations.add(responseHireLocation);
+				});
+				response.put("hireLocationList",responseHireLocations);
 			}
-			response.put("isSuccess", 0);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
