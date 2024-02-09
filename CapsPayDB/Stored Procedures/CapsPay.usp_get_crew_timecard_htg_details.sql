@@ -15,12 +15,7 @@ BEGIN
 
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'ST' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS [hours],
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -43,23 +38,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
               AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '1.5G' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -82,23 +67,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '1.5X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -121,23 +96,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '2X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -159,23 +124,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '2.5X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -197,23 +152,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '3X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -235,23 +180,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '4X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -273,23 +208,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '5X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -311,23 +236,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                '6X' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -349,23 +264,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'TURN-AROUND' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -387,23 +292,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'TRAVEL' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -425,23 +320,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'OTHER' AS htgPayCode,
                SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
                SUM(ISNULL(tcg.G_Gross, 0)) AS gross
@@ -470,23 +355,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'MP1' AS htgPayCode,
                ISNULL(SUM(tcg.G_Mp1units), 0) AS Hours,
                --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
@@ -509,23 +384,13 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         UNION ALL
         SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
                tcg.Work_Start_Date AS workStartDate,
-               CASE
-                   WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                       ''
-                   ELSE
-                       ISNULL(sch.Occ_Code, '')
-               END AS occCode,
+               ISNULL(sch.Occ_Code, '') AS occCode,
                'MP2' AS htgPayCode,
                ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
                --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
@@ -548,12 +413,7 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY CASE
-                     WHEN tcd.Occupation_Id = tch.Occupation_Id THEN
-                         ''
-                     ELSE
-                         ISNULL(sch.Occ_Code, '')
-                 END,
+        GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
         ORDER BY timecardHeaderId,
