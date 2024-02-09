@@ -103,7 +103,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		try {
 			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
 				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
-					projectEmployeeService.createOrUpdateTimeCardFromProjEmploee(projectEmployeeDto);
+					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
 				}
 			} else if (projectEmployeeDtoList.size() == 1) {
 				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
