@@ -27,25 +27,15 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     --  variables
-    DECLARE @V_Cliprod_Count INT;
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @V_Print_Params VARCHAR(MAX);
     DECLARE @V_Batch_Count INT;
-    DECLARE @V_Errors_Count INT;
     DECLARE @Report_name VARCHAR(10);
     DECLARE @V_Delimiter VARCHAR(10) = ',';
 	DECLARE @P_Report_Id VARCHAR(10);--1 - Batch Entry Audit, 2 - Features, 3 - BMP
 
     IF @P_Report_Id IS NULL
         SET @P_Report_Id = 1;
-
-
-
-    IF OBJECT_ID('tempdb..#tmp_cba') IS NOT NULL
-        SET @Report_name =
-    (
-        SELECT * FROM #tmp_cba
-    )   ;
 
     -- Changes made as per Ticket# 1834
     SET @V_Batch_Count =
@@ -90,7 +80,7 @@ BEGIN
 
     CREATE TABLE #beakeys
     (
-        tracking_key_set_id SMALLINT,
+		cost_group_id INT,
         project_employee_id INT,
         eor_employee_id INT,
         batch_id BIGINT,
@@ -145,6 +135,10 @@ BEGIN
             DEFAULT NULL,
         cost_code VARCHAR(50)
             DEFAULT '' NOT NULL,
+		cost_code_hdr VARCHAR(250)
+            DEFAULT '' NOT NULL,
+		Cost_Group_Id INT
+			 DEFAULT '' NOT NULL,
         payment_type VARCHAR(100)
             DEFAULT NULL,
         pay_units DECIMAL(31, 2)
@@ -358,7 +352,7 @@ BEGIN
 
     INSERT INTO #beakeys
     (
-        tracking_key_set_id,
+		cost_group_id,
         project_employee_id,
         eor_employee_id,
         batch_id,
@@ -370,7 +364,7 @@ BEGIN
         timecard_type
     )
     SELECT DISTINCT
-           ISNULL(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS Tracking_key_set_id,
+		    ISNULL(proj.Cost_Group_Id,cl.Cost_Group_Id) AS cost_group_id,
            tch.Project_Employee_Id,
            cl_emp.Eor_Employee_Id,
            pb.Batch_Id,
@@ -791,6 +785,9 @@ BEGIN
         work_start_date,
         work_end_date,
         cost_code,
+		cost_code_hdr,
+		Cost_Group_Id,
+		tk1_val,
         payment_type,
         pay_units,
         calc_rate,
@@ -804,6 +801,9 @@ BEGIN
            Tcg.Work_Start_Date AS Work_start_date,
            Tcg.Work_End_Date AS Work_end_date,
            COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, '') AS Cost_code,
+		   '' AS Cost_code_hdr,
+		   '' AS Cost_Group_Id,
+		   Tcg.Tk1_Val,
            IIF(
                @P_Report_Id IN ( 2, 3 )
                AND #beakeys.timecard_type = 'HRC',
@@ -822,9 +822,6 @@ BEGIN
         LEFT JOIN CapsPay.Hg_Schedule_Occupation Sched_occ
             ON Tcg.Schedule_Occupation_Id = Sched_occ.Schedule_Occupation_Id
                AND Sched_occ.Is_Deleted = 0
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set Tks
-            ON #beakeys.tracking_key_set_id = Tks.Tracking_Key_Set_Id
-               AND Tks.Is_Deleted = 0
         LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num Cpjn
             ON Tcg.Client_Prod_Job_Num_Id = Cpjn.Client_Prod_Job_Num_Id
                AND Cpjn.Is_Deleted = 0
@@ -845,7 +842,7 @@ BEGIN
              COALESCE(Sched_occ.[Description], ''),
              Tcg.Work_Start_Date,
              Tcg.Work_End_Date,
-             ISNULL(Tks.Tk1_Name, ''),
+			 Tcg.Tk1_Val,
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
              IIF(
                  @P_Report_Id IN ( 2, 3 )
@@ -853,6 +850,21 @@ BEGIN
                  Pt.Pay_Type,
                  COALESCE(Tcg.Pay_Type_Code, Pt.Pay_Type)),
              Tcg.calc_rate;
+
+			 
+			UPDATE bkt
+			SET bkt.Cost_code_hdr=cdg.Description 
+			FROM #beatx bkt
+		 JOIN CapsPay.Cc_Cost_Group ccg
+			ON ccg.Cost_Group_Id = bkt.cost_group_id 
+				AND ccg.Is_Deleted=0
+		 JOIN CapsPay.Cc_Cost_Group_Detail cdg 
+			ON cdg.Cost_Group_Id = ccg.Cost_Group_Id  
+				AND cdg.Is_Deleted=0
+		INNER JOIN CapsPay.Cc_Cost_Code cc 
+			ON cc.Tk1_Val = bkt.Tk1_Val  AND cc.Cost_Code_Id = cdg.Cost_Code_Id
+				AND cc.Is_Deleted=0
+
 
     --  ----------------------
     --  transactions: deductions
@@ -1420,6 +1432,7 @@ BEGIN
                ELSE
                    #beatx.cost_code
            END AS cost_code,
+		   cost_code_hdr,
            #beatx.payment_type,
            #beatx.pay_units AS pay_units,
            #beatx.calc_rate,
@@ -1458,6 +1471,7 @@ BEGIN
            SSN_masked,
            employee_number,
            corp_name,
+		   cost_code_hdr,
            CONVERT( DATE,work_start_date) AS work_start_date,
            CONVERT(DATE,work_end_date) AS work_end_date,
            work_state,
@@ -1479,6 +1493,7 @@ BEGIN
              SSN_masked,
              employee_number,
              corp_name,
+			 cost_code_hdr,
              work_start_date,
              work_end_date,
              work_state,
@@ -1510,7 +1525,7 @@ BEGIN
         zip VARCHAR(10),
         occ_description VARCHAR(255),
         cost_code VARCHAR(50),
-        cost_code_hdr VARCHAR(15),
+        cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
         work_end_date VARCHAR(50),
         payment_type VARCHAR(50),
@@ -1519,7 +1534,6 @@ BEGIN
         wages VARCHAR(100),
 		[subtotals] VARCHAR(50) 
     );
-	--ALTER TABLE #tmp_total ALTER COLUMN subtotals ADD HIDDEN;
     INSERT INTO #tmp_Pre_total
     SELECT t1.rownum,
            Proj_Name,
@@ -1532,7 +1546,7 @@ BEGIN
            zip,
            occ_description,
            cost_code,
-           cost_code,
+           t1.cost_code_hdr,
            CONVERT(VARCHAR,work_start_date),
            CONVERT(varchar,work_end_date),
            payment_type,
@@ -1542,7 +1556,8 @@ BEGIN
 		   '' 
     FROM #tmp_sum_results t1;
     --ORDER BY t1.rownum;
-    INSERT INTO #tmp_total
+
+    INSERT INTO #tmp_Pre_total
     SELECT rownum,
            '' AS Proj_Name,
            '' AS Eor_Last_Name,
@@ -1554,7 +1569,7 @@ BEGIN
            '' AS zip,
            '' AS occ_description,
            '' AS cost_code,
-           '' AS cost_code,
+           '' AS cost_code_hdr,
            '' AS work_start_date,
            '' AS work_end_date,
            '' AS payment_type,
@@ -1565,7 +1580,7 @@ BEGIN
     FROM #tmpsubtotal
     ORDER BY rownum ASC;
 	DROP TABLE IF EXISTS  #tmp_result
-
+	
 	CREATE TABLE #tmp_result
 	(RECORDNUM INT,
 	rownum INT,
@@ -1578,6 +1593,7 @@ BEGIN
         zip VARCHAR(10),
         occ_description VARCHAR(255),
         cost_code VARCHAR(50),
+		cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
         work_end_date VARCHAR(50),
         payment_type VARCHAR(50),
@@ -1598,6 +1614,7 @@ BEGIN
     zip ,
     occ_description ,
     cost_code ,
+	cost_code_hdr,
     work_start_date ,
     work_end_date ,
     payment_type ,
@@ -1605,8 +1622,9 @@ BEGIN
     pay_rate,
     wages ,
 	subtotals 	
-    FROM #tmp_total
+    FROM #tmp_Pre_total
 	ORDER BY RECORDNUM
+	
 
 	DROP TABLE IF EXISTS #tExport;
       CREATE TABLE #tExport
@@ -1636,6 +1654,8 @@ BEGIN
                        'Title',
                        @V_Delimiter,
                        'Cost Code',
+					   @V_Delimiter,
+                       'Cost Code Description',
                        @V_Delimiter,
                        'Work Start Date',
                        @V_Delimiter,
@@ -1673,6 +1693,8 @@ BEGIN
                        REPLACE(occ_description, ',', ' '),
                        @V_Delimiter,
                        REPLACE(cost_code, ',', ' '),
+					   @V_Delimiter,
+                       REPLACE(cost_code_hdr, ',', ' '),
                        @V_Delimiter,
                        REPLACE(work_start_date, ',', ' '),
                        @V_Delimiter,
@@ -1713,6 +1735,7 @@ BEGIN
 	  DROP TABLE IF EXISTS #tmpsubtotal;
 	  DROP TABLE IF EXISTS #tmp_pre_results;
 	  DROP TABLE IF EXISTS  #tmp_result;
+	  
 	  
 END;
 GO
