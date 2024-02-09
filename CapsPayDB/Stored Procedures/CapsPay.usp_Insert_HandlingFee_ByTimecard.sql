@@ -230,7 +230,9 @@ BEGIN
                Tax.Updated_By,
                Tax.Temp_Id,
                Tax.Is_Tax_Relief,
-               PTNS.Tax_Non_Symmetry_Id
+               PTNS.Tax_Non_Symmetry_Id,
+			   tch.Batch_Id,
+			   loc.Location_Id
         INTO #handling_fee_Keys
         FROM CapsPay.Ps_Pay_Sheet ps
             JOIN CapsPay.Tc_Timecard_Header tch
@@ -242,6 +244,9 @@ BEGIN
             JOIN CapsPay.Pr_Tax_Non_Symmetry PTNS
                 ON Tax.Tax_Type_Id = PTNS.Tax_Type_Id
                    AND PTNS.Is_Deleted = 0
+			JOIN CapsPay.Pr_Tax_Non_Symmetry_Location loc
+				ON loc.Tax_Non_Symmetry_Id = PTNS.Tax_Non_Symmetry_Id 
+					AND loc.Is_Deleted=0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
                 ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcha.Is_Deleted = 0
@@ -264,7 +269,8 @@ BEGIN
                ps.Invoice_Group_Id,
                Tax.Work_Date,
                SUM(ISNULL(Tax.Amount, 0)) AS amount,
-               SUM(ISNULL(Tax.Amount_Billed_On, 0)) AS billed_on
+               SUM(ISNULL(Tax.Amount_Billed_On, 0)) AS billed_on,
+			   tch.Batch_Id
         INTO #HandlingFees
         FROM CapsPay.Ps_Pay_Sheet ps
             JOIN CapsPay.Tc_Timecard_Header tch
@@ -302,7 +308,7 @@ BEGIN
                tcg.Work_Start_Date,
                tcg.Location_Id,
                hfk.Tax_Type_Id,
-               nsf.Tax_Rate,
+               nonsym.Tax_Rate,
                tcg.G_Gross AS gross,
                tcg.Schedule_Occupation_Id,
                hf.Invoice_Group_Id,
@@ -317,13 +323,15 @@ BEGIN
 			   tcg.Tk7_Val,
 			   tcg.Tk8_Val,
 			   tcg.Tk9_Val,
-			   tcg.Tk10_Val
+			   tcg.Tk10_Val,
+			   hf.Batch_Id
         INTO #calculatedAmount
-        FROM
+       FROM
         (
             SELECT DISTINCT
                    Timecard_Header_Id,
-                   Tax_Type_Id
+                   Tax_Type_Id,
+				   Location_Id
             FROM #handling_fee_Keys
         ) hfk
             JOIN
@@ -350,7 +358,7 @@ BEGIN
 			           AND tcg.Is_Deleted = 0
 				 JOIN CapsPay.Ps_Pay_Sheet ps
 				  ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted=0
-			WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id
+			WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id   
 			      AND tch.Is_Deleted = 0
 			      AND tcg.Is_Taxable = 1 
 			GROUP BY tcg.Timecard_Header_Id,
@@ -370,19 +378,25 @@ BEGIN
 				     tcg.Tk10_Val
             ) tcg
                 ON tcg.Timecard_Header_Id = hfk.Timecard_Header_Id
-            JOIN #nonsymlistcalconhf  nsf
-			ON nsf.Location_Id = tcg.Location_Id
-			AND nsf.Tax_Type_Id = hfk.Tax_Type_Id
+					AND tcg.Location_Id = hfk.Location_Id
+            JOIN CapsPay.Pr_Tax_Non_Symmetry nonsym
+                ON nonsym.Tax_Type_Id = hfk.Tax_Type_Id
+                   AND nonsym.Is_Deleted = 0
+                   AND nonsym.Is_Active = 1
+            JOIN CapsPay.Pr_Tax_Non_Symmetry_Location nonsymloc
+                ON nonsymloc.Tax_Non_Symmetry_Id = nonsym.Tax_Non_Symmetry_Id
+                   AND nonsymloc.Is_Deleted = 0
+                   AND tcg.Location_Id = nonsymloc.Location_Id
             JOIN #HandlingFees hf
                 ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
                    AND tcg.Work_Start_Date = hf.Work_Date;
 
         DROP TABLE IF EXISTS #fee_rate;
-        SELECT Invoice_Group_Id,
+        SELECT Invoice_Group_Id,Batch_Id,
                ROUND((SUM(ISNULL(amount, 0)) / SUM(ISNULL(billed_on, 0)) * 100), 2) AS rate
         INTO #fee_rate
         FROM #HandlingFees
-        GROUP BY Invoice_Group_Id;
+        GROUP BY Invoice_Group_Id,Batch_Id;
 
 
         UPDATE calcamt
@@ -393,7 +407,8 @@ BEGIN
                                           )
         FROM #calculatedAmount calcamt
             JOIN #fee_rate fee
-                ON fee.Invoice_Group_Id = calcamt.Invoice_Group_Id;
+                ON fee.Invoice_Group_Id = calcamt.Invoice_Group_Id
+				AND fee.Batch_Id = calcamt.Batch_Id;
 
 
         UPDATE calcamt
@@ -461,7 +476,7 @@ BEGIN
                hfk.Country,
                hfk.State,
                hfk.Client_Prod_Job_Num_Id,
-               hfk.Tk1_Val_Fringe,
+               tcg.Tk1_Val AS Tk1_Val_Fringe,
                TCG.Tk1_Val,
                TCG.Tk2_Val,
                TCG.Tk3_Val,
