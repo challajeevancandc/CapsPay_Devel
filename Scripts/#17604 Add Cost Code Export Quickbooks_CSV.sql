@@ -3,6 +3,31 @@ DECLARE @Report_Id BigInt;
 ----TKT 17604: QUICKBOOKS 8 CSV format only
 --
 -- Deployment script:  copy parameters and options used in QUICKBOOKS 7
+select * from CapsPay.Ax_Disk_Format WHERE Disk_Format like 'QUICKBOOKS%' AND Is_Deleted = 0
+select * from capspay.rp_report where report_name like '%Quickbooks%' AND Is_Deleted = 0
+
+
+IF EXISTS(SELECT 1 FROM CapsPay.Ax_Disk_Format WHERE Disk_Format = 'QUICKBOOKS_CSV' AND Is_Deleted = 0)
+	BEGIN
+		PRINT 'Not adding: QUICKBOOKS_CSV already exists in Ax_Disk_Format';
+	END
+ELSE
+	BEGIN
+		INSERT INTO [CapsPay].[Ax_Disk_Format]
+				   ([Disk_Format]
+				   ,[Is_Deleted]
+				   ,[Update_Count]
+				   ,[Updated_On]
+				   ,[Updated_By]
+				   ,[Am_Customer_Num])
+			 VALUES
+				   ('QUICKBOOKS_CSV'
+				   ,0
+				   ,0
+				   ,getdate()
+				   ,47069
+				   ,'');
+	END
 
 IF EXISTS(select * from capspay.rp_report where report_name = 'Cost Code Export (Quickbooks_CSV)' AND Is_Deleted = 0)
 BEGIN
