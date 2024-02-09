@@ -33,7 +33,7 @@ public enum ParamsEnum {
 		projectId, unionId, projectLocationId, updateUser, source;
 	}
 	public enum getContractAndScheduleInformationParams {
-		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
+		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source, hireLocationId;
 	}
 
 	public enum getReportsParams {
