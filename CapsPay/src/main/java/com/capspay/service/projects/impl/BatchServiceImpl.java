@@ -480,8 +480,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		String batchStatus = null;
 		batchStatus = batchDao.getBatchStatus(batchId);
-		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found"
-				: !"Open".equalsIgnoreCase(batchStatus) ? "Batch is not in Open status" : batchStatus;
+		return "".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) ? "Batch not found" : batchStatus;
 	}
 	
 	@Override

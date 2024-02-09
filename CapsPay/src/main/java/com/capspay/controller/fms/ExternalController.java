@@ -2892,29 +2892,29 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, Integer contractTypeId, Integer isExternalUser) throws Exception {
-        Map<String, Object> response = new LinkedHashMap<String, Object>();
-        try {
-            if (CommonUtil.nullCheck(clientId) == 0)
-                throw CommonUtil.invalidParams;
-            List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
-            isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
-            locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, contractTypeId, isExternalUser);
-            if (locationComboDtoList.isEmpty()) {
-                throw new Exception("No Project Work Location found.");
-            }
-            response.put("isSuccess", 1);
-            response.put("projectWorkLocationList", locationComboDtoList);
-            response.put("message", "Project Work Location List retrieved successfully.");
-        } catch (Exception e) {
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }
-        return response;
-    }
+		 Map<String, Object> response = new LinkedHashMap<String, Object>();
+		try {
+			if(CommonUtil.nullCheck(clientId) == 0)
+				throw CommonUtil.invalidParams;
+			List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+			isExternalUser = CommonUtil.nullCheck(isExternalUser) == 0 ? 0 : 1;
+			locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId,contractTypeId, isExternalUser);
+			if(locationComboDtoList.isEmpty()){
+				throw new Exception("No Project Work Location found.");
+			}
+			response.put("isSuccess", 1);
+			response.put("projectWorkLocationList", locationComboDtoList);
+			response.put("message", "Project Work Location List retrieved successfully.");
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 
-    @RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody ProjectCoordinatorDataDto projectUserList) throws Exception {
+	@RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json" )
+	public @ResponseBody
+	List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody ProjectCoordinatorDataDto projectUserList) throws Exception {
 
         List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
         ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
@@ -4097,104 +4097,103 @@ public class ExternalController extends ErrorHandlingController {
         return results;
     }
 
-    @RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
-        DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
-        String errorMessage = null;
-        DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
-        Set<String> vals = deleteTimecards.keySet();
-        for (String val : vals) {
-            Boolean match = false;
-            for (DeleteTimecardsParams valEnum : valEnums) {
-                if (valEnum.toString().equals(val)) {
-                    match = true;
-                    break;
-                }
-            }
-            if (!match) {
-                errorMessage = "Incorrect Parameter entered";
-                break;
-            }
-        }
+   @RequestMapping(value = "/fmsController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody DeleteTimecardResponseDto deleteTimecards(@RequestBody Map<String, Object> deleteTimecards) throws Exception {
+			DeleteTimecardResponseDto deleteTimecardResponse = new DeleteTimecardResponseDto();
+			String errorMessage = null;
+			DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
+			Set<String> vals =  deleteTimecards.keySet();
+			for (String val : vals) {
+				Boolean match = false;
+				for (DeleteTimecardsParams valEnum : valEnums) {
+					if (valEnum.toString().equals(val)) {
+						match = true;
+						break;
+					}
+				}
+				if (!match){
+					errorMessage = "Incorrect Parameter entered";
+					break;
+				}
+			}
 
-        StringBuilder timecards = new StringBuilder();
-        StringBuilder msg = new StringBuilder();
-        PayrollInput payrollInput = new PayrollInput();
-        ObjectMapper mapper = new ObjectMapper();
-        String batchStatus = null;
-        List<Long> timecardHeaderIds = null;
-        Long batchId = null;
-        String source = null;
-        Integer updateUser = null;
+			StringBuilder timecards = new StringBuilder();
+			StringBuilder msg = new StringBuilder();
+			PayrollInput payrollInput = new PayrollInput();
+			ObjectMapper mapper = new ObjectMapper();
+			String batchStatus = null;
+			List<Long> timecardHeaderIds = null;
+			Long batchId = null;
+			String source = null;
+			Integer updateUser = null;
 
-        if (errorMessage == null) {
-            try {
-                timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
-                batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
-                updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
-                source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
-            } catch (Exception e) {
-                deleteTimecardResponse.setMessage("Invalid request parameters");
-            }
-        }
-        try {
-            payrollInput.setPayrollInput(mapper.writeValueAsString(deleteTimecards));
-            payrollInput.setPayrollInputSource(source);
-            payrollInput.setPayrollInputType("DeleteTimecard");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			if(errorMessage==null){
+				try{
+					timecardHeaderIds = (List<Long>) deleteTimecards.get(DeleteTimecardsParams.timecardHeaderIds.toString());
+					batchId = ((Integer) deleteTimecards.get(DeleteTimecardsParams.batchId.toString())).longValue();
+					updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
+					source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
+				}catch (Exception e) {
+					deleteTimecardResponse.setMessage("Invalid request parameters");
+				}
+			}
+			try {
+				payrollInput.setPayrollInput(mapper.writeValueAsString(deleteTimecards));
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("DeleteTimecard");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
-            if (errorMessage != null) {
-                throw new Exception(errorMessage);
-            }
+				if(errorMessage!=null){
+					throw new Exception(errorMessage);
+				}
 
-            if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
-                    || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-                throw new Exception("Invalid request parameters");
-            }
+				if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
+						|| CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+					throw new Exception("Invalid request parameters");
+				}
 
-            for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
-            }
-            User user = clientCoordinatorDao.getUserById(updateUser);
-            if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
-                throw new Exception(INVALID_USER);
-            }
-            if (!SourceUtil.checkSource(source)) {
-                throw new Exception("Not valid source");
-            }
+				for (int i = 0; i < timecardHeaderIds.size(); i++) {
+					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+				}
+				if (userService.isExternalUser(updateUser, null, null) != 1) {
+					throw new Exception("Invalid User");
+				}
+				if (!SourceUtil.checkSource(source)) {
+					throw new Exception("Invalid Source");
+				}
 
-            batchStatus = batchService.validateDeleteTimecard(batchId, timecardHeaderIds);
-            if (batchStatus != null && batchStatus.contains("not matching")) {
-                throw new Exception(batchStatus);
-            } else if (!"Open".equalsIgnoreCase(batchStatus)) {
-                throw new Exception(batchStatus);
-            } else {
-                TimecardDto response = new TimecardDto();
-                response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
+				batchStatus = batchService.validateDeleteTimecard(batchId,timecardHeaderIds);
+				if(batchStatus!=null && batchStatus.contains("not matching")) {
+					throw new Exception(batchStatus);
+				}else if (!"Open".equalsIgnoreCase(batchStatus) && !"Unclaimed".equalsIgnoreCase(batchStatus)) {
+					throw new Exception("Timecards cannot be deleted as the batch is not in Open or Unclaimed status");
+				} else {
+					TimecardDto response = new TimecardDto();
+					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
 
-                deleteTimecardResponse.setIsSuccess(
-                        "deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
-                deleteTimecardResponse
-                        .setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
-                                : "Timecards deleted successfully");
-            }
+					deleteTimecardResponse.setIsSuccess(
+							"deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
+					deleteTimecardResponse
+							.setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
+									: "Timecards deleted successfully");
+				}
 
-            payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
-        } catch (Exception e) {
-            deleteTimecardResponse.setIsSuccess(0);
-            deleteTimecardResponse.setMessage(ApplicationConstants.INTERNAL_ERROR);
-            payrollInput.setException(e.getMessage());
-            payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
+			} catch (Exception e) {
+				deleteTimecardResponse.setIsSuccess(0);
+				deleteTimecardResponse.setMessage(e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+				payrollInput.setException(e.getMessage());
+				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
-        }
-        if (payrollInput.getPayrollInputId() != null) {
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-        }
-        return deleteTimecardResponse;
-    }
+			}
+			if(payrollInput.getPayrollInputId()!=null) {
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			}
+			return deleteTimecardResponse;
+		}
 
     @RequestMapping(value = "/fmsController/getTimecardDetails", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getTimecardDetails(@RequestBody Map<String, Object> getTimecardDetailsParams) throws Exception {
