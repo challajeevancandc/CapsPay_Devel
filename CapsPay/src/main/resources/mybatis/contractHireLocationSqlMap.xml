@@ -38,4 +38,8 @@
             WHERE Contract_Hire_Location_Id = #{chl.contractHireLocationId}
         </foreach>
     </update>
+
+	<select id="getContractHireLocationsByContractIds" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractHireLocationDto">
+		EXEC CapsPay.usp_get_hire_locations_by_contract_ids #{contractIds}
+	</select>
 </mapper>

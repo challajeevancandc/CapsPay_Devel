@@ -74,5 +74,14 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	@Override
+	public List<ContractHireLocationDto> getContractHireLocationsByContractIds(String contractIds){
+		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("contractIds", contractIds);
+		contractHireLocationList = sessionTemplate.selectList("contractHireLocationSqlMap.getContractHireLocationsByContractIds", params);
+		return contractHireLocationList;
+	}
 	
 }

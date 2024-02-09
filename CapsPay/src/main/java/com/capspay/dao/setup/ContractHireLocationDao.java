@@ -15,4 +15,6 @@ public interface ContractHireLocationDao {
 	HireLocation getHireLocationById(final Integer hireLocationId);
 
 	void deleteContractHireLocation(List<ContractHireLocationDto> contractHireLocationDto);
+
+	List<ContractHireLocationDto> getContractHireLocationsByContractIds(String contractIds);
 }

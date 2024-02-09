@@ -5394,105 +5394,110 @@ try {
 				return response;
 
 			}
-		 @RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
-			public @ResponseBody Map<String, Object> getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
-		        Map<String, Object> response = new LinkedHashMap<String, Object>();
-				String errorMessage = null;
-				getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
-				Set<String> vals = ContractAndScheduleInformation.keySet();
-				for (String val : vals) {
-					Boolean match = false;
-					for (getContractAndScheduleInformationParams valEnum : valEnums) {
-						if (valEnum.toString().equals(val)) {
-							match = true;
-							break;
-						}
-					}
-					if (!match) {
-						errorMessage = CommonUtil.invalidParams.getMessage();
-						break;
-					}
+		@RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, Object> getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<String, Object>();
+		String errorMessage = null;
+		getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
+		Set<String> vals = ContractAndScheduleInformation.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (getContractAndScheduleInformationParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
 				}
-				StringBuilder errorMsg = new StringBuilder();
-				CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-				CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
-				Map<String, Object> clientDetails = new HashMap<String, Object>();
-				Integer projectId = null;
-				Integer clientId = null;
-				String scheduleOccCode = null;
-				Integer projectLocationId = null;
-				String unionId = null;
-				String source = null;
-				Integer updateUser = null;
-				String contractType = null;
-				String clientType = null;
-				Integer unionLocalId = null;
-				String workStartDate = null;
-
-				if (errorMessage == null) {
-					try {
-						scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
-						projectLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectLocationId.toString());
-						projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
-						if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
-							unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
-						}
-						updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
-						source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
-						unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
-						workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
-					} catch (Exception e) {
-						errorMessage = CommonUtil.invalidParams.getMessage();
-					}
-				}
-				try {
-					if (errorMessage != null) {
-						throw new Exception(errorMessage);
-					}
-					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
-							|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
-							|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
-						throw CommonUtil.invalidParams;
-					}
-
-					if (!SourceUtil.checkSource(source)) {
-						throw new Exception("Invalid source");
-					}
-					clientDetails = projectDao.getClientDetailsByProjectId(projectId);
-					if(clientDetails!=null && clientDetails.size()>0)	{
-						clientType = (String) clientDetails.get("clientType");
-						clientId = (Integer) clientDetails.get("clientId");
-					}
-					if (userService.isExternalUser(updateUser, clientId, projectId) != 1) {
-						throw new Exception("Invalid user");
-					}
-					contractType = projectDao.getContractTypeByProjectId(projectId);
-
-					tch.setProjectId(projectId);
-					tch.setClientId(clientId);
-					tch.setUnionId("".equals(unionId)? null: unionId);
-					tch.setContractType(contractType);
-					tch.setClientType(clientType);
-					tch.setOccupationCode(scheduleOccCode);
-					tch.setProjectLocationId(projectLocationId);
-					tch.setUnionLocalId(unionLocalId);
-					tch.setWorkStartDate(workStartDate);
-					tch.setUpdateUser(updateUser);
-
-					crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
-					if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
-						throw new Exception(tch.getMessageList().get(0).getMessage());
-					}
-					response.put("isSuccess", 1);
-					response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
-					response.put("message","Contract And Schedule Information retrievd successfully" );
-
-				} catch (Exception e) {
-					response.put("isSuccess", 0);
-					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-				}
-				return response;
 			}
+			if (!match) {
+				errorMessage = CommonUtil.invalidParams.getMessage();
+				break;
+			}
+		}
+		StringBuilder errorMsg = new StringBuilder();
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Integer projectId = null;
+		Integer clientId = null;
+		String scheduleOccCode = null;
+		Integer projectLocationId = null;
+		String unionId = null;
+		String source = null;
+		Integer updateUser = null;
+		String contractType = null;
+		String clientType = null;
+		Integer unionLocalId = null;
+		String workStartDate = null;
+
+		if (errorMessage == null) {
+			try {
+				scheduleOccCode = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.scheduleOccCode.toString()).toString());
+				projectLocationId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectLocationId.toString());
+				projectId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.projectId.toString());
+				if(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString())!=null){
+					unionId = escapeHtml(ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionId.toString()).toString());
+				}
+				updateUser = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.updateUser.toString());
+				source = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.source.toString()).toString();
+				unionLocalId = (Integer) ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.unionLocalId.toString());
+				workStartDate = ContractAndScheduleInformation.get(getContractAndScheduleInformationParams.workStartDate.toString()).toString();
+			} catch (Exception e) {
+				errorMessage = CommonUtil.invalidParams.getMessage();
+			}
+		}
+		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+				throw CommonUtil.invalidParams;
+			}
+
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid source");
+			}
+			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+			if(clientDetails!=null && clientDetails.size()>0)	{
+				clientType = (String) clientDetails.get("clientType");
+				clientId = (Integer) clientDetails.get("clientId");
+			}
+			if (userService.isExternalUser(updateUser, clientId, projectId) != 1) {
+				throw new Exception("Invalid user");
+			}
+			contractType = projectDao.getContractTypeByProjectId(projectId);
+
+			tch.setProjectId(projectId);
+			tch.setClientId(clientId);
+			tch.setUnionId("".equals(unionId)? null: unionId);
+			tch.setContractType(contractType);
+			tch.setClientType(clientType);
+			tch.setOccupationCode(scheduleOccCode);
+			tch.setProjectLocationId(projectLocationId);
+			tch.setUnionLocalId(unionLocalId);
+			tch.setWorkStartDate(workStartDate);
+			tch.setUpdateUser(updateUser);
+
+			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
+			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
+				throw new Exception(tch.getMessageList().get(0).getMessage());
+			}
+			response.put("isSuccess", 1);
+			response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation()));
+			response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+			response.put("message","Contract And Schedule Information retrievd successfully" );
+
+		} catch (Exception e) {
+			if (CommonUtil.nullCheck(tch.getIsRequiredHireLocation())==1){
+				response.put("isHireLocationRequired", 1);
+				response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
+			}
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+	}
 
 		 @RequestMapping(value = "/externalController/getWorkZoneByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 			public @ResponseBody Map<String, Object> getWorkZoneByParams(@RequestBody Map<String, Object> workZone)throws Exception {
