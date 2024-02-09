@@ -4366,19 +4366,18 @@ public class ExternalController extends ErrorHandlingController {
 				for (int i = 0; i < timecardHeaderIds.size(); i++) {
 					timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
 				}
-				User user = clientCoordinatorDao.getUserById(updateUser);
-				if(user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
-					throw new Exception(INVALID_USER);
+				if (userService.isExternalUser(updateUser, null, null) != 1) {
+					throw new Exception("Invalid User");
 				}
-				if(!SourceUtil.checkSource(source)) {
-					throw new Exception("Not valid source");
+				if (!SourceUtil.checkSource(source)) {
+					throw new Exception("Invalid Source");
 				}
 
 				batchStatus = batchService.validateDeleteTimecard(batchId,timecardHeaderIds);
 				if(batchStatus!=null && batchStatus.contains("not matching")) {
 					throw new Exception(batchStatus);
-				}else if (!"Open".equalsIgnoreCase(batchStatus)) {
-					throw new Exception(batchStatus);
+				}else if (!"Open".equalsIgnoreCase(batchStatus) && !"Unclaimed".equalsIgnoreCase(batchStatus)) {
+					throw new Exception("Timecards cannot be deleted as the batch is not in Open or Unclaimed status");
 				} else {
 					TimecardDto response = new TimecardDto();
 					response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
@@ -4394,7 +4393,7 @@ public class ExternalController extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				deleteTimecardResponse.setIsSuccess(0);
-				deleteTimecardResponse.setMessage(ApplicationConstants.INTERNAL_ERROR);
+				deleteTimecardResponse.setMessage(e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 				payrollInput.setException(e.getMessage());
 				payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
