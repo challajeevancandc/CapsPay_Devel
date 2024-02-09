@@ -1851,7 +1851,7 @@ public class HtgServiceImpl implements HtgService
 				isWeekChanged=1;
 				tch.setIsWeekChanged(isWeekChanged);
 		}else{
-			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1  && isWeekChanged==0) {
+			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1  && isWeekChanged==0 && tch.getTotalWeeklyMPs()==0) {
 				Integer weeklyMps = htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
 				totalWeeklyMPs= weeklyMps == null ? 0 : weeklyMps;
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
