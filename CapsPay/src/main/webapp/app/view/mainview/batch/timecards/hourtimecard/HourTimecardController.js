@@ -2525,6 +2525,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 
 	onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		me.lookupReference('deleteCCButton').disable();
+		var count = me.lookupReference('hourcardGrid').getSelection().length;
+		if(count>1) {
+			me.lookupReference('deleteCCButton').enable();
+		}else{
+			me.lookupReference('deleteCCButton').disable();
+		}
 		if (selectedRecord != undefined) {
 			var me = this;
 			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
@@ -3191,5 +3199,40 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
 		var taxOverrideWindowController = taxOverrideWindow.getController();
 		taxOverrideWindowController.loadGridData(timecardHeaderId,batchStatus);
+	},
+
+	onDeleteCCBtnClick: function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('hourcardForm');
+		me.currentGrid = me.lookupReference('hourcardGrid');
+		var hourcardGrossSelection = me.lookupReference('hourcardGrid').getSelection();
+		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+
+		for (var i = 0; i < hourcardGrossSelection.length; i++) {
+			var hourcardGross = hourcardGrossSelection[i];
+			var recordIndex = hourcardGrossStore.indexOf(hourcardGross);
+			if (hourcardGross.get('timecardGrossId') > 0) {
+				hourcardGross.set('deleted', 1);
+				var modifiedRecordIndex = me.modifiedRecords.findIndex(function(record) {
+					return record.get('id') === hourcardGross.get('id');
+				});
+				if (modifiedRecordIndex !== -1) {
+					me.modifiedRecords.splice(modifiedRecordIndex, 1);
+				}
+				me.modifiedRecords.push(hourcardGross);
+				hourcardGrossStore.remove(hourcardGross);
+			} else {
+				hourcardGrossStore.removeAt(recordIndex);
+				for (var k = 0; k < me.modifiedRecords.length; k++) {
+					if (me.modifiedRecords[k].get('id') === hourcardGross.get('id')) {
+						me.modifiedRecords.splice(k, 1);
+					}
+				}
+			}
+		}
+
+		me.setDefaultValues(false, false);
+		me.setTotals(hourcardGrossStore);
+		me.renderColor();
 	}
 });
