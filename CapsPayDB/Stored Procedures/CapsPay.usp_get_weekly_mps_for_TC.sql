@@ -21,8 +21,8 @@ BEGIN
            @Batch_Id = th.Batch_Id,
 		   @Project_Id = pb.Project_Id
     FROM CapsPay.Tc_Timecard_Header th
-	JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = th.Batch_Id
-    WHERE th.Project_Employee_Id = @Project_Emp_Id
+	JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = th.Batch_Id AND pb.Is_Deleted =0
+    WHERE th.Project_Employee_Id = @Project_Emp_Id AND th.Is_Deleted =0
           AND
           (
               @Timecard_Header_Id IS NULL
@@ -42,8 +42,8 @@ BEGIN
               AND th.Is_Deleted = 0
               AND th.Start_Of_Week < @Start_of_week
 			  AND pb.Project_Id=@Project_Id
-              AND
-              (
+               AND  
+               (
                   @Timecard_Header_Id IS NULL
                   OR th.Timecard_Header_Id != @Timecard_Header_Id
               )
