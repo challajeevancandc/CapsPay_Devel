@@ -335,9 +335,10 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
 					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
 				}
 				} catch (Exception e) {
-					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
+					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL because "+e.getMessage());
 				throw e;
 			}
 			return responseVO;
