@@ -154,7 +154,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.Work_State
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
 	JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
@@ -172,8 +172,7 @@ FROM #test_sick_data t
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE   ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -293,7 +292,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.Work_State
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
 	JOIN CapsPay.Cl_Project_Location projloc
@@ -305,8 +304,7 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id           
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE   ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -375,10 +373,7 @@ FROM #tempsickhourdetails_H t
         ON r.Rule_Id = t.Rule_Id
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
            AND r.Client_Id = t.Client_Id
-		   AND NOT EXISTS (SELECT 1
-		   FROM #rehiredate_H rd WHERE rd.Client_Id = t.Client_Id
-		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-		   AND rd.Rule_Id = t.Rule_Id);
+	WHERE t.isDeleted=0
 
 DROP TABLE IF EXISTS #rehiredate_H2;
 SELECT t.Client_Id,
@@ -402,10 +397,7 @@ FROM #tempsickhourdetails_H t
            AND r.Rule_Id = t.Rule_Id
            AND t.Work_End_Date <= r.rehireDate
            AND t.isDeleted = 0
-		   AND NOT EXISTS (SELECT 1
-		   FROM #rehiredate_H rd WHERE rd.Client_Id = t.Client_Id
-		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-		   AND rd.Rule_Id = t.Rule_Id)
+	WHERE t.isDeleted=0
 
 DROP TABLE IF EXISTS #tempsickhours_H;
 SELECT t.Eor_Employee_Id,
@@ -542,17 +534,6 @@ FROM #tempsickhours_H t
 WHERE sr.Max_Accrual_Per_Year > 0
       AND sr.Max_Accrual_Per_Year < (t.totalAccruedHours + t.PYC)
       AND p.paidyear = YEAR(GETDATE());
-
-DROP TABLE IF EXISTS #maxpaidyear_H;
-SELECT Client_Id,
-       Eor_Employee_Id,
-       Rule_Id,
-       MAX(paidYear) AS paidYear
-INTO #maxpaidyear_H
-FROM #tempsickhours_H
-GROUP BY Client_Id,
-         Eor_Employee_Id,
-         Rule_Id;
 		
 DROP TABLE IF EXISTS #tempsickhourdetails_C;
 SELECT 
@@ -662,7 +643,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.Work_State
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
@@ -680,8 +661,7 @@ FROM #test_sick_data t
            AND zip.is_deleted = 0
            AND tcg.Work_Start_Date >= zip.effective_date
            AND sr.Rule_Id = zip.sick_rule_id
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE   ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -802,7 +782,7 @@ FROM #test_sick_data t
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
+           AND tcg.Is_Deleted = 0 AND t.Work_State=tcg.Work_State
 	JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id 
 	AND pt.Is_Deleted=0
       JOIN CapsPay.Cl_Project_Location projloc
@@ -814,8 +794,7 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id           
-WHERE  tch.Is_Sick_Time_Processed = 1
-      AND ig.Is_Sent_To_Accounting = 1
+WHERE   ig.Is_Sent_To_Accounting = 1
       AND
       (
           pt.Is_Sicktime_Accrual = 1
@@ -883,10 +862,7 @@ FROM #tempsickhourdetails_C t
         ON r.Rule_Id = t.Rule_Id
            AND r.Eor_Employee_Id = t.Eor_Employee_Id
            AND r.Client_Id = t.Client_Id
-		   AND NOT EXISTS (SELECT 1
-		   FROM #rehiredate_C rd WHERE rd.Client_Id = t.Client_Id
-		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-		   AND rd.Rule_Id = t.Rule_Id);
+	WHERE t.isDeleted=0
 
 DROP TABLE IF EXISTS #rehiredate_C2;
 SELECT t.Client_Id,
@@ -910,10 +886,7 @@ FROM #tempsickhourdetails_C t
            AND r.Rule_Id = t.Rule_Id
            AND t.Work_End_Date <= r.rehireDate
            AND t.isDeleted = 0
-		   AND NOT EXISTS (SELECT 1
-		   FROM #rehiredate_C rd WHERE rd.Client_Id = t.Client_Id
-		   AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-		   AND rd.Rule_Id = t.Rule_Id)
+	WHERE t.isDeleted=0
 
 DROP TABLE IF EXISTS #tempsickhours_C;
 SELECT t.Eor_Employee_Id,
@@ -1302,8 +1275,8 @@ WHERE (
 		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
           OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
 		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
-          OR (t.PYC!=sp.prev_year_sick_time_available
-		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
+    --      OR (t.PYC!=sp.prev_year_sick_time_available
+		  --AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
 
       );
 

@@ -8,6 +8,8 @@ DECLARE @enddate DATE='02/05/2024'
 DECLARE @ruleid INT=49
 DECLARE @eoremployeeid INT
 
+
+
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 SELECT *
 INTO #Sick_Time_Accrual_Rule_H
@@ -1302,8 +1304,8 @@ WHERE (
 		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
           OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
 		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
-          OR (t.PYC!=sp.prev_year_sick_time_available
-		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
+    --      OR (t.PYC!=sp.prev_year_sick_time_available
+		  --AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1))
 
       );
 
