@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isNotesBtn : false,
 	isClearFilterBtn : false,
 	isDownloadTemplateBtn : false,
+	isProjectEmployeeSaveBtn : false,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
@@ -250,6 +251,16 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Download Template',
 				hidden : !isPermitable,
 				handler : 'onDownloadTemplateBtnClick'
+			});
+		}
+		if (me.isProjectEmployeeSaveBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add-To-Batch',
+				hidden : !isPermitable,
+				iconCls : 'save-icon',
+				reference : 'addToBatchBtn',
+				handler : 'onSaveValidateForm'
 			});
 		}
 		me.dockedItems = [{

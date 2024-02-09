@@ -98,16 +98,23 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     
     @RequestMapping(value = "/projectEmployeeController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    ProjectEmployeeDto saveOrUpdateProjectEmployee(@RequestBody ProjectEmployeeDto projectEmployeeDto) throws Exception {
+    List<ProjectEmployeeDto> saveOrUpdateProjectEmployee(@RequestBody List<ProjectEmployeeDto> projectEmployeeDtoList) throws Exception {
 		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
 		try {
-			projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
-			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
+			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
+				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
+					projectEmployeeService.createOrUpdateTimeCardFromProjEmploee(projectEmployeeDto);
+				}
+			} else if (projectEmployeeDtoList.size() == 1) {
+				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
+				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return projectEmployeeDto;
+		return projectEmployeeDtoList;
     }
     
     @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -125,5 +132,4 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
     	this.projectEmployeeService = projectEmployeeService;
     }
-
 }

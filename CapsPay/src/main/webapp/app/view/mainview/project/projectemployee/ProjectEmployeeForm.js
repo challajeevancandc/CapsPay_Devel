@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 	isClientEmpBtn : true,
 	isEOREmpBtn : true,
 	autoScroll : true,
+	isProjectEmployeeSaveBtn : true,
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor'

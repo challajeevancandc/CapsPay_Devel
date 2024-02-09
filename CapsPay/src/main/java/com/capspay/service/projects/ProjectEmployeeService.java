@@ -22,4 +22,6 @@ public interface ProjectEmployeeService {
     ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception;
 
     List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) throws Exception;
+
+    ProjectEmployeeDto createOrUpdateTimeCardFromProjEmployee(ProjectEmployeeDto projectEmployeeDto);
 }
