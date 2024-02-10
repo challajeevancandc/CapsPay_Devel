@@ -2868,7 +2868,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails getContractAndScheduleInformation( CrewTimecardHeaderDto tch) throws Exception {
+	public CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception {
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
 		List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
@@ -2910,7 +2910,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.setIsSucces(0);
 			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination"));
 			return crewTimeCardHtgDetails;
-		} else if (contractIds.size() > 1) {
+		} else if (contractIds.size() > 1 || isHireLocationRequest) {
 			//	More than one contract found; check for hire location
 			tch.setIsRequiredHireLocation(1);
 			if (tch.getHireLocationId() == null || tch.getHireLocationId() == 0) {

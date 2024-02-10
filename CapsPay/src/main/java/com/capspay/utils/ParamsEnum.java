@@ -21,7 +21,7 @@ public enum ParamsEnum {
 	public enum ReOpenBatchParams{
 		batchIds, updateUser;
 	}
-	
+
 	public enum GetReimbursementParams {
 		 searchParam, updateUser, source;
 	}
@@ -29,8 +29,9 @@ public enum ParamsEnum {
 	public enum GetWorkZoneWorkStatusParams {
 		projectId, unionId, updateUser, source;
 	}
+
 	public enum GetHireLocationsParams {
-		projectId, unionId, projectLocationId, updateUser, source;
+		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
 	}
 	public enum getContractAndScheduleInformationParams {
 		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source, hireLocationId;

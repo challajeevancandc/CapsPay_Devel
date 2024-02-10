@@ -5319,81 +5319,112 @@ try {
 			}
 		 
 		 @RequestMapping(value = "/externalController/getHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
-			public @ResponseBody Map<String, Object> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
-				Map<String, Object> response = new LinkedHashMap<String, Object>();
-				String errorMessage = null;
-				GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
-				Set<String> vals = hireLocation.keySet();
-				for (String val : vals) {
-					Boolean match = false;
-					for (GetHireLocationsParams valEnum : valEnums) {
-						if (valEnum.toString().equals(val)) {
-							match = true;
-							break;
-						}
-					}
-					if (!match) {
-						errorMessage =CommonUtil.invalidParams.getMessage();
-						break;
-					}
+	public @ResponseBody Map<String, Object> getHireLocation(@RequestBody Map<String, Object> hireLocation) throws Exception {
+		Map<String, Object> response = new LinkedHashMap<String, Object>();
+		String errorMessage = null;
+		GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
+		Set<String> vals = hireLocation.keySet();
+		for (String val : vals) {
+			Boolean match = false;
+			for (GetHireLocationsParams valEnum : valEnums) {
+				if (valEnum.toString().equals(val)) {
+					match = true;
+					break;
 				}
-				List<HireLocationComboDto> responseHireLocations = new ArrayList<HireLocationComboDto>();
-				Map<String, Object> clientDetails = new HashMap<>();
-				ObjectMapper mapper = new ObjectMapper();
-				Integer clientId = null;
-				Integer projectId = null;
-				Integer projectLocationId = null;
-				Integer locationId = null;
-				String unionId = null;
-				String source = null;
-				Integer updateUser = null;
-
-				if (errorMessage == null) {
-					try {
-						unionId = hireLocation.get(GetHireLocationsParams.unionId.toString()).toString();
-						projectLocationId = (Integer) hireLocation.get(GetHireLocationsParams.projectLocationId.toString());
-						projectId = (Integer) hireLocation.get(GetHireLocationsParams.projectId.toString());
-						updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
-						source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
-					} catch (Exception e) {
-						errorMessage =CommonUtil.invalidParams.getMessage();
-					}
-				}
-				try {
-					if (errorMessage != null) {
-						throw new Exception(errorMessage);
-					}
-					if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || "".equals(CommonUtil.nullCheck(unionId))
-							|| CommonUtil.nullCheck(projectLocationId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-
-						throw CommonUtil.invalidParams;
-					}
-					if (!SourceUtil.checkSource(source)) {
-						throw new Exception("Invalid source");
-					}
-					clientDetails = projectDao.getClientDetailsByProjectId(projectId);
-					if(clientDetails!=null && clientDetails.size()>0)	{
-						clientId = (Integer) clientDetails.get("clientId");
-					}
-					if(userService.isExternalUser(updateUser, clientId,projectId) !=1){
-						throw new Exception("Invalid user");
-					}
-					locationId = expenseDao.getLocationId(projectLocationId);
-					responseHireLocations = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
-					if(responseHireLocations.isEmpty()){
-						throw new Exception("No Hire Location Found for this combination");
-					}
-					response.put("isSuccess", 1);
-					response.put("hireLocation",responseHireLocations );
-					response.put("message","Hire Location retrieved successfully" );
-
-				} catch (Exception e) {
-					response.put("isSuccess", 0);
-					response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-				}
-				return response;
-
 			}
+			if (!match) {
+				errorMessage = CommonUtil.invalidParams.getMessage();
+				break;
+			}
+		}
+		StringBuilder errorMsg = new StringBuilder();
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Boolean isListAvaliable = false;
+		Integer projectId = null;
+		Integer clientId = null;
+		String scheduleOccCode = null;
+		Integer projectLocationId = null;
+		String unionId = null;
+		String source = null;
+		Integer updateUser = null;
+		String contractType = null;
+		String clientType = null;
+		Integer unionLocalId = null;
+		String workStartDate = null;
+		if (errorMessage == null) {
+			try {
+				scheduleOccCode = escapeHtml(hireLocation.get(GetHireLocationsParams.scheduleOccCode.toString()).toString());
+				projectLocationId = (Integer) hireLocation.get(GetHireLocationsParams.projectLocationId.toString());
+				projectId = (Integer) hireLocation.get(GetHireLocationsParams.projectId.toString());
+				if (hireLocation.get(GetHireLocationsParams.unionId.toString()) != null) {
+					unionId = escapeHtml(hireLocation.get(GetHireLocationsParams.unionId.toString()).toString());
+				}
+				updateUser = (Integer) hireLocation.get(GetHireLocationsParams.updateUser.toString());
+				source = hireLocation.get(GetHireLocationsParams.source.toString()).toString();
+				unionLocalId = (Integer) hireLocation.get(GetHireLocationsParams.unionLocalId.toString());
+				workStartDate = hireLocation.get(GetHireLocationsParams.workStartDate.toString()).toString();
+			} catch (Exception e) {
+				errorMessage = CommonUtil.invalidParams.getMessage();
+			}
+		}
+		try {
+			if (errorMessage != null) {
+				throw new Exception(errorMessage);
+			}
+			if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+					|| "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
+					|| CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+				throw CommonUtil.invalidParams;
+			}
+
+			if (!SourceUtil.checkSource(source)) {
+				throw new Exception("Invalid source");
+			}
+			clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+			if (clientDetails != null && clientDetails.size() > 0) {
+				clientType = (String) clientDetails.get("clientType");
+				clientId = (Integer) clientDetails.get("clientId");
+			}
+			if (userService.isExternalUser(updateUser, clientId, projectId) != 1) {
+				throw new Exception("Invalid user");
+			}
+			contractType = projectDao.getContractTypeByProjectId(projectId);
+
+			tch.setProjectId(projectId);
+			tch.setClientId(clientId);
+			tch.setUnionId("".equals(unionId) ? null : unionId);
+			tch.setContractType(contractType);
+			tch.setClientType(clientType);
+			tch.setOccupationCode(scheduleOccCode);
+			tch.setProjectLocationId(projectLocationId);
+			tch.setUnionLocalId(unionLocalId);
+			tch.setWorkStartDate(workStartDate);
+			tch.setUpdateUser(updateUser);
+
+			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
+			List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
+			if (!crewTimeCardHtgDetails.getHireLocationList().isEmpty()) {
+				isListAvaliable = true;
+				crewTimeCardHtgDetails.getHireLocationList().stream().forEach(o -> {
+					Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
+					responseHireLocation.put("hireLocationId", o.getHireLocationId());
+					responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
+					responseHireLocation.put("hireLocationName", o.getHireLocationName());
+					responseHireLocations.add(responseHireLocation);
+				});
+			}
+			response.put("isSuccess", 1);
+			response.put("message", isListAvaliable ? "Hire Location retrieved successfully" : "No Hire Location found for this combination");
+			response.put("hireLocationList", isListAvaliable ? responseHireLocations : null);
+		} catch (Exception e) {
+			response.put("isSuccess", 0);
+			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+		}
+		return response;
+
+	}
 		@RequestMapping(value = "/externalController/getContractAndScheduleInformationByParams", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, Object> getContractAndScheduleInformationByParams(@RequestBody Map<String, Object> ContractAndScheduleInformation) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
@@ -5484,30 +5515,18 @@ try {
 			tch.setUpdateUser(updateUser);
 			tch.setHireLocationId(hireLocationId);
 
-			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch);
+			crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
 			if(tch.getMessageList()!=null && tch.getMessageList().size()>0){
 				throw new Exception(tch.getMessageList().get(0).getMessage());
 			}
 			response.put("isSuccess", 1);
 			response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation()));
 			response.put("contractAndScheduleInformation",crewTimeCardHtgDetails );
-			response.put("hireLocationList",null);
 			response.put("message","Contract And Schedule Information retrievd successfully" );
 		} catch (Exception e) {
-			if (CommonUtil.nullCheck(tch.getIsRequiredHireLocation())==1){
-				List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
-				response.put("isSuccess", 0);
-				response.put("isHireLocationRequired", 1);
-				response.put("contractAndScheduleInformation",null);
-				crewTimeCardHtgDetails.getHireLocationList().stream().forEach(o ->{
-					Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
-					responseHireLocation.put("hireLocationId", o.getHireLocationId());
-					responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
-					responseHireLocation.put("hireLocationName", o.getHireLocationName());
-					responseHireLocations.add(responseHireLocation);
-				});
-				response.put("hireLocationList",responseHireLocations);
-			}
+			response.put("isSuccess", 0);
+			response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation())==1 ? 1 :0);
+			response.put("contractAndScheduleInformation",null);
 			response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
 		}
 		return response;
