@@ -2978,6 +2978,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (contractInfoList.size() > 1 && tch.getProjectEmployeeId() != null && tch.getProjectEmployeeId() > 0) {
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+		}else{
+			crewTimeCardHtgDetails = contractInfoList.get(0);
 		}
 		return crewTimeCardHtgDetails;
 	}
