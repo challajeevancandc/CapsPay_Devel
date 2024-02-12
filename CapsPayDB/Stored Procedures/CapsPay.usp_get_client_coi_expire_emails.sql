@@ -17,7 +17,7 @@ BEGIN
                CONCAT(prod.Product_Line,' - ',prod.Description) AS productLine,
                ISNULL(thi.Org_Type,'') AS clientorgid,
                cl.Created_On AS createdon,
-               (SELECT MAX(ig.Pay_Date)
+               (SELECT FORMAT(MAX(ig.Pay_Date),'MM/dd/yyyy')
                FROM CapsPay.Cl_Project proj
                JOIN CapsPay.Cl_Client cl
                ON cl.Client_Id = proj.Client_Id
@@ -30,11 +30,12 @@ BEGIN
                pb.Batch_Id AS batchid,
                pb.Batch_Type AS batchtype,
                pb.Batch_Description AS batchDescription,
-               pb.Work_Start_Date AS workStartDate,
-               IIF(coi.Is_GL_Expiration=1,CONCAT(coi.GL_Expiration_Start_Date,' - ',coi.GL_Expiration_Date),'') AS gLExpirationDates,
-               IIF(coi.Is_Auto_Expiration=1,CONCAT(coi.Auto_Expiration_Start_Date,' - ',coi.Auto_Expiration_Date),'') AS autoExpirationDates,
-               IIF(coi.Is_Umbrella_Expiration=1,CONCAT(coi.Umbrella_Expiration_Start_Date,' - ',coi.Umbrella_Expiration_Date),'') AS umbrellaExpirationDates,
-               IIF(coi.Is_WComp_Expiration=1,CONCAT(coi.WComp_Expiration_Start_Date,' - ',coi.WComp_Expiration_End_Date),'') AS wCompExpirationDates,
+               (SELECT CONCAT(FORMAT(MIN(tcg.Work_Start_Date), 'MM/dd/yyyy'),'  ','-','  ',FORMAT(MAX(tcg.Work_End_Date),'MM/dd/yyyy')) FROM CapsPay.Tc_Timecard_Gross tcg
+			   WHERE tcg.Is_Deleted=0 AND tcg.Timecard_Header_Id=tch.timecard_header_id)   AS workStartDate,
+               IIF(coi.Is_GL_Expiration=1,CONCAT(FORMAT(coi.GL_Expiration_Start_Date,'MM/dd/yyyy'),' - ',FORMAT(coi.GL_Expiration_Date,'MM/dd/yyyy')),'') AS gLExpirationDates,
+               IIF(coi.Is_Auto_Expiration=1,CONCAT(FORMAT(coi.Auto_Expiration_Start_Date,'MM/dd/yyyy'),' - ',FORMAT(coi.Auto_Expiration_Date,'MM/dd/yyyy')),'') AS autoExpirationDates,
+               IIF(coi.Is_Umbrella_Expiration=1,CONCAT(FORMAT(coi.Umbrella_Expiration_Start_Date,'MM/dd/yyyy'),' - ',FORMAT(coi.Umbrella_Expiration_Date,'MM/dd/yyyy')),'') AS umbrellaExpirationDates,
+               IIF(coi.Is_WComp_Expiration=1,CONCAT(FORMAT(coi.WComp_Expiration_Start_Date,'MM/dd/yyyy'),' - ',FORMAT(coi.WComp_Expiration_End_Date,'MM/dd/yyyy')),'') AS wCompExpirationDates,
                ISNULL(coi.Policy_Holder_Broker,'') AS policyHolderBroker,
                CONCAT(clb.Contact_First_Name,' ',clb.Contact_Last_Name) AS clientBillingContact,
                ISNULL(clb.Email,'') AS clientBillingContactEmail,
