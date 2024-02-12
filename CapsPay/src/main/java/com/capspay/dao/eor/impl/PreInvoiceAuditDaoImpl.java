@@ -85,7 +85,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<PreInvoiceAuditDto> preInvoiceList =rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
+		List<PreInvoiceAuditDto> preInvoiceList =sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
 	}
 	
