@@ -23,11 +23,7 @@ BEGIN
         defaultvalue,
         sortorder,
         helptext,
-        uTaxID,
-        regexoverride,
-        datatype,
-        isoptional,
-        originalstatemiscparm
+        uTaxID
     )
     VALUES
     (   'IA',                                                          -- stateabbrev - varchar(10)
@@ -45,11 +41,8 @@ BEGIN
         0,                                                             -- defaultvalue - varchar(30)
         4,                                                             -- sortorder - smallint
         'The total withholding allowance dollar amount from Form W-4', -- helptext - varchar(256)
-        '19-000-0000-SIT-000',                                         -- uTaxID - varchar(50)
-        NULL,                                                          -- regexoverride - varchar(512)
-        2,                                                             -- datatype - smallint
-        0,                                                             -- isoptional - tinyint
-        1                                                              -- originalstatemiscparm - tinyint
+        '19-000-0000-SIT-000'                                         -- uTaxID - varchar(50)    
+        
         );
 END;
 ELSE
