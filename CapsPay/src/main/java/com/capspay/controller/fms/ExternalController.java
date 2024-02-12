@@ -5814,19 +5814,7 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
         try {
             GetTimecardDetailsByBatchIdParams[] valEnums = GetTimecardDetailsByBatchIdParams.values();
-            Set<String> vals = params.keySet();
-            for (String val : vals) {
-                Boolean match = false;
-                for (GetTimecardDetailsByBatchIdParams valEnum : valEnums) {
-                    if (valEnum.toString().equals(val)) {
-                        match = true;
-                        break;
-                    }
-                }
-                if (!match) {
-                    throw CommonUtil.invalidParams;
-                }
-            }
+            this.validateInputParams(params, valEnums);
             Long batchId;
             Long timecardHeaderId;
             String source;
@@ -5845,12 +5833,12 @@ public class ExternalController extends ErrorHandlingController {
                     || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
             }
-			if (!SourceUtil.checkSource(source)) {
-				throw new Exception("Invalid Source");
-			}
-			if (userService.isExternalUser(updateUser, null, null) == 0) {
-				throw new Exception("Invalid User");
-			}
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
             String responses = timecardService.getTimecardDetailsByBatchId(batchId, timecardHeaderId);
 
             if (responses == null || responses.isEmpty()) {
@@ -5986,5 +5974,5 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/invoicePacketProcessTest", method = RequestMethod.GET, headers = "Accept=application/json")
     public void processinvoiceReportGenerateAutomation() {
         automateInvoicePacketsService.processInvoiceReporstsAutomation();
-    }
+            }
 }
