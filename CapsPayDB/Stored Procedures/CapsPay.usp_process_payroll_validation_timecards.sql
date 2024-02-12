@@ -10,11 +10,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
---------CapsPay.usp_process_payroll_validation_timecards 40434,1478113,null
+----------CapsPay.usp_process_payroll_validation_timecards 285712,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 40434,
---        @P_Batch_Id BIGINT = 1478113,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 285712,
+--  @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -23,6 +22,7 @@ BEGIN
                 SELECT Payroll_Input
                 FROM CapsPay.Payroll_Input WITH (NOLOCK)
                 WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+                      AND Is_Deleted = 0
             );
 
     DECLARE @batchId INT;
@@ -42,9 +42,11 @@ BEGIN
             updateUser VARCHAR(200) '$.updateUser'
         );
 
-    DROP TABLE IF EXISTS #timecard_details_gross;
 
-    CREATE TABLE #timecard_details_gross
+    ------------------inserting header and day level JSON data ------------------------
+
+    DROP TABLE IF EXISTS #timecard_details;
+    CREATE TABLE #timecard_details
     (
         id INT IDENTITY(1, 1),
         headersourceTable VARCHAR(50),
@@ -101,7 +103,7 @@ BEGIN
             DEFAULT ((0))
     );
 
-    INSERT INTO #timecard_details_gross
+    INSERT INTO #timecard_details
     (
         timecardHeaderId,
         startOfWeek,
@@ -148,7 +150,7 @@ BEGIN
            timecardHeaderId AS timecardheaderId,
            startOfWeek,
            eorEmployeeId AS eorEmployeeId,
-           @batchId AS batchId,
+           ISNULL(@batchId, @P_Batch_Id) AS batchId,
            projectId AS projectId,
            ISNULL(@updateUser, @P_User_Id) AS CreatedUser,
            GETDATE() AS CreatedOn,
@@ -285,9 +287,10 @@ BEGIN
             dayOccupationCode VARCHAR(500) '$.occCode',
             dayJobTitle VARCHAR(1000) '$.occDesc'
         );
-    ------Expenses json-------------------
-    DROP TABLE IF EXISTS #timecard_expenses_details_gross;
-    CREATE TABLE #timecard_expenses_details_gross
+
+    ------------------------- Expenses json data -------------------
+    DROP TABLE IF EXISTS #timecard_expenses;
+    CREATE TABLE #timecard_expenses
     (
         id INT IDENTITY(1, 1),
         sourceTable VARCHAR(50),
@@ -305,7 +308,7 @@ BEGIN
         tk1value VARCHAR(15)
     );
 
-    INSERT INTO #timecard_expenses_details_gross
+    INSERT INTO #timecard_expenses
     (
         sourceTable,
         eorEmployeeId,
@@ -357,7 +360,8 @@ BEGIN
             expenseRate DECIMAL(32, 6) '$.expenseRate',
             tk1value VARCHAR(20) '$.expenseTK1'
         );
-    ---------Seprating gross data into header and day wise------------------
+
+    ---------Seprating timecard data into header and day wise------------------
     DROP TABLE IF EXISTS #timecardheader;
     SELECT DISTINCT
            id,
@@ -386,7 +390,7 @@ BEGIN
            hireLocationId,
            isPayPremiumOt
     INTO #timecardheader
-    FROM #timecard_details_gross;
+    FROM #timecard_details;
 
     DROP TABLE IF EXISTS #timecardday;
     SELECT DISTINCT
@@ -422,10 +426,10 @@ BEGIN
            isHalfDay,
            isWalkingMeal1
     INTO #timecardday
-    FROM #timecard_details_gross;
+    FROM #timecard_details;
 
-    -------------------VALIDATIONS BEGINS----------------------------------------------------------------------
-    ------------Project  validation----------
+    --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------
+    ------------Project validation----------
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -442,10 +446,11 @@ BEGIN
           AND NOT EXISTS
     (
         SELECT 1
-        FROM CapsPay.Cl_Project WITH (NOLOCK)
+        FROM CapsPay.Cl_Project proj WITH (NOLOCK)
             INNER JOIN #timecardheader tc
-                ON Project_Id = tc.projectId
+                ON proj.Project_Id = tc.projectId
         WHERE ISNULL(tc.projectId, 0) != 0
+              AND proj.Is_Deleted = 0
     );
 
     DECLARE @contract_type_id INT =
@@ -1265,9 +1270,11 @@ BEGIN
               AND ISNULL(tc.meal2TimeIn, 0) = 0
               AND ISNULL(tc.meal2TimeOut, 0) = 0
               AND ISNULL(tc.travelHours, 0) = 0
-			  AND EXISTS ( SELECT DISTINCT Statuscode FROM #checkworkStatus
-			  WHERE Statuscode = 'WORK')
-              
+              AND EXISTS
+        (
+            SELECT DISTINCT Statuscode FROM #checkworkStatus WHERE Statuscode = 'WORK'
+        );
+
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
@@ -1436,7 +1443,7 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'Invalid Tk1value')
-    FROM #timecard_expenses_details_gross tc
+    FROM #timecard_expenses tc
     WHERE ISNULL(tk1value, 0) != 0
           AND LEN(tk1value) > 20;
 
@@ -1444,7 +1451,7 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'Invalid Tk1value')
-    FROM #timecard_expenses_details_gross tc
+    FROM #timecard_expenses tc
     WHERE tc.expenseMsgs NOT LIKE '%Invalid Tk1value%'
           AND ISNULL(tk1value, 0) = 0
           AND EXISTS
@@ -1473,25 +1480,25 @@ BEGIN
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense defination')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE ISNULL(tcd.timecardExpenseDefId, 0) = 0;
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense Tracking key details')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE ISNULL(tcd.timecardExpenseTrackingId, '') = '';
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense date')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE ISNULL(tcd.expenseDate, '') = '';
 
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid expenseDate')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE expenseMsgs NOT LIKE '%Invalid Expense date%'
           AND ISNULL(tcd.expenseDate, '') != ''
           AND TRY_CONVERT(DATE, expenseDate) IS NULL;
@@ -1499,7 +1506,7 @@ BEGIN
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense rate')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE (
               LEN(tcd.expenseRate) > 14
               OR tcd.expenseRate > 999999999
@@ -1509,7 +1516,7 @@ BEGIN
     UPDATE tcd
     SET tcd.isValidationFailed = 1,
         tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid Expense Quantity')
-    FROM #timecard_expenses_details_gross tcd
+    FROM #timecard_expenses tcd
     WHERE (
               LEN(tcd.expenseQuantity) > 13
               OR tcd.expenseQuantity > 9999999
@@ -1529,7 +1536,7 @@ BEGIN
                'Validation Passed' AS message,
                tcd.timecardHeaderId,
                tcd.isValidationFailed
-        FROM #timecard_expenses_details_gross tcd
+        FROM #timecard_expenses tcd
         UNION
         SELECT DISTINCT
                'Validation Passed' AS message,
@@ -1567,7 +1574,7 @@ BEGIN
                    timecardHeaderId,
                    expenseRate AS expenseRate,
                    expenseQuantity AS expenseQuantity
-            FROM #timecard_expenses_details_gross
+            FROM #timecard_expenses
             UNION ALL
             SELECT DISTINCT
                    id,
