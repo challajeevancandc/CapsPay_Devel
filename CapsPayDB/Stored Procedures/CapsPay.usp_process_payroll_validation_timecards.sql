@@ -12,8 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 AS
 ----------CapsPay.usp_process_payroll_validation_timecards 285712,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 285712,
---  @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 285772,
+--    @P_Batch_Id BIGINT = NULL,
+--   @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -89,6 +90,15 @@ BEGIN
         meal2TimeOut DECIMAL(4, 2) NULL,
         meal2TimeIn DECIMAL(4, 2) NULL,
         tk1value VARCHAR(15),
+        tk2value VARCHAR(15),
+        tk3value VARCHAR(15),
+        tk4value VARCHAR(15),
+        tk5value VARCHAR(15),
+        tk6value VARCHAR(15),
+        tk7value VARCHAR(15),
+        tk8value VARCHAR(15),
+        tk9value VARCHAR(15),
+        tk10value VARCHAR(15),
         workStatus VARCHAR(30),
         unPaidTravelHoursFrom DECIMAL(9, 2),
         unPaidTravelHoursTo DECIMAL(9, 2),
@@ -136,6 +146,15 @@ BEGIN
         meal2TimeOut,
         meal2TimeIn,
         tk1value,
+        tk2value,
+        tk3value,
+        tk4value,
+        tk5value,
+        tk6value,
+        tk7value,
+        tk8value,
+        tk9value,
+        tk10value,
         workStatus,
         unPaidTravelHoursFrom,
         unPaidTravelHoursTo,
@@ -190,6 +209,15 @@ BEGIN
            timecardDetailsMeal2TimeOut AS meal2TimeOut,
            timecardDetailsMeal2TimeIn AS meal2TimeIn,
            tk1value,
+           tk2value,
+           tk3value,
+           tk4value,
+           tk5value,
+           tk6value,
+           tk7value,
+           tk8value,
+           tk9value,
+           tk10value,
            workStatus,
            unPaidTravelHoursFrom,
            unPaidTravelHoursTo,
@@ -272,6 +300,15 @@ BEGIN
             timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
             timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
             tk1value VARCHAR(20) '$.tk1Value',
+            tk2value VARCHAR(20) '$.tk2Value',
+            tk3value VARCHAR(20) '$.tk3Value',
+            tk4value VARCHAR(20) '$.tk4Value',
+            tk5value VARCHAR(20) '$.tk5Value',
+            tk6value VARCHAR(20) '$.tk6Value',
+            tk7value VARCHAR(20) '$.tk7Value',
+            tk8value VARCHAR(20) '$.tk8Value',
+            tk9value VARCHAR(20) '$.tk9Value',
+            tk10value VARCHAR(20) '$.tk10Value',
             workStatus VARCHAR(30) '$.workStatus',
             unPaidTravelHoursFrom DECIMAL(18, 2) '$.unPaidTravelHoursFrom',
             unPaidTravelHoursTo DECIMAL(18, 2) '$.unPaidTravelHoursTo',
@@ -417,6 +454,15 @@ BEGIN
            meal2TimeOut,
            meal2TimeIn,
            tk1value,
+           tk2value,
+           tk3value,
+           tk4value,
+           tk5value,
+           tk6value,
+           tk7value,
+           tk8value,
+           tk9value,
+           tk10value,
            workStatus,
            unionLocalId,
            unPaidTravelHoursFrom,
@@ -1405,38 +1451,208 @@ BEGIN
         tc.daysourceTable = 'Timecard Day',
         timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid Tk1value')
     FROM #timecardday tc
-    WHERE ISNULL(tk1value, 0) != 0
-          AND LEN(tk1value) > 20;
+    WHERE (
+              LEN(tk1value) > 20
+              OR LEN(tk2value) > 20
+              OR LEN(tk3value) > 20
+              OR LEN(tk4value) > 20
+              OR LEN(tk5value) > 20
+              OR LEN(tk6value) > 20
+              OR LEN(tk7value) > 20
+              OR LEN(tk8value) > 20
+              OR LEN(tk9value) > 20
+              OR LEN(tk10value) > 20
+          );
+
+    DROP TABLE IF EXISTS #tracking_keys;
+    CREATE TABLE #tracking_keys
+    (
+        tk1value VARCHAR(15),
+        tk2value VARCHAR(15),
+        tk3value VARCHAR(15),
+        tk4value VARCHAR(15),
+        tk5value VARCHAR(15),
+        tk6value VARCHAR(15),
+        tk7value VARCHAR(15),
+        tk8value VARCHAR(15),
+        tk9value VARCHAR(15),
+        tk10value VARCHAR(15),
+        tk1Name VARCHAR(15),
+        tk2Name VARCHAR(15),
+        tk3Name VARCHAR(15),
+        tk4Name VARCHAR(15),
+        tk5Name VARCHAR(15),
+        tk6Name VARCHAR(15),
+        tk7Name VARCHAR(15),
+        tk8Name VARCHAR(15),
+        tk9Name VARCHAR(15),
+        tk10Name VARCHAR(15),
+        projectId VARCHAR(15),
+    );
+
+    INSERT INTO #tracking_keys
+    (
+        tk1value,
+        tk2value,
+        tk3value,
+        tk4value,
+        tk5value,
+        tk6value,
+        tk7value,
+        tk8value,
+        tk9value,
+        tk10value,
+        tk1Name,
+        tk2Name,
+        tk3Name,
+        tk4Name,
+        tk5Name,
+        tk6Name,
+        tk7Name,
+        tk8Name,
+        tk9Name,
+        tk10Name,
+        projectId
+    )
+    SELECT DISTINCT
+           tks.Is_Tk1_Req AS tk1value,
+           tks.Is_Tk2_Req AS tk2value,
+           tks.Is_Tk3_Req AS tk3value,
+           tks.Is_Tk4_Req AS tk4value,
+           tks.Is_Tk5_Req AS tk5value,
+           tks.Is_Tk6_Req AS tk6value,
+           tks.Is_Tk7_Req AS tk7value,
+           tks.Is_Tk8_Req AS tk8value,
+           tks.Is_Tk9_Req AS tk9value,
+           tks.Is_Tk10_Req AS tk10value,
+           tks.Tk1_Name,
+           tks.Tk2_Name,
+           tks.Tk3_Name,
+           tks.Tk4_Name,
+           tks.Tk5_Name,
+           tks.Tk6_Name,
+           tks.Tk7_Name,
+           tks.Tk8_Name,
+           tks.Tk9_Name,
+           tks.Tk10_Name,
+           proj.Project_Id
+    FROM #timecardday tcd
+        JOIN #timecardheader tch
+            ON tch.projectId = tcd.projectId
+        INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+            ON tch.projectId = proj.Project_Id
+        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+            ON proj.Client_Id = cl.Client_Id
+               AND cl.Is_Deleted = 0
+        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK)
+            ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
+               AND tks.Is_Deleted = 0
+    WHERE proj.Is_Deleted = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'tracking Key is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk1Name, ' ', 'is required')
     FROM #timecardday tc
-    WHERE timecardDayMsgs NOT LIKE '%Invalid Tk1value%'
-          AND ISNULL(tk1value, 0) = 0
-          AND EXISTS
-    (
-        SELECT 1
-        FROM #timecardday tcd
-            JOIN #timecardheader tch
-                ON tch.projectId = tcd.projectId
-            INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
-                ON tch.projectId = proj.Project_Id
-            INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-                ON proj.Client_Id = cl.Client_Id
-                   AND cl.Is_Deleted = 0
-            LEFT JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK)
-                ON COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) = tks.Tracking_Key_Set_Id
-                   AND tks.Is_Deleted = 0
-        WHERE proj.Is_Deleted = 0
-              AND
-              (
-                  tks.Is_Tk1_Req = 1
-                  OR tks.Is_Tk2_Req = 1
-                  OR tks.Is_Tk3_Req = 1
-              )
-    );
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk1value, 0) = 0
+          AND tk.tk1value = 1;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk2value, 0) = 0
+          AND tk.tk2value = 1;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk3value, 0) = 0
+          AND tk.tk3value = 1;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk4value, 0) = 0
+          AND tk.tk4value = 1;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk5value, 0) = 0
+          AND tk.tk5value = 1;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk6value, 0) = 0
+          AND tk.tk6value = 1;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk7value, 0) = 0
+          AND tk.tk7value = 1;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk8value, 0) = 0
+          AND tk.tk8value = 1;
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk9value, 0) = 0
+          AND tk.tk9value = 1;
+
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'is required')
+    FROM #timecardday tc
+        INNER JOIN #tracking_keys tk
+            ON tc.projectId = tk.projectId
+    WHERE ISNULL(tc.tk10value, 0) = 0
+          AND tk.tk10value = 1;
+
 
     --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------
 
