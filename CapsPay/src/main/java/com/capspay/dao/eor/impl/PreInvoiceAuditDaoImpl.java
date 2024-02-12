@@ -465,7 +465,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("updateUser", updateUser);
-		invoiceGroupTotals = rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
+		invoiceGroupTotals = sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
 		return invoiceGroupTotals;
 	}
 	
