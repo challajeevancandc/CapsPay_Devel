@@ -96,7 +96,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : 130,
 			flex : 1,
 			dataIndex : 'fringeSubType'
-		}, {
+		},
+		 {
+			text : 'is401K',
+			minWidth : 130,
+			width : 130,
+			flex : 1,
+			dataIndex : 'is401k'
+		},
+		{
 			text : 'Amount',
 			minWidth : 100,
 			width : 100,

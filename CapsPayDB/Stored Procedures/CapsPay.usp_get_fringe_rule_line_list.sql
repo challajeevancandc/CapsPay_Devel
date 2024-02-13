@@ -56,6 +56,7 @@ AS
                           COALESCE(t4.user_id, '') AS userId,
                           t2.fringe_type AS fringeType,
                           t2.fringe_sub_type AS fringeSubType,
+						  t2.is_401K as  is401K,
                           CASE
                             WHEN EXISTS(SELECT 1
                                         FROM   CapsPay.Tc_Fringe tcf
