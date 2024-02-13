@@ -1676,32 +1676,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.checkContractUnionScheduleInUse();
 		}
 	},
-
-	// onAddToBatchBtnClick : function() {
-	// 	this.onSaveBtnClick();
-	// 	var me = this;
-	// 	me.currentForm = me.lookupReference('projectEmployeeForm');
-	// 	me.currentGrid = me.lookupReference('projectEmployeeGrid');
-	// 	var formFieldValues = me.prepareRequestObject();
-	// 	formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
-	// 	// Mixin - function to save the form
-	// 	if (me.currentForm.isValid() && me.occupationRowValidate()) {
-	// 		if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
-	// 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
-	// 		} else { // new record saving
-	// 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
-	// 		}
-	// 		me.modifiedRecords = [];
-	// 		me.resetOccButtons();
-	// 		this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
-	// 		me.lookupReference('btnReimbursement').hide();
-	// 		me.lookupReference('txtLastName').setReadOnly(false);
-	// 		me.lookupReference('txtFirstName').setReadOnly(false);
-	// 		me.lookupReference('txtSSN').setReadOnly(false);
-	// 		me.checkContractUnionScheduleInUse();
-	// 	}
-	// },
-
+	
 	prepareRequestObject : function() {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
