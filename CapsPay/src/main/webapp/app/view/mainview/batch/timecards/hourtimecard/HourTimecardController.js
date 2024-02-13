@@ -1480,6 +1480,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return;
 		}
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+		if(me.lookupReference('hourcardGrid').getStore().getCount() == 0){
+			Helper.showMessage('Warning', "You must save the HourCard with at least one gross line.", null, Ext.MessageBox.WARNING);
+			return;
+		}
 		if (hourcardGrossStore.getCount() > 1) {
 				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
 					for(var j = i+1; j  < hourcardGrossStore.getCount(); j++ ){
@@ -2414,6 +2418,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('pensionGrossField').disable();
 		me.lookupReference('pensionUnitsField').reset();
 		me.lookupReference('pensionUnitsField').disable();
+		me.lookupReference('deleteCCButton').disable();
 
 		var timecardGrossId = null;
 		if (hourcardHeader.hourTimecardGrossList != undefined && hourcardHeader.hourTimecardGrossList != null) {
@@ -2528,7 +2533,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		me.lookupReference('deleteCCButton').disable();
 		var count = me.lookupReference('hourcardGrid').getSelection().length;
-		if(count>1) {
+		if(count>0) {
 			me.lookupReference('deleteCCButton').enable();
 		}else{
 			me.lookupReference('deleteCCButton').disable();
