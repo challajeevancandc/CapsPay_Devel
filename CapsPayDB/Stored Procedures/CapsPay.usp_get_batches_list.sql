@@ -151,17 +151,21 @@ AS
       LEFT OUTER JOIN Batch_notes_count nt ON Nt.batchid = Pb.batch_id
       LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
                                                 AND Inv.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
-      LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
-	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
+      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND ig.Is_Deleted = 0
+      LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id AND ofc.Is_Deleted = 0
+	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id 
       WHERE           Pb.is_deleted = 0
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Proj_Id IS NULL
                             OR Pb.project_id = @P_Proj_Id)
                       AND (@P_Batch_Status IS NULL
                             OR @P_Batch_Status = CASE
-                                                   WHEN Ig.is_finalized IS NULL THEN
-                                                     Pb.batch_status
+                                                   WHEN Ig.is_finalized IS NULL AND @P_Is_Client_User =0 THEN
+                                                      Pb.batch_status
+													                         WHEN @P_Is_Client_User =1 AND pb.Batch_Status LIKE '%-ING' THEN
+													                           'Submitted'
+												                           WHEN @P_Is_Client_User =1 AND Ig.is_finalized IS NULL THEN
+														                          Pb.batch_status
                                                    WHEN Ig.is_finalized = 0 THEN
                                                      'Pre-Invoiced'
                                                    WHEN Ig.is_sent_to_accounting = 1 THEN
