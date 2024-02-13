@@ -7821,21 +7821,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 		var paramsObject = {
 			timecardHeaderId : crewTimecardData.timecardHeaderId,
-			
-			tk1Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
-			tk2Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
-    		tk3Value : crewTimecardData.tk3Value != "" ? me.lookupReference('tk3Name'): null,
-    		tk4Value : crewTimecardData.tk4Value != "" ? me.lookupReference('tk4Name'): null,
-    		tk5Value : crewTimecardData.tk5Value != "" ? me.lookupReference('tk5Name'): null,
-    		tk6Value : crewTimecardData.tk6Value != "" ? me.lookupReference('tk6Name'): null,
-    		tk7Value : crewTimecardData.tk7Value != "" ? me.lookupReference('tk7Name'): null,
-    		tk8Value : crewTimecardData.tk8Value != "" ? me.lookupReference('tk8Name'): null,
-    		tk9Value : crewTimecardData.tk9Value != "" ? me.lookupReference('tk9Name'): null,
-    		tk10Value : crewTimecardData.tk10Value != "" ? me.lookupReference('tk10Name'): null,
-    		
-    		timecardDayTrackingKeysList : me.getModifiedTimecardDayTrackingKeysList(),
-    		
-    		userId : Helper.getLoginUserId()
+
+			tk1Value : crewTimecardData.tk1Value != "" ? crewTimecardData.tk1Value: null,
+			tk2Value : crewTimecardData.tk1Value != "" ? crewTimecardData.tk2Value: null,
+			tk3Value : crewTimecardData.tk3Value != "" ? crewTimecardData.tk3Value: null,
+			tk4Value : crewTimecardData.tk4Value != "" ? crewTimecardData.tk4Value: null,
+			tk5Value : crewTimecardData.tk5Value != "" ? crewTimecardData.tk5Value: null,
+			tk6Value : crewTimecardData.tk6Value != "" ? crewTimecardData.tk6Value: null,
+			tk7Value : crewTimecardData.tk7Value != "" ? crewTimecardData.tk7Value: null,
+			tk8Value : crewTimecardData.tk8Value != "" ? crewTimecardData.tk8Value: null,
+			tk9Value : crewTimecardData.tk9Value != "" ? crewTimecardData.tk9Value: null,
+			tk10Value : crewTimecardData.tk10Value != "" ? crewTimecardData.tk10Value: null,
+
+			timecardDayTrackingKeysList : me.getModifiedTimecardDayTrackingKeysList(),
+
+			userId : Helper.getLoginUserId()
 		};
 		
 		Ext.Ajax.request({
