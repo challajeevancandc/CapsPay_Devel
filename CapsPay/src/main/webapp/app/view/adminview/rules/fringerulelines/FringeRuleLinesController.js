@@ -381,6 +381,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		}
 	},
 	
+	isCalcOn401KDedChange : function(field, newValue, oldValue) {
+		var me = this;
+		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
+		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
+		if(billToClient==1 && calcOn401kDed==1)
+		{
+			me.lookupReference('erMatchMaxPercentField').enable();
+		}else{
+			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
+			me.lookupReference('erMatchMaxPercentField').disable();
+		}
+	},
 	isIncludePensionGrossChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (newValue) {
