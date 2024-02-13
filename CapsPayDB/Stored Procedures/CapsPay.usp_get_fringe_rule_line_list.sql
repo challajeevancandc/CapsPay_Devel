@@ -47,6 +47,8 @@ AS
                           t3.cap_annual AS capAnnual,
                           t3.cap_annual_per_client AS capAnnualPerClient,
 						  t3.er_match_max_percent AS erMatchMaxPercent,
+						  t1.Is_Calc_On_401K_Ded AS isCalcOn401KDed,
+
                           t1.is_deleted AS deleted,
                           t1.update_count AS updateCount,
                           t1.updated_on AS updateDatetime,
