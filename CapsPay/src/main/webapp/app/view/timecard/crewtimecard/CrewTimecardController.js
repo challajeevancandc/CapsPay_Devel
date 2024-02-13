@@ -2756,7 +2756,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var ssnField = me.lookupReference('ssnField');
 			var ssnTextField = me.lookupReference('ssnTextField');
 			if (me.isExternalUser == 1) {
-				externalSsn = ssnField.getValue();
+					externalSsn = timecardHeaderRecord.data.ssn;
+
 			}
 			// load header detail
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
