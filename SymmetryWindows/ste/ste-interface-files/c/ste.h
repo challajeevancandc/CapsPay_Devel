@@ -652,8 +652,11 @@ enum JEDD {
 	ste_JEDD_Deer_Park_Sycamore_Township = 148,
 	ste_JEDD_Valley_View = 149,
 	ste_JEDD_Jerome_Township = 150,
-	ste_JEDD_Fairfield_Township = 151
-
+	ste_JEDD_Fairfield_Township = 151,
+	ste_JEDD_Ravenna_Rootstown_Township = 152,
+	ste_JEDD_East_Union_Twp_Apple_Creek = 153,
+	ste_JEDD_East_Union_Twp_Apple_Creek_JEDD_II = 154,
+	ste_JEDD_Violet_Township_Canal_Winchester = 155
 };
 
 enum DAF {
