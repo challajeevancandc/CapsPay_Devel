@@ -1600,7 +1600,8 @@ public class ExternalController extends ErrorHandlingController {
                                     createW4Data = onBoardingEmployeeDataDto.getW4FormDto();
                                     payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4CreateFormList.getPayrollInputId());
                                     if (ssnCreateI9List.contains(createW4Data.getSsn())) {
-                                        this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
+                                    	Thread.sleep(3000);
+                                    	this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
                                     } else {
                                         this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4, ApplicationConstants.EMPTY_STRING);
                                     }
