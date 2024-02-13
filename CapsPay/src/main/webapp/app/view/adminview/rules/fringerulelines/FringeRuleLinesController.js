@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				}
 			});
 		}
+		me.is401KEnabled();
 	},
 
 	fetchFringeRuleLineDetail : function(fringeLineId, effectiveDate) {
@@ -381,18 +382,37 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		}
 	},
 	
+	is401KEnabled : function(){
+		var me = this;
+		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
+		var is401K=	me.lookupReference('fringeTypeCombo').getSelectedRecord().data.is401k
+		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
+		if(is401K==1 && billToClient ==1){
+			me.lookupReference('calcOn401KDedCheckBox').enable();
+		}
+		else{
+			me.lookupReference('calcOn401KDedCheckBox').setValue('0');
+			me.lookupReference('calcOn401KDedCheckBox').disable();
+			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
+			me.lookupReference('erMatchMaxPercentField').disable();
+			me.lookupReference('calcOn401KDedCheckBox').disable();
+		}
+	},
 	isCalcOn401KDedChange : function(field, newValue, oldValue) {
 		var me = this;
 		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
 		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
-		if(billToClient==0){
-			me.lookupReference('calcOn401KDedCheckBox').setValue(0);
-			me.lookupReference('calcOn401KDedCheckBox').disable();
-		}
-		else{
+		var is401K=	me.lookupReference('fringeTypeCombo').getSelectedRecord().data.is401k
+		if(billToClient==1 && is401K==1){
 			me.lookupReference('calcOn401KDedCheckBox').enable();
 		}
-		if(billToClient==1 && calcOn401kDed==1)
+		else{
+			me.lookupReference('calcOn401KDedCheckBox').setValue('0');
+			me.lookupReference('calcOn401KDedCheckBox').disable();
+			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
+			me.lookupReference('erMatchMaxPercentField').disable();
+		}
+		if(billToClient==1 && calcOn401kDed==1 )
 		{
 			me.lookupReference('erMatchMaxPercentField').enable();
 		}else{
