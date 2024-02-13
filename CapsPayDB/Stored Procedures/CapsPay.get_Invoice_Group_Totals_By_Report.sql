@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.get_Invoice_Group_Totals_By_Report
+CREATE PROCEDURE CapsPay.get_Invoice_Group_Totals_By_Report 
 (
     @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
@@ -15,17 +15,21 @@ BEGIN
 
     DECLARE @eor_id TINYINT =
             (
-                SELECT Eor_Id
+                SELECT DISTINCT
+                       Eor_Id
                 FROM CapsPay.Pr_Invoice_Group
                 WHERE Invoice_Group_Id = @P_Invoice_Group_Id
+                      AND Is_Deleted = 0
             );
 
     IF ISNULL(@P_User_Id, 0) = 0
         SET @P_User_Id =
     (
-        SELECT Updated_By
+        SELECT DISTINCT TOP 1
+               Updated_By
         FROM CapsPay.Pr_Invoice_Group
         WHERE Invoice_Group_Id = @P_Invoice_Group_Id
+              AND Is_Deleted = 0
     )   ;
 
     DROP TABLE IF EXISTS #getInvoiceGroupTotalsByReport;
@@ -33,12 +37,20 @@ BEGIN
     SELECT 1 AS gatherTotals
     INTO #getInvoiceGroupTotalsByReport;
 
-    DECLARE @invoice_Id BIGINT =
-            (
-                SELECT inv.Invoice_Id
-                FROM CapsPay.Pr_Invoice inv
-                WHERE inv.Invoice_Group_Id = @P_Invoice_Group_Id
-            );
+    DROP TABLE IF EXISTS #invoiceIds;
+    CREATE TABLE #invoiceIds
+    (
+        id INT IDENTITY(1, 1),
+        Invoice_Id BIGINT
+    );
+    INSERT INTO #invoiceIds
+    (
+        Invoice_Id
+    )
+    SELECT DISTINCT
+           inv.Invoice_Id
+    FROM CapsPay.Pr_Invoice inv
+    WHERE inv.Invoice_Group_Id = @P_Invoice_Group_Id;
 
 
     DROP TABLE IF EXISTS #invoice_group_totals;
@@ -287,19 +299,33 @@ BEGIN
                                        @P_Eor_Id = @eor_id,                            -- tinyint
                                        @P_User_Id = @P_User_Id,                        -- int
                                        @P_Is_Gtn = 1;                                  -- bit
-        INSERT INTO #invoice_group_totals
-        (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Sub_Report_Id
-        )
-        EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id, -- bigint
-                                           @P_Is_Feedetail = 0,         -- smallint
-                                           @P_Is_Bmp = 1,               -- smallint
-                                           @P_Is_Gtn = 1,               -- bit
-                                           @P_ReportId = 995;           -- int
+
+        DECLARE @number_of_invoice INT =
+                (
+                    SELECT COUNT(*)FROM #invoiceIds
+                );
+        DECLARE @i INT = 1;
+        DECLARE @invoice_Id BIGINT;
+        WHILE (@i <= @number_of_invoice)
+        BEGIN
+            SELECT @invoice_Id = Invoice_Id
+            FROM #invoiceIds
+            WHERE id = @i;
+            INSERT INTO #invoice_group_totals
+            (
+                Invoice_Group_Id,
+                Report_Id,
+                SP_Name,
+                Invoice_Total,
+                Sub_Report_Id
+            )
+            EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id, -- bigint
+                                               @P_Is_Feedetail = 0,         -- smallint
+                                               @P_Is_Bmp = 1,               -- smallint
+                                               @P_Is_Gtn = 1,               -- bit
+                                               @P_ReportId = 995;           -- int
+            SET @i = @i + 1;
+        END;
 
     END;
 
@@ -332,19 +358,35 @@ BEGIN
                                    @P_Eor = @eor_id,                            -- tinyint
                                    @P_User_Id = @P_User_Id,                     -- int
                                    @P_Is_Gtn = 1;                               -- bit
-        INSERT INTO #invoice_group_totals
-        (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Sub_Report_Id
-        )
-        EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id, -- bigint
-                                           @P_Is_Feedetail = 0,         -- smallint
-                                           @P_Is_Bmp = 0,               -- smallint
-                                           @P_Is_Gtn = 1,               -- bit
-                                           @P_ReportId = 716;           -- int
+
+
+        DECLARE @number_of_invoice_716 INT =
+                (
+                    SELECT COUNT(*)FROM #invoiceIds
+                );
+        DECLARE @j INT = 1;
+        DECLARE @invoice_Id_716 BIGINT;
+        WHILE (@j <= @number_of_invoice_716)
+        BEGIN
+            SELECT @invoice_Id_716 = Invoice_Id
+            FROM #invoiceIds
+            WHERE id = @j;
+            INSERT INTO #invoice_group_totals
+            (
+                Invoice_Group_Id,
+                Report_Id,
+                SP_Name,
+                Invoice_Total,
+                Sub_Report_Id
+            )
+            EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id_716, -- bigint
+                                               @P_Is_Feedetail = 0,             -- smallint
+                                               @P_Is_Bmp = 0,                   -- smallint
+                                               @P_Is_Gtn = 1,                   -- bit
+                                               @P_ReportId = 716;               -- int
+            SET @j = @j + 1;
+        END;
+
 
     END;
 
@@ -406,19 +448,33 @@ BEGIN
                                                    @P_Eor_Id = @eor_id,                            -- tinyint
                                                    @P_User_Id = @P_User_Id,                        -- int
                                                    @P_Is_Gtn = 1;                                  -- bit
-        INSERT INTO #invoice_group_totals
-        (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Sub_Report_Id
-        )
-        EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id, -- bigint
-                                           @P_Is_Feedetail = 1,         -- smallint
-                                           @P_Is_Bmp = 1,               -- smallint
-                                           @P_Is_Gtn = 1,               -- bit
-                                           @P_ReportId = 992;           -- int
+        DECLARE @number_of_invoice_992 INT =
+                (
+                    SELECT COUNT(*)FROM #invoiceIds
+                );
+        DECLARE @k INT = 1;
+        DECLARE @invoice_Id_992 BIGINT;
+        WHILE (@k <= @number_of_invoice_992)
+        BEGIN
+            SELECT @invoice_Id_992 = Invoice_Id
+            FROM #invoiceIds
+            WHERE id = @k;
+            INSERT INTO #invoice_group_totals
+            (
+                Invoice_Group_Id,
+                Report_Id,
+                SP_Name,
+                Invoice_Total,
+                Sub_Report_Id
+            )
+            EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id_992, -- bigint
+                                               @P_Is_Feedetail = 1,             -- smallint
+                                               @P_Is_Bmp = 1,                   -- smallint
+                                               @P_Is_Gtn = 1,                   -- bit
+                                               @P_ReportId = 992;               -- int
+            SET @k = @k + 1;
+        END;
+
     END;
 
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 762)
@@ -449,19 +505,33 @@ BEGIN
                                                @P_Eor = @eor_id,                            -- tinyint
                                                @P_User_Id = @P_User_Id,                     -- int
                                                @P_Is_Gtn = 1;                               -- bit
-        INSERT INTO #invoice_group_totals
-        (
-            Invoice_Group_Id,
-            Report_Id,
-            SP_Name,
-            Invoice_Total,
-            Sub_Report_Id
-        )
-        EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id, -- bigint
-                                           @P_Is_Feedetail = 1,         -- smallint
-                                           @P_Is_Bmp = 0,               -- smallint
-                                           @P_Is_Gtn = 1,               -- bit
-                                           @P_ReportId = 762;           -- int
+
+        DECLARE @number_of_invoice_762 INT =
+                (
+                    SELECT COUNT(*)FROM #invoiceIds
+                );
+        DECLARE @l INT = 1;
+        DECLARE @invoice_Id_762 BIGINT;
+        WHILE (@l <= @number_of_invoice_762)
+        BEGIN
+            SELECT @invoice_Id_762 = Invoice_Id
+            FROM #invoiceIds
+            WHERE id = @l;
+            INSERT INTO #invoice_group_totals
+            (
+                Invoice_Group_Id,
+                Report_Id,
+                SP_Name,
+                Invoice_Total,
+                Sub_Report_Id
+            )
+            EXECUTE CapsPay.rp_invoice_details @P_Invoice_Id = @invoice_Id_762, -- bigint
+                                               @P_Is_Feedetail = 1,             -- smallint
+                                               @P_Is_Bmp = 0,                   -- smallint
+                                               @P_Is_Gtn = 1,                   -- bit
+                                               @P_ReportId = 762;               -- int
+            SET @l = @l + 1;
+        END;
     END;
 
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 763)
@@ -636,8 +706,8 @@ BEGIN
                                              @P_Is_Gtn_Process = 1,                          -- bit
                                              @P_Is_Gtn = 1;                                  -- bit
     END;
-    /*
-		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1052)
+	/*
+    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1052)
     BEGIN
         INSERT INTO #invoice_group_totals
         (
@@ -647,31 +717,31 @@ BEGIN
             Invoice_Total,
             Sub_Report_Id
         )
-		EXECUTE CapsPay.rp_cost_code @P_Office_Id = NULL,                    -- int
-		                             @P_Client_Id = NULL,                   -- varchar(max)
-		                             @P_Project_Id = NULL,                  -- varchar(max)
-		                             @P_Invoice_Group_Id_From = @P_Invoice_Group_Id,        -- int
-		                             @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,          -- int
-		                             @P_Invoice_Number_From = NULL,          -- bigint
-		                             @P_Invoice_Number_To = NULL,            -- bigint
-		                             @P_Client_Prod_Job_Num_Id = NULL,      -- varchar(max)
-		                             @P_Batch_Id_From = NULL,                -- int
-		                             @P_Batch_Id_To = NULL,                  -- int
-		                             @P_Work_State_From = NULL,             -- varchar(20)
-		                             @P_Resident_State = NULL,              -- varchar(20)
-		                             @P_Invoice_Date_From = NULL, -- date
-		                             @P_Invoice_Date_To = NULL,   -- date
-		                             @P_Work_Date_From = NULL,    -- date
-		                             @P_Work_Date_To = NULL,      -- date
-		                             @P_Aggregate_By = 'Invoice',                -- varchar(50)
-		                             @P_Print_Params = NULL,                -- varchar(1)
-		                             @P_Eor_Id = @eor_id,                       -- tinyint
-		                             @P_User_Id = @P_User_Id,                      -- int
-		                             @P_Report_Id = 0,                    -- tinyint
-		                             @P_Is_Gtn_Process = 1,            -- bit
-		                             @P_Is_GTN = 1                     -- bit
-		END;
-		*/
+        EXECUTE CapsPay.rp_cost_code @P_Office_Id = NULL,                            -- int
+                                     @P_Client_Id = NULL,                            -- varchar(max)
+                                     @P_Project_Id = NULL,                           -- varchar(max)
+                                     @P_Invoice_Group_Id_From = @P_Invoice_Group_Id, -- int
+                                     @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,   -- int
+                                     @P_Invoice_Number_From = NULL,                  -- bigint
+                                     @P_Invoice_Number_To = NULL,                    -- bigint
+                                     @P_Client_Prod_Job_Num_Id = NULL,               -- varchar(max)
+                                     @P_Batch_Id_From = NULL,                        -- int
+                                     @P_Batch_Id_To = NULL,                          -- int
+                                     @P_Work_State_From = NULL,                      -- varchar(20)
+                                     @P_Resident_State = NULL,                       -- varchar(20)
+                                     @P_Invoice_Date_From = NULL,                    -- date
+                                     @P_Invoice_Date_To = NULL,                      -- date
+                                     @P_Work_Date_From = NULL,                       -- date
+                                     @P_Work_Date_To = NULL,                         -- date
+                                     @P_Aggregate_By = 'Invoice',                    -- varchar(50)
+                                     @P_Print_Params = NULL,                         -- varchar(1)
+                                     @P_Eor_Id = @eor_id,                            -- tinyint
+                                     @P_User_Id = @P_User_Id,                        -- int
+                                     @P_Report_Id = 0,                               -- tinyint
+                                     @P_Is_Gtn_Process = 1,                          -- bit
+                                     @P_Is_GTN = 1;                                  -- bit
+    END;
+*/
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 990)
     BEGIN
         INSERT INTO #invoice_group_totals
@@ -811,8 +881,8 @@ BEGIN
                                           @P_Is_Gtn_Process = 1,                          -- tinyint
                                           @P_Is_Gtn = 1;                                  -- bit
     END;
-    /*
-		IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 878)
+	/*
+    IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 878)
     BEGIN
         INSERT INTO #invoice_group_totals
         (
@@ -822,27 +892,27 @@ BEGIN
             Invoice_Total,
             Sub_Report_Id
         )
-		EXECUTE CapsPay.rp_cost_code_summary @P_Office = NULL,             -- varchar(50)
-		                                     @P_Client_Id = NULL,          -- varchar(max)
-		                                     @P_Project_Id = NULL,         -- varchar(max)
-		                                     @P_Invoice_Group_From = @P_Invoice_Group_Id, -- varchar(50)
-		                                     @P_Invoice_Group_To = @P_Invoice_Group_Id,   -- varchar(50)
-		                                     @P_Invoice_From = NULL,       -- varchar(50)
-		                                     @P_Invoice_To = NULL,         -- varchar(50)
-		                                     @P_Cpjob_Id = NULL,           -- varchar(max)
-		                                     @P_Batch_From = NULL,         -- varchar(50)
-		                                     @P_Batch_To = NULL,           -- varchar(50)
-		                                     @P_Invoice_Date_From = NULL,  -- varchar(50)
-		                                     @P_Invoice_Date_To = NULL,    -- varchar(50)
-		                                     @P_Work_Date_From = NULL,     -- varchar(50)
-		                                     @P_Work_Date_To = NULL,       -- varchar(50)
-		                                     @P_Aggregate_By = 'Invoice',       -- varchar(50)
-		                                     @P_Print_Params = NULL,       -- varchar(1)
-		                                     @P_Eor = @eor_id,                 -- bigint
-		                                     @P_User_Id = @P_User_Id,             -- bigint
-		                                     @P_Is_Gtn = 1            -- bit
-		END;
-		*/
+        EXECUTE CapsPay.rp_cost_code_summary @P_Office = NULL,                            -- varchar(50)
+                                             @P_Client_Id = NULL,                         -- varchar(max)
+                                             @P_Project_Id = NULL,                        -- varchar(max)
+                                             @P_Invoice_Group_From = @P_Invoice_Group_Id, -- varchar(50)
+                                             @P_Invoice_Group_To = @P_Invoice_Group_Id,   -- varchar(50)
+                                             @P_Invoice_From = NULL,                      -- varchar(50)
+                                             @P_Invoice_To = NULL,                        -- varchar(50)
+                                             @P_Cpjob_Id = NULL,                          -- varchar(max)
+                                             @P_Batch_From = NULL,                        -- varchar(50)
+                                             @P_Batch_To = NULL,                          -- varchar(50)
+                                             @P_Invoice_Date_From = NULL,                 -- varchar(50)
+                                             @P_Invoice_Date_To = NULL,                   -- varchar(50)
+                                             @P_Work_Date_From = NULL,                    -- varchar(50)
+                                             @P_Work_Date_To = NULL,                      -- varchar(50)
+                                             @P_Aggregate_By = 'Invoice',                 -- varchar(50)
+                                             @P_Print_Params = NULL,                      -- varchar(1)
+                                             @P_Eor = @eor_id,                            -- bigint
+                                             @P_User_Id = @P_User_Id,                     -- bigint
+                                             @P_Is_Gtn = 1;                               -- bit
+    END;
+*/
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 1069)
     BEGIN
         INSERT INTO #invoice_group_totals
@@ -1142,7 +1212,8 @@ BEGIN
     END;
 
 
-    SELECT Invoice_Group_Id AS invoiceGroupId,
+    SELECT DISTINCT
+           Invoice_Group_Id AS invoiceGroupId,
            Report_Id AS reportId,
            SP_Name AS spName,
            CONVERT(DECIMAL(18, 2), Invoice_Total) AS invoiceTotal,
