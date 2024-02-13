@@ -49,6 +49,7 @@ import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
@@ -510,6 +511,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if(result.getStatus().equals(PROCESSED)) {
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
+		InvoiceGroup invoiceGroupData =null;
+		invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, batchInfo.getInvoiceGroupId());
+		invoiceGroupData.setIsNetCalcError(null);
+		invoiceGroupData.setIsInvoiceTotalMismatch(null);
+		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
 		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
