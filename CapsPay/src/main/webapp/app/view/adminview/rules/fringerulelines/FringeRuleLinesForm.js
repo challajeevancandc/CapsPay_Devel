@@ -128,7 +128,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 					store : '{fringeTypeList}'
 				},
 				reference : 'fringeTypeCombo',
-				name : 'fringeTypeId'
+				name : 'fringeTypeId',
+				listeners : {
+					load : 'is401KEnabled'
+				},
+				listeners : {
+					select : 'is401KEnabled'
+				}
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Pay To Employee',
