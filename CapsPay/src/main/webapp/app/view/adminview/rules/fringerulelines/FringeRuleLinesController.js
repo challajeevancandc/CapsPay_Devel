@@ -385,6 +385,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
 		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
+		if(billToClient==0){
+			me.lookupReference('calcOn401KDedCheckBox').setValue(0);
+			me.lookupReference('calcOn401KDedCheckBox').disable();
+		}
+		else{
+			me.lookupReference('calcOn401KDedCheckBox').enable();
+		}
 		if(billToClient==1 && calcOn401kDed==1)
 		{
 			me.lookupReference('erMatchMaxPercentField').enable();

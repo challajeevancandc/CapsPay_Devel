@@ -99,7 +99,7 @@ public class FringeRuleLine implements Serializable {
 	@Column(name = "Is_HNW_Do_Not_Calculate")
 	private Integer isHNWDoNotCalculate;
 
-	@Column(name = "Is_Cals_On_401K_Ded")
+	@Column(name = "Is_Calc_On_401K_Ded")
 	private Integer isCalcOn401KDed;
 	
 	public Integer getFringeLineId() {

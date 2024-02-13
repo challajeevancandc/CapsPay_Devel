@@ -10,6 +10,7 @@ public class FringeTypeComboDto implements Serializable {
 	private String fringeType;
 	private String fringeSubType;
 	private String fringeTypes;
+	private Integer is401k;
 
 	public Integer getFringeTypeId() {
 		return fringeTypeId;
@@ -41,6 +42,14 @@ public class FringeTypeComboDto implements Serializable {
 
 	public void setFringeTypes(String fringeTypes) {
 		this.fringeTypes = fringeTypes;
+	}
+
+	public Integer getIs401k() {
+		return is401k;
+	}
+
+	public void setIs401k(Integer is401k) {
+		this.is401k = is401k;
 	}
 
 }
