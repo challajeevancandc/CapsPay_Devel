@@ -30,7 +30,6 @@ BEGIN
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @V_Print_Params VARCHAR(MAX);
     DECLARE @V_Batch_Count INT;
-    DECLARE @Report_name VARCHAR(10);
     DECLARE @V_Delimiter VARCHAR(10) = ',';
 	DECLARE @P_Report_Id VARCHAR(10);--1 - Batch Entry Audit, 2 - Features, 3 - BMP
 
@@ -87,8 +86,6 @@ BEGIN
         pay_sheet_id BIGINT,
         timecard_header_id BIGINT,
         client_prod_job_num_id INT,
-        as_of_date DATETIME,
-        is_suppress_pension BIT,
         is_features BIT,
         aggregate_by VARCHAR(50),
         timecard_type VARCHAR(5)
@@ -111,19 +108,9 @@ BEGIN
     (
         timecard_header_id BIGINT
             DEFAULT NULL,
-        tx_type INT
-            DEFAULT '0' NOT NULL,
         work_state VARCHAR(100)
             DEFAULT NULL,
         zip VARCHAR(10),
-        loc_code VARCHAR(50)
-            DEFAULT NULL,
-        loc_name VARCHAR(45)
-            DEFAULT NULL,
-        wcomp_type_code VARCHAR(15)
-            DEFAULT NULL,
-        occ_code VARCHAR(20)
-            DEFAULT NULL,
         occ_description VARCHAR(255)
             DEFAULT NULL,
         client_prod_job_num_id INT NULL,
@@ -161,10 +148,6 @@ BEGIN
         work_start_date DATE
             DEFAULT NULL,
         work_end_date DATE
-            DEFAULT NULL,
-        tx_type INT
-            DEFAULT '0' NOT NULL,
-        sort_order VARCHAR(20)
             DEFAULT NULL,
         cost_code VARCHAR(50)
             DEFAULT '' NOT NULL,
@@ -496,8 +479,7 @@ BEGIN
           AND pb.Is_Deleted = 0;
 
     SELECT gl.*,
-           DENSE_RANK() OVER (PARTITION BY Occupation_Id,
-                                           Work_Start_Date,
+           DENSE_RANK() OVER (PARTITION BY  Work_Start_Date,
                                            Work_End_Date,
                                            Pay_Type_Id,
                                            Pay_Type,
@@ -513,12 +495,8 @@ BEGIN
                tcg.Timecard_Gross_Id,
                ISNULL(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS Project_Employee_Id,
                tch.Eor_Employee_Id,
-               --isnull(tcg.contract_id, tch.contract_id) AS contract_id,
                COALESCE(tcg.Client_Prod_Job_Num_Id, tcd.Client_Prod_Job_Num_Id, tch.Client_Prod_Job_Num_Id) AS Client_Prod_Job_Num_Id,
-               occ.Occupation_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                COALESCE(tcg.Pay_Rate, tcd.Pay_Rate, tch.Pay_Rate) AS pay_rate,
                ISNULL(tcg.Work_Start_Date, tcd.G_Date) AS Work_Start_Date,
                ISNULL(tcg.Work_End_Date, tcd.G_Date) AS Work_End_Date,
@@ -565,10 +543,7 @@ BEGIN
                ISNULL(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS Project_Employee_Id,
                tch.Eor_Employee_Id,
                COALESCE(tcg.Client_Prod_Job_Num_Id, tch.Client_Prod_Job_Num_Id) AS Client_Prod_Job_Num_Id,
-               occ.Occupation_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                COALESCE(tcg.Pay_Rate, tch.Pay_Rate) AS pay_rate,
                tcg.Work_Start_Date AS Work_Start_Date,
                tcg.Work_End_Date AS Work_End_Date,
@@ -612,10 +587,7 @@ BEGIN
                tch.Project_Employee_Id AS Project_Employee_Id,
                tch.Eor_Employee_Id,
                COALESCE(tce.Client_Prod_Job_Num_Id, tch.Client_Prod_Job_Num_Id) AS Client_Prod_Job_Num_Id,
-               occ.Occupation_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                tce.Expense_Rate AS pay_rate,
                tce.Expense_Date AS Work_Start_Date,
                tce.Expense_Date AS Work_End_Date,
@@ -662,10 +634,7 @@ BEGIN
                tch.Project_Employee_Id AS Project_Employee_Id,
                tch.Eor_Employee_Id,
                tch.Client_Prod_Job_Num_Id AS Client_Prod_Job_Num_Id,
-               occ.Occupation_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                tco.Other_Pay_Rate AS pay_rate,
                tco.Other_Pay_Date AS Work_Start_Date,
                tco.Other_Pay_Date AS Work_End_Date,
@@ -711,16 +680,12 @@ BEGIN
     /* as 1278 update Job title with expense job title */
     SELECT a.Timecard_Header_Id,
            a.Schedule_Occupation_Id,
-           a.Occ_Code,
-           a.occ_desc,
            a.Work_Start_Date
     INTO #tmp_gross_occ
     FROM
     (
         SELECT tch.Timecard_Header_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                ISNULL(tcg.Work_Start_Date, tcd.G_Date) AS Work_Start_Date
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN #beakeys
@@ -743,8 +708,6 @@ BEGIN
         UNION ALL
         SELECT tch.Timecard_Header_Id,
                sched_occ.Schedule_Occupation_Id,
-               sched_occ.Occ_Code,
-               sched_occ.[Description] AS occ_desc,
                tcg.Work_Start_Date AS Work_Start_Date
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
@@ -763,9 +726,7 @@ BEGIN
     ) a;
 
     UPDATE #tmp_gross_lines
-    SET Schedule_Occupation_Id = g_exp.Schedule_Occupation_Id,
-        Occ_Code = g_exp.Occ_Code,
-        occ_desc = g_exp.occ_desc
+    SET Schedule_Occupation_Id = g_exp.Schedule_Occupation_Id
     FROM #tmp_gross_lines g_lines
         INNER JOIN #tmp_gross_occ g_exp
             ON g_exp.Timecard_Header_Id = g_lines.Timecard_Header_Id
@@ -780,7 +741,6 @@ BEGIN
         timecard_header_id,
         work_state,
         zip,
-        wcomp_type_code,
         occ_description,
         work_start_date,
         work_end_date,
@@ -796,12 +756,11 @@ BEGIN
     SELECT #beakeys.timecard_header_id,
            Tcg.Work_State,
            Tcg.Zip,
-           Sched_occ.Wcomp_Type_Code,
            COALESCE(Sched_occ.[Description], '') AS Occ_description,
            Tcg.Work_Start_Date AS Work_start_date,
            Tcg.Work_End_Date AS Work_end_date,
            COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, '') AS Cost_code,
-		   '' AS Cost_code_hdr,
+		   cost_group_id AS Cost_code_hdr,
 		   '' AS Cost_Group_Id,
 		   Tcg.Tk1_Val,
            IIF(
@@ -838,11 +797,11 @@ BEGIN
     GROUP BY #beakeys.timecard_header_id,
              Tcg.Work_State,
              Tcg.Zip,
-             Sched_occ.Wcomp_Type_Code,
              COALESCE(Sched_occ.[Description], ''),
              Tcg.Work_Start_Date,
              Tcg.Work_End_Date,
 			 Tcg.Tk1_Val,
+			 cost_group_id,
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
              IIF(
                  @P_Report_Id IN ( 2, 3 )
@@ -1282,7 +1241,6 @@ BEGIN
     FROM #beatxgartrust
     GROUP BY pay_sheet_id,
              project_employee_id,
-             sort_order,
              payment_type,
              pay_amount;
 
@@ -1389,10 +1347,6 @@ BEGIN
                 ON pb.Project_Id = proj.Project_Id
             INNER JOIN CapsPay.Cl_Client cl
                 ON proj.Client_Id = cl.Client_Id
-            LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr
-                ON cl.Client_Id = clAddr.Client_Id
-                   AND clAddr.Addr_Type = 'P'
-                   AND clAddr.Is_Deleted = 0
     ) AS a
     GROUP BY a.Aggregate_by
     ORDER BY a.Aggregate_by;
@@ -1415,19 +1369,13 @@ BEGIN
                ELSE
                    emp_keys.Eor_Ssn
            END AS SSN,
-           Eor_Ssn_Masked AS SSN_masked,
-           emp_keys.Am_Employee_Num AS employee_number,
-           loan_out.Corp_Name AS corp_name,
            #beatx.work_start_date AS work_start_date,
            #beatx.work_end_date AS work_end_date,
            #beatx.work_state,
            #beatx.zip,
-           #beatx.loc_code,
-           #beatx.loc_name AS loc_name,
            #beatx.occ_description AS occ_description,
            CASE
-               WHEN #beakeys.is_features = 1
-                    AND #beatx.tx_type = 1 THEN
+               WHEN #beakeys.is_features = 1  THEN
                    ''
                ELSE
                    #beatx.cost_code
@@ -1468,9 +1416,6 @@ BEGIN
            Eor_Last_Name,
            Eor_First_Name,
            SSN,
-           SSN_masked,
-           employee_number,
-           corp_name,
 		   cost_code_hdr,
            CONVERT( DATE,work_start_date) AS work_start_date,
            CONVERT(DATE,work_end_date) AS work_end_date,
@@ -1490,9 +1435,6 @@ BEGIN
              Eor_Last_Name,
              Eor_First_Name,
              SSN,
-             SSN_masked,
-             employee_number,
-             corp_name,
 			 cost_code_hdr,
              work_start_date,
              work_end_date,
@@ -1518,7 +1460,6 @@ BEGIN
         Proj_Name VARCHAR(45),
         Eor_Last_Name VARCHAR(50),
         Eor_First_Name VARCHAR(50),
-        SSN_masked VARCHAR(20),
 		SSN VARCHAR(20),
         batches VARCHAR(15),
         work_state VARCHAR(100),
@@ -1539,7 +1480,6 @@ BEGIN
            Proj_Name,
            Eor_Last_Name,
            Eor_First_Name,
-           SSN_masked,
 		   ssn,
            batches,
            work_state,
@@ -1562,7 +1502,6 @@ BEGIN
            '' AS Proj_Name,
            '' AS Eor_Last_Name,
            '' AS Eor_First_Name,
-           '' AS SSN_masked,
 		   '' AS SSN,
            '' AS batches,
            '' AS work_state,
