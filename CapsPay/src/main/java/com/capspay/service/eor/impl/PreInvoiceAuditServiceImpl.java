@@ -522,8 +522,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
 		if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 			invoiceTotalsresult = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
-		 }			
+		 }	
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Invoicetotalcompare - Start");
 		gtnCalculationDao.getInvoiceTotalCompare(batchInfo.getInvoiceGroupId(),updateUser);
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Invoicetotalcompare - End");
 		return result;
 	}
 	

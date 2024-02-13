@@ -333,8 +333,10 @@ public class ConsumerProcessService {
 					 }
 				 }else {
 					 commonDao.saveAPILog(methodName, "GTN", "Invoice Total results are empty "+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
-				 }			
+				 }		
+				gtnCalculationService.saveInvoiceLog(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(), preInvoiceBatchDataVO.getResult().getUpdateUser(), "Invoicetotalcompare - Start");
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());
+				gtnCalculationService.saveInvoiceLog(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(), preInvoiceBatchDataVO.getResult().getUpdateUser(), "Invoicetotalcompare - End");
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
@@ -376,7 +378,9 @@ public class ConsumerProcessService {
 				 }else {
 					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUserId());
 				 }
+				gtnCalculationService.saveInvoiceLog(preInvoice.getInvoiceGroupId(), Integer.parseInt(preInvoice.getUserId()), "Invoicetotalcompare - Start");
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
+				gtnCalculationService.saveInvoiceLog(preInvoice.getInvoiceGroupId(), Integer.parseInt(preInvoice.getUserId()), "Invoicetotalcompare - End");
 				}
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
@@ -410,7 +414,9 @@ public class ConsumerProcessService {
 				 }else {
 					 commonDao.saveAPILog(methodName, "RERUN", "Invoice Total results are empty "+invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				 }
+				gtnCalculationService.saveInvoiceLog(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser(), "Invoicetotalcompare - Start");
 				gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser());
+				gtnCalculationService.saveInvoiceLog(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser(), "Invoicetotalcompare - End");
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				if(StringUtils.isNotEmpty(messageData)) {
 					/*
