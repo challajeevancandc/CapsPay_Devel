@@ -12,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 AS
 ---CapsPay.usp_process_payroll_validation_timecards 285913,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 285913,
---        @P_Batch_Id BIGINT = NULL,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 285908,
+     --   @P_Batch_Id BIGINT = NULL,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -350,7 +350,8 @@ BEGIN
             DEFAULT (('')),
         expenseQuantity DECIMAL(32, 6) NULL,
         expenseRate DECIMAL(32, 6) NULL,
-        tk1value VARCHAR(15)
+        tk1value VARCHAR(15),
+        expenseProjectLocationId INT
     );
 
     INSERT INTO #timecard_expenses
@@ -363,7 +364,8 @@ BEGIN
         expenseDate,
         expenseQuantity,
         expenseRate,
-        tk1value
+        tk1value,
+        expenseProjectLocationId
     )
     SELECT 'Timecard Expenses' AS sourceTable,
            eorEmployeeId,
@@ -373,7 +375,8 @@ BEGIN
            expenseDate,
            expenseQuantity,
            expenseRate,
-           tk1value
+           tk1value,
+           expenseProjectLocationId
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -403,7 +406,8 @@ BEGIN
             expenseDate VARCHAR(20) '$.expenseDate',
             expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
             expenseRate DECIMAL(32, 6) '$.expenseRate',
-            tk1value VARCHAR(20) '$.expenseTK1'
+            tk1value VARCHAR(20) '$.expenseTK1',
+            expenseProjectLocationId INT '$.projectLocationId'
         );
 
     ---------Seprating timecard data into header and day wise------------------
@@ -1347,6 +1351,27 @@ BEGIN
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(
+                                        timecardDayMsgs,
+                                        ' | ',
+                                        'Guaranteed Hours of 24 or less must be specified for a Half Day Work'
+                                    )
+        FROM #timecardday tc
+            JOIN #timecardheader th
+                ON th.eorEmployeeId = tc.eorEmployeeId
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+        WHERE isHalfDay = 1
+              AND
+              (
+                  guaranteeHours = 0
+                  OR guaranteeHours > 24
+              )
+              AND ws.Statuscode != 'work';
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
         FROM #timecardday tc
             JOIN #checkworkStatus ws
@@ -1973,6 +1998,21 @@ BEGIN
               OR ISNULL(tcd.expenseQuantity, 0) = 0
           );
 
+    UPDATE tcd
+    SET tcd.isValidationFailed = 1,
+        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid project Location details')
+    FROM #timecard_expenses tcd
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM #timecardheader tc
+            JOIN CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
+                ON tc.projectId = proj_loc.Project_Id
+                   AND tc.projectLocationID = proj_loc.Project_Location_Id
+            JOIN #timecard_expenses tce
+                ON tce.expenseProjectLocationId = proj_loc.Project_Location_Id
+        WHERE proj_loc.Is_Deleted = 0
+    );
 
 
     -------------------------------------Final Result---------------------------------------------------------------------------------------------------
