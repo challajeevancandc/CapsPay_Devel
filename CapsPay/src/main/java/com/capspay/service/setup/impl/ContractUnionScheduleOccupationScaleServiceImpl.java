@@ -170,7 +170,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "parseDate", "Exception - " + e.getMessage(), null);
-			throw new Exception("workDate should be in 'yyyy-MM-dd' format");
+			throw new Exception("Invalid work date format");
 		}
 		return occupationScaleDao.getScaleRatebyDates(unionOccupationDetailsComboDto);
 	}

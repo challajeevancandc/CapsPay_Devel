@@ -3953,16 +3953,16 @@ public class ExternalController extends ErrorHandlingController {
                     || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
                     || unionOccupationDetailsComboDto.getWorkDates() == null
                     || unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
-                throw new Exception("projectId, jobTitleId, unionLocalId and workDates are required fields.");
+                throw CommonUtil.invalidParams;
             } else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
-                throw new Exception("workDates cannot be more than 7");
+                throw new Exception("work Date cannot be more than 7");
             } else {
                 for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
                     if (map.containsKey(null)
                             || !map.containsKey("workDate")
                             || map.containsValue(null)
                             || "".equals(map.get("workDate"))) {
-                        throw new Exception("Please enter workDate and its respective value");
+                        throw CommonUtil.invalidParams;
                     }
                 }
             }
