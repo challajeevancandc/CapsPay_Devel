@@ -36,15 +36,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			addToBatchBtn.setDisabled(true);
 		}
 	},
-	onProjectGridRecordSelect : function(view, selectedRecord, item, index, event) {
-		if (selectedRecord != undefined) {
-			var me = this;
-			var count = me.lookupReference('projectEmployeeGrid').getSelection().length;
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-			count > 1 ? saveBtn.disable() : saveBtn.enable();
-		}
-	},
-
+	
 	onSelectProjectEmployeeGridRow : function(model, record, index, eOpts) {
 
 	},
@@ -2116,6 +2108,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk10DefaultColumn').hide();
 				me.lookupReference('distantTk10DefaultColumn').hide();
 			}
+		}
+	},
+	
+	onProjectGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			var me = this;
+			var count = me.lookupReference('projectEmployeeGrid').getSelection().length;
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			count > 1 ? saveBtn.disable() : saveBtn.enable();
 		}
 	}
 });
