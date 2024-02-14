@@ -632,6 +632,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("outputId",outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
+		return tcDetails;
 	}
 
 	@Override
