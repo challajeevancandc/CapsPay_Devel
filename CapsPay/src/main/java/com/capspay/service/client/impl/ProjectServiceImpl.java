@@ -900,11 +900,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-		//duplicate user
-		activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
-		if(CommonUtil.nullCheck(activeDuplicateEmail)>0) {
-			return	"Coordinator Already exists";
-		}
 		return message;
 	}
 
