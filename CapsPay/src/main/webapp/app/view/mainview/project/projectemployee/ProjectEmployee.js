@@ -30,8 +30,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 		reference : 'projectEmployeeGrid',
 		selModel : {
 			selType : 'checkboxmodel',
+			injectCheckbox:0,
 			listeners: {
-				select: 'onProjectGridRecordSelect'
+				selectionchange: 'onProjectGridRecordSelect'
 			}
 		},
 		enablePaging : {
