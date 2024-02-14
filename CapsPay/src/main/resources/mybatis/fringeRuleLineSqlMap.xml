@@ -35,7 +35,10 @@
 			COALESCE(t2.vendor_name, '') AS vendorName,
 			COALESCE(t2.am_vendor_no, '') AS vendorNumber,
 			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily
-		FROM	capspay.fr_fringe_line_detail t1
+			,t3.is_401k as is401k
+		FROM	CapsPay.Fr_Fringe_Line t4
+		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
+          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
 		LEFT JOIN capspay.pr_vendor t2 ON t1.pr_vendor_id = t2.pr_vendor_id
 		WHERE     t1.is_deleted = 0
 		          AND t1.fr_fringe_line_id =  #{fringeLineId}
