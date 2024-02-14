@@ -253,8 +253,8 @@ BEGIN
         WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
               AND ps.Is_Deleted = 0
               AND PTNS.Is_Active = 1
-              AND PTNS.Is_Calc_On_HF = 1
-              AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0;
+              AND PTNS.Is_Calc_On_HF = 1;
+              --AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0;
 
         /* Mark as Deleted */
         UPDATE TAX
