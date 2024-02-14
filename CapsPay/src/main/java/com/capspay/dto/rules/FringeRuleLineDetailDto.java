@@ -34,6 +34,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private String vendorNumber;
 	private BigDecimal minAmtDaily;
 	private BigDecimal erMatchMaxPercent;
+	private Integer is401k;
 	
 
 	public Integer getFringeLineDetailId() {
@@ -226,6 +227,14 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
 		this.erMatchMaxPercent = erMatchMaxPercent;
+	}
+
+	public Integer getIs401k() {
+		return is401k;
+	}
+
+	public void setIs401k(Integer is401k) {
+		this.is401k = is401k;
 	}
 	
 }

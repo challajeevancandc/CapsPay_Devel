@@ -130,9 +130,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				reference : 'fringeTypeCombo',
 				name : 'fringeTypeId',
 				listeners : {
-					load : 'is401KEnabled'
-				},
-				listeners : {
 					select : 'is401KEnabled'
 				}
 			}, {

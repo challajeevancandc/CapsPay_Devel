@@ -55,7 +55,7 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer isHNWDoNotCalculate;
 	private BigDecimal erMatchMaxPercent;
 	private Integer isCalcOn401KDed;
-	private Integer is401K;
+	private Integer is401k;
 	
 		
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
@@ -439,12 +439,15 @@ public class FringeRuleLineDto implements Serializable {
 		this.isCalcOn401KDed = isCalcOn401KDed;
 	}
 
-	public Integer getIs401K() {
-		return is401K;
+	public Integer getIs401k() {
+		return is401k;
 	}
 
-	public void setIs401K(Integer is401k) {
-		is401K = is401k;
+	public void setIs401k(Integer is401k) {
+		this.is401k = is401k;
 	}
+
+	
+	
 	
 }
