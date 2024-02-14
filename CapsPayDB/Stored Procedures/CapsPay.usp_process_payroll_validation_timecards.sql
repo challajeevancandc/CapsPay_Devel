@@ -13,8 +13,8 @@ AS
 ---CapsPay.usp_process_payroll_validation_timecards 285913,1478113,null
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 285908,
-     --   @P_Batch_Id BIGINT = NULL,
-       -- @P_User_Id INT;
+--   @P_Batch_Id BIGINT = NULL,
+-- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1998,21 +1998,29 @@ BEGIN
               OR ISNULL(tcd.expenseQuantity, 0) = 0
           );
 
-    UPDATE tcd
-    SET tcd.isValidationFailed = 1,
-        tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid project Location details')
-    FROM #timecard_expenses tcd
-    WHERE NOT EXISTS
+    IF EXISTS
     (
         SELECT 1
-        FROM #timecardheader tc
-            JOIN CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
-                ON tc.projectId = proj_loc.Project_Id
-                   AND tc.projectLocationID = proj_loc.Project_Location_Id
-            JOIN #timecard_expenses tce
-                ON tce.expenseProjectLocationId = proj_loc.Project_Location_Id
-        WHERE proj_loc.Is_Deleted = 0
-    );
+        FROM #timecard_expenses
+        WHERE ISNULL(expenseProjectLocationId, 0) != 0
+    )
+    BEGIN
+        UPDATE tcd
+        SET tcd.isValidationFailed = 1,
+            tcd.expenseMsgs = CONCAT(tcd.expenseMsgs, ' | ', 'Invalid project Location details')
+        FROM #timecard_expenses tcd
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM #timecardheader tc
+                JOIN CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
+                    ON tc.projectId = proj_loc.Project_Id
+                       AND tc.projectLocationID = proj_loc.Project_Location_Id
+                JOIN #timecard_expenses tce
+                    ON tce.expenseProjectLocationId = proj_loc.Project_Location_Id
+            WHERE proj_loc.Is_Deleted = 0
+        );
+    END;
 
 
     -------------------------------------Final Result---------------------------------------------------------------------------------------------------
