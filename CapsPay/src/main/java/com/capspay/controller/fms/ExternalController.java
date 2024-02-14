@@ -330,11 +330,7 @@ public class ExternalController extends ErrorHandlingController {
             ObjectMapper mapper = new ObjectMapper();
             logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n" + mapper.writeValueAsString(externalDirectDepositDto));
             List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = externalDirectDepositDto.getDirectDeposits();
-            for (EorEmployeeDirectDepositDto eorEmpdd : eorEmployeeDirectDepositDto) {
-                if (!eorEmpdd.getBankAccount().matches("[0-9]+")) {
-                    throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
-                }
-            }
+
             //capture payload into payrollInput
             PayrollInput payrollInput = new PayrollInput();
             payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));
@@ -343,6 +339,11 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+            for (EorEmployeeDirectDepositDto eorEmpdd : eorEmployeeDirectDepositDto) {
+                if (!eorEmpdd.getBankAccount().matches("[0-9]+")) {
+                    throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
+                }
+            }
             String errorMessage = "";
             String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
             if (CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
