@@ -27,7 +27,8 @@ BEGIN
     AS (
 		SELECT DISTINCT
                th.Timecard_Header_Id,
-               ISNULL(th.Total_Weekly_Mps, 0) AS totalWeeklyMps
+               ISNULL(th.Total_Weekly_Mps, 0) AS totalWeeklyMps,
+			   th.Start_Of_Week
         FROM CapsPay.Tc_Timecard_Header th
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Header_Id = th.Timecard_Header_Id AND tcd.Is_Deleted = 0
@@ -40,8 +41,12 @@ BEGIN
               AND th.Timecard_Header_Id != @Timecard_Header_Id
               AND DATEADD(DAY, -14, th.Start_Of_Week) <= tcd.G_Date
               AND tcd.G_Work_Day_Num BETWEEN 1 AND 7
-		)
-    SELECT SUM(ISNULL(tch.totalWeeklyMps, 0)) AS totalWeeklyMps
-    FROM tch;
+			  ORDER BY th.Start_Of_Week DESC
+			  offset 0 rows fetch next 1 rows ONLY)
+
+			  SELECT 
+                     tch.totalWeeklyMps AS totalWeeklyMps
+                      FROM tch
 
 END;
+
