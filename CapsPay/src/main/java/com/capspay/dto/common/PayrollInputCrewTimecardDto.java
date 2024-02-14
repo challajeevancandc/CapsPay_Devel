@@ -552,7 +552,6 @@ public class PayrollInputCrewTimecardDto {
         private String expenseTK1;
         private BigDecimal expenseQuantity;
         private Integer projectLocationId;
-        private String fileKey;
 
         public ReimbursementDto() {
         }
@@ -627,14 +626,6 @@ public class PayrollInputCrewTimecardDto {
 
         public void setProjectLocationId(Integer projectLocationId) {
             this.projectLocationId = projectLocationId;
-        }
-
-        public String getFileKey() {
-            return fileKey;
-        }
-
-        public void setFileKey(String fileKey) {
-            this.fileKey = fileKey;
         }
     }
 
