@@ -2533,11 +2533,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		me.lookupReference('deleteCCButton').disable();
 		var count = me.lookupReference('hourcardGrid').getSelection().length;
-		if(count>0) {
-			me.lookupReference('deleteCCButton').enable();
-		}else{
-			me.lookupReference('deleteCCButton').disable();
-		}
+		count> 0 ? me.lookupReference('deleteCCButton').enable() : me.lookupReference('deleteCCButton').disable();
 		if (selectedRecord != undefined) {
 			var me = this;
 			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
@@ -3239,5 +3235,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.setDefaultValues(false, false);
 		me.setTotals(hourcardGrossStore);
 		me.renderColor();
+	},
+	onSelectHourcardGridRow : function(model, record, index, eOpts) {
+		var me = this;
+		var count = me.lookupReference('hourcardGrid').getSelection().length;
+		count >0 ? me.lookupReference('deleteCCButton').enable() : me.lookupReference('deleteCCButton').disable();
 	}
 });

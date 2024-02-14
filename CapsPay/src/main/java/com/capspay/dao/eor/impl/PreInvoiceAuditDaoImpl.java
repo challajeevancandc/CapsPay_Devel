@@ -179,7 +179,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("isFinalized", isFinalized);
 			params.put("returnCode", null);
 			
-			rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
 			
 			returnCode = Integer.parseInt(params.get("returnCode").toString());
 		} catch (Exception e) {

@@ -1005,7 +1005,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 			 * 'bw-TextField-Disabled'; } else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !record.get('payTypeCode').startsWith('FR-') && !me.isEnableFringes) { return 'bw-TextField-Disabled'; } else { return 'bw-TextField'; } } },
 			 */
 			selModel : {
-				selType : 'checkboxmodel'
+				selType : 'checkboxmodel',
+				listeners: {
+					selectionchange: 'onSelectHourcardGridRow'
+				}
 			},
 			columns : [{
 				text : 'Work Start Date',
