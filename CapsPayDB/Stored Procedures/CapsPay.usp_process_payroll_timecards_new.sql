@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_timecards_new 40012,1531847,null
+--CapsPay.usp_process_payroll_timecards_new 285908,null,null
 
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
@@ -12,9 +12,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 40007,
-       -- @P_Batch_Id BIGINT = 1531847,
-      --  @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 285908,
+--        @P_Batch_Id BIGINT = NULL,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -565,7 +565,8 @@ BEGIN
 			eorEmployeeId BIGINT,
 			expenseQuantity DECIMAL(32, 6) NULL,
 			isdeleted BIT  NULL
-                DEFAULT ((0))
+                DEFAULT ((0)),
+				expenseProjectLocationId INT
         );
 
         INSERT INTO #timecard_expenses_details
@@ -580,8 +581,8 @@ BEGIN
 			expenseTrackingId,
 			eorEmployeeId,
 			expenseQuantity,
-			isdeleted
-
+			isdeleted,
+			expenseProjectLocationId
         )
         SELECT timecardExpenseId,
 			   timecardHeaderId,
@@ -593,7 +594,8 @@ BEGIN
 			   expenseTrackingId,
 			   eorEmployeeId,
 			   expenseQuantity,
-			   isdeleted
+			   isdeleted,
+			   expenseProjectLocationId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -619,7 +621,8 @@ BEGIN
                 expenseDate DATE '$.expenseDate',
                 expenseAcct VARCHAR(20) '$.expenseTK1',
 				expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
-				isdeleted VARCHAR(3) '$.isDeleted'
+				isdeleted VARCHAR(3) '$.isDeleted',
+				expenseProjectLocationId INT '$.projectLocationId'
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -3380,7 +3383,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseId,
                tce.expenseName,
                tce.expenseRate,
-               mtc.projectLocationID,
+               ISNULL(tce.expenseProjectLocationId,mtc.projectLocationID) AS projectLocationID,
                mtc.locationId,
 			   tce.eorEmployeeId,
 			   mtc.timecardHeaderId,
@@ -3743,7 +3746,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			timecardDayTrackingId VARCHAR(300) NULL,
 			expenseTrackingId VARCHAR(300) NULL,
 			expenseQuantity DECIMAL(32, 6) NULL,
-			hireLocationId INT NULL
+			hireLocationId INT NULL,
+			expenseProjectLocationId INT
 
 
         );
@@ -3949,7 +3953,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   expenseRate,
 			   timecardExpenseId,
 			   expenseTrackingId,
-			   expenseQuantity
+			   expenseQuantity,
+			   expenseProjectLocationId
+			   
         )
         SELECT DISTINCT
                'Timecard Expenses' AS sourceTable,
@@ -4003,7 +4009,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseRate,
 			   tce.timecardExpenseId,
 			   tce.expenseTrackingId,
-			   tce.expenseQuantity
+			   tce.expenseQuantity,
+			   final.expenseProjectLocationId
         FROM #earnings tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
@@ -4087,6 +4094,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       expenseId,
 			       expenseName,
 			       expenseRate,
+				   expenseProjectLocationId,
 			       defaultMsgs,
 			       expenseQuantity,
 			       hireLocationId,
