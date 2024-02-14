@@ -327,7 +327,7 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
 		me.add(me.getFields());
 
 		// inject space for checkbox selection model
-		if ('Ext.selection.CheckboxModel' === selModel.$className) {
+		/*if ('Ext.selection.CheckboxModel' === selModel.$className) {
 			//console.log('pushing checkbox column')
 			me.items.insert(selModel.injectCheckbox, Ext.widget({
 				itemId : 'item-' + selModel.injectCheckbox,
@@ -335,7 +335,7 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
 				cls : 'saki-gms-nofilter',
 				height : me.height
 			}));
-		}
+		}*/
 
 		// ok for events now
 		headerCt.resumeEvents();
