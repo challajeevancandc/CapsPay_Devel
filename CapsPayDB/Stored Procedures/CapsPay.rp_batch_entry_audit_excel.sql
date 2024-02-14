@@ -9,7 +9,7 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit_excel]
         @P_Invoice_Group_Id_To					BIGINT,
         @P_Invoice_Num_From						BIGINT,
         @P_Invoice_Num_To						BIGINT,
-        @P_Batch_Id_From						BIGINT ,
+        @P_Batch_Id_From						BIGINT,
         @P_Batch_Id_To							BIGINT,
 		@P_Invoice_Date_From					DATE,
         @P_Invoice_Date_To						DATE,
@@ -252,8 +252,7 @@ BEGIN
                              ) AS dup_tc
     INTO #tmp_gross_lines
     FROM
-    (
-        SELECT CONCAT('G', tcg.Timecard_Gross_Id) AS grossId,
+    (SELECT CONCAT('G', tcg.Timecard_Gross_Id) AS grossId,
                tch.Timecard_Header_Id,
                tcg.Timecard_Gross_Id,
                ISNULL(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS Project_Employee_Id,
@@ -267,7 +266,8 @@ BEGIN
                tcg.G_Calc_Pay_Rate AS calc_rate,
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
-               loc.Zip
+			   proj_loc.Zip,
+			   tcg.Pay_Type_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
@@ -284,10 +284,13 @@ BEGIN
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+			INNER JOIN CapsPay.Cl_Project_Location proj_loc 
+				ON proj_loc.Project_Location_Id = tch.Project_Location_Id 
+					AND proj_loc.Is_Deleted=0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
-        WHERE tch.Is_Deleted = 0
+        WHERE tch.Is_Deleted = 0 
         --Hourcard expenses with timecard day is null
         UNION ALL
         SELECT CONCAT('G', tcg.Timecard_Gross_Id) AS grossId,
@@ -304,7 +307,8 @@ BEGIN
                tcg.G_Calc_Pay_Rate AS calc_rate,
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
-               loc.Zip
+			   proj_loc.Zip,
+			   tcg.Pay_Type_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -315,6 +319,9 @@ BEGIN
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+			INNER JOIN CapsPay.Cl_Project_Location proj_loc 
+				ON proj_loc.Project_Location_Id = tch.Project_Location_Id 
+					AND proj_loc.Is_Deleted=0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
@@ -336,7 +343,8 @@ BEGIN
                tce.Expense_Rate AS calc_rate,
                tce.Expense_Quantity AS pay_units,
                tce.Expense_Amount AS pay_amount,
-               loc.Zip
+			   proj_loc.zip,
+			   tce.Pay_Type_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -347,6 +355,9 @@ BEGIN
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+			INNER JOIN CapsPay.Cl_Project_Location proj_loc 
+				ON proj_loc.Project_Location_Id = tch.Project_Location_Id 
+					AND proj_loc.Is_Deleted=0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tce.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
@@ -373,7 +384,8 @@ BEGIN
                tco.Other_Pay_Rate AS calc_rate,
                tco.Other_Pay_Quantity AS pay_units,
                tco.Other_Pay_Total_Gross AS pay_amount,
-               loc.Zip
+			   proj_loc.Zip,
+			   tco.pay_type_id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -384,6 +396,9 @@ BEGIN
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+			INNER JOIN CapsPay.Cl_Project_Location proj_loc 
+				ON proj_loc.Project_Location_Id = tch.Project_Location_Id 
+					AND proj_loc.Is_Deleted=0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = tch.Location_Id
                    AND loc.Is_Deleted = 0
@@ -415,21 +430,23 @@ BEGIN
     )
     SELECT #beakeys.timecard_header_id,
            Tcg.Work_State,
-           Tcg.Zip,
+           tcg.Zip AS Zip,
            COALESCE(Sched_occ.[Description], '') AS Occ_description,
            Tcg.Work_Start_Date AS Work_start_date,
            Tcg.Work_End_Date AS Work_end_date,
            COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, '') AS Cost_code,
-		   cost_group_id AS Cost_code_hdr,
-		   '' AS Cost_Group_Id,
+		   '' AS Cost_code_hdr,
+		   cost_group_id AS Cost_Group_Id,
 		   Tcg.Tk1_Val,
-               Tcg.Pay_Type_Code AS payment_type,
+            concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])AS payment_type,
             COALESCE(tcga.Split_Hours, Tcg.pay_units, 0) AS pay_units,
            Tcg.calc_rate,
            SUM(COALESCE(tcga.Split_Gross, Tcg.pay_amount, 0)) AS Pay_amount
     FROM #beakeys
         INNER JOIN #tmp_gross_lines Tcg
             ON #beakeys.timecard_header_id = Tcg.Timecard_Header_Id
+      INNER JOIN Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
+                                           AND Pt.is_deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation Sched_occ
             ON Tcg.Schedule_Occupation_Id = Sched_occ.Schedule_Occupation_Id
                AND Sched_occ.Is_Deleted = 0
@@ -438,17 +455,18 @@ BEGIN
                AND tcga.Is_Deleted = 0
     GROUP BY #beakeys.timecard_header_id,
              Tcg.Work_State,
-             Tcg.Zip,
              COALESCE(Sched_occ.[Description], ''),
+			 Tcg.Zip,
              Tcg.Work_Start_Date,
              Tcg.Work_End_Date,
 			 Tcg.Tk1_Val,
 			 cost_group_id,
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
-                 Tcg.Pay_Type_Code,
+             concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description]),
 				 COALESCE(tcga.Split_Hours, Tcg.pay_units, 0),
              Tcg.calc_rate;
 			 
+
 			UPDATE bkt
 			SET bkt.Cost_code_hdr=cdg.Description 
 			FROM #beatx bkt
@@ -480,7 +498,7 @@ BEGIN
            #beatx.occ_description AS occ_description,
            #beatx.cost_code AS cost_code,
 		   cost_code_hdr,
-           #beatx.payment_type,
+            payment_type,
            #beatx.pay_units AS pay_units,
            #beatx.calc_rate,
            #beatx.pay_amount AS pay_amount
