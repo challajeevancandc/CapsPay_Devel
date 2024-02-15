@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.CanadaTaxsDto;
-import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;

@@ -7,7 +7,6 @@ import java.util.Map;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
