@@ -78,7 +78,7 @@ GO
 	IF EXISTS (SELECT 1 FROM ##MissingInvoices)
 	BEGIN
 		EXEC msdb.dbo.sp_send_dbmail
-			 @profile_name					= 'INDIA_DBA',
+			 @profile_name					= 'INDIADBA',
 			 @recipients					= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			 @copy_recipients				= 'AppSupport@capspayroll.com',
 			 @body							= @msg,
@@ -94,7 +94,7 @@ GO
 		SET @msg= 'There are no missing invoices today.'
 
 		EXEC  msdb.dbo.sp_send_dbmail 
-			@profile_name					= 'INDIA_DBA', 
+			@profile_name					= 'INDIADBA', 
 			@recipients						= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			@copy_recipients				= 'AppSupport@capspayroll.com',
 			@body							= @msg,
