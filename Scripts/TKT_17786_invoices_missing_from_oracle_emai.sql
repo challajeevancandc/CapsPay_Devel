@@ -6,9 +6,9 @@ GO
 
 	SET NOCOUNT ON;
 
-	DECLARE @sub VARCHAR(100) = 'List of Invoices Sent to GL but did not interface to Oracle on _ ' + CONVERT(VARCHAR, GETDATE(), 112);
+	DECLARE @sub VARCHAR(100) = 'List of CAPSPAY Invoices Sent to GL but did not interface to Oracle on ' + CONVERT(VARCHAR, GETDATE(), 112);
 	DECLARE @qry VARCHAR(1000);
-	DECLARE @msg VARCHAR(250) = 'Attached is the report with list of invoices that are sent to GL but did not interface to Oracle.';
+	DECLARE @msg VARCHAR(250) = 'Attached is the report with list of CAPSPAY invoices that are sent to GL but did not interface to Oracle.';
 	DECLARE @query NVARCHAR(1000);
 	DECLARE @tab [CHAR](1) = CHAR(9)
 	DECLARE @query_attachment_filename NVARCHAR(520) = 'Capspay_invoices_not_sent_to_Oracle_' + CONVERT(VARCHAR, GETDATE(), 112) + '.CSV';
@@ -78,7 +78,7 @@ GO
 	IF EXISTS (SELECT 1 FROM ##MissingInvoices)
 	BEGIN
 		EXEC msdb.dbo.sp_send_dbmail
-			 @profile_name					= 'INDIADBA',
+			 @profile_name					= 'INDIA_DBA',
 			 @recipients					= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			 @copy_recipients				= 'AppSupport@capspayroll.com',
 			 @body							= @msg,
@@ -91,10 +91,10 @@ GO
 	END
 	ELSE
 	BEGIN
-		SET @msg= 'There is no missing invoices.'
+		SET @msg= 'There are no missing invoices today.'
 
 		EXEC  msdb.dbo.sp_send_dbmail 
-			@profile_name					= 'INDIADBA', 
+			@profile_name					= 'INDIA_DBA', 
 			@recipients						= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			@copy_recipients				= 'AppSupport@capspayroll.com',
 			@body							= @msg,
