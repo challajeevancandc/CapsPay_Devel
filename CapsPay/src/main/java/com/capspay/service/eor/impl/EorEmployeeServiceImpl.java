@@ -2547,7 +2547,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			// Permanent Address
-			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
+			if ((eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()))) {
 
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 				//commented below code for capspayone
@@ -2668,7 +2668,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			// Mailing Address
-			if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) {
+			if ((eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))) {
 				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
 				//commented below code for capspayone
 				/*
