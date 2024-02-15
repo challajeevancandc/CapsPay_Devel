@@ -6,12 +6,12 @@ GO
 
 	SET NOCOUNT ON;
 
-	DECLARE @sub VARCHAR(100) = 'List of CAPSPAY Invoices Sent to GL but did not interface to Oracle on ' + CONVERT(VARCHAR, GETDATE(), 112);
+	DECLARE @sub VARCHAR(100) = 'Missing CAPSPAY Invoices to Oracle on ' + CONVERT(VARCHAR, GETDATE(), 101);
 	DECLARE @qry VARCHAR(1000);
-	DECLARE @msg VARCHAR(250) = 'Attached is the report with list of CAPSPAY invoices that are sent to GL but did not interface to Oracle.';
+	DECLARE @msg VARCHAR(250) = 'Attached is the report with list of CAPSPAY invoices that did not interface to Oracle.';
 	DECLARE @query NVARCHAR(1000);
 	DECLARE @tab [CHAR](1) = CHAR(9)
-	DECLARE @query_attachment_filename NVARCHAR(520) = 'Capspay_invoices_not_sent_to_Oracle_' + CONVERT(VARCHAR, GETDATE(), 112) + '.CSV';
+	DECLARE @query_attachment_filename NVARCHAR(520) = 'Capspay_invoices_not_sent_to_Oracle_' + CONVERT(VARCHAR, GETDATE(), 112) + '.csv';
 	
 	DROP TABLE IF EXISTS ##MissingInvoices
 	CREATE TABLE ##MissingInvoices (
@@ -69,7 +69,7 @@ GO
 	--							 FROM ##MissingInvoices
 	--							 ORDER BY [Invoice_Num],[Pay_Date]
 
-	SELECT @msg = 'Please refer to the attached spread sheet for the report.';
+	SELECT @msg = @msg + ' Please note it includes zero invoices.';
 	SELECT @query = 'SELECT [Invoice_Num],[Invoice_Amount],[Invoice_Balance],[Invoice_Group_Id],[Batch_ID],[Batch_Type],[Pay_Date],[Is_Sent_To_Accounting],[Hold_Release_On],[Posted_To_AP],[Posted_To_AR],[EOR],[Client_Name],[Am_Customer_Num],[Proj_Name]
 								 FROM ##MissingInvoices
 								 ORDER BY [Invoice_Num],[Pay_Date]
@@ -78,8 +78,8 @@ GO
 	IF EXISTS (SELECT 1 FROM ##MissingInvoices)
 	BEGIN
 		EXEC msdb.dbo.sp_send_dbmail
-			 @profile_name					= 'INDIADBA',
-			 @recipients					= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
+			 @profile_name					= 'CapsAR',
+			 @recipients					= 'brenda.palacios@castandcrew.com;Elina.Bekkerman@castandcrew.com;AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			 @copy_recipients				= 'AppSupport@capspayroll.com',
 			 @body							= @msg,
 			 @subject						= @sub,
@@ -94,8 +94,8 @@ GO
 		SET @msg= 'There are no missing invoices today.'
 
 		EXEC  msdb.dbo.sp_send_dbmail 
-			@profile_name					= 'INDIADBA', 
-			@recipients						= 'AR@capspayroll.com;EBS_Support@CastandCrew.com',
+			@profile_name					= 'CapsAR', 
+			@recipients						= 'brenda.palacios@castandcrew.com;Elina.Bekkerman@castandcrew.com;AR@capspayroll.com;EBS_Support@CastandCrew.com',
 			@copy_recipients				= 'AppSupport@capspayroll.com',
 			@body							= @msg,
 			@subject						= @sub
