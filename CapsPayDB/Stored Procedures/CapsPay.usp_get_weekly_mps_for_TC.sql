@@ -54,7 +54,7 @@ BEGIN
 			  offset 0 rows fetch next 1 rows ONLY)
 
 			  SELECT 
-                     tch.totalWeeklyMps AS totalWeeklyMps
+                     SUM(ISNULL(tch.totalWeeklyMps, 0)) AS totalWeeklyMps
                       FROM tch
 
 END;
