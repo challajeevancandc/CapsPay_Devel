@@ -100,3 +100,5 @@ GO
 			@body							= @msg,
 			@subject						= @sub
 	END
+
+	DROP TABLE IF EXISTS ##MissingInvoices
