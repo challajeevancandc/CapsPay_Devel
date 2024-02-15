@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.auth.AWSSessionCredentials;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
@@ -15,6 +16,7 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
@@ -44,6 +46,8 @@ import com.capspay.model.projects.ProjectLocation;
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -107,6 +111,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
+
+import redis.clients.jedis.Jedis;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.auth.AWSSessionCredentials;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -6316,5 +6324,65 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("clientDetails", null);
         }
         return responseParams;
+    }
+
+    @Autowired
+    RedisDAO redisDAO;
+    @RequestMapping (value = "/externalController/redisTest", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void redisTest() {
+        Jedis jedis = null;
+        try {
+            Map<String, String> headers = new HashMap<String, String>();
+            String token = "Wxtgg6ool1dUkTVetFtvblwaSR89YPgG/+PwRpB4sm6tv8W688VL0j7X4r9yi0kOitBjIrueph2QTDDqwGMQfcTPbYOQUdLqW6+LIHQvQA6pcBY1sDTRSUM7d+uvSXKQ==";
+            String key = "FMS_TOKEN";
+
+            // AWS Redis configuration
+            String redisHost = environment.getProperty("REDIS_IP");
+            int redisPort = 6379;
+            // Create Jedis instance
+            jedis = new Jedis(redisHost, redisPort);
+
+            try{
+                redisDAO.setValueByKey(key, token);
+                commonDao.saveAPILog("redisDAO", "redisTest setValueByKey", "redisDAO.setValueByKey ", "Redis");
+                String redisDaoToken =    redisDAO.getValueByKey(key);
+                commonDao.saveAPILog("redisDAO", "redisTest getValueByKey", "redisDaoToken = "+redisDaoToken, "Redis");
+
+            }catch(Exception redisExc){
+                commonDao.saveAPILog("redisDAO", "redisTest ", "RedisDAO Exception in Class : " + redisExc.getStackTrace()[1].getClassName() + " and Method : " + redisExc.getStackTrace()[1].getMethodName() + " : " + redisExc.getMessage(), null);
+            }
+
+            // Use DefaultAWSCredentialsProviderChain to automatically pick up credentials
+            DefaultAWSCredentialsProviderChain credentialsProvider = new DefaultAWSCredentialsProviderChain();
+            // Authenticate with AWS credentials
+            String accessKeyId = credentialsProvider.getCredentials().getAWSAccessKeyId();
+            String secretAccessKey = credentialsProvider.getCredentials().getAWSSecretKey();
+            // Retrieve the session token if available
+            String sessionToken = null;
+            if (credentialsProvider.getCredentials() instanceof AWSSessionCredentials) {
+                sessionToken = ((AWSSessionCredentials) credentialsProvider.getCredentials()).getSessionToken();
+            }
+
+            // Build the authentication string
+            String authString = accessKeyId + ":" + secretAccessKey;
+            if (sessionToken != null) {
+                authString += ":" + sessionToken;
+            }
+            commonDao.saveAPILog("Jedis", "redisTest Authentication", "authString = "+authString, "Redis");
+            jedis.auth(authString);
+            commonDao.saveAPILog("Jedis", "redisTest After Authentication", "authString", "Redis");
+            jedis.set(key, token);
+            commonDao.saveAPILog("Jedis", "redisTest After Jedis set ", "authString", "Redis");
+            String RedisToken = jedis.get(key);
+            commonDao.saveAPILog("Jedis", "redisTest After Jedis get ", "RedisToken from jedis = "+RedisToken, "Redis");
+            logger.info("Retrieved RedisToken: " + RedisToken);
+
+        } catch (Exception e) {
+            logger.info("Exception in Redis = "+e.getMessage());
+            commonDao.saveAPILog("Jedis Exception", "redisTest Jedis Exception", "Jedis Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+        }
+        finally{
+            jedis.close();
+        }
     }
 }
