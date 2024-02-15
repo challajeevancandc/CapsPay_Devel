@@ -104,6 +104,8 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 				fringeTypeComboDto.setFringeTypeId(fringeType.getFringeTypeId());
 				fringeTypeComboDto.setFringeType(fringeType.getFringeType());
 				fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
+				fringeTypeComboDto.setIs401k(fringeType.getIs401k());
+				
 				fringeTypeComboDtoList.add(fringeTypeComboDto);
 			}
 			return fringeTypeComboDtoList;

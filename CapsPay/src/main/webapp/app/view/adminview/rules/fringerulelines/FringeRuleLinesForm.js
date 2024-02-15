@@ -128,7 +128,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 					store : '{fringeTypeList}'
 				},
 				reference : 'fringeTypeCombo',
-				name : 'fringeTypeId'
+				name : 'fringeTypeId',
+				listeners : {
+					select : 'is401KEnabled'
+				}
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Pay To Employee',
@@ -148,7 +151,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				width : '30%',
 				maxWidth : 120,
 				reference : 'billToClientCheckBox',
-				name : 'billToClient'
+				name : 'billToClient',
+				listeners : {
+					change : 'isCalcOn401KDedChange'
+				}
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Pay Type Code',
@@ -167,6 +173,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 130,
 				reference : 'hnwDoNotCalculate',
 				name : 'isHNWDoNotCalculate'
+			},
+			{
+				xtype : 'checkbox',
+				fieldLabel : 'Calc ON 401K DED',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 130,
+				reference : 'calcOn401KDedCheckBox',
+				name : 'isCalcOn401KDed',
+				listeners : {
+					change : 'isCalcOn401KDedChange'
+				}
 			}]
 		},
 		/* 3rd row */

@@ -370,8 +370,6 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal caSDIExemptWages = BigDecimal.ZERO;
 	
-	private BigDecimal handlingFee = BigDecimal.ZERO;
-	
 	private Integer includeGTLIncomeInFIT;
 	
 	private List<TaxOverrideAmountDto> taxOverrideAmountList = new ArrayList<TaxOverrideAmountDto>();
@@ -2271,14 +2269,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setCaSDIExemptWages(BigDecimal caSDIExemptWages) {
 		this.caSDIExemptWages = caSDIExemptWages;
-	}
-
-	public BigDecimal getHandlingFee() {
-		return handlingFee;
-	}
-
-	public void setHandlingFee(BigDecimal handlingFee) {
-		this.handlingFee = handlingFee;
 	}
 
 	public Integer getIncludeGTLIncomeInFIT() {

@@ -265,6 +265,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('notesColumn').hide();
 			me.lookupReference('dueDateColumn').hide();
 			me.lookupReference('payrollSourceCmb').hide();
+			var batchStatusListStore = me.getStore('batchStatusList');
+			batchStatusListStore.remove(batchStatusListStore.getById('Submitted-ING'));
+			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
+			batchStatusListStore.remove(batchStatusListStore.getById('Completed-ING'));
+			batchStatusListStore.remove(batchStatusListStore.getById('Error-ING'));
 		}
 		if (Helper.isProjectUser()) {
 			me.lookupReference('searchBatchStatusCmb').setValue('Open');

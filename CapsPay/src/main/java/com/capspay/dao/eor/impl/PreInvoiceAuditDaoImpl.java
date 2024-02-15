@@ -85,7 +85,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<PreInvoiceAuditDto> preInvoiceList =rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
+		List<PreInvoiceAuditDto> preInvoiceList =sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
 	}
 	
@@ -179,7 +179,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("isFinalized", isFinalized);
 			params.put("returnCode", null);
 			
-			rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
 			
 			returnCode = Integer.parseInt(params.get("returnCode").toString());
 		} catch (Exception e) {
@@ -465,7 +465,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("updateUser", updateUser);
-		invoiceGroupTotals = rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
+		invoiceGroupTotals = sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceGroupTotalsByReport", parameters);
 		return invoiceGroupTotals;
 	}
 	

@@ -669,10 +669,6 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-ends");
 					logHtgEnd.setCreatedOn(new Date());
 					htgLog.put(logHtgEnd.getStep(),logHtgEnd);
-					for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-						TcHtgLog log=entry.getValue();
-						this.crewTimecardDao.saveHtgLog(log);
-					}
 				}
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {

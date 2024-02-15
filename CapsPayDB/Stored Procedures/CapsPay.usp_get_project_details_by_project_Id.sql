@@ -29,5 +29,5 @@ BEGIN
         JOIN CapsPay.Hg_Contract_type ct
             ON ct.Contract_Type_Id = proj.Contract_Type_Id
                AND ct.Is_Deleted = 0
-    WHERE proj.Project_Id = @P_Project_Id
+    WHERE proj.Project_Id = @P_Project_Id;
 END;

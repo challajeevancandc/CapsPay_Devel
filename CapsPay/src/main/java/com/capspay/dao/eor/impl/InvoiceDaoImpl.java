@@ -91,7 +91,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
+		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
 
@@ -308,7 +308,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroups", invoiceGroups);
-		result = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
+		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
 		return result;
 
 	}

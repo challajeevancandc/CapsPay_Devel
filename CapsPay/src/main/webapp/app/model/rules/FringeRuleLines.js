@@ -79,7 +79,12 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'fringeSubType',
 		type : 'string'
-	}, {
+	}, 
+	{
+		name : 'is401k',
+		type : 'int'
+	},
+	{
 		name : 'deleted',
 		type : 'int'
 	}, {
@@ -146,6 +151,10 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 		type : 'float'
 	}, {
 		name : 'isHNWDoNotCalculate',
+		type : 'int'
+	},
+	{
+		name : 'isCalcOn401KDed',
 		type : 'int'
 	}]
 

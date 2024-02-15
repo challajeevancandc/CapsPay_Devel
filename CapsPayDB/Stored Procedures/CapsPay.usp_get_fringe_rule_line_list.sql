@@ -47,6 +47,8 @@ AS
                           t3.cap_annual AS capAnnual,
                           t3.cap_annual_per_client AS capAnnualPerClient,
 						  t3.er_match_max_percent AS erMatchMaxPercent,
+						  t1.Is_Calc_On_401K_Ded AS isCalcOn401KDed,
+
                           t1.is_deleted AS deleted,
                           t1.update_count AS updateCount,
                           t1.updated_on AS updateDatetime,
@@ -54,6 +56,7 @@ AS
                           COALESCE(t4.user_id, '') AS userId,
                           t2.fringe_type AS fringeType,
                           t2.fringe_sub_type AS fringeSubType,
+						  t2.is_401K as  is401K,
                           CASE
                             WHEN EXISTS(SELECT 1
                                         FROM   CapsPay.Tc_Fringe tcf
