@@ -2,7 +2,6 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CapsPay.usp_process_payroll_timecards_new 285908,null,null
 
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
