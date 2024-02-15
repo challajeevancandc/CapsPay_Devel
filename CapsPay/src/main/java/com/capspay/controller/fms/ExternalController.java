@@ -3269,6 +3269,9 @@ public class ExternalController extends ErrorHandlingController {
                     if (CommonUtil.nullCheck(projectDto.getEorId()) != 1 && CommonUtil.nullCheck(projectDto.getEorId()) != 3) {
                         projectDto.setEorId(1);
                     }
+                    if(CommonUtil.nullCheck(defaultValues.getIgnorePremiumOt())==1){
+                        projectDto.setIsIgnorePremiumOT(1);
+                    }
                     projectDto.setIsAllowClientUse(CommonUtil.nullCheck(projectDto.getIsAllowClientUse()));
                     projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));
                     projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
