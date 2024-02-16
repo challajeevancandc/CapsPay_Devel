@@ -105,6 +105,7 @@ public class BatchDto implements Serializable {
 	private Integer enableUploadButton;
 	private String clientType;
 	private Integer isExternalUser;
+	private String warnings;
 
 	public Long getBatchId() {
 		return batchId;
@@ -784,6 +785,14 @@ public class BatchDto implements Serializable {
 
 	public void setIsExternalUser(Integer isExternalUser) {
 		this.isExternalUser = isExternalUser;
+	}
+
+	public String getWarnings() {
+		return warnings;
+	}
+
+	public void setWarnings(String warnings) {
+		this.warnings = warnings;
 	}
 	
 }
