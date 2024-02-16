@@ -1,10 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-
-
-
-ALTER PROCEDURE [CapsPay].[usp_invoice_total_compare]
+CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare]
 (
     @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
