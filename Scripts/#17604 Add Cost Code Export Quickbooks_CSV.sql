@@ -62,7 +62,7 @@ BEGIN
 			   ,'Cost Code Export (Quickbooks_CSV)'
 			   ,0
 			   ,0
-			   ,''
+			   ,'CLIENTDISK'
 			   ,NULL
 			   ,0
 			   ,0
@@ -72,7 +72,7 @@ BEGIN
 			   ,0
 			   ,0
 			   ,GETDATE()
-			   ,38491
+			   ,47069
 			   ,0
 			   ,NULL
 			   ,3
@@ -111,7 +111,7 @@ BEGIN
 						   ,[Is_Deleted]
 						   ,0
 						   ,GETDATE()
-						   ,38491
+						   ,47069
 					FROM CapsPay.rp_report_param 
 					WHERE Report_Id =  (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS7' AND Is_Deleted = 0)
 			   END
