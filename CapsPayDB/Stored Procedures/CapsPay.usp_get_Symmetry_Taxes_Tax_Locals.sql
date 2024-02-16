@@ -17,7 +17,6 @@ SELECT  Input_Json FROM CapsPay.Symmetry_Tables WHERE Table_Name='Symmetry_Taxes
 
 DROP TABLE IF EXISTS #tmp_tax_info
 SELECT id ,
-taxID ,
 uTaxID ,
 resrate ,
 nonresrate ,
@@ -37,7 +36,7 @@ isEnabled,
 benefit125,
 benefitHSA,
 benefitFSA,
-benefit401K,
+benefit401K
 benefit403B,
 benefit457,
 benefitSimpleIRA,
@@ -47,7 +46,7 @@ employerFSA ,
 employer401K,
 employer403B,
 employer457 ,
-employerSimpleIRA,
+employerSimpleIRA
 benefitFSADC,
 benefitRoth401K ,
 benefitRoth403B,
@@ -76,7 +75,7 @@ exemptionAmt float		   '$.exemptionAmt',
 flags int				   '$.flags',
 taxInstallationDate date   '$.taxInstallationDate',
 taxEffectiveDate date	   '$.taxEffectiveDate',
-lua text				   '$.lua',
+lua VARCHAR (50)		   '$.lua',
 isEnabled bit			   '$.isEnabled',
 benefit125 bit			   '$.benefit125',
 benefitHSA bit			   '$.benefitHSA',
@@ -95,11 +94,11 @@ employerSimpleIRA bit	   '$.employerSimpleIRA',
 benefitFSADC bit		   '$.benefitFSADC',
 benefitRoth401K bit		   '$.benefitRoth401K',
 benefitRoth403B bit		   '$.benefitRoth403B',
-base bit		           '$.benefitRoth457',
+benefitRoth457 bit		   '$.benefitRoth457',
 employerFSADC bit		   '$.employerFSADC',
 employerRoth401K bit	   '$.employerRoth401K',
 employerRoth403B bit	   '$.employerRoth403B',
-employerRoth457 bit        '$.employerRoth457',
+employerRoth457 bit        '$.employerRoth457'
 )
 
  MERGE CapsPay.Symmetry_Taxes_Tax_Locals AS [Target]
