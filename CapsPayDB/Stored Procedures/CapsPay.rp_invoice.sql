@@ -351,17 +351,17 @@ AS
                  REPLACE((STUFF((SELECT DISTINCT
                                         concat(',', proj3.proj_name)
                                  FROM   Capspay.Cl_Project proj3
-                                 WHERE  MAX(batch.project_id) = proj3.project_id
+                                 WHERE proj3.Is_Deleted =0 AND  MAX(batch.project_id) = proj3.project_id
                                  FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                  STUFF((SELECT DISTINCT
                                concat(',', proj3.job_number)
                         FROM   Capspay.Cl_Project proj3
-                        WHERE  MAX(batch.project_id) = proj3.project_id
+                        WHERE proj3.Is_Deleted =0 AND  MAX(batch.project_id) = proj3.project_id
                         FOR Xml Path ('')), 1, 1, '') AS job_number,
                  STUFF((SELECT DISTINCT
                                concat(',', batch1.batch_id)
                         FROM   Capspay.Pa_Batch batch1
-                        WHERE  inv.invoice_id = batch1.invoice_id
+                        WHERE  inv.invoice_id = batch1.invoice_id AND batch1.Is_Deleted =0
                                AND MAX(CAST(batch.is_deleted AS TINYINT)) = 0
                         FOR Xml Path ('')), 1, 1, '') AS batches,
                  inv_grp.invoice_group_id AS idinvoice_group,
@@ -418,7 +418,7 @@ AS
                                                              AND clAddr.is_deleted = 0
       INNER JOIN Capspay.Cl_Project pj ON pj.project_id = inv_grp.project_id
                                           AND pj.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id
+      LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id AND pjAddr.Is_Deleted = 0
       LEFT JOIN  (SELECT invoice_id AS Invoice_Id,
                          MIN(min_work_date) AS min_work_date,
                          MAX(max_work_date) AS max_work_date
@@ -536,7 +536,7 @@ AS
                                                                           AND tcgross.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
-                          INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
+                          INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id AND payType.Is_Deleted = 0
                           WHERE      tcgross.is_misc = 0
                                      AND tcgross.is_taxable = 1
                           GROUP      BY
@@ -613,7 +613,7 @@ AS
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
 	  LEFT JOIN coordinator coord on coord.invoice_id = inv.invoice_id
-      INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
+      INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id AND hg.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(inv_grp.Invoice_Office_Id, batch.office_id, inv_grp.office_id) = office_inv.office_id
@@ -624,7 +624,7 @@ AS
                              REPLACE(STUFF((SELECT DISTINCT
                                                    concat(';', MAX(s.comment))
                                             FROM   Capspay.Su_Text s1
-                                            WHERE  MAX(b.batch_id) = s1.parent_key
+                                            WHERE s1.Is_Deleted = 0 AND  MAX(b.batch_id) = s1.parent_key
                                             FOR Xml Path ('')), 1, 1, ''), '&amp;', '&')
                              /* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT s.comment SEPARATOR '; ')*/ AS inv_comment
                   FROM       #tmpkeys2
