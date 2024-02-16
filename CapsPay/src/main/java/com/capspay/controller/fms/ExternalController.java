@@ -3633,11 +3633,11 @@ public class ExternalController extends ErrorHandlingController {
             }
             List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
             if (projectEmpolyeeSerach.isEmpty()) {
-                throw new Exception("No Project Employee found for this combination.");
+                throw new Exception("No Employee found for this combination.");
             }
             response.put("isSuccess", 1);
             response.put("projectEmpolyeeList", projectEmpolyeeSerach);
-            response.put("message", "Project Empolyee List retrieved successfully ");
+            response.put("message", "Empolyee List retrieved successfully ");
 
         } catch (Exception e) {
             response.put("isSuccess", 0);
