@@ -553,7 +553,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			LocalDate currentDateMaxus6Months = currentDate.minusMonths(-6);
 			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
 			if (date1.isBefore(currentDateMinus6Months) || date1.isAfter(currentDateMaxus6Months)) {
-				return " Work Start Date is 6 months before/after the current date. Please verify.";
+				batchDto.setWarnings(" Work Start Date is 6 months before/after the current date. Please verify.");
 			}
 		}
 		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
