@@ -6,7 +6,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @holdReleaseOn DATE='01/01/2024'
 DECLARE @enddate DATE='02/09/2024'
 --DECLARE @ruleid INT=35
-DECLARE @eoremployeeid INT
+DECLARE @eoremployeeid INT=1633877
 
 DROP TABLE IF EXISTS #nohistoryrules;
 CREATE TABLE #nohistoryrules
@@ -1335,21 +1335,20 @@ FROM #tempsickhours_c t
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
---WHERE (
---         ( sp.Total_Worked_Hours != t.totalWorkedHours
---		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.1 OR (t.totalWorkedHours-sp.Total_Worked_Hours)>0.1))
---          OR (sp.Total_Sick_Time_Availble != t.totalAccruedHours
---		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
---          OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
---		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
---          OR (t.PYC!=sp.prev_year_sick_time_available
---		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
---		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
+WHERE (
+         ( sp.Total_Worked_Hours != t.totalWorkedHours
+		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.1 OR (t.totalWorkedHours-sp.Total_Worked_Hours)>0.1))
+          OR (sp.Total_Sick_Time_Availble != t.totalAccruedHours
+		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
+          OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
+		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
+          OR (t.PYC!=sp.prev_year_sick_time_available
+		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
+		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
 
---      );
+      );
 
---SELECT *
---FROM #tempsickhours_H
+
 --SELECT *
 --FROM #tempsickhours_C
 
