@@ -127,6 +127,7 @@ public class LoginServiceImpl implements LoginService {
 
 
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 		logger.info("loginServiceImpl -> verifyUserOktaCredentials");
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -141,6 +142,7 @@ public class LoginServiceImpl implements LoginService {
         Jwt jwt = jwtVerifier.decode(acessToken);
         oktaExpireDate = jwt.getExpiresAt().toString();
         logger.info("oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate );
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate, null);
         String oktaUserId = (String) jwt.getClaims().get("sub");
         List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
         List<UserDto> usersdataList = new ArrayList<UserDto>();
@@ -186,6 +188,7 @@ public class LoginServiceImpl implements LoginService {
 		
 		}
 		catch (Exception e) {
+			commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
