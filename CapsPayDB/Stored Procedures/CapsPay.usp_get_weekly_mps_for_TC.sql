@@ -41,7 +41,7 @@ BEGIN
 				ON pb.Batch_Id = th.Batch_Id AND pb.Is_Deleted = 0
         WHERE th.Project_Employee_Id = @Project_Emp_Id
               AND th.Is_Deleted = 0
-              AND th.Start_Of_Week < @Start_of_week
+              AND th.Start_Of_Week <= @Start_of_week
 			  AND pb.Project_Id=@Project_Id
                AND  
                (
