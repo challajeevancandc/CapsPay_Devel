@@ -63,7 +63,7 @@ public class S3ServiceImpl implements S3Service {
                         .withId("ExpireRule")
                         .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
                         .withStatus(BucketLifecycleConfiguration.ENABLED)
-                        .withExpirationInDays(30);
+                        .withExpirationInDays(1);
                 BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
                 SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
                 amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
