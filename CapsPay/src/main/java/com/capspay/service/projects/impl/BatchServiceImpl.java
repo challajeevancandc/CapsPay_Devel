@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.service.security.UserService;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
@@ -72,7 +73,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	ProjectLocationService projectLocationService;
 
-	
+	@Autowired
+	UserService  userService;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -512,7 +515,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(CommonUtil.nullCheck(projectDao.checkProjectId(batchDto.getProjectId(), 1)) == 0) {
 			return "Invalid Project";
 		}
-		Integer isExternalUser = CommonUtil.nullCheck(userDao.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+		Integer isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
 		if (isExternalUser == 0) {
 			return "Invalid User";
 		}
