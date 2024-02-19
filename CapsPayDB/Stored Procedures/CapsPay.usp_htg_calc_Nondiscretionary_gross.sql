@@ -65,7 +65,11 @@ BEGIN
             LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ2
                 ON tcg.Schedule_Occupation_Id = sched_occ2.Schedule_Occupation_Id
                    AND sched_occ2.Is_Deleted = 0
-        WHERE tch.Timecard_Header_Id = @P_timecard_header_id
+			INNER JOIN CapsPay.Tc_Timecard_Type typ 
+				ON typ.Timecard_Type_Id = tch.Timecard_Type_Id
+					AND typ.Is_Deleted=0
+					AND typ.Timecard_Type NOT IN('VENUE','HRC')
+        WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tch.Is_Deleted = 0
               AND tcg.Is_Nondiscretionary = 1
         UNION ALL
@@ -110,7 +114,11 @@ BEGIN
             LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ2
                 ON tce.Schedule_Occupation_Id = sched_occ2.Schedule_Occupation_Id
                    AND 0 = sched_occ2.Is_Deleted
-        WHERE tch.Timecard_Header_Id = @P_timecard_header_id
+			INNER JOIN CapsPay.Tc_Timecard_Type typ 
+				ON typ.Timecard_Type_Id = tch.Timecard_Type_Id
+					AND typ.Is_Deleted=0
+					AND typ.Timecard_Type NOT IN('VENUE','HRC')
+        WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tch.Is_Deleted = 0
               AND tce.Is_Nondiscretionary = 1
         UNION ALL
@@ -160,48 +168,45 @@ BEGIN
             LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+			INNER JOIN CapsPay.Tc_Timecard_Type typ 
+				ON typ.Timecard_Type_Id = tch.Timecard_Type_Id
+					AND typ.Is_Deleted=0
+					AND typ.Timecard_Type NOT IN ('VENUE','HRC')
         WHERE tch.Timecard_Header_Id = @P_timecard_header_id
               AND tco.Is_Nondiscretionary = 1
     ) AS tcg;
 
-    --SELECT *
-    --FROM CapsPay.Tc_Timecard_Header
-    --WHERE Timecard_Header_Id = 9642074
-    --      AND Is_Deleted = 0;
-
-    --SELECT *
-    --FROM CapsPay.Tc_Timecard_Day
-    --WHERE Timecard_Header_Id = 9642074
-    --      AND Is_Deleted = 0;
-
-    --SELECT *
-    --FROM CapsPay.Tc_Timecard_Gross
-    --WHERE Timecard_Header_Id = 9642074
-    --      AND Is_Deleted = 0;
-
-    --SELECT *
-    --FROM #tmp_gross_lines;
-
+	DROP TABLE IF EXISTS #tmp_final
     SELECT Timecard_Header_Id,
-           --Timecard_Day_Id,
 		   G_Date,
-           SUM(G_gross),
-           SUM(Pay_units),
+		   Rate_Units,
+           SUM(G_gross) AS g_gross,
+           SUM(Pay_units)AS units,
+		   sum(Expense_Amount+other_pay_total_gross) AS expense_amount,
            CASE
                WHEN Rate_Units IN ('D','W') THEN
                    SUM(G_gross+Expense_Amount+other_pay_total_gross) / SUM(Pay_units)
-           END AS gross
+           END AS hourly_pay_rate
 		   ,
            CASE
                WHEN Rate_Units = 'H' THEN
                  SUM(G_gross)+ (SUM(Expense_Amount + other_pay_total_gross) / SUM(G_Time_Out - G_Time_In))
-           END AS hourgross--,
-        ,(SUM(Expense_Amount + other_pay_total_gross) / SUM(G_Time_Out - G_Time_In)),(SUM(Expense_Amount + other_pay_total_gross))
+           END AS hourgross
+	INTO #tmp_final
     FROM #tmp_gross_lines
     GROUP BY Timecard_Header_Id,
              G_Date,
              Rate_Units;
-	    END TRY
+UPDATE tcg
+SET tcg.G_Calc_Pay_Rate = IIF(t1.Rate_Units = 'H', t1.hourgross, t1.hourly_pay_rate)
+FROM #tmp_final t1
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON t1.G_Date = tcg.Work_Start_Date
+           AND tcg.Is_Deleted = 0
+           AND tcg.Timecard_Header_Id = t1.Timecard_Header_Id
+           AND tcg.Is_Nondiscretionary = 1;
+
+			 END TRY
 
     BEGIN CATCH
         THROW;
