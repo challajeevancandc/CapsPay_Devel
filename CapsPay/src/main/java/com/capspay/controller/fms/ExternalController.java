@@ -3445,9 +3445,13 @@ public class ExternalController extends ErrorHandlingController {
             if (batchDto.getMessage() != null) {
                 throw new Exception(batchDto.getMessage());
             } else {
-                String msg = CommonUtil.nullCheck(batchDto.getUpdateCount()) == 0 ? "Batch Created Successfully" : "Batch Updated Successfully";
+                String warnings = ApplicationConstants.EMPTY_STRING;
+                if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
+                    warnings = "with warning - "+batchDto.getWarnings();
+                }
+                String msg = CommonUtil.nullCheck(batchDto.getUpdateCount()) == 0 ? "Batch Created " : "Batch Updated ";
                 response.setIsSuccess(1);
-                response.setMessage(msg);
+                response.setMessage(msg + (ApplicationConstants.EMPTY_STRING.equals(warnings) ? "Successfully" : warnings));
                 response.setBatchId(batchDto.getBatchId());
             }
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
@@ -3796,11 +3800,11 @@ public class ExternalController extends ErrorHandlingController {
             }
             List<Map<String, Object>> projectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
             if (projectEmpolyeeSerach.isEmpty()) {
-                throw new Exception("No Project Employee found for this combination.");
+                throw new Exception("No Employee found for this combination.");
             }
             response.put("isSuccess", 1);
             response.put("projectEmpolyeeList", projectEmpolyeeSerach);
-            response.put("message", "Project Empolyee List retrieved successfully ");
+            response.put("message", "Empolyee List retrieved successfully ");
 
         } catch (Exception e) {
             response.put("isSuccess", 0);

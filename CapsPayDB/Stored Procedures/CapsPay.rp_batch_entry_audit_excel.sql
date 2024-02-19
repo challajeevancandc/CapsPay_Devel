@@ -97,7 +97,10 @@ BEGIN
         payment_type VARCHAR(100),
         pay_units DECIMAL(31, 2),
         calc_rate DECIMAL(20, 6),
-        pay_amount DECIMAL(20, 2)
+        pay_amount DECIMAL(20, 2),
+		ded_type VARCHAR(20),
+        ded_amount DECIMAL(18,2),
+		Union_Id VARCHAR(20)
     );
     CREATE TABLE #tmp_client_prod_job_num_id
     (
@@ -267,7 +270,8 @@ BEGIN
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
 			   proj_loc.Zip,
-			   tcg.Pay_Type_Id
+			   tcg.Pay_Type_Id,
+			   tcg.Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
@@ -308,7 +312,8 @@ BEGIN
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
 			   proj_loc.Zip,
-			   tcg.Pay_Type_Id
+			   tcg.Pay_Type_Id,
+			   tcg.Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -344,7 +349,8 @@ BEGIN
                tce.Expense_Quantity AS pay_units,
                tce.Expense_Amount AS pay_amount,
 			   proj_loc.zip,
-			   tce.Pay_Type_Id
+			   tce.Pay_Type_Id,
+			   '' AS Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -385,7 +391,8 @@ BEGIN
                tco.Other_Pay_Quantity AS pay_units,
                tco.Other_Pay_Total_Gross AS pay_amount,
 			   proj_loc.Zip,
-			   tco.pay_type_id
+			   tco.pay_type_id,
+			   '' AS Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -426,11 +433,12 @@ BEGIN
         payment_type,
         pay_units,
         calc_rate,
-        pay_amount
+        pay_amount,
+		Union_Id
     )
     SELECT #beakeys.timecard_header_id,
            Tcg.Work_State,
-           tcg.Zip AS Zip,
+           '' AS Zip,
            COALESCE(Sched_occ.[Description], '') AS Occ_description,
            Tcg.Work_Start_Date AS Work_start_date,
            Tcg.Work_End_Date AS Work_end_date,
@@ -441,7 +449,8 @@ BEGIN
             concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])AS payment_type,
             COALESCE(tcga.Split_Hours, Tcg.pay_units, 0) AS pay_units,
            Tcg.calc_rate,
-           SUM(COALESCE(tcga.Split_Gross, Tcg.pay_amount, 0)) AS Pay_amount
+           SUM(COALESCE(tcga.Split_Gross, Tcg.pay_amount, 0)) AS Pay_amount,
+		   '' AS Union_Id
     FROM #beakeys
         INNER JOIN #tmp_gross_lines Tcg
             ON #beakeys.timecard_header_id = Tcg.Timecard_Header_Id
@@ -464,7 +473,8 @@ BEGIN
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
              concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description]),
 				 COALESCE(tcga.Split_Hours, Tcg.pay_units, 0),
-             Tcg.calc_rate;
+             Tcg.calc_rate,
+			 Tcg.Union_Id;
 			 
 
 			UPDATE bkt
@@ -479,7 +489,46 @@ BEGIN
 		INNER JOIN CapsPay.Cc_Cost_Code cc 
 			ON cc.Tk1_Val = bkt.Tk1_Val  AND cc.Cost_Code_Id = cdg.Cost_Code_Id
 				AND cc.Is_Deleted=0
-			 
+
+				INSERT INTO #beatx
+    (
+        timecard_header_id,
+		zip,
+        ded_type,
+        ded_amount,
+		Union_Id
+    )
+    SELECT #beakeys.timecard_header_id,
+			'' as Zip,
+           ded_type.Deduction_Type AS Payment_type,
+           SUM(ISNULL(ded.Amount, 0)) AS Pay_amount,
+			'' AS Union_Id
+    FROM #beakeys
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
+               AND tch.Is_Deleted = 0
+		INNER JOIN CapsPay.Cl_Project_Location proj_loc 
+				ON proj_loc.Project_Location_Id = tch.Project_Location_Id 
+					AND proj_loc.Is_Deleted=0
+        INNER JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = tch.Location_Id
+                   AND loc.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Deduction ded
+            ON tch.Timecard_Header_Id = ded.Timecard_Header_Id
+               AND ded.Is_Deleted = 0
+               AND ded.Is_Not_Taken = 0
+        INNER JOIN CapsPay.Pr_Deduction_Type ded_type
+            ON ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
+               AND ded_type.Is_Deleted = 0
+    GROUP BY #beakeys.timecard_header_id,
+             ded_type.Deduction_Type,
+			 loc.Zip
+    HAVING SUM(ISNULL(ded.Amount, 0)) != 0;
+
+	UPDATE t1 
+	SET t1.zip=tcg.zip,t1.Union_Id=tcg.Union_Id FROM  #beatx t1
+	JOIN #tmp_gross_lines  tcg ON tcg.Timecard_Header_Id = t1.timecard_header_id 
+
     SELECT DISTINCT
            Proj_Name AS Proj_Name,
            #beakeys.batch_id AS batches,
@@ -495,13 +544,16 @@ BEGIN
            #beatx.work_end_date AS work_end_date,
            #beatx.work_state,
            #beatx.zip,
+		   Union_Id,
            #beatx.occ_description AS occ_description,
            #beatx.cost_code AS cost_code,
 		   cost_code_hdr,
             payment_type,
            #beatx.pay_units AS pay_units,
            #beatx.calc_rate,
-           #beatx.pay_amount AS pay_amount
+           #beatx.pay_amount AS pay_amount,
+		   ded_type,
+		   ded_amount
     INTO #tmp_details
     FROM #beakeys
         INNER JOIN CapsPay.vw_employee_keys emp_keys
@@ -521,18 +573,21 @@ BEGIN
            batches,
            Eor_Last_Name,
            Eor_First_Name,
-           SSN,
+           SUBSTRING(SSN,8,4) AS SSN,
 		   cost_code_hdr,
            CONVERT( DATE,work_start_date) AS work_start_date,
            CONVERT(DATE,work_end_date) AS work_end_date,
            work_state,
            zip,
+		   Union_Id,
            occ_description,
            cost_code,
            payment_type,
            SUM(ISNULL(pay_units, 0)) AS pay_units,
            calc_rate,
-           SUM(ISNULL(pay_amount, 0)) AS pay_amount
+           SUM(ISNULL(pay_amount, 0)) AS pay_amount,
+		   ded_type,
+		   SUM(ISNULL(ded_amount,0)) AS ded_amount
     INTO #tmp_sum_results
     FROM #tmp_details
     GROUP BY Proj_Name,
@@ -545,96 +600,27 @@ BEGIN
              work_end_date,
              work_state,
              zip,
+			 Union_Id,
              occ_description,
              cost_code,
              payment_type,
-             calc_rate
+             calc_rate,
+			 ded_type
     ORDER BY rownum,
              work_start_date;
     
-    SELECT rownum,
-           SUM(pay_amount) AS subtotal
-    INTO #tmpsubtotal
-    FROM #tmp_sum_results
-    GROUP BY rownum;
-   
-    CREATE TABLE #tmp_Pre_total
-    (
-        rownum INT,
-        Proj_Name VARCHAR(45),
-        Eor_Last_Name VARCHAR(50),
-        Eor_First_Name VARCHAR(50),
-		SSN VARCHAR(20),
-        batches VARCHAR(15),
-        work_state VARCHAR(100),
-        zip VARCHAR(10),
-        occ_description VARCHAR(255),
-        cost_code VARCHAR(50),
-        cost_code_hdr VARCHAR(250),
-        work_start_date VARCHAR(50),
-        work_end_date VARCHAR(50),
-        payment_type VARCHAR(50),
-        units VARCHAR(25),
-        pay_rate VARCHAR(25),
-        wages VARCHAR(100),
-		[subtotals] VARCHAR(50) 
-    );
-    INSERT INTO #tmp_Pre_total
-    SELECT t1.rownum,
-           Proj_Name,
-           Eor_Last_Name,
-           Eor_First_Name,
-		   ssn,
-           batches,
-           work_state,
-           zip,
-           occ_description,
-           cost_code,
-           t1.cost_code_hdr,
-           CONVERT(VARCHAR,work_start_date),
-           CONVERT(varchar,work_end_date),
-           payment_type,
-           CONVERT(VARCHAR, pay_units) AS units,
-           CONVERT(VARCHAR, calc_rate) AS pay_rate,
-           pay_amount AS wages,
-		   '' 
-    FROM #tmp_sum_results t1;
-    --ORDER BY t1.rownum;
-
-    INSERT INTO #tmp_Pre_total
-    SELECT rownum,
-           '' AS Proj_Name,
-           '' AS Eor_Last_Name,
-           '' AS Eor_First_Name,
-		   '' AS SSN,
-           '' AS batches,
-           '' AS work_state,
-           '' AS zip,
-           '' AS occ_description,
-           '' AS cost_code,
-           '' AS cost_code_hdr,
-           '' AS work_start_date,
-           '' AS work_end_date,
-           '' AS payment_type,
-           '' AS units,
-           '' AS pay_rate,
-           subtotal AS wages,
-		   'Subtotal'
-    FROM #tmpsubtotal
-    ORDER BY rownum ASC;
-
 	DROP TABLE IF EXISTS  #tmp_result
 	
 	CREATE TABLE #tmp_result
 	(RECORDNUM INT,
 	rownum INT,
         Proj_Name VARCHAR(45),
-        Eor_Last_Name VARCHAR(50),
-        Eor_First_Name VARCHAR(50),
+        emp_Name VARCHAR(250),
 		SSN VARCHAR(20),
         batches VARCHAR(15),
         work_state VARCHAR(100),
         zip VARCHAR(10),
+		Union_Id VARCHAR(20),
         occ_description VARCHAR(255),
         cost_code VARCHAR(50),
 		cost_code_hdr VARCHAR(250),
@@ -644,29 +630,31 @@ BEGIN
         units VARCHAR(25),
         pay_rate VARCHAR(25),
         wages VARCHAR(100),
-		[subtotals] VARCHAR(50) 
+		ded_type VARCHAR(50) ,
+		ded_amount VARCHAR(100)
 	)
 	INSERT INTO #tmp_result
-	SELECT DENSE_RANK()OVER( ORDER BY rownum,subtotals ) AS RECORDNUM,
+	SELECT DENSE_RANK()OVER( ORDER BY rownum) AS RECORDNUM,
 	rownum,
     Proj_Name ,
-    Eor_Last_Name ,
-    Eor_First_Name ,
+    CONCAT(Eor_Last_Name ,' , ', Eor_First_Name ) AS emp_Name,
      SSN  ,
     batches ,
-    work_state ,
+    ISNULL(work_state,'')AS work_state ,
     zip ,
-    occ_description ,
-    cost_code ,
-	cost_code_hdr,
-    work_start_date ,
-    work_end_date ,
-    payment_type ,
-    units ,
-    pay_rate,
-    wages ,
-	subtotals 	
-    FROM #tmp_Pre_total
+	ISNULL(Union_Id,'') AS Union_Id,
+    ISNULL(occ_description ,'') AS occ_description,
+    isnull(cost_code,'') AS cost_code,
+	isnull(cost_code_hdr,'') AS cost_code_hdr,
+    isnull(CONVERT(VARCHAR,work_start_date),'') work_start_date,
+    isnull(CONVERT(VARCHAR,work_end_date),'') AS  work_end_date,
+    isnull(payment_type,'') AS payment_type ,
+    IIF(pay_units=0,'',CONVERT(VARCHAR,pay_units)) AS units,
+    isnull(CONVERT( VARCHAR,calc_rate),'') AS pay_rate,
+    IIF(pay_amount=0,'',CONVERT(VARCHAR,pay_amount)) AS wages,
+	isnull(ded_type,'') AS ded_type,
+	IIF(ded_amount=0,'',CONVERT(VARCHAR,ded_amount)) AS ded_amount
+    FROM #tmp_sum_results
 	ORDER BY RECORDNUM
 	
 	DROP TABLE IF EXISTS #tExport;
@@ -682,9 +670,7 @@ BEGIN
              CONCAT(
                        'Project Name',
                        @V_Delimiter,
-                       'Last Name',
-                       @V_Delimiter,
-                       'First Name',
+					   'Name',
                        @V_Delimiter,
                        'SSN',
                        @V_Delimiter,
@@ -694,7 +680,9 @@ BEGIN
                        @V_Delimiter,
                        'Work ZIP',
                        @V_Delimiter,
-                       'Title',
+                       'Union',
+                       @V_Delimiter,
+                       'Occupation',
                        @V_Delimiter,
                        'Cost Code',
 					   @V_Delimiter,
@@ -710,9 +698,11 @@ BEGIN
                        @V_Delimiter,
                        'Pay rate',
                        @V_Delimiter,
-                       'Wages',
+                       'Pay Amount',
+					   @V_Delimiter,
+                       'Ded Type Desc',
                        @V_Delimiter,
-                       ' '
+                       'Ded Amount'
                    );
       
       INSERT #tExport
@@ -720,9 +710,7 @@ BEGIN
              CONCAT(
                        REPLACE(Proj_Name, ',', ' '),
                        @V_Delimiter,
-                       REPLACE(Eor_Last_Name, ',', ' '),
-                       @V_Delimiter,
-                       REPLACE(Eor_First_Name, ',', ' '),
+					   REPLACE(emp_Name,',',' '),
                        @V_Delimiter,
                        REPLACE(SSN, ',', ' '),
                        @V_Delimiter,
@@ -731,6 +719,8 @@ BEGIN
                        REPLACE(work_state, ',', ' '),
                        @V_Delimiter,
                        REPLACE(zip, ',', ' '),
+                       @V_Delimiter,
+                       REPLACE(Union_Id, ',', ' '),
                        @V_Delimiter,
                        REPLACE(occ_description, ',', ' '),
                        @V_Delimiter,
@@ -750,7 +740,9 @@ BEGIN
                        @V_Delimiter,
                        wages,
                        @V_Delimiter,
-                       subtotals
+                       ded_type,
+                       @V_Delimiter,
+                       ded_amount
                    )
       FROM #tmp_result
       ORDER BY RECORDNUM;

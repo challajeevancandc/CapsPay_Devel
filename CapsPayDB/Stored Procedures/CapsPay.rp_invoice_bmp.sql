@@ -151,7 +151,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
                                                     AND batch2.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = inv_grp.invoice_group_id
-                                                       AND inv_grp.is_deleted = 0
+                                                       AND sheet.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
@@ -175,10 +175,10 @@ AS
                          AND (@P_Office IS NULL
                                OR (office.Office_Id = @P_Office))
                          AND (@P_Client_Id IS NULL
-                               OR (cli.client_id IN (SELECT *
+                               OR (cli.client_id IN (SELECT client_id
                                                      FROM   #tmp_client_id)))
                          AND (@P_Project_Id IS NULL
-                               OR (Proj.project_id IN (SELECT *
+                               OR (Proj.project_id IN (SELECT project_id
                                                        FROM   #tmp_project_id)))
                          AND (@P_Invoice_Date_From IS NULL
                                OR (inv_grp.pay_date >= @P_Invoice_Date_From
@@ -303,7 +303,7 @@ AS
                                                               AND tcgross.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
-              INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
+              INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id AND payType.Is_Deleted = 0
               GROUP      BY
                 #tmpkeys.invoice_id,
                 iif(eor.employee_type_id = 2, 1, 0),
@@ -463,21 +463,21 @@ AS
                  REPLACE((STUFF((SELECT DISTINCT
                                         concat(',', proj3.proj_name)
                                  FROM   Capspay.Cl_Project proj3
-                                 WHERE  MAX(batch.project_id) = proj3.project_id
+                                 WHERE  MAX(batch.project_id) = proj3.project_id AND proj3.Is_Deleted =0
                                  ORDER  BY
                                   concat(',', proj3.proj_name)
                                  FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                  STUFF((SELECT DISTINCT
                                concat(',', proj3.job_number)
                         FROM   Capspay.Cl_Project proj3
-                        WHERE  MAX(batch.project_id) = proj3.project_id
+                        WHERE  MAX(batch.project_id) = proj3.project_id AND proj3.Is_Deleted =0
                         ORDER  BY
                          concat(',', proj3.job_number)
                         FOR Xml Path ('')), 1, 1, '') AS job_number,
                  STUFF((SELECT DISTINCT
                                concat(',', batch1.batch_id)
                         FROM   Capspay.Pa_Batch batch1
-                        WHERE  inv.invoice_id = batch1.invoice_id
+                        WHERE  inv.invoice_id = batch1.invoice_id AND batch1.Is_Deleted =0
                                AND MAX(CAST(batch.is_deleted AS TINYINT)) = 0
                         ORDER  BY
                          concat(',', batch1.batch_id)
@@ -534,7 +534,7 @@ AS
                                                              AND clAddr.is_deleted = 0
       INNER JOIN Capspay.Cl_Project pj ON pj.project_id = inv_grp.project_id
                                           AND pj.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id
+      LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id AND pjAddr.Is_Deleted = 0
       LEFT JOIN  (SELECT invoice_id AS Invoice_Id,
                          MIN(min_work_date) AS min_work_date,
                          MAX(max_work_date) AS max_work_date
@@ -643,7 +643,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-      INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
+      INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id AND hg.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(inv_grp.Invoice_Office_Id, batch.office_id, inv_grp.office_id) = office_inv.office_id
@@ -654,7 +654,7 @@ AS
                              REPLACE(STUFF((SELECT DISTINCT
                                                    concat(';', MAX(s.comment))
                                             FROM   Capspay.Su_Text s1
-                                            WHERE  MAX(b.batch_id) = s1.parent_key
+                                            WHERE s1.Is_Deleted =0 AND MAX(b.batch_id) = s1.parent_key
                                             FOR Xml Path ('')), 1, 1, ''), '&amp;', '&') AS inv_comment
                   FROM       #tmpkeys
                   INNER JOIN Capspay.Pa_Batch b ON #tmpkeys.invoice_id = b.invoice_id
@@ -772,7 +772,7 @@ AS
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction billing ON tcHeader.timecard_header_id = billing.timecard_header_id
                                                                   AND billing.is_deleted = 0
-      INNER JOIN Capspay.Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id
+      INNER JOIN Capspay.Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id AND dedType.Is_Deleted =0
       -- *D            AND billing.Deleted = 0
       WHERE      batch.is_deleted = 0
       GROUP      BY
@@ -799,7 +799,7 @@ AS
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN #tmp_gross_lines pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
-      INNER JOIN Capspay.Pr_Pay_Type payType ON pcGross.pay_type_id = payType.pay_type_id
+      INNER JOIN Capspay.Pr_Pay_Type payType ON pcGross.pay_type_id = payType.pay_type_id AND payType.Is_Deleted = 0
       INNER JOIN Capspay.Vw_Gross_Pay ON payType.pay_type_id = Vw_Gross_Pay.pay_type_id
       WHERE      Vw_Gross_Pay.is_taxable_pay_inv = 0
                  AND batch.is_deleted = 0

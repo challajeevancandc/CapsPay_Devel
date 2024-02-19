@@ -30,6 +30,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 				'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
 				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
 			});
+			me.hourcardController.lookupReference('payTypeTxtField').setValue(me.lookupReference('payTypeTextField').getValue().trim());
+			me.hourcardController.getPayTypeDetailByPayType();
+
 			payTypeSearchStore.load(function(records, operation, success) {
 				if (success) {
 					if (payTypeSearchStore.getCount() == 0) {

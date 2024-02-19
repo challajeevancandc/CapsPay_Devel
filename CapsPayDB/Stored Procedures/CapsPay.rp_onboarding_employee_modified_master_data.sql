@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
-   @P_Batch_Id INT,
+   @P_Batch_Id INT ,
    @P_OutPut INT --1-Direct Depostit Employees,2 -Onboarding Employess,3 -W9 Employee
 AS
 BEGIN
@@ -213,7 +213,7 @@ BEGIN
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
                 IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','CHECKING') AS CurrentfieldValue,
-               IIF( hemppay.Acct_Type='S','Savings','CHECKING') AS PreviousfieldValue
+               IIF( hemppay.Acct_Type='S','Savings',IIF( hemppay.Acct_Type='C','CHECKING','')) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -267,7 +267,29 @@ BEGIN
             LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
                 ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
                    AND p.Updated_On = hemppay.Updated_On
-        WHERE (ISNULL(hemppay.Percent_Amount, 0) != COALESCE(cemppay.Percent_Amount, hemppay.Percent_Amount, 0));
+        WHERE (ISNULL(hemppay.Percent_Amount, 0) != COALESCE(cemppay.Percent_Amount, hemppay.Percent_Amount, 0))
+		UNION ALL
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Split By' AS modifiedFieldName,
+                ISNULL(cemppay.Split_By, hemppay.Split_By) AS CurrentfieldValue,
+                hemppay.Split_By AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Split_By, '') != COALESCE(cemppay.Split_By, hemppay.Split_By, ''));
 		
 		SELECT 
 		ssn AS ssn,

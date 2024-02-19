@@ -122,11 +122,15 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Okta validate req started", null);
 		List<UserDto> userDto = new ArrayList<UserDto>();
 		OktaValidateRequest oktaReq = new OktaValidateRequest();
 		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
 		String accessToken = oktaReq.getAccessToken();
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "verifyUserOktaCredentials started", null);
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okat User"+userDto.get(0).getUserId(), userDto.get(0).getUserId());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -286,6 +290,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/checkSession", method = RequestMethod.GET,headers = "Accept=application/json")
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Check Session", "Check session req started", null);
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 		UserDto dto = new UserDto();
