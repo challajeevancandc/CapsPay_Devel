@@ -8,6 +8,7 @@ public class ProjectSettingResponseDto {
 	private Integer isAllowWalkingMeals;
 	private Integer isIgnorePremiumOT;
 	private Integer isAllowPayBelowScale;
+	private Integer isAllowPayPremiumOt;
 	public String getTimeCardSow() {
 		return timeCardSow;
 	}
@@ -43,6 +44,12 @@ public class ProjectSettingResponseDto {
 	}
 	public void setIsAllowPayBelowScale(Integer isAllowPayBelowScale) {
 		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+	public Integer getIsAllowPayPremiumOt() {
+		return isAllowPayPremiumOt;
+	}
+	public void setIsAllowPayPremiumOt(Integer isAllowPayPremiumOt) {
+		this.isAllowPayPremiumOt = isAllowPayPremiumOt;
 	}
 
 }
