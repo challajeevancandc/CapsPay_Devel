@@ -217,7 +217,8 @@ BEGIN
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
                    AND tcd.Timecard_Day_Id != tc.timecardDayId
-        WHERE tcd.Is_Deleted = 0;
+        WHERE tcd.Is_Deleted = 0
+              AND tc.timecardDayId IS NOT NULL;
 
         UPDATE tcd
         SET tcd.Is_Deleted = 1
@@ -236,7 +237,8 @@ BEGIN
             JOIN #timecard_details tc
                 ON tcg.Timecard_Header_Id = tc.timecardHeaderId
                    AND tcg.Timecard_Day_Id != tc.timecardDayId
-        WHERE tcg.Is_Deleted = 0;
+        WHERE tcg.Is_Deleted = 0
+              AND tc.timecardDayId IS NOT NULL;
 
         ---Deleting expenses if missing from payload-------
 
@@ -246,7 +248,9 @@ BEGIN
             JOIN CapsPay.Tc_Expense tce
                 ON tc.timecardHeaderId = tce.Timecard_Header_Id
             INNER JOIN #timecard_expenses_details tmp_tce
-                ON timecardExpenseId != tce.Timecard_Expense_Id;
+                ON timecardExpenseId != tce.Timecard_Expense_Id
+        WHERE tce.Is_Deleted = 0
+              AND tmp_tce.timecardExpenseId IS NOT NULL;
 
         UPDATE tce
         SET tce.Is_Deleted = 1
