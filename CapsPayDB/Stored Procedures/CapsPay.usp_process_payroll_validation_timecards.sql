@@ -10,11 +10,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 285913,1478113,null
+---CapsPay.usp_process_payroll_validation_timecards 63140,1478113,null
 
---DECLARE @P_Payroll_Input_Id BIGINT = 285908,
---   @P_Batch_Id BIGINT = NULL,
--- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 63140,
+--        @P_Batch_Id BIGINT = NULL,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1696,25 +1696,35 @@ BEGIN
               OR LEN(tk10value) > 20
           );
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Enter', ' ', tk.tk1Name, ' ', 'value or remove work status')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-        JOIN #checkworkStatus ws
-            ON ws.WorkStatus = tc.workStatus
-    WHERE ISNULL(tc.timeOut, 0) = 0
-          AND ws.Statuscode != 'HOL'
-          AND ws.Statuscode != 'HOLNOPAY'
-          AND ws.Statuscode != 'HOLPAY'
-          AND tk1allow = 1
-          AND tk.tk1value = 1
-          AND (ISNULL(tc.tk1value, '') = '')
-          AND ws.Statuscode = 'WORK'
-          AND tc.workZone != 'SHOOT';
-
+    IF OBJECT_ID('tempdb..#checkworkStatus') IS NOT NULL
+    BEGIN
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(
+                                        timecardDayMsgs,
+                                        ' | ',
+                                        'Enter',
+                                        ' ',
+                                        tk.tk1Name,
+                                        ' ',
+                                        'value or remove work status'
+                                    )
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+        WHERE ISNULL(tc.timeOut, 0) = 0
+              AND ws.Statuscode != 'HOL'
+              AND ws.Statuscode != 'HOLNOPAY'
+              AND ws.Statuscode != 'HOLPAY'
+              AND tk1allow = 1
+              AND tk.tk1value = 1
+              AND (ISNULL(tc.tk1value, '') = '')
+              AND ws.Statuscode = 'WORK'
+              AND tc.workZone != 'SHOOT';
+    END;
 
     UPDATE tc
     SET isValidationFailed = 1,
