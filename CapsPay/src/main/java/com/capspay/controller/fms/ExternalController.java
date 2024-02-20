@@ -5950,23 +5950,28 @@ public class ExternalController extends ErrorHandlingController {
 			RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
 			HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
-			File report = submitReportService.pointZeroReport(batchId, responses);
-			path = report.getPath();
-			reportName = report.getName();
-			ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
-			if (s3ResponseMap != null) {
-				Map<String, String> s3Response = s3ResponseMap.getBody();
-				if (s3Response != null) {
-					if ("".equals(s3Response.get("errorMessage"))) {
-						response.put("isSuccess", 1);
-						response.put("preSignedURL", s3Response.get("preSignedURL"));
-						response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-					} else {
-						response.put("isSuccess", 0);
-						response.put("message", s3Response.get("errorMessage"));
-					}
-				}
-			}
+            File report = submitReportService.pointZeroReport(batchId, responses);
+           	if (report !=null) {
+               path = report.getPath();
+               reportName = report.getName();
+               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+               if (s3ResponseMap != null) {
+                   Map<String, String> s3Response = s3ResponseMap.getBody();
+                   if (s3Response != null) {
+                       if ("".equals(s3Response.get("errorMessage"))) {
+                           response.put("isSuccess", 1);
+                           response.put("preSignedURL", s3Response.get("preSignedURL"));
+                           response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                       } else {
+                           response.put("isSuccess", 0);
+                           response.put("message", s3Response.get("errorMessage"));
+                       }
+                   }
+               }
+           	} else {
+               response.put("isSuccess", 0);
+               response.put("message", "There is no data available for this batch");
+           	}
 
 		} catch (Exception e) {
 			response.put("isSuccess", 0);
