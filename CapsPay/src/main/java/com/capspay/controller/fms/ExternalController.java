@@ -6007,6 +6007,7 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+            if (report != null){
             path = report.getPath();
             reportName = report.getName();
             ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
@@ -6022,6 +6023,10 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("message", s3Response.get("errorMessage"));
                     }
                 }
+            }
+            }else{
+                response.put("isSuccess", 0);
+                response.put("message", "No data available for this batch");
             }
 
         } catch (Exception e) {
@@ -6217,7 +6222,7 @@ public class ExternalController extends ErrorHandlingController {
                }
            } else {
                response.put("isSuccess", 0);
-               response.put("message", "There is no data available for this batch");
+               response.put("message", "No data available for this batch");
            }
 
         } catch (Exception e) {
