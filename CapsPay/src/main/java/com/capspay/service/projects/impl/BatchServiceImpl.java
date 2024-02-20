@@ -280,7 +280,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							return batchDto;
 						}
 						if ((batchDto.getIsEtcBatch() == 1 && batchDto.getBatchDescription().toUpperCase().contains("UNCLAIMED")) ||
-								(batchDto.getIsEtcBatch() == 0 && "Unclaimed".equalsIgnoreCase(batchDto.getBatchStatus()))) {
+								(batchDto.getIsEtcBatch() == 0 && batchDto.getBatchStatus().equalsIgnoreCase("Unclaimed"))) {
 							batchDto.setUpdateCount(-2);
 							batchDto.setMessage("Cannot delete unclaimed batch");
 							batchDto.setDeleted(0);
