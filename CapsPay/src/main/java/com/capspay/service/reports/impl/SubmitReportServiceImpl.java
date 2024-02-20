@@ -3126,9 +3126,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		try {
 			String fileName = "pointzero_batch_" + batchId + ".csv";
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			pointZeroFile = new File(filePath, fileName);
 			List<PointZeroDto> pointZeroDtoList = submitReportDao.getPointZeroData(batchId);
-			if (pointZeroDtoList != null) {
+			if (pointZeroDtoList != null && pointZeroDtoList.size() > 0) {
+				pointZeroFile = new File(filePath, fileName);
 				FileOutputStream outputStream = new FileOutputStream(pointZeroFile.getCanonicalPath());
 				for (PointZeroDto pointZeroDto : pointZeroDtoList) {
 					String line = "\"" + pointZeroDto.getAicpCode() + "\",\"" + pointZeroDto.getEmployeeName() + "\",\"" + pointZeroDto.getPo() + "\",\"" + pointZeroDto.getPAndW() + "\"," + pointZeroDto.getOtBasedOnHrs() + "," + pointZeroDto.getNumDays() + "," + pointZeroDto.getDailyRate() + "," + pointZeroDto.getOt150Hrs() + "," + pointZeroDto.getOt200Hrs() + "," + pointZeroDto.getOt300Hrs() + "," + pointZeroDto.getMiscTax() + "," + pointZeroDto.getMiscNonTax() + "\n";
