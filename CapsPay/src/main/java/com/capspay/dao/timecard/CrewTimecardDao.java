@@ -91,5 +91,5 @@ public interface CrewTimecardDao {
 
 	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
 
-	
+	void calculateNonDiscretionaryGross(Long timecardHeaderId);
 }

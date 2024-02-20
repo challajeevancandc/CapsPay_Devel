@@ -66,4 +66,6 @@ public interface CrewTimecardService {
 			throws Exception;
 
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception;
+
+	void calculateNonDiscretionaryGross(Long timecardHeaderId);
 }

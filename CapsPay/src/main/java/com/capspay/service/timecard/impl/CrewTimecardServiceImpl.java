@@ -3059,6 +3059,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimeCardHtgDetails.setContractId(contractIds.get(0));
 		}
 		return crewTimeCardHtgDetails;
-			}
+	}
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void calculateNonDiscretionaryGross(Long timecardHeaderId){
+		 crewTimecardDao.calculateNonDiscretionaryGross(timecardHeaderId);
+	}
 }
