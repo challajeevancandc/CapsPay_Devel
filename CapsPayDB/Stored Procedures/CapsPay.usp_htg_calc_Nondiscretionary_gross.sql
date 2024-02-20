@@ -185,21 +185,30 @@ BEGIN
 		   sum(Expense_Amount+other_pay_total_gross) AS expense_amount,
            CASE
                WHEN Rate_Units IN ('D','W') THEN
-                   SUM(G_gross+Expense_Amount+other_pay_total_gross) / SUM(Pay_units)
+                   SUM(G_gross+Expense_Amount+other_pay_total_gross) / NULLIF(SUM(Pay_units),0)
            END AS hourly_pay_rate
 		   ,
            CASE
                WHEN Rate_Units = 'H' THEN
-                 SUM(G_gross)+ (SUM(Expense_Amount + other_pay_total_gross) / SUM(G_Time_Out - G_Time_In))
+                 SUM(G_gross)+ (SUM(Expense_Amount + other_pay_total_gross) / NULLIF(SUM(G_Time_Out - G_Time_In),0))
            END AS hourgross
 	INTO #tmp_final
     FROM #tmp_gross_lines
     GROUP BY Timecard_Header_Id,
              G_Date,
              Rate_Units;
+
 UPDATE tcg
 SET tcg.G_Calc_Pay_Rate = IIF(t1.Rate_Units = 'H', t1.hourgross, t1.hourly_pay_rate)
 FROM #tmp_final t1
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON t1.G_Date = tcg.Work_Start_Date
+           AND tcg.Is_Deleted = 0
+           AND tcg.Timecard_Header_Id = t1.Timecard_Header_Id
+           AND tcg.Is_Nondiscretionary = 1;
+		   
+UPDATE tcg
+SET tcg.G_Gross = CONVERT(DECIMAL(20,6),ISNULL( tcg.G_Calc_Pay_Rate,0)*(ISNULL(tcg.G_Mult,0)/100)*ISNULL(tcg.G_Hours,0)) FROM #tmp_final t1
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON t1.G_Date = tcg.Work_Start_Date
            AND tcg.Is_Deleted = 0
