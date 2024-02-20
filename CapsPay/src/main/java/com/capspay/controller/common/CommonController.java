@@ -904,7 +904,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		try {
 			redisToken=redisDAO.getValueByKey(appName);
 		}catch(Exception e) {
-				commonDao.saveAPILog(methodName,"RedisGetCall" ,"Exception in getting redisToken", null);
+				commonDao.saveAPILog(methodName,requestedBy ,"Exception in getting redisToken", null);
 		}
 		commonDao.saveAPILog(methodName,requestedBy ,"after getValueByKey - "+redisToken, null);
 		if("".equals(CommonUtil.nullCheck(redisToken))) {
@@ -954,8 +954,8 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 						tokenDetails.setIsDeleted((byte)0);
 						tokenDetails.setExternalAppID(appId);
 						tokenDetails.setExpiryDateTime(cal.getTime());
-				        tokenDetails.setRequestedBy(requestedBy);				       
-				        ExternalAppProperties latestDetails=commonDao.getEntityById(ExternalAppProperties.class, propertyId);
+				        tokenDetails.setRequestedBy(requestedBy);
+						ExternalAppProperties latestDetails =commonDao.getAuthToken(appName,appId);
 				        if(externalAppProperties != null) {
 				          if(externalAppProperties.getUpdateCount().equals(CommonUtil.nullCheck(latestDetails.getUpdateCount()))) {
 					        tokenDetails.setUpdateCount(CommonUtil.nullCheck(latestDetails.getUpdateCount())+1);
