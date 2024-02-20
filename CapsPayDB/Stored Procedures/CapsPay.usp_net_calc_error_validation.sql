@@ -94,22 +94,12 @@ IF ISNULL(@P_User_Id,0)=0
            pp.Ps_Payment_Id,
            ps.Pay_Sheet_Reprint_Id,
            CASE
-               WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
-                   ISNULL(
-                             IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment,
-                           tcha.Is_Void_Check,
-                           tcha.Is_Negative_Adjustment),
-                             (CASE
-                                  WHEN tchavoid.Timecard_Header_Id IS NOT NULL THEN
-                                      1
-                                  ELSE
-                                      0
-                              END
-                             )
-                         )
-               ELSE
-                   0
-           END AS Is_negative
+                   WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
+				    CASE WHEN COALESCE(pp.Payment_Status, '')  = 'V' THEN 1 
+					    ELSE 0 
+				    END
+				ELSE 0
+			  END AS Is_negative
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
