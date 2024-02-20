@@ -5181,13 +5181,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
 			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
-				crewTimecardData.ssn = me.lookupReference('ssnTextField').getValue();
-				crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
-				crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
+				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
+				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 				if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
 					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
 					return;
-				}else if(crewTimecardData.lastName == "" || crewTimecardData.firstName == ""){
+				}else if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
 					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
 					return;
 				}	
@@ -5199,13 +5199,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 			}
 			if(crewTimecardData.isPEDraft == 1 || crewTimecardData.isCEDraft == 1){
-				crewTimecardData.ssn = me.lookupReference('ssnTextField').getValue();
-				crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
-				crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
+				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
+				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 				if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
 					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
 					return;
-				}else if(crewTimecardData.lastName == "" || crewTimecardData.firstName == ""){
+				}else if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
 					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
 					return;
 				}				

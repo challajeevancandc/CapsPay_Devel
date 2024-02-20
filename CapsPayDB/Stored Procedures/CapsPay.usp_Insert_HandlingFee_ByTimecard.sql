@@ -393,7 +393,7 @@ BEGIN
 
         DROP TABLE IF EXISTS #fee_rate;
         SELECT Invoice_Group_Id,Batch_Id,
-               ROUND((SUM(ISNULL(amount, 0)) / SUM(ISNULL(billed_on, 0)) * 100), 2) AS rate
+               ROUND((SUM(ISNULL(amount, 0)) / NULLIF(SUM(ISNULL(billed_on, 0)),0) * 100), 2) AS rate
         INTO #fee_rate
         FROM #HandlingFees
         GROUP BY Invoice_Group_Id,Batch_Id;

@@ -14,7 +14,14 @@ BEGIN
            cl.Start_Of_Producers_Week AS startOfProducersWeek,
            proj.Is_Allow_Walking_Meals AS isAllowWalkingMeals,
            proj.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
-           proj.Is_Allow_Pay_Below_Scale AS isAllowPayBelowScale
+           proj.Is_Allow_Pay_Below_Scale AS isAllowPayBelowScale,
+           CASE
+                WHEN cl.ignore_premium_ot = 0 
+                    OR cl.ignore_premium_ot = 2 THEN
+                    1
+                ELSE 
+                    0
+           END AS isAllowPayPremiumOt 
     FROM CapsPay.Cl_Project proj
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
