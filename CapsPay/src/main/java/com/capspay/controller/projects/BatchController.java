@@ -309,6 +309,10 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
+			if(fileDataVO.getInvoiceGroupId()==null){
+				fileDataVO.setInvoiceGroupId(0L);
+			}
+
 			
 			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
