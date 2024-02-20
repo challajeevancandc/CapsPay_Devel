@@ -183,7 +183,7 @@ public class RedisDAOImpl implements RedisDAO {
 							StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
 								stringRedisConn.del(key);
 								stringRedisConn.set(key, value);
-								stringRedisConn.expire(key, 86400);
+								stringRedisConn.expire(key, 1800);
 								stringRedisConn.close();
 							return null;
 						}
