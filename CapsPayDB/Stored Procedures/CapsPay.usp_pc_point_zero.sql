@@ -19,6 +19,12 @@ AS
       SET @Batchid = COALESCE(@P_Batch_Id, 0);
 
       IF @Batchid = 0
+		RETURN;
+
+	    IF NOT EXISTS (SELECT 1
+		FROM CapsPay.Pa_Batch pb
+		WHERE  pb.Batch_Id =@Batchid
+		AND pb.Is_Deleted =0)
         RETURN;
 
       SELECT *
