@@ -1429,6 +1429,60 @@ FROM CapsPay.Pa_Batch pb
 WHERE pb.Batch_Id = @P_Batch_Id
       AND pb.Batch_Type = 'PensionOnly'
       AND pb.Is_Deleted = 0;
+	  ----------------updating actual work to g_hours for hourcard----------------------------
+
+	  UPDATE tcg
+	SET tcg.Actual_Work_Hours = tcg.G_Hours
+	FROM CapsPay.Tc_Timecard_Header tch
+	    JOIN CapsPay.Tc_Timecard_Gross tcg
+	        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+	           AND tcg.Is_Deleted = 0
+	    JOIN CapsPay.Pr_Pay_Type pt
+	        ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+	           AND pt.Is_Deleted = 0
+	    JOIN CapsPay.Pa_Batch pb
+	        ON pb.Batch_Id = tch.Batch_Id
+	           AND pb.Is_Deleted = 0
+	WHERE tch.Is_Deleted = 0 AND pb.Batch_Id = @P_Batch_Id
+      AND ISNULL(tcg.Actual_Work_Hours, 0) = 0
+      AND tcg.G_Hours > 0
+      AND tch.Timecard_Type_Id = 5
+      AND tch.Created_On >= '01/01/2023'
+      AND pb.Batch_Status != 'Unclaimed'
+      AND ISNULL(pt.Is_Holiday, 0) != 0
+      AND ISNULL(pt.Is_Vacation, 0) != 0
+      AND ISNULL(pt.Is_Misc, 0) != 0;
+
+	  ----------------updating actual work to g_hours for crew card----------------------------
+	UPDATE tcg
+	SET tcg.Actual_Work_Hours = tcg.G_Hours
+	FROM CapsPay.Tc_Timecard_Header tch
+	    JOIN CapsPay.Tc_Timecard_Gross tcg
+	        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+	           AND tcg.Is_Deleted = 0
+	    JOIN CapsPay.Pr_Pay_Type pt
+	        ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+	           AND pt.Is_Deleted = 0
+	    JOIN CapsPay.Pa_Batch pb
+	        ON pb.Batch_Id = tch.Batch_Id
+	           AND pb.Is_Deleted = 0
+	    JOIN CapsPay.Hg_Schedule_Occupation sch_occ
+	        ON sch_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+	           AND sch_occ.Is_Deleted = 0
+	WHERE tch.Is_Deleted = 0
+	      AND pb.Batch_Id = @P_Batch_Id
+      AND ISNULL(tcg.Actual_Work_Hours, 0) = 0
+      AND tcg.G_Hours > 0
+      AND tcg.Pay_Type_Code NOT IN ( 'NIGHT PREMIUM', 'MEAL PENALTY', 'LD', 'MP', 'NP', 'TRAVEL', 'TRVT', 'REG+',
+                                     'RESTV', '383' --- VACATION NON-UNION)
+                                   )
+      AND tcg.Pay_Type_Code NOT LIKE 'FR-%'
+      AND tcg.Pay_Type_Code NOT LIKE '%sick%'
+      AND tcg.Pay_Type_Code NOT LIKE '%Vacation%'
+      AND tch.Timecard_Type_Id = 3 --crewtimecard
+      AND tch.Created_On >= '01/01/2023'
+      AND pb.Batch_Status != 'Unclaimed'
+      AND sch_occ.Description NOT LIKE '%EXEMPT%';
 
 
 ----------------------------------------------------------------------------------------------------------------------------
