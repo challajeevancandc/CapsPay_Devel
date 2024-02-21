@@ -1012,6 +1012,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return PROCESSED;
 		} catch (Exception e) {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog("runGtn()","Exception", "Exception Occured due to : "+e.getMessage(),null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			
 		}

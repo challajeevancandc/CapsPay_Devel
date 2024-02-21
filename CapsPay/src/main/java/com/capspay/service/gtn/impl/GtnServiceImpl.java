@@ -312,60 +312,111 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void updateTimecardsWithPaySheetId(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> updateTimecardsWithPaySheetId");
-		// Update PayCards By InvoiceGroupId
-		saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update", invGrpDetails);
-		preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
+		// logger.info("GtnServiceImpl -> updateTimecardsWithPaySheetId");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "updateTimecardsWithPaySheetId", updateUser.toString());
+			// Update PayCards By InvoiceGroupId
+			saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update", invGrpDetails);
+			preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void deleteFeesTaxesByInvg(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> deleteFeesTaxesByInvg");
-		saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes", invGrpDetails);
-		gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
+		// logger.info("GtnServiceImpl -> deleteFeesTaxesByInvg");
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "deleteFeesTaxesByInvg", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes", invGrpDetails);
+			gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
+
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> calculateGtnDeductions");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions", invGrpDetails);
-		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> calculateGtnDeductions");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "calculateGtnDeductions", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions", invGrpDetails);
+			return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> calculatedEorTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes", invGrpDetails);
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		// logger.info("GtnServiceImpl -> calculatedEorTaxes");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "calculatedEorTaxes", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes", invGrpDetails);
+			return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes", invGrpDetails);
-		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		// logger.info("GtnServiceImpl -> calculatedBillingTaxes");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "calculatedBillingTaxes", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes", invGrpDetails);
+			return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> calculatedWorkersComp");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp", invGrpDetails);
-		return workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
+		// logger.info("GtnServiceImpl -> calculatedWorkersComp");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "calculatedWorkersComp", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp", invGrpDetails);
+			return workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateTaxIdsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> updateTaxIdsByInvoiceGroup");
-		saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds", invGrpDetails);
-		preInvoiceAuditDao.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
+		// logger.info("GtnServiceImpl -> updateTaxIdsByInvoiceGroup");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "updateTaxIdsByInvoiceGroup", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds", invGrpDetails);
+			preInvoiceAuditDao.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
@@ -482,7 +533,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
 		throw e;
-		
 	}
 		
 }
@@ -490,47 +540,89 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> processFeeOnTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnTaxes", invGrpDetails);
-		return gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> processFeeOnTaxes");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processFeeOnTaxes",  updateUser.toString());
+		try {
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnTaxes", invGrpDetails);
+			return gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> processFeesOnWComp");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnWC", invGrpDetails);
-		return gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> processFeesOnWComp");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processFeesOnWComp",  updateUser.toString());
+		try {
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnWC", invGrpDetails);
+			return gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> processFeeOnGross");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnGross", invGrpDetails);
-		return gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> processFeeOnGross");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processFeeOnGross",  updateUser.toString());
+		try {
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnGross", invGrpDetails);
+			return gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> processFeeOnFringes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnFringes", invGrpDetails);
-		return gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> processFeeOnFringes");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processFeeOnFringes",  updateUser.toString());
+		try {
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnFringes", invGrpDetails);
+			return gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processBatchLevelFee(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnServiceImpl -> processBatchLevelFee");
-		return gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> processBatchLevelFee");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processBatchLevelFee",  updateUser.toString());
+		try {
+			return gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 		
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception {
-		deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "deleteTimecardDeductionsByInvoiceGroup", updateUser.toString());
+			deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 	
 	@Override
@@ -579,8 +671,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void deleteEmployeeCheckPayments(final Long invoiceGroupId) throws Exception {
-		logger.info("GtnServiceImpl -> deleteEmployeeCheck");
-		gtnCalculationDao.deleteEmployeeCheckPayments(invoiceGroupId);
+		// logger.info("GtnServiceImpl -> deleteEmployeeCheck");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "deleteEmployeeCheckPayments", null);
+			gtnCalculationDao.deleteEmployeeCheckPayments(invoiceGroupId);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -600,9 +699,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf", invGrpDetails);
-		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
+		// logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "saveOrUpdateMinorTrustFunds", updateUser.toString());
+			saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf", invGrpDetails);
+			gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+			throw e;
+		}
 	}
 
 
@@ -637,16 +743,23 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}	
 	@Override
 	public Map<String, MtdLocalTaxLimitData> getMtdLocalTaxLimitList() {
-		logger.info("GtnServiceImpl -> getMtdLocalTaxLimitList");
-		List<MtdLocalTaxLimitData> mtdLocalTaxList = gtnCalculationDao.getMtdLocalTaxLimitList();;
-		
-		Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitMap = new HashMap<String, MtdLocalTaxLimitData>();
-		
-		for (MtdLocalTaxLimitData mtdLocalTaxLimitData : mtdLocalTaxList) {
-			mtdLocalTaxLimitMap.put(mtdLocalTaxLimitData.getOptTaxType(), mtdLocalTaxLimitData);
+		// logger.info("GtnServiceImpl -> getMtdLocalTaxLimitList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "getMtdLocalTaxLimitList",  null);
+		try {
+			List<MtdLocalTaxLimitData> mtdLocalTaxList = gtnCalculationDao.getMtdLocalTaxLimitList();
+
+			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitMap = new HashMap<String, MtdLocalTaxLimitData>();
+
+			for (MtdLocalTaxLimitData mtdLocalTaxLimitData : mtdLocalTaxList) {
+				mtdLocalTaxLimitMap.put(mtdLocalTaxLimitData.getOptTaxType(), mtdLocalTaxLimitData);
+			}
+
+			return mtdLocalTaxLimitMap;
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
 		}
-		
-		return mtdLocalTaxLimitMap;
 	}
 
 	
@@ -670,8 +783,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception {
-		logger.info("GtnServiceImpl -> createPositivesForCustomCreditDebitAdjustments");
+		// logger.info("GtnServiceImpl -> createPositivesForCustomCreditDebitAdjustments");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+		commonDao.saveAPILog(methodName, "GTN", "createPositivesForCustomCreditDebitAdjustments",  updateUser.toString());
 		gtnCalculationDao.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			throw e;
+		}
 	}
 
 	@Override
@@ -803,7 +923,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		} catch (Exception e) {
 			logger.error(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-TAX", ApplicationConstants.ERROR,  updateUser, "Error while processing adjustment. Please unconslidate and redo adjustment.");
+			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-TAX", ApplicationConstants.ERROR,  null, "Error while processing adjustment. Please unconslidate and redo adjustment.");
 			throw e;
 		}
 	}
@@ -816,7 +936,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		//logger.info("GtnServiceImpl -> processVoidAdjustments");
 			commonDao.saveAPILog(methodName, "GTN", "processVoidAdjustments",  updateUser.toString());
 		gtnCalculationDao.processVoidAdjustments(invoiceGroupId, updateUser, voidType, isNetReturned);
-		}catch(Exception e) {
+		} catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
 			throw e;
 		}
@@ -824,8 +944,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	public String getAdjustmentType(final Long invoiceGroupId) {
-		logger.info("GtnServiceImpl -> getAdjustmentType");
-		return gtnCalculationDao.getAdjustmentType(invoiceGroupId);
+		// logger.info("GtnServiceImpl -> getAdjustmentType");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			return gtnCalculationDao.getAdjustmentType(invoiceGroupId);
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -1142,7 +1268,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		commonDao.saveAPILog(methodName, "GTN", "processPensionAdjustments",  updateUser.toString());
 	try {
 		return gtnCalculationDao.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
-		}catch(Exception e) {
+		} catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  updateUser.toString());
 			throw e;
 		}
@@ -1158,8 +1284,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void taxReliefInsert(final Long invoiceGroupId, Integer updateUser) throws Exception {
-		logger.info("GtnServiceImpl -> taxReliefInsert");
-		gtnCalculationDao.taxReliefInsert(invoiceGroupId, updateUser);
+		// logger.info("GtnServiceImpl -> taxReliefInsert");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "taxReliefInsert",  updateUser.toString());
+		try {
+			gtnCalculationDao.taxReliefInsert(invoiceGroupId, updateUser);
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  updateUser.toString());
+			throw e;
+		}
 	}
 
 
@@ -1188,7 +1321,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
-		gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "taxReliefInsert",  null);
+		try {
+			gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
+			throw e;
+		}
 	}
 	
 	@Override
