@@ -109,13 +109,9 @@ BEGIN
 		   0 AS warnings
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
+
 	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
 	WHERE ig.Is_Deleted = 0	
-
-	AND ((ig.is_net_calc_error IS NOT NULL
-	AND ig.Is_Invoice_Total_Mismatch IS NOT NULL) OR ISNULL(ig.status,'')!='Processed'
-	OR (ig.Is_Finalized=1 AND ISNULL(ig.status,'')='Processed'))
-  
 
     UPDATE tmp
     SET tmp.fromCheckNum = ISNULL(chkaud.From_Check_Num, 0),
