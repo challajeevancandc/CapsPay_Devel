@@ -920,7 +920,8 @@ BEGIN
   UPDATE tmp  
   SET tmp.SSN = TRY_CONVERT(INT, tmp.SSN)  
   FROM #EmployeeDetails tmp  
-  WHERE TRY_CONVERT(INT, tmp.SSN) IS NOT NULL;  
+  WHERE TRY_CONVERT(INT, tmp.SSN) IS NOT NULL
+  AND tmp.SSN NOT LIKE '0%'; 
   
   UPDATE tmp  
   SET tmp.SSN = 123456789  
@@ -1067,7 +1068,8 @@ BEGIN
         FROM Caps_Pay_Payroll_Stage.CapsPay.Rp_Acaquery ps  
             JOIN #EmployeeDetails empm  
                 ON empm.SSN = ps.Ssn;  
-  
+                
+        TRUNCATE TABLE Caps_Pay_Payroll_Stage.CapsPay.Eo_Eor_Employee_Master_History
         TRUNCATE TABLE Caps_Pay_Payroll_Stage.dbo.zz_adjustment_tax_pay_year_month;  
         TRUNCATE TABLE Caps_Pay_Payroll_Stage.dbo.zzz_treport;  
         TRUNCATE TABLE Caps_Pay_Payroll_Stage.dbo.bmp_payroll_deductions_2017;  
