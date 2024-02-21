@@ -108,6 +108,8 @@ public class BatchDto implements Serializable {
 	private Integer isExternalUser;
 	private String warnings;
 
+	private Integer reportGroupId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -795,5 +797,12 @@ public class BatchDto implements Serializable {
 	public void setWarnings(String warnings) {
 		this.warnings = warnings;
 	}
-	
+
+	public Integer getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(Integer reportGroupId) {
+		this.reportGroupId = reportGroupId;
+	}
 }

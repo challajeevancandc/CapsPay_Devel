@@ -111,6 +111,7 @@ CREATE TABLE Hist.Pa_Batch
     [Arrival_Time] [VARCHAR](10) NULL,
     [Audit_Sent_Time] [VARCHAR](10) NULL,
     [Payroll_Input_Id] BIGINT NULL,	
-    [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE()))
+    [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE())),
+	[Report_Group_Id] [INT]
 ) ON [PRIMARY];
 GO
