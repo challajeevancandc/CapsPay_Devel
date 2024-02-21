@@ -182,7 +182,9 @@ AS
 					  proj.Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus,
                       NULL AS Offsetrecordcount,
                       '01-details' AS Detail_type,
-					  ISNULL(proj.Is_Tax_Incentive_Project,0) AS isTaxIncentiveProject
+					  ISNULL(proj.Is_Tax_Incentive_Project,0) AS isTaxIncentiveProject,
+					  proj.Tenant_Id AS tenantId,
+					  proj.source AS source
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
       INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
@@ -567,7 +569,9 @@ SELECT DISTINCT projectLocationId1
 		   0 AS isPL2InUse,
 		   0 AS isPL3InUse,
 		   0 AS isPL4InUse,
-		   0 AS isTaxIncentiveProject
+		   0 AS isTaxIncentiveProject,
+		   0 AS tenantId,
+		   '' AS source
       FROM   #tmp_pre_results;
 
       SELECT *

@@ -6007,6 +6007,7 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+            if (report != null){
             path = report.getPath();
             reportName = report.getName();
             ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
@@ -6022,6 +6023,10 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("message", s3Response.get("errorMessage"));
                     }
                 }
+            }
+            }else{
+                response.put("isSuccess", 0);
+                response.put("message", "No data available for this batch");
             }
 
         } catch (Exception e) {
@@ -6198,22 +6203,27 @@ public class ExternalController extends ErrorHandlingController {
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             File report = submitReportService.pointZeroReport(batchId, responses);
-            path = report.getPath();
-            reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
-            if (s3ResponseMap != null) {
-                Map<String, String> s3Response = s3ResponseMap.getBody();
-                if (s3Response != null) {
-                    if ("".equals(s3Response.get("errorMessage"))) {
-                        response.put("isSuccess", 1);
-                        response.put("preSignedURL", s3Response.get("preSignedURL"));
-                        response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                    } else {
-                        response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
-                    }
-                }
-            }
+           if (report !=null) {
+               path = report.getPath();
+               reportName = report.getName();
+               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+               if (s3ResponseMap != null) {
+                   Map<String, String> s3Response = s3ResponseMap.getBody();
+                   if (s3Response != null) {
+                       if ("".equals(s3Response.get("errorMessage"))) {
+                           response.put("isSuccess", 1);
+                           response.put("preSignedURL", s3Response.get("preSignedURL"));
+                           response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                       } else {
+                           response.put("isSuccess", 0);
+                           response.put("message", s3Response.get("errorMessage"));
+                       }
+                   }
+               }
+           } else {
+               response.put("isSuccess", 0);
+               response.put("message", "No data available for this batch");
+           }
 
         } catch (Exception e) {
             response.put("isSuccess", 0);
