@@ -1233,6 +1233,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				name : 'updateDatetime'
+			}, {
+				xtype : 'displayfield',
+				name : 'tenantId',
+				reference : 'tenantId',
+				hidden : true
+			}, {
+				xtype : 'displayfield',
+				name : 'source',
+				reference : 'source',
+				hidden : true
 			}]
 		}]
 	}]
