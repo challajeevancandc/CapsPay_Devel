@@ -112,34 +112,6 @@ BEGIN
 
 	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
 	WHERE ig.Is_Deleted = 0	
-    GROUP BY IIF(ig.Status = 'Processed',
-                 IIF(ig.Is_Sent_To_Accounting = 1,
-                     'SENT TO GL',
-                     IIF(
-                         ig.Is_Checks_Printed = 1
-                         AND Is_Sent_To_Accounting = 0
-                         AND Is_On_Hold = 1,
-                         status + '-cp(H)',
-                         IIF(
-                             ig.Is_Checks_Printed = 1
-                             AND Is_Sent_To_Accounting = 0
-                             AND Is_On_Hold = 0,
-                             status + '-cp',
-                             IIF(ig.Is_Ready_To_Print = 1, 'READY TO PRINT', status)))),
-                 status),
-             ig.Invoice_Group_Id,
-             ig.Dd_Effective_Date,
-             ig.Process_Status,
-             ig.Invoice_Rpt_Name,
-             ig.Batch_Entry_Rpt_Name,
-             ig.Cl_Batch_Entry_Rpt_Name,
-             ig.Office_Id,
-             ig.Client_Id,
-             ig.Invoice_Amount,
-             ig.Is_Invoice_Total_Mismatch,
-             ig.is_net_calc_error,
-			 sysuser.User_Id,
-			  ig.Pay_Date;
 
     UPDATE tmp
     SET tmp.fromCheckNum = ISNULL(chkaud.From_Check_Num, 0),
