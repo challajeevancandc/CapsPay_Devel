@@ -433,26 +433,30 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					checkPrintParams.put("pPrintCheck", "true");
 					if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 						checkPrintParams.put("pReportId", "1");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 						checkPrintParams.put("pReportId","2");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
 						checkPrintParams.put("pReportId","3");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 						checkPrintParams.put("pReportId","4");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 						checkPrintParams.put("pReportId","5");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
 						checkPrintParams.put("pReportId","6");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
 						checkPrintParams.put("pReportId","7");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
 						checkPrintParams.put("pReportId","8");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
 						checkPrintParams.put("pReportId","9");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
 						checkPrintParams.put("pReportId","10");
-					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 						checkPrintParams.put("pReportId","11");
+					} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+						checkPrintParams.put("pReportId","12");
+					} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+						checkPrintParams.put("pReportId","13");
 					}
 					
 					checkPrintParams.put("isReprint", job.getIsReprintChecks()+"");
