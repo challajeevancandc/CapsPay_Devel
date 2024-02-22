@@ -267,6 +267,32 @@ BEGIN
 
     IF (@P_Output_Id = 1 AND @P_Employee_Type = 0)
     BEGIN
+	 
+			UPDATE emplist
+			SET emplist.isUpdate=1 
+			 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			WHERE EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
+
+			    UPDATE emplist
+			SET emplist.isUpdate=1 
+			 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+			AND empm.Last_Payroll_Input_Id=emplist.PayrollInputId
+			WHERE  EXISTS (
+			  SELECT 1 FROM  hist.Eo_Eor_Employee_Master hempm 
+			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0)
+
+			   UPDATE emplist
+			SET emplist.isUpdate=1 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_W4_Fed wfed ON wfed.Eor_Employee_Id = emp.Eor_Employee_Id
+			 AND wfed.Is_Deleted=0 AND wfed.Last_Payroll_Input_Id=emplist.PayrollInputId
+			    
         SELECT DISTINCT
 			   ssn AS ssn,
                UPPER(emp.lastName) AS lastName,
@@ -278,6 +304,10 @@ BEGIN
                                ISNULL(CONCAT(' ', emp.middleInitial), '')
                            )
                     ) AS Employee_Name,
+					CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               ELSE 
                CASE
                    WHEN
                    (
@@ -287,8 +317,12 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END AS needReview,
+               END END  AS needReview,
                emp.fileType,
+			   CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y' 
+			   ELSE 
                CASE
                    WHEN
                    (
@@ -298,8 +332,14 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END AS isSkipped,
+               END  END AS isSkipped,
+			   CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               else
                CASE
+			    WHEN emp.isUpdate=0 THEN
+               'Y'
 			   WHEN emp.isSkipped=1 THEN 
 				'N'
                    WHEN eorEmployeeId IS NULL THEN
@@ -318,14 +358,18 @@ BEGIN
                        'Y'
                    ELSE
                        'N'
-               END AS newEmployee,
+               END END  AS newEmployee,
+			   CASE
+			   WHEN emp.isUpdate=0 then
+			   'N'
+			   ELSE
                CASE
                    WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
                        'Y'
                    ELSE
                        'N'
-               END AS updatedEmployee,
+               END END AS updatedEmployee,
                pdf.pdfPageNumber AS pdfPageNumber
         FROM #emp_list emp
              JOIN #pdfPageNumber pdf
@@ -343,6 +387,10 @@ BEGIN
                            )
                     ) ,
 					CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               ELSE 
+					CASE
                    WHEN
                    (
                        isReviewRequired IS NULL
@@ -351,7 +399,10 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END,emp.fileType,
+               END END ,emp.fileType,
+			   CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y'  else
                CASE
                    WHEN
                    (
@@ -361,14 +412,18 @@ BEGIN
                        'N'
                    ELSE
                        'Y'
-               END,
+               END END ,
+			   CASE
+			   WHEN emp.isUpdate=0 then
+			   'N'
+			   ELSE
 			   CASE
                    WHEN eorEmployeeId IS NOT NULL AND isskipped = 0
 							THEN
                        'Y'
                    ELSE
                        'N'
-               END,pdf.pdfPageNumber;
+               END END ,pdf.pdfPageNumber;
 
 
     END;
@@ -853,6 +908,6 @@ BEGIN
     DROP TABLE IF EXISTS #emp_list;
     DROP TABLE IF EXISTS #pdfPageNumber;
 	DROP TABLE IF EXISTS #pdfPageNumberForDD;
-
+	
 END;
 GO
