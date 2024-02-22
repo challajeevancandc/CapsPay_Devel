@@ -3603,7 +3603,7 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
                 throw CommonUtil.invalidParams;
             }
-            if (searchProjectEmployeeDto.getSsn().length() < 4) {
+            if (searchProjectEmployeeDto.getSsn().length() != 4 || searchProjectEmployeeDto.getSsn().length() !=9 || searchProjectEmployeeDto.getLast4ssn().length() != 4) {
                 throw new Exception("Invalid ssn");
             }
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId()) == 0) {
