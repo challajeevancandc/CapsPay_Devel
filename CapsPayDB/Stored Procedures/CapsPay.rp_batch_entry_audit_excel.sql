@@ -148,6 +148,8 @@ BEGIN
 
     SET @Sql = N'INSERT INTO #tmp_project_id Select ' + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ');
 
+	EXEC sp_executesql @Sql;
+
     INSERT INTO #beakeys
     (
 		cost_group_id,
