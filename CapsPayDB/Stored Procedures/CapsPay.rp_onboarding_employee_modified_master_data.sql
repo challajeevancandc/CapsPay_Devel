@@ -92,22 +92,19 @@ BEGIN
 			   WHERE e.eor_employee_id=t.Eor_Employee_id);
 		
         DROP TABLE IF EXISTS #previousEffectiveDate_DDform;
-        SELECT t.Eor_Employee_Id,
+        SELECT DISTINCT t.Eor_Employee_Id,
 			   t.SSN,
 			   t.Last_Name,
 			   t.First_Name,
-               MAX(ISNULL(hemp.Updated_On, emp.Updated_On)) AS Updated_On
+               ISNULL(hemp.Updated_On, emp.Updated_On) AS Updated_On
         INTO #previousEffectiveDate_DDform
        FROM #effectivedate_DDfrom t
             JOIN CapsPay.Eo_Eor_Employee_Payment emp
                 ON emp.Eor_Employee_Id = t.Eor_Employee_Id
             LEFT JOIN HIST.Eo_Eor_Employee_Payment hemp
                 ON hemp.Eor_Employee_Id = t.Eor_Employee_Id
-       WHERE t.Updated_On > ISNULL(hemp.Updated_On, emp.Updated_On)
-        GROUP BY t.Eor_Employee_Id,
-				 t.SSN,
-				 t.Last_Name,
-			     t.First_Name;
+       WHERE t.Updated_On > ISNULL(hemp.Updated_On, emp.Updated_On);
+        
 
 		DROP TABLE IF EXISTS #modifications_DDform;
         CREATE TABLE #modifications_DDform
@@ -116,8 +113,8 @@ BEGIN
 			lastName VARCHAR(50),
 			firstName VARCHAR(50),
             eorEmployeeId INT,
-            currentRecordTimeStamp DATETIME,
-            PreviousRecordTimeStamp DATETIME,
+            currentRecordTimeStamp VARCHAR(50),
+            PreviousRecordTimeStamp VARCHAR(50),
             TableName VARCHAR(200),
             modifiedFieldName VARCHAR(200),
             CurrentfieldValue VARCHAR(500),
@@ -142,11 +139,33 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
                 ISNULL(cemppay.Bank_Name, hemppay.Bank_Name) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Bank_Name, '') != COALESCE(cemppay.Bank_Name, hemppay.Bank_Name, ''))
+		UNION ALL 
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Bank Name' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                 hemppay.Bank_Name AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -158,17 +177,39 @@ BEGIN
                 ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
                    AND p.Updated_On = hemppay.Updated_On
         WHERE (ISNULL(hemppay.Bank_Name, '') != COALESCE(cemppay.Bank_Name, hemppay.Bank_Name, ''))
-		UNION ALL
+	UNION ALL
         SELECT DISTINCT
 			   p.SSN,
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Route' AS modifiedFieldName,
                 ISNULL(cemppay.Bank_Route,hemppay.Bank_Route) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Bank_Route, '') != COALESCE(cemppay.Bank_Route, hemppay.Bank_Route, ''))
+		UNION all
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Bank Route' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                 hemppay.Bank_Route AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -186,11 +227,33 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Account' AS modifiedFieldName,
                 ISNULL(cemppay.Bank_Acct, hemppay.Bank_Acct) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Bank_Acct, '') != COALESCE(cemppay.Bank_Acct, hemppay.Bank_Acct, ''))
+		UNION all
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Bank Account' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                 hemppay.Bank_Acct AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -208,11 +271,33 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
                 IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','CHECKING') AS CurrentfieldValue,
+               '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Acct_Type, '') != COALESCE(cemppay.Acct_Type, hemppay.Acct_Type, ''))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+              '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Account Type' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                IIF( hemppay.Acct_Type='S','Savings',IIF( hemppay.Acct_Type='C','CHECKING','')) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -224,17 +309,39 @@ BEGIN
                 ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
                    AND p.Updated_On = hemppay.Updated_On
         WHERE (ISNULL(hemppay.Acct_Type, '') != COALESCE(cemppay.Acct_Type, hemppay.Acct_Type, ''))
-		UNION all
+		UNION ALL
 		SELECT DISTINCT
 			   p.SSN,
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Flat Amount' AS modifiedFieldName,
                 CONVERT(VARCHAR(500),ISNULL(cemppay.Limit_Amount, hemppay.Limit_Amount)) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Limit_Amount, 0) != COALESCE(cemppay.Limit_Amount, hemppay.Limit_Amount, 0))
+		UNION ALL
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Flat Amount' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                 CONVERT(VARCHAR(500),hemppay.Limit_Amount) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -252,11 +359,33 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Percent Amount' AS modifiedFieldName,
                 CONVERT(VARCHAR,ISNULL(cemppay.Percent_Amount, hemppay.Percent_Amount)) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Percent_Amount, 0) != COALESCE(cemppay.Percent_Amount, hemppay.Percent_Amount, 0))
+		UNION ALL
+        SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Percent Amount' AS modifiedFieldName,
+               '' AS CurrentfieldValue,
                 CONVERT(VARCHAR,hemppay.Percent_Amount) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -274,11 +403,33 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               ISNULL(cemppay.Updated_On, hemppay.Updated_On) AS currentRecordTimeStamp,
-               p.Updated_On AS PreviousRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Split By' AS modifiedFieldName,
                 ISNULL(cemppay.Split_By, hemppay.Split_By) AS CurrentfieldValue,
+                '' AS PreviousfieldValue
+        FROM #previousEffectiveDate_DDform p
+            JOIN #effectivedate_DDfrom e
+                ON e.Eor_Employee_Id = p.Eor_Employee_Id
+            LEFT JOIN CapsPay.Eo_Eor_Employee_Payment cemppay
+                ON cemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND e.Updated_On = cemppay.Updated_On
+            LEFT JOIN HIST.Eo_Eor_Employee_Payment hemppay
+                ON hemppay.Eor_Employee_Id = e.Eor_Employee_Id
+                   AND p.Updated_On = hemppay.Updated_On
+        WHERE (ISNULL(hemppay.Split_By, '') != COALESCE(cemppay.Split_By, hemppay.Split_By, ''))
+		UNION ALL
+		SELECT DISTINCT
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+		       p.Eor_Employee_Id AS eorEmployeeId,
+               '' AS currentRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               'Employee Master' AS TableName,
+               'Split By' AS modifiedFieldName,
+                '' AS CurrentfieldValue,
                 hemppay.Split_By AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -305,7 +456,7 @@ BEGIN
 		PreviousfieldValue AS previousfieldValue
 		FROM #modifications_DDform
 		ORDER BY lastName,
-		firstName
+		firstName,modifiedFieldName
 		END;
 		ELSE IF (@P_OutPut=2)
         BEGIN
@@ -3471,8 +3622,7 @@ BEGIN
 	DROP TABLE IF EXISTS #effectivedate_w9from;
 	DROP TABLE IF EXISTS #previousEffectiveDate_w4fed;
 	DROP TABLE IF EXISTS #modifications_w9form;
-
+	
 	
 END;
 GO
-
