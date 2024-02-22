@@ -3968,7 +3968,9 @@ public class ExternalController extends ErrorHandlingController {
                     || "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
                     || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
                     || unionOccupationDetailsComboDto.getWorkDates() == null
-                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getContractId()) == 0
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getScheduleId()) == 0) {
                 throw CommonUtil.invalidParams;
             } else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
                 throw new Exception("work Date cannot be more than 7");
