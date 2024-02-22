@@ -223,6 +223,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.capProject = fringeRuleLineDetails.capProject;
 		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
 		fringeRuleLine.capAnnualPerClient = fringeRuleLineDetails.capAnnualPerClient;
+		fringeRuleLine.maxUnitsPerWeek = fringeRuleLineDetails.maxUnitsPerWeek;
 
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
@@ -415,33 +416,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('calcOn401KDedCheckBox').disable();
 		}
 	},
-	isCalcOn401KDedChange : function(field, newValue, oldValue) {
-		try{
-		var me = this;
-		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
-		var is401K=me.lookupReference('fringeTypeCombo').getSelectedRecord().get('is401k');
-		
-		if(billToClient==1 && is401K==1){
-			me.lookupReference('calcOn401KDedCheckBox').enable();
-		}
-		else{
-			me.lookupReference('calcOn401KDedCheckBox').setValue('0');
-			me.lookupReference('calcOn401KDedCheckBox').disable();
-			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
-			me.lookupReference('erMatchMaxPercentField').disable();
-		}
-		if(billToClient==1 && calcOn401kDed==1 )
-		{
-			me.lookupReference('erMatchMaxPercentField').enable();
-		}else{
-			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
-			me.lookupReference('erMatchMaxPercentField').disable();
-		}
-		}catch(err){
-			
-		}
-	},
+	
 	isIncludePensionGrossChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (newValue) {
@@ -559,6 +534,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	enableDisableButtons : function(isEnabled) {
 		var me = this;
+		me.lookupReference('erMatchMaxPercentField').disable();
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
@@ -566,6 +542,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		}
 		if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(isEnabled);
+		}
+	},
+	
+	onBillToClientSelected : function(field, newValue, oldValue) {
+		var me = this;
+		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
+		var fringeRecord = me.lookupReference('fringeTypeCombo').getSelectedRecord();
+		if(fringeRecord != null){
+			var is401K =  fringeRecord.get('is401k');
+			if(billToClient == 1 && is401K == 1){
+				me.lookupReference('erMatchMaxPercentField').enable();
+			}else{
+				me.lookupReference('erMatchMaxPercentField').disable();
+			}
 		}
 	}
 });

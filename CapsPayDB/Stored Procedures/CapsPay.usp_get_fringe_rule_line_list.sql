@@ -47,8 +47,6 @@ AS
                           t3.cap_annual AS capAnnual,
                           t3.cap_annual_per_client AS capAnnualPerClient,
 						  t3.er_match_max_percent AS erMatchMaxPercent,
-						  t1.Is_Calc_On_401K_Ded AS isCalcOn401KDed,
-
                           t1.is_deleted AS deleted,
                           t1.update_count AS updateCount,
                           t1.updated_on AS updateDatetime,
@@ -67,7 +65,8 @@ AS
                               0
                           END AS inUse,
 						 t3.Min_Amt_Daily AS minAmtDaily,
-						 t1.Is_HNW_Do_Not_Calculate AS IsHNWDoNotCalculate
+						 t1.Is_HNW_Do_Not_Calculate AS IsHNWDoNotCalculate,
+						 t3.max_units_weekly AS maxUnitsPerWeek
           FROM            CapsPay.Fr_Fringe_Line t1
           INNER JOIN      CapsPay.Fr_Fringe_Type t2 ON t1.fr_fringe_type_id = t2.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t3 ON t3.fr_fringe_line_id = t1.fr_fringe_line_id

@@ -28,8 +28,7 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line]
 [Is_Training_Trust] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Training_Trust] DEFAULT ((0)),
 [Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Is_Calc_On_401K_Ded] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Calc_On_401K_Ded] DEFAULT ((0))
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Fr_Fringe_Line] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Line_Id] ASC

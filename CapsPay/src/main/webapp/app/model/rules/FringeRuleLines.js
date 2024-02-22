@@ -152,10 +152,9 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'isHNWDoNotCalculate',
 		type : 'int'
-	},
-	{
-		name : 'isCalcOn401KDed',
-		type : 'int'
+	}, {
+		name : 'maxUnitsPerWeek',
+		type : 'float'
 	}]
 
 });

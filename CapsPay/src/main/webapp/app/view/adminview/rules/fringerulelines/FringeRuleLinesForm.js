@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				reference : 'billToClientCheckBox',
 				name : 'billToClient',
 				listeners : {
-					change : 'isCalcOn401KDedChange'
+					change : 'onBillToClientSelected'
 				}
 			}, {
 				xtype : 'customtextfield',
@@ -392,6 +392,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				decimalPrecision : 4,
 				margin : '0 0 0 10',
 				name : 'maximumUnitsDaily'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Max Units Per Week',
+				width : '30%',
+				maxWidth : 120,
+				decimalPrecision : 4,
+				margin : '0 0 0 10',
+				name : 'maxUnitsPerWeek'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Vendor Number',
