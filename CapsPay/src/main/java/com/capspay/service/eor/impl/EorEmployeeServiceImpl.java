@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.service.security.UserService;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,6 +115,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Autowired
 	private ProjectDao projectDao;
+
+	@Autowired
+	UserService userService;
 
 
 	@Override
@@ -3454,34 +3458,33 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-
 		try {
 			String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
-			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-				throw new Exception("SSN cannot be empty");
+			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))
+					|| CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()))
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()))
+					|| CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId()) == 0
+					|| CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == 0) {
+				throw CommonUtil.invalidParams;
 			} else {
 				if ((eorEmployeeDataDto.getSsn().length() != 9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
 						|| eorEmployeeDataDto.getSsn().equals("123-45-6789") || eorEmployeeDataDto.getSsn().equals("123456789")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "Invalid 'SSN'";
+					errMsg += errMsg.length() > 0 ? " | " : "" + "Invalid SSN";
 				} else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "'SSN' should not contain 000/666 at 1-3 position";
+					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 000/666 at 1-3 position";
 				} else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "'SSN' should not contain 00 at 4-5 position";
+					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 00 at 4-5 position";
 				} else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "'SSN' should not contain 0000 at 6-9 position";
+					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 0000 at 6-9 position";
 				}
 			}
 			if (!emptyString.equals(errMsg.trim())) {
 				throw new Exception(errMsg);
 			}
 			if (!SourceUtil.checkSource(eorEmployeeDataDto.getSource())) {
-				throw new Exception("Not valid source");
-			}
-			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
-				throw new Exception("First name cannot be empty or null");
-			}
-			if (StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
-				throw new Exception("Last name cannot be empty or null");
+				throw new Exception("Invalid Source");
 			}
 			if (eorEmployeeDataDto.getFirstName().length() > 45) {
 				throw new Exception("First name cannot be more than 45 characters");
@@ -3490,10 +3493,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				throw new Exception("Last name cannot be more than 45 characters");
 			}
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 3 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) != 1) {
-				throw new Exception("Not valid eor");
+				throw new Exception("Invalid Eor");
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId()) == 0) {
-				throw new Exception("ProjectId cannot be empty or null");
+			if (userService.isExternalUser(eorEmployeeDataDto.getUpdateUser(), null, eorEmployeeDataDto.getProjectId()) != 1) {
+				throw new Exception("Invalid User");
+			}
+			if(CommonUtil.nullCheck(projectDao.checkProjectId(eorEmployeeDataDto.getProjectId(), 1)) == 0) {
+				throw new Exception("Invalid Project");
 			}
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
@@ -3501,13 +3507,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
 				if (CommonUtil.nullCheck(eorId) == 0) {
-					throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId );
+					throw new Exception("No eor found for this Project");
 				}
 				eorEmployeeDataDto.setEorId(eorId);
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == 0) {
-				throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
-			} else if (!"W2".equalsIgnoreCase(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId()))) {
+			if (!"W2".equalsIgnoreCase(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId()))) {
 				throw new Exception(ApplicationConstants.INVALID_EMPLOYEETYPEID);
 			}
 			Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(eorEmployeeDataDto.getProjectId());
@@ -3525,7 +3529,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setEorId(eorEmpMappingDtoData.getEorId());
 
 					clientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
-                    if(clientEmployeeDto!=null && clientEmployeeDto.getClientEmployeeId()!=null){
+					if(clientEmployeeDto!=null && clientEmployeeDto.getClientEmployeeId()!=null){
 						eorEmployeeDataDto.setClientEmployeeId(clientEmployeeDto.getClientEmployeeId());
 					}
                    /* if(clientEmployeeDto.getClientEmployeeId() == null){
@@ -3734,8 +3738,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
 				/*if (eorEmployeeCurrentW4Federal.getIncludeGTLIncomeInFIT() == null) {
 					eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
-				}
-					*/
+				}*/
+
 				eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
 
 				BeanUtils.copyProperties(eorEmployeeCurrentW4Federal, eorEmployeeDataDto);
@@ -4024,6 +4028,5 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 
-	
 	}
 }
