@@ -3651,14 +3651,21 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     Map<String, Object> getUnionLocalComboListByParams(final Integer projectId, final Integer projectLocationId) throws Exception {
         Map<String, Object> unionResponseList = new LinkedHashMap<>();
+        Integer clientId = null;
+        String contractType = null;
+        Integer locationId = null;
         try {
             if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
             Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, null);
-            Integer clientId = inputParams.get("clientId");
-            String contractType = inputParams.get("contractType") + "";
-            Integer locationId = inputParams.get("locationId");
+            if(inputParams != null && !inputParams.isEmpty()){
+                clientId = inputParams.get("clientId");
+                contractType = inputParams.get("contractType") + "";
+                locationId = inputParams.get("locationId");
+            } else {
+                throw new Exception("No Union found for this combination");
+            }
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
             unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, 0);

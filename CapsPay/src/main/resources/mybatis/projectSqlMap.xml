@@ -347,29 +347,22 @@
 	</select>
 	
 	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
-			SELECT DISTINCT proj.Client_Id      AS clientId,
-							con.Contract_Type   AS contractType,
-							projloc.Location_Id AS locationId,
-							ulocal.Union_Id     AS unionId
-			FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-    		INNER JOIN CapsPay.Hg_Contract_Type con
-			WITH (NOLOCK)
-			ON con.Contract_Type_Id = proj.Contract_Type_Id
-				AND con.Is_Deleted = 0
-				INNER JOIN CapsPay.Cl_Project_Location projloc
-			WITH (NOLOCK)
-			ON projloc.Project_Id = proj.Project_Id
-				AND projloc.Is_Deleted = 0
-				LEFT JOIN CapsPay.Ax_Union_Local ulocal
-			WITH (NOLOCK)
-			ON 1 = 1
-				AND ulocal.Union_Local_Id = #{unionLocalId}
-				AND ulocal.Is_Deleted = 0
-			WHERE proj.Project_Id = #{projectId}
-			  AND proj.Is_Deleted = 0
-			  AND projloc.Project_Location_Id = #{projectLocationId};
+		SELECT DISTINCT proj.Client_Id      AS clientId,
+						con.Contract_Type   AS contractType,
+						projloc.Location_Id AS locationId,
+						ulocal.Union_Id     AS unionId
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	INNER JOIN CapsPay.Hg_Contract_Type con	WITH (NOLOCK)
+			ON con.Contract_Type_Id = proj.Contract_Type_Id AND con.Is_Deleted = 0
+		INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
+			ON projloc.Project_Id = proj.Project_Id AND projloc.Is_Deleted = 0
+		LEFT JOIN CapsPay.Ax_Union_Local ulocal WITH (NOLOCK)
+			ON 1 = 1 AND ulocal.Union_Local_Id = #{unionLocalId} AND ulocal.Is_Deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  AND proj.Is_Deleted = 0
+		  AND projloc.Project_Location_Id = #{projectLocationId};
 	</select>	 
-
+	 
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
 		Select proj.project_id AS projectId, cli.Eor_Id AS eorId
 		from CapsPay.Pa_Batch pb
