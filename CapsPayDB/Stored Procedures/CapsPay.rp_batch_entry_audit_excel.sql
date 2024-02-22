@@ -626,7 +626,7 @@ BEGIN
 		cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
         work_end_date VARCHAR(50),
-        payment_type VARCHAR(50),
+        payment_type VARCHAR(100),
         units VARCHAR(25),
         pay_rate VARCHAR(25),
         wages VARCHAR(100),
