@@ -1234,6 +1234,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					toggle : 'onEnableFringesBtnClick'
 				}
 
+			},{
+				xtype : 'button',
+				reference : 'copyEntrieButton',
+				text : 'Copy Entries',
+				handler : 'onCopyEntrieBtnClick'
 			}, {
 				xtype : 'button',
 				hidden : true,
