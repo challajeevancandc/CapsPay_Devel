@@ -291,7 +291,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		UserDto dto = new UserDto();
 		dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
-		commonDao.saveAPILog(methodName, "Check Session", "Check session req started for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
+		if(dto != null) {
+			commonDao.saveAPILog(methodName, "Check Session", "Check session req started for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
+		}else {
+			commonDao.saveAPILog(methodName, "Check Session", "Check session req started", null);
+		}
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 		if(secureToken == null) {
