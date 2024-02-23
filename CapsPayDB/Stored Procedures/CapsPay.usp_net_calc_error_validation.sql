@@ -84,22 +84,14 @@ IF ISNULL(@P_User_Id,0)=0
     (
         invoice_group_id,
         pay_sheet_id,
-        ps_payment_id,
         pay_sheet_reprint_id,
         is_negative
     )
     SELECT DISTINCT
            ig.Invoice_Group_Id,
            ps.Pay_Sheet_Id,
-           pp.Ps_Payment_Id,
            ps.Pay_Sheet_Reprint_Id,
-           CASE
-                   WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
-				    CASE WHEN COALESCE(pp.Payment_Status, '')  = 'V' THEN 1 
-					    ELSE 0 
-				    END
-				ELSE 0
-			  END AS Is_negative
+           tcha.Is_Negative_Adjustment AS Is_negative
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -122,7 +114,6 @@ IF ISNULL(@P_User_Id,0)=0
                AND tchavoid.Void_Type = 'Void'
     WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
           AND ig.Is_Deleted = 0
-          AND NOT (ISNULL(tcha.Is_Void_Check, 0) = 1)
     ORDER BY 1 DESC;
 
 
@@ -298,7 +289,7 @@ IF ISNULL(@P_User_Id,0)=0
 
     --  Deductions (taxes, deductions, garnishments) by pay_sheet
     --  emp taxes
-    SELECT #tmp_scr_keys_ps.pay_sheet_id,
+    SELECT #tmp_scr_keys.pay_sheet_id,
            ISNULL(
                      IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment,
                          tcha.Is_Void_Check,
@@ -322,9 +313,9 @@ IF ISNULL(@P_User_Id,0)=0
                 END AS CHAR(20)) AS Ded_type,
            CAST(SUM(ISNULL(emp_tax.Amount, 0)) AS DECIMAL(20, 2)) AS Ded_amount
     INTO #tmp_scr_ded
-    FROM #tmp_scr_keys_ps
+   FROM #tmp_scr_keys
         INNER JOIN CapsPay.Tc_Timecard_Header tch
-            ON tch.Pay_Sheet_Id = #tmp_scr_keys_ps.pay_sheet_id_coalesced
+            ON tch.Pay_Sheet_Id = #tmp_scr_keys.pay_sheet_id
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Ps_Eor_Tax emp_tax
             ON tch.Timecard_Header_Id = emp_tax.Timecard_Header_Id
@@ -336,7 +327,7 @@ IF ISNULL(@P_User_Id,0)=0
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = emp_tax.Timecard_Header_Void_Id
                AND tcha.Is_Deleted = 0
-    GROUP BY #tmp_scr_keys_ps.pay_sheet_id,
+    GROUP BY #tmp_scr_keys.pay_sheet_id,
              ISNULL(
                        IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment,
                            tcha.Is_Void_Check,
@@ -406,11 +397,7 @@ IF ISNULL(@P_User_Id,0)=0
     --  Payments - by pay_sheet
     SELECT DISTINCT
            #tmp_scr_keys_ps.pay_sheet_id,
-           ISNULL(
-                     IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment, tcha.Is_Void_Check, tcha.Is_Negative_Adjustment),
-                     #tmp_scr_keys_ps.is_adjustment
-                 ) AS Is_negative,
-				 payment.Ps_Payment_Id,
+            ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_negative,
            CASE
                WHEN payment.Payment_Type = 'C' THEN
                    ISNULL(payment.Amount, 0)
@@ -434,17 +421,17 @@ IF ISNULL(@P_User_Id,0)=0
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = payment.Timecard_Header_Void_Id
                AND tcha.Is_Deleted = 0
-    WHERE (
-              ISNULL(tcha.Timecard_Header_Id, 0) = 0
-          );
+    --WHERE (
+    --          ISNULL(tcha.Timecard_Header_Id, 0) = 0
+    --      );
 
     SELECT pay_sheet_id,
+		Is_negative,
            SUM(ISNULL(Check_amount,0)) AS Check_amount,
            SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
     INTO #tmp_scr_chk_dep
     FROM #tmp_scr_chk
-    GROUP BY pay_sheet_id
-
+    GROUP BY pay_sheet_id,Is_negative
     --  Final resultset
     --  aggregate keys based on level of detail
     SELECT DISTINCT
@@ -466,23 +453,25 @@ IF ISNULL(@P_User_Id,0)=0
 		   chk.Check_amount,
 		   chk.Deposit_amount
     INTO #tmp_scr
-    FROM #tmp_scr_keys
+ FROM #tmp_scr_keys
         LEFT JOIN
         (
             SELECT pay_sheet_id,
-                   SUM(ISNULL(Check_amount,0)) AS Check_amount,
-                   SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount
+			      Is_negative,
+                   sum(ISNULL(Check_amount,0)) AS Check_amount,
+                   sum(ISNULL(Deposit_amount,0)) AS Deposit_amount
             FROM #tmp_scr_chk_dep
-            GROUP BY pay_sheet_id
+            GROUP BY pay_sheet_id,Is_negative
         ) chk
             ON #tmp_scr_keys.pay_sheet_id = chk.pay_sheet_id
+			AND #tmp_scr_keys.is_negative=chk.Is_negative
         LEFT JOIN #tmp_scr_gross
             ON #tmp_scr_keys.pay_sheet_id = #tmp_scr_gross.Pay_Sheet_Id
                AND #tmp_scr_keys.is_negative = #tmp_scr_gross.Is_negative
         LEFT JOIN
         (
             SELECT pay_sheet_id,
-                   Is_negative,
+			Is_negative,
                    SUM(   CASE
                               WHEN Ded_type = 'tax_FICA' THEN
                                   Ded_amount
@@ -536,9 +525,9 @@ IF ISNULL(@P_User_Id,0)=0
             GROUP BY pay_sheet_id,
                      Is_negative
         ) Ded
-            ON #tmp_scr_keys.pay_sheet_id = Ded.pay_sheet_id
+            ON #tmp_scr_gross.pay_sheet_id = Ded.pay_sheet_id
                AND #tmp_scr_keys.is_negative = Ded.Is_negative
-        INNER JOIN CapsPay.Ps_Pay_Sheet ps
+			INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON #tmp_scr_keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
 
