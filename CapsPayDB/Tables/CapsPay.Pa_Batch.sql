@@ -94,7 +94,7 @@ ECAD DATE NULL,
 [Arrival_Time] [VARCHAR] (10) NULL,
 [Audit_Sent_Time] [VARCHAR] (10) NULL,
 [Payroll_Input_Id] BIGINT NULL,
-[Report_Group_Id] INT 
+[Report_Group_Id] INT NOT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -526,6 +526,8 @@ GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Office_Id_Ax_Office] FOREIGN KEY ([Invoice_Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
 GO
