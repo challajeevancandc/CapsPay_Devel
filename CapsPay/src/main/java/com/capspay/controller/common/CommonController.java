@@ -313,7 +313,7 @@ public class CommonController extends ErrorHandlingController {
 				throw e;
 			}
 			} else {
-				commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
+			//	commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);
 				authResponse.setAccessToken(resultToken);
 				return authResponse;
 			}			
