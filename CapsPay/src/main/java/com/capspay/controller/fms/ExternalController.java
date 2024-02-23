@@ -3792,7 +3792,7 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
                 throw CommonUtil.invalidParams;
             }
-            if (searchProjectEmployeeDto.getSsn().length() < 4) {
+            if (searchProjectEmployeeDto.getSsn().length() != 4 && searchProjectEmployeeDto.getSsn().length() !=9) {
                 throw new Exception("Invalid ssn");
             }
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId()) == 0) {
@@ -3816,14 +3816,21 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     Map<String, Object> getUnionLocalComboListByParams(final Integer projectId, final Integer projectLocationId) throws Exception {
         Map<String, Object> unionResponseList = new LinkedHashMap<>();
+        Integer clientId = null;
+        String contractType = null;
+        Integer locationId = null;
         try {
             if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
-            Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, null);
-            Integer clientId = inputParams.get("clientId");
-            String contractType = inputParams.get("contractType") + "";
-            Integer locationId = inputParams.get("locationId");
+            Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, null);
+            if(inputParams != null && !inputParams.isEmpty()){
+                clientId = inputParams.get("clientId");
+                contractType = inputParams.get("contractType") + "";
+                locationId = inputParams.get("locationId");
+            } else {
+                throw new Exception("No Union found for this combination");
+            }
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
             unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, 0);
@@ -3968,7 +3975,9 @@ public class ExternalController extends ErrorHandlingController {
                     || "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
                     || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
                     || unionOccupationDetailsComboDto.getWorkDates() == null
-                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getContractId()) == 0
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getScheduleId()) == 0) {
                 throw CommonUtil.invalidParams;
             } else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
                 throw new Exception("work Date cannot be more than 7");

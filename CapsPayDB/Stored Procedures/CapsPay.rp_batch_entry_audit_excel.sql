@@ -56,6 +56,26 @@ BEGIN
                                END
                               );
 
+	IF @P_Batch_Id_From IS NOT NULL
+      AND @P_Batch_Id_To IS NULL
+       SET @P_Batch_Id_To = @P_Batch_Id_From;
+
+   IF @P_Invoice_Group_Id_From IS NOT NULL
+      AND @P_Invoice_Group_Id_To IS NULL
+       SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
+   
+   IF @P_Invoice_Num_From IS NOT NULL
+      AND @P_Invoice_Num_To IS NULL
+       SET @P_Invoice_Num_To = @P_Invoice_Num_From;
+
+	IF @P_Ssn_From IS NOT NULL
+      AND @P_Ssn_To IS NULL
+       SET @P_Ssn_To = @P_Ssn_From;
+
+	IF @P_Invoice_Date_From IS NOT NULL
+      AND @P_Invoice_Date_To IS NULL
+       SET @P_Invoice_Date_To = @P_Invoice_Date_From;
+
     DROP TABLE IF EXISTS #beakeys;
     DROP TABLE IF EXISTS #beatx;
     DROP TABLE IF EXISTS #tmp_client_id;
@@ -128,7 +148,7 @@ BEGIN
 
     SET @Sql = N'INSERT INTO #tmp_project_id Select ' + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ');
 
-    EXEC sp_executesql @Sql;
+	EXEC sp_executesql @Sql;
 
     INSERT INTO #beakeys
     (
@@ -183,29 +203,29 @@ BEGIN
                AND cpjn.Is_Deleted = 0
     WHERE (
               @P_Batch_Id_From IS NULL
-              OR (pb.Batch_Id
-          BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To
+              OR (pb.Batch_Id>= @P_Batch_Id_From 
+			  AND pb.Batch_Id<=@P_Batch_Id_To
                  )
           )
           AND
           (
               @P_Invoice_Group_Id_From IS NULL
-              OR (ig.Invoice_Group_Id
-          BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To
+              OR (ig.Invoice_Group_Id>=@P_Invoice_Group_Id_From 
+			  AND  ig.Invoice_Group_Id<=@P_Invoice_Group_Id_To
                  )
           )
           AND
           (
               @P_Invoice_Num_From IS NULL
-              OR (inv.Invoice_Num
-          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+              OR (inv.Invoice_Num>=@P_Invoice_Num_From 
+			  AND inv.Invoice_Num<=@P_Invoice_Num_To
                  )
           )
           AND
           (
               @P_Ssn_From IS NULL
-              OR (cl_emp.Ssn
-          BETWEEN @P_Ssn_From AND @P_Ssn_To
+              OR (cl_emp.Ssn>=@P_Ssn_From AND 
+			  cl_emp.Ssn<=@P_Ssn_To
                  )
           )
           AND
@@ -626,7 +646,7 @@ BEGIN
 		cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
         work_end_date VARCHAR(50),
-        payment_type VARCHAR(50),
+        payment_type VARCHAR(100),
         units VARCHAR(25),
         pay_rate VARCHAR(25),
         wages VARCHAR(100),

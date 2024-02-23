@@ -180,6 +180,12 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			}, {
 				"dayOfWeek" : "H",
 				"dayOfWeekDescription" : "Holiday"
+			},{
+				"dayOfWeek" : "MF",
+				"dayOfWeekDescription" : "Mon - Fri"
+			},{
+				"dayOfWeek" : "SS",
+				"dayOfWeekDescription" : "Sat - Sun"
 			}]
 		},
 		// Fringe Rule combo list

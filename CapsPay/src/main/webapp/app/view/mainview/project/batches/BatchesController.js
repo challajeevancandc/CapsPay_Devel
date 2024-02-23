@@ -357,7 +357,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-			}
+		}
+		var reportGroupStore =  me.getStore('reportGroupComboList')
+		reportGroupStore.getProxy();
+		reportGroupStore.load();
 	},
 
 	onBatchStatusSelect : function() {
@@ -854,8 +857,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}		
-		
+		}
+		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
+			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
+		}
 	},
 	
 	setDefaultOffice : function() {
@@ -1330,6 +1335,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
 		var txtArrivalTime = me.lookupReference('txtArrivalTime');
+		var reportGroupCmb =  me.lookupReference('reportGroupCmb');
 		var timestamp = new Date(new Date());	
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
@@ -1387,6 +1393,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (Ext.isEmpty(payrollSourceCmb.getValue())) {
 				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
 				payrollSourceCmb.focus();
+				return false;
+			}
+
+			if (reportGroupCmb.getRawValue().length < 1) {
+				Helper.showMessage('Error', 'You must select a report group for the batch', null, Ext.MessageBox.ERROR);
+				reportGroupCmb.focus();
 				return false;
 			}
 		}

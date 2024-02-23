@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				reference : 'billToClientCheckBox',
 				name : 'billToClient',
 				listeners : {
-					change : 'isCalcOn401KDedChange'
+					change : 'onBillToClientSelected'
 				}
 			}, {
 				xtype : 'customtextfield',
@@ -173,20 +173,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 130,
 				reference : 'hnwDoNotCalculate',
 				name : 'isHNWDoNotCalculate'
-			},
-			{
-				xtype : 'checkbox',
-				fieldLabel : 'Calc ON 401K DED',
-				inputValue : 1,
-				uncheckedValue : 0,
-				margin : '0 0 0 10',
-				width : '30%',
-				maxWidth : 130,
-				reference : 'calcOn401KDedCheckBox',
-				name : 'isCalcOn401KDed',
-				listeners : {
-					change : 'isCalcOn401KDedChange'
-				}
 			}]
 		},
 		/* 3rd row */
@@ -392,6 +378,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				decimalPrecision : 4,
 				margin : '0 0 0 10',
 				name : 'maximumUnitsDaily'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Max Units Per Week',
+				width : '30%',
+				maxWidth : 120,
+				decimalPrecision : 4,
+				margin : '0 0 0 10',
+				name : 'maxUnitsPerWeek'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Vendor Number',

@@ -98,9 +98,6 @@ public class FringeRuleLine implements Serializable {
 	
 	@Column(name = "Is_HNW_Do_Not_Calculate")
 	private Integer isHNWDoNotCalculate;
-
-	@Column(name = "Is_Calc_On_401K_Ded")
-	private Integer isCalcOn401KDed;
 	
 	public Integer getFringeLineId() {
 		return fringeLineId;
@@ -316,15 +313,5 @@ public class FringeRuleLine implements Serializable {
 
 	public void setIsHNWDoNotCalculate(Integer isHNWDoNotCalculate) {
 		this.isHNWDoNotCalculate = isHNWDoNotCalculate;
-	}
-
-	public Integer getIsCalcOn401KDed() {
-		return isCalcOn401KDed;
-	}
-
-	public void setIsCalcOn401KDed(Integer isCalcOn401KDed) {
-		this.isCalcOn401KDed = isCalcOn401KDed;
-	}
-	
-	
+	}	
 }

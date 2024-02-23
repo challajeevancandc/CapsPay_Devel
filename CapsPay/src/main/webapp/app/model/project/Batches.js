@@ -247,5 +247,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	},{
 		name : 'enableUploadButton',
 		type:  'int'
+	},{
+		name : 'reportGroupId',
+		type : 'int'
 	}]
 });
