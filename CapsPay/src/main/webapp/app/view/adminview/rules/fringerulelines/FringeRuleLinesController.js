@@ -71,11 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					}
 				}
 			});
-			me.is401k=selectedRecord.get('is401k');
-			me.is401KOnLoad(me.is401k);
-		}
-		
-		
+		}		
 	},
 
 	fetchFringeRuleLineDetail : function(fringeLineId, effectiveDate) {
@@ -383,37 +379,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('txtVendorName').setValue('');
 			me.lookupReference('txtVendorId').setValue('');
 			me.lookupReference('txtVendorNumber').setValue('');
-		}
-	},
-	is401KOnLoad : function(newVal){
-		var me = this;
-		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
-		if(newVal==1 && billToClient ==1){
-			me.lookupReference('calcOn401KDedCheckBox').enable();
-		}
-		else{
-			me.lookupReference('calcOn401KDedCheckBox').setValue('0');
-			me.lookupReference('calcOn401KDedCheckBox').disable();
-			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
-			me.lookupReference('erMatchMaxPercentField').disable();
-			me.lookupReference('calcOn401KDedCheckBox').disable();
-		}
-	},
-	is401KEnabled : function(){
-		var me = this;
-		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-		var is401K=	me.lookupReference('fringeTypeCombo').getSelectedRecord().get('is401k');
-		var calcOn401kDed= me.lookupReference('calcOn401KDedCheckBox').getValue() ? 1 : 0;
-		if(is401K==1 && billToClient ==1){
-			me.lookupReference('calcOn401KDedCheckBox').enable();
-		}
-		else{
-			me.lookupReference('calcOn401KDedCheckBox').setValue('0');
-			me.lookupReference('calcOn401KDedCheckBox').disable();
-			me.lookupReference('erMatchMaxPercentField').setValue('0.000');
-			me.lookupReference('erMatchMaxPercentField').disable();
-			me.lookupReference('calcOn401KDedCheckBox').disable();
 		}
 	},
 	
