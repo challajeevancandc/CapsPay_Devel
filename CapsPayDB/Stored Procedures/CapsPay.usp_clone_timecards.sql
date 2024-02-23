@@ -541,7 +541,7 @@ AS
                                                        Timecard_Header_Overriden_From_Id ,
                                                        Is_Sick_Time_Processed,
 													   Is_Auto,
-													   Rounded_Gross
+													   Rounded_Gross,
 													   Ssn,
 													   First_Name,
 													   Last_Name,
@@ -614,7 +614,7 @@ AS
                                NULL AS Timecard_Header_Overriden_From_Id ,
                                0 AS Is_Sick_Time_Processed,
 							   Tch.Is_Auto,
-							   Tch.Rounded_Gross
+							   Tch.Rounded_Gross,
 							   Tch.Ssn,
 							   Tch.First_Name,
 							   Tch.Last_Name,
@@ -1139,7 +1139,7 @@ AS
                                tcg.is_worked_hours,
 							   tcg.is_cfwt_exempt AS is_cfwt_exempt,
 							   tcg.IS_sick_pay,
-							   TCG.Is_Meal_Penalty
+							   TCG.Is_Meal_Penalty,
 							   TCG.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
@@ -1343,7 +1343,7 @@ AS
                                clone_tce.is_worked_hours,
 							   clone_tce.Work_State,
 							   clone_tce.Schedule_Occupation_Id,
-							   clone_tce.project_employee_expense_id
+							   clone_tce.project_employee_expense_id,
 							   clone_tce.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
@@ -1448,7 +1448,7 @@ AS
                                clone_tco.Pay_Type_Id,
 							   clone_tco.Work_State,
 							   clone_tco.Schedule_Occupation_Id,
-							   clone_tco.is_worked_hours
+							   clone_tco.is_worked_hours,
 							   clone_tco.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
