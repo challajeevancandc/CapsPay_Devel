@@ -123,14 +123,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Okta validate req started", null);
 		List<UserDto> userDto = new ArrayList<UserDto>();
 		OktaValidateRequest oktaReq = new OktaValidateRequest();
 		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
 		String accessToken = oktaReq.getAccessToken();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "verifyUserOktaCredentials started", null);
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okat User"+userDto.get(0).getUserId(), userDto.get(0).getUserId());
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta req for User : "+userDto.get(0).getUserId(), userDto.get(0).getUserId());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -291,10 +289,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Check Session", "Check session req started", null);
+		UserDto dto = new UserDto();
+		dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+		commonDao.saveAPILog(methodName, "Check Session", "Check session req started for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-		UserDto dto = new UserDto();
 		if(secureToken == null) {
 			map.put("securedToken", null);
 		} else {
@@ -318,6 +317,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				return dto;
 			}
 		}
+		commonDao.saveAPILog(methodName, "Check Session", "Check session req completed for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
 		return dto;
 	}
 	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST,headers = "Accept=application/json")
