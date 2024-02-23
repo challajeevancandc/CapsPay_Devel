@@ -155,7 +155,7 @@ AS
                LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = pb.Location_Id
                LEFT JOIN CapsPay.Cl_Client_Protocol cp ON cp.Client_Id = cl.Client_Id AND cp.Is_Deleted=0
                LEFT JOIN CapsPay.Sys_Security_User QCQAUpdatedBy ON QCQAUpdatedBy.Security_User_Id = pb.QC_QA_Updated_By
-               LEFT JOIN CapsPay.Rp_Report_Group rg ON rg.Report_Group_Id = COALESCE(proj.Report_Group_Id,cl.Report_Group_Id)
-        WHERE  pb.Batch_Id = @P_Batch_Id;
+               LEFT JOIN CapsPay.Rp_Report_Group rg ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id)
+        WHERE  pb.Batch_Id = @P_Batch_Id AND pb.Is_Deleted = 0 ;
 		
     END;

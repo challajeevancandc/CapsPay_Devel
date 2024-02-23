@@ -34,8 +34,9 @@
 			t1.er_match_max_percent AS erMatchMaxPercent,
 			COALESCE(t2.vendor_name, '') AS vendorName,
 			COALESCE(t2.am_vendor_no, '') AS vendorNumber,
-			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily
-			,t3.is_401k as is401k
+			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily,
+			t3.is_401k as is401k,
+			t1.Max_Units_Weekly AS maxUnitsPerWeek
 		FROM	CapsPay.Fr_Fringe_Line t4
 		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
