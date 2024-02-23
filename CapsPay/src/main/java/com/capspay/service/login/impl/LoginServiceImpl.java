@@ -142,14 +142,15 @@ public class LoginServiceImpl implements LoginService {
         Jwt jwt = jwtVerifier.decode(acessToken);
         oktaExpireDate = jwt.getExpiresAt().toString();
         logger.info("oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate );
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate, null);
         String oktaUserId = (String) jwt.getClaims().get("sub");
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verifying user credentials for okta userId : " + oktaUserId, null);
         List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
         List<UserDto> usersdataList = new ArrayList<UserDto>();
         UserDto userDto = new UserDto();
         int errorCount = 0;
         Boolean isInvoiceDataToFMS = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
         boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
+
 		if(usersList!=null && usersList.size()>0) {
         	for (String ut : usersList) {
 				userDto = loginDao.getUserByUserName(ut);
