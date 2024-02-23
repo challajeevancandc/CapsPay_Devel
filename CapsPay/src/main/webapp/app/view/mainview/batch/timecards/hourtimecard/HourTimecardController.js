@@ -3192,5 +3192,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(4);
 		return calcRate;
+    },onCopyEntrieBtnClick : function (){
+		var me = this;
+		var timecardHeaderId = me.timecardHeaderId;
+		var batchStatus = me.batchStatus;
+		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
+	},
+	onOkBtnClick : function(selectedRecord){
+		var me = this;
+		var timecardHeaderId = me.timecardHeaderId;
+		var batchStatus = me.batchStatus;
+		var startDate = selectedRecord.workStartDate;
+		var endDate = selectedRecord.workEndDate;
 	}
 });
