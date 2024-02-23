@@ -321,11 +321,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				return dto;
 			}
 		}
-		if(dto != null) {
-			commonDao.saveAPILog(methodName, "Check Session", "Check session req completed for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
-		}else {
-			commonDao.saveAPILog(methodName, "Check Session", "Check session req completed", null);
-		}
+		commonDao.saveAPILog(methodName, "Check Session", "Check session req completed for user : "+ dto.getUserId(), dto.getUpdateUser().toString());
 		return dto;
 	}
 	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST,headers = "Accept=application/json")
