@@ -322,7 +322,7 @@ public class CommonController extends ErrorHandlingController {
 				throw e;
 			}
 			} else {
-				commonDao.saveAPILog(methodName,requestedBy ,"in return resultToken - "+resultToken, null);
+			//	commonDao.saveAPILog(methodName,requestedBy ,"in return resultToken - "+resultToken, null);
 				authResponse.setAccessToken(resultToken);
 				return authResponse;
 			}
