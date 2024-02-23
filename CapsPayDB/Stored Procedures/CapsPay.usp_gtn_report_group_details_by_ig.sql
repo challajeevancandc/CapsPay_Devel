@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_gtn_report_group_details_by_ig
+CREATE PROCEDURE CapsPay.usp_gtn_report_group_details_by_ig 
 								(@P_Invoice_Group_Id BIGINT)
 AS
 BEGIN
@@ -22,7 +22,7 @@ reportGroupId
 AS
 (
 SELECT TOP 1
-		ISNULL(IIF(project.report_group_id=0,NULL,project.Report_Group_Id),cl.Report_Group_Id) AS reportGroupId,
+		COALESCE(pb.Report_Group_Id,project.Report_Group_Id,cl.Report_Group_Id) AS reportGroupId,
 		igDetails.projectId,
 		igDetails.clientId,
 		project.Proj_Name as projName,
@@ -34,7 +34,8 @@ SELECT TOP 1
 		cl.Disk_Format_Id as clientDiskFormatId
 FROM    igDetails 
 INNER JOIN CapsPay.cl_project project WITH (NOLOCK) ON igDetails.projectId = project.Project_Id and project.is_deleted=0
-INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0)
+INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
+INNER JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = project.Project_Id AND pb.Is_Deleted = 0)
 
 		SELECT     
 			report.report_id AS reportId,
