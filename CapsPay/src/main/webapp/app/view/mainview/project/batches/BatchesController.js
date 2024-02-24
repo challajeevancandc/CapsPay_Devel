@@ -1097,8 +1097,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						icon : Ext.Msg.INFO,
 						fn : function(btn) {
 							if (btn === 'ok') {
-								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);} else {
-								return;
+								Ext.Msg.show({
+									title : 'Info',
+									msg :  'We are pleased to announce that users can now upload supporting payroll PDF documents directly to CAPS Pay. Please continue to notify your Coordinator via email after uploading the documents. If you have decided to ignore this feature simply click cancel.',
+									buttons : Ext.Msg.OKCANCEL,
+									icon : Ext.Msg.INFO,
+									fn : function(btn) {
+										if (btn === 'ok' || btn === 'cancel') {
+											me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);} else {
+											return;
+										}
+									}
+
+								});
 							}
 						}
 
