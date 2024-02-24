@@ -42,6 +42,7 @@ public class S3ServiceImpl implements S3Service {
 
     public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
         Map<String, String> s3ResponseMap = null;
+        AmazonS3 amazonS3Client = null;
         try {
             logger.info("sendtoS3 - Started");
 
@@ -51,7 +52,7 @@ public class S3ServiceImpl implements S3Service {
                 targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
                 Path sourceFilePath = Paths.get(sourcePath);
                 logger.info("targetPath: " + targetPath);
-                AmazonS3 amazonS3Client = AmazonS3ClientBuilder.standard()
+                amazonS3Client = AmazonS3ClientBuilder.standard()
                         .withRegion(environment.getProperty("AWS_REGION"))
                         .withCredentials(new DefaultAWSCredentialsProviderChain())
                         .build();
@@ -59,11 +60,18 @@ public class S3ServiceImpl implements S3Service {
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
 
-                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                        .withId("ExpireRule_"+targetPath)
-                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-                        .withStatus(BucketLifecycleConfiguration.ENABLED)
-                        .withExpirationInDays(1);
+//                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+//                        .withId("ExpireRule_"+targetPath)
+//                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+//                        .withStatus(BucketLifecycleConfiguration.ENABLED)
+//                        .withExpirationInDays(1);
+
+                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule();
+                expirationRule.setId("ExpireRule_" + targetPath);
+                expirationRule.setFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)));
+                expirationRule.setStatus(BucketLifecycleConfiguration.ENABLED);
+                expirationRule.setExpirationInDays(1);
+
                 BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
                 SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
                 amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
@@ -99,6 +107,12 @@ public class S3ServiceImpl implements S3Service {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
             s3ResponseMap.put("errorMessage", "Error uploading file: " + e.getMessage());
+        }finally {
+            // Close S3 client
+            if (amazonS3Client != null) {
+                amazonS3Client.shutdown();
+            }
+            s3ResponseMap = null;
         }
         return ResponseEntity.ok(s3ResponseMap);
     }
