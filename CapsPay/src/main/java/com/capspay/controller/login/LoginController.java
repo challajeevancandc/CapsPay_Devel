@@ -123,22 +123,26 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		List<UserDto> userDto = new ArrayList<UserDto>();
-		OktaValidateRequest oktaReq = new OktaValidateRequest();
-		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
-		String accessToken = oktaReq.getAccessToken();
-		userDto = loginService.verifyUserOktaCredentials(accessToken);
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta User : "+userDto.get(0).getUserId(), userDto.get(0).getUpdateUser().toString());
-		HttpSession session= request.getSession(false);
-		if(session != null) {
-			session.invalidate();
+		try {
+			List<UserDto> userDto = new ArrayList<UserDto>();
+			OktaValidateRequest oktaReq = new OktaValidateRequest();
+			oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
+			String accessToken = oktaReq.getAccessToken();
+			userDto = loginService.verifyUserOktaCredentials(accessToken);
+			commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta User : "+userDto.get(0).getUserId(), null);
+			HttpSession session= request.getSession(false);
+			if(session != null) {
+				session.invalidate();
+			}
+			session = request.getSession(true);
+			session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(accessToken));
+			session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
+			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
+			return userDto;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Okta Validate Exception", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
+			throw e;
 		}
-		
-		session = request.getSession(true);
-		session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(accessToken));
-		session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
-		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
-		return userDto;
 	}
 
 	@RequestMapping(value = "/loginController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -320,7 +324,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			return dto;
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Check session", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
