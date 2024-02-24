@@ -123,14 +123,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Okta validate req started", null);
 		List<UserDto> userDto = new ArrayList<UserDto>();
 		OktaValidateRequest oktaReq = new OktaValidateRequest();
 		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
 		String accessToken = oktaReq.getAccessToken();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "verifyUserOktaCredentials started", null);
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okat User"+userDto.get(0).getUserId(), userDto.get(0).getUserId());
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta User : "+userDto.get(0).getUserId(), userDto.get(0).getUpdateUser().toString());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -291,11 +289,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Check Session", "Check session req started", null);
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 		UserDto dto = new UserDto();
 		if(secureToken == null) {
+			commonDao.saveAPILog(methodName, "Check Session", "Check session secureToken is null", null);
 			map.put("securedToken", null);
 		} else {
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
@@ -304,6 +302,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			if ( timeLogin.intValue() <= 60) {//120
 				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+				commonDao.saveAPILog(methodName, "Check Login Time", "Checking login session for user : "+dto.getUserId(), dto.getUpdateUser().toString());
 				dto.setSalt("");
 				dto.setPwrdHash("");
 				dto.setSecurityAnswerSalt("");
@@ -312,6 +311,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				dto.setSecurityAnswer3("");
 				return dto;
 			} else {
+				commonDao.saveAPILog(methodName, "Check Login Time", "Login session > 60 ", null);
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
