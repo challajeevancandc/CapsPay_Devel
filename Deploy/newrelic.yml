@@ -12,11 +12,11 @@ common: &default_settings
   # account. For example, if your license key is 12345 use this:
   # license_key: '12345'
   # The key binds your Agent's data to your account in the New Relic service.
-  license_key: license_key_var
+  license_key: b428b024a7febd1c8b9c6f5e0e24a218f697c834
   # Agent Enabled
   # Use this setting to disable the agent instead of removing it from the startup command.
   # Default is true.
-  agent_enabled: agent_enabled_var
+  agent_enabled: true
   # Set the name of your application as you'd like it show up in New Relic.
   # If enable_auto_app_naming is false, the agent reports all data to this application.
   # Otherwise, the agent reports only background tasks (transactions for non-web applications)
@@ -26,7 +26,7 @@ common: &default_settings
   # app_name: My Application;My Application 2
   # This setting is required. Up to 3 different application names can be specified.
   # The first application name must be unique.
-  app_name: app_name_var
+  app_name: capspay(uat-aws)
   # To enable high security, set this property to true. When in high
   # security mode, the agent will use SSL and obfuscated SQL. Additionally,
   # request parameters and message parameters will not be sent to New Relic.
@@ -294,3 +294,5 @@ production:
 staging:
   <<: *default_settings
   app_name: My Application (Staging)
+
+
