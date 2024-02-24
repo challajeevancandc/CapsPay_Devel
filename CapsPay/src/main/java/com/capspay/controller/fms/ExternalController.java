@@ -1,6 +1,13 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.AWSSessionCredentials;
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.s3.model.*;
+import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
+import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
@@ -101,6 +108,10 @@ import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigDecimal;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -6407,5 +6418,194 @@ public class ExternalController extends ErrorHandlingController {
         finally{
             jedis.close();
         }
+    }
+
+    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestSet", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> s3LifeCycleConfigTestSet(@RequestBody Map<String, Object> params) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        AmazonS3 amazonS3Client = null;
+        try {
+
+            String sourcePath = "";
+            String fileName = "";
+            String targetFileName = "";
+            String targetPath = "";
+
+            Integer batchId = (Integer) params.get("batchId");
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            File report = submitReportService.pointZeroReport(batchId, responses);
+            if (report !=null) {
+                sourcePath = report.getPath();
+                fileName = report.getName();
+
+                logger.info("sendtoS3 - Started");
+
+                String bucketName = environment.getProperty("S3_BUCKET_NAME");
+                if (sourcePath != null && !sourcePath.isEmpty()) {
+                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                    Path sourceFilePath = Paths.get(sourcePath);
+                    logger.info("targetPath: " + targetPath);
+                    amazonS3Client = AmazonS3ClientBuilder.standard()
+                            .withRegion(environment.getProperty("AWS_REGION"))
+                            .withCredentials(new DefaultAWSCredentialsProviderChain())
+                            .build();
+                    // Upload the file to S3
+                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                    PutObjectResult result = amazonS3Client.putObject(request);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 Before SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+
+                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule();
+                    expirationRule.setId("ExpireRule_" + targetPath);
+                    expirationRule.setFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)));
+                    expirationRule.setStatus(BucketLifecycleConfiguration.ENABLED);
+                    expirationRule.setExpirationInDays(1);
+
+                    BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
+                    SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 After SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+                    int expirationTimeInMinutes = 10;
+                    Date expiration = new Date();
+                    long expTimeMillis = expiration.getTime();
+                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
+                    expiration.setTime(expTimeMillis);
+
+                    // Generate the pre-signed URL
+                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
+                            new GeneratePresignedUrlRequest(bucketName, targetPath)
+                                    .withMethod(HttpMethod.GET)
+                                    .withExpiration(expiration);
+
+                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+
+                    response.put("isSuccess", 1);
+                    response.put("preSignedURL", presignedURL.toString());
+                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
+
+
+                    Files.delete(sourceFilePath);
+                } else {
+                    response.put("isSuccess", 0);
+                    response.put("errorMessage", "NO Data");
+                }
+            } else {
+                response.put("errorMessage", "No data available for this batch");
+            }
+
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+           response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }finally {
+            // Close S3 client
+            if (amazonS3Client != null) {
+                amazonS3Client.shutdown();
+            }
+        }
+        return response;
+    }
+    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestWith", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> s3LifeCycleConfigTestWith(@RequestBody Map<String, Object> params) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        AmazonS3 amazonS3Client = null;
+        try {
+
+            String sourcePath = "";
+            String fileName = "";
+            String targetFileName = "";
+            String targetPath = "";
+
+            Integer batchId = (Integer) params.get("batchId");
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            File report = submitReportService.pointZeroReport(batchId, responses);
+            if (report !=null) {
+                sourcePath = report.getPath();
+                fileName = report.getName();
+
+                logger.info("sendtoS3 - Started");
+
+                String bucketName = environment.getProperty("S3_BUCKET_NAME");
+                if (sourcePath != null && !sourcePath.isEmpty()) {
+                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                    Path sourceFilePath = Paths.get(sourcePath);
+                    logger.info("targetPath: " + targetPath);
+                    amazonS3Client = AmazonS3ClientBuilder.standard()
+                            .withRegion(environment.getProperty("AWS_REGION"))
+                            .withCredentials(new DefaultAWSCredentialsProviderChain())
+                            .build();
+                    // Upload the file to S3
+                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                    PutObjectResult result = amazonS3Client.putObject(request);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 Before WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+
+                        BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                        .withId("ExpireRule_"+targetPath)
+                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                        .withStatus(BucketLifecycleConfiguration.ENABLED)
+                        .withExpirationInDays(1);
+
+                    BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
+                    SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 After WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+                    int expirationTimeInMinutes = 10;
+                    Date expiration = new Date();
+                    long expTimeMillis = expiration.getTime();
+                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
+                    expiration.setTime(expTimeMillis);
+
+                    // Generate the pre-signed URL
+                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
+                            new GeneratePresignedUrlRequest(bucketName, targetPath)
+                                    .withMethod(HttpMethod.GET)
+                                    .withExpiration(expiration);
+
+                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+
+                    response.put("isSuccess", 1);
+                    response.put("preSignedURL", presignedURL.toString());
+                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
+
+
+                    Files.delete(sourceFilePath);
+                } else {
+                    response.put("isSuccess", 0);
+                    response.put("errorMessage", "NO Data");
+                }
+            } else {
+                response.put("errorMessage", "No data available for this batch");
+            }
+
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }finally {
+            // Close S3 client
+            if (amazonS3Client != null) {
+                amazonS3Client.shutdown();
+            }
+        }
+        return response;
     }
 }

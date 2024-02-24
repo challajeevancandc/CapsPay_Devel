@@ -60,17 +60,11 @@ public class S3ServiceImpl implements S3Service {
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
 
-//                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-//                        .withId("ExpireRule_"+targetPath)
-//                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-//                        .withStatus(BucketLifecycleConfiguration.ENABLED)
-//                        .withExpirationInDays(1);
-
-                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule();
-                expirationRule.setId("ExpireRule_" + targetPath);
-                expirationRule.setFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)));
-                expirationRule.setStatus(BucketLifecycleConfiguration.ENABLED);
-                expirationRule.setExpirationInDays(1);
+                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                        .withId("ExpireRule_"+targetPath)
+                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                        .withStatus(BucketLifecycleConfiguration.ENABLED)
+                        .withExpirationInDays(1);
 
                 BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
                 SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
@@ -112,7 +106,6 @@ public class S3ServiceImpl implements S3Service {
             if (amazonS3Client != null) {
                 amazonS3Client.shutdown();
             }
-            s3ResponseMap = null;
         }
         return ResponseEntity.ok(s3ResponseMap);
     }
