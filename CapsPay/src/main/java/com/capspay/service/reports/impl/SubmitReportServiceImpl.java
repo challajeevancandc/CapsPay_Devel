@@ -1115,7 +1115,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 				}
-
+				qName = "Caps_Pay_Payroll_UAT_Reporting.CapsPay.rp_labor_distribution";
 				originalTable.setQualifiedName(qName);
 				
 				originalTable.setConnectionInfo(tInfo);
@@ -1161,6 +1161,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					} else {
 						qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 					}
+					qName = "Caps_Pay_Payroll_UAT_Reporting.CapsPay.rp_labor_distribution";
 					originalTable.setQualifiedName(qName);
 
 					subdatabaseController.setTableLocation(subtables.getTable(i), originalTable);
