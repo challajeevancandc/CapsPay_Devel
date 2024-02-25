@@ -142,8 +142,8 @@ public class LoginServiceImpl implements LoginService {
         Jwt jwt = jwtVerifier.decode(acessToken);
         oktaExpireDate = jwt.getExpiresAt().toString();
         logger.info("oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate );
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate, null);
         String oktaUserId = (String) jwt.getClaims().get("sub");
+		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verifying oktaUserid  : " + oktaUserId, null);
         List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
         List<UserDto> usersdataList = new ArrayList<UserDto>();
         UserDto userDto = new UserDto();
