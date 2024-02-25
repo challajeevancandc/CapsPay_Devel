@@ -983,7 +983,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	private Map<String, String> buildCrystalReport(Map<String, String> parameters, ReportComboDto report, File baseDir,
 			boolean useOutPath) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Start", "Build Crystal Report Started for: " +report.getReportName() ,  null);
 		Map<String, String> results = new HashMap<String, String>();
 
 		BufferedInputStream bis = null;
@@ -1069,7 +1070,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
-
+			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
+			databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			ReportClientDocument reportClientDocument = null;
 
 			reportClientDocument = new ReportClientDocument();
@@ -1107,7 +1110,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 				String qName = originalTable.getQualifiedName();
-				qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length()) + qName.substring(qName.indexOf("."), qName.length());
+				qName = databaseName + qName.substring(qName.indexOf("."), qName.length());
 				
 				// replace dbp schema to .CapsPay. schema
 				if (qName.contains(".dbo.")) {
@@ -1115,7 +1118,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 				}
-				qName = "Caps_Pay_Payroll_UAT_Reporting.CapsPay.rp_labor_distribution";
+				commonDao.saveAPILog(methodName, "getQualifier", "QualifierName: " +qName ,  null);
 				originalTable.setQualifiedName(qName);
 				
 				originalTable.setConnectionInfo(tInfo);
@@ -1154,14 +1157,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					originalTable.setConnectionInfo(tInfo);
 
 					String qName = originalTable.getQualifiedName();
-					qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length())
+					qName = databaseName
 							+ qName.substring(qName.indexOf("."), qName.length());
 					if (qName.contains(".dbo.")) {
 						qName = qName.replace(".dbo.", ".CapsPay.");
 					} else {
 						qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 					}
-					qName = "Caps_Pay_Payroll_UAT_Reporting.CapsPay.rp_labor_distribution";
+					commonDao.saveAPILog(methodName, "getQualifier", "QualifierName for subReport: " +qName ,  null);
 					originalTable.setQualifiedName(qName);
 
 					subdatabaseController.setTableLocation(subtables.getTable(i), originalTable);
@@ -1332,6 +1335,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
+		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
 	}
 	
