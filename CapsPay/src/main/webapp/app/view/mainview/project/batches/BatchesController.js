@@ -357,6 +357,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+			me.lookupReference('infoField').hide();
 		}
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
@@ -1090,7 +1091,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true, false);
 			} else { // new record saving
 				if(isExternalUser == 1){
-					Ext.Msg.show({
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);
+				/*	Ext.Msg.show({
 						title : 'Info',
 						msg :  'Please click submit to CAPS once you are completed with the timecard entries. In order for CAPS to begin the review process of this payroll you MUST provide the original timecards to CAPS and notify your CAPS Coordinator',
 						buttons : Ext.Msg.OK,
@@ -1113,7 +1115,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 							}
 						}
 
-					});
+					});*/
 				
 				} else {
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);
