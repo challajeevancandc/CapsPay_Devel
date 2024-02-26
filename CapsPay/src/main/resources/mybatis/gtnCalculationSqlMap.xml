@@ -842,8 +842,6 @@
 	</select>
 
 	<select id="getInvoiceGroupIdsByProcessStatus" parameterType="java.util.Map" resultType="java.lang.Long">
-
-<select id="getInvoiceGroupIdsByProcessStatus" parameterType="java.util.Map" resultType="java.lang.Long">
   	SELECT Invoice_Group_Id FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
   	WHERE process_status=2 
   		  AND Is_Deleted=0

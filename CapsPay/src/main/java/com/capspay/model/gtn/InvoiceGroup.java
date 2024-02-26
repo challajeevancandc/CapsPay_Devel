@@ -128,6 +128,9 @@ public class InvoiceGroup implements Serializable {
 	@Column(name = "Approved_On")
 	private Date approvedOn;
 	
+	@Column(name = "Is_Ready_To_Print")
+	private Integer isReadyToPrint;
+
 	@Column(name = "Invoice_Rpt_Name")
 	private String invoiceRpName = ApplicationConstants.EMPTY_STRING;
 	
@@ -399,6 +402,14 @@ public class InvoiceGroup implements Serializable {
 
 	public void setIsAchDebit(Integer isAchDebit) {
 		this.isAchDebit = isAchDebit;
+	}
+	
+	public Integer getIsReadyToPrint() {
+		return isReadyToPrint;
+	}
+
+	public void setIsReadyToPrint(Integer isReadyToPrint) {
+		this.isReadyToPrint = isReadyToPrint;
 	}
 
 	public String getInvoiceRpName() {
