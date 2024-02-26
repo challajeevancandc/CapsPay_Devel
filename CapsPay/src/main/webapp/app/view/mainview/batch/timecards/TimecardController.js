@@ -1967,9 +1967,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					matchBtn.hide();
 				}
 				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open"  ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus =="Completed-ING")
-						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC')) {
+						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC' || selectedRecord.get('timecardType') == '7DSAG' || selectedRecord.get('timecardType') == 'VENUE' || selectedRecord.get('timecardType') == 'CREW' || selectedRecord.get('timecardType') == 'CREW2')) {
+					me.lookupReference('cloneTimecardBtn').show();
 					me.lookupReference('cloneTimecardBtn').setDisabled(false);
 				} else {
+					me.lookupReference('cloneTimecardBtn').hide();
 					me.lookupReference('cloneTimecardBtn').setDisabled(true);
 				}
 			}
@@ -3420,11 +3422,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
 				if (Helper.isOpen(batchStatus) && "Adjustment" != batchType) {
 					me.lookupReference('newTimecardBtn').show();
-					if (batchType.toUpperCase() == "EXTRAS") {
-						me.lookupReference('cloneTimecardBtn').show();
-					} else {
-						me.lookupReference('cloneTimecardBtn').hide();
-					}
+					// if (batchType.toUpperCase() == "EXTRAS") {
+					// 	me.lookupReference('cloneTimecardBtn').show();
+					// } else {
+					// 	me.lookupReference('cloneTimecardBtn').hide();
+					// }
 					if (me.lookupReference('newHourCardBtn')) {
 						me.lookupReference('newHourCardBtn').show();
 					}
