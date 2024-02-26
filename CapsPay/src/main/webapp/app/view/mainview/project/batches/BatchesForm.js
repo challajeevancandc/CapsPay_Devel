@@ -201,6 +201,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				queryMode : 'local',
 				reference : 'payrollSourceCmb',
 				name : 'payrollSourceId'
+			},{
+				xtype : 'displayfield',
+				maxWidth : 700,
+				maxHeight : 180,
+				margin : '0 0 0 10',
+				defaults: {
+					border: false,
+					textAlign: 'right',
+				},
+				name : 'infoField',
+				reference: 'infoField',
+				bind: {
+					value: 'Please click submit to CAPS once you are completed with the timecard entries. In order for CAPS to begin the review process of this payroll you MUST provide the original timecards to CAPS and notify your CAPS Coordinator.  <br> <br>As ALES Operations, I need the clients to be informed of the new timecard upload feature when they are creating a batch, so that they are aware and not call the coordinators to enquire.'
+				}
 			}]
 		},
 		{
