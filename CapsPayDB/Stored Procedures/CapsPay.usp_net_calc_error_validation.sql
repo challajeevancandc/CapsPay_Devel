@@ -18,24 +18,6 @@ IF ISNULL(@P_User_Id,0)=0
 		WHERE Invoice_Group_Id=@P_Invoice_Group_Id
 		)
 
-	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
-	(
-	    Invoice_Group_Id,
-	    Process_Type,
-	    Process_Start_Time,
-	    Updated_By,
-	    Check_Print_Date,
-	    Approval_Status
-	)
-	VALUES
-	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
-	    'Netcalcvalidation -Start', -- Process_Type - varchar(30)
-	    GETDATE(), -- Process_Start_Time - datetime
-	    @P_User_Id, -- Updated_By - int
-	    NULL, -- Check_Print_Date - date
-	    NULL  -- Approval_Status - tinyint
-	    )
-
     -- Temp tables
     DROP TABLE IF EXISTS #tmp_scr;
     DROP TABLE IF EXISTS #tmp_scr_keys;
@@ -685,25 +667,6 @@ IF ISNULL(@P_User_Id,0)=0
          THROW;
     END CATCH;
 
-	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
-	(
-	    Invoice_Group_Id,
-	    Process_Type,
-	    Process_Start_Time,
-	    Updated_By,
-	    Check_Print_Date,
-	    Approval_Status
-	)
-	VALUES
-	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
-	    'Netcalcvalidation -End', -- Process_Type - varchar(30)
-	    GETDATE(), -- Process_Start_Time - datetime
-	    @P_User_Id, -- Updated_By - int
-		NULL, -- Check_Print_Date - date
-		NULL  -- Approval_Status - tinyint
-    )
-
-	
     ---- Temp tables
 
     DROP TABLE IF EXISTS #tmp_scr;
