@@ -867,7 +867,7 @@ BEGIN
         (
             SELECT 1
             FROM #timecardunionday tc
-                JOIN #unionvalidation union_val
+                JOIN #unionvalidationday union_val
                     ON union_val.jobtitle = tc.dayJobTitle
                        AND union_val.unionId = tc.unionId
         );
@@ -1942,7 +1942,7 @@ BEGIN
 
     UPDATE texp
     SET texp.isValidationFailed = 1,
-        texp.expenseMsgs = CONCAT(expenseMsgs, ' | ', tk.tk1Name, ' ', 'is not allowed')
+        texp.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'tk1value', ' ', 'is not allowed')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
