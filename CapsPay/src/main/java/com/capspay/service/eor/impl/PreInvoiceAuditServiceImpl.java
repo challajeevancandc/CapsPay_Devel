@@ -516,7 +516,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		invoiceGroupData.setIsNetCalcError(null);
 		invoiceGroupData.setIsInvoiceTotalMismatch(null);
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Netcalcvalidation - Start");
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Netcalcvalidation - End");
 		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
 		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
