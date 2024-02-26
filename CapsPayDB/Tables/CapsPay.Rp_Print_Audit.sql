@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Rp_Print_Audit]
 [Invoice_Group_Id] [bigint] NULL,
 [Office_Id] [tinyint] NULL,
 [File_Name] [varchar] (128) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Report_Name_Id] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Report_Name_Id] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Printer_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Report_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Error] [bit] NULL CONSTRAINT [DF_Rp_Print_Audit_Is_Error] DEFAULT ((0)),
