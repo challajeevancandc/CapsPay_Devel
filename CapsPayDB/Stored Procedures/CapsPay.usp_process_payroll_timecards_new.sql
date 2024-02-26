@@ -11,9 +11,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 285908,
---        @P_Batch_Id BIGINT = NULL,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 286844,
+       -- @P_Batch_Id BIGINT = 1615930,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -3545,14 +3545,24 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             WHERE a.timecardExpenseId IS NOT NULL
                   AND tce.Is_Deleted = 0;
 
-			UPDATE e
-			SET e.timecardExpenseId = tce.Timecard_Expense_Id
+            DROP TABLE IF EXISTS #multiple_expenses
+			SELECT DISTINCT tce.Timecard_Expense_Id AS timecardExpenseId, e.timecardHeaderId 
+			INTO #multiple_expenses
 			FROM #earnings e
 				JOIN CapsPay.Tc_Expense tce
 			ON e.timecardHeaderId = tce.Timecard_Header_Id
 			AND e.expenseDate = tce.Expense_Date
 			AND	e.expenseId = tce.Expense_Definition_Id
 			WHERE tce.Is_Deleted = 0
+
+			--UPDATE e
+			--SET e.timecardExpenseId = tce.Timecard_Expense_Id
+			--FROM #earnings e
+			--	JOIN CapsPay.Tc_Expense tce
+			--ON e.timecardHeaderId = tce.Timecard_Header_Id
+			--AND e.expenseDate = tce.Expense_Date
+			--AND	e.expenseId = tce.Expense_Definition_Id
+			--WHERE tce.Is_Deleted = 0
             COMMIT TRANSACTION expenses;
         END TRY
         BEGIN CATCH
@@ -4006,14 +4016,16 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseId,
                tce.expenseName,
                tce.expenseRate,
-			   tce.timecardExpenseId,
+			   me.timecardExpenseId,
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
 			   final.expenseProjectLocationId
         FROM #earnings tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
-			  AND final.eorEmployeeId = tce.eorEmployeeId;
+			  AND final.eorEmployeeId = tce.eorEmployeeId
+			  JOIN #multiple_expenses me
+			  ON me.timecardHeaderId = tce.timecardHeaderId
 
 
 							SELECT DISTINCT
