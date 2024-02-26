@@ -75,7 +75,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			me.currentForm = me.lookupReference('otRulesForm');
 			// load record in form
 			me.currentForm.reset();
-			console.log('selectedRecord', selectedRecord);
 			me.currentForm.loadRecord(selectedRecord);
 			// TODO: Build a custom load method.
 			// calling this mixin function to enable the toolbar
@@ -135,7 +134,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 
 					otRuleHeaderForm.detailRecord = otRuleHeaderDetailData;
 					// populate the header detail
-					console.log(otRuleHeaderDetailData);
 					var otMultiplierForm = me.lookupReference('otMultiplierForm');
 
 					var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
@@ -152,7 +150,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					var multiplierCount = 0;
 					if (otRuleDetailModel.get('otRuleMultiplierDetailList') && otRuleDetailModel.get('otRuleMultiplierDetailList').length > 0) {
 						otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
-							if (rec.ruleSortIndex >= 4) {
+							if (rec.ruleSortIndex >= 2) {
 								var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';
 								var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
 								if (rMultiplier)
@@ -169,7 +167,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						me.lookupReference('dayCodeHForm').reset();
 					}
 
-					console.log('Multipliers Used:', multiplierCount);
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++ ) {
 						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
 						Ext.apply(otRuleDetailModel.data, otRuleHeaderDetailData[i]);
