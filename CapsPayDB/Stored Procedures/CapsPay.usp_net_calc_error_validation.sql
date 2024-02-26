@@ -289,7 +289,7 @@ IF ISNULL(@P_User_Id,0)=0
 
     --  Deductions (taxes, deductions, garnishments) by pay_sheet
     --  emp taxes
-    SELECT #tmp_scr_keys.pay_sheet_id,
+     SELECT #tmp_scr_keys.pay_sheet_id,
            ISNULL(
                      IIF(tcha.Is_Void_Check > tcha.Is_Negative_Adjustment,
                          tcha.Is_Void_Check,
@@ -313,7 +313,7 @@ IF ISNULL(@P_User_Id,0)=0
                 END AS CHAR(20)) AS Ded_type,
            CAST(SUM(ISNULL(emp_tax.Amount, 0)) AS DECIMAL(20, 2)) AS Ded_amount
     INTO #tmp_scr_ded
-   FROM #tmp_scr_keys
+  FROM (SELECT DISTINCT pay_sheet_id FROM #tmp_scr_keys )#tmp_scr_keys
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = #tmp_scr_keys.pay_sheet_id
                AND tch.Is_Deleted = 0
