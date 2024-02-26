@@ -3805,7 +3805,6 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	 
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {
 		if(preInvoiceAudit.getIsFinalized() == 1) {
 			return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),
