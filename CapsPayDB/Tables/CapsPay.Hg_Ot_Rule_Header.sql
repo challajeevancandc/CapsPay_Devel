@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Header]
 [Updated_By] [int] NULL,
 [Is_Drive_Time_In_Ot_Calculation] [BIT] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Split_Weekly_Ot] [BIT] NULL
  CONSTRAINT [PK_Hg_Ot_Rule_Header] PRIMARY KEY CLUSTERED 
 (
 	[Ot_Rule_Header_Id] ASC
