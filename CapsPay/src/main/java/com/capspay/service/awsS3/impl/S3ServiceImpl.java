@@ -60,15 +60,21 @@ public class S3ServiceImpl implements S3Service {
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
 
+                BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
+                // If there's no existing configuration, create a new one
+                if (currentConfig == null) {
+                    currentConfig = new BucketLifecycleConfiguration();
+                }
+
                 BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                        .withId("ExpireRule_"+targetPath)
+                        .withId("ExpireRule_" + targetPath)
                         .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
                         .withStatus(BucketLifecycleConfiguration.ENABLED)
                         .withExpirationInDays(1);
 
-                BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
-                SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
-                amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
+                currentConfig.getRules().add(expirationRule);
+                // Set the updated configuration back to the bucket
+                amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
 
                 int expirationTimeInMinutes = 10;
                 Date expiration = new Date();

@@ -6458,15 +6458,20 @@ public class ExternalController extends ErrorHandlingController {
 
                     commonDao.saveAPILog("sendtoS3", "S3 Before SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
 
-                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule();
-                    expirationRule.setId("ExpireRule_" + targetPath);
-                    expirationRule.setFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)));
-                    expirationRule.setStatus(BucketLifecycleConfiguration.ENABLED);
-                    expirationRule.setExpirationInDays(1);
+                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
+                    // If there's no existing configuration, create a new one
+                    if (currentConfig == null) {
+                        currentConfig = new BucketLifecycleConfiguration();
+                    }
+                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                            .withId("ExpireRule_" + targetPath)
+                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                            .withStatus(BucketLifecycleConfiguration.ENABLED)
+                            .withExpirationInDays(1);
 
-                    BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
-                    SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
-                    amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
+                    currentConfig.getRules().add(expirationRule);
+                    // Set the updated configuration back to the bucket
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
 
                     commonDao.saveAPILog("sendtoS3", "S3 After SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
                     int expirationTimeInMinutes = 10;
@@ -6552,15 +6557,21 @@ public class ExternalController extends ErrorHandlingController {
 
                     commonDao.saveAPILog("sendtoS3", "S3 Before WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
 
-                        BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                        .withId("ExpireRule_"+targetPath)
-                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-                        .withStatus(BucketLifecycleConfiguration.ENABLED)
-                        .withExpirationInDays(1);
+                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
+                    // If there's no existing configuration, create a new one
+                    if (currentConfig == null) {
+                        currentConfig = new BucketLifecycleConfiguration();
+                    }
+                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                            .withId("ExpireRule_" + targetPath)
+                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                            .withStatus(BucketLifecycleConfiguration.ENABLED)
+                            .withExpiredObjectDeleteMarker(true)
+                            .withExpirationInDays(1);
 
-                    BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
-                    SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
-                    amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
+                    currentConfig.getRules().add(expirationRule);
+                    // Set the updated configuration back to the bucket
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
 
                     commonDao.saveAPILog("sendtoS3", "S3 After WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
                     int expirationTimeInMinutes = 10;
