@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isClearFilterBtn : false,
 	isDownloadTemplateBtn : false,
 	isProjectEmployeeSaveBtn : false,
+	isShowEffectiveOnly : false,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
@@ -261,6 +262,14 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				iconCls : 'save-icon',
 				reference : 'addToBatchBtn',
 				handler : 'onSaveValidateForm'
+			});
+		}
+		if (me.isShowEffectiveOnly) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Show Effective Only',
+				hidden : !isPermitable,
+				handler : 'onShowEffectiveOnly'
 			});
 		}
 		me.dockedItems = [{
