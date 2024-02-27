@@ -643,7 +643,7 @@ END;
 --@P_Report_Id = 13 Payroll Check Generic - Weekly (Tues-Mon)
 IF (@P_Report_Id = 13)
 BEGIN
-    DECLARE @week_start_date2_Tues_Mon DATE = '12/12/2023';
+    DECLARE @week_start_date2_Tues_Mon DATE = '01/02/2024';
     DECLARE @start_date2_week_Tues_Mon DATE = @week_start_date2_Tues_Mon;
     DECLARE @end_date2_week_Tues_Mon DATE = DATEADD(DAY, 6, @week_start_date2_Tues_Mon);
 
