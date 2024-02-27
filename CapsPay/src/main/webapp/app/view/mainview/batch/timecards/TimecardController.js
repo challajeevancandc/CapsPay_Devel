@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isClientOnboardedToStudioPlus :0,
 	isTimecardReview : 0,
 	isEtcBatch : 0,
+	isDirectlyUploadToCaps : true,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -1456,7 +1457,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if(payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
-							me.onUploadTimecardBtnClick(buttonUpload);
+							if( me.isDirectlyUploadToCaps){
+								me.onUploadTimecardBtnClick(buttonUpload);
+							}
 						}
 						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 						if (batchesView != undefined) {
@@ -1527,26 +1530,66 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.checkStatusToSubmit()) {
 
 				if (Helper.isClientUser()) {
-					msg = "Are you sure you want to submit the batch to CAPS?";
-					process = "submit";
+					Ext.create('Ext.window.Window', {
+						title: 'Submit batch to CAPS',
+						width: 400,
+						height: 180,
+						layout: 'vbox',
+						bodyPadding: 15,
+						items: [{
+							xtype: 'component',
+							html: 'Are you sure you want to mark the batch as submitted to CAPS?',
+							margin: '0 0 20 0'
+						}, {
+							xtype: 'container',
+							layout: 'hbox',
+							items: [{
+								xtype: 'checkbox',
+								boxLabel: 'Check the box to directly upload supporting documents in CAPS',
+								name: 'isDirectlyUploadToCaps',
+								uncheckedValue: 0,
+								checked: true,
+								flex: 1,
+								listeners: {
+									change: function (newValue) {
+										me.isDirectlyUploadToCaps = newValue.lastValue ? true : false;
+									}
+								}
+							}]
+						}],
+						buttons: [{
+							text: 'Yes',
+							handler: function () {
+								this.up('window').close();
+								me.batchStatusUpdate(process, null);
+							}
+						}, {
+							text: 'No',
+							handler: function () {
+								this.up('window').close();
+								return;
+							}
+						}]
+					}).show();
 				} else {
 					msg = "Are you sure you want to mark the batch as submitted to CAPS?";
 					process = "submitF";
-				}
-				Ext.Msg.show({
-					title : 'Submit batch to CAPS',
-					msg : msg,
-					buttons : Ext.Msg.YESNO,
-					icon : Ext.Msg.QUESTION,
-					fn : function(btn) {
-						if (btn === 'yes') {
-							Ext.MessageBox.hide();
-							me.batchStatusUpdate(process, null);
-						} else {
-							return;
+					Ext.Msg.show({
+						title : 'Submit batch to CAPS',
+						msg : msg,
+						buttons : Ext.Msg.YESNO,
+						icon : Ext.Msg.QUESTION,
+						fn : function(btn) {
+							if (btn === 'yes') {
+								Ext.MessageBox.hide();
+								me.batchStatusUpdate(process, null);
+							} else {
+								return;
+							}
 						}
-					}
-				});
+					});
+				}
+
 			}
 		}
 	},
