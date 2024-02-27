@@ -41,23 +41,34 @@ BEGIN
             SELECT tcg.Work_Start_Date,
                    tcg.G_Gross
             FROM CapsPay.vw_Tc_Timecard_Gross tcg
+			JOIN CapsPay.Ax_Union_Local loc ON loc.Union_Local_Id = tcg.Union_Local_Id AND loc.Is_Deleted=0
             WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                   AND tcg.Is_Deleted = 0
                   AND tcg.Is_Nondiscretionary = 1
+				  AND tcg.Work_State='CA'
+				  AND loc.Union_Id='NON'
             UNION ALL
             SELECT tcg.Expense_Date,
                    tcg.Expense_Amount
-            FROM CapsPay.vw_Tc_Expense tcg
+            FROM CapsPay.Tc_Timecard_Header tch
+			JOIN CapsPay.vw_Tc_Expense tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+			JOIN CapsPay.Ax_Union_Local loc ON loc.Union_Local_Id = tch.Union_Local_Id AND loc.Is_Deleted=0
             WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-                  AND tcg.Is_Deleted = 0
+                  AND tch.Is_Deleted = 0
                   AND tcg.Is_Nondiscretionary = 1
+				  AND loc.Union_Id='NON'
+				  AND tcg.Work_State='CA'
             UNION ALL
             SELECT tcg.Other_Pay_Date,
                    tcg.Other_Pay_Total_Gross
-            FROM CapsPay.vw_Tc_Other_Pay tcg
+            FROM CapsPay.Tc_Timecard_Header tch 
+			JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+			JOIN CapsPay.Ax_Union_Local loc ON loc.Union_Local_Id = tch.Union_Local_Id AND loc.Is_Deleted=0 
             WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-                  AND tcg.Is_Deleted = 0
+                  AND tch.Is_Deleted = 0
                   AND tcg.Is_Nondiscretionary = 1
+				  AND loc.Union_Id='NON'
+				  AND tcg.Work_State='CA'
         ) tmp;
 
         SELECT Work_Start_Date,
@@ -71,6 +82,7 @@ BEGIN
                tmpkey.Pay_Rate,
                tcg.nondiscgross,
                IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours) AS g_hours,
+			   (tmpkey.Pay_Rate + tcg.nondiscgross) AS a,Rate_Units,
                CASE
                    WHEN Rate_Units IN ( 'D', 'W' ) THEN
                (tmpkey.Pay_Rate + tcg.nondiscgross)
@@ -83,7 +95,7 @@ BEGIN
         FROM #tmp_total_gross tcg
             JOIN #tmp_keys tmpkey
                 ON tcg.Work_Start_Date = tmpkey.G_Date;
-				
+			
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = tcg.G_Hours * final.new_payrate * (tcg.G_Mult / 100)
@@ -92,7 +104,9 @@ BEGIN
                 ON final.Work_Start_Date = tcg.Work_Start_Date
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
-              AND tcg.Is_Nondiscretionary = 1;
+              AND tcg.Is_Nondiscretionary = 1
+			  AND tcg.Work_State='CA'
+			  AND tcg.Union_Id='NON';
 
         DROP TABLE IF EXISTS #tmp_keys;
         DROP TABLE IF EXISTS #tmp_gross;
