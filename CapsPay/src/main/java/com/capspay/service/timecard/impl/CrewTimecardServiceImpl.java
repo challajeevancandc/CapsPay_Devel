@@ -2893,6 +2893,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {
 
 			if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
+				tch.setIsRequiredHireLocation(1);
 				contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
 			} else {
 				contractIds = htgCalculationDao.getUniqueContractId(params);
@@ -2929,7 +2930,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hireLocation.setHireLocationCode(contractHireLocation.getHireLocationCode());
 					hireLocationList.add(hireLocation);
 				}
-				crewTimeCardHtgDetails.setHireLocationList(hireLocationList);
+				tch.setHireLocationList(hireLocationList);
 
 				return crewTimeCardHtgDetails;
 			}

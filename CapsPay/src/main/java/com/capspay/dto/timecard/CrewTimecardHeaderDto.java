@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 
@@ -493,6 +494,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private BigDecimal roundedGross = BigDecimal.ZERO;
 	
 	private String workEndDate;
+
+	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2373,5 +2376,13 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
+	}
+
+	public List<HireLocationComboDto> getHireLocationList() {
+		return hireLocationList;
+	}
+
+	public void setHireLocationList(List<HireLocationComboDto> hireLocationList) {
+		this.hireLocationList = hireLocationList;
 	}
 }

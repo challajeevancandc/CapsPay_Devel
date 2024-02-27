@@ -216,8 +216,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Integer isAtScale;
 	
 	private Integer totalWeeklyMPs=0;
-	
-	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1273,13 +1271,4 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
 		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
-
-	public List<HireLocationComboDto> getHireLocationList() {
-		return hireLocationList;
-	}
-
-	public void setHireLocationList(List<HireLocationComboDto> hireLocationList) {
-		this.hireLocationList = hireLocationList;
-	}
-	
 }

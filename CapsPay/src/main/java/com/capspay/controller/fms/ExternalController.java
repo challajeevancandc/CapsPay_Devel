@@ -5035,9 +5035,9 @@ public class ExternalController extends ErrorHandlingController {
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
-            if (!crewTimeCardHtgDetails.getHireLocationList().isEmpty()) {
+            if (!tch.getHireLocationList().isEmpty()) {
                 isListAvaliable = true;
-                crewTimeCardHtgDetails.getHireLocationList().stream().forEach(o -> {
+                tch.getHireLocationList().stream().forEach(o -> {
                     Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
                     responseHireLocation.put("hireLocationId", o.getHireLocationId());
                     responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
