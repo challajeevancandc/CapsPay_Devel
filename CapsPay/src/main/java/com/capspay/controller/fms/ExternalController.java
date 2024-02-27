@@ -24,6 +24,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
@@ -73,7 +74,6 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
-import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
@@ -229,9 +229,6 @@ public class ExternalController extends ErrorHandlingController {
     GtnService gtnService;
 
     @Autowired
-    UnionService unionService;
-
-    @Autowired
     ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 
     @Autowired
@@ -278,6 +275,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     TimecardController timecardController;
+
+    @Autowired
+    UnionDao unionDao;
 
     @Bean
     public RestTemplate restTemplate() {
@@ -3844,7 +3844,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-            unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, 0);
+            unionComboDtoList = this.unionDao.getUnionLocalComboListByParams(clientId, projectId, locationId, contractType, 0);
             if (unionComboDtoList != null && unionComboDtoList.size() > 0) {
                 unionComboDtoList.stream().forEach(
                         unionComboDto -> {
