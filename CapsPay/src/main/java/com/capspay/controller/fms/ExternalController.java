@@ -24,6 +24,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
@@ -229,7 +230,7 @@ public class ExternalController extends ErrorHandlingController {
     GtnService gtnService;
 
     @Autowired
-    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
 
     @Autowired
     ProjectDao projectdao;
@@ -3887,7 +3888,7 @@ public class ExternalController extends ErrorHandlingController {
             String contractType = inputParams.get("contractType") + "";
             String unionId = inputParams.get("unionId") + "";
             List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
-            timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
+            timecardOccupationComboDto = this.contractUnionScheduleOccupationDao.getJobTitlesByParams(clientId, projectId, unionId, locationId, contractType, 0);
             if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
                 timecardOccupationComboDto.stream().forEach(
                         timecardOccupationComboDto1 -> {
