@@ -11,9 +11,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 286844,
-       -- @P_Batch_Id BIGINT = 1615930,
-       -- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 286934,
+--        @P_Batch_Id BIGINT = 1615946,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -357,18 +357,8 @@ BEGIN
                0 AS isDeductionCalculated,
                0 AS estimatedGross,
                NULL AS contractId,
-               IIF(
-                   TRY_CONVERT(DATE, REPLACE(
-                                                REPLACE(
-                                                           REPLACE(REPLACE(timecardDetailsGridDate, ' ', ''), '-O', '-'),
-                                                           '-U',
-                                                           '-'
-                                                       ),
-                                                'M20',
-                                                ''
-                                            )) IS NOT NULL,
-                   REPLACE(REPLACE(REPLACE(REPLACE(timecardDetailsGridDate, ' ', ''), '-O', '-'), '-U', '-'), 'M20', ''),
-                   NULL) AS gridDate,
+			   IIF(TRY_CONVERT(DATE, REPLACE(REPLACE(REPLACE(REPLACE(timecardDetailsGridDate, ' ', ''), '-O', '-'), '-U', '-'), 'M20', '')) IS NOT NULL, 
+														REPLACE(REPLACE(REPLACE(REPLACE(timecardDetailsGridDate, ' ', ''), '-O', '-'), '-U', '-'), 'M20', ''), NULL) AS gridDate,
                0 AS gridIndex,
                timecardDetailsTimeIn AS timeIn,
                timecardDetailsTimeOut AS [timeOut],
@@ -679,334 +669,68 @@ BEGIN
                        tc.ssn IS NULL
                        OR tc.isMaskSSN = 1
                    );
-				  
 
-        UPDATE tc
-        SET tc.ssn = cl_emp.Ssn,
-            tc.isMaskSSN = 0,
-            tc.employeeId = cl_emp.Employee_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Employee cl_emp
-                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
-                   AND ISNULL(tc.ssn, '') != ''
-                   AND cl_emp.Client_Id = tc.clientId
-        WHERE tc.isMaskSSN = 1
-              AND tc.taxId IS NOT NULL
-              AND ISNULL(tc.taxId, '') != 'N/A'
-              AND
-              (
-                  (
-                      cl_emp.Is_Corp_Ind = 1
-                      AND cl_emp.Eor_Employee_Id IS NULL
-                  )
-                  OR
-                  (
-                      cl_emp.Eor_Employee_Id IS NOT NULL
-                      AND EXISTS
-        (
-            SELECT 1
-            FROM CapsPay.Eo_Eor_Employee emp
-            WHERE emp.Employee_Type_Id = 2
-                  AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                  AND tc.eorId = emp.Eor_Id
-        )
-                  )
-              )
-              AND cl_emp.Is_Deleted = 0
-              AND
-              (
-                  REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.Last_Name,
-                                                                                                                                      cl_emp.First_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  )
-                  OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    REPLACE(
-                                                                                                                               CONCAT(
-                                                                                                                                         cl_emp.First_Name,
-                                                                                                                                         cl_emp.Last_Name
-                                                                                                                                     ),
-                                                                                                                               ',',
-                                                                                                                               ''
-                                                                                                                           ),
-                                                                                                                    ' ',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         '''',
-                                                                                                         ''
-                                                                                                     )
-              );
+	UPDATE tc
+	SET tc.ssn=cl_emp.Ssn, tc.isMaskSSN=0, tc.employeeId=cl_emp.Employee_Id
+	FROM #timecard_details tc
+	JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn, 4)=RIGHT(cl_emp.Ssn, 4)AND ISNULL(tc.ssn, '')!='' AND cl_emp.Client_Id=tc.clientId
+	WHERE tc.isMaskSSN=1 AND tc.taxId IS NOT NULL AND ISNULL(tc.taxId, '')!='N/A' 
+	AND((cl_emp.Is_Corp_Ind=1 AND cl_emp.Eor_Employee_Id IS NULL)
+	OR(cl_emp.Eor_Employee_Id IS NOT NULL AND EXISTS (SELECT 1 
+															FROM CapsPay.Eo_Eor_Employee emp
+	WHERE emp.Employee_Type_Id=2 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id AND tc.eorId=emp.Eor_Id)))AND cl_emp.Is_Deleted=0 
+	AND(REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name, cl_emp.First_Name), ',', ''), ' ', ''), '''', '')
+	OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name, cl_emp.Last_Name), ',', ''), ' ', ''), '''', ''));
+	
+	UPDATE tc
+	SET tc.ssn=cl_emp.Ssn, tc.isMaskSSN=0, tc.employeeId=cl_emp.Employee_Id
+	FROM #timecard_details tc
+	     JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn, 4)=RIGHT(cl_emp.Ssn, 4)
+		 AND cl_emp.Client_Id=tc.clientId AND ISNULL(tc.ssn, '')!=''
+	WHERE tc.isMaskSSN=1 AND(tc.taxId IS NULL OR ISNULL(tc.taxId, '')='N/A')
+	AND((cl_emp.Is_Corp_Ind=0 AND cl_emp.Eor_Employee_Id IS NULL)
+	OR(cl_emp.Eor_Employee_Id IS NOT NULL AND EXISTS (SELECT 1
+	         FROM CapsPay.Eo_Eor_Employee emp
+    WHERE emp.Employee_Type_Id !=2 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id AND tc.eorId=emp.Eor_Id)))AND cl_emp.Is_Deleted=0 
+	AND(REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name, cl_emp.First_Name), ',', ''), ' ', ''), '''', '')
+	OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name, cl_emp.Last_Name), ',', ''), ' ', ''), '''', ''));
 
-        UPDATE tc
-        SET tc.ssn = cl_emp.Ssn,
-            tc.isMaskSSN = 0,
-            tc.employeeId = cl_emp.Employee_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Employee cl_emp
-                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
-                   AND cl_emp.Client_Id = tc.clientId
-                   AND ISNULL(tc.ssn, '') != ''
-        WHERE tc.isMaskSSN = 1
-              AND
-              (
-                  tc.taxId IS NULL
-                  OR ISNULL(tc.taxId, '') = 'N/A'
-              )
-              AND
-              (
-                  (
-                      cl_emp.Is_Corp_Ind = 0
-                      AND cl_emp.Eor_Employee_Id IS NULL
-                  )
-                  OR
-                  (
-                      cl_emp.Eor_Employee_Id IS NOT NULL
-                      AND EXISTS
-        (
-            SELECT 1
-            FROM CapsPay.Eo_Eor_Employee emp
-            WHERE emp.Employee_Type_Id != 2
-                  AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                  AND tc.eorId = emp.Eor_Id
-        )
-                  )
-              )
-              AND cl_emp.Is_Deleted = 0
-              AND
-              (
-                  REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.Last_Name,
-                                                                                                                                      cl_emp.First_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  )
-                  OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    REPLACE(
-                                                                                                                               CONCAT(
-                                                                                                                                         cl_emp.First_Name,
-                                                                                                                                         cl_emp.Last_Name
-                                                                                                                                     ),
-                                                                                                                               ',',
-                                                                                                                               ''
-                                                                                                                           ),
-                                                                                                                    ' ',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         '''',
-                                                                                                         ''
-                                                                                                     )
-              );
+	UPDATE tc
+	SET tc.ssn=cl_emp.SSN, tc.isMaskSSN=0
+	FROM #timecard_details tc
+	JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn, 4)=RIGHT(cl_emp.SSN, 4)
+	WHERE tc.isMaskSSN=1 AND ISNULL(tc.ssn, '')!=''
+	AND REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name, cl_emp.First_Name), ',', ''), ' ', ''), '''', '');
+	
+	UPDATE tc
+	SET tc.ssn=cl_emp.SSN, tc.isMaskSSN=0
+	FROM #timecard_details tc
+	     JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn, 4)=RIGHT(cl_emp.SSN, 4)AND ISNULL(tc.ssn, '')!=''
+	WHERE tc.isMaskSSN=1 AND REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name, cl_emp.Last_Name), ',', ''), ' ', ''), '''', '');
+	
+	
+	UPDATE tc
+	SET tc.ssn=cl_emp.Ssn, tc.isMaskSSN=0, tc.employeeId=cl_emp.Employee_Id
+	FROM #timecard_details tc
+	     JOIN CapsPay.Em_Employee cl_emp ON ISNULL(tc.ssn, '')='' AND cl_emp.Client_Id=tc.clientId
+	WHERE tc.isMaskSSN=1 AND tc.taxId IS NOT NULL AND ISNULL(tc.taxId, '')!='N/A' AND((cl_emp.Is_Corp_Ind=1 AND cl_emp.Eor_Employee_Id IS NULL)OR(cl_emp.Eor_Employee_Id IS NOT NULL 
+	AND EXISTS (SELECT 1
+					FROM CapsPay.Eo_Eor_Employee emp
+	 WHERE emp.Employee_Type_Id=2 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id AND tc.eorId=emp.Eor_Id)))AND cl_emp.Is_Deleted=0 
+	 AND(REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name, cl_emp.First_Name), ',', ''), ' ', ''), '''', '')
+	 OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name, cl_emp.Last_Name), ',', ''), ' ', ''), '''', ''));
 
-        UPDATE tc
-        SET tc.ssn = cl_emp.SSN,
-            tc.isMaskSSN = 0
-        FROM #timecard_details tc
-            JOIN CapsPay.Eo_Eor_Employee_Master cl_emp
-                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.SSN, 4)
-        WHERE tc.isMaskSSN = 1
-              AND ISNULL(tc.ssn, '') != ''
-              AND REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.Last_Name,
-                                                                                                                                      cl_emp.First_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  );
-
-        UPDATE tc
-        SET tc.ssn = cl_emp.SSN,
-            tc.isMaskSSN = 0
-        FROM #timecard_details tc
-            JOIN CapsPay.Eo_Eor_Employee_Master cl_emp
-                ON RIGHT(tc.ssn, 4) = RIGHT(cl_emp.SSN, 4)
-                   AND ISNULL(tc.ssn, '') != ''
-        WHERE tc.isMaskSSN = 1
-              AND REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.First_Name,
-                                                                                                                                      cl_emp.Last_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  );
-
-
-        UPDATE tc
-        SET tc.ssn = cl_emp.Ssn,
-            tc.isMaskSSN = 0,
-            tc.employeeId = cl_emp.Employee_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Employee cl_emp
-                ON ISNULL(tc.ssn, '') = ''
-                   AND cl_emp.Client_Id = tc.clientId
-        WHERE tc.isMaskSSN = 1
-              AND tc.taxId IS NOT NULL
-              AND ISNULL(tc.taxId, '') != 'N/A'
-              AND
-              (
-                  (
-                      cl_emp.Is_Corp_Ind = 1
-                      AND cl_emp.Eor_Employee_Id IS NULL
-                  )
-                  OR
-                  (
-                      cl_emp.Eor_Employee_Id IS NOT NULL
-                      AND EXISTS
-        (
-            SELECT 1
-            FROM CapsPay.Eo_Eor_Employee emp
-            WHERE emp.Employee_Type_Id = 2
-                  AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                  AND tc.eorId = emp.Eor_Id
-        )
-                  )
-              )
-              AND cl_emp.Is_Deleted = 0
-              AND
-              (
-                  REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.Last_Name,
-                                                                                                                                      cl_emp.First_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  )
-                  OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    REPLACE(
-                                                                                                                               CONCAT(
-                                                                                                                                         cl_emp.First_Name,
-                                                                                                                                         cl_emp.Last_Name
-                                                                                                                                     ),
-                                                                                                                               ',',
-                                                                                                                               ''
-                                                                                                                           ),
-                                                                                                                    ' ',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         '''',
-                                                                                                         ''
-                                                                                                     )
-              );
-
-        UPDATE tc
-        SET tc.ssn = cl_emp.Ssn,
-            tc.isMaskSSN = 0,
-            tc.employeeId = cl_emp.Employee_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Employee cl_emp
-                ON cl_emp.Client_Id = tc.clientId
-                   AND ISNULL(tc.ssn, '') = ''
-        WHERE tc.isMaskSSN = 1
-              AND
-              (
-                  tc.taxId IS NULL
-                  OR ISNULL(tc.taxId, '') = 'N/A'
-              )
-              AND
-              (
-                  (
-                      cl_emp.Is_Corp_Ind = 0
-                      AND cl_emp.Eor_Employee_Id IS NULL
-                  )
-                  OR
-                  (
-                      cl_emp.Eor_Employee_Id IS NOT NULL
-                      AND EXISTS
-        (
-            SELECT 1
-            FROM CapsPay.Eo_Eor_Employee emp
-            WHERE emp.Employee_Type_Id != 2
-                  AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                  AND tc.eorId = emp.Eor_Id
-        )
-                  )
-              )
-              AND cl_emp.Is_Deleted = 0
-              AND
-              (
-                  REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                      REPLACE(
-                                                                                                                 REPLACE(
-                                                                                                                            CONCAT(
-                                                                                                                                      cl_emp.Last_Name,
-                                                                                                                                      cl_emp.First_Name
-                                                                                                                                  ),
-                                                                                                                            ',',
-                                                                                                                            ''
-                                                                                                                        ),
-                                                                                                                 ' ',
-                                                                                                                 ''
-                                                                                                             ),
-                                                                                                      '''',
-                                                                                                      ''
-                                                                                                  )
-                  OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '') = REPLACE(
-                                                                                                         REPLACE(
-                                                                                                                    REPLACE(
-                                                                                                                               CONCAT(
-                                                                                                                                         cl_emp.First_Name,
-                                                                                                                                         cl_emp.Last_Name
-                                                                                                                                     ),
-                                                                                                                               ',',
-                                                                                                                               ''
-                                                                                                                           ),
-                                                                                                                    ' ',
-                                                                                                                    ''
-                                                                                                                ),
-                                                                                                         '''',
-                                                                                                         ''
-                                                                                                     )
-              );
+	UPDATE tc
+	SET tc.ssn=cl_emp.Ssn, tc.isMaskSSN=0, tc.employeeId=cl_emp.Employee_Id
+	FROM #timecard_details tc
+	     JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Client_Id=tc.clientId AND ISNULL(tc.ssn, '')=''
+	WHERE tc.isMaskSSN=1 AND(tc.taxId IS NULL OR ISNULL(tc.taxId, '')='N/A')
+	AND((cl_emp.Is_Corp_Ind=0 AND cl_emp.Eor_Employee_Id IS NULL)OR(cl_emp.Eor_Employee_Id IS NOT NULL 
+	AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+	 WHERE emp.Employee_Type_Id !=2 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id AND tc.eorId=emp.Eor_Id)))
+	 AND cl_emp.Is_Deleted=0 
+	 AND(REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name, cl_emp.First_Name), ',', ''), ' ', ''), '''', '')
+	 OR REPLACE(REPLACE(REPLACE(tc.employeeName, ',', ''), ' ', ''), '''', '')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name, cl_emp.Last_Name), ',', ''), ' ', ''), '''', ''));
 
         -------MILITARY TIME LOGIC START---------  
         UPDATE tc
@@ -1613,33 +1337,8 @@ BEGIN
                        OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
                        OR (tc.employeeName = CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
                        OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.First_Name),
-                                                                             TRIM(cl_emp.Last_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.Last_Name),
-                                                                             TRIM(cl_emp.First_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                   )
+					   OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.First_Name), TRIM(cl_emp.Last_Name)), ' ', ''), ',', ''))
+					   OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.Last_Name), TRIM(cl_emp.First_Name)), ' ', ''), ',', '')))
                    AND tc.taxId IS NOT NULL
                    AND ISNULL(tc.taxId, '') != 'N/A'
                    AND
@@ -1688,41 +1387,14 @@ BEGIN
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND ISNULL(tc.ssn, '') != ''
-                   AND
-                   (
-                       (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.First_Name),
-                                                                             TRIM(cl_emp.Last_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.Last_Name),
-                                                                             TRIM(cl_emp.First_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                   )
+				    AND((tc.employeeName=CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.First_Name), TRIM(cl_emp.Last_Name)), ' ', ''), ',', ''))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.Last_Name), TRIM(cl_emp.First_Name)), ' ', ''), ',', '')))
                    AND
                    (
                        tc.taxId IS NULL
@@ -1772,41 +1444,14 @@ BEGIN
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND ISNULL(tc.ssn, '') != ''
-                   AND
-                   (
-                       (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.First_Name),
-                                                                             TRIM(cl_emp.Last_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.Last_Name),
-                                                                             TRIM(cl_emp.First_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                   )
+				    AND((tc.employeeName=CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.First_Name), TRIM(cl_emp.Last_Name)), ' ', ''), ',', ''))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.Last_Name), TRIM(cl_emp.First_Name)), ' ', ''), ',', '')))
                    AND tc.taxId IS NOT NULL
                    AND ISNULL(tc.taxId, '') != 'N/A'
                    AND
@@ -1846,41 +1491,14 @@ BEGIN
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)
                    AND tc.clientId = cl_emp.Client_Id
                    AND ISNULL(tc.ssn, '') != ''
-                   AND
-                   (
-                       (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
-                       OR (tc.employeeName = CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.First_Name),
-                                                                             TRIM(cl_emp.Last_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                       OR (tc.employeeName = REPLACE(
-                                                        REPLACE(
-                                                                   CONCAT(
-                                                                             TRIM(cl_emp.Last_Name),
-                                                                             TRIM(cl_emp.First_Name)
-                                                                         ),
-                                                                   ' ',
-                                                                   ''
-                                                               ),
-                                                        ',',
-                                                        ''
-                                                    )
-                          )
-                   )
+				    AND((tc.employeeName=CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ' ', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ',', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ',', cl_emp.First_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.First_Name, ', ', cl_emp.Last_Name))
+					 OR(tc.employeeName=CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.First_Name), TRIM(cl_emp.Last_Name)), ' ', ''), ',', ''))
+					 OR(tc.employeeName=REPLACE(REPLACE(CONCAT(TRIM(cl_emp.Last_Name), TRIM(cl_emp.First_Name)), ' ', ''), ',', '')))
                    AND
                    (
                        tc.taxId IS NULL
@@ -2066,15 +1684,6 @@ BEGIN
               AND tc.unionLocalId = def.unionLocalId
               AND tc.dayContractUnionScheduleOccupationId IS NULL;
 
-			  	UPDATE tc
-        SET tc.dayContractUnionScheduleOccupationId = def.Schedule_Occupation_Id
-        FROM #timecard_details tc
-            JOIN #defaultUnionsfordaylevel def
-                ON tc.unionId = def.unionId
-                   AND def.timecardDetailsprojectLocationId = tc.timecardDetailsprojectLocationId
-                   AND def.timecardTrackingId = tc.timecardTrackingId
-        WHERE tc.dayContractUnionScheduleOccupationId IS NULL;
-
 		
 		UPDATE tc
         SET tc.dayContractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
@@ -2101,7 +1710,7 @@ BEGIN
                    AND def.timecardTrackingId = tc.timecardTrackingId
         WHERE tc.dayScheduleId IS  NULL;
 
-		
+
 		UPDATE tc
         SET tc.dayContractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
             tc.dayJobTitle = schedocc.Description
@@ -2347,6 +1956,15 @@ BEGIN
                   OR tc.dayOccupationCode = Hso.Description
               )
               AND tc.dayContractUnionScheduleOccupationId IS NULL;
+
+              
+			       UPDATE tc
+        SET tc.dayOccupationId = occ.Occupation_Id
+        FROM #timecard_details tc
+             JOIN CapsPay.Em_Occupation occ
+                --ON tc.projectEmployeeId = occ.Project_Employee_Id
+                   on tc.dayContractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
+                   AND occ.Is_Deleted = 0;
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = Hso.Schedule_Occupation_Id,
@@ -3375,6 +2993,40 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         GROUP BY timecardHeaderId,eorEmployeeId;		
 
         DROP TABLE IF EXISTS #earnings;
+		CREATE TABLE #earnings
+		  (
+            id INT IDENTITY(1, 1),
+			timecardExpenseId BIGINT,
+			expenseDate DATE NULL,
+            expenseAcct VARCHAR(20) NULL,
+            expenseId INT NULL,
+            expenseName VARCHAR(200) NULL,
+            expenseRate DECIMAL(32, 6) NULL,
+			projectLocationID INT,
+			locationId INT,
+			eorEmployeeId BIGINT,
+            timecardHeaderId BIGINT,
+			expenseTrackingId VARCHAR(200) NULL,
+			expenseQuantity DECIMAL(32, 6) NULL,
+			isdeleted BIT  NULL
+                DEFAULT ((0))
+        )
+		INSERT INTO #earnings
+		(
+		    timecardExpenseId,
+		    expenseDate,
+		    expenseAcct,
+		    expenseId,
+		    expenseName,
+		    expenseRate,
+		    projectLocationID,
+		    locationId,
+		    eorEmployeeId,
+		    timecardHeaderId,
+		    expenseTrackingId,
+		    expenseQuantity,
+		    isdeleted
+		)
         SELECT DISTINCT
                tce.timecardExpenseId,
                tce.expenseDate AS expenseDate,
@@ -3389,7 +3041,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
 			   tce.isdeleted
-        INTO #earnings
         FROM #maxdatebytc mtc
             JOIN #timecard_expenses_details tce
                 ON  mtc.eorEmployeeId =tce.eorEmployeeId
@@ -3545,24 +3196,32 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             WHERE a.timecardExpenseId IS NOT NULL
                   AND tce.Is_Deleted = 0;
 
-            DROP TABLE IF EXISTS #multiple_expenses
-			SELECT DISTINCT tce.Timecard_Expense_Id AS timecardExpenseId, e.timecardHeaderId 
-			INTO #multiple_expenses
+            DROP TABLE IF EXISTS #multiple_expenses;
+			CREATE TABLE #multiple_expenses
+			(
+			    id INT IDENTITY(1, 1),
+			    timecardExpendeId BIGINT,
+			    timecardHeaderId BIGINT
+			);
+			INSERT INTO #multiple_expenses
+			(
+			    timecardExpendeId,
+			    timecardHeaderId
+			)
+			SELECT DISTINCT
+			       tce.Timecard_Expense_Id AS timecardExpendeId,
+			       tce.Timecard_Header_Id
 			FROM #earnings e
-				JOIN CapsPay.Tc_Expense tce
+			JOIN CapsPay.Tc_Expense tce
 			ON e.timecardHeaderId = tce.Timecard_Header_Id
-			AND e.expenseDate = tce.Expense_Date
-			AND	e.expenseId = tce.Expense_Definition_Id
-			WHERE tce.Is_Deleted = 0
+			WHERE tce.Is_Deleted = 0;
 
-			--UPDATE e
-			--SET e.timecardExpenseId = tce.Timecard_Expense_Id
-			--FROM #earnings e
-			--	JOIN CapsPay.Tc_Expense tce
-			--ON e.timecardHeaderId = tce.Timecard_Header_Id
-			--AND e.expenseDate = tce.Expense_Date
-			--AND	e.expenseId = tce.Expense_Definition_Id
-			--WHERE tce.Is_Deleted = 0
+			UPDATE e
+			SET timecardExpenseId = me.timecardExpendeId
+			FROM #multiple_expenses me
+			JOIN #earnings e
+			ON e.timecardHeaderId = me.timecardHeaderId AND e.id = me.id
+
             COMMIT TRANSACTION expenses;
         END TRY
         BEGIN CATCH
@@ -3666,7 +3325,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ROLLBACK TRANSACTION worklistcheckbox;
             THROW;
         END CATCH;
-
         DROP TABLE IF EXISTS #tmp_final_result;
         CREATE TABLE #tmp_final_result
         (
@@ -4016,16 +3674,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseId,
                tce.expenseName,
                tce.expenseRate,
-			   me.timecardExpenseId,
+			   tce.timecardExpenseId,
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
 			   final.expenseProjectLocationId
-        FROM #earnings tce
+         FROM #earnings tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
-			  AND final.eorEmployeeId = tce.eorEmployeeId
-			  JOIN #multiple_expenses me
-			  ON me.timecardHeaderId = tce.timecardHeaderId
+			  AND final.eorEmployeeId = tce.eorEmployeeId;
 
 
 							SELECT DISTINCT
@@ -4112,7 +3768,6 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
-			
 END;
 		
 GO
