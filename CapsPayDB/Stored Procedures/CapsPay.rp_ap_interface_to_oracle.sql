@@ -35,6 +35,8 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
 	  /*
+
+	  1001158497, 
 	  select ps.pay_date, ps.pay_sheet_id, ded.ps_deduction_id
 	  from 
 	  capspay.ps_pay_sheet ps 
@@ -46,20 +48,25 @@ AS
 	  on ded.eor_employee_minor_trust_fund_id = mtd.eor_employee_minor_trust_fund_id
 select * from capspay.aa_eor
 update capspay.aa_eor set addr_line_2 = '' where eor_id=2
+
+select * from capspay.pr_invoice where invoice_num = 1500129225
+select * from capspay.pr_invoice_group where invoice_group_id = 1076762
+select * from capspay.pa_batch where invoice_id = 1075486
+
 DECLARE @RC int
 DECLARE @P_Office_Id_From int
 DECLARE @P_Client_Name_From varchar(100)
 DECLARE @P_Client_Name_To varchar(100)
 DECLARE @P_Proj_Name_From varchar(100)
 DECLARE @P_Proj_Name_To varchar(100)
-DECLARE @P_Invoice_Group_Id_From int=934372
-DECLARE @P_Invoice_Group_Id_To int=934372
-DECLARE @P_Invoice_Number_From bigint
-DECLARE @P_Invoice_Number_To bigint
+DECLARE @P_Invoice_Group_Id_From int
+DECLARE @P_Invoice_Group_Id_To int
+DECLARE @P_Invoice_Number_From bigint = 1500129225
+DECLARE @P_Invoice_Number_To bigint = 1500129225
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date
-DECLARE @P_Invoice_Date_To date
+DECLARE @P_Invoice_Date_From date='2023-06-28'
+DECLARE @P_Invoice_Date_To date='2023-06-28'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -1785,6 +1792,12 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
 	  FROM CapsPay.Pr_Invoice_Group
 	  JOIN #rp_invoice
 	  ON Pr_Invoice_Group.invoice_group_id = #rp_invoice.invoice_group_id;
+
+	  --#17972: delete the extra unneeded garnishment deduction record from AP for adjustment
+	  DELETE A 
+	  FROM #rp_invoice A
+	  inner join CapsPay.Pa_Batch B on B.Batch_Id = A.batch
+	  WHERE B.Batch_Type = 'Adjustment' and A.Pay_Code_Type = 'DED' and A.Pay_Code = 'OSETGARN2' and A.vendor_no = 'OSETGARN2'
 
       SELECT accountmate_db,
              invoice_num AS [INVOICE#],
