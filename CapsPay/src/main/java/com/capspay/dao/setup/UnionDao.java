@@ -21,4 +21,7 @@ public interface UnionDao {
 	Integer checkUnionIsInUseOrNot(Integer unionLocalId);
 	
 	List<UnionComboDto> getUnionLocalComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules);
+
+	List<UnionComboDto> getUnionLocalComboListByParams(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules);
+
 }

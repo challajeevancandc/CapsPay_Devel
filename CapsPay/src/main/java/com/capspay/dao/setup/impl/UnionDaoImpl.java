@@ -98,4 +98,17 @@ public class UnionDaoImpl implements UnionDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	@Override
+	public List<UnionComboDto> getUnionLocalComboListByParams(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules) {
+		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("projectId", projectId);
+		parameterMap.put("locationId", locationId);
+		parameterMap.put("contractType", contractType);
+		parameterMap.put("isHRCSchedules", isHRCSchedules);
+		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByParams", parameterMap);
+		return unionLocalComboList;
+	}
 }
