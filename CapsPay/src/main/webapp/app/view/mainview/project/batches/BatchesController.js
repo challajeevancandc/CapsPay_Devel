@@ -357,7 +357,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-			me.lookupReference('infoField').hide();
 		}
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
