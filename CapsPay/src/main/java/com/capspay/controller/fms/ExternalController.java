@@ -6619,4 +6619,21 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void deleteReport(@RequestParam String reportName) throws Exception {
+                try {
+                    File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName+ ".pdf");
+                    if(resultFile.exists()){
+                        resultFile.delete();
+                        commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: "+resultFile,null);
+                    } else{
+                        commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : "+resultFile,null);
+                    }
+
+                }
+              catch (Exception e) {
+                         commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+                 }
+    }
 }
