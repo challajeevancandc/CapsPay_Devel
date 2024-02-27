@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isNotesBtn : false,
 	isClearFilterBtn : false,
 	isDownloadTemplateBtn : false,
+	isShowEffectiveOnly : false,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
@@ -250,6 +251,14 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Download Template',
 				hidden : !isPermitable,
 				handler : 'onDownloadTemplateBtnClick'
+			});
+		}
+		if (me.isShowEffectiveOnly) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Show Effective Only',
+				hidden : !isPermitable,
+				handler : 'onShowEffectiveOnly'
 			});
 		}
 		me.dockedItems = [{
