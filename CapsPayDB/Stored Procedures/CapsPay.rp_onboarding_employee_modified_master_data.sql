@@ -143,7 +143,9 @@ BEGIN
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
-                ISNULL(cemppay.Bank_Name, hemppay.Bank_Name) AS CurrentfieldValue,
+                ISNULL(CONCAT(UPPER(LEFT(cemppay.Bank_Name,1)),
+LOWER(RIGHT(cemppay.Bank_Name,LEN(cemppay.Bank_Name)-1))), CONCAT(UPPER(LEFT(hemppay.Bank_Name,1)),
+LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1)))) AS CurrentfieldValue,
                 '' AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -166,7 +168,8 @@ BEGIN
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                hemppay.Bank_Name AS PreviousfieldValue
+                CONCAT(UPPER(LEFT(hemppay.Bank_Name,1)),
+LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -275,7 +278,7 @@ BEGIN
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
-                IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','CHECKING') AS CurrentfieldValue,
+                IIF(ISNULL(cemppay.Acct_Type, hemppay.Acct_Type)='S' ,'Savings','Checking') AS CurrentfieldValue,
                '' AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
@@ -298,7 +301,7 @@ BEGIN
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-               IIF( hemppay.Acct_Type='S','Savings',IIF( hemppay.Acct_Type='C','CHECKING','')) AS PreviousfieldValue
+               IIF( hemppay.Acct_Type='S','Savings',IIF( hemppay.Acct_Type='C','Checking','')) AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -456,7 +459,8 @@ BEGIN
 		PreviousfieldValue AS previousfieldValue
 		FROM #modifications_DDform
 		ORDER BY lastName,
-		firstName,modifiedFieldName
+		firstName,modifiedFieldName,
+		previousfieldValue
 		END;
 		ELSE IF (@P_OutPut=2)
         BEGIN
