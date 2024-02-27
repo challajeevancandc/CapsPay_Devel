@@ -474,11 +474,14 @@ BEGIN
             FROM #emp_list emp
             WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0 AND emp.isUpdate=1
         ) a;
-
-		SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
+		DROP TABLE IF EXISTS #totalOnboardedEmployees
+		SELECT DISTINCT ssn, lastName,firstName
+		INTO #totalOnboardedEmployees
         FROM #emp_list
 		WHERE fileType IN ('I9','W4');
 
+		SELECT @totalOnboardedEmployees = COUNT(*)
+        FROM #totalOnboardedEmployees
 
         SELECT DISTINCT @totalOnboardedEmployees AS totalOnboardedEmployees,
                ISNULL(@newEmployee,0) AS newEmployee,
@@ -894,10 +897,14 @@ BEGIN
 			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
 			   );
 
-
-        SELECT @totalw9Employees = COUNT(DISTINCT ssn)
+		DROP TABLE IF EXISTS #totalw9Employees;
+	    SELECT DISTINCT ssn,lastName,firstName
+		INTO #totalw9Employees
         FROM #emp_list
 		WHERE fileType IN ('W9');
+
+        SELECT @totalw9Employees = COUNT(*)
+        FROM #totalw9Employees;
 
         SELECT @w9newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
@@ -932,6 +939,8 @@ BEGIN
     DROP TABLE IF EXISTS #emp_list;
     DROP TABLE IF EXISTS #pdfPageNumber;
 	DROP TABLE IF EXISTS #pdfPageNumberForDD;
+	DROP TABLE IF EXISTS #totalw9Employees;
+	DROP TABLE IF EXISTS #totalOnboardedEmployees
 	
 END;
 GO
