@@ -6623,6 +6623,7 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
     public void deleteReport(@RequestParam String reportName) throws Exception {
                 try {
+                    String methodName="deleteReport";
                     File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName+ ".pdf");
                     if(resultFile.exists()){
                         resultFile.delete();
