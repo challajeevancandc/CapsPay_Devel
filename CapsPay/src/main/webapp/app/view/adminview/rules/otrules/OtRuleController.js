@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
 			me.nextMultiplier = 8; // Reset it to 8
+
 			// Load effective dated rows combo store
 			var otRuleEffectiveDateComboStore = me.getStore('otRuleEffectiveDateComboList');
 			otRuleEffectiveDateComboStore.getProxy().setExtraParams({
@@ -92,10 +93,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						// load ot rule header detail
 						me.fetchOtRuleHeaderDetail(selectedRecord.get('otRuleId'), null);
 					}
-
 				}
 			});
-
 		}
 	},
 
@@ -120,6 +119,17 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				if (operation._response.responseText != "" && operation._response.responseText != undefined) {
 					// ot rule header data
 					var otRuleHeaderData = records[0];
+					if (otRuleHeaderData.get('splitWeeklyOt') == 1) {
+						me.lookupReference('r2Multiplier').hide();
+						me.lookupReference('r3Multiplier').hide();
+						me.lookupReference('r2MultiplierDup').show();
+						me.lookupReference('r3MultiplierDup').show();
+					} else {
+						me.lookupReference('r2Multiplier').show();
+						me.lookupReference('r3Multiplier').show();
+						me.lookupReference('r2MultiplierDup').hide();
+						me.lookupReference('r3MultiplierDup').hide();
+					}
 					var effectiveDate = new Date();
 					if (otRuleHeaderData.get('effectiveDate')) {
 						effectiveDate = otRuleHeaderData.get('effectiveDate');
@@ -151,8 +161,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					if (otRuleDetailModel.get('otRuleMultiplierDetailList') && otRuleDetailModel.get('otRuleMultiplierDetailList').length > 0) {
 						otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
 							if (rec.ruleSortIndex >= 2) {
-								var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';
-								var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+								if (otRuleHeaderData.get('splitWeeklyOt') == 1 && rec.ruleSortIndex <= 3) {
+									var multiplierFieldId = 'r' + rec.ruleSortIndex + 'MultiplierDup';
+									var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+								} else {
+									var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';
+									var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+								}
 								if (rMultiplier)
 									rMultiplier.setValue(rec.ruleMultiplier);
 							}
@@ -164,7 +179,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						me.lookupReference('dayCode5Form').reset();
 						me.lookupReference('dayCode6Form').reset();
 						me.lookupReference('dayCode7Form').reset();
-						me.lookupReference('dayCodeHForm').reset();
+						me.splitWeeklyOtsplitWeeklyOt('dayCodeHForm').reset();
 					}
 
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++ ) {
@@ -400,8 +415,14 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				for (var m = 0; m < multiplierList.length; m++ ) {
 					var multiplierObj = multiplierList[m].data ? multiplierList[m].data : multiplierList[m];
 					var idx = m + 1;
-					var rMultiplierId = 'r' + idx + 'Multiplier';
-					var rMultiplier = otMultiplierDetailForm.findField(rMultiplierId);
+					if (me.lookupReference('splitWeeklyOt').getValue() && idx > 1 && idx <= 3) {
+						var rMultiplierId = 'r' + idx + 'MultiplierDup';
+						var rMultiplier = otMultiplierDetailForm.findField(rMultiplierId);
+					} else {
+						var rMultiplierId = 'r' + idx + 'Multiplier';
+						var rMultiplier = otMultiplierDetailForm.findField(rMultiplierId);
+					}
+
 
 					var rHoursId = 'r' + idx + 'Hours';
 					var rHours = dayCodeForm.getForm().findField(rHoursId);
@@ -533,6 +554,21 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		}
 
 		return true;
-	}
+	},
 
+	isSplitWeeklyOtChanged : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+
+		if (newValue) {
+			me.lookupReference('r2Multiplier').hide();
+			me.lookupReference('r3Multiplier').hide();
+			me.lookupReference('r2MultiplierDup').show();
+			me.lookupReference('r3MultiplierDup').show();
+		} else {
+			me.lookupReference('r2Multiplier').show();
+			me.lookupReference('r3Multiplier').show();
+			me.lookupReference('r2MultiplierDup').hide();
+			me.lookupReference('r3MultiplierDup').hide();
+		}
+	}
 });
