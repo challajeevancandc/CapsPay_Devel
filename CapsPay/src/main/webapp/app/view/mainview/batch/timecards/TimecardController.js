@@ -2011,11 +2011,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open"  ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus =="Completed-ING")
 						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC' || selectedRecord.get('timecardType') == '7DSAG' || selectedRecord.get('timecardType') == 'VENUE' || selectedRecord.get('timecardType') == 'CREW' || selectedRecord.get('timecardType') == 'CREW2')) {
-					me.lookupReference('cloneTimecardBtn').show();
-					me.lookupReference('cloneTimecardBtn').setDisabled(false);
+					me.lookupReference('cloneTimecardBtn').enable();
 				} else {
-					me.lookupReference('cloneTimecardBtn').hide();
-					me.lookupReference('cloneTimecardBtn').setDisabled(true);
+					me.lookupReference('cloneTimecardBtn').disable();
 				}
 			}
 		        if(Helper.isClientUser() && (batchStatus == "Open" )){
@@ -3200,11 +3198,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbEorEmployeeBtn').show();
 			}
 		}
-		if (hasRWPriv && batchInformation.get('batchType').toUpperCase() == 'EXTRAS') {
-			me.lookupReference('cloneTimecardBtn').show();
-		} else {
-			me.lookupReference('cloneTimecardBtn').hide();
-		}
+		me.lookupReference('cloneTimecardBtn').disable();
 		me.lookupReference('tbEmployeeBtn').hide();
 		me.lookupReference('tbEorEmployeeBtn').hide();
 		me.lookupReference('tbMatchBtn').hide();
@@ -3335,7 +3329,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (!Permission.isUserAuthorized("PcWorkBatch", null)) {
 			me.lookupReference('newTimecardBtn').hide();
 			me.lookupReference('newHourcardBtn').hide();
-			me.lookupReference('cloneTimecardBtn').hide();
+			me.lookupReference('cloneTimecardBtn').disable();
 			me.lookupReference('editTimecardBtn').hide();
 			me.lookupReference('deleteTimecardBtn').hide();
 			me.lookupReference('notesBtn').hide();
@@ -3422,7 +3416,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Helper.isAccrualPayoutBatch(batchType)) {
 				me.lookupReference('newTimecardBtn').hide();
 				me.lookupReference('newHourcardBtn').hide();
-				me.lookupReference('cloneTimecardBtn').hide();
+				me.lookupReference('cloneTimecardBtn').disable();
 				me.lookupReference('moveCardsBtn').hide();
 				me.lookupReference('changeLocationBtn').hide();
 				me.lookupReference('tbSaveBtn').hide();
@@ -3436,7 +3430,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (batchType == 'Reissue-Checks') {
 				me.lookupReference('newTimecardBtn').disable();
 				me.lookupReference('newHourcardBtn').disable();
-				me.lookupReference('cloneTimecardBtn').hide();
+				me.lookupReference('cloneTimecardBtn').disable();
 				me.lookupReference('tbComputeBatchBtn').disable();
 				me.lookupReference('tbMatchBtn').disable();
 				me.lookupReference('changeLocationBtn').disable();
