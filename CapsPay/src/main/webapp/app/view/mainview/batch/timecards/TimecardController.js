@@ -1523,7 +1523,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				return;
 			}
 		}
-		Ext.Msg.alert('Info', 'File upload is initiated');
+		//Ext.Msg.alert('Info', 'File upload is initiated');
 		if (me.checkBatchSelectedOrNot()) {
 			var msg = "";
 			var process = "submit";
@@ -1533,7 +1533,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Ext.create('Ext.window.Window', {
 						title: 'Submit batch to CAPS',
 						width: 400,
-						height: 180,
+						height: 160,
 						layout: 'vbox',
 						bodyPadding: 15,
 						items: [{
