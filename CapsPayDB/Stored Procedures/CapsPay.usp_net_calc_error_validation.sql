@@ -380,6 +380,7 @@ IF ISNULL(@P_User_Id,0)=0
     SELECT DISTINCT
            #tmp_scr_keys_ps.pay_sheet_id,
             ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_negative,
+			payment.Ps_Payment_Id,
            CASE
                WHEN payment.Payment_Type = 'C' THEN
                    ISNULL(payment.Amount, 0)
