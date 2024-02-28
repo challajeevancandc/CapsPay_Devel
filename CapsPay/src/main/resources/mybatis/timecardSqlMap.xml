@@ -912,14 +912,14 @@
 	</select>
 
 	<select id="getProjectLocationUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
-		SELECT pl.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pl.Project_location_id AS payrollId, proj.Tenant_ID AS externalReferenceId, pl.Updated_By as payrollUserId
+		SELECT pl.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pl.Project_location_id AS payrollId, proj.Tenant_ID AS externalReferenceId
 		FROM CapsPay.Cl_Project_Location pl
 				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pl.Project_Id AND proj.Is_Deleted=0
 		WHERE pl.Project_location_id=#{prLocationId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 
 	<select id="getProjectUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
-		SELECT proj.Project_Id AS payrollId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId, proj.Tenant_ID AS externalReferenceId, proj.Updated_By as payrollUserId
+		SELECT proj.Project_Id AS payrollId,proj.proj_name AS projectName, proj.Tenant_ID AS externalReferenceId
 		FROM CapsPay.Cl_Project proj
 		WHERE proj.Project_Id=#{project_id} AND proj.Tenant_ID IS NOT NULL
 	</select>
