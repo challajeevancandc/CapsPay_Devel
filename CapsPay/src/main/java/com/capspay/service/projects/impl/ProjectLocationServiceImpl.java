@@ -263,6 +263,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						Map<String, Object> input = new HashMap<String, Object>();
 						input.put("Project_location_id", projectLocation.getProjectLocationId());
 						input.put("action", save==1? projectLocation.getDeleted()==1 ? "Delete":"Update":"Add");
+						input.put("userId", projectLocation.getUpdateUser());
 						payrollInputDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 

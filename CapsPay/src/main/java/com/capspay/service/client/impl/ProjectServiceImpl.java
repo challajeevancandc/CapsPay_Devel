@@ -339,6 +339,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							Map<String, Object> input = new HashMap<String, Object>();
 							input.put("project_id", project.getProjectId());
 							input.put("action", "Add");
+							input.put("userId", project.getUpdateUser());
 							payrollInputDao.payrollModificationsNotifier(input);
 
 						} catch (Exception e) {
@@ -430,6 +431,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 								Map<String, Object> input = new HashMap<String, Object>();
 								input.put("project_id", project.getProjectId());
 								input.put("action", project.getDeleted()==1 ? "Delete" : "Update");
+								input.put("userId", project.getUpdateUser());
 								payrollInputDao.payrollModificationsNotifier(input);
 
 							} catch (Exception e) {

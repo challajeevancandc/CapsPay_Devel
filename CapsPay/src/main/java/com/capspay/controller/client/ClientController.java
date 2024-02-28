@@ -2,13 +2,12 @@ package com.capspay.controller.client;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,6 +51,8 @@ public class ClientController extends ErrorHandlingController {
 	
 	@Autowired
 	Environment environment;
+	@Autowired
+	PayrollInputDao payrollInputDao;
 
 	/**
 	 * To get the Clients combo list for Clients page (admin's client section)
@@ -93,7 +94,7 @@ public class ClientController extends ErrorHandlingController {
 		clientDto = encodeClass(ClientDto.class, clientDto);
 		ClientDto studioClientDto = null;
 		int updateCount;
-		
+		String action="";
 		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1 && clientDto.getClientId()==8289){
 			throw new Exception("All external app service accounts are linked to this client, so this client deletion is not allowed");
 		}
@@ -112,6 +113,9 @@ public class ClientController extends ErrorHandlingController {
 		Integer isNewClient = 0;
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
+			action="Add";
+		}else{
+			action="Update";
 		}
 
 		if(environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
@@ -136,6 +140,19 @@ public class ClientController extends ErrorHandlingController {
 			updateCount=clientService.updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 0);
 			clientDto.setUpdateCount(updateCount);
 		}*/
+		if (clientDto.getDeleted() == 1) {
+			action="Delete";
+		}
+		if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("client_id", clientDto.getClientId());
+				input.put("action", action);
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+
+			}
+		}
 
 		return clientDto;
 	}
