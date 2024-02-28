@@ -267,12 +267,15 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception {
 		logger.info("TimecardController -> updateBatch");
+		TimecardDto timecardDto= null;
 		try {
 			batchStatus = escapeHtml(batchStatus);
 			action = escapeHtml(action);
 			text = escapeHtml(text);
 			List<Long> batchIdList =  new ArrayList<Long>();
 			batchIdList.add(batchId);
+			timecardDto = new TimecardDto();
+			timecardDto = timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
 				input.put("batchId",batchId);
@@ -281,7 +284,7 @@ public class TimecardController extends ErrorHandlingController {
 			}catch(Exception patRollException) {
 				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
 			}
-			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
+			return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -781,15 +784,19 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
-		try {
-			Map<String,Object> input =new HashMap<String,Object>();
-			input.put("batchId",batchId);
-			input.put("action","Update");
-			payrollInputDao.payrollModificationsNotifier(input);
-		}catch(Exception patRollException) {
-			logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
+		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+		errorList = timecardService.approveBatch(batchId, userId);
+		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("batchId", batchId);
+				input.put("action", "Update");
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception patRollException) {
+				logger.error("PayrollNotifications Exception in Class : " + patRollException.getStackTrace()[1].getClassName() + " and Method : " + patRollException.getStackTrace()[1].getMethodName() + " : " + patRollException.getMessage());
+			}
 		}
-		return timecardService.approveBatch(batchId, userId);
+		return errorList;
 	}
 	
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
