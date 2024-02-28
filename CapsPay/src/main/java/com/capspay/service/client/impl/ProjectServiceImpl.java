@@ -341,7 +341,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							Map<String, Object> input = new HashMap<String, Object>();
 							input.put("project_id", project.getProjectId());
 							input.put("action", "Add");
-							input.put("userId", project.getUpdateUser());
 							payrollInputDao.payrollModificationsNotifier(input);
 
 						} catch (Exception e) {
@@ -384,9 +383,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							userRoles.setUpdateCount(0);
 							userRoles.setUpdateUser(projectDto.getUpdateUser());
 							userRolesMappingList.add(userRoles);
-	
+
 							securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-	
+
 							userService.saveOrUpdateUserRoles(securityUserDto);
 							projectDto.setProjectUserId(securityUserDto.getUserId());
 						}
@@ -423,7 +422,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList()) && ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
 							BeanUtils.copyProperties(projectDto, project,"contactEmail","contactName","contactPhone");
 							}else {
-							BeanUtils.copyProperties(projectDto, project);								
+							BeanUtils.copyProperties(projectDto, project);
 							}
 
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
@@ -460,7 +459,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 								Map<String, Object> input = new HashMap<String, Object>();
 								input.put("project_id", project.getProjectId());
 								input.put("action", project.getDeleted()==1 ? "Delete" : "Update");
-								input.put("userId", project.getUpdateUser());
 								payrollInputDao.payrollModificationsNotifier(input);
 
 							} catch (Exception e) {
@@ -1250,6 +1248,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		for (SecurityUserDto projectUser : projectCoordinatorList) {
 			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+			String userId= null;
 			Integer securityUserId = null;
 			Integer updateCount = 0;
 			Boolean isReactivate = false;
@@ -1264,6 +1263,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 				securityUserId = user.get(0).getSecurityUserId();
 				updateCount = user.get(0).getUpdateCount();
+				userId = user.get(0).getUserId();
 				if (user.get(0).getIsActive() == 0 && projectUser.getIsActive() == 1) {
 					isReactivate = true;
 				}
@@ -1295,7 +1295,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						}
 						prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
 						securityUserDto.setSecurityUserId(securityUserId);
-						securityUserDto.setUserId(prefix + projectUser.getProjectId());
+						if("".equals(CommonUtil.nullCheck(userId))){
+							securityUserDto.setUserId(prefix + projectUser.getProjectId());
+						}else{
+							securityUserDto.setUserId(userId);
+						}
 						securityUserDto.setLastName(projectUser.getLastName());
 						securityUserDto.setFirstName(projectUser.getFirstName());
 						securityUserDto.setEmail(projectUser.getEmail());
@@ -1327,13 +1331,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							responseVo.setIsSuccess(1);
 							responseVo.setMessage(securityUserDto.getUpdateCount() > 0 ? isReactivate ? "Project Coordinator Reactivated successfully" :"Project Coordinator Updated successfully" : "Project Coordinator Added successfully");
 							responseVo.setEmail(securityUserDto.getEmail());
+							if (!isReactivate && !(CommonUtil.nullCheck(securityUserDto.getUpdateCount())>0)) {
+								projectUserCount += 1;
+							}
 						} else if (securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty()) {
 							responseVo.setIsSuccess(0);
 							responseVo.setMessage(securityUserDto.getMessage());
 							responseVo.setEmail(securityUserDto.getEmail());
 						}
 						responseListVo.add(responseVo);
-						projectUserCount += 1;
 					} else {
 						throw new Exception(projectCoordinatorValidations);
 					}
@@ -1358,6 +1364,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							responseVo.setEmail(user2.getEmail());
 							responseListVo.add(responseVo);
 						}
+					}else{
+						responseVo.setIsSuccess(0);
+						responseVo.setMessage("No Active Project Coordinator found");
+						responseVo.setEmail(projectUser.getEmail());
+						responseListVo.add(responseVo);
 					}
 				}
 			} catch (Exception e) {
@@ -1365,7 +1376,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				responseVo.setMessage(e.getMessage());
 				responseVo.setEmail(projectUser.getEmail());
 				responseListVo.add(responseVo);
-				projectUserCount += 1;
 			}
 		}
 		return responseListVo;
