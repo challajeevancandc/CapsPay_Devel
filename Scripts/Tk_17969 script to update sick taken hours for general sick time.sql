@@ -1,5 +1,6 @@
 UPDATE sp
-SET sp.Total_Sick_Time_Taken = 8.00
+SET sp.Total_Sick_Time_Taken = 8.00,
+sp.Last_Run_Date=GETDATE()
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE sp.Client_Id = 16133
       AND sp.Eor_Employee_Id = 1959513
@@ -8,7 +9,8 @@ WHERE sp.Client_Id = 16133
 
 
 UPDATE sp
-SET sp.Total_Sick_Time_Taken = 16.00
+SET sp.Total_Sick_Time_Taken = 16.00,
+sp.Last_Run_Date=GETDATE()
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE sp.Client_Id = 16133
       AND sp.Eor_Employee_Id = 1959517
@@ -16,7 +18,8 @@ WHERE sp.Client_Id = 16133
 
 
 UPDATE sp
-SET sp.Total_Sick_Time_Taken = 0.50
+SET sp.Total_Sick_Time_Taken = 0.50,
+sp.Last_Run_Date=GETDATE()
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE sp.Client_Id = 16133
       AND sp.Eor_Employee_Id = 1959520
@@ -24,7 +27,8 @@ WHERE sp.Client_Id = 16133
 
 
 UPDATE sp
-SET sp.Total_Sick_Time_Taken = 16.00
+SET sp.Total_Sick_Time_Taken = 16.00,
+sp.Last_Run_Date=GETDATE()
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE sp.Client_Id = 16133
       AND sp.Eor_Employee_Id = 1959530

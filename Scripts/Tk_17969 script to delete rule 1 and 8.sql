@@ -1,8 +1,11 @@
 UPDATE sp
-SET sp.is_deleted = 1
+SET sp.is_deleted = 1,
+    sp.Last_Run_Date = GETDATE()
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE sp.Client_Id = 16133
       AND sp.rule_id != 47;
+
+
 
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
