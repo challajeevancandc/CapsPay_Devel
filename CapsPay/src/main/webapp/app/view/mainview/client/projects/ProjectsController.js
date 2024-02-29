@@ -287,6 +287,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				return;
 			}
 		}
+		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
+		formFieldValues.source = me.lookupReference('source').getValue();
 				
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record

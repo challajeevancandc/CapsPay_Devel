@@ -216,6 +216,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'minAmtDaily'
+		}, {
+			text : 'Max Units Weekly',
+			minWidth : 80,
+			width : 90,
+			hidden : true,
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
+			// flex : 1,
+			dataIndex : 'maxUnitsPerWeek'
 		}],
 		bind : {
 			store : '{fringeRuleLinesList}'

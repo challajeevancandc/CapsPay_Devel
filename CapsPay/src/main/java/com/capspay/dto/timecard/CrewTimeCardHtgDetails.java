@@ -196,7 +196,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
 
 	private Map<String, HtgOtRule> otRuleByCd = new HashMap<String, HtgOtRule>();
-	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 
 	// OT details
 	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
@@ -1273,10 +1272,4 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
 
-	public List<HireLocationComboDto> getHireLocationList() {
-		return hireLocationList;
-	}
-	public void setHireLocationList(List<HireLocationComboDto> hireLocationList) {
-		this.hireLocationList = hireLocationList;
-	}
 }

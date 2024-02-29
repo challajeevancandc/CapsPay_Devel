@@ -644,28 +644,30 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("pIsGTN", "false");
 		if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 			parameters.put("pReportId", "1");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 			parameters.put("pReportId","2");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
 			parameters.put("pReportId","3");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 			parameters.put("pReportId","4");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 			parameters.put("pReportId","5");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
 			parameters.put("pReportId","6");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
 			parameters.put("pReportId","7");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
 			parameters.put("pReportId","8");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
 			parameters.put("pReportId","9");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
 			parameters.put("pReportId","10");
-		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 			parameters.put("pReportId","11");
-		}else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+		} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
 			parameters.put("pReportId","12");
+		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+			parameters.put("pReportId","13");
 		}
 
 		// Default fileExt is PDF
@@ -973,7 +975,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	private Map<String, String> buildCrystalReport(Map<String, String> parameters, ReportComboDto report, File baseDir,
 			boolean useOutPath) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Start", "Build Crystal Report Started for: " +report.getReportName() ,  null);
 		Map<String, String> results = new HashMap<String, String>();
 
 		BufferedInputStream bis = null;
@@ -1059,7 +1062,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
-
+			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
+			databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			ReportClientDocument reportClientDocument = null;
 
 			reportClientDocument = new ReportClientDocument();
@@ -1097,7 +1102,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 				String qName = originalTable.getQualifiedName();
-				qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length()) + qName.substring(qName.indexOf("."), qName.length());
+				qName = databaseName + qName.substring(qName.indexOf("."), qName.length());
 				
 				// replace dbp schema to .CapsPay. schema
 				if (qName.contains(".dbo.")) {
@@ -1106,6 +1111,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 				}
 
+				commonDao.saveAPILog(methodName, "getQualifier", "QualifierName: " +qName ,  null);
 				originalTable.setQualifiedName(qName);
 				
 				originalTable.setConnectionInfo(tInfo);
@@ -1144,13 +1150,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					originalTable.setConnectionInfo(tInfo);
 
 					String qName = originalTable.getQualifiedName();
-					qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length())
+					qName = databaseName
 							+ qName.substring(qName.indexOf("."), qName.length());
 					if (qName.contains(".dbo.")) {
 						qName = qName.replace(".dbo.", ".CapsPay.");
 					} else {
 						qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
 					}
+
+					commonDao.saveAPILog(methodName, "getQualifier", "QualifierName for subReport: " +qName ,  null);
 					originalTable.setQualifiedName(qName);
 
 					subdatabaseController.setTableLocation(subtables.getTable(i), originalTable);
@@ -1321,6 +1329,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
+		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
 	}
 	
@@ -1944,17 +1953,28 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 			if (projectId != null) {
+				String errorMessage  = null;
 				// Fetch report group
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
-					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+					List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(invoiceGroupId);
+					if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+						if (reportGroupIdList.size() == 1) {
+							reportGroupId = reportGroupIdList.get(0);
+						}else{
+							errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed. Multiple Report Group found!";
+						}
+					}
 				} else {
 					reportGroupId = preInvoiceAudit.getReportGroupId();
 				}
 				
 				if (reportGroupId == null) {
 					// No report group
-					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
-					commonDao.saveAPILog(methodName, "Invoice group", "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!" ,preInvoiceAudit.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+					if(errorMessage == null){
+						errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!";
+					}
+					preInvoiceAudit.setErrorMessage(errorMessage);
+					commonDao.saveAPILog(methodName, "Invoice group", errorMessage ,preInvoiceAudit.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
@@ -1965,7 +1985,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
-						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+						errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
 						logger.error(errorMessage);
 					} else {
@@ -2216,26 +2236,30 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									try {
 										if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 											parameters.put("pReportId", "1");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 											parameters.put("pReportId","2");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
 											parameters.put("pReportId","3");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 											parameters.put("pReportId","4");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 											parameters.put("pReportId","5");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
 											parameters.put("pReportId","6");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
 											parameters.put("pReportId","7");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
 											parameters.put("pReportId","8");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
 											parameters.put("pReportId","9");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
 											parameters.put("pReportId","10");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
+										} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+											parameters.put("pReportId","12");
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+											parameters.put("pReportId","13");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -2388,8 +2412,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
-public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
+	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updateUser = preInvoiceAudit.getUpdateUser()+"";
@@ -2416,16 +2440,27 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		List<String> cpjnList = null;
 			if (projectId != null) {
 				// Fetch report group
+				String errorMessage = null;
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
-					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+					List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(invoiceGroupId);
+					if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+						if (reportGroupIdList.size() == 1) {
+							reportGroupId = reportGroupIdList.get(0);
+						}else{
+							errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed. Multiple Report Group found!";
+						}
+					}
 				} else {
 					reportGroupId = preInvoiceAudit.getReportGroupId();
 				}
 				
 				if (reportGroupId == null) {
 					// No report group
-					commonDao.saveAPILog(methodName,step,"Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!",updateUser);
-					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
+					if(errorMessage == null){
+						errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!";
+					}
+					preInvoiceAudit.setErrorMessage(errorMessage);
+					commonDao.saveAPILog(methodName,step,errorMessage,updateUser);
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
 					commonDao.saveAPILog(methodName,step,"reportGroupId :: " + reportGroupId + " projectId : " +  projectId,updateUser);
@@ -2434,7 +2469,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
-						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+						 errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
 						commonDao.saveAPILog(methodName,step,errorMessage,updateUser);
 						//logger.error(errorMessage);
@@ -2600,28 +2635,30 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									try {
 										if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 											parameters.put("pReportId", "1");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 											parameters.put("pReportId","2");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
 											parameters.put("pReportId","3");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 											parameters.put("pReportId","4");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 											parameters.put("pReportId","5");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
 											parameters.put("pReportId","6");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
 											parameters.put("pReportId","7");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
 											parameters.put("pReportId","8");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
 											parameters.put("pReportId","9");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
 											parameters.put("pReportId","10");
-										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
-										}else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
+										} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
 											parameters.put("pReportId","12");
+										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+											parameters.put("pReportId","13");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -3126,9 +3163,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		try {
 			String fileName = "pointzero_batch_" + batchId + ".csv";
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			pointZeroFile = new File(filePath, fileName);
 			List<PointZeroDto> pointZeroDtoList = submitReportDao.getPointZeroData(batchId);
-			if (pointZeroDtoList != null) {
+			if (pointZeroDtoList != null && pointZeroDtoList.size() > 0) {
+				pointZeroFile = new File(filePath, fileName);
 				FileOutputStream outputStream = new FileOutputStream(pointZeroFile.getCanonicalPath());
 				for (PointZeroDto pointZeroDto : pointZeroDtoList) {
 					String line = "\"" + pointZeroDto.getAicpCode() + "\",\"" + pointZeroDto.getEmployeeName() + "\",\"" + pointZeroDto.getPo() + "\",\"" + pointZeroDto.getPAndW() + "\"," + pointZeroDto.getOtBasedOnHrs() + "," + pointZeroDto.getNumDays() + "," + pointZeroDto.getDailyRate() + "," + pointZeroDto.getOt150Hrs() + "," + pointZeroDto.getOt200Hrs() + "," + pointZeroDto.getOt300Hrs() + "," + pointZeroDto.getMiscTax() + "," + pointZeroDto.getMiscNonTax() + "\n";
@@ -3393,9 +3430,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		return map;
 	}
 	
-	public Integer getCheckStubReportId (Integer projectId) {
+	public Integer getCheckStubReportId (String checkNumber) {
 		logger.info("SubmitReportServiceImpl -> getCheckStubReportId");
-		return submitReportDao.getCheckStubReportId(projectId);
+		return submitReportDao.getCheckStubReportId(checkNumber);
 	}
 	
 	public Integer getReportId (String reportCode) {
@@ -3790,7 +3827,6 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	 
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {
 		if(preInvoiceAudit.getIsFinalized() == 1) {
 			return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),

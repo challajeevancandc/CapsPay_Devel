@@ -60,6 +60,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						name : 'eorEmployeeId'
 					}, {
 						xtype : 'hiddenfield',
+						hidden : true,
+						reference : 'isCurrentW4FederalFlagTrue',
+						name : 'isCurrentW4FederalFlagTrue'
+					}, {
+						xtype : 'hiddenfield',
 						reference : 'txtUpdateCount',
 						name : 'updateCount'
 					}, {

@@ -239,8 +239,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				// If report not found in directory generating again
 				if ((!resultFile.exists() || (costCodeResultFile !=null && !costCodeResultFile.exists()))) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "File not exist, regenerating report");
+					commonDao.saveScheduleJobLog(paramId, jobType, "update user from preInvoiceAuditDto : "+preInvoiceAuditDto.getUpdateUser());
 					//logger.info("File not exist in remote server, generating file manually - "+fileName);
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+					commonDao.saveScheduleJobLog(paramId, jobType, "update user from preAuditDtoForReports : "+preAuditDtoForReports.getUpdateUser());
 					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 					submitReportService.generateReports(preAuditDtoForReports, true);
 					commonDao.saveScheduleJobLog(paramId, jobType, "INVP generated");

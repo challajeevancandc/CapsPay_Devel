@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageForm
 	xtype : 'system-stateminimumwageform',
 	isDuplicateBtn : false,
 	autoScroll : true,
+	isShowEffectiveOnly : true,
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',

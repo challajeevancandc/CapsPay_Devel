@@ -528,4 +528,10 @@
 		EXEC CapsPay.usp_get_client_coi_expire_emails #{timeCardHeaderId}, #{batchId}, #{coiNumber};
 	</select>
 
+	<update id="calculateNonDiscretionaryGross" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_Nondiscretionary_gross #{timecardHeaderId};
+	</update>
+
+
+
 </mapper>

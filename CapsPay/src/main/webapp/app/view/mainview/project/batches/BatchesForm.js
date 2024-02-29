@@ -799,6 +799,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					},
 					reference : 'projectSpecialRuleIdCmb',
 					name : 'projectSpecialRuleId'
+				},{
+					xtype : 'combo',
+					fieldLabel : 'Report Group',
+					selectOnFocus : true,
+					labelWidth : 120,
+					margin : '0 0 0 10',
+					width : '100%',
+					allowBlank : false,
+					maxWidth : 290,
+					valueField : 'reportGroupId',
+					displayField : 'reportGroupCode',
+					queryMode : 'local',
+					bind : {
+						store : '{reportGroupComboList}'
+					},
+					reference : 'reportGroupCmb',
+					name : 'reportGroupId'
 				}]
 			}, {
 				xtype : 'fieldcontainer',

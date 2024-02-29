@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import com.capspay.utils.CommonUtil;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -100,7 +101,7 @@ public class AutomateCheckStubService {
 					checkstubList = eorDao.fetchCheckstubEmpDetails(null);
 					
 					//Token timeout last for 24 hrs, hence generating single token per scheduled call
-					AuthResponse authResponse = commonController.fmsAuthentication("processCheckstubGenerateAutomation");
+					AuthResponse authResponse = commonController.fmsAuthentication("chkStub");
 					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
 						try {
@@ -281,7 +282,7 @@ public class AutomateCheckStubService {
 	private Map<String, String> checkStubReport(Integer isCheckStub, String userName, CheckstubFmsDto checkstubFmsDto) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getProjectId().intValue());
+		reportId = submitReportService.getCheckStubReportId(CommonUtil.nullCheck(checkstubFmsDto.getCheckNumber()).toString());
 		Map<String, String> params = new HashMap<String, String>();
 		if(reportId == null) {
 			return params;

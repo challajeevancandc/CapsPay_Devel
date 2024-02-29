@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	modal : true,
 	autoShow : true,
 	closable : false, 
-	width : 770,
+	width : 800,
 	height : 500,
-	title : 'Directly upload to CAPS by selecting one or more files',
+	title : 'Directly upload payroll files to CAPS by selecting one or more files <br>Do not forget to notify your coordinator via email upon uploading the documents. You do not need to upload them via our secure portal.<br>Click "Cancel" if you prefer to use the secure portal later. ',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',

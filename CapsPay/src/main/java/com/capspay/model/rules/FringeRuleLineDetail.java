@@ -84,6 +84,9 @@ public class FringeRuleLineDetail implements Serializable {
 	
 	@Column(name="ER_MATCH_MAX_PERCENT")
 	private BigDecimal erMatchMaxPercent;
+	
+	@Column(name = "Max_Units_Weekly")
+	private BigDecimal maxUnitsPerWeek;
 
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
@@ -260,5 +263,12 @@ public class FringeRuleLineDetail implements Serializable {
 	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
 		this.erMatchMaxPercent = erMatchMaxPercent;
 	}
-	
+
+	public BigDecimal getMaxUnitsPerWeek() {
+		return maxUnitsPerWeek;
+	}
+
+	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
+		this.maxUnitsPerWeek = maxUnitsPerWeek;
+	}
 }

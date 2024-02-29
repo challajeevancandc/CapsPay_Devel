@@ -141,8 +141,10 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
+			   JOIN CapsPay.Pa_Batch pb
+			   ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
         JOIN CapsPay.Rp_Report_Group rg
-            ON rg.Report_Group_Id = ISNULL(proj.Report_Group_Id, cl.Report_Group_Id)
+            ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id)
                AND rg.Is_Deleted = 0
         JOIN CapsPay.Rp_Report_Group_Detail rgd
             ON rgd.Report_Group_Id = rg.Report_Group_Id
@@ -353,7 +355,7 @@ BEGIN
                                    @P_Work_Date_From = NULL,                    -- date
                                    @P_Work_Date_To = NULL,                      -- date
                                    @P_Invoice_State = 2,                        -- tinyint
-                                   @P_Show_Batch_Comments = 0,                  -- smallint
+                                   @P_Show_Batch_Comments= NULL,                -- smallint
                                    @P_Order_By = NULL,                          -- varchar(50)
                                    @P_Eor = @eor_id,                            -- tinyint
                                    @P_User_Id = @P_User_Id,                     -- int
@@ -400,20 +402,20 @@ BEGIN
             Invoice_Total,
             Sub_Report_Id
         )
-        EXECUTE CapsPay.rp_invoice_details_by_show_ids @P_Office = 0,                                  -- tinyint
-                                                       @P_Client_Id = 0,                               -- bigint
-                                                       @P_Project_Id = 0,                              -- bigint
+        EXECUTE CapsPay.rp_invoice_details_by_show_ids @P_Office = NULL,                               -- tinyint
+                                                       @P_Client_Id = NULL,                            -- bigint
+                                                       @P_Project_Id = NULL,                           -- bigint
                                                        @P_Invoice_Group_Id_From = @P_Invoice_Group_Id, -- bigint
                                                        @P_Invoice_Group_Id_To = @P_Invoice_Group_Id,   -- bigint
-                                                       @P_Invoice_Num_From = 0,                        -- bigint
-                                                       @P_Invoice_Num_To = 0,                          -- bigint
-                                                       @P_Batch_Id_From = 0,                           -- bigint
-                                                       @P_Batch_Id_To = 0,                             -- bigint
+                                                       @P_Invoice_Num_From = NULL,                     -- bigint
+                                                       @P_Invoice_Num_To = NULL,                       -- bigint
+                                                       @P_Batch_Id_From = NULL,                        -- bigint
+                                                       @P_Batch_Id_To = NULL,                          -- bigint
                                                        @P_Invoice_Date_From = NULL,                    -- date
                                                        @P_Invoice_Date_To = NULL,                      -- date
                                                        @P_Work_Date_From = NULL,                       -- date
                                                        @P_Work_Date_To = NULL,                         -- date
-                                                       @P_Invoice_State = 0,                           -- tinyint
+                                                       @P_Invoice_State = NULL,                        -- tinyint
                                                        @P_Order_By = NULL,                             -- varchar(50)
                                                        @P_Eor_Id = @eor_id,                            -- tinyint
                                                        @P_User_Id = @P_User_Id,                        -- int
@@ -857,7 +859,7 @@ BEGIN
             Invoice_Total,
             Sub_Report_Id
         )
-        EXECUTE CapsPay.rp_cost_code_smug @P_Office_Id = 0,                               -- int
+        EXECUTE CapsPay.rp_cost_code_smug @P_Office_Id = NULL,                               -- int
                                           @P_Client_Id = NULL,                            -- varchar(max)
                                           @P_Project_Id = NULL,                           -- varchar(max)
                                           @P_Invoice_Group_Id_From = @P_Invoice_Group_Id, -- int

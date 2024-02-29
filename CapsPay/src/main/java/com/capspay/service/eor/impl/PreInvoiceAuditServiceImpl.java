@@ -516,7 +516,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		invoiceGroupData.setIsNetCalcError(null);
 		invoiceGroupData.setIsInvoiceTotalMismatch(null);
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Netcalcvalidation - Start");
 		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		gtnCalculationService.saveInvoiceLog(batchInfo.getInvoiceGroupId(), updateUser, "Netcalcvalidation - End");
 		List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 		List<InvoiceGroupTotals> invoiceTotalsresult = new ArrayList<InvoiceGroupTotals>();		 
 		invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(batchInfo.getInvoiceGroupId(),updateUser);			 
@@ -1012,6 +1014,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return PROCESSED;
 		} catch (Exception e) {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog("runGtn()","Exception", "Exception Occured due to : "+e.getMessage(),null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			
 		}

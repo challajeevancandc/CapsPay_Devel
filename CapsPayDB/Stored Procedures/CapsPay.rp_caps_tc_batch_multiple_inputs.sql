@@ -110,6 +110,13 @@ BEGIN
 
         ---- if else condition to eliminate left join for tmp_timecard_header_id table--------
 
+		  IF NOT EXISTS (SELECT 1
+		FROM CapsPay.Pa_Batch pb
+		JOIN  #tmp_batch_id tmp
+		ON tmp.Batch_Id = pb.Batch_Id
+		AND pb.Is_Deleted =0)
+		RETURN;
+
         IF EXISTS (SELECT 1 FROM #tmp_timecard_header_id)
         BEGIN
             ;WITH pfGross

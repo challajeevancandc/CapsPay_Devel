@@ -375,10 +375,15 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					submitValue : false,
 					style : 'visibility : hidden'
 				}, {
-					xtype : 'textfield',
-					fieldLabel : 'Blank',
-					submitValue : false,
-					style : 'visibility : hidden'
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					fieldLabel : 'Split Weekly OT',
+					name : 'splitWeeklyOt',
+					reference: 'splitWeeklyOt',
+					listeners : {
+						change : 'isSplitWeeklyOtChanged'
+					}
 				}, {
 					xtype : 'customnumberfield',
 					maxLength : 5,
@@ -436,14 +441,46 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					xtype : 'displayfield',
 					reference : 'r2Multiplier',
 					name : 'r2Multiplier',
-					value : '150'
-				}, {
+					value : '150',
+					name : 'r2Multiplier'
+				},
+				{
 					columnWidth : .04,
 					padding : '45 0 0 0',
 					xtype : 'displayfield',
 					reference : 'r3Multiplier',
 					name : 'r3Multiplier',
-					value : '200'
+					value : '200',
+					name : 'r3Multiplier'
+				},
+				{
+					columnWidth : .04,
+					padding : '45 0 0 0',
+					xtype : 'numberfield',
+					hideTrigger : true,
+					minValue : 0,
+					maxValue : 9999,
+					decimalPrecision : 6,
+					allowDecimals : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					reference : 'r2MultiplierDup',
+					name : 'r2MultiplierDup',
+					hidden : true,
+				}, {
+					columnWidth : .04,
+					padding : '45 0 0 0',
+					hideTrigger : true,
+					minValue : 0,
+					maxValue : 9999,
+					decimalPrecision : 6,
+					allowDecimals : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					xtype : 'numberfield',
+					reference : 'r3MultiplierDup',
+					name : 'r3MultiplierDup',
+					hidden : true,
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',

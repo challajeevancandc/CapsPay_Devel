@@ -322,7 +322,9 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "GTN", "Invoice group with pension adjustment flag"+isPensionAdjustment , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
+				gtnCalculationService.saveInvoiceLog(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(), preInvoiceBatchDataVO.getResult().getUpdateUser(), "Netcalcvalidation - Start");
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());	
+				gtnCalculationService.saveInvoiceLog(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(), preInvoiceBatchDataVO.getResult().getUpdateUser(), "Netcalcvalidation - End");
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());					
@@ -366,7 +368,9 @@ public class ConsumerProcessService {
 				submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 				if(CommonUtil.nullCheck(isfinalized)==0) {
+				gtnCalculationService.saveInvoiceLog(preInvoice.getInvoiceGroupId(), Integer.parseInt(preInvoice.getUserId()), "Netcalcvalidation - Start");	
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, Integer.parseInt(preInvoice.getUserId()));
+				gtnCalculationService.saveInvoiceLog(preInvoice.getInvoiceGroupId(), Integer.parseInt(preInvoice.getUserId()), "Netcalcvalidation - End");
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
@@ -402,7 +406,9 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "RERUNGTN", "Invoice Group Id in the Rerun Process " + invoiceGroupId,  invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
+				gtnCalculationService.saveInvoiceLog(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser(), "Netcalcvalidation - Start");
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, invoiceGroupDto.getUpdateUser());
+				gtnCalculationService.saveInvoiceLog(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser(), "Netcalcvalidation - End");
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser());

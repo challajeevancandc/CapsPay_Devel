@@ -53,7 +53,9 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			}
 		}				
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		if(!Helper.isClientUser()){
+			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		}
 		uploadTimecardBtn.disable();
 	    for(var i=0; i<fileList.length; i++){
 			var xhr = new XMLHttpRequest();

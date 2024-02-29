@@ -91,4 +91,6 @@ public interface CrewTimecardDao {
 	List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 
 	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
+
+	void calculateNonDiscretionaryGross(Long timecardHeaderId);
 }

@@ -1,6 +1,13 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.AWSSessionCredentials;
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.s3.model.*;
+import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
+import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
@@ -17,6 +24,8 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
+import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
@@ -66,7 +75,6 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
-import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
@@ -101,6 +109,10 @@ import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigDecimal;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -218,10 +230,7 @@ public class ExternalController extends ErrorHandlingController {
     GtnService gtnService;
 
     @Autowired
-    UnionService unionService;
-
-    @Autowired
-    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
 
     @Autowired
     ProjectDao projectdao;
@@ -267,6 +276,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     TimecardController timecardController;
+
+    @Autowired
+    UnionDao unionDao;
 
     @Bean
     public RestTemplate restTemplate() {
@@ -2966,7 +2978,7 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, Integer contractTypeId, @RequestParam Integer isExternalUser) throws Exception {
+    Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, Integer contractTypeId, Integer isExternalUser) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         try {
             if (CommonUtil.nullCheck(clientId) == 0)
@@ -3792,7 +3804,7 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
                 throw CommonUtil.invalidParams;
             }
-            if (searchProjectEmployeeDto.getSsn().length() < 4) {
+            if (searchProjectEmployeeDto.getSsn().length() != 4 && searchProjectEmployeeDto.getSsn().length() !=9) {
                 throw new Exception("Invalid ssn");
             }
             if (CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId()) == 0) {
@@ -3816,17 +3828,24 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     Map<String, Object> getUnionLocalComboListByParams(final Integer projectId, final Integer projectLocationId) throws Exception {
         Map<String, Object> unionResponseList = new LinkedHashMap<>();
+        Integer clientId = null;
+        String contractType = null;
+        Integer locationId = null;
         try {
             if (CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(projectLocationId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
-            Map<String, Integer> inputParams = this.projectdao.getProjectInput(projectId, projectLocationId, null);
-            Integer clientId = inputParams.get("clientId");
-            String contractType = inputParams.get("contractType") + "";
-            Integer locationId = inputParams.get("locationId");
+            Map<String, Integer> inputParams = this.projectDao.getProjectInput(projectId, projectLocationId, null);
+            if(inputParams != null && !inputParams.isEmpty()){
+                clientId = inputParams.get("clientId");
+                contractType = inputParams.get("contractType") + "";
+                locationId = inputParams.get("locationId");
+            } else {
+                throw new Exception("No Union found for this combination");
+            }
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-            unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, 0);
+            unionComboDtoList = this.unionDao.getUnionLocalComboListByParams(clientId, projectId, locationId, contractType, 0);
             if (unionComboDtoList != null && unionComboDtoList.size() > 0) {
                 unionComboDtoList.stream().forEach(
                         unionComboDto -> {
@@ -3869,7 +3888,7 @@ public class ExternalController extends ErrorHandlingController {
             String contractType = inputParams.get("contractType") + "";
             String unionId = inputParams.get("unionId") + "";
             List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
-            timecardOccupationComboDto = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, 0);
+            timecardOccupationComboDto = this.contractUnionScheduleOccupationDao.getJobTitlesByParams(clientId, projectId, unionId, locationId, contractType, 0);
             if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
                 timecardOccupationComboDto.stream().forEach(
                         timecardOccupationComboDto1 -> {
@@ -3968,7 +3987,9 @@ public class ExternalController extends ErrorHandlingController {
                     || "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
                     || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
                     || unionOccupationDetailsComboDto.getWorkDates() == null
-                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+                    || unionOccupationDetailsComboDto.getWorkDates().isEmpty()
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getContractId()) == 0
+                    || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getScheduleId()) == 0) {
                 throw CommonUtil.invalidParams;
             } else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
                 throw new Exception("work Date cannot be more than 7");
@@ -5245,9 +5266,9 @@ public class ExternalController extends ErrorHandlingController {
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
-            if (!crewTimeCardHtgDetails.getHireLocationList().isEmpty()) {
+            if (!tch.getHireLocationList().isEmpty()) {
                 isListAvaliable = true;
-                crewTimeCardHtgDetails.getHireLocationList().stream().forEach(o -> {
+                tch.getHireLocationList().stream().forEach(o -> {
                     Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
                     responseHireLocation.put("hireLocationId", o.getHireLocationId());
                     responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
@@ -6007,6 +6028,7 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
+            if (report != null){
             path = report.getPath();
             reportName = report.getName();
             ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
@@ -6022,6 +6044,10 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("message", s3Response.get("errorMessage"));
                     }
                 }
+            }
+            }else{
+                response.put("isSuccess", 0);
+                response.put("message", "No data available for this batch");
             }
 
         } catch (Exception e) {
@@ -6198,22 +6224,27 @@ public class ExternalController extends ErrorHandlingController {
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             File report = submitReportService.pointZeroReport(batchId, responses);
-            path = report.getPath();
-            reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
-            if (s3ResponseMap != null) {
-                Map<String, String> s3Response = s3ResponseMap.getBody();
-                if (s3Response != null) {
-                    if ("".equals(s3Response.get("errorMessage"))) {
-                        response.put("isSuccess", 1);
-                        response.put("preSignedURL", s3Response.get("preSignedURL"));
-                        response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                    } else {
-                        response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
-                    }
-                }
-            }
+           if (report !=null) {
+               path = report.getPath();
+               reportName = report.getName();
+               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+               if (s3ResponseMap != null) {
+                   Map<String, String> s3Response = s3ResponseMap.getBody();
+                   if (s3Response != null) {
+                       if ("".equals(s3Response.get("errorMessage"))) {
+                           response.put("isSuccess", 1);
+                           response.put("preSignedURL", s3Response.get("preSignedURL"));
+                           response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                       } else {
+                           response.put("isSuccess", 0);
+                           response.put("message", s3Response.get("errorMessage"));
+                       }
+                   }
+               }
+           } else {
+               response.put("isSuccess", 0);
+               response.put("message", "No data available for this batch");
+           }
 
         } catch (Exception e) {
             response.put("isSuccess", 0);
@@ -6387,6 +6418,223 @@ public class ExternalController extends ErrorHandlingController {
         }
         finally{
             jedis.close();
+        }
+    }
+
+    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestSet", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> s3LifeCycleConfigTestSet(@RequestBody Map<String, Object> params) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        AmazonS3 amazonS3Client = null;
+        try {
+
+            String sourcePath = "";
+            String fileName = "";
+            String targetFileName = "";
+            String targetPath = "";
+
+            Integer batchId = (Integer) params.get("batchId");
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            File report = submitReportService.pointZeroReport(batchId, responses);
+            if (report !=null) {
+                sourcePath = report.getPath();
+                fileName = report.getName();
+
+                logger.info("sendtoS3 - Started");
+
+                String bucketName = environment.getProperty("S3_BUCKET_NAME");
+                if (sourcePath != null && !sourcePath.isEmpty()) {
+                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                    Path sourceFilePath = Paths.get(sourcePath);
+                    logger.info("targetPath: " + targetPath);
+                    amazonS3Client = AmazonS3ClientBuilder.standard()
+                            .withRegion(environment.getProperty("AWS_REGION"))
+                            .withCredentials(new DefaultAWSCredentialsProviderChain())
+                            .build();
+                    // Upload the file to S3
+                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                    PutObjectResult result = amazonS3Client.putObject(request);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 Before SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+
+                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
+                    // If there's no existing configuration, create a new one
+                    if (currentConfig == null) {
+                        currentConfig = new BucketLifecycleConfiguration();
+                    }
+                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                            .withId("ExpireRule_" + targetPath)
+                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                            .withStatus(BucketLifecycleConfiguration.ENABLED)
+                            .withExpirationInDays(1);
+
+                    currentConfig.getRules().add(expirationRule);
+                    // Set the updated configuration back to the bucket
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 After SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+                    int expirationTimeInMinutes = 10;
+                    Date expiration = new Date();
+                    long expTimeMillis = expiration.getTime();
+                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
+                    expiration.setTime(expTimeMillis);
+
+                    // Generate the pre-signed URL
+                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
+                            new GeneratePresignedUrlRequest(bucketName, targetPath)
+                                    .withMethod(HttpMethod.GET)
+                                    .withExpiration(expiration);
+
+                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+
+                    response.put("isSuccess", 1);
+                    response.put("preSignedURL", presignedURL.toString());
+                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
+
+
+                    Files.delete(sourceFilePath);
+                } else {
+                    response.put("isSuccess", 0);
+                    response.put("errorMessage", "NO Data");
+                }
+            } else {
+                response.put("errorMessage", "No data available for this batch");
+            }
+
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+           response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }finally {
+            // Close S3 client
+            if (amazonS3Client != null) {
+                amazonS3Client.shutdown();
+            }
+        }
+        return response;
+    }
+    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestWith", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> s3LifeCycleConfigTestWith(@RequestBody Map<String, Object> params) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        AmazonS3 amazonS3Client = null;
+        try {
+
+            String sourcePath = "";
+            String fileName = "";
+            String targetFileName = "";
+            String targetPath = "";
+
+            Integer batchId = (Integer) params.get("batchId");
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            File report = submitReportService.pointZeroReport(batchId, responses);
+            if (report !=null) {
+                sourcePath = report.getPath();
+                fileName = report.getName();
+
+                logger.info("sendtoS3 - Started");
+
+                String bucketName = environment.getProperty("S3_BUCKET_NAME");
+                if (sourcePath != null && !sourcePath.isEmpty()) {
+                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                    Path sourceFilePath = Paths.get(sourcePath);
+                    logger.info("targetPath: " + targetPath);
+                    amazonS3Client = AmazonS3ClientBuilder.standard()
+                            .withRegion(environment.getProperty("AWS_REGION"))
+                            .withCredentials(new DefaultAWSCredentialsProviderChain())
+                            .build();
+                    // Upload the file to S3
+                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                    PutObjectResult result = amazonS3Client.putObject(request);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 Before WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+
+                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
+                    // If there's no existing configuration, create a new one
+                    if (currentConfig == null) {
+                        currentConfig = new BucketLifecycleConfiguration();
+                    }
+                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                            .withId("ExpireRule_" + targetPath)
+                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                            .withStatus(BucketLifecycleConfiguration.ENABLED)
+                            .withExpiredObjectDeleteMarker(true)
+                            .withExpirationInDays(1);
+
+                    currentConfig.getRules().add(expirationRule);
+                    // Set the updated configuration back to the bucket
+                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
+
+                    commonDao.saveAPILog("sendtoS3", "S3 After WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
+                    int expirationTimeInMinutes = 10;
+                    Date expiration = new Date();
+                    long expTimeMillis = expiration.getTime();
+                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
+                    expiration.setTime(expTimeMillis);
+
+                    // Generate the pre-signed URL
+                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
+                            new GeneratePresignedUrlRequest(bucketName, targetPath)
+                                    .withMethod(HttpMethod.GET)
+                                    .withExpiration(expiration);
+
+                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+
+                    response.put("isSuccess", 1);
+                    response.put("preSignedURL", presignedURL.toString());
+                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
+
+
+                    Files.delete(sourceFilePath);
+                } else {
+                    response.put("isSuccess", 0);
+                    response.put("errorMessage", "NO Data");
+                }
+            } else {
+                response.put("errorMessage", "No data available for this batch");
+            }
+
+        } catch (AmazonS3Exception s3Exception) {
+            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
+            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
+            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }finally {
+            // Close S3 client
+            if (amazonS3Client != null) {
+                amazonS3Client.shutdown();
+            }
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void deleteReport(@RequestParam String reportName) throws Exception {
+        String methodName = "deleteReport";
+        try {
+            File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
+            if (resultFile.exists()) {
+                resultFile.delete();
+                commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
+            } else {
+                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
+            }
+
+        } catch (Exception e) {
+            commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
     }
 }

@@ -13,8 +13,10 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.model.gtn.InvoiceMessage;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@Transactional
 public class InvoiceMessageDaoImpl implements InvoiceMessageDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceMessageDaoImpl.class);

@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isClientOnboardedToStudioPlus :0,
 	isTimecardReview : 0,
 	isEtcBatch : 0,
+	isDirectlyUploadToCaps : true,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -1456,7 +1457,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if(payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
-							me.onUploadTimecardBtnClick(buttonUpload);
+							if( me.isDirectlyUploadToCaps){
+								me.onUploadTimecardBtnClick(buttonUpload);
+							}
 						}
 						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 						if (batchesView != undefined) {
@@ -1520,33 +1523,73 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				return;
 			}
 		}
-		Ext.Msg.alert('Info', 'File upload is initiated');
+		//Ext.Msg.alert('Info', 'File upload is initiated');
 		if (me.checkBatchSelectedOrNot()) {
 			var msg = "";
 			var process = "submit";
 			if (me.checkStatusToSubmit()) {
 
 				if (Helper.isClientUser()) {
-					msg = "Are you sure you want to submit the batch to CAPS?";
-					process = "submit";
+					Ext.create('Ext.window.Window', {
+						title: 'Submit batch to CAPS',
+						width: 400,
+						height: 160,
+						layout: 'vbox',
+						bodyPadding: 15,
+						items: [{
+							xtype: 'component',
+							html: 'Are you sure you want to mark the batch as submitted to CAPS?',
+							margin: '0 0 20 0'
+						}, {
+							xtype: 'container',
+							layout: 'hbox',
+							items: [{
+								xtype: 'checkbox',
+								boxLabel: 'Check the box to directly upload supporting documents in CAPS',
+								name: 'isDirectlyUploadToCaps',
+								uncheckedValue: 0,
+								checked: true,
+								flex: 1,
+								listeners: {
+									change: function (newValue) {
+										me.isDirectlyUploadToCaps = newValue.lastValue ? true : false;
+									}
+								}
+							}]
+						}],
+						buttons: [{
+							text: 'Yes',
+							handler: function () {
+								this.up('window').close();
+								me.batchStatusUpdate(process, null);
+							}
+						}, {
+							text: 'No',
+							handler: function () {
+								this.up('window').close();
+								return;
+							}
+						}]
+					}).show();
 				} else {
 					msg = "Are you sure you want to mark the batch as submitted to CAPS?";
 					process = "submitF";
-				}
-				Ext.Msg.show({
-					title : 'Submit batch to CAPS',
-					msg : msg,
-					buttons : Ext.Msg.YESNO,
-					icon : Ext.Msg.QUESTION,
-					fn : function(btn) {
-						if (btn === 'yes') {
-							Ext.MessageBox.hide();
-							me.batchStatusUpdate(process, null);
-						} else {
-							return;
+					Ext.Msg.show({
+						title : 'Submit batch to CAPS',
+						msg : msg,
+						buttons : Ext.Msg.YESNO,
+						icon : Ext.Msg.QUESTION,
+						fn : function(btn) {
+							if (btn === 'yes') {
+								Ext.MessageBox.hide();
+								me.batchStatusUpdate(process, null);
+							} else {
+								return;
+							}
 						}
-					}
-				});
+					});
+				}
+
 			}
 		}
 	},
@@ -1967,10 +2010,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					matchBtn.hide();
 				}
 				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open"  ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus =="Completed-ING")
-						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC')) {
-					me.lookupReference('cloneTimecardBtn').setDisabled(false);
+						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC' || selectedRecord.get('timecardType') == '7DSAG' || selectedRecord.get('timecardType') == 'VENUE' || selectedRecord.get('timecardType') == 'CREW' || selectedRecord.get('timecardType') == 'CREW2')) {
+					me.lookupReference('cloneTimecardBtn').enable();
 				} else {
-					me.lookupReference('cloneTimecardBtn').setDisabled(true);
+					me.lookupReference('cloneTimecardBtn').disable();
 				}
 			}
 		        if(Helper.isClientUser() && (batchStatus == "Open" )){
@@ -3155,11 +3198,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbEorEmployeeBtn').show();
 			}
 		}
-		if (hasRWPriv && batchInformation.get('batchType').toUpperCase() == 'EXTRAS') {
-			me.lookupReference('cloneTimecardBtn').show();
-		} else {
-			me.lookupReference('cloneTimecardBtn').hide();
-		}
+		me.lookupReference('cloneTimecardBtn').disable();
 		me.lookupReference('tbEmployeeBtn').hide();
 		me.lookupReference('tbEorEmployeeBtn').hide();
 		me.lookupReference('tbMatchBtn').hide();
@@ -3290,7 +3329,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (!Permission.isUserAuthorized("PcWorkBatch", null)) {
 			me.lookupReference('newTimecardBtn').hide();
 			me.lookupReference('newHourcardBtn').hide();
-			me.lookupReference('cloneTimecardBtn').hide();
+			me.lookupReference('cloneTimecardBtn').disable();
 			me.lookupReference('editTimecardBtn').hide();
 			me.lookupReference('deleteTimecardBtn').hide();
 			me.lookupReference('notesBtn').hide();
@@ -3377,7 +3416,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Helper.isAccrualPayoutBatch(batchType)) {
 				me.lookupReference('newTimecardBtn').hide();
 				me.lookupReference('newHourcardBtn').hide();
-				me.lookupReference('cloneTimecardBtn').hide();
+				me.lookupReference('cloneTimecardBtn').disable();
 				me.lookupReference('moveCardsBtn').hide();
 				me.lookupReference('changeLocationBtn').hide();
 				me.lookupReference('tbSaveBtn').hide();
@@ -3391,7 +3430,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (batchType == 'Reissue-Checks') {
 				me.lookupReference('newTimecardBtn').disable();
 				me.lookupReference('newHourcardBtn').disable();
-				me.lookupReference('cloneTimecardBtn').hide();
+				me.lookupReference('cloneTimecardBtn').disable();
 				me.lookupReference('tbComputeBatchBtn').disable();
 				me.lookupReference('tbMatchBtn').disable();
 				me.lookupReference('changeLocationBtn').disable();
@@ -3420,11 +3459,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
 				if (Helper.isOpen(batchStatus) && "Adjustment" != batchType) {
 					me.lookupReference('newTimecardBtn').show();
-					if (batchType.toUpperCase() == "EXTRAS") {
-						me.lookupReference('cloneTimecardBtn').show();
-					} else {
-						me.lookupReference('cloneTimecardBtn').hide();
-					}
+					// if (batchType.toUpperCase() == "EXTRAS") {
+					// 	me.lookupReference('cloneTimecardBtn').show();
+					// } else {
+					// 	me.lookupReference('cloneTimecardBtn').hide();
+					// }
 					if (me.lookupReference('newHourCardBtn')) {
 						me.lookupReference('newHourCardBtn').show();
 					}

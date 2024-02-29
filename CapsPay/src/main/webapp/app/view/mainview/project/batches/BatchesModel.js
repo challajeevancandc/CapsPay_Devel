@@ -155,6 +155,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
+
+		reportGroupComboList : {
+			model : 'CapsPay.model.reports.ReportGroup',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'reportGroupController/getReportGroupComboWithDetailList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		
 		shootDaysComboList : {
 			fields : [{

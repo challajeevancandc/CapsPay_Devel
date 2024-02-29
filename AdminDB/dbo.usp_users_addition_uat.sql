@@ -1,5 +1,8 @@
-  
-  
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [dbo].[usp_users_addition_uat]  
 AS  
 BEGIN  
@@ -29,8 +32,8 @@ Select 'bill.chen@castandcrew.com' as email,'bchen' as User_Id,'Bill' as First_N
 --Select 'bill.chen@castandcrew.com' as email,'bchen' as User_Id,'Bill' as First_Name,'chen' As Last_Name  
 UNION ALL  
 Select 'dpamulapati@capspayroll.com' as email,'dpamulapati' as User_Id,'Divyasri Pamulapati' as First_Name,'pamulapati' As Last_Name  
-UNION ALL  
-Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
+--UNION ALL  
+--Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
 UNION ALL  
 Select 'jeevan.challa@castandcrew.com' as email,'jchalla' as User_Id,'jeevan' as First_Name,'challa' As Last_Name  
 UNION ALL  
@@ -67,6 +70,13 @@ UNION ALL
 SELECT 'harish.gudi@castandcrew.com' AS email,'hgudi' AS User_Id,'harish' AS First_Name,'gudi' AS Last_Name  
 UNION ALL  
 SELECT 'vaishnavi.goski@castandcrew.com' AS email,'vaishnavi' AS User_Id,'goski' AS First_Name,'vaishnavi' AS Last_Name 
+UNION ALL  
+SELECT 'sputta@theteamcompanies.com' AS email,'putta' AS User_Id,'Srikanth' AS First_Name,'putta' AS Last_Name
+UNION ALL  
+SELECT 'katyah.ling@castandcrew.com' AS email,'ling' AS User_Id,'Katyah' AS First_Name,'ling' AS Last_Name
+UNION ALL  
+SELECT 'CAPSPAYappsec.stg@castandcrew.com' AS email,'CAPSPAYappsec' AS User_Id,'CapsPay' AS First_Name,'Appsec' AS Last_Name
+
   
 drop table if exists #tmpusers;  
 Select DISTINCT userslist.*,case when sysusr.Security_User_Id is null then 0 else 1 end userExists  

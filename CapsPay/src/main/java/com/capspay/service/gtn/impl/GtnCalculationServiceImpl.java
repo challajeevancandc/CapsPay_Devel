@@ -837,8 +837,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<GtnPaymentDto> getPaymentList(final Long invoiceGroupId) {
-		logger.info("getEorEmployeePaymentList");
-		return gtnCalculationDao.getPaymentList(invoiceGroupId);
+		// logger.info("getEorEmployeePaymentList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "getPaymentList", null);
+			return gtnCalculationDao.getPaymentList(invoiceGroupId);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : " + e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -1114,9 +1121,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public Integer getReportGroupByProjectId(final Integer projectId) {
-		logger.info("getReportGroupByProjectId - projectId : " + projectId);
-		return invoiceDao.getReportGroupByProjectId(projectId);
+	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId) {
+		logger.info("getReportGroupByInvoiceGroupId - invoiceGroupId : " + invoiceGroupId);
+		return invoiceDao.getReportGroupByInvoiceGroupId(invoiceGroupId);
 	}
 	
 	@Override
@@ -1258,8 +1265,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<GtnGarnishmentDto> getGarnishmentList(final Long invoiceGroupId, final String payDate) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> getGarnishmentList");
-		return gtnCalculationDao.getGarnishmentList(invoiceGroupId, payDate);
+		// logger.info("GtnCalculationServiceImpl -> getGarnishmentList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "getGarnishmentList", "invoiceGroupId"+invoiceGroupId, null);
+		try {
+			return gtnCalculationDao.getGarnishmentList(invoiceGroupId, payDate);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
+		}
 	}
 	
 	@Override

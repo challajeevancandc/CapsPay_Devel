@@ -541,7 +541,11 @@ AS
                                                        Timecard_Header_Overriden_From_Id ,
                                                        Is_Sick_Time_Processed,
 													   Is_Auto,
-													   Rounded_Gross
+													   Rounded_Gross,
+													   Ssn,
+													   First_Name,
+													   Last_Name,
+													   Source
                                                    )
                         SELECT DISTINCT Tch.Location_Id ,
                                Tch.Project_Location_Id ,
@@ -610,7 +614,11 @@ AS
                                NULL AS Timecard_Header_Overriden_From_Id ,
                                0 AS Is_Sick_Time_Processed,
 							   Tch.Is_Auto,
-							   Tch.Rounded_Gross
+							   Tch.Rounded_Gross,
+							   Tch.Ssn,
+							   Tch.First_Name,
+							   Tch.Last_Name,
+							   'Clone' as Source
                         FROM   CapsPay.Tc_Timecard_Header Tch
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = Tch.Timecard_Header_Id
                                INNER JOIN (   SELECT   Clone_Timecard_Header_Id ,
@@ -1038,7 +1046,8 @@ AS
                                                       is_worked_hours,
 													  is_cfwt_exempt,
 													  Is_Sick_Pay,
-													  Is_Meal_Penalty
+													  Is_Meal_Penalty,
+													  Is_Nondiscretionary
                                                   )
                         SELECT DISTINCT tch.Timecard_Header_Id ,
                                tcd.Timecard_Day_Id ,
@@ -1130,7 +1139,8 @@ AS
                                tcg.is_worked_hours,
 							   tcg.is_cfwt_exempt AS is_cfwt_exempt,
 							   tcg.IS_sick_pay,
-							   TCG.Is_Meal_Penalty
+							   TCG.Is_Meal_Penalty,
+							   TCG.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
@@ -1281,7 +1291,8 @@ AS
                                                is_worked_hours,
 											   Work_State,
 											   Schedule_Occupation_Id,
-											   project_employee_expense_id
+											   project_employee_expense_id,
+											   Is_Nondiscretionary
                                            )
                         SELECT DISTINCT clone_tce.Expense_Definition_Id ,
                                tch.Timecard_Header_Id ,
@@ -1332,7 +1343,8 @@ AS
                                clone_tce.is_worked_hours,
 							   clone_tce.Work_State,
 							   clone_tce.Schedule_Occupation_Id,
-							   clone_tce.project_employee_expense_id
+							   clone_tce.project_employee_expense_id,
+							   clone_tce.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
@@ -1389,7 +1401,8 @@ AS
                                                  Pay_Type_Id,
 												 Work_State,
 												 Schedule_Occupation_Id,
-												 is_worked_hours
+												 is_worked_hours,
+												 Is_Nondiscretionary
                                              )
                         SELECT DISTINCT clone_tco.Other_Pay_Definition_Id ,
                                tch.Timecard_Header_Id ,
@@ -1435,7 +1448,8 @@ AS
                                clone_tco.Pay_Type_Id,
 							   clone_tco.Work_State,
 							   clone_tco.Schedule_Occupation_Id,
-							   clone_tco.is_worked_hours
+							   clone_tco.is_worked_hours,
+							   clone_tco.Is_Nondiscretionary
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0

@@ -123,24 +123,26 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Okta validate req started", null);
-		List<UserDto> userDto = new ArrayList<UserDto>();
-		OktaValidateRequest oktaReq = new OktaValidateRequest();
-		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
-		String accessToken = oktaReq.getAccessToken();
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "verifyUserOktaCredentials started", null);
-		userDto = loginService.verifyUserOktaCredentials(accessToken);
-		commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okat User"+userDto.get(0).getUserId(), userDto.get(0).getUserId());
-		HttpSession session= request.getSession(false);
-		if(session != null) {
-			session.invalidate();
+		try {
+			List<UserDto> userDto = new ArrayList<UserDto>();
+			OktaValidateRequest oktaReq = new OktaValidateRequest();
+			oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
+			String accessToken = oktaReq.getAccessToken();
+			userDto = loginService.verifyUserOktaCredentials(accessToken);
+			commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta User : "+userDto.get(0).getUserId(), null);
+			HttpSession session= request.getSession(false);
+			if(session != null) {
+				session.invalidate();
+			}
+			session = request.getSession(true);
+			session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(accessToken));
+			session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
+			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
+			return userDto;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Okta Validate Exception", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
+			throw e;
 		}
-		
-		session = request.getSession(true);
-		session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(accessToken));
-		session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
-		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
-		return userDto;
 	}
 
 	@RequestMapping(value = "/loginController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -291,34 +293,40 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Check Session", "Check session req started", null);
-		Map<String, Object> map = new HashMap<String, Object>();
-		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-		UserDto dto = new UserDto();
-		if(secureToken == null) {
-			map.put("securedToken", null);
-		} else {
-			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
-			Long currentTime = new Date().getTime();
-			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-			if ( timeLogin.intValue() <= 60) {//120
-				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
-				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
-				dto.setSalt("");
-				dto.setPwrdHash("");
-				dto.setSecurityAnswerSalt("");
-				dto.setSecurityAnswer1("");
-				dto.setSecurityAnswer2("");
-				dto.setSecurityAnswer3("");
-				return dto;
+		try {
+			Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+			UserDto dto = new UserDto();
+			if(secureToken == null) {
+				commonDao.saveAPILog(methodName, "Check Session", "Check session secureToken is null", null);
 			} else {
-				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
-				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
-				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
-				return dto;
+				Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
+				Long currentTime = new Date().getTime();
+				Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
+				if ( timeLogin.intValue() <= 60) {//120
+					//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
+					dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+					commonDao.saveAPILog(methodName, "Check Login Time", "Checking login session for user : "+dto.getUserId(), dto.getUserId());
+					dto.setSalt("");
+					dto.setPwrdHash("");
+					dto.setSecurityAnswerSalt("");
+					dto.setSecurityAnswer1("");
+					dto.setSecurityAnswer2("");
+					dto.setSecurityAnswer3("");
+					return dto;
+				} else {
+					commonDao.saveAPILog(methodName, "Check Login Time", "Login session > 60 ", null);
+					request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+					request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+					request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
+					return dto;
+				}
 			}
+			return dto;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Check session", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
+			throw e;
 		}
-		return dto;
+		
 	}
 	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST,headers = "Accept=application/json")
 	public void addUserInfo(@RequestBody UserDto userDto, HttpServletRequest request, HttpServletResponse response) throws Exception {

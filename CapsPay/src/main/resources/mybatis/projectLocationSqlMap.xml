@@ -186,7 +186,6 @@
      <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.LocationComboDto">
      	SELECT  DISTINCT
 		        loc.loc_name AS locationName,
-		        loc.Addr_Line_1 AS address1,
 		        loc.City AS city,
 		        loc.loc_code AS locationCode,
 		        loc.location_id AS locationId,

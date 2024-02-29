@@ -10,10 +10,9 @@ CREATE PROCEDURE CapsPay.usp_process_delete_payroll_timecards
     @P_User_Id INT
 )
 AS
---DECLARE
---    @P_Payroll_Input_Id BIGINT=63170,
---    @P_Batch_Id BIGINT=1531069,
---    @P_User_Id INT
+--DECLARE @P_Payroll_Input_Id BIGINT = 63310,
+--        @P_Batch_Id BIGINT = 1531069,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -199,7 +198,6 @@ BEGIN
         );
 
 
-
     BEGIN TRY
 
         BEGIN TRANSACTION deletion;
@@ -216,8 +214,14 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id != tc.timecardDayId
-        WHERE tcd.Is_Deleted = 0;
+        WHERE tcd.Is_Deleted = 0
+              AND tcd.Timecard_Day_Id NOT IN
+                  (
+                      SELECT DISTINCT
+                             tc.timecardDayId
+                      FROM #timecard_details tc
+                      WHERE ISNULL(tc.timecardDayId, 0) != 0
+                  );
 
         UPDATE tcd
         SET tcd.Is_Deleted = 1
@@ -235,8 +239,14 @@ BEGIN
         FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN #timecard_details tc
                 ON tcg.Timecard_Header_Id = tc.timecardHeaderId
-                   AND tcg.Timecard_Day_Id != tc.timecardDayId
-        WHERE tcg.Is_Deleted = 0;
+        WHERE tcg.Is_Deleted = 0
+              AND tcg.Timecard_Day_Id NOT IN
+                  (
+                      SELECT DISTINCT
+                             tc.timecardDayId
+                      FROM #timecard_details tc
+                      WHERE ISNULL(tc.timecardDayId, 0) != 0
+                  );
 
         ---Deleting expenses if missing from payload-------
 
@@ -245,8 +255,14 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Tc_Expense tce
                 ON tc.timecardHeaderId = tce.Timecard_Header_Id
-            INNER JOIN #timecard_expenses_details tmp_tce
-                ON timecardExpenseId != tce.Timecard_Expense_Id;
+        WHERE tce.Is_Deleted = 0
+              AND tce.Timecard_Expense_Id NOT IN
+                  (
+                      SELECT DISTINCT
+                             timecardExpenseId
+                      FROM #timecard_expenses_details tmp_tce
+                      WHERE ISNULL(tmp_tce.timecardExpenseId, 0) != 0
+                  );
 
         UPDATE tce
         SET tce.Is_Deleted = 1

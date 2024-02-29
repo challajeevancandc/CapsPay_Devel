@@ -66,4 +66,6 @@ public interface CrewTimecardService {
 	List<Map<String, Object>> timecardValidations(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
 
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception;
+
+	void calculateNonDiscretionaryGross(Long timecardHeaderId);
 }

@@ -83,9 +83,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Autowired
 	CommonDao commonDao;
 
-	@Autowired
-	PayrollInputDao payrollInputDao;
-
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientServiceImpl -> getClientHeaderComboList");
@@ -203,18 +200,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			Integer clientParentId = client.getClientParentId();
 			BeanUtils.copyProperties(clientDto, client);
 
-			String action="";
 			//Save/Update
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
 				client.setUpdateCount(0);
 				client.setIsActive(1);
 				client.setCreateDate(new Date());
-				action="Add";
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 				clientDao.deleteClientTrainingTrustLimitMetList(clientDto.getClientId(), clientDto.getUpdateUser());
-				action="Update";
 			}
 			
 			if (client.getDiskFormatId() == null || client.getDiskFormatId() == 0) {
@@ -388,18 +382,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());
-				action="Delete";
-			}
-			if (client.getClientId() != null && client.getClientId() > 0) {
-				try {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("client_id", client.getClientId());
-					input.put("action", action);
-					payrollInputDao.payrollModificationsNotifier(input);
-
-				} catch (Exception e) {
-
-				}
 			}
 			BeanUtils.copyProperties(client, clientDto);
 			
@@ -421,7 +403,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				clientDto.setClientTrainingTrustLimitMetDtoList(clientTrainingTrustLimitMetDtoList);
 			}
-			
 			return clientDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

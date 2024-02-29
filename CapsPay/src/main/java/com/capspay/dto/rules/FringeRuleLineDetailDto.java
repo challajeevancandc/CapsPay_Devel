@@ -35,6 +35,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private BigDecimal minAmtDaily;
 	private BigDecimal erMatchMaxPercent;
 	private Integer is401k;
+	private BigDecimal maxUnitsPerWeek;
 	
 
 	public Integer getFringeLineDetailId() {
@@ -236,5 +237,12 @@ public class FringeRuleLineDetailDto implements Serializable {
 	public void setIs401k(Integer is401k) {
 		this.is401k = is401k;
 	}
-	
+
+	public BigDecimal getMaxUnitsPerWeek() {
+		return maxUnitsPerWeek;
+	}
+
+	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
+		this.maxUnitsPerWeek = maxUnitsPerWeek;
+	}
 }

@@ -858,10 +858,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeCurrentW4Federal);
 
-					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null) {
+					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null && !eorEmployeeDataDto.getIsCurrentW4FederalFlagTrue().equalsIgnoreCase("1")) {
 						this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
 					}
-					
+					if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRAS1")||eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2")) && eorEmployeeDataDto.getIsCurrentW4FederalFlagTrue().equalsIgnoreCase("1")) {
+						this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
+					}
+
 					if (eorEmployeeCurrentW4Federal.getCurrentW4FedEorEmployeeId() == null) {
 						eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                     }
@@ -920,7 +923,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						defaultEorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(0);
 						eorEmployeeCurrentW4List.add(eorEmployeeCurrentW4Federal);
 						eorEmployeeCurrentW4List.add(defaultEorEmployeeCurrentW4Federal);
-						if (eorEmployeeCurrentW4List.size() > 0) {
+						if (eorEmployeeCurrentW4List.size() > 0 && !eorEmployeeDataDto.getIsCurrentW4FederalFlagTrue().equalsIgnoreCase("1")) {
 							for (EorEmployeeCurrentW4Federal newEorEmployeeCurrentW4Federal : eorEmployeeCurrentW4List) {
 								newEorEmployeeCurrentW4Federal.setEorEmployeeCurrentW4FederalId(null);
 								eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);

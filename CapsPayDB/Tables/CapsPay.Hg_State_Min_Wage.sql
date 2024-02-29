@@ -10,7 +10,9 @@ CREATE TABLE [CapsPay].[Hg_State_Min_Wage]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Daily_Min_Wage_Exempt] [decimal] (9, 2) NULL,
+[Weekly_Min_Wage_Exempt] [decimal] (9, 2) NULL
 CONSTRAINT [PK_Hg_State_Min_Wage] PRIMARY KEY CLUSTERED
 (
 	[State_Min_Wage_Id] ASC

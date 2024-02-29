@@ -24,7 +24,7 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Created_On] [DATETIME] NULL,
 [Finalized_Date] [DATETIME] NULL,
 [Updated_On] [DATETIME] NULL,
-[Updated_By] [INT] NULL CONSTRAINT [DF_Pr_Invoice_Group_Updated_By] DEFAULT ((0)),
+[Updated_By] [INT] NULL CONSTRAINT FK_Pr_Invoice_Group_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id),
 [Bank_Id] [TINYINT] NULL,
 [Bank_Dd_Id] [TINYINT] NULL,
 [Is_Executive_Pay] [BIT] NULL CONSTRAINT [DF_Pr_Invoice_Group_Is_Executive_Pay] DEFAULT ((0)),
