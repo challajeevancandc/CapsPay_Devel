@@ -433,6 +433,7 @@ AS
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
                                                                                            AND sickData.work_state = tmp.work_state
                                                                                            AND clientid = sickData.client_id
+                                                                                           and sickData.is_deleted=0
                             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
 							 AND sr.Is_Deleted=0
                             JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
@@ -450,7 +451,7 @@ AS
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
                                                                                            --AND sickData.work_state = tmp.work_state
                                                                                            AND clientid = sickData.client_id
-																					
+                                                                                           AND sickData.is_deleted=0																					                                                
                             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
 							 AND sr.Is_Deleted=0
                             JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id

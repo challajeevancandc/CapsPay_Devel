@@ -995,6 +995,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 		}, {
 			region : 'center', // center region is required, no width/height specified
 			xtype : 'grid',
+			itemId : 'hourcardGrid',
 			scrollable : true,
 			bind : {
 				store : '{hourTimecardList}'
@@ -1236,8 +1237,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 
 			},{
 				xtype : 'button',
-				reference : 'copyEntrieButton',
+				reference : 'copyEntriesButton',
 				text : 'Copy Entries',
+				disabled : true,
 				handler : 'onCopyEntrieBtnClick'
 			}, {
 				xtype : 'button',
