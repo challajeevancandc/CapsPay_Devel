@@ -806,6 +806,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					labelWidth : 120,
 					margin : '0 0 0 10',
 					width : '100%',
+					allowBlank : false,
 					maxWidth : 290,
 					valueField : 'reportGroupId',
 					displayField : 'reportGroupCode',
