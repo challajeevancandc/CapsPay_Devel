@@ -1316,10 +1316,10 @@ WHERE (
 
       );
 
-SELECT *
-FROM #tempsickhours_H
-SELECT *
-FROM #tempsickhours_C
+--SELECT *
+--FROM #tempsickhours_H
+--SELECT *
+--FROM #tempsickhours_C
 
 ----SELECT *
 ----FROM #tempsickhourdetails_C
