@@ -34,37 +34,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries',{
             fieldLabel : 'Exclude Weekends',
             inputValue : 1,
             uncheckedValue : 0,
-            name : 'isOverrideSickTimeHours',
-            reference : 'overrideSickTimeHours',
-            listeners : {
-                change : 'onOverrideSickTimeHoursChange'
-            }
-
+            name : 'isExcludeWeekends',
+            defaultValue : 1,
+            reference : 'isExcludeWeekends'
         },{
             xtype : 'datefield',
             fieldLabel : 'Work Start Date',
+            allowBlank : false,
             width : 205,
             margin : '-20 0 0 0',
             format : 'm/d/Y',
             submitFormat : 'D m/d/Y',
             allowBlank : false,
-            reference : 'workStartDateField',
+            reference : 'ceWorkStartDateField',
             name : 'workStartDate',
-            selectOnFocus: true,
-            listeners : {
-                blur : 'onWorkStartDateBlur',
-                focus : 'onWorkStartDateFocus'
+            convert : function(v, record) {
+                return Ext.util.Format.date(new Date(record.data.ceWorkStartDateField), Helper.getDefaultDateFormat());
             }
+
         },{
             xtype : 'datefield',
             fieldLabel : 'Work End Date',
+            allowBlank : false,
             width : 205,
             format : 'm/d/Y',
             submitFormat : 'D m/d/Y',
             allowBlank : false,
             selectOnFocus: true,
-            reference : 'workEndDateField',
+            reference : 'ceWorkEndDateField',
             name : 'workEndDate',
+            convert : function(v, record) {
+                return Ext.util.Format.date(new Date(record.data.ceWorkEndDateField), Helper.getDefaultDateFormat());
+            }
         }]
     },{
         xtype : 'fieldcontainer',
@@ -81,7 +82,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries',{
             xtype : 'button',
             margin : '0 0 0 10',
             text : 'Cancel',
-            handler : 'onCancelBtnClick'
+            handler : 'oncancelBtnClick'
         }]
-    }]
+    }],
+    listeners : {
+        afterrender : 'onAfterRender'
+    }
 });
