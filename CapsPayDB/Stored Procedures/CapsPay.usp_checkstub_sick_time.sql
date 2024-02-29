@@ -542,7 +542,7 @@ INSERT INTO #taccrual2
                   )
               ) AS Hours,
            SUM(IIF(acc_hours.total_sick_time_availble IS NOT NULL,
-                   stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
+                   (stapd.Total_Sick_Time_Availble + stapd.prev_year_sick_time_available)  - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
            SUM(stapd.Total_Sick_Time_Taken
@@ -732,7 +732,7 @@ INSERT INTO #taccrual2
                   )
               ) AS Hours,
            SUM(IIF(acc_hours.total_sick_time_availble IS NOT NULL,
-                   stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
+                    (stapd.Total_Sick_Time_Availble + stapd.prev_year_sick_time_available) - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
            SUM(stapd.Total_Sick_Time_Taken
