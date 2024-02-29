@@ -1180,6 +1180,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			pCountry : record.pCountry,
 			pZip : record.pZip
 		};
+		var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
+		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
+		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		if(employeeCitizen === "A" && !(employeeType === 1 ||employeeType === 5) && employeeType != null){
+			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
+		}
 
 		if (record.mailingEorEmployeeAddressId != null) {
 			me.prevMailingAddress = {
@@ -3467,7 +3473,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
 			me.lookupReference('feldsetCurrentW4Federal').disable();
 			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3));
+			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
 			eorEmployeeDataList.isCurrentW4FederalFlagTrue = me.lookupReference('isCurrentW4FederalFlagTrue').setValue(1);
 
 		}
@@ -7049,7 +7055,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if(employeeCitizen==="A" && !(employeeType===1 ||employeeType===5) && employeeType!=null){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
 			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3));
+			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
 			eorEmployeeDataList.isCurrentW4FederalFlagTrue = me.lookupReference('isCurrentW4FederalFlagTrue').setValue(1);
 		}else{
 			me.lookupReference('feldsetCurrentW4Federal').enable();
