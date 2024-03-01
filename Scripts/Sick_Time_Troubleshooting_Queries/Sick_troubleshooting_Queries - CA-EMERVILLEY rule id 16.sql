@@ -4,7 +4,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='02/26/2024'
+DECLARE @enddate DATE='03/01/2024'
 DECLARE @ruleid INT=16
 DECLARE @eoremployeeid INT
 
@@ -29,7 +29,7 @@ INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
 AND cl.Is_Deleted=0 AND sp.is_deleted=0 AND cl.Client_Sick_Time_Pool_Id IS NULL
-WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
+WHERE sp.is_deleted=0 AND cl.Am_Customer_Num NOT LIKE '%AEGP%'
 AND sp.rule_id=@ruleid AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
 AND NOT EXISTS  (SELECT 1
 FROM capspay.Client_Sick_Time_Accrual_Rule csr 
@@ -1285,6 +1285,7 @@ FROM #tempsickhours_c t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_C sr

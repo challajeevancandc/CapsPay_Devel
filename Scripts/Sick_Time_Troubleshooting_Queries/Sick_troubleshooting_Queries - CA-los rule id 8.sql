@@ -4,9 +4,9 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='02/26/2024'
+DECLARE @enddate DATE='03/01/2024'
 DECLARE @ruleid INT=8
-DECLARE @eoremployeeid INT
+DECLARE @eoremployeeid INT--=1846991
 
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
@@ -1285,6 +1285,7 @@ FROM #tempsickhours_c t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_C sr
@@ -1314,7 +1315,8 @@ WHERE (
 		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
           OR (t.PYC!=sp.prev_year_sick_time_available
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
-		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
+		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)
+		  ))
 
       );
 
