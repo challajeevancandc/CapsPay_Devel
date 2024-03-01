@@ -469,9 +469,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							projectEmployeeDto.setTotalGross(timecardExpenseData.getTotalGross());
 							projectEmployeeDto.setTotalExpenses(timecardExpenseData.getTotalExpenses());
 							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
+						}else {
+							projectEmployeeDto.setTimecardHeaderId(timecardExpenseData.getTimecardHeaderId());
+							projectEmployeeDto.setTimecardTypeId(timecardExpenseData.getTimecardTypeId());
+							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 						}
 					}
-				} else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
 				

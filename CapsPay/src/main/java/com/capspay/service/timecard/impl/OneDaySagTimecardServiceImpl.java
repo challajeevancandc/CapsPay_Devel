@@ -387,6 +387,22 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 					oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
 					oneDaySagHeaderDto.setPayRate(projectEmployeeOccupation.getPayRate());
+					BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
+					if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+						projectEmployeeOccupation.setOccupationId(null);
+						projectEmployeeOccupation.setUpdateCount(0);
+					} else {
+						projectEmployeeOccupation.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
+					}
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
+					projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+					projectEmployeeOccupation.setDeleted(0);
+
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 				} else {
 					// Create EmOccupation
 					oneDaySagHeaderDto.setOccupationId(null);
