@@ -1089,7 +1089,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSCHWG"))
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSC"))
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY"))
-		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("WEEK"))) {
+		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("WEEK"))
+		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS"))) {
 
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Unsupported Fringe Multipler Code found for TCH " + fringeDetails.getTimecardHeaderId());
@@ -1721,7 +1722,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 		}
 		
-	
+		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")) {
+//			BigDecimal maxHours = fringeDetails.getPensionHours();
+			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
+			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
+			fringeDetails.setCalculatedBy("%");
+			return;			
+		}
 		
 	}
 	public void postCalc(FringeRuleDetailDto fringeDetails) { 
