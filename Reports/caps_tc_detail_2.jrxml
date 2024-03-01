@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="caps_tc_detail_2" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="30" rightMargin="30" topMargin="0" bottomMargin="0" uuid="a786ba64-b686-46fe-b222-1fb3259c5b77">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="1.5026296018031553"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -58,7 +58,9 @@ $P{detail_header_key}]]>
 	<field name="col_hdrNP" class="java.lang.String"/>
 	<field name="colNP_units" class="java.math.BigDecimal"/>
 	<field name="colNP_gross" class="java.math.BigDecimal"/>
-	<field name="col_hdr151x" class="java.lang.String"/>
+	<field name="col_hdr50" class="java.lang.String"/>
+	<field name="col50_units" class="java.lang.String"/>
+	<field name="col50_gross" class="java.lang.String"/>
 	<variable name="subtot_100" class="java.math.BigDecimal" resetType="Group" resetGroup="timecard" calculation="Sum">
 		<variableExpression><![CDATA[$F{col100_units}]]></variableExpression>
 	</variable>
@@ -167,8 +169,14 @@ $P{detail_header_key}]]>
 	<variable name="col_hdrTR" class="java.lang.String" resetType="Group" resetGroup="timecard" calculation="Highest">
 		<variableExpression><![CDATA[$F{col_hdrTR}]]></variableExpression>
 	</variable>
-	<variable name="col_hdr151x" class="java.lang.String" resetType="Group" resetGroup="timecard" calculation="Highest">
-		<variableExpression><![CDATA[$F{col_hdr151x}]]></variableExpression>
+	<variable name="col_hdr50" class="java.lang.String" resetType="Group" resetGroup="timecard" calculation="Highest">
+		<variableExpression><![CDATA[$F{col_hdr50}]]></variableExpression>
+	</variable>
+	<variable name="subtotal50" class="java.lang.String" calculation="Sum">
+		<variableExpression><![CDATA[$F{col50_units}]]></variableExpression>
+	</variable>
+	<variable name="subtotal50gross" class="java.lang.String" calculation="Sum">
+		<variableExpression><![CDATA[$F{col50_gross}]]></variableExpression>
 	</variable>
 	<group name="timecard">
 		<groupExpression><![CDATA[$F{idTimecard_header}]]></groupExpression>
@@ -285,7 +293,7 @@ $P{detail_header_key}]]>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{col_hdr151x}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{col_hdr50}]]></textFieldExpression>
 			</textField>
 		</band>
 	</columnHeader>
@@ -481,14 +489,12 @@ $P{detail_header_key}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{colTR_unpaid_label}]]></textFieldExpression>
 			</textField>
-			<textField pattern="##0.00" isBlankWhenNull="false">
-				<reportElement uuid="c60cf4d4-83e4-48e6-b85a-997d4c64c986" key="textField" x="104" y="6" width="29" height="15">
-					<printWhenExpression><![CDATA[new Boolean($F{col151_units}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
-				</reportElement>
+			<textField pattern="##0.00" isBlankWhenNull="true">
+				<reportElement uuid="c60cf4d4-83e4-48e6-b85a-997d4c64c986" key="textField" x="104" y="6" width="29" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{col151_units}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{col50_units}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="97b9edb5-043c-4a52-a9a8-155d11a5af57" key="line-1" x="134" y="-18" width="1" height="44"/>
@@ -561,14 +567,12 @@ $P{detail_header_key}]]>
 					<pen lineWidth="0.25"/>
 				</graphicElement>
 			</line>
-			<textField pattern="##0.00" isBlankWhenNull="false">
-				<reportElement uuid="a7884c8c-c006-4dec-ab5a-9d898d7e3daf" key="textField" x="102" y="0" width="32" height="15">
-					<printWhenExpression><![CDATA[new Boolean($V{subtot_1}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
-				</reportElement>
+			<textField pattern="##0.00" isBlankWhenNull="true">
+				<reportElement uuid="a7884c8c-c006-4dec-ab5a-9d898d7e3daf" key="textField" x="102" y="0" width="32" height="15"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{subtot_1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{subtotal50}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="c23744fb-9b21-4b2c-bd3d-716683012c33" key="line-5" x="167" y="0" width="1" height="15"/>
@@ -727,14 +731,12 @@ $P{detail_header_key}]]>
 					<pen lineWidth="0.25"/>
 				</graphicElement>
 			</line>
-			<textField pattern="##0.00" isBlankWhenNull="false">
-				<reportElement uuid="aef6eead-0b34-45e9-afd3-36d80f8414cb" key="textField" x="103" y="16" width="31" height="14">
-					<printWhenExpression><![CDATA[new Boolean($V{subtot_1_gross}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
-				</reportElement>
+			<textField pattern="##0.00" isBlankWhenNull="true">
+				<reportElement uuid="aef6eead-0b34-45e9-afd3-36d80f8414cb" key="textField" x="103" y="16" width="31" height="14"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{subtot_1_gross}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{subtotal50gross}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="d9693da7-65b4-4a6f-92d8-c15645f6cefb" key="line-5" x="167" y="15" width="1" height="15"/>
