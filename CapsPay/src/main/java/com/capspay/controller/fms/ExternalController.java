@@ -6248,9 +6248,11 @@ public class ExternalController extends ErrorHandlingController {
             this.validateInputParams(params, valEnums);
             Integer contractId;
             Integer expenseDefinitionId;
+            Integer projectId;
             String source;
             Integer updateUser;
             try {
+                projectId = (Integer) params.get(getContractExpenseScaleRate.projectId.toString());
                 contractId = (Integer) params.get(getContractExpenseScaleRate.contractId.toString());
                 expenseDefinitionId = (Integer) params.get(getContractExpenseScaleRate.expenseDefinitionId.toString());
                 updateUser = (Integer) params.get(getContractExpenseScaleRate.updateUser.toString());
@@ -6258,7 +6260,8 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(contractId) == 0
+            if (CommonUtil.nullCheck(projectId) == 0
+                    ||CommonUtil.nullCheck(contractId) == 0
                     || CommonUtil.nullCheck(expenseDefinitionId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
                     || "".equals(CommonUtil.nullCheck(source))) {
