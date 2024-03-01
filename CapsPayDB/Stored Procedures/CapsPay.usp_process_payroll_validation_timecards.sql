@@ -2,7 +2,6 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-
 CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
@@ -10,11 +9,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 63140,1478113,null
+---CapsPay.usp_process_payroll_validation_timecards 16392,1478113,null  
 
---DECLARE @P_Payroll_Input_Id BIGINT = 63140,
---        @P_Batch_Id BIGINT = NULL,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 16392,  
+--      @P_Batch_Id BIGINT = NULL,  
+--    @P_User_Id INT;  
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -44,7 +43,7 @@ BEGIN
         );
 
 
-    ------------------inserting header and day level JSON data ------------------------
+    ------------------inserting header and day level JSON data ------------------------  
 
     DROP TABLE IF EXISTS #timecard_details;
     CREATE TABLE #timecard_details
@@ -333,7 +332,7 @@ BEGIN
             dayJobTitle VARCHAR(1000) '$.occDesc'
         );
 
-    ------------------------- Expenses json data -------------------
+    ------------------------- Expenses json data -------------------  
     DROP TABLE IF EXISTS #timecard_expenses;
     CREATE TABLE #timecard_expenses
     (
@@ -410,7 +409,7 @@ BEGIN
             expenseProjectLocationId INT '$.projectLocationId'
         );
 
-    ---------Seprating timecard data into header and day wise------------------
+    ---------Seprating timecard data into header and day wise------------------  
     DROP TABLE IF EXISTS #timecardheader;
     SELECT DISTINCT
            id,
@@ -488,8 +487,8 @@ BEGIN
     INTO #timecardday
     FROM #timecard_details;
 
-    --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------
-    ------------Project validation----------
+    --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------  
+    ------------Project validation----------  
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -524,7 +523,7 @@ BEGIN
                       AND isValidationFailed != 1
             );
 
-    ------------Project location validation----------
+    ------------Project location validation----------  
     IF EXISTS
     (
         SELECT 1
@@ -638,7 +637,7 @@ BEGIN
     END;
 
 
-    -------------occupation and job title validation-------------------------------
+    -------------occupation and job title validation-------------------------------  
     IF EXISTS
     (
         SELECT 1
@@ -744,23 +743,40 @@ BEGIN
                        AND union_val.unionId = tc.unionId
         );
 
+
+        DROP TABLE IF EXISTS #Hourly_Scale_Rate;
+        SELECT TOP 1
+               tcu.unionId,
+               scale_Rate.Hourly_Scale_Rate,
+               startOfWeek
+        INTO #Hourly_Scale_Rate
+        FROM #unionvalidation tcu
+            JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
+                ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
+        WHERE tcu.startOfWeek >= scale_Rate.Effective_Date
+              AND scale_Rate.Is_Deleted = 0
+        ORDER BY scale_Rate.Effective_Date DESC;
+
         UPDATE tc
         SET isValidationFailed = 1,
             tc.headersourceTable = 'Timecard Header',
-            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Hourly Negotiated Rate Cannot be less than Scale Rate')
+            timecardMsgs = CONCAT(
+                                     timecardMsgs,
+                                     ' | ',
+                                     'Hourly Negotiated Rate',
+                                     ' ',
+                                     tc.negotiationRate,
+                                     ' ',
+                                     'Cannot be less than Scale Rate',
+                                     ' ',
+                                     scale_Rate.Hourly_Scale_Rate
+                                 )
         FROM #timecardheader tc
+            JOIN #Hourly_Scale_Rate scale_Rate
+                ON scale_Rate.startOfWeek = tc.startOfWeek
         WHERE ISNULL(negotiationRate, 0) != 0
-              AND negotiationRate <
-              (
-                  SELECT TOP 1
-                         scale_Rate.Hourly_Scale_Rate
-                  FROM #unionvalidation tcu
-                      JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
-                          ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
-                  WHERE tcu.startOfWeek >= scale_Rate.Effective_Date
-                        AND scale_Rate.Is_Deleted = 0
-                  ORDER BY scale_Rate.Effective_Date DESC
-              );
+              AND negotiationRate < scale_Rate.Hourly_Scale_Rate;
+
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -780,7 +796,7 @@ BEGIN
     END;
 
 
-    -------------occupation and job title validation for day-------------
+    -------------occupation and job title validation for day-------------  
 
     IF EXISTS
     (
@@ -877,7 +893,7 @@ BEGIN
 
 
 
-    -----------updating timecard header--------------------------------------------------------------------------------------------------------
+    -----------updating timecard header--------------------------------------------------------------------------------------------------------  
 
 
     UPDATE tc
@@ -1099,7 +1115,7 @@ BEGIN
               AND tc.guaranteeHours != 12
           );
 
-    ------------------------ updating timecard day  -------------------------------------------------------------------------------------------------------
+    ------------------------ updating timecard day  -------------------------------------------------------------------------------------------------------  
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1141,7 +1157,7 @@ BEGIN
     WHERE ISNULL(tc.timeOut, 0) != 0
           AND tc.timeOut > 99;
 
-    --------------------------------MEAL VALIDATION-----------------------------------------
+    --------------------------------MEAL VALIDATION-----------------------------------------  
 
 
 
@@ -1281,7 +1297,7 @@ BEGIN
               OR ISNULL(unPaidTravelHoursFrom, 0) != 0
           );
 
-    ----------------------------------------------------work status validation--------------------------------------------------------------------
+    ----------------------------------------------------work status validation--------------------------------------------------------------------  
 
     IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
     BEGIN
@@ -1456,7 +1472,7 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        --  timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel/Holiday  days')
+        --  timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel/Holiday  days')  
         timecardDayMsgs = CONCAT(
                                     timecardDayMsgs,
                                     ' | ',
@@ -1539,7 +1555,7 @@ BEGIN
           AND ISNULL(travelHours, 0) != 0;
 
 
-    ------------------------------------------ Tracking key validation----------------------
+    ------------------------------------------ Tracking key validation----------------------  
 
     DROP TABLE IF EXISTS #tracking_keys;
     CREATE TABLE #tracking_keys
@@ -1676,7 +1692,7 @@ BEGIN
                AND tks.Is_Deleted = 0
     WHERE proj.Is_Deleted = 0;
 
-    ------------------------------------------ Tracking key is required----------------------
+    ------------------------------------------ Tracking key is required----------------------  
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1830,7 +1846,7 @@ BEGIN
     WHERE ISNULL(tc.tk10value, 0) = 0
           AND tk.tk10value = 1;
 
-    ------------------------------------------ Tracking key not allowed-----------
+    ------------------------------------------ Tracking key not allowed-----------  
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
@@ -1931,7 +1947,7 @@ BEGIN
     WHERE ISNULL(tc.tk10value, 0) != 0
           AND tk.tk10allow = 0;
 
-    --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------
+    --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------  
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -2033,7 +2049,7 @@ BEGIN
     END;
 
 
-    -------------------------------------Final Result---------------------------------------------------------------------------------------------------
+    -------------------------------------Final Result---------------------------------------------------------------------------------------------------  
 
     DROP TABLE IF EXISTS #result;
     SELECT *
@@ -2091,7 +2107,7 @@ BEGIN
                    'Timecard Header' AS sourceTable,
                    eorEmployeeId,
                    timecardTrackingId AS trackingKeyId,
-                   NULL,
+                   startOfWeek AS gridDate,
                    timecardHeaderId,
                    NULL AS expenseRate,
                    NULL AS expenseQuantity
