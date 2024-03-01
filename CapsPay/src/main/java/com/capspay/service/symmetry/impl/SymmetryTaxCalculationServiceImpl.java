@@ -2214,6 +2214,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());	
 				}
+				// To calculate Washington
+				if(stateGrossDto.getStateCode().equals("53") && gtnData.getApplicableTaxList().containsKey("53-000-0000-LTI-000")) {
+					ste.setJurisdictionData("53-000-0000-LTI-000",
+							gtnData.getResLocationCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							nonResCertificate,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+				}
 
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());

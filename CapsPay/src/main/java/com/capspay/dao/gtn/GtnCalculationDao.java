@@ -235,4 +235,5 @@ public interface GtnCalculationDao {
 	
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
+	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 }
