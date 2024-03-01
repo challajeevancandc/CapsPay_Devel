@@ -68,6 +68,6 @@ public enum ParamsEnum {
 	}
 
 	public enum getContractExpenseScaleRate{
-		contractId, expenseDefinitionId, source, updateUser;
+		contractId, expenseDefinitionId, source, updateUser, projectId;
 	}
 }
