@@ -1,56 +1,65 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
+ 
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2]  (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
 AS
+--DECLARE
+--    @P_Timecard_Header_Id BIGINT=9644396,
+--@P_Report_Id          TINYINT=NULL
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
+ 
       SELECT idtimecard_header,
              g_date,
              g_work_zone,
              MAX(occ_desc) AS occ_desc,
              g_grid_index,
-             SUM(isnull(g_gross, 0)) AS g_gross,
-             MAX(isnull(col100_hdr, 'ST')) AS col_hdr100,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col100_units, 0))) AS col100_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col100_gross, 0))) AS col100_gross,
-             MAX(isnull(col150g_hdr, '1.5G')) AS col_hdr150,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_units, 0))) AS col150_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_gross, 0))) AS col150_gross,
-             MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_units, 0))) AS col151_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_gross, 0))) AS col151_gross,
+             SUM(ISNULL(g_gross, 0)) AS g_gross,
+             MAX(ISNULL(col100_hdr, 'ST')) AS col_hdr100,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col100_units, 0))) AS col100_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col100_gross, 0))) AS col100_gross,
+             MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_units, 0))) AS col150_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_gross, 0))) AS col150_gross,
+
+             MAX(isnull(col150x_hdr, '1X')) AS col_hdr151,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0))) AS col151_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0))) AS col151_gross,
+
+			       MAX(isnull(col50x_hdr, '0.5X')) AS col_hdr50,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))) AS col50_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))) AS col50_gross,
+
              MAX(col1_hdr) AS col_hdr1,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col1_units, 0))) AS col1_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col1_gross, 0))) AS col1_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_units, 0))) AS col1_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_gross, 0))) AS col1_gross,
              MAX(col2_hdr) AS col_hdr2,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col2_units, 0))) AS col2_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col2_gross, 0))) AS col2_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col2_units, 0))) AS col2_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col2_gross, 0))) AS col2_gross,
              MAX(col3_hdr) AS col_hdr3,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col3_units, 0))) AS col3_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col3_gross, 0))) AS col3_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col3_units, 0))) AS col3_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col3_gross, 0))) AS col3_gross,
              MAX(col4_hdr) AS col_hdr4,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col4_units, 0))) AS col4_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col4_gross, 0))) AS col4_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col4_units, 0))) AS col4_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col4_gross, 0))) AS col4_gross,
              MAX(g_fixed_hdr) AS g_fixed_hdr,
-             MAX(isnull(colmp_hdr, 'MPs')) AS col_hdrMP,
-             MAX(isnull(colmp_units, '')) AS colMP_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(colmp_gross, 0.00))) AS colMP_gross,
-             CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
-             CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
-             MAX(isnull(colrv_hdr, 'TURN-AROUND')) AS col_hdrRV,
-             SUM(isnull(colrv_units, 0)) AS colRV_units,
-             SUM(isnull(colrv_gross, 0)) AS colRV_gross,
-             MAX(isnull(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
-             MAX(isnull(coltr_hdr, 'TRAVEL')) AS col_hdrTR,
-			 CASE WHEN MAX(isnull(actual_unpaid_travel_hours, 0)) > 0 THEN
+             MAX(ISNULL(colmp_hdr, 'MPs')) AS col_hdrMP,
+             MAX(ISNULL(colmp_units, '')) AS colMP_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(colmp_gross, 0.00))) AS colMP_gross,
+             CAST(SUM(ISNULL(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
+             CAST(SUM(ISNULL(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
+             MAX(ISNULL(colrv_hdr, 'TURN-AROUND')) AS col_hdrRV,
+             SUM(ISNULL(colrv_units, 0)) AS colRV_units,
+             SUM(ISNULL(colrv_gross, 0)) AS colRV_gross,
+             MAX(ISNULL(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
+             MAX(ISNULL(coltr_hdr, 'TRAVEL')) AS col_hdrTR,
+			 CASE WHEN MAX(ISNULL(actual_unpaid_travel_hours, 0)) > 0 THEN
 				MAX(CASE
-				   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
-					isnull(actual_unpaid_travel_hours, 0)
+				   WHEN ISNULL(actual_unpaid_travel_hours, 0) > 0 THEN
+					ISNULL(actual_unpaid_travel_hours, 0)
 				   ELSE
 					ISNULL(coltr_units, 0)
 				END) 
@@ -96,6 +105,10 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_fixed_hdr)
                      END AS col150X_hdr,
+					          CASE
+                       WHEN colnumber = 50 THEN
+                         (g_fixed_hdr)
+                     END AS col50X_hdr,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_hdr)
@@ -140,6 +153,10 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_mult_units)
                      END AS col151_units,
+					           CASE
+                       WHEN colnumber = 50 THEN
+                         (g_mult_units)
+                     END AS col50_units,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_units)
@@ -184,6 +201,10 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_gross)
                      END AS col151_gross,
+					          CASE
+                       WHEN colnumber = 50 THEN
+                         (g_gross)
+                     END AS col50_gross,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_gross)
@@ -254,7 +275,7 @@ AS
                                  colnumber
                              END AS colNumber
                       FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idtimecard_day,
-
+ 
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
                                                                  AND g_work_zone <> '', '-', NULL), cpl.zip) AS g_work_zone,
@@ -286,9 +307,15 @@ AS
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              '1.5G'
-                                           WHEN (tcg.g_mult = 150
-                                                 AND pay_type_code = 'OREG') THEN
-                                             '1.5X'
+                                           --WHEN (tcg.g_mult = 150
+                                           --      AND pay_type_code = 'OREG') THEN
+                                           --  '1.5X'
+											                    WHEN (tcg.g_mult = 50
+                                             AND pay_type_code = 'OREG') THEN
+                                         '0.5X'
+										                      WHEN (tcg.g_mult = 100
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1X'
                                            ELSE
                                              ''
                                          END AS g_fixed_hdr,
@@ -336,9 +363,15 @@ AS
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              150
-                                           WHEN (tcg.g_mult = 150
+                                           --WHEN (tcg.g_mult = 150
+                                           --      AND pay_type_code = 'OREG') THEN
+                                           --  151
+										                      WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG') THEN
                                              151
+										                      WHEN (tcg.g_mult = 50
+                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                             50
                                            WHEN tcg.g_mult > 150 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
@@ -373,7 +406,7 @@ AS
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
 								 AND ISNULL(tch.Timecard_Type_Id,'') <> 5								
-
+ 
                               GROUP      BY
                                tch.timecard_header_id,tcg.Timecard_Day_Id,
                                day_date,
@@ -395,9 +428,12 @@ AS
                                        WHEN (tcg.g_mult = 150
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          '1.5G'
-                                       WHEN (tcg.g_mult = 150
+                                       WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
-                                         '1.5X'
+                                         '0.5X'
+										                   WHEN (tcg.g_mult = 100
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1X'
                                        WHEN tcg.g_mult = 200 THEN
                                          '2X'
                                        WHEN tcg.g_mult = 250 THEN
@@ -425,5 +461,5 @@ AS
         g_work_zone,
         g_grid_index
   END;
-
+ 
 GO

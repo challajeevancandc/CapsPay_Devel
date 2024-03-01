@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries',{
             fieldLabel : 'Exclude Weekends',
             inputValue : 1,
             uncheckedValue : 0,
+            checked : true,
             name : 'isExcludeWeekends',
             defaultValue : 1,
             reference : 'isExcludeWeekends'

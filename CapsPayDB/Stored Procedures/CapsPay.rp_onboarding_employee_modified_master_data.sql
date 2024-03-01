@@ -168,8 +168,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1)))) AS CurrentfieldValue,
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                CONCAT(UPPER(LEFT(hemppay.Bank_Name,1)),
-LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
+                ISNULL(CONCAT(UPPER(LEFT(hemppay.Bank_Name,1)),
+LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -213,7 +213,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
                'Employee Master' AS TableName,
                'Bank Route' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                hemppay.Bank_Route AS PreviousfieldValue
+                ISNULL(hemppay.Bank_Route,'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -257,7 +257,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
                'Employee Master' AS TableName,
                'Bank Account' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                hemppay.Bank_Acct AS PreviousfieldValue
+                ISNULL(hemppay.Bank_Acct,'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -345,7 +345,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
                'Employee Master' AS TableName,
                'Flat Amount' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                CONVERT(VARCHAR(500),hemppay.Limit_Amount) AS PreviousfieldValue
+                ISNULL(CONVERT(VARCHAR(500),hemppay.Limit_Amount),'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -389,7 +389,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
                'Employee Master' AS TableName,
                'Percent Amount' AS modifiedFieldName,
                '' AS CurrentfieldValue,
-                CONVERT(VARCHAR,hemppay.Percent_Amount) AS PreviousfieldValue
+                ISNULL(CONVERT(VARCHAR,hemppay.Percent_Amount),'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
@@ -433,7 +433,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))) AS PreviousfieldValue
                'Employee Master' AS TableName,
                'Split By' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
-                hemppay.Split_By AS PreviousfieldValue
+                ISNULL(hemppay.Split_By,'') AS PreviousfieldValue
         FROM #previousEffectiveDate_DDform p
             JOIN #effectivedate_DDfrom e
                 ON e.Eor_Employee_Id = p.Eor_Employee_Id
