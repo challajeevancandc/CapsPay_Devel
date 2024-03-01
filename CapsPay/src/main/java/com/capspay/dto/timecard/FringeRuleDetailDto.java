@@ -151,7 +151,8 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal fringeDayAmount = BigDecimal.ZERO;
 	private Integer locationId;
 	private String geocode;
-	private BigDecimal minAmtDaily = BigDecimal.ZERO; 
+	private BigDecimal minAmtDaily = BigDecimal.ZERO;
+	private BigDecimal maxUnitsPerWeek = BigDecimal.ZERO;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1216,6 +1217,12 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setMinAmtDaily(BigDecimal minAmtDaily) {
 		this.minAmtDaily = minAmtDaily;
 	}
-	
-	
+
+	public BigDecimal getMaxUnitsPerWeek() {
+		return maxUnitsPerWeek;
+	}
+
+	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
+		this.maxUnitsPerWeek = maxUnitsPerWeek;
+	}	
 }

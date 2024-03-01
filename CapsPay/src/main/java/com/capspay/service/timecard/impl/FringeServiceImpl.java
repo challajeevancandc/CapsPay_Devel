@@ -73,8 +73,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	SimpleDateFormat sdfDayOfWeek = new SimpleDateFormat("E");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	Calendar cal = Calendar.getInstance();
-
-
+	BigDecimal weeklyHours = BigDecimal.ZERO;
 	@Override
 	public List<FringeDto> getTimecardFringeList(Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes) throws Exception {
 		logger.info("FringeServiceImpl -> getTimecardFringeList");
@@ -302,9 +301,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		List<FringeRuleDetailDto> fringeDetailList = null;
 		FringeRuleDetailDto fringeDetails = new FringeRuleDetailDto();
-
-		fringeDetailList = fringeDao.getFringeRuleDetailList(timecardHeaderId, pass, calculateAccruals);
-		
+		fringeDetailList = fringeDao.getFringeRuleDetailList(timecardHeaderId, pass, calculateAccruals);		
 		Iterator<FringeRuleDetailDto> listIterator = null;
 		if (fringeDetailList != null) {
 
@@ -330,7 +327,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			// Update TimecardHeader No Pension Flag
 			updateTimecardHeaderNoPensionFlag(timecardHeaderId, noPension);
 		}
-
+		timecardTotalFringeHours = BigDecimal.ZERO;
+		weeklyHours = BigDecimal.ZERO;
 		while (fringeDetails != null) {
 
 			long previousTimecardHeaderId = fringeDetails.getTimecardHeaderId();
@@ -1000,7 +998,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		previousFringeDetails.setIncludeNP(fringeDetails.getIncludeNP());
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
-
+		previousFringeDetails.setMaxUnitsPerWeek(fringeDetails.getMaxUnitsPerWeek() == null ? BigDecimal.ZERO : fringeDetails.getMaxUnitsPerWeek());
+		
 		if (((fringeDetails.getPayTypeCode() != null && !fringeDetails.getPayTypeCode().startsWith("FR-")) || previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)
 				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
@@ -1599,6 +1598,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
+			}
+			// Weekly Hours calculation
+			if(CommonUtil.nullCheck(fringeDetails.getMaxUnitsPerWeek()).compareTo(BigDecimal.ZERO) > 0){
+				if(weeklyHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 0) {
+					maxHours = BigDecimal.ZERO;
+				}else {
+					if (timecardTotalFringeHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 1){				
+						maxHours = fringeDetails.getMaxUnitsPerWeek().subtract(weeklyHours);
+						weeklyHours = fringeDetails.getMaxUnitsPerWeek();
+					}else {
+						weeklyHours = timecardTotalFringeHours ;
+					}
+				}
 			}
 			
 			if ((fringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) 
