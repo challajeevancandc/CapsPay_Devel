@@ -3223,33 +3223,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return;
 		}else if(copyEntriesStartDate < copyEntriesEndDate){
 			while(copyEntriesStartDate <= copyEntriesEndDate){
-				var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
-				hourcardGross = selectedRecord.copy();
-				/*hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
-				hourcardGross.set('workEndDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
-				hourcardGross.set('workZoneId', selectedRecord.data.workZoneId);
-				hourcardGross.set('workStatus', selectedRecord.data.workStatus);
-				hourcardGross.set('workLocationId', selectedRecord.data.workLocationId);
-				hourcardGross.set('clientProductionJobNumberId', selectedRecord.data.clientProductionJobNumberId);
-				hourcardGross.set('payTypeCode', selectedRecord.data.payTypeCode);
-				hourcardGross.set('payUnits', selectedRecord.data.payUnits);
-				hourcardGross.set('pensionHours', selectedRecord.data.pensionHours);
-				hourcardGross.set('pensionGross', selectedRecord.data.pensionGross);
-				hourcardGross.set('pensionUnits', selectedRecord.data.pensionUnits);
-				hourcardGross.set('isExcludeWeekends', me.lookupReference('isExcludeWeekends').getValue());
-				hourcardGross.set('timecardHeaderId', me.timecardHeaderId);
-				hourcardGross.set('userId', Helper.getLoginUserId());
-				hourcardGross.set('createdDate', new Date());
-				hourcardGross.set('modifiedDate', new Date());
-				hourcardGross.set('deleted', 0);
-				hourcardGross.set('timecardGrossId', 0);*/
-				hourcardGross.set('Id', 0);
-				Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().add(hourcardGross);
+				me.duplicateGrossLine(selectedRecord,copyEntriesStartDate);
 				copyEntriesStartDate = Ext.Date.add(copyEntriesStartDate, Ext.Date.DAY, 1);
-
 			}
-
-
+		}else if (Ext.Date.isEqual(copyEntriesStartDate,copyEntriesEndDate)){
+			me.duplicateGrossLine(selectedRecord,copyEntriesStartDate);
 		}
 	},onAfterRender : function(startDate,endDate){
 		var me = this;
@@ -3268,9 +3246,118 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
 		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
 		me.lookupReference('isExcludeWeekends').setValue(1);
-		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 	},oncancelBtnClick : function(){
 		var me = this;
 		me.getView().destroy();
-	}
+	},duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
+		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
+		//hourcardGross = selectedRecord.copy();
+		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
+		hourcardGross.set('workEndDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
+		hourcardGross.set('Id', 0);
+		hourcardGross.set('timecardHeaderId', selectedRecord.data.timecardHeaderId);
+		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
+		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
+		hourcardGross.set('tk1Value', selectedRecord.data.tk1Value);
+		hourcardGross.set('tk2Value', selectedRecord.data.tk2Value);
+		hourcardGross.set('tk3Value', selectedRecord.data.tk3Value);
+		hourcardGross.set('tk4Value', selectedRecord.data.tk4Value);
+		hourcardGross.set('tk5Value', selectedRecord.data.tk5Value);
+		hourcardGross.set('tk6Value', selectedRecord.data.tk6Value);
+		hourcardGross.set('tk7Value', selectedRecord.data.tk7Value);
+		hourcardGross.set('tk8Value', selectedRecord.data.tk8Value);
+		hourcardGross.set('tk9Value', selectedRecord.data.tk9Value);
+		hourcardGross.set('tk10Value', selectedRecord.data.tk10Value);
+		hourcardGross.set('payTypeId', selectedRecord.data.payTypeId);
+		hourcardGross.set('payType', selectedRecord.data.payType);
+		hourcardGross.set('payTypeCode', selectedRecord.data.payTypeCode);
+		hourcardGross.set('payTypeDescription', selectedRecord.data.payTypeDescription);
+		hourcardGross.set('multiplier', selectedRecord.data.multiplier);
+		hourcardGross.set('guaranteeHours', selectedRecord.data.isShowPensionGross);
+		hourcardGross.set('workState', selectedRecord.data.workState);
+		hourcardGross.set('isMultiple', selectedRecord.data.isMultiple);
+		hourcardGross.set('isUsage', selectedRecord.data.isUsage);
+		hourcardGross.set('isOverridePayAmount', selectedRecord.data.isOverridePayAmount);
+		hourcardGross.set('isOverrideSickTimeHours', selectedRecord.data.isOverrideSickTimeHours);
+		hourcardGross.set('isHideRate', selectedRecord.data.isHideRate);
+		hourcardGross.set('isVacation', selectedRecord.data.isVacation);
+		hourcardGross.set('isHoliday', selectedRecord.data.isHoliday);
+		hourcardGross.set('isTaxable', selectedRecord.data.isTaxable);
+		hourcardGross.set('isCompable', selectedRecord.data.isCompable);
+		hourcardGross.set('isBillable', selectedRecord.data.isBillable);
+		hourcardGross.set('isFringeable', selectedRecord.data.isFringeable);
+		hourcardGross.set('isActualWork', selectedRecord.data.isActualWork);
+		hourcardGross.set('pensionHours', selectedRecord.data.pensionHours);
+		hourcardGross.set('sickTimeHours', selectedRecord.data.sickTimeHours);
+		hourcardGross.set('actualWorkHours', selectedRecord.data.actualWorkHours);
+		hourcardGross.set('contractId', selectedRecord.data.contractId);
+		hourcardGross.set('contractType', selectedRecord.data.contractType);
+		hourcardGross.set('contractName', selectedRecord.data.contractName);
+		hourcardGross.set('contractUnionId', selectedRecord.data.contractUnionId);
+		hourcardGross.set('unionId', selectedRecord.data.unionId);
+		hourcardGross.set('contractUnionScheduleId', selectedRecord.data.contractUnionScheduleId);
+		hourcardGross.set('contractUnionScheduleOccupationId', selectedRecord.data.contractUnionScheduleOccupationId);
+		hourcardGross.set('occupationCode', selectedRecord.data.occupationCode);
+		hourcardGross.set('occupationDescription', selectedRecord.data.occupationDescription);
+		hourcardGross.set('startOfWeek', selectedRecord.data.startOfWeek);
+		hourcardGross.set('endOfWeek', selectedRecord.data.endOfWeek);
+		hourcardGross.set('workLocation', selectedRecord.data.workLocation);
+		hourcardGross.set('locationId', selectedRecord.data.locationId);
+		hourcardGross.set('geoCode', selectedRecord.data.geoCode);
+		hourcardGross.set('payRate', selectedRecord.data.payRate);
+		hourcardGross.set('hourlyPayRate', selectedRecord.data.hourlyPayRate);
+		hourcardGross.set('hourlyOTRate', selectedRecord.data.hourlyOTRate);
+		hourcardGross.set('workZoneId', selectedRecord.data.workZoneId);
+		hourcardGross.set('workZone', selectedRecord.data.workZone);
+		hourcardGross.set('workStatus', selectedRecord.data.workStatus);
+		hourcardGross.set('isSickTimeAccrual', selectedRecord.data.isSickTimeAccrual);
+		hourcardGross.set('calculateRate', selectedRecord.data.calculateRate);
+		hourcardGross.set('payUnits', selectedRecord.data.payUnits);
+		hourcardGross.set('scale', selectedRecord.data.scale);
+		hourcardGross.set('payAmount', selectedRecord.data.payAmount);
+		hourcardGross.set('clientProductionJobNumberId', selectedRecord.data.clientProductionJobNumberId);
+		hourcardGross.set('productionJobNumberDescription', selectedRecord.data.productionJobNumberDescription);
+		hourcardGross.set('isProduction', selectedRecord.data.isProduction);
+		hourcardGross.set('voucherNumber', selectedRecord.data.voucherNumber);
+		hourcardGross.set('day', selectedRecord.data.day);
+		hourcardGross.set('expenseLocation', selectedRecord.data.expenseLocation);
+		hourcardGross.set('isCwftExempt', selectedRecord.data.isCwftExempt);
+		hourcardGross.set('updateCount', selectedRecord.data.updateCount);
+		hourcardGross.set('deleted', selectedRecord.data.deleted);
+		hourcardGross.set('updateUser', selectedRecord.data.updateUser);
+		hourcardGross.set('batchId', selectedRecord.data.batchId);
+		hourcardGross.set('batchType', selectedRecord.data.batchType);
+		hourcardGross.set('timecardExpenseId', selectedRecord.data.timecardExpenseId);
+		hourcardGross.set('projectLocationId', selectedRecord.data.projectLocationId);
+		hourcardGross.set('unionLocalId', selectedRecord.data.unionLocalId);
+		hourcardGross.set('productionJobNumber', selectedRecord.data.productionJobNumber);
+		hourcardGross.set('expMask', selectedRecord.data.expMask);
+		hourcardGross.set('expMaskCorp', selectedRecord.data.expMaskCorp);
+		hourcardGross.set('isCommissionable', selectedRecord.data.isCommissionable);
+		hourcardGross.set('isExpense', selectedRecord.data.isExpense);
+		hourcardGross.set('isFeesable', selectedRecord.data.isFeesable);
+		hourcardGross.set('isMisc', selectedRecord.data.isMisc);
+		hourcardGross.set('isSession', selectedRecord.data.isSession);
+		hourcardGross.set('isSupplementalPay', selectedRecord.data.isSupplementalPay);
+		hourcardGross.set('revMask', selectedRecord.data.revMask);
+		hourcardGross.set('sortOrder', selectedRecord.data.sortOrder);
+		hourcardGross.set('projectEmployeeId', selectedRecord.data.projectEmployeeId);
+		hourcardGross.set('locationCode', selectedRecord.data.locationCode);
+		hourcardGross.set('isShowLocation', selectedRecord.data.isShowLocation);
+		hourcardGross.set('eorEmployeeId', selectedRecord.data.eorEmployeeId);
+		hourcardGross.set('ssn', selectedRecord.data.ssn);
+		hourcardGross.set('firstName', selectedRecord.data.firstName);
+		hourcardGross.set('lastName', selectedRecord.data.lastName);
+		hourcardGross.set('userId', selectedRecord.data.userId);
+		hourcardGross.set('isDeductionCalculated', selectedRecord.data.isDeductionCalculated);
+		hourcardGross.set('isContractActive', selectedRecord.data.isContractActive);
+		hourcardGross.set('pensionGross', selectedRecord.data.isContractUnionActive);
+		hourcardGross.set('pensionUnits', selectedRecord.data.pensionUnits);
+		hourcardGross.set('mp1Units', selectedRecord.data.mp1Units);
+		hourcardGross.set('mp2Units', selectedRecord.data.mp2Units);
+		hourcardGross.set('isMealCon', selectedRecord.data.isMealCon);
+		hourcardGross.commit();
+		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
+		hourcardGrossStore.add(hourcardGross);
+}
 });
