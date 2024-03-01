@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
 		// To Open timecard Detail window
 		var me = this;
+
 		me.openExistingTimecard(record);
 	},
 
@@ -2013,6 +2014,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} else {
 					matchBtn.hide();
 				}
+
 				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open"  ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus =="Completed-ING")
 						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC' || selectedRecord.get('timecardType') == '7DSAG' || selectedRecord.get('timecardType') == 'VENUE' || selectedRecord.get('timecardType') == 'CREW' || selectedRecord.get('timecardType') == 'CREW2')) {
 					me.lookupReference('cloneTimecardBtn').enable();
@@ -2585,12 +2587,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	},
 	getTimecardList : function() {
+
 		if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
 			Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
 			Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		}
 		var me = this;
+		if (Helper.isClientUser()) {
+			me.lookupReference('cloneTimecardBtn').hide();
+		} else {
+			me.lookupReference('cloneTimecardBtn').show();
+		}
 		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var isShowFlagged = me.lookupReference('cbFlagged').getValue();
 		var isShowErrored = me.lookupReference('cbErrors').getValue();
