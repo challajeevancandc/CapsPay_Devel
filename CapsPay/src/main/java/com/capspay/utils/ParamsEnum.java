@@ -61,4 +61,8 @@ public enum ParamsEnum {
 	public enum GetClientDetailsByClientIdParams {
 		clientId, updateUser, source;
 	}
+
+	public enum getContractExpenseScaleRate{
+		contractId, expenseDefinitionId, source, updateUser;
+	}
 }
