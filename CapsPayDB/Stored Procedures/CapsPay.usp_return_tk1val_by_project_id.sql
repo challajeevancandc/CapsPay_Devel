@@ -13,7 +13,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
     SELECT DISTINCT
            ISNULL(cc.Tk1_Val, '') AS tk1Value,
-           ISNULL(cc.Description, '') AS description
+           ISNULL(cgd.Description, '') AS description
     FROM CapsPay.Cl_Project proj
         INNER JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
