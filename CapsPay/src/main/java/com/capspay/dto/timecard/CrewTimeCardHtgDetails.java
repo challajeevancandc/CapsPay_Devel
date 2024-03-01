@@ -217,6 +217,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private Integer totalWeeklyMPs=0;
 
+	private Integer contractId;
+
 	public int getIsCommercialCard() {
 		return isCommercialCard;
 	}
@@ -1270,5 +1272,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
 		this.totalWeeklyMPs = totalWeeklyMPs;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 }

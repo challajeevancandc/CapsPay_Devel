@@ -3027,7 +3027,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());
 			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
 		}else{
+
 			crewTimeCardHtgDetails = contractInfoList.get(0);
+			crewTimeCardHtgDetails.setContractId(contractIds.get(0));
 		}
 		return crewTimeCardHtgDetails;
 			}
