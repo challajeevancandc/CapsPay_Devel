@@ -631,7 +631,7 @@ public class CommonController extends ErrorHandlingController {
 		
 	}
 
-	public  Integer createOrUpdateOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
+	public  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String params, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
