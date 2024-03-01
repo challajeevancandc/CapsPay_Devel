@@ -181,7 +181,8 @@
 		        Total_Gross AS totalGross,
 		        Total_Expenses AS totalExpenses,
 		        Timecard_Type_Id AS timecardTypeId,
-		        Occupation_Id AS occupationId
+		        Occupation_Id AS occupationId,
+				Timecard_Type_Id AS timecardTypeId
 		FROM    CapsPay.Tc_Timecard_Header
 		WHERE   Project_Employee_Id = #{projectEmployeeId}
 		        AND Batch_Id = #{batchId}
