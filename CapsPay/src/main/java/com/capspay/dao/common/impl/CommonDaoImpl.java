@@ -139,9 +139,9 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public void saveScheduleJobLog(String param, String jobType, String message) {
 		try {
 			ScheduleJobLog scheduleJobLog = new ScheduleJobLog();
-			scheduleJobLog.setJobType(jobType);
+			scheduleJobLog.setJobType((!"".equals(jobType) && jobType != null && jobType.length() > 30 ? jobType.substring(0,30): jobType));
 			scheduleJobLog.setMessage(message);
-			scheduleJobLog.setParams(param);
+			scheduleJobLog.setParams((!"".equals(param) && param != null &&  param.length() > 20 ? param.substring(0,20): param));
 			scheduleJobLog.setCreationTime(new Date());
 			entityManager.persist(scheduleJobLog);
 			entityManager.clear();
