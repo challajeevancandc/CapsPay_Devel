@@ -979,6 +979,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
 			}
 			
+			//Calling Handling Fee SP getHandlingFeeByTimecard
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
+			
 			// Run  POST GTN validation
 			postGtnDto = new PostGtnDto();
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);

@@ -1208,4 +1208,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		return results;
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
+		gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
+	}
 }

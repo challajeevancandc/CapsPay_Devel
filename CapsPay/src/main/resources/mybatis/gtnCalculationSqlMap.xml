@@ -856,5 +856,9 @@
 
 	<select id="getTaxOverrideAmountList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TaxOverrideAmountDto">
 		EXEC CapsPay.usp_get_tax_override_details_by_invoice_group_id #{invoiceGroupId};
+	</select>
+	
+	<select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>	
 </mapper>
