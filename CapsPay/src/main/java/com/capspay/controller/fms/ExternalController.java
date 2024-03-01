@@ -280,6 +280,9 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     UnionDao unionDao;
 
+    @Autowired
+    ExpenseService expenseService;
+
     @Bean
     public RestTemplate restTemplate() {
         RestTemplate restTemplate = new RestTemplate();
@@ -6636,5 +6639,54 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
+    }
+
+    @RequestMapping(value = "/externalController/getContractExpenseScaleRate", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> getContractExpenseScaleRate(@RequestBody Map<String, Object> params) throws Exception {
+        Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+        try {
+            getContractExpenseScaleRate[] valEnums = getContractExpenseScaleRate.values();
+            this.validateInputParams(params, valEnums);
+            Integer contractId;
+            Integer expenseDefinitionId;
+            String source;
+            Integer updateUser;
+            try {
+                contractId = (Integer) params.get(getContractExpenseScaleRate.contractId.toString());
+                expenseDefinitionId = (Integer) params.get(getContractExpenseScaleRate.expenseDefinitionId.toString());
+                updateUser = (Integer) params.get(getContractExpenseScaleRate.updateUser.toString());
+                source = params.get(getContractExpenseScaleRate.source.toString()).toString();
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(contractId) == 0
+                    || CommonUtil.nullCheck(expenseDefinitionId) == 0
+                    || CommonUtil.nullCheck(updateUser) == 0
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+            BigDecimal responses = expenseService.getContractExpenseScaleRate(contractId, expenseDefinitionId);
+
+            if (BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(responses))) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "Contract Expense Scale Rate not found for this combination");
+                responseParams.put("rate", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Contract Expense Scale Rate retrieved successfully");
+                responseParams.put("rate", responses);
+            }
+        } catch (Exception e) {
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "Contract Expense Scale Rate not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("rate", null);
+        }
+        return responseParams;
     }
 }

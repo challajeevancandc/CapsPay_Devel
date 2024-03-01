@@ -66,4 +66,8 @@ public enum ParamsEnum {
 	public enum FetchProjectLocationParams {
 		clientId, projectId, state;
 	}
+
+	public enum getContractExpenseScaleRate{
+		contractId, expenseDefinitionId, source, updateUser;
+	}
 }
