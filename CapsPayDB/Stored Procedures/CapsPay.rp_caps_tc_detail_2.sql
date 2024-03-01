@@ -269,7 +269,7 @@ AS
                              tcg.sag_stunt_adj,
                              CASE
                                WHEN colnumber > 4
-                                    AND colnumber < 100 THEN
+                                    AND colnumber < 50 THEN
                                  903
                                ELSE
                                  colnumber
