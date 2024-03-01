@@ -12,6 +12,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.session.TransactionIsolationLevel;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -479,5 +480,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			invoiceGroupTotal.add(invoiceGrpTotal);
 		}		
 		return invoiceGroupTotal;
+	}
+
+	@Override
+	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId){
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupFinalizeStatusWithBatchId");
+		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatusByBatchId", batchId);
+		return CommonUtil.nullCheck(isFinalized);
 	}
 }

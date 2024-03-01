@@ -23,6 +23,8 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.service.security.UserService;
 import javax.annotation.Nullable;
 
@@ -69,6 +71,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
@@ -2686,15 +2689,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public String saveModifiedTkValues(String timecardTK) {
 		logger.info("CrewTimecardService -> saveModifiedTkValues");
 		String currentTkJson = timecardTK;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+
+			TimecardTrackingKeysDto timecardTrackingKeys = mapper.readValue(timecardTK, TimecardTrackingKeysDto.class);
 	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){

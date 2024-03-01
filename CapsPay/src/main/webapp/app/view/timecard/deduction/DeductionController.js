@@ -102,6 +102,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 
 	onDeductionSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		me.currentForm = me.lookupReference('timecardDeductionForm');
 		if (selectedRecord != undefined) {
 
@@ -159,7 +160,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('deleteButton').disable();
 		}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1){ 
+			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1 && isFinalized == 1){
 				me.lookupReference('saveCCButton').enable(); 
 			}
 		}
@@ -524,7 +525,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		
 			var paramsObject = {
 			timecardHeaderId : me.timecardHeaderId,
-			timecardExpenseId : (formFieldValues.timecardDeductionId != "" ? formFieldValues.timecardDeductionId : null),
+			timecardDeductionId : (formFieldValues.timecardDeductionId != "" ? formFieldValues.timecardDeductionId : null),
 			
 			tk1Value : formFieldValues.tk1Value != "" ? formFieldValues.tk1Value : null,
 			tk2Value : formFieldValues.tk2Value != "" ? formFieldValues.tk2Value : null,
@@ -550,6 +551,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 					try {
 						var obj = Ext.decode(response.responseText);
 						if(obj.msg!=null){
+							me.lookupReference('timecardDeductionForm').reset();
+							me.getDeductionList(me.timecardHeaderId);
 							Ext.Msg.alert(obj.status, obj.msg);
 					   }
 					} catch (ex) {

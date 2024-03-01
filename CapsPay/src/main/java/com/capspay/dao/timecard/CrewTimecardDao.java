@@ -12,6 +12,7 @@ import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
@@ -60,7 +61,7 @@ public interface CrewTimecardDao {
 	
 	void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId);
 
-	List<TimecardTrackingKeysDto> getTimecardTrackingKeys (Long timecardHeaderId, String changeType);
+	List<ModifiedTimecardTrackingKeysDto> getTimecardTrackingKeys (Long timecardHeaderId, String changeType);
 
 	Integer getTimecardModifiedTkId(Long timecardHeaderId, String changeType);
 

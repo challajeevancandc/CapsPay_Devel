@@ -1056,14 +1056,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				expenseViewController.lookupReference('saveButton').disable();
 			}
 			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(!expenseViewController.lookupReference('saveButton').disabled){
-					expenseViewController.lookupReference('saveCCButton').disable();
-				}else{
-					expenseViewController.lookupReference('saveCCButton').enable();
-				}
-			}else{
-				expenseViewController.lookupReference('saveCCButton').hide();
-		}
+				expenseViewController.lookupReference('saveCCButton').show();
+			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;

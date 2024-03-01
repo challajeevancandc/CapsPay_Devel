@@ -8,9 +8,9 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,18 +27,20 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.HourTimecardTrackingKeysDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.TimecardMessage;
@@ -56,10 +58,9 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 //import com.capspay.utils.DateUtil;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-
+import com.capspay.utils.EmailService;
 
 @Service(value = "hourTimecardService")
 @Transactional
@@ -99,6 +100,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	TimecardDao timecardDao;
+
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -1091,12 +1093,55 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
+	public String saveModifiedTkValues(String timecardTK) throws Exception{
+		logger.info("CrewTimecardService -> saveModifiedTkValues");
+		String currentTkJson = timecardTK;
+		String previousTkJson = null;
+		Integer fieldChanged  = null;
+		ObjectMapper mapper = new ObjectMapper();
+		Long tcHeader=0L;
+		String updateUser="";
+		try {
+			
+			TimecardTrackingKeysDto timecardTrackingKeys = mapper.readValue(timecardTK , TimecardTrackingKeysDto.class);
+			
+			List<HourTimecardTrackingKeysDto> hourTimecardTrackingKeys = timecardTrackingKeys.getHourTimecardTrackingKeys();
+			tcHeader=hourTimecardTrackingKeys.get(0).getTimecardHeaderId();
+			updateUser=hourTimecardTrackingKeys.get(0).getUserId()+"";
+			
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(tcHeader, "HourTc");
+			if(trackingKeys != null) {
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
+			}
+
+			if(crewTimecardDao.getTimecardModifiedTkId(tcHeader,"HourTc") != null){
+				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(tcHeader, currentTkJson, previousTkJson, hourTimecardTrackingKeys.get(0).getUserId(), "HourTc");
+			} else {
+				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(tcHeader, currentTkJson, previousTkJson, hourTimecardTrackingKeys.get(0).getUserId(), "HourTc");
+			}
+			if(fieldChanged == 1) {
+				commonDao.saveAPILog("saveModifiedTkValues", "Invoking DB to update keys", "prev - "+previousTkJson+"|"+"current - "+currentTkJson, updateUser);
+				crewTimecardDao.updateTrackingKeys(tcHeader);
+			}else {
+				return "Fail";
+			}
+			
+			return "Success";
+		}catch(Exception e) {
+			commonDao.saveAPILog("saveModifiedTkValues", "Modifing traking keys", "Errored updating tracking keys for "+tcHeader, updateUser);
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return "Fail";
+		}
+		
+	}
+
+	@Override
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception {
 		List<TaxOverrideDto> taxOverrideDto= new ArrayList<TaxOverrideDto>();
 		taxOverrideDto = hourTimecardDao.getTaxTypeList(timecardHeaderId);
 		return taxOverrideDto;
 	}
-
+			
 	@Override
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto) throws Exception {		
 	

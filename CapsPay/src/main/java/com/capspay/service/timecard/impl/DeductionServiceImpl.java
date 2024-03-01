@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,8 @@ import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
+import com.capspay.dto.timecard.TimecardDeductionTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TimecardDeduction;
@@ -34,6 +37,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Autowired
 	private DeductionDao deductionDao;
 	
+	@Autowired
 	private CrewTimecardDao crewTimecardDao;
 
 	@Override
@@ -160,15 +164,15 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public String saveModifiedTkValues(String params) {
 		String currentTkJson = params;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardExpenseTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardExpenseTrackingKeysDto.class);
-	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Deduction");
+			TimecardDeductionTrackingKeysDto timecardTrackingKeys = mapper.readValue(params , TimecardDeductionTrackingKeysDto.class);
+			Long timecardHeaderId = timecardTrackingKeys.getTimecardHeaderId();
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardHeaderId,"Deduction");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Deduction") != null){
@@ -184,6 +188,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			return "Success";
 		}catch(Exception e) {
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.info("Exception in Class : "+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
 			return "Fail";
 		}
 	}

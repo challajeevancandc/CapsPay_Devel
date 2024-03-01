@@ -2214,6 +2214,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var retainTimesForNextTimecardButton = me.lookupReference('retainTimesForNextTimecardButton');
 		var saveOnlyButton = me.lookupReference('saveOnlyButton');
 		var recalculateFringeButton = me.lookupReference('recalculateFringeButton');
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (me.isOpen()) {
 			if (!Helper.isAccrualPayoutBatch(timecardHeaderRecord.get('batchType'))) {
 				computeAndSaveButton.enable();
@@ -2271,10 +2272,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			recalculateFringeButton.disable();
 		}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(!me.lookupReference('computeAndSaveButton').disabled){
-					me.lookupReference('saveCCButton').disable();
-				}else{
+				if(me.lookupReference('computeAndSaveButton').disabled && isFinalized == 1){
 					me.lookupReference('saveCCButton').enable();
+				}else{
+					me.lookupReference('saveCCButton').disable();
 				}
 			}else{
 				me.lookupReference('saveCCButton').hide();
@@ -6417,13 +6418,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	// timecard day grid code
 	beforeTimecardDayEdit : function(editor, context, eOpts) {
 		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		var field = context.field;
 		if (!me.isEditable) {
 			// dont allow user to edit if batch is not open state
 			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null)){
 				if((field =="tk1Value" || field =="tk2Value" || field =="tk3Value" || field =="tk4Value" || field =="tk5Value" 
 					|| field =="tk6Value" || field =="tk7Value" || field =="tk8Value" || field =="tk9Value" || field =="tk10Value") 
-						&& Helper.isInternalUser){
+						&& Helper.isInternalUser && isFinalized == 1){
 					return true;
 				}else{
 					return false;
@@ -7754,27 +7756,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var crewTimecardData = timecardHeaderDetail.getValues();
 		if(!me.validateFields()){
 			if (me.errorList != null && me.errorList.length > 0) {
-					me.showErrors(me.errorList);
-					return;
-				}
+				me.showErrors(me.errorList);
+			}
+			return;
 		}
 		var paramsObject = {
 			timecardHeaderId : crewTimecardData.timecardHeaderId,
-			
-			tk1Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
-			tk2Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
-    		tk3Value : crewTimecardData.tk3Value != "" ? me.lookupReference('tk3Name'): null,
-    		tk4Value : crewTimecardData.tk4Value != "" ? me.lookupReference('tk4Name'): null,
-    		tk5Value : crewTimecardData.tk5Value != "" ? me.lookupReference('tk5Name'): null,
-    		tk6Value : crewTimecardData.tk6Value != "" ? me.lookupReference('tk6Name'): null,
-    		tk7Value : crewTimecardData.tk7Value != "" ? me.lookupReference('tk7Name'): null,
-    		tk8Value : crewTimecardData.tk8Value != "" ? me.lookupReference('tk8Name'): null,
-    		tk9Value : crewTimecardData.tk9Value != "" ? me.lookupReference('tk9Name'): null,
-    		tk10Value : crewTimecardData.tk10Value != "" ? me.lookupReference('tk10Name'): null,
-    		
-    		timecardDayTrackingKeysList : me.getModifiedTimecardDayTrackingKeysList(),
-    		
-    		userId : Helper.getLoginUserId()
+
+			tk1Value : crewTimecardData.tk1Value != "" ? crewTimecardData.tk1Value: null,
+			tk2Value : crewTimecardData.tk1Value != "" ? crewTimecardData.tk2Value: null,
+			tk3Value : crewTimecardData.tk3Value != "" ? crewTimecardData.tk3Value: null,
+			tk4Value : crewTimecardData.tk4Value != "" ? crewTimecardData.tk4Value: null,
+			tk5Value : crewTimecardData.tk5Value != "" ? crewTimecardData.tk5Value: null,
+			tk6Value : crewTimecardData.tk6Value != "" ? crewTimecardData.tk6Value: null,
+			tk7Value : crewTimecardData.tk7Value != "" ? crewTimecardData.tk7Value: null,
+			tk8Value : crewTimecardData.tk8Value != "" ? crewTimecardData.tk8Value: null,
+			tk9Value : crewTimecardData.tk9Value != "" ? crewTimecardData.tk9Value: null,
+			tk10Value : crewTimecardData.tk10Value != "" ? crewTimecardData.tk10Value: null,
+
+			timecardDayTrackingKeysList : me.getModifiedTimecardDayTrackingKeysList(),
+
+			userId : Helper.getLoginUserId()
 		};
 		
 		Ext.Ajax.request({

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +19,7 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.timecard.Expense;
@@ -210,15 +212,15 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public String saveModifiedTkValues(String params) {
 		String currentTkJson = params;
-		Gson gson = new Gson();
+		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardExpenseTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardExpenseTrackingKeysDto.class);
+			TimecardExpenseTrackingKeysDto timecardTrackingKeys = mapper.readValue(params , TimecardExpenseTrackingKeysDto.class);
 	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Expense");
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Expense");
 			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
+				previousTkJson = mapper.writeValueAsString(trackingKeys);
 			}
 
 			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Expense") != null){

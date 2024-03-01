@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 public class TimecardDayTrackingKeysDto {
 	private Long timecardDayId;
+	private Long timecardGrossId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -85,5 +86,11 @@ public class TimecardDayTrackingKeysDto {
 	}
 	public void setRecordType(String recordType) {
 		this.recordType = recordType;
+	}
+	public Long getTimecardGrossId() {
+		return timecardGrossId;
+	}
+	public void setTimecardGrossId(Long timecardGrossId) {
+		this.timecardGrossId = timecardGrossId;
 	}
 }

@@ -318,18 +318,11 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public void saveIpcpOnboardingDetails(IpcpProjectDto projectDto) {
 		logger.info("projectDaoImpl -> saveIpcpOnboardingDetails");
-//		Map<String, Object> param = new HashMap<String, Object>();
-//		param.put("projectId", projectDto.getProjectNumber());
-//		param.put("assessmentType", projectDto.getProjectAssessmentType());
-//		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
-//		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
-
-
-		Project project = new Project();
-		project = commonDao.getEntityById(Project.class, projectDto.getProjectNumber());
-		project.setIpcpAssessmentType(projectDto.getProjectAssessmentType());
-		project.setIpcpProjectId( projectDto.getId()!=null ? projectDto.getId() : 0);
-		entityManager.merge(project);
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectDto.getProjectNumber());
+		param.put("assessmentType", projectDto.getProjectAssessmentType());
+		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
+		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
 	}
 	
 	@Override
