@@ -163,7 +163,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
 		Integer duplicate = 0;
-		int save =0
+		int save =0;
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 
