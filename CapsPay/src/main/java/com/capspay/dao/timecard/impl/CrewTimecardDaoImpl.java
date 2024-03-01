@@ -33,7 +33,7 @@ import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.model.common.TcHtgLog;
+
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.dao.common.CommonDao;
 
@@ -50,10 +50,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	@Autowired
 	CommonDao commonDao;
-	
-	
-	@Autowired
-	private CommonDao commonDao;
 	
 	@Override
 	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {

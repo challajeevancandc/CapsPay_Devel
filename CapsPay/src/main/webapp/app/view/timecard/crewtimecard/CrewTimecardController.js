@@ -7748,7 +7748,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('addButton').enable();
 			if(countValue == -0.25)me.lookupReference('subButton').disable();
 		}
-	}
+	},
 
 	onSaveCCClick : function(btn){
 		var me = this;
