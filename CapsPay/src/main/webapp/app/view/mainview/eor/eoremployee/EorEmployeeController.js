@@ -1089,6 +1089,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					Ext.MessageBox.hide();
 					me.loadEorEmployeeDirectDepositTabList();
+					var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
+					var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
+					var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+					if(employeeCitizen === "A" && !(employeeType === 1 ||employeeType === 5) && employeeType != null){
+						currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
+					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
 					me.lookupReference('lockSSN').setValue(0);
@@ -1146,13 +1152,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			pCountry : record.pCountry,
 			pZip : record.pZip
 		};
-		var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
-		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
-		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
-		if(employeeCitizen === "A" && !(employeeType === 1 ||employeeType === 5) && employeeType != null){
-			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
-		}
-
 		if (record.mailingEorEmployeeAddressId != null) {
 			me.prevMailingAddress = {
 				mailingEorEmployeeAddressId : record.mailingEorEmployeeAddressId,
