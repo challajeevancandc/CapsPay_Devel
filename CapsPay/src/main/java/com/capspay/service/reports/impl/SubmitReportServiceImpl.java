@@ -3807,6 +3807,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId)throws Exception {
+		commonDao.saveAPILog("SubmitReportServiceImpl", "updateDDEffectiveDateInInvoiceGroup", "entry into updateDDEffectiveDateInInvoiceGroup for invgrp: "+invoiceGroupId,null);
 		submitReportDao.updateDDEffectiveDate(invoiceGroupId);
 	}
 
