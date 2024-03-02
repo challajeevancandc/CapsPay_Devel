@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.DateUtil;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -476,6 +477,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		commonDao.saveAPILog(methodName, "Invoice Group Id "+ invoiceGroupId, "Status"+status,null);
 		InvoiceGroup invoiceGroup = commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);
 		invoiceGroup.setStatus(status);
+		invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 		invoiceGroup.setInvoiceGroupId(invoiceGroupId);
 		try {
 			invoiceGroup= entityManager.merge(invoiceGroup);
@@ -910,6 +912,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			invoiceGroup=commonDao.getEntityById(InvoiceGroup.class,invoiceGroupId);
 		    invoiceGroup.setInvoiceGroupId(invoiceGroupId);
 			invoiceGroup.setStatus("QUEUE");
+			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup= entityManager.merge(invoiceGroup);			
 		}		
 	}

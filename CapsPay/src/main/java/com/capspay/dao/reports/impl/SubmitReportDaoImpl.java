@@ -439,11 +439,12 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		
 	}
 	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	//@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void updateDDEffectiveDate(Long invoiceGroupId) throws ParseException {
 		InvoiceGroup invcGrp=commonDao.getEntityById(InvoiceGroup.class, invoiceGroupId);		
 		invcGrp.setDdEffectiveDate(DateUtil.parseDate(DateUtil.getNextDayDateString()));
+		invcGrp.setUpdatedOn(DateUtil.getFullDate());
 		commonDao.saveAPILog("updateDDEffectiveDate", "GTN", "Invoice Group Id "+invoiceGroupId+" DDEffectiveDate is : "+DateUtil.parseDate(DateUtil.getNextDayDateString()),  null);
 		entityManager.merge(invcGrp);
 		}
