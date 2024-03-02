@@ -277,6 +277,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		// verify and print check
 		for (PrintJobDto job : jobs) {
 			try {
+				commonDao.saveAPILog(methodName, "printChecks", "PrintCheckJob "+job.getInvoiceGroupId(),String.valueOf(job.getUserId()));
 				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
 				// print check job initiation, printCheckReport 
 					printCheckJob(job, checkNumberDto);
@@ -287,6 +288,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
 				} else {
 					if(job.getIsReprintChecks() != 1) {
+						commonDao.saveAPILog(methodName, "printChecks", "UpdateDDEffectiveDateInInvoiceGroup "+job.getInvoiceGroupId(),String.valueOf(job.getUserId()));
 						submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					}
 				}
