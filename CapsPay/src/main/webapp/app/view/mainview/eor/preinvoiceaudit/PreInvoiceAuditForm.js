@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		maxLength : 10,
 		format : Helper.getDefaultDateFormat(),
 		minValue : new Date(),
-		//disabledDays:  [0, 6],
+		disabledDays:  [0, 6],
 		//value : new Date(),
 		reference : 'checkPrintDate',
 		name : 'checkPrintDate',
