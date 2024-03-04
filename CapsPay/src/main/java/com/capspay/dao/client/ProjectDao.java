@@ -84,7 +84,7 @@ public interface ProjectDao {
 	
 	Integer checkClientId(Integer ClientId);
 
-	Integer checkProjectId(Integer projectId,Integer isActive);
+	Map<String, Object> checkProjectId(Integer projectId);
 
 	Integer getIsLatestContractType(Integer projectId);
 	

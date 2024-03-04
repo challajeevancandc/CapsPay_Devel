@@ -401,11 +401,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
 	}
 	@Override   
-	public Integer checkProjectId(Integer projectId,Integer isActive) {
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectId);
-		param.put("isActive", isActive);
-		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", param);
+	public Map<String, Object> checkProjectId(Integer projectId) {
+		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		projectDetails = sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+		if (projectDetails != null){
+			projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
+		}
+		return projectDetails;
 	}
 	
 	@Override

@@ -623,7 +623,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			return CommonUtil.invalidParams.getMessage();
 		}
-		if(CommonUtil.nullCheck(projectDao.checkProjectId(batchDto.getProjectId(), 1)) == 0) {
+		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		Integer isActive = null;
+		String sow = null;
+		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+		if(projectDetails!=null) {
+			isActive = (Integer) projectDetails.get("isActive");
+			sow = (String) projectDetails.get("timecardSow");
+		}
+		if(CommonUtil.nullCheck(isActive) == 0) {
 			return "Invalid Project";
 		}
 		Integer isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
@@ -661,6 +669,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				workStartDate = formatter.parse(inputDateWorkStartDate);
 			} catch (ParseException e) {
 				return "Invalid Work Start Date";
+			}
+
+			if(("SUNONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=1){
+				return "Work Start Date should only be on SUNDAY";
+			}else if (("MONONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=2){
+				return "Work Start Date should only be on MONDAY";
 			}
 		}
 

@@ -930,11 +930,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("".equals(CommonUtil.nullCheck(projectDto.getIsActive() + ""))) {
 				projectDto.setIsActive(1);
 			}
+			Map<String, Object> projectDetails = new HashMap<String, Object>();
+			Integer isActive = null;
 			projectDto.setJobNumber(CommonUtil.nullCheck(projectDto.getJobNumber()));
 			//project deactivation
 			if (CommonUtil.nullCheck(projectDto.getProjectId()) != 0 && projectDto.getIsActive() == 0) {
-				activeProjectAvaliable = projectDao.checkProjectId(projectDto.getProjectId(), 1);
-				if (CommonUtil.nullCheck(activeProjectAvaliable) > 0) {
+				projectDetails = projectDao.checkProjectId(projectDto.getProjectId());
+				if(projectDetails!=null) {
+					isActive = (Integer) projectDetails.get("isActive");
+				}
+				if (CommonUtil.nullCheck(isActive) > 0) {
 					projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(), projectDto.getUpdateUser());
 					return message = "Deactivated";
 				} else {
@@ -943,8 +948,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			//project reactivation
 			if (CommonUtil.nullCheck(projectDto.getProjectId()) != 0 && projectDto.getIsActive() == 1) {
-				inactiveProjectAvaliable = projectDao.checkProjectId(projectDto.getProjectId(), 0);
-				if (CommonUtil.nullCheck(inactiveProjectAvaliable) > 0) {
+				if (CommonUtil.nullCheck(isActive) > 0) {
 					projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(), projectDto.getUpdateUser());
 					return message = "Reactivated";
 				}
@@ -1387,8 +1391,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
-			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
-			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
+			Map<String, Object> projectDetails = new HashMap<String, Object>();
+			Integer isActive = null;
+			projectDetails = projectDao.checkProjectId(projectUser.getProjectId());
+			if(projectDetails!=null) {
+				isActive = (Integer) projectDetails.get("isActive");
+			}
+			if (CommonUtil.nullCheck(isActive) == 0) {
 				return  "Project not Avaliable";
 			}
 		}
@@ -1425,8 +1434,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
 		try{
-			Integer isProjectAvaliable = projectDao.checkProjectId(projectId,1);
-			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
+			Map<String, Object> projectDetails = new HashMap<String, Object>();
+			Integer isActive = null;
+			projectDetails = projectDao.checkProjectId(projectId);
+			if(projectDetails!=null) {
+				isActive = (Integer) projectDetails.get("isActive");
+			}
+			if (CommonUtil.nullCheck(isActive) == 0) {
 				return "Invalid Project";
 			}
 			String inUse = ApplicationConstants.EMPTY_STRING;

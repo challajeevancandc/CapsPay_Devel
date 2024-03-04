@@ -3105,8 +3105,14 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(projectLocationDtoList.getProjectId()) == 0) {
                 msg = CommonUtil.invalidParams.getMessage();
             } else {
-                Integer isProjectAvaliable = projectDao.checkProjectId(projectLocationDtoList.getProjectId(), 1);
-                if (CommonUtil.nullCheck(isProjectAvaliable) == 0) {
+                Map<String, Object> projectDetails = new HashMap<String, Object>();
+                Integer isActive = null;
+
+                projectDetails = projectDao.checkProjectId(projectLocationDtoList.getProjectId());
+                if(projectDetails!=null) {
+                    isActive = (Integer) projectDetails.get("isActive");
+                }
+                if (CommonUtil.nullCheck(isActive) == 0) {
                     msg += msg.length() > 0 ? " | " : "" + "Invalid Project";
                 }
             }
@@ -5379,7 +5385,8 @@ public class ExternalController extends ErrorHandlingController {
         String contractType = null;
         List<TCWorkStatusComboDto> workStatusComboList = new ArrayList<TCWorkStatusComboDto>();
         List<String> workStatuses = new ArrayList<String>();
-
+        Map<String, Object> projectDetails = new HashMap<String, Object>();
+        Integer isActive = null;
         if (errorMessage == null) {
             try {
                 projectId = (Integer) workStatus.get(GetWorkZoneWorkStatusParams.projectId.toString());
@@ -5400,7 +5407,11 @@ public class ExternalController extends ErrorHandlingController {
 
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(projectDao.checkProjectId(projectId, 1)) == 0) {
+            projectDetails = projectDao.checkProjectId(projectId);
+            if(projectDetails!=null) {
+                isActive = (Integer) projectDetails.get("isActive");
+            }
+            if (CommonUtil.nullCheck(isActive) == 0) {
                 throw new Exception("Invalid project");
             }
             if (userService.isExternalUser(updateUser, null, projectId) != 1) {
@@ -5791,6 +5802,8 @@ public class ExternalController extends ErrorHandlingController {
         String contractType = null;
         List<WorkZoneDto> workZoneList = new ArrayList<WorkZoneDto>();
         List<String> workZones = new ArrayList<String>();
+        Map<String, Object> projectDetails = new HashMap<String, Object>();
+        Integer isActive = null;
 
         if (errorMessage == null) {
             try {
@@ -5811,7 +5824,12 @@ public class ExternalController extends ErrorHandlingController {
             if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(projectDao.checkProjectId(projectId, 1)) == 0) {
+
+            projectDetails = projectDao.checkProjectId(projectId);
+            if(projectDetails!=null) {
+                isActive = (Integer) projectDetails.get("isActive");
+            }
+            if (CommonUtil.nullCheck(isActive) == 0) {
                 throw new Exception("Invalid project");
             }
             if (userService.isExternalUser(updateUser, null, projectId) != 1) {
