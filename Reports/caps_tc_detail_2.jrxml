@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="caps_tc_detail_2" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="30" rightMargin="30" topMargin="0" bottomMargin="0" uuid="a786ba64-b686-46fe-b222-1fb3259c5b77">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.5026296018031553"/>
+	<property name="ireport.zoom" value="4.392300000000001"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -59,8 +59,8 @@ $P{detail_header_key}]]>
 	<field name="colNP_units" class="java.math.BigDecimal"/>
 	<field name="colNP_gross" class="java.math.BigDecimal"/>
 	<field name="col_hdr50" class="java.lang.String"/>
-	<field name="col50_units" class="java.lang.String"/>
-	<field name="col50_gross" class="java.lang.String"/>
+	<field name="col50_units" class="java.math.BigDecimal"/>
+	<field name="col50_gross" class="java.math.BigDecimal"/>
 	<variable name="subtot_100" class="java.math.BigDecimal" resetType="Group" resetGroup="timecard" calculation="Sum">
 		<variableExpression><![CDATA[$F{col100_units}]]></variableExpression>
 	</variable>
@@ -172,10 +172,10 @@ $P{detail_header_key}]]>
 	<variable name="col_hdr50" class="java.lang.String" resetType="Group" resetGroup="timecard" calculation="Highest">
 		<variableExpression><![CDATA[$F{col_hdr50}]]></variableExpression>
 	</variable>
-	<variable name="subtotal50" class="java.lang.String" calculation="Sum">
+	<variable name="subtotal50" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{col50_units}]]></variableExpression>
 	</variable>
-	<variable name="subtotal50gross" class="java.lang.String" calculation="Sum">
+	<variable name="subtotal50gross" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{col50_gross}]]></variableExpression>
 	</variable>
 	<group name="timecard">
@@ -490,7 +490,9 @@ $P{detail_header_key}]]>
 				<textFieldExpression><![CDATA[$F{colTR_unpaid_label}]]></textFieldExpression>
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="true">
-				<reportElement uuid="c60cf4d4-83e4-48e6-b85a-997d4c64c986" key="textField" x="104" y="6" width="29" height="15"/>
+				<reportElement uuid="c60cf4d4-83e4-48e6-b85a-997d4c64c986" key="textField" x="104" y="6" width="29" height="15">
+					<printWhenExpression><![CDATA[new Boolean($F{col50_units}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -568,7 +570,9 @@ $P{detail_header_key}]]>
 				</graphicElement>
 			</line>
 			<textField pattern="##0.00" isBlankWhenNull="true">
-				<reportElement uuid="a7884c8c-c006-4dec-ab5a-9d898d7e3daf" key="textField" x="102" y="0" width="32" height="15"/>
+				<reportElement uuid="a7884c8c-c006-4dec-ab5a-9d898d7e3daf" key="textField" x="102" y="0" width="32" height="15">
+					<printWhenExpression><![CDATA[new Boolean($V{subtotal50}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -732,7 +736,9 @@ $P{detail_header_key}]]>
 				</graphicElement>
 			</line>
 			<textField pattern="##0.00" isBlankWhenNull="true">
-				<reportElement uuid="aef6eead-0b34-45e9-afd3-36d80f8414cb" key="textField" x="103" y="16" width="31" height="14"/>
+				<reportElement uuid="aef6eead-0b34-45e9-afd3-36d80f8414cb" key="textField" x="103" y="16" width="31" height="14">
+					<printWhenExpression><![CDATA[new Boolean($V{subtotal50gross}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
