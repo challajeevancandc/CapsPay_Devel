@@ -249,7 +249,14 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 					// Showing the progress bar
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					// submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+					projectEmployeeList = [];
+					projectEmployeeList.push(formFieldValues);
+					if (currentForm.config.reference == 'projectEmployeeForm') {
+						me.submitFormDetails(operation, currentGrid, currentForm, projectEmployeeList, isGridListRefresh);
+					} else {
+						me.submitFormDetails(operation, currentGrid, currentForm, projectEmployeeList[0], isGridListRefresh);
+					}
+
 				} else {
 					return;
 				}
