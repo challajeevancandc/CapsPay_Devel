@@ -3215,19 +3215,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onOkBtnClick : function(selectedRecord){
 		var me = this;
-		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection()[0];
-		copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
-		copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
-		if (copyEntriesStartDate == null || copyEntriesEndDate == null) {
-			Ext.Msg.alert('Warning', 'Please select start and end date.');
-			return;
-		}else if(copyEntriesStartDate < copyEntriesEndDate){
-			while(copyEntriesStartDate <= copyEntriesEndDate){
-				me.duplicateGrossLine(selectedRecord,copyEntriesStartDate);
-				copyEntriesStartDate = Ext.Date.add(copyEntriesStartDate, Ext.Date.DAY, 1);
+		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection();
+		for(var i=0;i<selectedRecord.length;i++){
+			copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
+			copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
+			var eachRecord = selectedRecord[i];
+			if (copyEntriesStartDate == null || copyEntriesEndDate == null) {
+				Ext.Msg.alert('Warning', 'Please select start and end date.');
+				return;
+			}else if(copyEntriesStartDate < copyEntriesEndDate){
+				while(copyEntriesStartDate <= copyEntriesEndDate){
+					me.duplicateGrossLine(eachRecord,copyEntriesStartDate);
+					copyEntriesStartDate = Ext.Date.add(copyEntriesStartDate, Ext.Date.DAY, 1);
+				}
+			}else if (Ext.Date.isEqual(copyEntriesStartDate,copyEntriesEndDate)){
+				me.duplicateGrossLine(eachRecord,copyEntriesStartDate);
+			}else{
+				Ext.Msg.alert('Warning', 'Start date should be less than end date.');
+				return;
 			}
-		}else if (Ext.Date.isEqual(copyEntriesStartDate,copyEntriesEndDate)){
-			me.duplicateGrossLine(selectedRecord,copyEntriesStartDate);
 		}
 	},onAfterRender : function(startDate,endDate){
 		var me = this;
