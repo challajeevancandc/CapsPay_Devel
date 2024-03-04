@@ -36,12 +36,6 @@ BEGIN
 
         IF (@P_Is_show_all = 1)
         BEGIN
-            DROP TABLE IF EXISTS #tmp_effe_date;
-            SELECT MAX(Effective_Date) AS EffectiveDate,
-                   sw.State_Code
-            INTO #tmp_effe_date
-            FROM CapsPay.Hg_State_Min_Wage sw
-            GROUP BY sw.State_Code;
 
             SELECT stateMinimumWageId,
                    stateCode,
@@ -55,11 +49,19 @@ BEGIN
                    updateCount,
                    userId,
                    updateDatetime
-            FROM #tmp_keys;
+            FROM #tmp_keys
+			ORDER BY stateCode;
         END;
 
         IF (@P_Is_show_all = 0)
         BEGIN
+		 DROP TABLE IF EXISTS #tmp_effe_date;
+            SELECT MAX(sw.effectiveDate) AS EffectiveDate,
+                   sw.stateCode,
+				   sw.locationCode
+            INTO #tmp_effe_date
+            FROM #tmp_keys sw
+            GROUP BY sw.stateCode,sw.locationCode;
 
             SELECT t1.stateMinimumWageId,
                    t1.stateCode,
@@ -75,8 +77,9 @@ BEGIN
                    t1.updateDatetime
             FROM #tmp_keys t1
                 JOIN #tmp_effe_date ed
-                    ON t1.stateCode = ed.State_Code
+                    ON t1.stateCode = ed.stateCode
                        AND t1.effectiveDate = ed.EffectiveDate
+					   AND ed.locationCode = t1.locationCode
             ORDER BY t1.stateCode;
         END;
 
