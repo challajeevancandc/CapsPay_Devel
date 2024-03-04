@@ -38,373 +38,442 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 			text : 'Project Employee Id',
 			hidden : true,
 			minWidth : 100,
-			dataIndex : 'projectEmployeeId'
+			dataIndex : 'projectEmployeeId',
+			flex : 1
 		}, {
 			text : 'Update Count',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'updateCount'
+			dataIndex : 'updateCount',
+			flex : 1
 		}, {
 			text : 'Last Name',
 			minWidth : 250,
 			dataIndex : 'lastName',
-			filterField : true
+			filterField : true,
+			flex : 1
 		}, {
 			text : 'First Name',
 			minWidth : 180,
 			dataIndex : 'firstName',
-			filterField : true
+			filterField : true,
+			flex : 1,
 		}, {
 			text : 'SSN',
 			minWidth : 80,
 			dataIndex : 'ssn',
-			filterField : true
+			filterField : true,
+			flex : 1
 		}, {
 			text : 'Union Id',
 			minWidth : 80,
 			dataIndex : 'unionId',
-			filterField : true
+			filterField : true,
+			flex : 1
 		}, {
 			text : 'Schedule Code',
 			minWidth : 120,
 			dataIndex : 'scheduleCode',
-			filterField : true
+			filterField : true,
+			flex : 1
 		}, {
 			text : 'Project Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'projectId'
+			dataIndex : 'projectId',
+			flex : 1
 		}, {
 			text : 'Employee Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'clientEmployeeId'
+			dataIndex : 'clientEmployeeId',
+			flex : 1
 		}, {
 			text : 'Contract Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'contractId'
+			dataIndex : 'contractId',
+			flex : 1
 		}, {
 			text : 'Contract Union Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'contractUnionId'
+			dataIndex : 'contractUnionId',
+			flex : 1
 		}, {
 			text : 'Hire Location Id',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'hireLocationId'
+			dataIndex : 'hireLocationId',
+			flex : 1
 		}, {
 			text : 'Schedule Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'contractUnionScheduleId'
+			dataIndex : 'contractUnionScheduleId',
+			flex : 1
 		}, {
 			text : 'Wcomp Type Code',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'workersCompensationType'
+			dataIndex : 'workersCompensationType',
+			flex : 1
 		}, {
 			text : 'On Producer Week',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'isOnProducerWeek'
+			dataIndex : 'isOnProducerWeek',
+			flex : 1
 		}, {
 			text : 'Overtime Exempt',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'isOvertimeExempt'
+			dataIndex : 'isOvertimeExempt',
+			flex : 1
 		}, {
 			text : 'Restrict To 8 Per Day',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'isRestrictTo8PerDay'
+			dataIndex : 'isRestrictTo8PerDay',
+			flex : 1
 		}, {
 			text : 'OccUpdateCount',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'occUpdateCount'
+			dataIndex : 'occUpdateCount',
+			flex : 1
 		}, {
 			text : 'Occupation Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'occupationId'
+			dataIndex : 'occupationId',
+			flex : 1
 		}, {
 			text : 'Effective Date',
 			minWidth : 70,
 			hidden : true,
-			dataIndex : 'effectiveDate'
+			dataIndex : 'effectiveDate',
+			flex : 1
 		}, {
 			text : 'Occ Code',
 			minWidth : 200,
 			dataIndex : 'occupationCode',
-			filterField : true
+			filterField : true,
+			flex : 1
 		}, {
 			text : 'Schedule Occupation Id',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'contractUnionScheduleOccupationId'
+			dataIndex : 'contractUnionScheduleOccupationId',
+			flex : 1
 		}, {
 			text : 'Pay Rate',
 			minWidth : 140,
 			hidden : true,
-			dataIndex : 'payRate'
+			dataIndex : 'payRate',
+			flex : 1
 		}, {
 			text : 'Rate Units',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'rateUnits'
+			dataIndex : 'rateUnits',
+			flex : 1
 		}, {
 			text : 'Hourly Pay Rate',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'hourlyPayRate'
+			dataIndex : 'hourlyPayRate',
+			flex : 1
 		}, {
 			text : 'Hourly Ot Rate',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'hourlyOtRate'
+			dataIndex : 'hourlyOtRate',
+			flex : 1
 		}, {
 			text : 'Min Call Hrs',
 			minWidth : 70,
 			hidden : true,
-			dataIndex : 'minimumCallHours'
+			dataIndex : 'minimumCallHours',
+			flex : 1
 		}, {
 			text : 'Guarantee Days',
 			minWidth : 70,
 			hidden : true,
-			dataIndex : 'guaranteeDays'
+			dataIndex : 'guaranteeDays',
+			flex : 1
 		}, {
 			text : 'Guarantee Hours',
 			minWidth : 70,
 			hidden : true,
-			dataIndex : 'guaranteeHours'
+			dataIndex : 'guaranteeHours',
+			flex : 1
 		}, {
 			text : 'Tk1 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk1DefaultColumn',
-			dataIndex : 'tk1Default'
+			dataIndex : 'tk1Default',
+			flex : 1
 		}, {
 			text : 'Tk2 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk2DefaultColumn',
-			dataIndex : 'tk2Default'
+			dataIndex : 'tk2Default',
+			flex : 1
 		}, {
 			text : 'Tk3 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk3DefaultColumn',
-			dataIndex : 'tk3Default'
+			dataIndex : 'tk3Default',
+			flex : 1
 		}, {
 			text : 'Tk4 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk4DefaultColumn',
-			dataIndex : 'tk4Default'
+			dataIndex : 'tk4Default',
+			flex : 1
 		}, {
 			text : 'Tk5 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk5DefaultColumn',
-			dataIndex : 'tk5Default'
+			dataIndex : 'tk5Default',
+			flex : 1,
 		}, {
 			text : 'Tk6 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk6DefaultColumn',
-			dataIndex : 'tk6Default'
+			dataIndex : 'tk6Default',
+			flex : 1,
 		}, {
 			text : 'Tk7 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk7DefaultColumn',
-			dataIndex : 'tk7Default'
+			dataIndex : 'tk7Default',
+			flex : 1,
 		}, {
 			text : 'Tk8 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk8DefaultColumn',
-			dataIndex : 'tk8Default'
+			dataIndex : 'tk8Default',
+			flex : 1,
 		}, {
 			text : 'Tk9 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk9DefaultColumn',
-			dataIndex : 'tk9Default'
+			dataIndex : 'tk9Default',
+			flex : 1,
 		}, {
 			text : 'Tk10 Default',
 			minWidth : 80,
 			hidden : true,
 			reference : 'tk10DefaultColumn',
-			dataIndex : 'tk10Default'
+			dataIndex : 'tk10Default',
+			flex : 1,
 		}, {
 			text : 'AllowPayBelowScale',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'isAllowPayBelowScale'
+			dataIndex : 'isAllowPayBelowScale',
+			flex : 1,
 		}, {
 			text : 'PayExpSepCheck',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'isPayExpenseSepCheck'
+			dataIndex : 'isPayExpenseSepCheck',
+			flex : 1,
 		}, {
 			text : 'AmDept',
 			minWidth : 40,
 			hidden : true,
-			dataIndex : 'amDepartment'
+			dataIndex : 'amDepartment',
+			flex : 1,
 		}, {
 			text : 'PayPremiumOT',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'payPremiumOT'
+			dataIndex : 'payPremiumOT',
+			flex : 1,
 		}, {
 			text : 'PayPremiumOTBasedOn',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'payPremiumOTBasedOn'
+			dataIndex : 'payPremiumOTBasedOn',
+			flex : 1,
 		}, {
 			text : 'Prod Fee',
 			minWidth : 40,
 			hidden : true,
-			dataIndex : 'prodFee'
+			dataIndex : 'prodFee',
+			flex : 1,
 		}, {
 			text : 'Prod Fee Cap',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'prodFeeCap'
+			dataIndex : 'prodFeeCap',
+			flex : 1,
 		}, {
 			text : 'Prod Fee Units',
 			minWidth : 60,
 			hidden : true,
-			dataIndex : 'prodFeeUnits'
+			dataIndex : 'prodFeeUnits',
+			flex : 1,
 		}, {
 			text : 'Distant Pay Rate',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'distantPayRate'
+			dataIndex : 'distantPayRate',
+			flex : 1,
 		}, {
 			text : 'Distant Hourly Pay Rate',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'distantHourlyPayRate'
+			dataIndex : 'distantHourlyPayRate',
+			flex : 1,
 		}, {
 			text : 'Distant Hourly Ot Rate',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'distantHourlyOtRate'
+			dataIndex : 'distantHourlyOtRate',
+			flex : 1,
 		}, {
 			text : 'DistantPayPremiumOT BasedOn',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'distantPayPremiumOTBasedOn'
+			dataIndex : 'distantPayPremiumOTBasedOn',
+			flex : 1,
 		}, {
 			text : 'Distant Guarantee Days',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'distantGuaranteeDays'
+			dataIndex : 'distantGuaranteeDays',
+			flex : 1,
 		}, {
 			text : 'Distant Guarantee Hours',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'distantGuaranteeHours'
+			dataIndex : 'distantGuaranteeHours',
+			flex : 1,
 		}, {
 			text : 'Distant Prod Fee',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'distantProdFee'
+			dataIndex : 'distantProdFee',
+			flex : 1,
 		}, {
 			text : 'Distant Prod Fee Cap',
 			minWidth : 90,
 			hidden : true,
-			dataIndex : 'distantProdFeeCap'
+			dataIndex : 'distantProdFeeCap',
+			flex : 1,
 		}, {
 			text : 'Distant Tk1 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk1DefaultColumn',
-			dataIndex : 'distantTk1Default'
+			dataIndex : 'distantTk1Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk2 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk2DefaultColumn',
-			dataIndex : 'distantTk2Default'
+			dataIndex : 'distantTk2Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk3 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk3DefaultColumn',
-			dataIndex : 'distantTk3Default'
+			dataIndex : 'distantTk3Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk4 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk4DefaultColumn',
-			dataIndex : 'distantTk4Default'
+			dataIndex : 'distantTk4Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk5 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk5DefaultColumn',
-			dataIndex : 'distantTk5Default'
+			dataIndex : 'distantTk5Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk6 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk6DefaultColumn',
-			dataIndex : 'distantTk6Default'
+			dataIndex : 'distantTk6Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk7 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk7DefaultColumn',
-			dataIndex : 'distantTk7Default'
+			dataIndex : 'distantTk7Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk8 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk8DefaultColumn',
-			dataIndex : 'distantTk8Default'
+			dataIndex : 'distantTk8Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk9 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk9DefaultColumn',
-			dataIndex : 'distantTk9Default'
+			dataIndex : 'distantTk9Default',
+			flex : 1,
 		}, {
 			text : 'Distant Tk10 Default',
 			minWidth : 120,
 			hidden : true,
 			reference : 'distantTk10DefaultColumn',
-			dataIndex : 'distantTk10Default'
+			dataIndex : 'distantTk10Default',
+			flex : 1,
 		}, {
 			text : 'Card Number',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'cardNumber'
+			dataIndex : 'cardNumber',
+			flex : 1,
 		}, {
 			text : 'Active',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'isActive'
+			dataIndex : 'isActive',
+			flex : 1,
 		},{
 			text : 'Notes',
 			minWidth : 50,
 			hidden : true,
-			dataIndex : 'notes'
+			dataIndex : 'notes',
+			flex : 1,
 		},{
 			text : 'Employee Type',
 			minWidth : 180,
 			dataIndex : 'employeeType',
-			filterField : true
+			filterField : true,
+			flex : 1,
 		},{
 			text : 'Corporation Name',
 			minWidth : 180,
 			dataIndex : 'corporationName',
-			filterField : true
-		
+			filterField : true,
+			flex : 1
 		}],
 		bind : {
 			store : '{projectEmployeesList}'
