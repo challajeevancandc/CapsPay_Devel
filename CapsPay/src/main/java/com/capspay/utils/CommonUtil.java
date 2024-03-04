@@ -247,14 +247,37 @@ public class CommonUtil {
 					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
+				} else if ("unionId".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND unionId LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("AND unionId LIKE '%" + filter.getValue() + "%'");
+				} else if ("scheduleCode".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND scheduleCode LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("scheduleCode LIKE '%" + filter.getValue() + "%'");
+				} else if ("occupationCode".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("occupationCode LIKE '%" + filter.getValue() + "%'");
+				} else if ("employeeType".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND employeeType LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("employeeType LIKE '%" + filter.getValue() + "%'");
+				} else if ("corporationName".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					filterParams.append(" AND corporationName LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append("corporationName LIKE '%" + filter.getValue() + "%'");
 				}
 			}
-		} 
+		}
 		else {
 			filterParams.append(" 1 = 1 ");
 		}
-			;
-		
 		return filterParams;
 	}
 	//Adding Files to Zip
