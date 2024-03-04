@@ -217,21 +217,16 @@
 	    (#{projectId} IS NULL OR Proj.Project_Id = #{projectId})
 	    AND Proj.is_active=1;
     </select>
-	<select id="checkProjectId" parameterType="java.util.Map" resultType="java.lang.Integer"> 
-		SELECT 1 AS isProjectAvaliable 
-			WHERE EXISTS 
-			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK)
-				WHERE Is_Active = #{isActive}
-				AND Is_Deleted = 0 
-				AND Project_Id = #{projectId}) 
- 	   UNION ALL 
- 	   SELECT 0 AS isProjectAvaliable 
- 			WHERE NOT EXISTS 
- 			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) 
-				WHERE Is_Active = #{isActive}
-				AND Is_Deleted = 0 
-				AND Project_Id = #{projectId}); 
+
+	<select id="checkProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT proj.Is_Active AS isActive,
+			   cl.Time_Card_Sow AS timecardSow
+		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
+				 JOIN CapsPay.Cl_Client cl WITH(NOLOCK) ON cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
+		WHERE proj.Project_id=#{projectId}
+		  AND proj.Is_Deleted = 0
 	</select>
+
 		<update id="updateProject" parameterType="java.util.Map">
 	UPDATE CapsPay.Cl_Project
 	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}

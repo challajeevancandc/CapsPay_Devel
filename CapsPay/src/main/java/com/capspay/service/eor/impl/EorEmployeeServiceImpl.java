@@ -3498,8 +3498,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (userService.isExternalUser(eorEmployeeDataDto.getUpdateUser(), null, eorEmployeeDataDto.getProjectId()) != 1) {
 				throw new Exception("Invalid User");
 			}
-			if(CommonUtil.nullCheck(projectDao.checkProjectId(eorEmployeeDataDto.getProjectId(), 1)) == 0) {
-				throw new Exception("Invalid Project");
+			Map<String, Object> projectDetails = new HashMap<String, Object>();
+			Integer isActive = null;
+
+			projectDetails = projectDao.checkProjectId(eorEmployeeDataDto.getProjectId());
+			if(projectDetails!=null) {
+				isActive = (Integer) projectDetails.get("isActive");
+			}
+			if (CommonUtil.nullCheck(isActive) == 0) {
+				throw new Exception("Invalid project");
 			}
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());

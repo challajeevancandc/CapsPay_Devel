@@ -70,9 +70,10 @@ public interface ProjectDao {
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
-
+	
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
-	Integer checkProjectId(Integer projectId,Integer isActive);
+	
+	Map<String, Object> checkProjectId(Integer projectId);
 	
 	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
 	
