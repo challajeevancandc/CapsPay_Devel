@@ -64,16 +64,14 @@ BEGIN
         ORDER BY 1;
 
         SELECT tmp.Work_Start_Date,
-               tmp.G_Gross,
-			   tmp.Scale
+               tmp.G_Gross
         INTO #tmp_gross
         FROM
         (
             SELECT tcg.Work_Start_Date,
                    tcg.G_Gross,
                    pt.Pay_Type,
-                   pt.Is_Nondiscretionary,
-				   PT.Scale
+                   pt.Is_Nondiscretionary
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -86,8 +84,7 @@ BEGIN
             SELECT tcg.Expense_Date,
                    tcg.Expense_Amount,
                    pt.Pay_Type,
-                   pt.Is_Nondiscretionary,
-				   pt.Scale
+                   pt.Is_Nondiscretionary
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Expense tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -100,8 +97,7 @@ BEGIN
             SELECT tcg.Other_Pay_Date,
                    tcg.Other_Pay_Total_Gross,
                    pt.Pay_Type,
-                   pt.Is_Nondiscretionary,
-				   pt.Scale
+                   pt.Is_Nondiscretionary
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Other_Pay tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -114,17 +110,15 @@ BEGIN
 
 
         SELECT Work_Start_Date,
-               SUM(G_Gross) AS nondiscgross,
-			   Scale
+               SUM(G_Gross) AS nondiscgross
         INTO #tmp_total_gross
         FROM #tmp_gross
-        GROUP BY Work_Start_Date,
-		Scale;
+        GROUP BY Work_Start_Date;
+
 
         SELECT tcg.Work_Start_Date,
                tmpkey.Pay_Rate,
                tcg.nondiscgross,
-			   tcg.Scale,
                IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours) AS g_hours,
                (tmpkey.Pay_Rate + tcg.nondiscgross) AS a,
                Rate_Units,
@@ -140,12 +134,11 @@ BEGIN
         FROM #tmp_total_gross tcg
             JOIN #tmp_keys tmpkey
                 ON tcg.Work_Start_Date = tmpkey.G_Date;
-				SELECT * FROM #tmp_final
 
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * final.Scale
-      FROM CapsPay.Tc_Timecard_Gross tcg
+            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale
+  FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN #tmp_final final
                 ON final.Work_Start_Date = tcg.Work_Start_Date
 		    JOIN #tmp_keys KEys 
@@ -157,8 +150,8 @@ BEGIN
 
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * final.Scale
-        FROM CapsPay.Tc_Timecard_Gross tcg
+            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale
+    FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                    AND tcd.Is_Deleted = 0
