@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='03/01/2024'
+DECLARE @enddate DATE='2024-03-04'
 DECLARE @ruleid INT=14
 DECLARE @eoremployeeid INT
 
@@ -43,7 +43,7 @@ AND csr.is_deleted=0 AND csr.Is_Apply_Sick_Time=1)
 AND NOT EXISTS(SELECT 1
 FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data mg
 WHERE mg.Client_Id=sp.Client_Id
-and mg.Eor_Employee_Id=sp.Eor_Employee_Id
+AND mg.Eor_Employee_Id=sp.Eor_Employee_Id
 AND mg.Rule_Id=sp.rule_id)
 
 DROP TABLE IF EXISTS #tempsickhourdetails_H;
@@ -1314,11 +1314,11 @@ WHERE (
           OR (t.PYC!=sp.prev_year_sick_time_available
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
 		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
-
-      );
+		 
+      ) --AND sp.Eor_Employee_Id=1437120 ;
 
 --SELECT *
---FROM #tempsickhours_H
+--FROM #tempsickhours_H WHERE Eor_Employee_Id
 --SELECT *
 --FROM #tempsickhours_C
 

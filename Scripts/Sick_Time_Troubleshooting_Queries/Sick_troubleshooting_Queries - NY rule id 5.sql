@@ -4,7 +4,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='03/01/2024'
+DECLARE @enddate DATE='04/01/2024'
 DECLARE @ruleid INT=5
 DECLARE @eoremployeeid INT
 
@@ -542,6 +542,7 @@ FROM #tempsickhours_H t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_H sr
@@ -1076,6 +1077,7 @@ FROM #tempsickhours_C t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_C sr
