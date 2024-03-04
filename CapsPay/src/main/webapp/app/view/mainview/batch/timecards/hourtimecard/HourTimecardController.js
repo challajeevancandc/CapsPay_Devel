@@ -3235,7 +3235,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		}
-
+		var count = hourcardGrossStore.getCount();
+		count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 		me.setDefaultValues(false, false);
 		me.setTotals(hourcardGrossStore);
 		me.renderColor();
@@ -3244,7 +3245,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
 		selectedRecord.length >0 ? me.lookupReference('deleteCCButton').enable() : me.lookupReference('deleteCCButton').disable();
-		selectedRecord.length >0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 		if (selectedRecord.length == 1 && selectedRecord[0].data.workStartDate == selectedRecord[0].data.workEndDate) {
 			me.lookupReference('copyEntriesButton').enable();
 		} else if (selectedRecord.length > 1) {
