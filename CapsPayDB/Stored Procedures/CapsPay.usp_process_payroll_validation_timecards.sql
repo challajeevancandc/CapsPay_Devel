@@ -748,11 +748,13 @@ BEGIN
         SELECT TOP 1
                tcu.unionId,
                scale_Rate.Hourly_Scale_Rate,
-               startOfWeek
+               tc.startOfWeek
         INTO #Hourly_Scale_Rate
         FROM #unionvalidation tcu
             JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
                 ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
+            JOIN #timecardheader tc
+                ON tc.unionId = tcu.unionId
         WHERE tcu.startOfWeek >= scale_Rate.Effective_Date
               AND scale_Rate.Is_Deleted = 0
         ORDER BY scale_Rate.Effective_Date DESC;
@@ -1472,7 +1474,6 @@ BEGIN
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        --  timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'You must not enter Meals, etc. on Idle/ Cancel/Holiday  days')  
         timecardDayMsgs = CONCAT(
                                     timecardDayMsgs,
                                     ' | ',
@@ -1483,19 +1484,41 @@ BEGIN
                                     'days '
                                 )
     FROM #timecardday tc
-    WHERE tc.workStatus != '7TH AFTER IDLE'
-          AND
-          (
-              tc.workStatus LIKE '%IDLE%'
-              OR tc.workStatus LIKE '%canc%'
-              OR tc.workStatus LIKE '%Hol%'
-              OR workStatus = 'HNW'
-          )
+    WHERE tc.workStatus LIKE '%canc%'
           AND
           (
               ISNULL(tc.timeIn, 0) != 0
               OR ISNULL(tc.timeOut, 0) != 0
               OR ISNULL(tc.meal1TimeIn, 0) != 0
+              OR ISNULL(tc.meal1TimeOut, 0) != 0
+              OR ISNULL(tc.meal2TimeIn, 0) != 0
+              OR ISNULL(tc.meal2TimeOut, 0) != 0
+              OR ISNULL(tc.travelHours, 0) != 0
+          );
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(
+                                    timecardDayMsgs,
+                                    ' | ',
+                                    'You must not enter Meals, etc.',
+                                    ' ',
+                                    tc.workStatus,
+                                    ' ',
+                                    'days '
+                                )
+    FROM #timecardday tc
+    WHERE tc.workStatus != '7TH AFTER IDLE'
+          AND
+          (
+              tc.workStatus LIKE '%IDLE%'
+              OR tc.workStatus LIKE '%Hol%'
+              OR workStatus = 'HNW'
+          )
+          AND
+          (
+              ISNULL(tc.meal1TimeIn, 0) != 0
               OR ISNULL(tc.meal1TimeOut, 0) != 0
               OR ISNULL(tc.meal2TimeIn, 0) != 0
               OR ISNULL(tc.meal2TimeOut, 0) != 0
@@ -1532,7 +1555,7 @@ BEGIN
     FROM #timecardday tc
         JOIN #timecardheader th
             ON th.eorEmployeeId = tc.eorEmployeeId
-    WHERE ISNULL(th.guaranteeHours, 0) != 0
+    WHERE ISNULL(th.guaranteeHours, 0) = 0
           AND ISNULL(tc.workStatus, '') != ''
           AND th.rateUnit != 'W'
           AND th.rateUnit = 'D'
