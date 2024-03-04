@@ -743,6 +743,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void saveInvoiceLog(GtnInvoiceLog invoiceLog) {
 		logger.info("GtnCalculationDaoImpl -> saveInvoiceLog" + " Invoice Log " + invoiceLog.getInvoiceGroupId());
 		entityManager.persist(invoiceLog);
