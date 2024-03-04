@@ -1090,9 +1090,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					me.loadEorEmployeeDirectDepositTabList();
 					var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
-					var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
-					var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
-					if(employeeCitizen === "A" && !(employeeType === 1 ||employeeType === 5) && employeeType != null){
+					if(eorEmployeeDataRecord.data.citizenStatus === "A" && !(eorEmployeeDataRecord.data.employeeType === 1 ||eorEmployeeDataRecord.data.employeeType === 5) && eorEmployeeDataRecord.data.employeeType != null){
 						currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
 					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
