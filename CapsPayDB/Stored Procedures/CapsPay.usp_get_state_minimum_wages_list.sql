@@ -1,5 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_state_minimum_wages_list] @P_Is_show_all BIT
 AS
@@ -15,8 +15,8 @@ BEGIN
                COALESCE(t2.Loc_Code, '') AS locationCode,
                t1.Min_Wage AS minimumWage,
                t1.Effective_Date AS effectiveDate,
-               t1.Daily_Min_Wage_Exempt AS dailyMinWageExempt,
-               t1.Weekly_Min_Wage_Exempt AS weeklyMinWageExempt,
+               ISNULL(t1.Daily_Min_Wage_Exempt,0) AS dailyMinWageExempt,
+               ISNULL(t1.Weekly_Min_Wage_Exempt,0) AS weeklyMinWageExempt,
                t1.Is_Deleted AS deleted,
                t1.Update_Count AS updateCount,
                t3.User_Id AS userId,
@@ -36,6 +36,12 @@ BEGIN
 
         IF (@P_Is_show_all = 1)
         BEGIN
+            DROP TABLE IF EXISTS #tmp_effe_date;
+            SELECT MAX(Effective_Date) AS EffectiveDate,
+                   sw.State_Code
+            INTO #tmp_effe_date
+            FROM CapsPay.Hg_State_Min_Wage sw
+            GROUP BY sw.State_Code;
 
             SELECT stateMinimumWageId,
                    stateCode,
@@ -49,19 +55,11 @@ BEGIN
                    updateCount,
                    userId,
                    updateDatetime
-            FROM #tmp_keys
-			ORDER BY stateCode;
+            FROM #tmp_keys;
         END;
 
         IF (@P_Is_show_all = 0)
         BEGIN
-		 DROP TABLE IF EXISTS #tmp_effe_date;
-            SELECT MAX(sw.effectiveDate) AS EffectiveDate,
-                   sw.stateCode,
-				   sw.locationCode
-            INTO #tmp_effe_date
-            FROM #tmp_keys sw
-            GROUP BY sw.stateCode,sw.locationCode;
 
             SELECT t1.stateMinimumWageId,
                    t1.stateCode,
@@ -77,9 +75,8 @@ BEGIN
                    t1.updateDatetime
             FROM #tmp_keys t1
                 JOIN #tmp_effe_date ed
-                    ON t1.stateCode = ed.stateCode
+                    ON t1.stateCode = ed.State_Code
                        AND t1.effectiveDate = ed.EffectiveDate
-					   AND ed.locationCode = t1.locationCode
             ORDER BY t1.stateCode;
         END;
 
@@ -90,5 +87,3 @@ BEGIN
 END;
 
 GO
-
-
