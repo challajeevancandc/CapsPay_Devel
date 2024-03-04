@@ -273,15 +273,32 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						name : 'isAllowEOROptOut'
 					}]
 				}, {
-					xtype : 'datefield',
-					allowBlank : false,
-					labelWidth : 150,
-					maxWidth : 250,
-					format : Helper.getDefaultDateFormat(),
-					disabled : true,
-					reference : 'taxReliefEffectiveDateField',
-					fieldLabel : 'Tax Relief Effective Date',
-					name : 'taxReliefEffectiveDate'
+					xtype : 'container',
+					margin : '0 0 5 0',
+					layout : {
+						type : 'hbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'datefield',
+						allowBlank : false,
+						labelWidth : 150,
+						maxWidth : 240,
+						format : Helper.getDefaultDateFormat(),
+						disabled : true,
+						reference : 'taxReliefEffectiveDateField',
+						fieldLabel : 'Tax Relief Effective Date',
+						name : 'taxReliefEffectiveDate'
+					}, {
+						xtype : 'checkbox',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 20',
+						fieldLabel : 'Calc On Handling Fee',
+						name : 'isCalcOnHandlingFee'
+						
+					}]
 				}]
 			}]
 		}, {
