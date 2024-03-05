@@ -153,7 +153,8 @@ public class FringeRuleDetailDto implements Serializable {
 	private String geocode;
 	private BigDecimal minAmtDaily = BigDecimal.ZERO;
 	private BigDecimal maxUnitsPerWeek = BigDecimal.ZERO;
-
+	private Integer isPaytypeTaxable;
+	
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -1224,5 +1225,13 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
 		this.maxUnitsPerWeek = maxUnitsPerWeek;
-	}	
+	}
+
+	public Integer getIsPaytypeTaxable() {
+		return isPaytypeTaxable;
+	}
+
+	public void setIsPaytypeTaxable(Integer isPaytypeTaxable) {
+		this.isPaytypeTaxable = isPaytypeTaxable;
+	}
 }
