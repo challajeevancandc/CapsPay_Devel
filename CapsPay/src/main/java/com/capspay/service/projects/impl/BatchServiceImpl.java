@@ -671,9 +671,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Invalid Work Start Date";
 			}
 
-			if(("SUNONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=1){
+			if(("SUNONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=0){
 				return "Work Start Date should only be on SUNDAY";
-			}else if (("MONONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=2){
+			}else if (("MONONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=1){
 				return "Work Start Date should only be on MONDAY";
 			}
 		}
