@@ -392,6 +392,8 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private Integer isClientUser = 0; 
 
+	private int isExemptWageError = 0;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1703,6 +1705,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsClientUser(Integer isClientUser) {
 		this.isClientUser = isClientUser;
+	}
+
+	public int getIsExemptWageError() {
+		return isExemptWageError;
+	}
+
+	public void setIsExemptWageError(int isExemptWageError) {
+		this.isExemptWageError = isExemptWageError;
 	}
 	
 }

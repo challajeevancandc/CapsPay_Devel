@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -28,13 +30,13 @@ public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<StateMinimumWageDto> getStateMinimumWageList() {
-		logger.info("StateMinimumWageDaoImpl -> getStateMinimumWageList");
+	public List<StateMinimumWageDto> getStateMinimumWageList(Integer isShowAll) {
 		List<StateMinimumWageDto> stateMinimumWageList = new ArrayList<StateMinimumWageDto>();
-		stateMinimumWageList = sessionTemplate.selectList("stateMinimumWagesSqlMap.getStateMinimumWagesList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("isShowAll", isShowAll);
+		stateMinimumWageList = sessionTemplate.selectList("stateMinimumWagesSqlMap.getStateMinimumWagesList",params);
 		return stateMinimumWageList;
 	}
-
 	@Override
 	public StateMinimumWage saveOrUpdateStateMinimumWage(StateMinimumWage stateMinimumWage) {
 		logger.info("StateMinimumWageDaoImpl -> save StateMinimumWage");

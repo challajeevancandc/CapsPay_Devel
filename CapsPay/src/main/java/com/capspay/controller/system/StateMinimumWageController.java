@@ -31,11 +31,10 @@ public class StateMinimumWageController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/stateMinimumWageController/getStateMinimumWageList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
-
+	List<StateMinimumWageDto> getStateMinimumWageList(Integer isShowAll) throws Exception {
 		logger.info("StateMinimumWageController -> getStateMinimumWageList");
 		List<StateMinimumWageDto> stateMinimumWageDtos = new ArrayList<StateMinimumWageDto>();
-		stateMinimumWageDtos = stateMinimumWageService.getStateMinimumWageList();
+		stateMinimumWageDtos = stateMinimumWageService.getStateMinimumWageList(isShowAll);
 		return stateMinimumWageDtos;
 
 	}

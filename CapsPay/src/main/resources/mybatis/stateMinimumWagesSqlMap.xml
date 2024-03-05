@@ -4,26 +4,8 @@
 
 <mapper namespace="stateMinimumWagesSqlMap">
     
-    <select id="getStateMinimumWagesList" resultType="com.capspay.dto.system.StateMinimumWageDto">
-		
-		SELECT  t1.state_min_wage_id AS stateMinimumWageId ,
-		        t1.state_code AS stateCode ,
-		        COALESCE(t1.location_id, '') AS locationId ,
-		        COALESCE(t2.loc_code, '') AS locationCode ,
-		        t1.min_wage AS minimumWage ,
-		        t1.effective_date AS effectiveDate ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
-		        t3.user_id AS userId ,
-		        t1.updated_on AS updateDatetime
-		FROM    capspay.hg_state_min_wage t1
-		        LEFT OUTER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
-		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
-		WHERE   t1.is_deleted = 0
-		ORDER BY t1.state_code ,
-		        t1.location_id ,
-		        t1.min_wage ,
-		        t1.effective_date;
-
+    <select id="getStateMinimumWagesList" parameterType="java.util.Map" resultType="com.capspay.dto.system.StateMinimumWageDto">
+        EXEC Capspay.usp_get_state_minimum_wages_list #{isShowAll};
     </select>
+
 </mapper>

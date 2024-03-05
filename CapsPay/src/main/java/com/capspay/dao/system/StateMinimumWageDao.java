@@ -7,8 +7,7 @@ import com.capspay.model.system.StateMinimumWage;
 
 public interface StateMinimumWageDao {
 
-	List<StateMinimumWageDto> getStateMinimumWageList();
-
+	List<StateMinimumWageDto> getStateMinimumWageList(Integer isShowAll);
 	StateMinimumWage saveOrUpdateStateMinimumWage(StateMinimumWage stateMinimumWage);
 
 }

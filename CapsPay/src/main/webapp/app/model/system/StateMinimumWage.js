@@ -22,6 +22,12 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 	}, {
 		name : 'minimumWage',
 		type : 'float'
+	},{
+		name : 'dailyMinWageExempt',
+		type : 'float'
+	},{
+		name : 'weeklyMinWageExempt',
+		type : 'float'
 	}, {
 		name : 'effectiveDate',
 		type : 'string'

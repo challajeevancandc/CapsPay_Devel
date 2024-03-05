@@ -22,5 +22,22 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageCont
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	onShowMostRecent : function() {
+		var store = this.getStore('systemStateMinimumWage');
+		var recentStore = this.getStore('systemStateMinimumWage');
+		var isShowMostRecent = this.lookupReference('showMostRecent').text;
+		this.lookupReference('showMostRecent').setText(isShowMostRecent == 'Show Most Recent' ? 'Show All' : 'Show Most Recent');
+		if(isShowMostRecent == 'Show Most Recent'){
+			recentStore.getProxy().setExtraParams({
+				'isShowAll' : 0
+			});
+			recentStore.load();
+		}else if(isShowMostRecent == 'Show All') {
+			store.getProxy().setExtraParams({
+				'isShowAll' : 1
+			});
+			store.load();
+		}
 	}
 });

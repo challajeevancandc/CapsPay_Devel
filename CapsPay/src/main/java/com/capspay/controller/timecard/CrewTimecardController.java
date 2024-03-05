@@ -110,6 +110,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
 		int isMinWageError = 0;
+		int isExemptWageError = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
 		//htg log starts here
 		TcHtgLog logHtg=new TcHtgLog();
@@ -146,6 +147,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
+			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
 			// Updating Employee Gross Value Rounding Gross
 			if(crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 			   crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
@@ -200,7 +202,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
-
+			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
 			TcHtgLog logHtgE=new TcHtgLog();
 			String ssnen=CommonUtil.nullCheck(crewTimecardHeaderDto.getSsn());
 			if(!"".equals(ssnen)) {

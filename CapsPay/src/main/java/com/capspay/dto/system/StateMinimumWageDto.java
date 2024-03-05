@@ -25,6 +25,8 @@ public class StateMinimumWageDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private BigDecimal dailyMinWageExempt;
+	private BigDecimal weeklyMinWageExempt;
 
 	public Integer getStateMinimumWageId() {
 		return stateMinimumWageId;
@@ -112,5 +114,21 @@ public class StateMinimumWageDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public BigDecimal getDailyMinWageExempt() {
+		return dailyMinWageExempt;
+	}
+
+	public void setDailyMinWageExempt(BigDecimal dailyMinWageExempt) {
+		this.dailyMinWageExempt = dailyMinWageExempt;
+	}
+
+	public BigDecimal getWeeklyMinWageExempt() {
+		return weeklyMinWageExempt;
+	}
+
+	public void setWeeklyMinWageExempt(BigDecimal weeklyMinWageExempt) {
+		this.weeklyMinWageExempt = weeklyMinWageExempt;
 	}
 }

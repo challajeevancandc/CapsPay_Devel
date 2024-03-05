@@ -12,6 +12,9 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageMode
 			model : 'CapsPay.model.system.StateMinimumWage',
 			autoLoad : true,
 			proxy : {
+				extraParams : {
+					'isShowAll' : 1
+				},
 				type : 'ajax',
 				url : 'stateMinimumWageController/getStateMinimumWageList',
 				reader : {

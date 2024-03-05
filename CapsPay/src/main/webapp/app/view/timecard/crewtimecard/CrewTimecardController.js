@@ -5673,6 +5673,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var isMsgBoxHidden = false;
 					var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.' 
 						+ '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
+					var exemptWageMessage = 'THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS.'
+						+ '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
 					var responseObj = Ext.decode(response.responseText);
 					if (responseObj.messageList != "" && responseObj.messageList != null) {
 						Ext.MessageBox.hide();
@@ -5682,6 +5684,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 						if (responseObj.isMinWageError == 1) {
 							errorList.push(minWageMessage);
+						}
+						if (responseObj.isExemptWageError == 1) {
+							errorList.push(exemptWageMessage);
 						}
 						if (!Helper.isCommercialClient()) {
 							me.checkNoOfDayValidation(responseObj);

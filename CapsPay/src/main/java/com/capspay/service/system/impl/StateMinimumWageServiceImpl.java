@@ -33,10 +33,9 @@ public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtili
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
-		logger.info("StateMinimumWageServiceImpl -> getStateMinimumWageList");
+	public List<StateMinimumWageDto> getStateMinimumWageList(Integer isShowAll) throws Exception {
 		try {
-			return stateMinimumWageDao.getStateMinimumWageList();
+			return stateMinimumWageDao.getStateMinimumWageList(isShowAll);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

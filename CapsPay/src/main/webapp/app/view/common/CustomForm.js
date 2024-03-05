@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isClearFilterBtn : false,
 	isDownloadTemplateBtn : false,
 	isProjectEmployeeSaveBtn : false,
-	isShowEffectiveOnly : false,
+	isShowMostRecent : false,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
@@ -264,12 +264,13 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onSaveValidateForm'
 			});
 		}
-		if (me.isShowEffectiveOnly) {
+		if (me.isShowMostRecent) {
 			tbarItems.push({
 				xtype : 'button',
-				text : 'Show Effective Only',
+				text : 'Show Most Recent',
 				hidden : !isPermitable,
-				handler : 'onShowEffectiveOnly'
+				handler : 'onShowMostRecent',
+				reference : 'showMostRecent'
 			});
 		}
 		me.dockedItems = [{

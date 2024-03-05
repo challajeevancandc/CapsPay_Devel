@@ -42,6 +42,12 @@ public class StateMinimumWage implements Serializable {
 	
 	@Column(name = "Min_Wage", precision = 9, scale = 2) 
 	private BigDecimal minimumWage;
+
+	@Column(name = "Daily_Min_Wage_Exempt", precision = 9, scale = 2)
+	private BigDecimal dailyMinWageExempt;
+
+	@Column(name = "Weekly_Min_Wage_Exempt", precision = 9, scale = 2)
+	private BigDecimal weeklyMinWageExempt;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -139,5 +145,21 @@ public class StateMinimumWage implements Serializable {
 		this.locationObj = locationObj;
 	}
 	
+
+	public BigDecimal getDailyMinWageExempt() {
+		return dailyMinWageExempt;
+	}
+
+	public void setDailyMinWageExempt(BigDecimal dailyMinWageExempt) {
+		this.dailyMinWageExempt = dailyMinWageExempt;
+	}
+
+	public BigDecimal getWeeklyMinWageExempt() {
+		return weeklyMinWageExempt;
+	}
+
+	public void setWeeklyMinWageExempt(BigDecimal weeklyMinWageExempt) {
+		this.weeklyMinWageExempt = weeklyMinWageExempt;
+	}
 
 }

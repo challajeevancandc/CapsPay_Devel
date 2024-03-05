@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageForm
 	xtype : 'system-stateminimumwageform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	isShowEffectiveOnly : true,
+	isShowMostRecent : true,
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
@@ -63,15 +63,35 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageForm
 		reference : 'locationCmb',
 		name : 'locationId'
 	}, {
-		xtype : 'customnumberfield',
-		fieldLabel : 'Min Wage',
-		// hideTrigger : true,
-		decimalPrecision : 2,
-		allowBlank : false,
-		maxLength : 9,
-		maxWidth : 210,
-		name : 'minimumWage'
-	}, {
+			xtype : 'customnumberfield',
+			fieldLabel : 'Hourly Min Wage - Non-Exempt',
+			// hideTrigger : true,
+			labelWidth : 100,
+			decimalPrecision : 2,
+			allowBlank : false,
+			maxLength : 9,
+			maxWidth : 210,
+			name : 'minimumWage'
+		}, {
+			xtype : 'customnumberfield',
+			fieldLabel : 'Daily Min Wage - Exempt',
+			labelWidth : 85,
+			decimalPrecision : 2,
+			allowBlank : false,
+			maxLength : 9,
+			maxWidth : 210,
+			margin : '-40 0 0 240',
+			name : 'dailyMinWageExempt'
+		},{
+			xtype : 'customnumberfield',
+			fieldLabel : 'Weekly Min Wage - Exempt',
+			decimalPrecision : 2,
+			allowBlank : false,
+			maxLength : 9,
+			maxWidth : 210,
+			margin : '-40 0 0 480',
+			name : 'weeklyMinWageExempt'
+		},{
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
 		allowBlank : false,
