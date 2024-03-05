@@ -113,7 +113,8 @@ AS
                                                                 f2.Batch_Id        = @P_Batch_Id  
                                                                 AND f2.Is_Deleted  = 0  
                                                                 AND f2.Is_Reviewed = 0  
-                                                                AND f2.File_Reference_Id IS NOT NULL  
+                                                                AND f2.File_Reference_Id IS NOT NULL 
+																AND File_Type='TIMECARD_REVIEW'
                                                         FOR XML PATH('')  
                                                     ), 1, 1, ''  
                                                      ) AS fileRefernceId  
