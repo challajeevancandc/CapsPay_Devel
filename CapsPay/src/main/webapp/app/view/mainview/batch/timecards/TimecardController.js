@@ -1551,6 +1551,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								listeners: {
 									change: function (newValue) {
 										me.isDirectlyUploadToCaps = newValue.lastValue ? true : false;
+									},
+									afterRender: function (checkbox) {
+										if(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isWhiteListedForVerification == 0){
+											checkbox.hide();
+										}
 									}
 								}
 							}]
