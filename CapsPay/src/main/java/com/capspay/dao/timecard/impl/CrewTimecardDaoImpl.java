@@ -351,10 +351,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
     @Override
-	public void calculateNonDiscretionaryGross(Long timecardHeaderId) {
-		logger.info("CrewTimecardDaoImpl -> getTimecardDetails" + timecardHeaderId);
-		Map<String, Long> params  = new HashMap<>();
+	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
+		logger.info("CrewTimecardDaoImpl -> calculateNonDiscretionaryGross");
+		Map<String, Object> params  = new HashMap<>();
 		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGross", params);
 	}
 }
