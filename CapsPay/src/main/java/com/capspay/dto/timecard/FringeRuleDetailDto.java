@@ -154,6 +154,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal minAmtDaily = BigDecimal.ZERO;
 	private BigDecimal maxUnitsPerWeek = BigDecimal.ZERO;
 	private BigDecimal erMatchMaxPercent;
+	private Integer isPaytypeTaxable;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1233,5 +1234,13 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
 		this.erMatchMaxPercent = erMatchMaxPercent;
+	}
+
+	public Integer getIsPaytypeTaxable() {
+		return isPaytypeTaxable;
+	}
+
+	public void setIsPaytypeTaxable(Integer isPaytypeTaxable) {
+		this.isPaytypeTaxable = isPaytypeTaxable;
 	}
 }

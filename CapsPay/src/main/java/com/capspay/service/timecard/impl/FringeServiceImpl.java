@@ -999,6 +999,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
 		previousFringeDetails.setMaxUnitsPerWeek(fringeDetails.getMaxUnitsPerWeek() == null ? BigDecimal.ZERO : fringeDetails.getMaxUnitsPerWeek());
 		previousFringeDetails.setErMatchMaxPercent(fringeDetails.getErMatchMaxPercent() == null ? BigDecimal.ZERO : fringeDetails.getErMatchMaxPercent());
+		previousFringeDetails.setIsPaytypeTaxable(CommonUtil.nullCheck(fringeDetails.getIsPaytypeTaxable()));
 		
 		if (((fringeDetails.getPayTypeCode() != null && !fringeDetails.getPayTypeCode().startsWith("FR-")) || previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)
 				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
@@ -1722,7 +1723,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 		}
 		
-		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")) {
+		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getIsPaytypeTaxable() == 1) {
 //			BigDecimal maxHours = fringeDetails.getPensionHours();
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
