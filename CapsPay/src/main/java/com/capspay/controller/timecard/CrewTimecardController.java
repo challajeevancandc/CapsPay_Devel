@@ -154,7 +154,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			Integer result = -1;
 			timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 			//Calculating Non-Discretionary Gross
-			crewTimecardService.calculateNonDiscretionaryGross(crewTimecardHeaderDto.getTimecardHeaderId());
+			crewTimecardService.calculateNonDiscretionaryGross(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
