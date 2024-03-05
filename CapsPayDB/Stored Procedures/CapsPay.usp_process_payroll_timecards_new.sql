@@ -1286,7 +1286,7 @@ BEGIN
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0
-				   AND	projemp.Is_Draft = 1;
+				  -- AND	projemp.Is_Draft = 1;
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
