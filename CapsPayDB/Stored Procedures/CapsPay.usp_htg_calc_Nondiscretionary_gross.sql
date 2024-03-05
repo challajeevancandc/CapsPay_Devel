@@ -1,16 +1,22 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[usp_htg_calc_Nondiscretionary_gross]  @P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_htg_calc_Nondiscretionary_gross]
+	@P_Timecard_Header_Id BIGINT,
+    @P_User_Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
     BEGIN TRY
         DROP TABLE IF EXISTS #tmp_keys;
-        DROP TABLE IF EXISTS #tmp_gross;
+        DROP TABLE IF EXISTS #tmp_nondisc_gross;
         DROP TABLE IF EXISTS #tmp_total_gross;
         DROP TABLE IF EXISTS #tmp_final;
+
+		IF @P_User_Id IS NULL
+		SET @P_User_Id=(SELECT Updated_By FROM CapsPay.Tc_Timecard_Header WHERE Timecard_Header_Id=@P_Timecard_Header_Id)
 
         SELECT tch.Timecard_Header_Id,
                tcd.G_Date AS G_Date,
@@ -65,13 +71,11 @@ BEGIN
 
         SELECT tmp.Work_Start_Date,
                tmp.G_Gross
-        INTO #tmp_gross
+        INTO #tmp_nondisc_gross
         FROM
         (
             SELECT tcg.Work_Start_Date,
-                   tcg.G_Gross,
-                   pt.Pay_Type,
-                   pt.Is_Nondiscretionary
+                   tcg.G_Gross
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -82,9 +86,7 @@ BEGIN
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
             SELECT tcg.Expense_Date,
-                   tcg.Expense_Amount,
-                   pt.Pay_Type,
-                   pt.Is_Nondiscretionary
+                   tcg.Expense_Amount
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Expense tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -95,9 +97,7 @@ BEGIN
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
             SELECT tcg.Other_Pay_Date,
-                   tcg.Other_Pay_Total_Gross,
-                   pt.Pay_Type,
-                   pt.Is_Nondiscretionary
+                   tcg.Other_Pay_Total_Gross
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Other_Pay tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
@@ -112,7 +112,7 @@ BEGIN
         SELECT Work_Start_Date,
                SUM(G_Gross) AS nondiscgross
         INTO #tmp_total_gross
-        FROM #tmp_gross
+        FROM #tmp_nondisc_gross
         GROUP BY Work_Start_Date;
 
 
@@ -134,10 +134,13 @@ BEGIN
         FROM #tmp_total_gross tcg
             JOIN #tmp_keys tmpkey
                 ON tcg.Work_Start_Date = tmpkey.G_Date;
+			
 
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale
+            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
+			tcg.Updated_On=GETDATE(),
+			tcg.Updated_By=@P_User_Id
   FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN #tmp_final final
                 ON final.Work_Start_Date = tcg.Work_Start_Date
@@ -150,7 +153,9 @@ BEGIN
 
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale
+            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
+			tcg.Updated_On=GETDATE(),
+			tcg.Updated_By=@P_User_Id
     FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
@@ -162,7 +167,10 @@ BEGIN
 					AND keys.Is_Affects_OT_Rule=1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
-              AND tcg.G_Mult != 100;
+              AND tcg.G_Mult != 100
+              AND tcg.Is_Meal_Penalty != 1;
+
+
     END TRY
     BEGIN CATCH
         THROW;
