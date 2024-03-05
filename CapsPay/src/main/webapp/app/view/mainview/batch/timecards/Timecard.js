@@ -281,22 +281,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'BatchId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'batchId'
+			dataIndex : 'batchId',
+			filterField : true
 		}, {
 			text : 'clientEmployeeId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'clientEmployeeId'
+			dataIndex : 'clientEmployeeId',
+			filterField : true
 		}, {
 			text : 'ProjectEmployeeId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'projectEmployeeId'
+			dataIndex : 'projectEmployeeId',
+			filterField : true
 		}, {
 			text : 'OccupationId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'occupationId'
+			dataIndex : 'occupationId',
+			filterField : true
 		}, {
 			text : 'Timecard Header Id',
 			minWidth : 120,
@@ -307,7 +311,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'EorEmployeeId',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'eorEmployeeId'
+			dataIndex : 'eorEmployeeId',
+			filterField : true
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -319,7 +324,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			flex : 1,
 			dataIndex : 'lastName',
 			filterField : true
-
 		}, {
 			text : 'First Name',
 			minWidth : 100,
@@ -336,25 +340,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Pay Freq',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'payFrequency'
+			dataIndex : 'payFrequency',
+			filterField : true
 		}, {
 			text : 'Work Period',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'workPeriod'
+			dataIndex : 'workPeriod',
+			filterField : true
 		}, {
 			text : 'Start of Week',
 			minWidth : 100,
-			dataIndex : 'startOfWeek'
+			dataIndex : 'startOfWeek',
+			filterField : true
 		}, {
 			text : 'Union',
 			minWidth : 100,
 			dataIndex : 'unions',
+			filterField : true,
 			filterField : true
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,
 			dataIndex : 'occupationCode',
+			filterField : true,
 			filterField : true
 		}, {
 			text : 'Job Title',
@@ -365,58 +374,68 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Location',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'workLocation'
+			dataIndex : 'workLocation',
+			filterField : true
 		}, {
 			text : 'Total Gross',
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'totalGross',
-			renderer : Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			filterField : true
 		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'estimatedGross',
 			reference : 'estimatedGrossColumn',
-			renderer : Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			filterField : true
 		}, {
 			text : 'Timecard Type',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'timecardType'
+			dataIndex : 'timecardType',
+			filterField : true
 		}, {
 			text : 'Notes',
 			minWidth : 120,
 			flex : 1,
 			reference : 'notesColumn',
-			dataIndex : 'notes'
+			dataIndex : 'notes',
+			filterField : true
 		}, {
 			text : 'Check Memo',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'checkMemo'
+			dataIndex : 'checkMemo',
+			filterField : true
 		}, {
 			text : 'Prev Timecard Type',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'previousTimecardType'
+			dataIndex : 'previousTimecardType',
+			filterField : true
 		}, {
 			text : 'Adjusted From',
 			minWidth : 120,
 			// hidden : true,
 			reference : 'batchAdjustedFromColumn',
-			dataIndex : 'batchAdjustedFrom'
+			dataIndex : 'batchAdjustedFrom',
+			filterField : true
 		}, {
 			text : 'Adjusted To',
 			minWidth : 120,
 			// hidden : true,
 			reference : 'batchAdjustedToColumn',
-			dataIndex : 'batchAdjustedTo'
+			dataIndex : 'batchAdjustedTo',
+			filterField : true
 		}, {
 			text : 'Adjustment',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'adjustmentType'
+			dataIndex : 'adjustmentType',
+			filterField : true
 		}, {
 			text : 'Void Type',
 			minWidth : 120,
@@ -463,7 +482,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 200,
 			align : 'center',
 			hidden : true,
-			dataIndex : 'isResidentAddress'
+			dataIndex : 'isResidentAddress',
+			filterField : true
 		}, {
 			text : 'Fed/State W4s',
 			minWidth : 200,
@@ -492,7 +512,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Adjustment Reason',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'adjustmentReason'
+			dataIndex : 'adjustmentReason',
+			filterField : true
 		}, {
 			text : 'Errored',
 			minWidth : 200,
