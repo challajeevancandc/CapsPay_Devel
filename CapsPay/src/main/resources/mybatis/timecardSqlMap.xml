@@ -790,6 +790,7 @@
 		WHERE   Batch_Id = #{batchId}
 				AND Is_Deleted=0 
 				AND Is_Reviewed=0
+				AND File_Type = 'TIMECARD_REVIEW'
     </update>
     
     <select id="getTcReviewBatchFileReferenceId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.FileInputDto">
