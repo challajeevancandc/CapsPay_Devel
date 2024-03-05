@@ -4,14 +4,10 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -745,7 +741,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0) {
+								TimecardGross tcgNew = tcg;
+								splitMultiplier(tcgNew);
+								tcg.setDeleted(1);
+								tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							} else {
+								tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							}
 				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
 				    	}
@@ -1337,5 +1340,28 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessageList.add(timecardMessage);
 		timecardService.insertHtgMessages(timecardMessageList);
 		
+	}
+
+	public void splitMultiplier(TimecardGross timecardGross) throws Exception  {
+		String[] multipliers = {"50", "100"};
+		List<String> multipliersList = Arrays.asList(multipliers);
+		for (String multiplier: multipliersList) {
+			TimecardGross timeG = new TimecardGross();
+			BeanUtils.copyProperties(timeG, timecardGross);
+			if (multiplier.equals("50")) {
+				BigDecimal multiplierValue = new BigDecimal(0.3333).setScale(4, RoundingMode.HALF_UP);
+				timeG.setMultiplier(new BigDecimal(multiplier));
+				timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).setScale(4, RoundingMode.HALF_UP));
+				timeG.setHours(timecardGross.getHours().multiply(new BigDecimal(multiplierValue.doubleValue())).setScale(4, RoundingMode.HALF_UP));
+			} else {
+				BigDecimal multiplierValue = new BigDecimal(0.6666).setScale(4, RoundingMode.HALF_UP);;
+				timeG.setMultiplier(new BigDecimal(multiplier));
+				timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).setScale(4, RoundingMode.HALF_UP));
+				timeG.setHours(timecardGross.getHours().multiply(new BigDecimal(multiplierValue.doubleValue())).setScale(4, RoundingMode.HALF_UP));
+			}
+			timeG = timecardDao.saveOrUpdateTimecardGross(timeG);
+		}
+		BigDecimal timeCardGross = timecardGross.getGross();
+
 	}
 }

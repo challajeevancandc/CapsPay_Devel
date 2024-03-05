@@ -380,10 +380,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					uncheckedValue : 0,
 					fieldLabel : 'Split Weekly OT',
 					name : 'splitWeeklyOt',
-					reference: 'splitWeeklyOt',
-					listeners : {
-						change : 'isSplitWeeklyOtChanged'
-					}
+					reference: 'splitWeeklyOt'
 				}, {
 					xtype : 'customnumberfield',
 					maxLength : 5,

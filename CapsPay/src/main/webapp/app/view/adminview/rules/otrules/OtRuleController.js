@@ -149,7 +149,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					var multiplierCount = 0;
 					if (otRuleDetailModel.get('otRuleMultiplierDetailList') && otRuleDetailModel.get('otRuleMultiplierDetailList').length > 0) {
 						otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
-							if (rec.ruleSortIndex >= 2) {
+							if (rec.ruleSortIndex >= 4) {
 								var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';
 								var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
 								if (rMultiplier)
@@ -533,16 +533,4 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 
 		return true;
 	},
-
-	isSplitWeeklyOtChanged : function(checkbox, newValue, oldValue, eOpts) {
-		var me = this;
-
-		if (newValue) {
-			me.lookupReference('r2Multiplier').enable();
-			me.lookupReference('r3Multiplier').enable();
-		} else {
-			me.lookupReference('r2Multiplier').disable();
-			me.lookupReference('r3Multiplier').disable();
-		}
-	}
 });
