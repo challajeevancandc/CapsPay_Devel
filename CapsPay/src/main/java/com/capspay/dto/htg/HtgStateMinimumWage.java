@@ -11,6 +11,8 @@ public class HtgStateMinimumWage implements Serializable {
 	private String stateCode;
 	private Integer locationId = 0;
 	private BigDecimal minimumWage;
+	private BigDecimal dailyMinWageExempt;
+	private BigDecimal weeklyMinWageExempt;
 
 	public String getEffectiveDate() {
 		return effectiveDate;
@@ -44,4 +46,19 @@ public class HtgStateMinimumWage implements Serializable {
 		this.minimumWage = minimumWage;
 	}
 
+	public BigDecimal getDailyMinWageExempt() {
+		return dailyMinWageExempt;
+	}
+
+	public void setDailyMinWageExempt(BigDecimal dailyMinWageExempt) {
+		this.dailyMinWageExempt = dailyMinWageExempt;
+	}
+
+	public BigDecimal getWeeklyMinWageExempt() {
+		return weeklyMinWageExempt;
+	}
+
+	public void setWeeklyMinWageExempt(BigDecimal weeklyMinWageExempt) {
+		this.weeklyMinWageExempt = weeklyMinWageExempt;
+	}
 }

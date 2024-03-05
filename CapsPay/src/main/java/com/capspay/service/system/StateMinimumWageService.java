@@ -6,7 +6,6 @@ import com.capspay.dto.system.StateMinimumWageDto;
 
 public interface StateMinimumWageService {
 
-	List<StateMinimumWageDto> getStateMinimumWageList() throws Exception;
-
+	List<StateMinimumWageDto> getStateMinimumWageList(Integer isShowAll) throws Exception;
 	StateMinimumWageDto saveOrUpdateStateMinimumWage(StateMinimumWageDto stateMinimumWageDto) throws Exception;
 }

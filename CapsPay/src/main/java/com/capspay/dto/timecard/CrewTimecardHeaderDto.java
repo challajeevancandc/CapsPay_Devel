@@ -496,6 +496,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String workEndDate;
 
 	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
+	private int isExemptWageError = 0;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2384,5 +2385,12 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setHireLocationList(List<HireLocationComboDto> hireLocationList) {
 		this.hireLocationList = hireLocationList;
+	}
+	public int getIsExemptWageError() {
+		return isExemptWageError;
+	}
+
+	public void setIsExemptWageError(int isExemptWageError) {
+		this.isExemptWageError = isExemptWageError;
 	}
 }

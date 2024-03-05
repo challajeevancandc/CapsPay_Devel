@@ -1219,6 +1219,8 @@
 			SELECT  st1.State_Code AS stateCode,
 			        COALESCE(st1.Location_Id, 0) AS locationId,
 			        st1.Min_Wage AS minimumWage,
+					st1.Daily_Min_Wage_Exempt AS dailyMinWageExempt,
+					st1.Weekly_Min_Wage_Exempt AS weeklyMinWageExempt,
 			        st1.Effective_Date AS effectiveDate
 			FROM    CapsPay.Hg_State_Min_Wage st1
 			WHERE   st1.State_Code = 'FED'
@@ -1233,6 +1235,8 @@
 			SELECT  st1.State_Code AS stateCode,
 			        COALESCE(st1.Location_Id, 0) AS locationId,
 			        st1.Min_Wage AS minimumWage,
+					st1.Daily_Min_Wage_Exempt AS dailyMinWageExempt,
+					st1.Weekly_Min_Wage_Exempt AS weeklyMinWageExempt,
 			        st1.Effective_Date AS effectiveDate
 			FROM    CapsPay.Hg_State_Min_Wage st1
 			WHERE   st1.State_Code = #{workState}

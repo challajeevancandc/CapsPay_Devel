@@ -110,6 +110,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
 		int isMinWageError = 0;
+		int isExemptWageError = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
@@ -140,6 +141,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			});
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
+			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
 			// Updating Employee Gross Value Rounding Gross
 			if(crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 			   crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
@@ -192,7 +194,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
-			
+			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

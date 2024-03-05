@@ -228,47 +228,101 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			BigDecimal sickTimeHours = BigDecimal.ZERO;
 			String payType="";
-			
-			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
-				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
-				workedHours = guaranteeHours;
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0  ? timecardDay.getPayRate().divide(workedHours, 6, RoundingMode.HALF_UP)
-									: tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
-						
-				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
-				
-				timecardGross.setCalcPayRate(dailyRate);
-				timecardGross.setHours(new BigDecimal(1));
-				timecardGross.setGross(dailyRate);
-				
-				sickTimeHours = new BigDecimal(8);
-				payType = "TD";
-				
-			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
-				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+			String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? tch.getWorkState() : timecardDay.getWorkState();
+			Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? tch.getLocationId() : timecardDay.getLocationId();
 
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP)
-									: tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
-				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP)
-								: tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-				timecardGross.setCalcPayRate(dailyRate);
-				timecardGross.setHours(new BigDecimal(1));
-				timecardGross.setGross(dailyRate);
-				
-				sickTimeHours = new BigDecimal(8);
-				payType = "TD";
-			} else {
-				// Assuming hourly rate
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
-				workedHours = guaranteeHours;
-				sickTimeHours = workedHours;
-				timecardGross.setCalcPayRate(hourlyRate);
-				timecardGross.setHours(workedHours);
-				timecardGross.setGross(hourlyRate.multiply(workedHours));
-				payType = "TH";
+			List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, timecardDay.getGridDate(), workState);
+			if (minimumWages != null && !minimumWages.isEmpty()) {
+				BigDecimal minimumFederalDailyRate = BigDecimal.ZERO;
+				BigDecimal minimumFederalWeeklyRate = BigDecimal.ZERO;
+				BigDecimal minimumStateDailyRate = BigDecimal.ZERO;
+				BigDecimal minimumStateWeeklyRate = BigDecimal.ZERO;
+				BigDecimal dailyPayRate = BigDecimal.ZERO;
+				Integer locationId = 0;
+
+				for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+					if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
+						minimumFederalDailyRate = htgStateMinimumWage.getDailyMinWageExempt();
+						minimumFederalWeeklyRate = htgStateMinimumWage.getWeeklyMinWageExempt();
+					} else {
+						minimumStateDailyRate = htgStateMinimumWage.getDailyMinWageExempt();
+						minimumStateWeeklyRate = htgStateMinimumWage.getWeeklyMinWageExempt();
+						if (htgStateMinimumWage.getLocationId() > 0) {
+							locationId = htgStateMinimumWage.getLocationId();
+							break;
+						}
+					}
+				}
+
+				if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
+					guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
+					workedHours = guaranteeHours;
+					hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(workedHours, 6, RoundingMode.HALF_UP)
+							: tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
+
+					dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+					if (timecardDay.getIsRateLessThanExemptWage() == 0 && "NON".equals(tch.getUnionId()) && (timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
+						if ((minimumStateDailyRate.compareTo(minimumFederalDailyRate) < 0) && (dailyRate.compareTo(minimumFederalDailyRate) < 0)) {
+							timecardDay.setIsRateLessThanExemptWage(1);
+							tch.setIsExemptWageError(1);
+							tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalDailyRate));
+						} else if (dailyRate.compareTo(minimumStateDailyRate) < 0) {
+							timecardDay.setIsRateLessThanExemptWage(1);
+							tch.setIsExemptWageError(1);
+							if (locationId > 0) {
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Exempt Threshold of " + minimumStateDailyRate));
+							} else {
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Exempt Threshold of " + minimumStateDailyRate));
+							}
+						}
+					}
+					timecardGross.setCalcPayRate(dailyRate);
+					timecardGross.setHours(new BigDecimal(1));
+					timecardGross.setGross(dailyRate);
+
+					sickTimeHours = new BigDecimal(8);
+					payType = "TD";
+
+				} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
+					guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
+					workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+
+					hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP)
+							: tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
+					dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP)
+							: tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+					if (timecardDay.getIsRateLessThanExemptWage() == 0 && "NON".equals(tch.getUnionId()) && (timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
+						if ((minimumStateWeeklyRate.compareTo(minimumFederalWeeklyRate) < 0) && (tch.getNegotiationRate().compareTo(minimumFederalWeeklyRate) < 0)) {
+							timecardDay.setIsRateLessThanExemptWage(1);
+							tch.setIsExemptWageError(1);
+							tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalWeeklyRate));
+						} else if (tch.getNegotiationRate().compareTo(minimumStateWeeklyRate) < 0) {
+							timecardDay.setIsRateLessThanExemptWage(1);
+							tch.setIsExemptWageError(1);
+							if (locationId > 0) {
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Exempt Threshold of " + minimumStateWeeklyRate));
+							} else {
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Exempt Threshold of " + minimumStateWeeklyRate));
+							}
+						}
+					}
+					timecardGross.setCalcPayRate(dailyRate);
+					timecardGross.setHours(new BigDecimal(1));
+					timecardGross.setGross(dailyRate);
+
+					sickTimeHours = new BigDecimal(8);
+					payType = "TD";
+				} else {
+					// Assuming hourly rate
+					hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+					workedHours = guaranteeHours;
+					sickTimeHours = workedHours;
+					timecardGross.setCalcPayRate(hourlyRate);
+					timecardGross.setHours(workedHours);
+					timecardGross.setGross(hourlyRate.multiply(workedHours));
+					payType = "TH";
+				}
 			}
-			
 			BigDecimal dailyPayRate = hourlyRate;
 			String scaleRateWarning = "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed.";
 			Boolean isScaleRateWarning = false;
