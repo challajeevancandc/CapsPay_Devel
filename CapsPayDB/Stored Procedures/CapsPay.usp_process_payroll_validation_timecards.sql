@@ -11,9 +11,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 AS
 ---CapsPay.usp_process_payroll_validation_timecards 16392,1478113,null  
 
---DECLARE @P_Payroll_Input_Id BIGINT = 16392,  
---      @P_Batch_Id BIGINT = NULL,  
---    @P_User_Id INT;  
+
+--DECLARE @P_Payroll_Input_Id BIGINT = 75947,
+       -- @P_Batch_Id BIGINT = 1615946,
+       -- @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -800,22 +801,12 @@ BEGIN
 
     -------------occupation and job title validation for day-------------  
 
-    IF EXISTS
-    (
-        SELECT dayOccupationCode
-        FROM #timecardday
-        WHERE ISNULL(dayOccupationCode, '') != ''
-        UNION ALL
-        SELECT dayJobTitle
-        FROM #timecardday
-        WHERE ISNULL(dayJobTitle, '') != ''
-    )
-    BEGIN
         DROP TABLE IF EXISTS #unionvalidationday;
         SELECT DISTINCT
                schedocc.Description AS jobtitle,
                t2.Union_Id AS unionId,
-               schedocc.Schedule_Occupation_Id AS scheduleOccupationId
+               schedocc.Schedule_Occupation_Id AS scheduleOccupationId,
+			   s.Schedule_Id AS scheduleId
         INTO #unionvalidationday
         FROM #timecardday tc
             INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
@@ -863,6 +854,17 @@ BEGIN
               )
               AND (s.Timecard_Type_Id != 5);
 
+			   IF EXISTS
+    (
+        SELECT dayOccupationCode
+        FROM #timecardday
+        WHERE ISNULL(dayOccupationCode, '') != ''
+        UNION ALL
+        SELECT dayJobTitle
+        FROM #timecardday
+        WHERE ISNULL(dayJobTitle, '') != ''
+    )
+    BEGIN
         DROP TABLE IF EXISTS #timecardunionday;
         SELECT tc.dayJobTitle,
                tc.unionId
@@ -1387,21 +1389,29 @@ BEGIN
               )
               AND ws.Statuscode != 'work';
 
-        UPDATE tc
-        SET isValidationFailed = 1,
-            tc.daysourceTable = 'Timecard Day',
-            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
-        FROM #timecardday tc
-            JOIN #checkworkStatus ws
-                ON ws.WorkStatus = tc.workStatus
-        WHERE (
-                  ISNULL(tc.timeIn, 0) = 0
-                  OR ISNULL(tc.timeOut, 0) = 0
-              )
-              AND ws.Statuscode != 'CANC'
-              AND ws.Statuscode != 'HOL'
-              AND ws.Statuscode != 'HOLNOPAY'
-              AND ws.Statuscode != 'TRVD';
+		      UPDATE tc
+		SET isValidationFailed = 1,
+		    tc.daysourceTable = 'Timecard Day',
+		    timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
+		FROM #timecardday tc
+		    JOIN #checkworkStatus ws
+		        ON ws.WorkStatus = tc.workStatus
+		    JOIN #unionvalidationday union_val
+		        ON union_val.unionId = tc.unionId
+		    JOIN CapsPay.Hg_Schedule sch_occ
+		        ON union_val.ScheduleId = sch_occ.Schedule_Id AND sch_occ.Is_Deleted =0
+		WHERE ws.Statuscode = 'work'
+		      AND ISNULL(sch_occ.Is_On_Call_Ind,0) != 1
+		      AND ISNULL(sch_occ.Is_Exempt_Ind,0) != 1
+		      AND
+		      (
+		          ISNULL(tc.timeIn, 0) = 0
+		          OR ISNULL(tc.timeOut, 0) = 0
+		      )
+		      AND ws.Statuscode != 'CANC'
+		      AND ws.Statuscode != 'HOL'
+		      AND ws.Statuscode != 'HOLNOPAY'
+		      AND ws.Statuscode != 'TRVD';
 
 
 
