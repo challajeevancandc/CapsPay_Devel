@@ -3263,14 +3263,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			   return;
 		    }
 		}
+		if(selectedRecord.length > 10){
+			Ext.Msg.alert('Warning', 'Please select Only 10 records at a time.');
+			return;
+		}
 		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
 	},
 	onOkBtnClick : function(selectedRecord){
 		var me = this;
 		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection();
+		copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
+		copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
+		if(Ext.Date.diff(copyEntriesStartDate,copyEntriesEndDate,'d') > 90 ){
+			Ext.Msg.alert('Warning', 'Please select date range less than 90 days.');
+			return;
+		}
 		for(var i=0;i<selectedRecord.length;i++){
-			copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
-			copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 			var eachRecord = selectedRecord[i];
 			if (copyEntriesStartDate == null || copyEntriesEndDate == null) {
 				Ext.Msg.alert('Warning', 'Please select start and end date.');
@@ -3296,7 +3304,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				date = selectedRecord.getSelection()[i].data.workStartDate;
 			}
 		}
-        switch (Ext.Date.parse(date, 'Y-m-d').getDay()) {
+		switch (Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.parse(date, 'D m/d/Y').getDay() : Ext.Date.parse(date,'Y-m-d').getDay()) {
 			case 5: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 3);break;
 			case 6: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 2);break;
 			default: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 1);break;
@@ -3414,7 +3422,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourcardGross.set('mp1Units', selectedRecord.data.mp1Units);
 		hourcardGross.set('mp2Units', selectedRecord.data.mp2Units);
 		hourcardGross.set('isMealCon', selectedRecord.data.isMealCon);
-		hourcardGross.commit();
+		hourcardGross.set('mealCon', selectedRecord.data.mealCon);
+		hourcardGross.set('payTypeCodeDescription', selectedRecord.data.payTypeCodeDescription);
+        hourcardGross.commit();
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);
 }
