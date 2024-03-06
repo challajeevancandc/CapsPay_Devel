@@ -1533,6 +1533,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						width: 400,
 						height: 160,
 						layout: 'vbox',
+						modal : true,
 						bodyPadding: 15,
 						items: [{
 							xtype: 'component',
