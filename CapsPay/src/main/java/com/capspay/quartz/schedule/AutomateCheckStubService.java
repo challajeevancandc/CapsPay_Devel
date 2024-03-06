@@ -236,7 +236,7 @@ public class AutomateCheckStubService {
 
 	private void createCheckStubOrg(CheckstubFmsDto checkstubFmsDto, FileDataVO fileDetailsVo) throws Exception {
 		fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
-		
+		if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationId() == 0) {
 			fileDetailsVo.setClientId(checkstubFmsDto.getClientId().intValue());
 			fileDetailsVo.setClientName(checkstubFmsDto.getClientName());
 			fileDetailsVo.setClientOrganizationId(checkstubFmsDto.getClientOrgId());
@@ -246,7 +246,7 @@ public class AutomateCheckStubService {
 			fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
 			fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
 			fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,null);
-		
+		}
 		
 	}
 

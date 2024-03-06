@@ -209,8 +209,19 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
 
 					//Create Org structure on FMS
-					fileDetailsVo =	createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-					
+					if(fileDetailsVo.getProjectOrganizationId() == null) {
+		//				logger.info("Creating Org structure on FMS");
+						fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+					}
+					if(projectInfoVO.getClientOrgId() != null) {
+		//				logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),fileDetailsVo.getInvoiceGroupId());
+					}
+					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+		//				logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),fileDetailsVo.getInvoiceGroupId());
+					}
+
 					//If files not available on Capspay-directory then below process will re-generate them
 					if(reportFilesMap.keySet()!=null) {
 						for(String batchFile : reportFilesMap.keySet()) {

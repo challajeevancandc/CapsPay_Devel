@@ -53,9 +53,6 @@ public class AutomateUploadPrintedCheckService {
 	@Autowired	
 	EorDao eorDao;
 	
-	@Autowired
-	CreateOrgServiceV2 createOrgServiceV2;
-	
 	public void uploadOriginalChecksToFMS() {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -115,11 +112,19 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setClientParentOrgId(Integer.valueOf(invcDtls.getParentClientOrgId()+""));
 			fileDataVO.setClientParentName(invcDtls.getParentClientName());			
 			fileDataVO.setToken(token);
-			
+			/*//Create Org structure on FMS for client
+			if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) == 0) {
+				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
+				fileDataVO.setClientOrganizationId(clientOrgId);
+			}*/
 			//Create Org structure on FMS for project
-			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+			if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
+				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
+				fileDataVO.setProjectOrganizationId(projectOrgId);
+				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
+			}
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload","PCHK",params);
 			
-            GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload","PCHK",params);			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

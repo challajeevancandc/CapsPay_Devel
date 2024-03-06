@@ -56,7 +56,6 @@ import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.capspay.quartz.schedule.CreateOrgServiceV2;
 @RestController
 public class BatchController extends ErrorHandlingController {
 
@@ -87,10 +86,7 @@ public class BatchController extends ErrorHandlingController {
 	ProjectDao projectDao;
 	
 	@Autowired
-	PayrollInputDao payrollInputDao;
-    
-    @Autowired
-	CreateOrgServiceV2 createOrgServiceV2;
+	PayrollInputDao payrollInputDao;	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -312,8 +308,16 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientParentName(uploadBatchFMSDto.getParentClientName());
 			
 			//Create Org structure on FMS for client
-			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
-			
+			if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
+				Integer clientOrgId = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
+				fileDataVO.setClientOrganizationId(clientOrgId);
+			}
+			//Create Org structure on FMS for project
+			if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
+				Integer projectOrgId  = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
+				fileDataVO.setProjectOrganizationId(projectOrgId);
+				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
+			}
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload",jobType,params);

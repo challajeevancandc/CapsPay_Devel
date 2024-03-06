@@ -14,7 +14,7 @@ public interface URLConstants {
 	
 	String UPLOAD_INVOICE_URL = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayInvoice"+"?fileSource=1"; 
 	
-	String CREATE_UPDATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrUpdateOrganizationUnit";
+	String CREATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrganizationUnit";
 	
 	String ADD_USER_TO_ORG = "/api/services/app/OrganizationUnit/AddUsersToOrganizationUnit";
 	
@@ -35,6 +35,8 @@ public interface URLConstants {
 	String GET_PRE_SIGNED_URL_FOR_INVOICE = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayInvoice";
 	
 	String GET_ORG_LIST_BY_EXTERNAL_ID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByExternalId";
+	
+	String UPDATE_ORG_URL = "/api/services/app/OrganizationUnit/UpdateOrganizationUnit";
 	
 	String GET_IPCP_PRE_SIGNED_URL="/api/services/app/IncomingFileDetails/GetPresignedUrl";
 	
