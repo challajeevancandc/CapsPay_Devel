@@ -273,11 +273,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								: tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
 
 						dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
-						if (tch.getIsExemptWageError()==0) {
+						if (timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(timecardDay.getUnionId()) && CommonUtil.nullCheck(timecardDay.getGridDayNumber())==1) {
 							if ((minimumStateDailyRate.compareTo(minimumFederalDailyRate) < 0) && (dailyRate.compareTo(minimumFederalDailyRate) < 0)) {
+								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
-								tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Wage of " + minimumFederalDailyRate));
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalDailyRate));
 							} else if (dailyRate.compareTo(minimumStateDailyRate) < 0) {
+								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
 								if (locationId > 0) {
 									tch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Exempt Threshold of " + minimumStateDailyRate));
@@ -301,11 +303,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								: tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
 						dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP)
 								: tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-						if(tch.getIsExemptWageError()==0) {
+						if(timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(timecardDay.getUnionId()) && CommonUtil.nullCheck(timecardDay.getGridDayNumber())==1) {
 							if ((minimumStateWeeklyRate.compareTo(minimumFederalWeeklyRate) < 0) && (dailyRate.compareTo(minimumFederalWeeklyRate) < 0)) {
+								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
-								tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Wage of " + minimumFederalWeeklyRate));
+								tch.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalWeeklyRate));
 							} else if (dailyRate.compareTo(minimumStateWeeklyRate) < 0) {
+								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
 								if (locationId > 0) {
 									tch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Exempt Threshold of " + minimumStateWeeklyRate));

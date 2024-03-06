@@ -233,6 +233,7 @@ public class CrewTimecardDayDto implements Serializable {
 	
 	private Integer sohRuleId;
 	private String sohRuleName;
+	private int isRateLessThanExemptWage;
 	
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1729,5 +1730,11 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setSohRuleName(String sohRuleName) {
 		this.sohRuleName = sohRuleName;
 	}
-	
+	public int getIsRateLessThanExemptWage() {
+		return isRateLessThanExemptWage;
+	}
+
+	public void setIsRateLessThanExemptWage(int isRateLessThanExemptWage) {
+		this.isRateLessThanExemptWage = isRateLessThanExemptWage;
+	}
 }
