@@ -4,17 +4,20 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
+
+
+@NamedQueries({
+		@NamedQuery(name = "otrule.getOtRuleHeaderList",
+				query = "SELECT f FROM OtRuleHeader f WHERE f.deleted = 0 and f.otRuleId =:otRuleId")
+})
 
 @Entity
 @Table(name = "Hg_Ot_Rule_Header")
 public class OtRuleHeader implements Serializable {
 	private static final long serialVersionUID = -2483390192370241536L;
+
+	public static final String GET_OTRULE_HEADER_BY_OTRULE_ID = "otrule.getOtRuleHeaderList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
