@@ -6,7 +6,7 @@ CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2]  (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
 AS
 --DECLARE
---    @P_Timecard_Header_Id BIGINT=9644396,
+--    @P_Timecard_Header_Id BIGINT=9644623,
 --@P_Report_Id          TINYINT=NULL
   BEGIN
       SET Nocount ON;
@@ -24,15 +24,15 @@ AS
              MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_units, 0))) AS col150_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_gross, 0))) AS col150_gross,
-
              MAX(isnull(col150x_hdr, '1X')) AS col_hdr151,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0))) AS col151_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0))) AS col151_gross,
-
 			       MAX(isnull(col50x_hdr, '0.5X')) AS col_hdr50,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))) AS col50_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))) AS col50_gross,
-
+			       MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
              MAX(col1_hdr) AS col_hdr1,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_units, 0))) AS col1_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_gross, 0))) AS col1_gross,
@@ -109,6 +109,10 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_fixed_hdr)
                      END AS col50X_hdr,
+					          CASE
+                       WHEN colnumber = 65 THEN
+                         (g_fixed_hdr)
+                     END AS col65X_hdr,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_hdr)
@@ -157,6 +161,10 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_mult_units)
                      END AS col50_units,
+					          CASE
+                       WHEN colnumber = 65 THEN
+                         (g_mult_units)
+                     END AS col65_units,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_units)
@@ -205,6 +213,10 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_gross)
                      END AS col50_gross,
+					          CASE	
+					              WHEN colnumber = 65 THEN
+                         (g_gross)
+                     END AS col65_gross,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_gross)
@@ -313,6 +325,9 @@ AS
 											                    WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
                                          '0.5X'
+										 	                    WHEN (tcg.g_mult = 65
+                                             AND pay_type_code = 'OREG' ) THEN
+                                         '0.65X'
 										                      WHEN (tcg.g_mult = 100
                                              AND pay_type_code = 'OREG') THEN
                                          '1X'
@@ -369,9 +384,12 @@ AS
 										                      WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG') THEN
                                              151
-										                      WHEN (tcg.g_mult = 50
+										                      WHEN (tcg.g_mult = 50 
                                                  AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
                                              50
+											                    WHEN (tcg.g_mult = 65
+                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                             65
                                            WHEN tcg.g_mult > 150 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
@@ -428,9 +446,12 @@ AS
                                        WHEN (tcg.g_mult = 150
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          '1.5G'
-                                       WHEN (tcg.g_mult = 50
+										                  WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
                                          '0.5X'
+										                  WHEN (tcg.g_mult = 65
+                                             AND pay_type_code = 'OREG' ) THEN
+                                         '0.65X'
 										                   WHEN (tcg.g_mult = 100
                                              AND pay_type_code = 'OREG') THEN
                                          '1X'
