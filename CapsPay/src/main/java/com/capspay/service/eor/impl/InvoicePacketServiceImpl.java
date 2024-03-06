@@ -35,7 +35,6 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
-import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -77,10 +76,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Autowired
 	SubmitReportService submitReportService;
 	
-	@Autowired
-	CreateOrgService createOrgService;
-	
-
 	@Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
 	
