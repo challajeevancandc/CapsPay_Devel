@@ -302,8 +302,8 @@ AS
                                                  AND pay_type_code = 'OREG'
                                                  AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              'Other'
-                                           WHEN tcg.g_mult = 100 THEN
-                                             'ST'
+                                           WHEN tcg.g_mult = 100 AND pay_type_code != 'OREG' THEN
+                                             'ST' 
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              '1.5G'
@@ -358,7 +358,7 @@ AS
                                                  AND pay_type_code = 'OREG'
                                                  AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              903
-                                           WHEN tcg.g_mult = 100 THEN
+                                           WHEN tcg.g_mult = 100 AND pay_type_code != 'OREG' THEN
                                              100
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
@@ -422,9 +422,9 @@ AS
                                          'TRAVEL '
                                        WHEN pay_type_code IN ('LD', 'NP','SOH') THEN
                                          'OTHER '
-                                       WHEN (tcg.g_mult = 100
+                                       WHEN (tcg.g_mult = 100 AND pay_type_code != 'OREG'
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
-                                         'ST'
+                                         'ST' 
                                        WHEN (tcg.g_mult = 150
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          '1.5G'
