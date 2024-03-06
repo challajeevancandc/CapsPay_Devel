@@ -2,24 +2,24 @@
 	{
 		"file": "ste-net.dll",
 		"path": "ste-interface-files/.NET 2.0/",
-		"version": "1.40.0",
-		"steVersion": "2024-R3",
-		"md5": "d68cc9611760f58eb8311aa18c0a0d35",
-		"sha1": "63925c1ff00935314bbaa79f7d1de7e5a7fb334a"
+		"version": "1.42.0",
+		"steVersion": "2024-R3b",
+		"md5": "6d6d3e11141bc0b0490b1a28341e1858",
+		"sha1": "938316ecb544426c3c022a26e36c4843796a3dc4"
 	},
 	{
 		"file": "ste-net.dll",
 		"path": "ste-interface-files/.NET 4.0/",
-		"version": "1.40.0",
-		"steVersion": "2024-R3",
-		"md5": "c5dad315607ea5fb936ad459177e0679",
-		"sha1": "3d3cd4fcc58fb4341eae5c6c2207ef59c5d47d96"
+		"version": "1.42.0",
+		"steVersion": "2024-R3b",
+		"md5": "b83d9233b2ef9927e95c29fb4f5835aa",
+		"sha1": "3518edf44183a2c754bc162c88f5b3baa172b753"
 	},
 	{
 		"file": "ste-v1.json",
 		"path": "ste-interface-files/api/",
 		"version": "1.2.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "e9fe74aa1075f34220619f52fb88aa50",
 		"sha1": "27724516298815b5362bf5903d911af806311651"
 	},
@@ -27,7 +27,7 @@
 		"file": "ste-v1.xsd",
 		"path": "ste-interface-files/api/",
 		"version": "1.2.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "5833ef17f2ebf5128afa89025a1be0cf",
 		"sha1": "248fb37e49a971e9a4ffebf0a1da08bb8739e668"
 	},
@@ -35,7 +35,7 @@
 		"file": "ste-v2.json",
 		"path": "ste-interface-files/api/",
 		"version": "1.2.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "b556c80d97dfca30cce4244aaf566483",
 		"sha1": "7c02c4fcfcf79d77a548f28b9faa408a1ad2781c"
 	},
@@ -43,7 +43,7 @@
 		"file": "ste-v2.xsd",
 		"path": "ste-interface-files/api/",
 		"version": "1.2.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "8db8d317a170484c95a5865aba3e682b",
 		"sha1": "d5b9a763dad56e11803f256c2633825c37d1a562"
 	},
@@ -51,7 +51,7 @@
 		"file": "ste.h",
 		"path": "ste-interface-files/c/",
 		"version": "1.37.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "e87fd6dc440a3783f31f6218349851a0",
 		"sha1": "b11dc8c058dfbd9a7b2169bdef49d193aa625a86"
 	},
@@ -59,63 +59,63 @@
 		"file": "ste.lib",
 		"path": "ste-interface-files/c/",
 		"version": "1.35.0",
-		"steVersion": "2024-R3",
-		"md5": "ebf245f6759c8e4d461e44e0e1800604",
-		"sha1": "56efbaa7839f508eb7e37f93ac431f2ecd1a0cf5"
+		"steVersion": "2024-R3b",
+		"md5": "3a8d950f584c6cb3ee064183233676a1",
+		"sha1": "23a9da98475025106f1f130b0f179e35171bb8ef"
 	},
 	{
 		"file": "STE.pas",
 		"path": "ste-interface-files/delphi/",
 		"version": "1.39.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "786b0c258c72cc992f56bab01c4cbc49",
 		"sha1": "263fc25ef0f9a20cf52cb0d7626cb0b050eb3383"
 	},
 	{
 		"file": "ste-net-core.dll",
 		"path": "ste-interface-files/dotnet standard 1.1/",
-		"version": "1.30.0",
-		"steVersion": "2024-R3",
-		"md5": "819f35758f1d82fc354745ae2dbc28da",
-		"sha1": "2fe620b6b15163baeac526297a4219c24ffe5c84"
+		"version": "1.32.0",
+		"steVersion": "2024-R3b",
+		"md5": "7bf46c53a49fa81128037bfcfec32949",
+		"sha1": "132a98ae91be2ba53af0f1380bd18d92bf906d32"
 	},
 	{
 		"file": "ste-net-core.dll",
 		"path": "ste-interface-files/dotnet standard 2.0/",
-		"version": "1.40.0",
-		"steVersion": "2024-R3",
-		"md5": "1df319ecf9c37ad01193bf77eee6a95d",
-		"sha1": "662c6283d28bb42bb27ed77fd10736094511be83"
+		"version": "1.42.0",
+		"steVersion": "2024-R3b",
+		"md5": "687050db0d63d1e0e3814466caef8e4b",
+		"sha1": "152b1a58fea8209a651ca076ea9f4f625ad98725"
 	},
 	{
 		"file": "ste-javadoc.zip",
 		"path": "ste-interface-files/java/",
 		"version": "1.1.0",
-		"steVersion": "2024-R3",
-		"md5": "4a9e00bc0029457764404a0d01afc1b9",
-		"sha1": "7be372ccadeeede067345c1947df0f843dc7846a"
+		"steVersion": "2024-R3b",
+		"md5": "7f282868476c30d7d417da99f4b1d939",
+		"sha1": "371a48e5a6765f160a4134089abbe53f777b4c43"
 	},
 	{
 		"file": "ste.jar",
 		"path": "ste-interface-files/java/",
 		"version": "1.40.0",
-		"steVersion": "2024-R3",
-		"md5": "56d73a0f7b8fe8d97359f7bc0d26bf2a",
-		"sha1": "19444badff7fa3a8910fd72a37d301562993432b"
+		"steVersion": "2024-R3b",
+		"md5": "cf40781715de61677ecbf5cfbda9fcd4",
+		"sha1": "bc49ddff9999080cbc4600458247e2a72617550d"
 	},
 	{
 		"file": "location.db",
 		"path": "ste-root/",
-		"version": "2023-R12",
-		"steVersion": "2024-R3",
-		"md5": "01921a23d7a52e4983a2b8b28ecf44d2",
-		"sha1": "dad88a6ccd0567fb316bd37118cc27b328740af8"
+		"version": "2024-R3a",
+		"steVersion": "2024-R3b",
+		"md5": "2a07ac88cd5dd5bf76d8b87c16505bb1",
+		"sha1": "d69718c77d6c222269b76c39b4a2cde361b89b95"
 	},
 	{
 		"file": "https.lua",
 		"path": "ste-root/lua/",
 		"version": "1.0.0+1",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "f77773f7c24876fb866bef2cfe315ba3",
 		"sha1": "dfeacd54eb246b541c3be64393c4800ec9804a7d"
 	},
@@ -123,95 +123,95 @@
 		"file": "checks.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.1.1",
-		"steVersion": "2024-R3",
-		"md5": "d1b8f26b7740d3024d5efc539f0c9852",
-		"sha1": "1fca6991c81598a4a5e5038e8699e325f81eb808"
+		"steVersion": "2024-R3b",
+		"md5": "14c62c7860a19886dcec15f7f225fc3e",
+		"sha1": "b71f01051e726f46d0077c957122e5dfda394a12"
 	},
 	{
 		"file": "cjson.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "2.1.1",
-		"steVersion": "2024-R3",
-		"md5": "8866cd303a55c0da7b89b35c04713bf2",
-		"sha1": "ac02746b73531b717fbc36c87661952928eaeac7"
+		"steVersion": "2024-R3b",
+		"md5": "5cd1b32e9069b171443f793e6e7c76ec",
+		"sha1": "3b0f12393589f12bacee2e6dc5b726a6d914a52e"
 	},
 	{
 		"file": "curl.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.0.0",
-		"steVersion": "2024-R3",
-		"md5": "5b752f5f4a528b7998059ee51e5d47b3",
-		"sha1": "b1dc9432dea0e9cd252074c48a671f881136fb9c"
+		"steVersion": "2024-R3b",
+		"md5": "206776dc12970947a7eb9279cf09487b",
+		"sha1": "6330089075360054fb6feea2ae22bdc7294eba05"
 	},
 	{
 		"file": "lbase64.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.0.1",
-		"steVersion": "2024-R3",
-		"md5": "afa704591fdc1731ff4fc8a8408503ef",
-		"sha1": "ffd2eec420fa7d06038a6d3f7b3d2eaf4b8c6ae2"
+		"steVersion": "2024-R3b",
+		"md5": "98eb316bf2d6f2881cc73202395e71f1",
+		"sha1": "02306c57c3f79a0e05e8ae1672f74ffc5e06d01d"
 	},
 	{
 		"file": "lfs.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.0.2",
-		"steVersion": "2024-R3",
-		"md5": "5fcde0c0706fe72d0df2a87fe1fa367f",
-		"sha1": "d730f76fa6d6135622368ee92a4ab05b85b55cd8"
+		"steVersion": "2024-R3b",
+		"md5": "b9886efea6c184dd39859e313bd1fa7d",
+		"sha1": "ffa6cb2488024998dfa95da6bcf25a891ecab90b"
 	},
 	{
 		"file": "lmd5.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.0.1",
-		"steVersion": "2024-R3",
-		"md5": "47291e2b49f6df40beffa931d7818232",
-		"sha1": "f72b8f4a316c501f1473715eef41cc531a2caff7"
+		"steVersion": "2024-R3b",
+		"md5": "db7a1b0ea8b32842abb0a319197eaf84",
+		"sha1": "2912a6d9eaf316a28927a212ab2eebdfee47591e"
 	},
 	{
 		"file": "lrex.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "2.9.1+1",
-		"steVersion": "2024-R3",
-		"md5": "af7051ae122bf3f7dbc2114b94f7f448",
-		"sha1": "4039a1b09ba098f295b75df9df5b773f4aabd291"
+		"steVersion": "2024-R3b",
+		"md5": "6b0d77f4ac2f18875d45c396e5bf1019",
+		"sha1": "316253a10c42ba111de0acc806073fe9c2d9816f"
 	},
 	{
 		"file": "lxp.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.0.2",
-		"steVersion": "2024-R3",
-		"md5": "5f0443315db78bf1febd7f5f49c19d39",
-		"sha1": "a9b04905d776077be433922150d27f45513dc690"
+		"steVersion": "2024-R3b",
+		"md5": "47701906f936134b4d6dea3ff9e77684",
+		"sha1": "1ad12f91a6d75dc8e42c274731591cce83a47c8e"
 	},
 	{
 		"file": "openssl.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.1.1",
-		"steVersion": "2024-R3",
-		"md5": "33e194960ec7b1d7d63aff1932b3872e",
-		"sha1": "0ac11fe5b403e9242320a97c7ba813ec69a105d3"
+		"steVersion": "2024-R3b",
+		"md5": "5f03495e57baed412017f1111086afb8",
+		"sha1": "1e3162e7514bba46307f600679683f43bfc5e639"
 	},
 	{
 		"file": "rapidjson.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "0.7.1-1",
-		"steVersion": "2024-R3",
-		"md5": "da847ae79266d4a7b0d061a6312dfd31",
-		"sha1": "ff5c5f9c296e2a3b3f81ff2fdfa87e98cfb04a7c"
+		"steVersion": "2024-R3b",
+		"md5": "f11e4b2b222e899554cf78f92f13cddb",
+		"sha1": "5d3d718368f584c2377e59b5249d56b477f720f8"
 	},
 	{
 		"file": "ssl.dll",
 		"path": "ste-root/lua/libs/",
 		"version": "1.2.1",
-		"steVersion": "2024-R3",
-		"md5": "e426333e33e9febefff2b00f286417f9",
-		"sha1": "c3eba0f3658f519f636f72531d0855d9706683e6"
+		"steVersion": "2024-R3b",
+		"md5": "d995182ae0de5269cdde0ee7dae293ae",
+		"sha1": "f5187771c814a3eeb83d642b2fc1738120a614fb"
 	},
 	{
 		"file": "ltn12.lua",
 		"path": "ste-root/lua/",
 		"version": "1.0.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "1c8793b57c45d2a639e9bc964fc60d72",
 		"sha1": "aaacdbdb33297b6b0fab17ea61ce574a1086b40c"
 	},
@@ -219,15 +219,15 @@
 		"file": "sqlite.dll",
 		"path": "ste-root/lua/luasql/",
 		"version": "3.37.0",
-		"steVersion": "2024-R3",
-		"md5": "7f8f25311884f9df6d5405039279455a",
-		"sha1": "484e3276d3bf8092ce669c9006c7b7c4e9df1a0c"
+		"steVersion": "2024-R3b",
+		"md5": "6747bbc403194952a79bb3aa08b0cbc9",
+		"sha1": "f4453ec5dbb161d2b0540358cd7d9f1454b4f9bb"
 	},
 	{
 		"file": "logging.lua",
 		"path": "ste-root/lua/scripts/logging/",
 		"version": "1.0.4",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "92442df633be49182058fe6628092efe",
 		"sha1": "25a33c3a75a4a978fd4a2bb664ff8d6d55b341c2"
 	},
@@ -235,7 +235,7 @@
 		"file": "stefile.lua",
 		"path": "ste-root/lua/scripts/logging/",
 		"version": "1.0.1",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "942756335b3d0dff13066f3203d3dea2",
 		"sha1": "4ac600d482ca85728d6ca1a4754bc4fc81eccb41"
 	},
@@ -243,15 +243,15 @@
 		"file": "core.dll",
 		"path": "ste-root/lua/socket/",
 		"version": "1.0.1",
-		"steVersion": "2024-R3",
-		"md5": "cb48a4ca0475c90f6100ca8ff6805001",
-		"sha1": "d39e8051da4735f5c2a361f0290cb8a42176cde2"
+		"steVersion": "2024-R3b",
+		"md5": "8afbb34496cb49c29cf09949dec818f3",
+		"sha1": "2a5e8e56bb1b8bb7f865f2f3f34d62987e35aba8"
 	},
 	{
 		"file": "headers.lua",
 		"path": "ste-root/lua/socket/",
 		"version": "1.0.0+1",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "90b6324116f630689c6bbb27c334e44f",
 		"sha1": "e18ae3c264ce88640ba9c16ea58ca0016e08c933"
 	},
@@ -259,7 +259,7 @@
 		"file": "http.lua",
 		"path": "ste-root/lua/socket/",
 		"version": "1.0.0+4",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "6f1116627f1aea1e5d1f3aee835c1cbc",
 		"sha1": "e0786b679da3c39f05199738431cbd7da10aab8a"
 	},
@@ -267,7 +267,7 @@
 		"file": "url.lua",
 		"path": "ste-root/lua/socket/",
 		"version": "1.0.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "8b6512e9329d56b7f19e03a006d91b1a",
 		"sha1": "e92761fdd8f63286c416cebfc72db3e3a84589f8"
 	},
@@ -275,7 +275,7 @@
 		"file": "socket.lua",
 		"path": "ste-root/lua/",
 		"version": "1.0.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "ef0cc19ee7c7979ce630f92835f3d934",
 		"sha1": "48af96f788cc681ec2bcb877d72e8e4ba27c739d"
 	},
@@ -283,7 +283,7 @@
 		"file": "ssl.lua",
 		"path": "ste-root/lua/",
 		"version": "1.0.0+4",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "d379e824109dd2975e8f1c5efdfa3087",
 		"sha1": "1497eaebbbc130c43d09e3e0400bc7a28d575d34"
 	},
@@ -291,40 +291,40 @@
 		"file": "ste.conf",
 		"path": "ste-root/",
 		"version": "1.0.0",
-		"steVersion": "2024-R3",
+		"steVersion": "2024-R3b",
 		"md5": "7d31aa16ea0ba083bba0f09a644a9a42",
 		"sha1": "9114754b0fda16bdc3ef1cab975958eb0901f753"
 	},
 	{
 		"file": "ste.db",
 		"path": "ste-root/",
-		"version": "2024-R3",
-		"steVersion": "2024-R3",
-		"md5": "d28787a3da247e070607b1dcbf62c1a8",
-		"sha1": "ab7ebf4d985c5bb10ddc1733f8451dd5c3d25249"
+		"version": "2024-R3b",
+		"steVersion": "2024-R3b",
+		"md5": "ae810439dcadc58f615f342eba4955b8",
+		"sha1": "eeb7771cf2c1e8c9c333ae75d60a8029fcc87ff6"
 	},
 	{
 		"file": "jnidispatch.dll",
 		"path": "ste-shared-libraries/",
 		"version": "6.1.2",
-		"steVersion": "2024-R3",
-		"md5": "bc83c33720436f3e3036d8bdd4f0132e",
-		"sha1": "c16c02b50f171a8251f2c6457b575e3c086d7dee"
+		"steVersion": "2024-R3b",
+		"md5": "ac3c0d045c96bb4c869562a9cd30fdb2",
+		"sha1": "d3ee314d43ef494196830a0d954e9d0126930185"
 	},
 	{
 		"file": "lua.dll",
 		"path": "ste-shared-libraries/",
 		"version": "5.3.6",
-		"steVersion": "2024-R3",
-		"md5": "29a60c26b6443deaf9917ea6f474f855",
-		"sha1": "9d9e1f85d72dead676dd1988e459bbb4e4f5180e"
+		"steVersion": "2024-R3b",
+		"md5": "e17e3b24ec9dd282f1ace5c140e497ac",
+		"sha1": "aa0308cf062290c7124c275dd1960ba163253531"
 	},
 	{
 		"file": "ste.dll",
 		"path": "ste-shared-libraries/",
 		"version": "1.36.0",
-		"steVersion": "2024-R3",
-		"md5": "3caa5987ec7a2e141eb5135be44ee6c7",
-		"sha1": "d9898302d644fd3bb0bfa67adb86440cbf5d471a"
+		"steVersion": "2024-R3b",
+		"md5": "3750316bbe0f9a9fee13553fbc91c203",
+		"sha1": "854f9fbf484caa92e4a4e782df160937bccce5da"
 	}
 ]
