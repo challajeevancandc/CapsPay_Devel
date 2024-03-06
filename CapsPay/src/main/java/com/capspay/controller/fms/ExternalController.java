@@ -80,8 +80,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -6182,4 +6186,48 @@ public class ExternalController extends ErrorHandlingController {
     public void processinvoiceReportGenerateAutomation() {
         automateInvoicePacketsService.processInvoiceReporstsAutomation();
             }
+    @RequestMapping (value = "/externalController/sendtoNotifierApiTest", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object>  sendtoNotifierApiTest(@RequestBody Map<String, Object> payrolModifyDetails)throws Exception {
+        Map<String, Object>  apiResponse = new LinkedHashMap<>();
+        String response ="";
+        try {
+            logger.info("callNotifierApi - Started");
+            String apiUrl = environment.getProperty("PMN_API_URL");
+            String apiKey = environment.getProperty("PMN_API_KEY");
+            // Build requestBody
+            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\", \"PayrollUserId\":\"" + payrolModifyDetails.get("payrollUserId") + "\"}";
+
+            // Build apiUrlWithParams
+            String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
+                    "&Action="+ payrolModifyDetails.get("action") +
+                    "&TenantId=" + payrolModifyDetails.get("tenantId");
+            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "requestBody ="+requestBody , "");
+            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "apiUrlWithParams ="+apiUrlWithParams , "");
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-api-key", apiKey);
+
+            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrlWithParams, org.springframework.http.HttpMethod.POST, requestEntity, String.class).getBody();
+            logger.info("callNotifierApi - response : " + response);
+            apiResponse.put("isSuccess",1);
+            apiResponse.put("Message", "Notification sent successfully");
+            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "response ="+response , "");
+            //save API LOg
+            ObjectMapper objectMapper = new ObjectMapper();
+            String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
+            commonDao.saveAPILog("sendtoNotifierApi","PayrollModificationsNotifierImplTest", "Request : "+requestDetails+", Response :"+ response , "");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImplTest", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            apiResponse.put("isSuccess",0);
+            apiResponse.put("Message", e.getMessage());
+        }
+        return apiResponse;
+    }
 }
