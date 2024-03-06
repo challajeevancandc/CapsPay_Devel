@@ -161,9 +161,12 @@
 	</select>
 
 	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
-		SELECT Upload_File_Name FROM CapsPay.File_Input WITH (NOLOCK)
-		WHERE Batch_Id=#{batchId} AND File_Reference_Id IS NULL
-		AND Is_Reviewed=0 AND Is_Deleted=0
+		SELECT Upload_File_Name
+		FROM CapsPay.File_Input WITH (NOLOCK)
+		WHERE Batch_Id=#{batchId}
+		  AND File_Reference_Id IS NULL
+		  AND File_Type = 'TIMECARD_REVIEW'
+		  AND Is_Reviewed=0 AND Is_Deleted=0
     </select>
     
 	<update id="updateFileRefId" parameterType="java.util.Map">
