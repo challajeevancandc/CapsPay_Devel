@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="caps_tc_detail_2" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="30" rightMargin="30" topMargin="0" bottomMargin="0" uuid="a786ba64-b686-46fe-b222-1fb3259c5b77">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="7.781227380300005"/>
-	<property name="ireport.x" value="291"/>
-	<property name="ireport.y" value="251"/>
+	<property name="ireport.zoom" value="2.049040366095213"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -856,12 +856,12 @@ $P{detail_header_key}]]>
 			</staticText>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="45ef892e-1613-45af-bf3c-3fceb2bde174" key="textField" x="398" y="16" width="53" height="14">
-					<printWhenExpression><![CDATA[new Boolean(($V{subtot_100_gross}.add($V{subtot_150_gross}).add($V{subtot_151_gross}).add($V{subtot_4_gross}).add($V{subtot_1_gross}).add($V{subtot_2_gross}).add($V{subtot_3_gross}).add($V{subtot_TR_gross}).add($V{subtot_NPLD_gross}).add($V{subtot_RV_gross}).add($V{subtot_MP_gross})).compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean(($V{subtot_100_gross}.add($V{subtot_150_gross}).add($V{subtot_151_gross}).add($V{subtotal50gross}).add($V{subtot_4_gross}).add($V{subtot_1_gross}).add($V{subtot_2_gross}).add($V{subtot_3_gross}).add($V{subtot_TR_gross}).add($V{subtot_NPLD_gross}).add($V{subtot_RV_gross}).add($V{subtot_MP_gross})).compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="9"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{subtot_100_gross}.add($V{subtot_150_gross}).add($V{subtot_151_gross}).add($V{subtot_4_gross}).add($V{subtot_1_gross}).add($V{subtot_2_gross}).add($V{subtot_3_gross}).add($V{subtot_TR_gross}).add($V{subtot_NPLD_gross}).add($V{subtot_RV_gross}).add($V{subtot_MP_gross})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{subtot_100_gross}.add($V{subtot_150_gross}).add($V{subtot_151_gross}).add($V{subtotal50gross}).add($V{subtot_4_gross}).add($V{subtot_1_gross}).add($V{subtot_2_gross}).add($V{subtot_3_gross}).add($V{subtot_TR_gross}).add($V{subtot_NPLD_gross}).add($V{subtot_RV_gross}).add($V{subtot_MP_gross})]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="667a5e6d-f202-47a3-be25-a301b1cfbd44" x="-60" y="0" width="50" height="15"/>
