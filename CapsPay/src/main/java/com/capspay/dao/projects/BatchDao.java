@@ -108,8 +108,8 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
 	
 	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
-
-	Batch getBatchDetailsByBatchId(Long batchId);
 	
 	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
+
+	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 }

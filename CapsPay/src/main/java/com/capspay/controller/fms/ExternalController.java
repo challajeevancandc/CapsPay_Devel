@@ -122,6 +122,7 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 
 import redis.clients.jedis.Jedis;
@@ -5597,6 +5598,8 @@ public class ExternalController extends ErrorHandlingController {
         PayrollInput payrollInputData = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
         Map<String, Object> updateBatchresponse = new LinkedHashMap<String, Object>();
+        String action = "";
+        String validation = "";
 
         payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));
         payrollInputData.setPayrollInputSource(source);
@@ -5622,10 +5625,14 @@ public class ExternalController extends ErrorHandlingController {
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
             }
-            if (CommonUtil.nullCheck(timecardService.validateBatch(batchId)) == 0) {
-                throw new Exception(ApplicationConstants.BatchING_Not_Exist);
+            validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId));
+            if (!EMPTY_STRING.equals(validation)) {
+                throw new Exception(validation);
             }
-            batchService.updateBatchStatusByBatchId(batchId, batchStatus, Integer.valueOf(userId), source);
+            if(BatchStatus.Submitted.toString().equalsIgnoreCase(batchStatus)){
+                action = "Submit";
+            }
+            timecardService.updateBatch(batchId, Integer.valueOf(userId), batchStatus, 0, 0, 1, 0, action, null);
 
             updateBatchresponse.put("isSuccess", 1);
             updateBatchresponse.put("message", "Batch Status Updated Successfully");
