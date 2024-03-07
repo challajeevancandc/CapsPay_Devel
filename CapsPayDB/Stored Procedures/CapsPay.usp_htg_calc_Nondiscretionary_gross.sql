@@ -15,10 +15,16 @@ BEGIN
         DROP TABLE IF EXISTS #tmp_total_gross;
         DROP TABLE IF EXISTS #tmp_final;
 
-		IF @P_User_Id IS NULL
-		SET @P_User_Id=(SELECT Updated_By FROM CapsPay.Tc_Timecard_Header WHERE Timecard_Header_Id=@P_Timecard_Header_Id)
+        IF @P_User_Id IS NULL
+            SET @P_User_Id =
+        (
+            SELECT Updated_By
+            FROM CapsPay.Tc_Timecard_Header
+            WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+        )   ;
 
         SELECT tch.Timecard_Header_Id,
+               tcg.Timecard_Day_Id,
                tcd.G_Date AS G_Date,
                IIF(tcd.Pay_Rate > 0, tcd.Pay_Rate, tch.Pay_Rate) AS Pay_Rate,
                IIF(tcd.G_Guarantee_Hours > 0, tcd.G_Guarantee_Hours, tch.Guarantee_Hours) AS Guarantee_Hours,
@@ -42,7 +48,7 @@ BEGIN
             JOIN CapsPay.Cl_Client cl
                 ON cl.Client_Id = proj.Client_Id
                    AND cl.Is_Deleted = 0
-                   AND proj.Is_Use_Nondiscretionary_Paycodes = 1
+                   AND cl.Is_Use_Nondiscretionary_Paycodes = 1
             JOIN CapsPay.Ax_Union_Local un
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
@@ -51,15 +57,13 @@ BEGIN
                 ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                    AND tcg.Is_Deleted = 0
             JOIN CapsPay.Pr_Tax_States st
-                ON (
-                       COALESCE(tcg.Geocode, '') > ''
-                       AND SUBSTRING(tcg.Geocode, 1, 2) = st.State_Num
-                   )
+                ON tcg.Work_State = st.State_Code
                    AND st.Is_Deleted = 0
                    AND st.Is_Nondiscretionary = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Actual_Work = 1
         GROUP BY tch.Timecard_Header_Id,
+                 tcg.Timecard_Day_Id,
                  tcd.G_Date,
                  IIF(tcd.Pay_Rate > 0, tcd.Pay_Rate, tch.Pay_Rate),
                  IIF(tcd.G_Guarantee_Hours > 0, tcd.G_Guarantee_Hours, tch.Guarantee_Hours),
@@ -69,12 +73,15 @@ BEGIN
                  st.Is_Affects_OT_Rule
         ORDER BY 1;
 
-        SELECT tmp.Work_Start_Date,
+        SELECT DISTINCT
+               tmp.Timecard_Day_Id,
+               tmp.Work_Start_Date,
                tmp.G_Gross
         INTO #tmp_nondisc_gross
         FROM
         (
-            SELECT tcg.Work_Start_Date,
+            SELECT tcg.Timecard_Day_Id,
+                   tcg.Work_Start_Date,
                    tcg.G_Gross
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Timecard_Gross tcg
@@ -85,23 +92,31 @@ BEGIN
                        AND pt.Is_Deleted = 0
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
-            SELECT tcg.Expense_Date,
+            SELECT tcd.Timecard_Day_Id,
+                   tcg.Expense_Date,
                    tcg.Expense_Amount
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Expense tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id = tkey.Timecard_Header_Id
+                       AND tcd.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
                     ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                        AND pt.Is_Deleted = 0
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
-            SELECT tcg.Other_Pay_Date,
+            SELECT tcg.Timecard_Day_Id,
+                   tcg.Other_Pay_Date,
                    tcg.Other_Pay_Total_Gross
             FROM #tmp_keys tkey
                 JOIN CapsPay.vw_Tc_Other_Pay tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
+                JOIN CapsPay.Tc_Timecard_Day tcd
+                    ON tcd.Timecard_Header_Id = tkey.Timecard_Header_Id
+                       AND tcd.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
                     ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                        AND pt.Is_Deleted = 0
@@ -109,14 +124,16 @@ BEGIN
         ) tmp;
 
 
-        SELECT Work_Start_Date,
+        SELECT Timecard_Day_Id,
+               Work_Start_Date,
                SUM(G_Gross) AS nondiscgross
         INTO #tmp_total_gross
         FROM #tmp_nondisc_gross
-        GROUP BY Work_Start_Date;
+        GROUP BY Work_Start_Date,
+                 Timecard_Day_Id;
 
-
-        SELECT tcg.Work_Start_Date,
+        SELECT tmpkey.Timecard_Day_Id,
+               tcg.Work_Start_Date,
                tmpkey.Pay_Rate,
                tcg.nondiscgross,
                IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours) AS g_hours,
@@ -133,20 +150,21 @@ BEGIN
         INTO #tmp_final
         FROM #tmp_total_gross tcg
             JOIN #tmp_keys tmpkey
-                ON tcg.Work_Start_Date = tmpkey.G_Date;
-			
-
+                ON tcg.Timecard_Day_Id = tmpkey.Timecard_Day_Id;
+				SELECT * FROM #tmp_final
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
-			tcg.Updated_On=GETDATE(),
-			tcg.Updated_By=@P_User_Id
-  FROM CapsPay.Tc_Timecard_Gross tcg
+            tcg.Updated_On = GETDATE(),
+            tcg.Updated_By = @P_User_Id,
+			tcg.Hourly_Ot_Rate=new_payrate,
+			tcg.Hourly_Pay_Rate=new_payrate
+   FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN #tmp_final final
-                ON final.Work_Start_Date = tcg.Work_Start_Date
-		    JOIN #tmp_keys KEys 
-				ON KEys.Timecard_Header_Id = tcg.Timecard_Header_Id 
-					AND  KEys.Is_Affects_MP_Rule=1
+                ON final.Timecard_Day_Id = tcg.Timecard_Day_Id
+            JOIN #tmp_keys KEys
+                ON KEys.Timecard_Day_Id = tcg.Timecard_Day_Id
+                   AND KEys.Is_Affects_MP_Rule = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
               AND tcg.Is_Meal_Penalty = 1;
@@ -154,17 +172,19 @@ BEGIN
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
-			tcg.Updated_On=GETDATE(),
-			tcg.Updated_By=@P_User_Id
-    FROM CapsPay.Tc_Timecard_Gross tcg
+            tcg.Updated_On = GETDATE(),
+            tcg.Updated_By = @P_User_Id,
+			tcg.Hourly_Ot_Rate=new_payrate,
+			tcg.Hourly_Pay_Rate=new_payrate
+       FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                    AND tcd.Is_Deleted = 0
             JOIN #tmp_final final
-                ON final.Work_Start_Date = tcg.Work_Start_Date
-			JOIN #tmp_keys keys 
-				ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
-					AND keys.Is_Affects_OT_Rule=1
+                ON final.Timecard_Day_Id = tcg.Timecard_Day_Id
+            JOIN #tmp_keys keys
+                ON keys.Timecard_Day_Id = tcd.Timecard_Day_Id
+                   AND keys.Is_Affects_OT_Rule = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
               AND tcg.G_Mult != 100
