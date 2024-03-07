@@ -12,9 +12,9 @@ AS
 ---CapsPay.usp_process_payroll_validation_timecards 16392,1478113,null  
 
 
---DECLARE @P_Payroll_Input_Id BIGINT = 75947,
-       -- @P_Batch_Id BIGINT = 1615946,
-       -- @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 16635,
+--        @P_Batch_Id BIGINT = 1615946,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -760,25 +760,25 @@ BEGIN
               AND scale_Rate.Is_Deleted = 0
         ORDER BY scale_Rate.Effective_Date DESC;
 
-        UPDATE tc
-        SET isValidationFailed = 1,
-            tc.headersourceTable = 'Timecard Header',
-            timecardMsgs = CONCAT(
-                                     timecardMsgs,
-                                     ' | ',
-                                     'Hourly Negotiated Rate',
-                                     ' ',
-                                     tc.negotiationRate,
-                                     ' ',
-                                     'Cannot be less than Scale Rate',
-                                     ' ',
-                                     scale_Rate.Hourly_Scale_Rate
-                                 )
-        FROM #timecardheader tc
-            JOIN #Hourly_Scale_Rate scale_Rate
-                ON scale_Rate.startOfWeek = tc.startOfWeek
-        WHERE ISNULL(negotiationRate, 0) != 0
-              AND negotiationRate < scale_Rate.Hourly_Scale_Rate;
+        --UPDATE tc
+        --SET isValidationFailed = 1,
+        --    tc.headersourceTable = 'Timecard Header',
+        --    timecardMsgs = CONCAT(
+        --                             timecardMsgs,
+        --                             ' | ',
+        --                             'Hourly Negotiated Rate',
+        --                             ' ',
+        --                             tc.negotiationRate,
+        --                             ' ',
+        --                             'Cannot be less than Scale Rate',
+        --                             ' ',
+        --                             scale_Rate.Hourly_Scale_Rate
+        --                         )
+        --FROM #timecardheader tc
+        --    JOIN #Hourly_Scale_Rate scale_Rate
+        --        ON scale_Rate.startOfWeek = tc.startOfWeek
+        --WHERE ISNULL(negotiationRate, 0) != 0
+        --      AND negotiationRate < scale_Rate.Hourly_Scale_Rate;
 
 
         UPDATE tc
@@ -1556,7 +1556,8 @@ BEGIN
     WHERE ISNULL(tc.workStatus, '') != ''
           AND th.rateUnit != 'W'
           AND tc.workZone = 'DISTANT'
-          AND th.negotiationRate = 0;
+          AND th.negotiationRate = 0
+		  AND ISNULL(@contract_type_id,0) != 2;
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1569,8 +1570,27 @@ BEGIN
           AND ISNULL(tc.workStatus, '') != ''
           AND th.rateUnit != 'W'
           AND th.rateUnit = 'D'
-          AND tc.workZone = 'DISTANT';
+          AND tc.workZone = 'DISTANT'
+		   AND ISNULL(@contract_type_id,0) != 2;
 
+		   UPDATE tc
+    SET isValidationFailed = 1,
+        tc.daysourceTable = 'Timecard Day',
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Distant days required, update Project Employee and refresh')
+    FROM #timecardday tc
+        JOIN #timecardheader th
+            ON th.eorEmployeeId = tc.eorEmployeeId
+			JOIN #unionvalidationday u 
+			ON u.unionId = th.unionId
+			JOIN CapsPay.Em_Occupation o
+			ON o.Schedule_Occupation_Id = u.scheduleOccupationId
+    WHERE ISNULL(th.guaranteeDays, 0) = 0
+          AND ISNULL(tc.workStatus, '') != ''
+          AND th.rateUnit = 'W'
+          AND tc.workZone = 'DISTANT'
+		   AND ISNULL(@contract_type_id,0) != 2;
+
+	
 
     UPDATE tc
     SET isValidationFailed = 1,
