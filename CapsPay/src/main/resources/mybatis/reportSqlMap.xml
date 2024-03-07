@@ -166,7 +166,7 @@
       ${value};
     </select>-->
     
-    <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    <select id="getCheckStubReportId" parameterType="java.lang.String" resultType="java.lang.Integer">
 		;WITH
 		    reportGroupId
 			AS
