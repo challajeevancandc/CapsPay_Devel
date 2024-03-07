@@ -452,7 +452,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
-				OtRuleHeader otRuleHeader = timecardDao.getOtRuleDetailsByOTRuleId(timecardDayDto.getOtRuleId());
+				// OtRuleHeader otRuleHeader = timecardDao.getOtRuleDetailsByOTRuleId(timecardDayDto.getOtRuleId());
 				if (timecardDayDto.getTimecardGrossList() != null) {
 					for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
 
@@ -744,18 +744,18 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-							if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0 || tcg.getMultiplier().compareTo(new BigDecimal(165)) == 0) {
-								if (CommonUtil.nullCheck(otRuleHeader.getSplitWeeklyOt()) == 1) {
-									TimecardGross tcgNew = tcg;
-									splitMultiplier(tcgNew);
-									tcg.setDeleted(1);
-									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-								} else {
-									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-								}
-							} else {
+//							if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0 || tcg.getMultiplier().compareTo(new BigDecimal(165)) == 0) {
+//								if (CommonUtil.nullCheck(otRuleHeader.getSplitWeeklyOt()) == 1) {
+//									TimecardGross tcgNew = tcg;
+//									splitMultiplier(tcgNew);
+//									tcg.setDeleted(1);
+//									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+//								} else {
+//									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+//								}
+//							} else {
 								tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-							}
+							//}
 				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
 				    	}
