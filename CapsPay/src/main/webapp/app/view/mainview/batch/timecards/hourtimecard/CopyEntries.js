@@ -48,10 +48,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries',{
             submitFormat : 'D m/d/Y',
             allowBlank : false,
             reference : 'ceWorkStartDateField',
-            name : 'workStartDate',
-            convert : function(v, record) {
-                return Ext.util.Format.date(new Date(record.data.ceWorkStartDateField), Helper.getDefaultDateFormat());
-            }
+            name : 'workStartDate'
 
         },{
             xtype : 'datefield',
@@ -63,10 +60,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries',{
             allowBlank : false,
             selectOnFocus: true,
             reference : 'ceWorkEndDateField',
-            name : 'workEndDate',
-            convert : function(v, record) {
-                return Ext.util.Format.date(new Date(record.data.ceWorkEndDateField), Helper.getDefaultDateFormat());
-            }
+            name : 'workEndDate'
         }]
     },{
         xtype : 'fieldcontainer',
