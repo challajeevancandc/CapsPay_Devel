@@ -1,14 +1,12 @@
 package com.capspay.dao.timecard.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
@@ -331,16 +329,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public OtRuleHeader getOtRuleDetailsByOTRuleId(Integer otRuleId) {
-		OtRuleHeader getOtRuleHeaderDetails = new OtRuleHeader();
+	public OtRuleHeaderDto getOtRuleDetailsByOTRuleId(Integer otRuleId) {
 		try {
-			Query resultQuery = entityManager.createNamedQuery(OtRuleHeader.GET_OTRULE_HEADER_BY_OTRULE_ID);
-			resultQuery.setParameter("otRuleId", otRuleId);
-			getOtRuleHeaderDetails = (OtRuleHeader) resultQuery.getSingleResult();
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog(methodName, "HOUR TIMECARD", "getOtRuleDetailsByOTRuleId",null);
+			Map<String, Object> params  = new HashMap<String, Object>();
+			params.put("otRuleId", otRuleId);
+			return this.sessionTemplate.selectOne("hourTimecardSqlMap.getOtRuleDetailsByOTRuleId", params);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return getOtRuleHeaderDetails;
 	}
 }

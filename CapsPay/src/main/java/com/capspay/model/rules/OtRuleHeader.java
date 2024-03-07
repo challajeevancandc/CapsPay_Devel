@@ -7,10 +7,7 @@ import java.util.Date;
 import javax.persistence.*;
 
 
-@NamedQueries({
-		@NamedQuery(name = "otrule.getOtRuleHeaderList",
-				query = "SELECT f FROM OtRuleHeader f WHERE f.deleted = 0 and f.otRuleId =:otRuleId")
-})
+
 
 @Entity
 @Table(name = "Hg_Ot_Rule_Header")

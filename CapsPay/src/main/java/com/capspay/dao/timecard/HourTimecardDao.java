@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -93,6 +94,6 @@ public interface HourTimecardDao {
 	public void saveNetAmount(PaySheet paySheet) throws Exception;
 
 
-    OtRuleHeader getOtRuleDetailsByOTRuleId(Integer otRuleId);
+	OtRuleHeaderDto getOtRuleDetailsByOTRuleId(Integer otRuleId);
 }
  

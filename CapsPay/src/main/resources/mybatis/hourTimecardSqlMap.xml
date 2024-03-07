@@ -709,4 +709,16 @@
      <select id="getTaxTypeList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TaxOverrideDto" >
 		EXEC CapsPay.usp_get_tax_override_amounts #{timecardHeaderId};
     </select>
+
+	<select id="getOtRuleDetailsByOTRuleId" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleHeaderDto">
+
+		select top 1
+		 htot.Ot_rule_header_id as otRuleHeaderId,
+		 htot.Ot_Rule_Id as otRuleId,
+		 htot.Split_Weekly_Ot as splitWeeklyOt,
+		 htot.Effective_Date as effectiveDate
+		 from capspay.Hg_Ot_Rule_Header htot
+		 where htot.Ot_Rule_Id = #{otRuleId} and htot.is_deleted = 0
+		 order by htot.effective_date desc
+	</select>
     </mapper>
