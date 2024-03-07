@@ -269,7 +269,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if (success) {
 				Ext.MessageBox.hide();
 				var hourcardDetail = Ext.decode(operation._response.responseText);
-                this.timecardHeaderId  = hourcardDetail.timecardHeaderId ; 
+                this.timecardHeaderId  = hourcardDetail.timecardHeaderId ;
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
@@ -3277,7 +3277,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onOkBtnClick: function () {
 		var me = this;
-		var selectedRecords = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection();
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		var selectedRecords = hourcardGrid.getSelection();
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 		if (!copyEntriesStartDate || !copyEntriesEndDate) {
@@ -3288,41 +3289,66 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
 			return;
 		}
-		for (var i = 0; i < selectedRecords.length; i++) {
-			var eachRecord = selectedRecords[i];
-			eachRecord.isEqual();
+		selectedRecords.forEach(function (eachRecord) {
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
 			while (currentDate <= copyEntriesEndDate) {
 				if (!me.lookupReference('isExcludeWeekends').getValue() || !me.isWeekend(currentDate)) {
-					me.duplicateGrossLine(eachRecord, currentDate);
-
+					var isUpdate = me.isRecordUpdated(currentDate);
+					if (isUpdate) {
+						me.duplicateGrossLine(eachRecord, currentDate);
+					}else{
+						Ext.Msg.show({
+							title : "Hour-card",
+							msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
+							buttons : Ext.Msg.OKCANCEL,
+							buttonText : {
+								ok : 'Confirm'
+							},
+							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.duplicateGrossLine(eachRecord, currentDate);
+								}
+							}
+						});
+					}
 				}
 				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
 			}
-		}
+		});
 		me.getView().close();
+	},
+	isRecordUpdated: function (currentDate) {
+		var me = this;
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		for(var i =0; i<hourcardGrid.getStore().getData().items.length;i++){
+			var d = new Date(hourcardGrid.getStore().getData().items[i].data.workStartDate);//Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') !=  undefined ? Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') : Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'Y-m-d')
+			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear()){
+				return false;
+			}
+		}
+		return true;
 	},
 	isWeekend: function (date) {
 		var day = date.getDay();
 		return day === 6 || day === 0;
-	}
-	,onAfterRender : function(startDate,endDate){
+	},
+	onAfterRender: function () {
 		var me = this;
-		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0];
-		var date = selectedRecord.getSelection()[0].data.workEndDate;//Ext.Date.parse(selectedRecord.getSelection()[0].data.workEndDate, 'Y-m-d');
-		for(var i=0; i<selectedRecord.getSelection().length; i++){
-			if( !selectedRecord.getSelection()[i].data.workStartDate.isEqual(date)  ){
-				Ext.Msg.alert('Warning', 'Please select records with same start and end date.');
-				return;
-			}
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		var selection = hourcardGrid.getSelection();
+		if (selection.length === 0) {
+			Ext.Msg.alert('Warning', 'Please select at least one record.');
+			return;
 		}
-		switch (Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.parse(date, 'D m/d/Y').getDay() : Ext.Date.parse(date,'Y-m-d').getDay()) {
-			case 5: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,3) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 3);break;
-			case 6: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,2) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 2);break;
-			default: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,1) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 1);break;
+		var startDate = new Date(selection[0].data.workStartDate);
+		switch (startDate.getDay()) {
+			case 5:startDate.setDate(startDate.getDate() + 3);break;
+			case 6:startDate.setDate(startDate.getDate() + 2);break;
+			default:startDate.setDate(startDate.getDate() + 1);break;
 		}
-		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
-		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
+		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
+		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
 		me.lookupReference('isExcludeWeekends').setValue(1);
 	},oncancelBtnClick : function(){
 		var me = this;
@@ -3330,7 +3356,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
 		var me = this;
 		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
-		//hourcardGross = selectedRecord.copy();
 		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
 		hourcardGross.set('workEndDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
 		hourcardGross.set('Id', 0);
