@@ -486,5 +486,17 @@
 		WHERE pb.batch_id=#{batchId}
 		  AND pb.project_id=#{projectId};
 	</select>
+
+	<select id="updateBatchValidation" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT  pb.Batch_Status AS batchStatus,
+				tch.Total_Gross AS totalGross,
+				tch.Timecard_Header_Id AS timecardHeaderId
+		FROM CapsPay.Pa_Batch pb WITH(NOLOCK)
+			LEFT JOIN CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
+		ON tch.Batch_Id = pb.Batch_Id
+			AND tch.Is_Deleted=0
+		WHERE pb.Batch_Id=#{batch_Id}
+		  AND pb.Is_Deleted = 0
+	</select>
 	
 </mapper>

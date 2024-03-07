@@ -49,7 +49,7 @@ public interface BatchService {
 
 	BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception;
 
-	void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception;
-
 	public String getBatchStatusByBatchId(Long batchId);
+
+	public String updateBatchValidation(Long batchId);
 }

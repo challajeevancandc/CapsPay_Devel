@@ -109,7 +109,7 @@ public interface BatchDao {
 	
 	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 
-		public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
+	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
 
-	Batch getBatchDetailsByBatchId(Long batchId);
+	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 }

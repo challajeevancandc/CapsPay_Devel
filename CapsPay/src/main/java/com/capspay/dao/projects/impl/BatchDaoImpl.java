@@ -501,12 +501,14 @@ public class BatchDaoImpl implements BatchDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("projectId", projectId);
-	return sessionTemplate.selectOne("batchSqlMap.getBatchDetails", params);
+		return sessionTemplate.selectOne("batchSqlMap.getBatchDetails", params);
 	
 	}
-	
+
 	@Override
-	public Batch getBatchDetailsByBatchId(Long batchId) {
-		return entityManager.find(Batch.class, batchId);
+	public List<Map<String, Object>>  updateBatchValidation(Long batchId) {
+		List<Map<String, Object>> details = new ArrayList<>();
+		details = sessionTemplate.selectList("batchSqlMap.updateBatchValidation", batchId);
+		return details;
 	}
 }
