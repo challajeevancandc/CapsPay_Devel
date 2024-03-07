@@ -195,15 +195,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpCountry;
 
 	private Integer clientEmployeeId;
-	private String isCurrentW4FederalFlagTrue;
-
-	public String getIsCurrentW4FederalFlagTrue() {
-		return isCurrentW4FederalFlagTrue;
-	}
-
-	public void setIsCurrentW4FederalFlagTrue(String isCurrentW4FederalFlagTrue) {
-		this.isCurrentW4FederalFlagTrue = isCurrentW4FederalFlagTrue;
-	}
 
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;

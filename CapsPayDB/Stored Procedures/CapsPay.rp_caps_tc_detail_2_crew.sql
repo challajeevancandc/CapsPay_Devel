@@ -21,9 +21,15 @@ AS
              MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_units, 0))) AS col150_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_gross, 0))) AS col150_gross,
-             MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
+             MAX(isnull(col150x_hdr, '1X')) AS col_hdr151,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_units, 0))) AS col151_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_gross, 0))) AS col151_gross,
+			       MAX(isnull(col50x_hdr, '0.5X')) AS col_hdr50,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))) AS col50_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))) AS col50_gross,
+			       MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
              MAX(isnull(col200_hdr, '2X')) AS col_hdr200,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col200_units, 0))) AS col200_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col200_gross, 0))) AS col200_gross,
@@ -96,6 +102,14 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_fixed_hdr)
                      END AS col150X_hdr,
+					            CASE
+                       WHEN colnumber = 50 THEN
+                         (g_fixed_hdr)
+                     END AS col50X_hdr,
+					           CASE
+                       WHEN colnumber = 65 THEN
+                         (g_fixed_hdr)
+                     END AS col65X_hdr,
                      CASE
                        WHEN colnumber = 200 THEN
                          (g_fixed_hdr)
@@ -140,6 +154,14 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_mult_units)
                      END AS col151_units,
+				              CASE
+                       WHEN colnumber = 50 THEN
+                         (g_mult_units)
+                     END AS col50_units,
+				        	  CASE
+                       WHEN colnumber = 65 THEN
+                         (g_mult_units)
+                     END AS col65_units,
                      CASE
                        WHEN colnumber = 200 THEN
                          (g_mult_units)
@@ -184,6 +206,14 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_gross)
                      END AS col151_gross,
+			          	 	 CASE
+                       WHEN colnumber = 50 THEN
+                         (g_gross)
+                     END AS col50_gross,
+				            	 CASE	
+					               WHEN colnumber = 65 THEN
+                         (g_gross)
+                     END AS col65_gross,
                      CASE
                        WHEN colnumber = 200 THEN
                          (g_gross)
@@ -248,7 +278,7 @@ AS
                              tcg.sag_stunt_adj,
                              CASE
                                WHEN colnumber > 3
-                                    AND colnumber < 100 THEN
+                                    AND colnumber < 50 THEN
                                  903
                                ELSE
                                  colnumber
@@ -280,14 +310,20 @@ AS
                                                  AND pay_type_code = 'OREG'
                                                  AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              'Other'
-                                           WHEN tcg.g_mult = 100 THEN
+                                           WHEN tcg.g_mult = 100 AND pay_type_code != 'OREG' THEN
                                              'ST'
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              '1.5G'
-                                           WHEN (tcg.g_mult = 150
-                                                 AND pay_type_code = 'OREG') THEN
-                                             '1.5X'
+									                          WHEN (tcg.g_mult = 50
+                                             AND pay_type_code = 'OREG') THEN
+                                         '0.5X'
+									                         WHEN (tcg.g_mult = 65
+                                             AND pay_type_code = 'OREG' ) THEN
+                                         '0.65X'
+									                          WHEN (tcg.g_mult = 100
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1X'
                                            WHEN tcg.g_mult = 200 THEN
                                              '2X'
                                            ELSE
@@ -330,14 +366,20 @@ AS
                                                  AND pay_type_code = 'OREG'
                                                  AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              903
-                                           WHEN tcg.g_mult = 100 THEN
+                                           WHEN tcg.g_mult = 100 AND pay_type_code != 'OREG' THEN
                                              100
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code != 'OREG') THEN
                                              150
-                                           WHEN (tcg.g_mult = 150
+                                           WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG') THEN
                                              151
+										                        WHEN (tcg.g_mult = 50
+                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                             50
+									                    	    WHEN (tcg.g_mult = 65
+                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                             65
                                            WHEN tcg.g_mult = 200 THEN
                                              200
                                            WHEN tcg.g_mult > 200 THEN
@@ -389,15 +431,21 @@ AS
                                          'TRAVEL '
                                        WHEN pay_type_code IN ('LD', 'NP','SOH') THEN
                                          'OTHER '
-                                       WHEN (tcg.g_mult = 100
+                                       WHEN (tcg.g_mult = 100 AND pay_type_code != 'OREG'
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          'ST'
                                        WHEN (tcg.g_mult = 150
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          '1.5G'
-                                       WHEN (tcg.g_mult = 150
+									                     WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
-                                         '1.5X'
+                                         '0.5X'
+									                      WHEN (tcg.g_mult = 65
+                                            AND pay_type_code = 'OREG' ) THEN
+                                         '0.65X'
+									                    	WHEN (tcg.g_mult = 100
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1X'
                                        WHEN tcg.g_mult = 200 THEN
                                          '2X'
                                        WHEN tcg.g_mult = 250 THEN

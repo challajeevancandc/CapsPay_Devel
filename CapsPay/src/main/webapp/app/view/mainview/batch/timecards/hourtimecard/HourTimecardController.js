@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignTitle : null,
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
+	a : [],
 
 	renderColor : function() {
 		var me = this;
@@ -1474,6 +1475,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 //		Ext.MessageBox.hide();
 	},
 	onSaveHourCardBtnClick : function() {
+		var me = this;
+		me.a.forEach(function(record){
+			me.modifiedRecords.push(record);
+
+		});
 		var me = this;		
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
@@ -3269,45 +3275,51 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
 	},
-	onOkBtnClick : function(selectedRecord){
+	onOkBtnClick: function () {
 		var me = this;
-		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection();
-		copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
-		copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
-		if(Ext.Date.diff(copyEntriesStartDate,copyEntriesEndDate,'d') > 90 ){
-			Ext.Msg.alert('Warning', 'Please select date range less than 90 days.');
+		var selectedRecords = Ext.ComponentQuery.query('#hourcardGrid')[0].getSelection();
+		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
+		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
+		if (!copyEntriesStartDate || !copyEntriesEndDate) {
+			Ext.Msg.alert('Warning', 'Please select start and end date.');
 			return;
 		}
-		for(var i=0;i<selectedRecord.length;i++){
-			var eachRecord = selectedRecord[i];
-			if (copyEntriesStartDate == null || copyEntriesEndDate == null) {
-				Ext.Msg.alert('Warning', 'Please select start and end date.');
-				return;
-			}else if(copyEntriesStartDate < copyEntriesEndDate){
-				while(copyEntriesStartDate <= copyEntriesEndDate){
-					me.duplicateGrossLine(eachRecord,copyEntriesStartDate);
-					copyEntriesStartDate = Ext.Date.add(copyEntriesStartDate, Ext.Date.DAY, 1);
+		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
+			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
+			return;
+		}
+		for (var i = 0; i < selectedRecords.length; i++) {
+			var eachRecord = selectedRecords[i];
+			eachRecord.isEqual();
+			var currentDate = Ext.Date.clone(copyEntriesStartDate);
+			while (currentDate <= copyEntriesEndDate) {
+				if (!me.lookupReference('isExcludeWeekends').getValue() || !me.isWeekend(currentDate)) {
+					me.duplicateGrossLine(eachRecord, currentDate);
+
 				}
-			}else if (Ext.Date.isEqual(copyEntriesStartDate,copyEntriesEndDate)){
-				me.duplicateGrossLine(eachRecord,copyEntriesStartDate);
-			}else{
-				Ext.Msg.alert('Warning', 'Start date should be less than end date.');
-				return;
+				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
 			}
 		}
-	},onAfterRender : function(startDate,endDate){
+		me.getView().close();
+	},
+	isWeekend: function (date) {
+		var day = date.getDay();
+		return day === 6 || day === 0;
+	}
+	,onAfterRender : function(startDate,endDate){
 		var me = this;
 		var selectedRecord = Ext.ComponentQuery.query('#hourcardGrid')[0];
 		var date = selectedRecord.getSelection()[0].data.workEndDate;//Ext.Date.parse(selectedRecord.getSelection()[0].data.workEndDate, 'Y-m-d');
 		for(var i=0; i<selectedRecord.getSelection().length; i++){
-			if( selectedRecord.getSelection()[i].data.workStartDate> date ){
-				date = selectedRecord.getSelection()[i].data.workStartDate;
+			if( !selectedRecord.getSelection()[i].data.workStartDate.isEqual(date)  ){
+				Ext.Msg.alert('Warning', 'Please select records with same start and end date.');
+				return;
 			}
 		}
 		switch (Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.parse(date, 'D m/d/Y').getDay() : Ext.Date.parse(date,'Y-m-d').getDay()) {
-			case 5: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 3);break;
-			case 6: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 2);break;
-			default: date = Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 1);break;
+			case 5: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,3) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 3);break;
+			case 6: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,2) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 2);break;
+			default: date = Ext.Date.parse(date, 'D m/d/Y') != undefined ? Ext.Date.add(date,Ext.Date.DAY,1) : Ext.Date.add(Ext.Date.parse(date, 'Y-m-d'), Ext.Date.DAY, 1);break;
 		}
 		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
 		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(date,'m/d/Y'));
@@ -3316,6 +3328,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		me.getView().destroy();
 	},duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
+		var me = this;
 		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 		//hourcardGross = selectedRecord.copy();
 		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
@@ -3427,5 +3440,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         hourcardGross.commit();
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);
+		me.modifiedRecords.push(hourcardGross);
+		me.a.push(hourcardGross);
 }
 });

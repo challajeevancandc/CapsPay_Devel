@@ -2,6 +2,7 @@ package com.capspay.service.projects.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -739,20 +740,33 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public void updateBatchStatusByBatchId(Long batchId,String batchStatus, Integer userId, String source) throws Exception {
-		Batch batch = new Batch();
-		batch = batchDao.getBatchDetailsByBatchId(batchId);
-		batch.setBatchId(batchId);
-		batch.setBatchStatus(batchStatus);
-		batch.setUpdateUser(userId);
-		batch.setUpdateDatetime(new Date());
-		batch.setUpdateCount(batch.getUpdateCount()+1);
-		batchDao.saveOrUpdateBatch(batch);
-	}
-
-	@Override
 	public String getBatchStatusByBatchId(Long batchId){
 		String batchStatus = batchDao.getBatchStatus(batchId);
 		return CommonUtil.nullCheck(batchStatus);
+	}
+
+	@Override
+	public String updateBatchValidation(Long batchId) {
+		List<Map<String, Object>> details = new ArrayList<>();
+		details = batchDao.updateBatchValidation(batchId);
+		if(!details.isEmpty()){
+			for(Map<String, Object> detail : details){
+				if(!CommonUtil.isNullOrEmpty(detail)){
+					String status = (String) detail.get("batchStatus");
+					BigDecimal totalGross = (BigDecimal) detail.get("totalGross");
+					Long timecardHedaerId = (Long) detail.get("timecardHeaderId");
+					if(CommonUtil.nullCheck(timecardHedaerId)==0){
+						return "No timecard found under this batch, please save and compute timecard before submit to CAPS.";
+					}else if(BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(totalGross))){
+						return "There are timecards with zero gross, please compute before submit batch to CAPS.";
+					}else if(!"Open".equalsIgnoreCase(CommonUtil.nullCheck(status))){
+						return "Batch is not in open status.";
+					}
+				}
+			}
+		}else{
+			return ApplicationConstants.BatchING_Not_Exist;
+		}
+		return "";
 	}
 }
