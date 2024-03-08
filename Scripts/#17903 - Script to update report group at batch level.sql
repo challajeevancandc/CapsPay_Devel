@@ -1,5 +1,4 @@
-ALTER TABLE CapsPay.Pa_Batch ADD [Report_Group_Id] [smallint] NULL
-GO
+
 UPDATE pb 
 SET pb.Report_Group_Id=ISNULL(proj.Report_Group_Id,cl.Report_Group_Id),
     pb.Updated_By=10347,
@@ -23,4 +22,3 @@ FROM CapsPay.Pa_Batch pb
 WHERE  pb.Is_Deleted=0 AND ig.Is_Sent_To_Accounting=0
     AND ISNULL(pb.Report_Group_Id,0)=0
 
-ALTER TABLE CapsPay.Pa_Batch ADD [Report_Group_Id] [smallint] NOT NULL
