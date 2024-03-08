@@ -6,7 +6,7 @@ CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2]  (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
 AS
 --DECLARE
---    @P_Timecard_Header_Id BIGINT=9644623,
+--    @P_Timecard_Header_Id BIGINT=9645377,
 --@P_Report_Id          TINYINT=NULL
   BEGIN
       SET Nocount ON;
@@ -27,12 +27,12 @@ AS
              MAX(isnull(col150x_hdr, '1X')) AS col_hdr151,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0))) AS col151_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0))) AS col151_gross,
-			       MAX(isnull(col50x_hdr, '0.5X')) AS col_hdr50,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))) AS col50_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))) AS col50_gross,
-			       MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
+			 IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,MAX(col50x_hdr),MAX(col65x_hdr)) AS col_hdr50,
+             IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0)))) AS col50_units,
+             IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) ) AS col50_gross,
+			       --MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
+          --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
+          --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
              MAX(col1_hdr) AS col_hdr1,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_units, 0))) AS col1_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_gross, 0))) AS col1_gross,
@@ -81,8 +81,10 @@ AS
              MAX(isnull(colnp_hdr, 'OTHER')) AS col_hdrNP,
              SUM(isnull(colnp_units, 0)) AS colNP_units,
              SUM(isnull(colnp_gross, 0)) AS colNP_gross,
-             MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj
-      FROM   (SELECT idtimecard_header,idtimecard_day,
+             MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj,
+			 tcgRollup.Is_Pay_Premium_Ot
+      FROM   (
+	  SELECT idtimecard_header,idtimecard_day,
                      g_date,
                      g_mult,
                      g_work_zone,
@@ -251,8 +253,10 @@ AS
                      END AS colNP_gross,
                      actual_unpaid_travel_hours,
                      sag_stunt_adj,
-                     g_gross
-              FROM   (SELECT tcg.idtimecard_header,idtimecard_day,
+                     g_gross,
+					 tcgSum.Is_Pay_Premium_Ot
+              FROM   (
+			  SELECT tcg.idtimecard_header,idtimecard_day,
                              tcg.g_date,
                              tcg.g_work_zone,
                              tcg.occ_desc,
@@ -285,8 +289,10 @@ AS
                                  903
                                ELSE
                                  colnumber
-                             END AS colNumber
-                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idtimecard_day,
+                             END AS colNumber,
+							 tcg.Is_Pay_Premium_Ot
+                      FROM   (
+					  SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idtimecard_day,
  
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
@@ -401,7 +407,8 @@ AS
                                            ELSE
                                              903
                                          END AS colNumber,
-                                         MAX(tcd.g_stunt_adjustment) AS sag_stunt_adj
+                                         MAX(tcd.g_stunt_adjustment) AS sag_stunt_adj,
+										 tch.Is_Pay_Premium_Ot
                               FROM       Capspay.Tc_Timecard_Header tch
                               LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                         AND tcd.is_deleted = 0
@@ -475,12 +482,17 @@ AS
                                sch.description,
                                pay_type_code,
                                tcg.g_mult,
-                               cont.contract_name) tcg) tcgSum) tcgRollup
+                               cont.contract_name,
+							   tch.Is_Pay_Premium_Ot
+							   ) tcg
+							   ) tcgSum
+							   ) tcgRollup
       GROUP  BY
         idtimecard_header,
         g_date,
         g_work_zone,
-        g_grid_index
+        g_grid_index,
+		tcgRollup.Is_Pay_Premium_Ot
   END;
  
 GO
