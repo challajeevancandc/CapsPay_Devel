@@ -11,8 +11,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 286934,
---        @P_Batch_Id BIGINT = 1615946,
+--DECLARE @P_Payroll_Input_Id BIGINT = 80215,
+--        @P_Batch_Id BIGINT = 1479471,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -311,7 +311,7 @@ BEGIN
                loanOutId AS taxId,
                loanOutName AS loanOutName,
                middleName AS middleName,
-               @batchId AS batchId,
+               ISNULL(@batchId ,@P_Batch_Id) AS batchId,
                NULL AS batchStatus,
                NULL AS batchType,
                clientId AS clientId,
@@ -623,9 +623,6 @@ BEGIN
 
 			
         /*****eor id mapping******************************************************/
-
-
-
 
         UPDATE tc
         SET tc.eorId = cl.Eor_Id
@@ -1161,6 +1158,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.Pa_Batch pb
                 ON tc.batchId = pb.Batch_Id;
+
         WITH minProjectLocation
         AS (SELECT tc.timecardTrackingId,
                    MIN(projloc.Project_Location_Id) AS project_location_id
@@ -2454,7 +2452,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    MAX(negotiationRate) AS Pay_Rate,
                    MAX(tc.rateUnit) AS Rate_Units,
                    MAX(hourlyPayRate) AS Hourly_Pay_Rate,
-                   MAX(CONVERT(INT, isPayPremiumOt)) AS Is_Pay_Premium_Ot,
+                   MAX(CONVERT(INT, tc.isPayPremiumOt)) AS Is_Pay_Premium_Ot,
                    0 AS Ot_Premium_Based_On,
                    0 AS Hourly_Ot_Rate,
                    NULL AS Prior_Period_Work_Days,
@@ -2546,19 +2544,19 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 tch.Occupation_Id = tk.occupationId,
                 tch.Pay_Rate = tk.negotiationRate,
                 tch.Rate_Units = tk.rateUnit,
-                tch.Hourly_Pay_Rate = tk.hourlyPayRate,
+               -- tch.Hourly_Pay_Rate = tk.hourlyPayRate,
                 tch.Is_Pay_Premium_Ot = tk.isPayPremiumOt,
-                tch.Hourly_Ot_Rate = tk.hourlyOTRate,
+               -- tch.Hourly_Ot_Rate = tk.hourlyOTRate,
                 tch.Guarantee_Hours = tk.guaranteeHours,
                 tch.Guarantee_Days = tk.guaranteeDays,
                 tch.Min_Call_Hrs = tk.minimumCallHours,
-                tch.Total_Gross = tk.totalGross,
-                tch.Estimated_Gross = tk.estimatedGross,
+               -- tch.Total_Gross = tch.Total_Gross,
+               -- tch.Estimated_Gross = tch.Estimated_Gross
                 tch.Hire_Location_Id = tk.hireLocationId,
                 tch.Is_Allow_Partial_Work_Week = tk.isAllowPartialWorkWeek,
                 tch.Is_Deductions_Calced = tk.isDeductionCalculated,
                 tch.Is_Deleted = tk.isdeleted,
-                tch.Update_Count = tk.updateCount,
+               -- tch.Update_Count = tk.updateCount,
                 tch.Updated_On = tk.updatedOn,
                 tch.Updated_By = tk.updatedBy,
                 tch.Batch_Id = tk.batchId,
@@ -2576,8 +2574,20 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             FROM CapsPay.Tc_Timecard_Header tch
                 JOIN #timecard_details tk
                     ON tk.timecardHeaderId = tch.Timecard_Header_Id
+					AND tch.Tc_Automation_Tracking_Id = tk.timecardTrackingId
+					AND tch.Batch_Id = tk.batchId
                        AND tch.Is_Deleted = 0
             WHERE tk.timecardHeaderId IS NOT NULL;
+
+			--UPDATE tk
+			--SET tk.totalGross = tch.Total_Gross,tk.estimatedGross =tch.Estimated_Gross
+			--FROM CapsPay.Tc_Timecard_Header tch
+   --             JOIN #timecard_details tk
+   --                 ON tk.timecardHeaderId = tch.Timecard_Header_Id
+			--		AND tch.Tc_Automation_Tracking_Id = tk.timecardTrackingId
+			--		AND tch.Batch_Id = tk.batchId
+   --                    AND tch.Is_Deleted = 0
+   --         WHERE tk.timecardHeaderId IS NOT NULL;
 
 				UPDATE tc
 			SET tc.timecardHeaderId = tch.Timecard_Header_Id
@@ -2587,7 +2597,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 				and COALESCE(tc.ssn,tc.projectEmployeeId) = COALESCE(tch.SSN,tch.Project_Employee_Id)
 			        AND	 tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
 			           AND tch.Is_Deleted = 0
-			WHERE tch.Batch_Id = @P_Batch_Id
+			WHERE tch.Batch_Id = tc.batchId
 			      AND tc.timecardHeaderId IS NULL;			
 
 			    UPDATE pb
@@ -2599,8 +2609,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 					and COALESCE(tc.ssn,tc.projectEmployeeId) = COALESCE(tch.SSN,tch.Project_Employee_Id)
 			        AND	 tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
 					   AND tch.Batch_Id = pb.Batch_Id
-			    WHERE pb.Batch_Id = @P_Batch_Id
-			      AND pb.Is_Deleted = 0 AND tch.Is_Deleted = 0;
+			    WHERE pb.Is_Deleted = 0 AND tch.Is_Deleted = 0;
+			       
 	
 			--		UPDATE tc
 			--SET tc.timecardDayId = tcd.Timecard_Day_Id
@@ -2894,7 +2904,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                     ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                     --ON tch.Timecard_Header_Id = tc.timecardHeaderId
                        AND tch.Is_Deleted = 0
-                       AND tch.Batch_Id = @P_Batch_Id
+                       AND tch.Batch_Id = tc.batchId
                        AND tc.gridDate IS NOT NULL
             WHERE tc.timecardDayId IS NULL;
 
@@ -2920,8 +2930,8 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 				tcd.Work_Status = tk.workStatus,
 				tcd.G_Work_Zone = tk.workZone,
                 tcd.Pay_Rate = dmnegotiationRate,
-                tcd.Hourly_Pay_Rate = hourlyPayRate,
-                tcd.Hourly_Ot_Rate = hourlyOTRate,
+             --   tcd.Hourly_Pay_Rate = hourlyPayRate,
+            --    tcd.Hourly_Ot_Rate = hourlyOTRate,
                 tcd.G_Guarantee_Hours = ISNULL(tk.dmguaranteeHours,tk.guaranteeHours),
 				tcd.G_Is_Apply_Grace_Period_1 = tk.isApplyGracePeriod1,
 				tcd.G_Is_Apply_Grace_Period_2 = tk.isApplyGracePeriod2,
