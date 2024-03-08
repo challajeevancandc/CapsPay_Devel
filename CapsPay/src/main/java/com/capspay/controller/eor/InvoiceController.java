@@ -99,10 +99,10 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold,@RequestParam Integer updateBy) throws Exception {
+	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold,@RequestParam Integer updatedBy) throws Exception {
 		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
 		invoiceGroupIds = escapeHtml(invoiceGroupIds);
-		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold,updateBy);
+		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold,updatedBy);
 	}
 
 	@RequestMapping(value = "/invoiceController/updateAchDebit", method = RequestMethod.POST, headers = "Accept=application/json")
