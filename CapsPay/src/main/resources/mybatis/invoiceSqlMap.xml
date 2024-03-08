@@ -17,7 +17,7 @@
 	</select>
 	
 	<select id="updateInvoiceGroupOnHold" resultType ="java.lang.Integer" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_update_invoice_group_on_hold #{invoiceGroups}, #{isOnHold}
+		EXEC CapsPay.usp_update_invoice_group_on_hold #{invoiceGroups}, #{isOnHold},#{updatedBy}
 	</select>
 	
 	<select id="checkACHDebitToConfirmOrNot" resultType ="java.lang.String" parameterType = "java.util.Map">

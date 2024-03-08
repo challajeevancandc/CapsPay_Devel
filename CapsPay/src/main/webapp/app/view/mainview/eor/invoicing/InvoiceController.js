@@ -1586,6 +1586,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// write hold from gl code here
 		var me = this;
 		var isOnHold = 0;
+		var updatedBy=null;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var countInvoiceGroupsInSet = 0;
 		var invoiceGroups = '';
@@ -1607,7 +1608,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			var paramsObject = {
 				isOnHold : isOnHold,
-				invoiceGroupIds : invoiceGroups
+				invoiceGroupIds : invoiceGroups,
+				updatedBy:Helper.getLoginUserId()
 			};
 			// update the due date
 			me.sendAjaxRequest(me, 'invoiceController/updateInvoiceGroupOnHold', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'), true, '', true);
