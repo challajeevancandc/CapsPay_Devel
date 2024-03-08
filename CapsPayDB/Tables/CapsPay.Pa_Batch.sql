@@ -94,7 +94,7 @@ ECAD DATE NULL,
 [Arrival_Time] [VARCHAR] (10) NULL,
 [Audit_Sent_Time] [VARCHAR] (10) NULL,
 [Payroll_Input_Id] BIGINT NULL,
-[Report_Group_Id] [smallint] NULL
+[Report_Group_Id] [smallint] NOT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
