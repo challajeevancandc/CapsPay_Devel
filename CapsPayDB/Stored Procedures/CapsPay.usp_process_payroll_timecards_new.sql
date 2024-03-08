@@ -538,6 +538,10 @@ BEGIN
             );
         --ORDER BY startOfWeek;
 
+
+
+
+
         DROP TABLE IF EXISTS #timecard_expenses_details;
 
         CREATE TABLE #timecard_expenses_details
@@ -622,6 +626,15 @@ BEGIN
             );	
 
 			
+			UPDATE tch SET
+			tch.Batch_Id=ISNULL(@batchId,@P_Batch_Id)
+			FROM #timecard_details t 
+			JOIN CapsPay.Tc_Timecard_Header tch 
+			ON tch.Timecard_Header_Id=t.timecardHeaderId
+			--AND tch.Is_Deleted=
+			where tch.Batch_Id!=ISNULL(@batchId,@P_Batch_Id)
+
+
         /*****eor id mapping******************************************************/
 
         UPDATE tc
