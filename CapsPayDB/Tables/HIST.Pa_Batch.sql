@@ -1,4 +1,4 @@
-CREATE TABLE Hist.Pa_Batch
+CREATE TABLE HIST.Pa_Batch
 (
     [Batch_Id] [BIGINT] NOT NULL,
     [Project_Id] [INT] NULL,
@@ -112,6 +112,6 @@ CREATE TABLE Hist.Pa_Batch
     [Audit_Sent_Time] [VARCHAR](10) NULL,
     [Payroll_Input_Id] BIGINT NULL,	
     [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE())),
-	[Report_Group_Id] [INT]
+	[Report_Group_Id] [smallint] NULL
 ) ON [PRIMARY];
 GO
