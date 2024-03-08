@@ -22,7 +22,7 @@ public interface InvoiceDao {
 
 	public Integer unFinalizeInvoice(String executiveInvoiceGrp, String nonExecutiveInvoiceGrp, Integer userId);
 
-	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold);
+	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold,Integer updatedBy);
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 

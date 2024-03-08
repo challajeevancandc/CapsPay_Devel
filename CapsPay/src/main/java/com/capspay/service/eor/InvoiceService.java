@@ -14,7 +14,7 @@ public interface InvoiceService {
 	
 	public Integer unFinalizeInvoice(List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception;
 	
-	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) throws Exception;
+	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold,Integer updatedBy) throws Exception;
 	
 	public Integer updateAchDebit(Long invoiceGroupId, int status);
 	

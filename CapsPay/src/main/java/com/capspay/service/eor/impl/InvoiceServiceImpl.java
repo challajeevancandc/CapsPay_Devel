@@ -147,11 +147,11 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		return result;
 	}
 	
-	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) throws Exception {
+	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold,Integer updatedBY) throws Exception {
 		logger.info("InvoiceServiceImpl -> updateInvoiceGroupOnHold");
 		Integer result = 0;
 		try {
-			result = invoiceDao.updateInvoiceGroupOnHold(invoiceGroups, isOnHold);
+			result = invoiceDao.updateInvoiceGroupOnHold(invoiceGroups, isOnHold,updatedBY);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
