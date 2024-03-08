@@ -1,5 +1,6 @@
 package com.capspay.dao.login.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,6 +8,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import org.joda.time.DateTime;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +29,9 @@ public class LoginDaoImpl implements LoginDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
@@ -41,10 +46,13 @@ public class LoginDaoImpl implements LoginDao {
 	public void updateFailedAttempt(final String userName, final Integer numberOfFailedAttempt, final Integer isLocked) {
 		@SuppressWarnings("rawtypes")
 		Map params = new HashMap();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		params.put("userName", userName);
 		params.put("numberOfFailedAttempt", numberOfFailedAttempt);
 		params.put("isLocked", isLocked);
-		
+		DateTime date = new DateTime();
+		commonDao.saveAPILog(methodName, "updateFailedAttempt", "LoginDaoImpl -> updateFailedAttempt for the Date is "+date+"User is "+userName,userName+"");
+
 		sessionTemplate.selectOne("userSqlMap.updateFailedAttempt", params);
 	}
 	
