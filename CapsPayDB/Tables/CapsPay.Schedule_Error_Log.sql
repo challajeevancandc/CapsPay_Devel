@@ -2,7 +2,7 @@
 CREATE TABLE [CapsPay].[Schedule_Error_Log](
 	[Schedule_Error_Log_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Key_Value] [VARCHAR](200) NULL,
-	[Error_Message] [VARCHAR](1000) NULL,
+	[Error_Message] [VARCHAR](MAX) NULL,
 	[Is_Deleted] [BIT] NULL,
 	[Created_On] [DATETIME] NULL,
 	[Schedule_Job_Id] [INT] NULL,
