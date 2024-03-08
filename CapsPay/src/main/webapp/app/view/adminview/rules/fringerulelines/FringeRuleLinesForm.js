@@ -315,6 +315,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				bind : {
 					store : '{multiplierCodeList}'
 				},
+				listeners: {
+					change: 'onMultiplierCodeChange'
+				},
 				reference : 'multiplierCodeCombo',
 				name : 'multiplierCode'
 			}, {
