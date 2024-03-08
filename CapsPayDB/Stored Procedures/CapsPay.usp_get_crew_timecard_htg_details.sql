@@ -8,6 +8,11 @@ CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
     @P_Output TINYINT
 AS
 BEGIN
+
+			IF NOT EXISTS (SELECT 1 FROM CapsPay.Tc_Timecard_Header
+			WHERE  Timecard_Header_Id =@P_Timecard_Header_Id AND Batch_Id = @P_Batch_Id AND Is_Deleted =0)
+			RETURN;
+
     IF @P_Output = 1
     BEGIN
         SET NOCOUNT ON;
@@ -420,7 +425,7 @@ BEGIN
     END;
     IF @P_Output = 2
     BEGIN
-        SELECT DISTINCT
+        SELECT 
                tce.Expense_Date AS expenseDate,
                exp_def.Expense_Name AS expenseName,
                tce.Expense_Definition_Id AS expenseDefId,
