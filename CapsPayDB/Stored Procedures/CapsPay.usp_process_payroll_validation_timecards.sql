@@ -9,7 +9,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 16392,1478113,null  
+---CapsPay.usp_process_payroll_validation_timecards 80154,1479473,null  
 
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 79590,
@@ -34,7 +34,7 @@ BEGIN
                       AND Payroll_Input_Type = 'updateTimecard'
                       AND Is_Deleted = 0
             );
-            
+
     DECLARE @batchId INT;
     DECLARE @source VARCHAR(200);
     DECLARE @updateUser INT;
@@ -51,6 +51,16 @@ BEGIN
             source VARCHAR(200) '$.source',
             updateUser VARCHAR(200) '$.updateUser'
         );
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pa_Batch
+        WHERE Batch_Status IN ( 'Open', 'Unclaimed' )
+              AND Batch_Id = ISNULL(@batchId,@P_Batch_Id)
+              AND Is_Deleted = 0
+    )
+        RETURN;
 
 
     ------------------inserting header and day level JSON data ------------------------  
@@ -933,7 +943,7 @@ BEGIN
     FROM #timecardheader tc
     WHERE ISNULL(tc.batchId, 0) <= 0;
 
-	---------------Verify whether the provided header and day details for updating timecard are correspond to each other or not----
+    ---------------Verify whether the provided header and day details for updating timecard are correspond to each other or not----
 
     IF @payrollInputType = 'updateTimecard'
     BEGIN
