@@ -380,7 +380,7 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
 				userDto.setSystemDown(systemMessageDto.isSystemDown());
 			}
-			loginDao.updateFailedAttempt(userDto.getUserId(), 0, userDto.getIsLocked());
+			//loginDao.updateFailedAttempt(userDto.getUserId(), 0, userDto.getIsLocked());
 
 		}  else {
 			userDto.setLoginSuccess(false);
