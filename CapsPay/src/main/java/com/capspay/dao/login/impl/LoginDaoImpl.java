@@ -18,6 +18,8 @@ import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.UserSecurablesDto;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @SuppressWarnings("unchecked")
 @Repository
@@ -38,6 +40,7 @@ public class LoginDaoImpl implements LoginDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateFailedAttempt(final String userName, final Integer numberOfFailedAttempt, final Integer isLocked) {
 		@SuppressWarnings("rawtypes")
 		Map params = new HashMap();
