@@ -100,21 +100,26 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     public @ResponseBody
     List<ProjectEmployeeDto> saveOrUpdateProjectEmployee(@RequestBody List<ProjectEmployeeDto> projectEmployeeDtoList) throws Exception {
 		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
+		List<ProjectEmployeeDto> projList = new ArrayList<>();
 		try {
 			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
 				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
 					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
+					projList.add(projectEmployeeDto);
 				}
+
 			} else if (projectEmployeeDtoList.size() == 1) {
 				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
 				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
-				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);
+				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
+				projList.add(projectEmployeeDto);
+				return projList;
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return projectEmployeeDtoList;
+		return projList;
     }
     
     @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET,headers = "Accept=application/json")

@@ -1853,7 +1853,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					var record = Ext.decode(response.responseText);
+					var recordList = Ext.decode(response.responseText);
+					if(recordList.length > 0) {
+						var record = recordList[0];
+					}
 					if (record != undefined) {
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
@@ -2159,7 +2162,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			var me = this;
 			var count = me.lookupReference('projectEmployeeGrid').getSelection().length;
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var dltBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 			count > 1 ? saveBtn.disable() : saveBtn.enable();
+			count > 1 ? dltBtn.disable() : dltBtn.enable();
 		}
 	}
 });

@@ -445,7 +445,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				if (timecardDataList != null && !timecardDataList.isEmpty()) {
 //					projectEmployeeDto.setIsTimecardFound(1);
 					for (TimecardExpenseDataDto timecardExpenseData : timecardDataList) {
-						if ((isEmptyProjEmpUnion && timecardExpenseData.getOccupationId() == null)  // Update saved timecard with new occupation details. 
+						if ((isEmptyProjEmpUnion && timecardExpenseData.getOccupationId() == null)  // Update saved timecard with new occupation details.
 								|| timecardExpenseData.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
 							projectEmployeeDto.setTimecardHeaderId(timecardExpenseData.getTimecardHeaderId());
 							projectEmployeeDto.setTotalGross(timecardExpenseData.getTotalGross());
@@ -459,6 +459,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 						}
 					}
+					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
+				} else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
 				
