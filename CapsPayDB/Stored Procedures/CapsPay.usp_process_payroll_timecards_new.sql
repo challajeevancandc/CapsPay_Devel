@@ -11,8 +11,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 
---DECLARE @P_Payroll_Input_Id BIGINT = 80215,
---        @P_Batch_Id BIGINT = 1479471,
+--DECLARE @P_Payroll_Input_Id BIGINT = 18146,
+--        @P_Batch_Id BIGINT = 1599529,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -1281,6 +1281,90 @@ BEGIN
         WHERE tc.clientId = cl_emp.Client_Id
               AND tc.employeeId IS NULL;
 
+			        DROP TABLE  IF EXISTS #defaultUnions
+					SELECT DISTINCT
+			       ISNULL(tc.unionId, un.Union_Id) AS unionId,
+			       cont.Contract_Id,
+			       ISNULL(tc.unionLocalId, un.Union_Local_Id) AS unionLocalId,
+			       un.Description AS description,
+			       un.Is_Non_Union AS isNonUnion,
+			       un.Is_Allow_Ot_Premium AS isAllowOtPremium,
+			       cont.Is_Hide_Drive_Time AS isHideDriveTime,
+			       cont.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+			       projloc.Project_Location_Id AS projectLocationID,
+			       un.Union_Local_Id,
+			       projemp.Project_Employee_Id,
+			       occ.Occupation_Id,
+			       schedocc.Schedule_Occupation_Id,
+			       sched.Schedule_Id,
+			       tc.timecardTrackingId,
+			       un.Union_Id AS Union_Id,
+			       contworkloc.Contract_Work_Location_Id,
+				   sched.Union_Contract_Id
+				   INTO #defaultUnions
+			FROM CapsPay.Em_Project_Employee projemp
+			    JOIN CapsPay.Cl_Project proj
+			        ON proj.Project_Id = projemp.Project_Id
+			           AND proj.Is_Deleted = 0
+			    JOIN CapsPay.Em_Employee clemp
+			        ON clemp.Employee_Id = projemp.Employee_Id
+			           AND clemp.Is_Deleted = 0
+			           AND clemp.Client_Id = proj.Client_Id
+			    JOIN CapsPay.Hg_Union_Contract uncont
+			        ON uncont.Union_Contract_Id = projemp.Union_Contract_Id
+			           AND uncont.Is_Deleted = 0
+			    JOIN CapsPay.Hg_Contract cont
+			        ON cont.Contract_Id = uncont.Contract_Id
+			           AND cont.Is_Deleted = 0
+			           AND cont.Contract_Type_Id = proj.Contract_Type_Id
+			    JOIN CapsPay.Ax_Union_Local un
+			        ON un.Union_Local_Id = uncont.Union_Local_Id
+			           AND un.Is_Deleted = 0
+			    JOIN CapsPay.Cl_Client cl
+			        ON cl.Client_Id = proj.Client_Id
+			           AND cl.Is_Deleted = 0
+			    LEFT JOIN CapsPay.Cl_Project_Contract projcont
+			        ON projcont.Project_Id = proj.Project_Id
+			           AND projcont.Contract_Id = cont.Contract_Id
+			           AND projcont.Is_Deleted = 0
+			    JOIN CapsPay.Cl_Client_Contract clcont
+			        ON clcont.Contract_Id = cont.Contract_Id
+			           AND clcont.Client_Id = cl.Client_Id
+			           AND clcont.Is_Deleted = 0
+			           AND ISNULL(projcont.Contract_Id, clcont.Contract_Id) = cont.Contract_Id
+			    JOIN CapsPay.Hg_Contract_Work_Location contworkloc
+			        ON contworkloc.Contract_Id = cont.Contract_Id
+			           AND contworkloc.Is_Deleted = 0
+			    JOIN CapsPay.Cl_Project_Location projloc
+			        ON projloc.Project_Id = proj.Project_Id
+			           AND projloc.Is_Deleted = 0
+			           AND projloc.Location_Id = contworkloc.Location_Id
+			    JOIN CapsPay.Hg_Schedule sched
+			        ON sched.Union_Contract_Id = uncont.Union_Contract_Id
+			           AND sched.Is_Deleted = 0
+			    JOIN CapsPay.Hg_Schedule_Occupation schedocc
+			        ON schedocc.Schedule_Id = sched.Schedule_Id
+			           AND schedocc.Is_Deleted = 0
+			    JOIN CapsPay.Em_Occupation occ
+			        ON occ.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+			           AND occ.Project_Employee_Id = projemp.Project_Employee_Id
+			           AND occ.Is_Deleted = 0
+			    JOIN #timecard_details tc
+			        ON projemp.Project_Id = tc.ProjectId
+			           AND
+			           (
+			               tc.occupationCode = schedocc.Occ_Code
+			               OR tc.jobTitle = schedocc.Description
+			           )
+			           AND
+			           (
+			               un.Union_Local_Id = tc.unionlocalid
+			               OR un.Union_Id = tc.unionid
+			           )
+			           AND clemp.Eor_Employee_Id = tc.EorEmployeeId
+			WHERE projemp.Is_Deleted = 0;
+			
+
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1297,6 +1381,8 @@ BEGIN
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0
+				JOIN  #defaultUnions un
+				ON un.Project_Employee_Id = projemp.Project_Employee_Id
 				  -- AND	projemp.Is_Draft = 1;
 
         UPDATE tc
@@ -1537,71 +1623,70 @@ BEGIN
                    AND cl_emp.Is_Deleted = 0
         WHERE tc.employeeId IS NULL;
 
-        DROP TABLE IF EXISTS #defaultUnions;
-
-        SELECT DISTINCT
-               ISNULL(tc.unionId, t2.Union_Id) AS unionId,
-               t2.Description AS description,
-               ISNULL(tc.unionLocalId, t2.Union_Local_Id) AS unionLocalId,
-               t2.Is_Non_Union AS isNonUnion,
-               t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
-               co.Is_Hide_Drive_Time AS isHideDriveTime,
-               co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
-               tc.projectLocationID,
-               s.Schedule_Id,
-               s.Union_Contract_Id,
-               tc.timecardTrackingId,
-			   schedocc.Schedule_Occupation_Id,
-			   t2.Union_Id AS Union_Id,
-			   t1.Contract_Id,
-			   contworkloc.Contract_Work_Location_Id
-            INTO #defaultUnions
-        FROM #timecard_details tc
-            INNER JOIN CapsPay.Cl_Project_Location projloc
-				ON (
-                       projloc.Zip = tc.zipCode
-                       OR LEFT(projloc.Zip, 5) = tc.zipCode
-                   )
-                   AND tc.projectId = projloc.Project_Id
-                   AND projloc.Is_Deleted = 0
-				   AND projloc.Project_Location_Id = tc.projectLocationID
-            INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
-                ON projloc.Location_Id = contworkloc.Location_Id
-                   AND contworkloc.Is_Deleted = 0
-            INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
-                ON contworkloc.Contract_Id = t1.Contract_Id
-                   AND t1.Is_Deleted = 0
-            INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
-                ON t1.Union_Local_Id = t2.Union_Local_Id
-                   AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid)
-            --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0  
-            INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
-                ON co.Contract_Id = t1.Contract_Id
-                   AND co.Is_Deleted = 0
-            INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
-                ON s.Union_Contract_Id = t1.Union_Contract_Id  
-                   AND s.Is_Deleted = 0
-				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
-				   AND schedocc.Is_Active= 1 
-				   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)
-            LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-                ON cc.Contract_Id = t1.Contract_Id
-                   AND cc.Is_Deleted = 0
-                   AND cc.Client_Id = tc.clientId
-            LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
-                ON prc.Contract_Id = t1.Contract_Id
-                   AND prc.Is_Deleted = 0
-                   AND prc.Project_Id = tc.projectId
-            INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
-                ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-        WHERE t1.Is_Deleted = 0
-              AND cont_type.Contract_Type = tc.contractType
-              AND
-              (
-                  cc.Contract_Id IS NOT NULL
-                  OR prc.Contract_Id IS NOT NULL
-              )
-              AND (s.Timecard_Type_Id != 5);
+    --    DROP TABLE IF EXISTS #defaultUnions;
+    --    SELECT DISTINCT
+    --           ISNULL(tc.unionId, t2.Union_Id) AS unionId,
+    --           t2.Description AS description,
+    --           ISNULL(tc.unionLocalId, t2.Union_Local_Id) AS unionLocalId,
+    --           t2.Is_Non_Union AS isNonUnion,
+    --           t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
+    --           co.Is_Hide_Drive_Time AS isHideDriveTime,
+    --           co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+    --           tc.projectLocationID,
+    --           s.Schedule_Id,
+    --           s.Union_Contract_Id,
+    --           tc.timecardTrackingId,
+			 --  schedocc.Schedule_Occupation_Id,
+			 --  t2.Union_Id AS Union_Id,
+			 --  t1.Contract_Id,
+			 --  contworkloc.Contract_Work_Location_Id
+    --        INTO #defaultUnions
+    --    FROM #timecard_details tc
+    --        INNER JOIN CapsPay.Cl_Project_Location projloc
+				--ON (
+    --                   projloc.Zip = tc.zipCode
+    --                   OR LEFT(projloc.Zip, 5) = tc.zipCode
+    --               )
+    --               AND tc.projectId = projloc.Project_Id
+    --               AND projloc.Is_Deleted = 0
+				--   AND projloc.Project_Location_Id = tc.projectLocationID
+    --        INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
+    --            ON projloc.Location_Id = contworkloc.Location_Id
+    --               AND contworkloc.Is_Deleted = 0
+    --        INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
+    --            ON contworkloc.Contract_Id = t1.Contract_Id
+    --               AND t1.Is_Deleted = 0
+    --        INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
+    --            ON t1.Union_Local_Id = t2.Union_Local_Id
+    --               AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid)
+    --        --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0  
+    --        INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
+    --            ON co.Contract_Id = t1.Contract_Id
+    --               AND co.Is_Deleted = 0
+    --        INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
+    --            ON s.Union_Contract_Id = t1.Union_Contract_Id  
+    --               AND s.Is_Deleted = 0
+				--   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
+				--   AND schedocc.Is_Active= 1 
+				--   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)
+    --        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+    --            ON cc.Contract_Id = t1.Contract_Id
+    --               AND cc.Is_Deleted = 0
+    --               AND cc.Client_Id = tc.clientId
+    --        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
+    --            ON prc.Contract_Id = t1.Contract_Id
+    --               AND prc.Is_Deleted = 0
+    --               AND prc.Project_Id = tc.projectId
+    --        INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
+    --            ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+    --    WHERE t1.Is_Deleted = 0
+    --          AND cont_type.Contract_Type = tc.contractType
+    --          AND
+    --          (
+    --              cc.Contract_Id IS NOT NULL
+    --              OR prc.Contract_Id IS NOT NULL
+    --          )
+    --          AND (s.Timecard_Type_Id != 5);
 
 			  ----Updation for daylevel occupdation----
 			 IF EXISTS (
