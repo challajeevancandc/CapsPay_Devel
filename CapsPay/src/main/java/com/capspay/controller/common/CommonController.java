@@ -635,7 +635,6 @@ public class CommonController extends ErrorHandlingController {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
-		id=id==0?null:id;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 		if(displayName != null && displayName.contains("\"")){

@@ -455,16 +455,16 @@
 
 	<select id="uploadBatchFileReference" parameterType="java.util.Map" resultType="com.capspay.dto.eor.UploadBatchFMSDto">
 	SELECT pb.Batch_Id as batch,
-	proj.Project_Org_Id as projectOrgId,	
+	proj.Project_Org_Id as projectOrgId,
 	proj.Proj_Name as projectName,
 	proj.job_number as projectNum,
 	Concat(COALESCE(cl.Client_Name, ''), IIF(cl.Client_Name IS NULL,'',' - '), COALESCE(cl.am_customer_num, '')) as clientName,	
 	cl.Client_Id as clientId,
 	pb.Project_Id as projectId,
 	cl.Am_Customer_Num as customerNum,
-	ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
-    ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
-    ISNULL(pcl.Client_Id,0)                   AS parentClientId,
+	cl.Client_Org_Id   AS clientOrgId,
+    pcl.Client_Org_Id  AS parentClientOrgId,
+    pcl.Client_Id      AS parentClientId,
     Concat(COALESCE(pcl.Client_Name, ''), IIF(pcl.Client_Name IS NULL,'',' - '), COALESCE(pcl.am_customer_num, '')) AS parentClientName    
 	  	FROM CapsPay.Pa_Batch pb JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
 		LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
