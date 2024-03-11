@@ -4181,7 +4181,7 @@ AS
           INNER JOIN Capspay.Tc_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
                                               AND tcb.is_deleted = 0
           INNER JOIN Capspay.Cc_Overhead_Type coh ON coh.eor_id = zz.eor_id
-                                                     AND coh.overhead_type IN('FRINGE', 'PEN', 'OTHER')
+                                                     AND coh.overhead_type IN('FRINGE', 'PEN', 'OTHER','PW')
                                                      AND coh.is_deleted = 0
           INNER JOIN Capspay.Cc_Cost_Group_Overhead cgo ON cgo.eor_id = zz.eor_id
                                                            AND cgo.cost_group_id = zz.cost_group_id
