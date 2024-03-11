@@ -622,7 +622,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String params="InvoiceGroupId: "+parameters.get("pInvoice_from").trim()+" - CheckNumber"+parameters.get("pCheckNumber_from").trim();
 		Map<String, String> results = new HashMap<String, String>();
 
 		String fileName = report.getFileName(); // file system name xxxx.yyy
@@ -684,13 +685,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
-			commonDao.saveAPILog("buildJasperReport","SubmitReportServiceImpl -> buildJasperReport", ""+reportAudit , "");
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl -> buildJasperReport", ""+reportAudit , "");
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 			logger.info("Report Audit Mergerd Sucessfully");
 			try {
 				auditRow.setReportAuditId(reportAudit.getReportAuditId());
 			}catch(Exception e) {
 				logger.info("Report Audit Id setting failed");
+				commonDao.saveAPILog(methodName,params, ""+"Report Audit Id setting failed" , "");
 			}
 			
 		}
@@ -927,6 +929,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} catch (JRException e) {
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
+			commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
 			buildStartEvent.setEndTime();
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
@@ -937,9 +940,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
+	
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
+			commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
 			buildStartEvent.setEndTime();
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -956,6 +961,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
+				commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			IOUtils.closeQuietly(inputStream);

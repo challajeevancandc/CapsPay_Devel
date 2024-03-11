@@ -171,7 +171,6 @@ public class CreateOrgServiceV2 {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
-		id=id==0?null:id;
 		try {
 		if(displayName != null && displayName.contains("\"")){
 			displayName = displayName.replaceAll("\"", " ");
