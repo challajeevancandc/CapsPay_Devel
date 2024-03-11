@@ -1,30 +1,7 @@
 package com.capspay.service.projects.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
-import java.math.BigDecimal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.*;
-
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.service.security.UserService;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
@@ -40,16 +17,30 @@ import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.SourceUtil;
-import java.util.stream.Collectors;
-import java.text.ParseException;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "batchService")
 @Transactional
