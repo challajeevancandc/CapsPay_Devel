@@ -3463,6 +3463,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if(employeeCitizen==="A" && !(employeeType==="W2" ||employeeType==="NRAS1")){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
+			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
+			me.lookupReference('eorEmployeeCurrentW4FederalId').setValue(me.prevCurrentW4Federal.eorEmployeeCurrentW4FederalId);
+			me.lookupReference('cmbCurrentFilingStatus').setValue('4');
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
 		if (cmb.getRawValue().startsWith("NRA")) {
@@ -7039,6 +7042,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
 		if(employeeCitizen==="A" && !(employeeType===1 ||employeeType===5) && employeeType!=null){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
+			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
+			me.lookupReference('eorEmployeeCurrentW4FederalId').setValue(me.prevCurrentW4Federal.eorEmployeeCurrentW4FederalId);
+			me.lookupReference('cmbCurrentFilingStatus').setValue('4');
 		}else{
 			me.lookupReference('feldsetCurrentW4Federal').enable();
 		}
