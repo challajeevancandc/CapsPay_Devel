@@ -5183,11 +5183,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+				if(crewTimecardData.lastName!=null)
+					{
+					crewTimecardData.lastName=crewTimecardData.lastName.trim();
+					}
 				if(crewTimecardData.lastName==""||crewTimecardData.lastName==null){
 					crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
 				}
 				
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+				if(crewTimecardData.firstName!=null){
+					crewTimecardData.firstName=crewTimecardData.firstName.trim();
+				}
+				
 				if(crewTimecardData.firstName==""||crewTimecardData.firstName==null){
 					crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
 				}
@@ -5208,11 +5216,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(crewTimecardData.isPEDraft == 1 || crewTimecardData.isCEDraft == 1){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+				if(crewTimecardData.lastName!=null)
+					{
+					crewTimecardData.lastName=crewTimecardData.lastName.trim();
+					}
 				if(crewTimecardData.lastName==""||crewTimecardData.lastName==null){
 					crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
 				}
 				
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+				if(crewTimecardData.firstName!=null){
+					crewTimecardData.firstName=crewTimecardData.firstName.trim();
+				}
+				
 				if(crewTimecardData.firstName==""||crewTimecardData.firstName==null){
 					crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
 				}
