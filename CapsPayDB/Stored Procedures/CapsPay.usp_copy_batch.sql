@@ -1509,7 +1509,7 @@ AS
                           Zz.project_employee_id_new,
                           Tcg.contract_id,
                           Tcg.union_local_id,
-                          Tcg.union_id,
+                          ax.union_id,
                           Proj_loc_new.project_location_id,
                           Tcg.expense_location,
                           Tcg.occupation_id,
@@ -1540,6 +1540,8 @@ AS
                                                                       AND Proj_loc.location_id = Proj_loc_new.location_id
                                                                       AND Proj_loc.zip = Proj_loc_new.zip
                                                                       AND Proj_loc_new.is_deleted = 0
+		  INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = Tcg.Union_Local_Id	
+													AND ax.Is_Deleted=0
           WHERE           Tcg.is_deleted = 0
                           AND @V_Is_Allow_Employee_Punches = 0
           ORDER           BY
