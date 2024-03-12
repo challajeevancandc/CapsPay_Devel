@@ -1,9 +1,9 @@
 --SELECT * FROM CapsPay.vw_data_migration_employee_federal_w4 where SSN ='172-23-3058' --in ('139-28-3081', '154-12-8191')
 --SELECT * FROM CapsPay.vw_data_migration_employee_federal_w4 where SSN like '-%'
 --select distinct Filing_Status from CapsPay.Eo_Eor_Employee_W4_Fed
-SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employee_federal_w4] 
-group by SSN
-having count(*) > 1
+--SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employee_federal_w4] 
+--group by SSN
+--having count(*) > 1
 
 CREATE OR ALTER VIEW [CapsPay].[vw_data_migration_employee_federal_w4]
 AS
@@ -11,7 +11,7 @@ AS
 WITH CTE AS (
 	SELECT DISTINCT 
 		B.ssn,
-		'ALL' as payroll_company,
+		NULL as payroll_company,
 		NULL as production_comp,
 		'Y' as form_on_file,
 		CASE 
