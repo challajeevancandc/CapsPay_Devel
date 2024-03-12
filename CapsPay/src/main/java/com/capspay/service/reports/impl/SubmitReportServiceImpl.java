@@ -623,7 +623,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String params="InvoiceGroupId: "+parameters.get("pInvoice_from").trim()+" - CheckNumber"+parameters.get("pCheckNumber_from").trim();
+		String params="InvoiceGroupId: "+CommonUtil.nullCheck(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(parameters.get("pCheckNumber_from"));
 		Map<String, String> results = new HashMap<String, String>();
 
 		String fileName = report.getFileName(); // file system name xxxx.yyy
