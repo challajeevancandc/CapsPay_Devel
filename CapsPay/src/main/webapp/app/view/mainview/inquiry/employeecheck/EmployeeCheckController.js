@@ -172,6 +172,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
 		if (selectedCheck != undefined) {
+			me.lookupReference('createStopPaymentBtn').disable();
 			me.stopPaymentRequest(selectedCheck.get('checkNumber'), 'A');
 		} else {
 			Helper.showMessage('Error', "No Employee Check# is selected", null, Ext.MessageBox.INFO);
@@ -210,6 +211,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				} else {
 					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
+				me.lookupReference('createStopPaymentBtn').enable();
 			}
 		});
 	},
