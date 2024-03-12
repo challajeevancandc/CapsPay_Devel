@@ -3279,15 +3279,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
 		var selectedRecords = hourcardGrid.getSelection();
+		var copyEntriesStartDate = selectedRecords[0].data.workStartDate;
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
-		if (!copyEntriesStartDate || !copyEntriesEndDate) {
-			Ext.Msg.alert('Warning', 'Please select start and end date.');
+		if(selectedRecords.length > 10){
+			Ext.Msg.alert('Warning', 'Please select upto 10 records at a time.');
 			return;
 		}
 		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
 			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
 			return;
+		}
+		if(Ext.Date.diff(copyEntriesStartDate,new Date()) > 90){
+			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.');
+			return;
+		}
+		for(var i =0;i<selectedRecords.length;i++){
+			for(var j=i+1;j<selectedRecords.length;j++){
+				if(selectedRecords[i].data.workStartDate != selectedRecords[j].data.workStartDate){
+					Ext.Msg.alert('Warning', 'Please select records with same start date.');
+					return;
+				}
+			}
 		}
 		selectedRecords.forEach(function (eachRecord) {
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
@@ -3296,7 +3309,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					var isUpdate = me.isRecordUpdated(currentDate);
 					if (isUpdate) {
 						me.duplicateGrossLine(eachRecord, currentDate);
-					}else{
+					}else{// chcek this functionality again
 						Ext.Msg.show({
 							title : "Hour-card",
 							msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
