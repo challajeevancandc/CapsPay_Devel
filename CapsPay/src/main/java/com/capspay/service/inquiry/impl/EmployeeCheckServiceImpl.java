@@ -37,7 +37,12 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 	public void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) throws Exception {
 		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
 		try {
-			employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
+			Integer isStopPayment = employeeCheckDao.isStopPayment(checkNumber);
+			if(isStopPayment != null && isStopPayment == 1) {
+				throw new Exception("Create Stop Payment request is already submitted for the check number: "+checkNumber+".");
+			}else{
+				employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
