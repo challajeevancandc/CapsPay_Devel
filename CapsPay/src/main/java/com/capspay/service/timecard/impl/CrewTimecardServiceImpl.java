@@ -2902,7 +2902,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				message.append("</br></br>");
 				message.append("</br><b>Client Billing Contact : </b>"+"</br>");
 				message.append(coiDet.getClientBillingContact() != null ? coiDet.getClientBillingContact() : " " + "</br></br>");
-				message.append(coiDet.getClientBillingContactEmail() != null ? coiDet.getClientBillingContactEmail() : " " + "</br></br>");
+				message.append("</br>");
+				message.append("</br>" + coiDet.getClientBillingContactEmail() != null ? coiDet.getClientBillingContactEmail() : " " + "</br></br>");
 				message.append("</br></br>");
 				message.append("</br><b>Client Protocols - Client Contact(s) : </b> "+ "</br>");
 				message.append("</b></br>"+ coiDet.getClientProtocols() != null ? coiDet.getClientProtocols() : " " + "</br></br>");
