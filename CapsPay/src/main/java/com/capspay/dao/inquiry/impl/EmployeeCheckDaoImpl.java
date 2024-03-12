@@ -53,4 +53,10 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 		parameters.put("userId", userId);
 		sessionTemplate.insert("employeeCheckSqlMap.stopPaymentRequest", parameters);
 	}
+
+	@Override
+	public Integer isStopPayment(String chekcNumber) throws Exception {
+		return rptSessionTemplate.selectOne("employeeCheckSqlMap.isStopPayment", chekcNumber);
+
+	}
 }
