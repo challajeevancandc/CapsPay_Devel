@@ -10,13 +10,14 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
     @P_User_Id INT
 )
 AS
+BEGIN
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 18146,
 --        @P_Batch_Id BIGINT = 1599529,
 --        @P_User_Id INT;
-BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	BEGIN TRY
         DECLARE @json VARCHAR(MAX) =
                 (
                     SELECT Payroll_Input
@@ -1362,8 +1363,79 @@ BEGIN
 			               OR un.Union_Id = tc.unionid
 			           )
 			           AND clemp.Eor_Employee_Id = tc.EorEmployeeId
-			WHERE projemp.Is_Deleted = 0;
+			WHERE projemp.Is_Deleted = 0;			
 			
+		--IF NOT EXISTS(SELECT 1 FROM #defaultUnions)
+		--BEGIN
+		DROP TABLE IF EXISTS #defaultUnions2;
+        SELECT DISTINCT
+               ISNULL(tc.unionId, t2.Union_Id) AS unionId,
+               t2.Description AS description,
+               ISNULL(tc.unionLocalId, t2.Union_Local_Id) AS unionLocalId,
+               t2.Is_Non_Union AS isNonUnion,
+               t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
+               co.Is_Hide_Drive_Time AS isHideDriveTime,
+               co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+               tc.projectLocationID,
+               s.Schedule_Id,
+               s.Union_Contract_Id,
+               tc.timecardTrackingId,
+			   schedocc.Schedule_Occupation_Id,
+			   t2.Union_Id AS Union_Id,
+			   t1.Contract_Id,
+			   contworkloc.Contract_Work_Location_Id
+            INTO #defaultUnions2
+        FROM #timecard_details tc
+            INNER JOIN CapsPay.Cl_Project_Location projloc
+				ON (
+                       projloc.Zip = tc.zipCode
+                       OR LEFT(projloc.Zip, 5) = tc.zipCode
+                   )
+                   AND tc.projectId = projloc.Project_Id
+                   AND projloc.Is_Deleted = 0
+				   AND projloc.Project_Location_Id = tc.projectLocationID
+            INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
+                ON projloc.Location_Id = contworkloc.Location_Id
+                   AND contworkloc.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
+                ON contworkloc.Contract_Id = t1.Contract_Id
+                   AND t1.Is_Deleted = 0
+            INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
+                ON t1.Union_Local_Id = t2.Union_Local_Id
+                   AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid)
+            --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0  
+            INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
+                ON co.Contract_Id = t1.Contract_Id
+                   AND co.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
+                ON s.Union_Contract_Id = t1.Union_Contract_Id  
+                   AND s.Is_Deleted = 0
+				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
+				   AND schedocc.Is_Active= 1 
+				   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)
+            LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+                ON cc.Contract_Id = t1.Contract_Id
+                   AND cc.Is_Deleted = 0
+                   AND cc.Client_Id = tc.clientId
+            LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
+                ON prc.Contract_Id = t1.Contract_Id
+                   AND prc.Is_Deleted = 0
+                   AND prc.Project_Id = tc.projectId
+            INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
+                ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+			LEFT JOIN CapsPay.Hg_Contract_Hire_Location conthireloc ON conthireloc.Contract_Id = co.Contract_Id
+			AND cc.Is_Deleted=0
+			
+        WHERE t1.Is_Deleted = 0
+              AND cont_type.Contract_Type = tc.contractType
+              AND
+              (
+                  cc.Contract_Id IS NOT NULL
+                  OR prc.Contract_Id IS NOT NULL
+              )
+              AND (s.Timecard_Type_Id != 5)
+			  AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
+			  --END
 
 
         UPDATE tc
@@ -1383,7 +1455,7 @@ BEGIN
                    AND projemp.Is_Deleted = 0
 				JOIN  #defaultUnions un
 				ON un.Project_Employee_Id = projemp.Project_Employee_Id
-				  -- AND	projemp.Is_Draft = 1;
+				   --AND	projemp.Is_Draft = 1;
 
         UPDATE tc
         SET tc.projectEmployeeId = projemp.Project_Employee_Id,
@@ -1398,7 +1470,7 @@ BEGIN
                 ON cl_emp.Employee_Id = projemp.Employee_Id
                    AND projemp.Project_Id = tc.projectId
                    AND projemp.Is_Deleted = 0
-				   AND	projemp.Is_Draft = 1
+				   --AND	projemp.Is_Draft = 1
         WHERE tc.projectEmployeeId IS NULL;
 
         UPDATE tc
@@ -1863,11 +1935,34 @@ BEGIN
         WHERE tc.unionId IS NOT NULL;
 
 
+		UPDATE tc
+        SET tc.unionLocalId = def.unionLocalId,
+		tc.contractId=def.Contract_Id,
+		tc.unionContractId=def.Union_Contract_Id,
+		tc.scheduleId=def.Schedule_Id
+		--SELECT def.unionLocalId,def.Contract_Id,def.Union_Contract_Id,def.Schedule_Id
+        FROM #timecard_details tc
+            JOIN #defaultUnions2 def
+                ON tc.unionId = def.unionId
+                   AND def.projectLocationID = tc.projectLocationID
+                   AND def.timecardTrackingId = tc.timecardTrackingId
+        WHERE tc.unionId IS NOT NULL
+		AND (tc.unionLocalId IS NULL OR tc.contractId IS NULL OR tc.unionContractId IS NULL
+		OR tc.scheduleId IS NULL);
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = def.Schedule_Occupation_Id
         FROM #timecard_details tc
             JOIN #defaultUnions def
+                ON tc.unionId = def.unionId
+                   AND def.projectLocationID = tc.projectLocationID
+                   AND def.timecardTrackingId = tc.timecardTrackingId
+        WHERE tc.contractUnionScheduleOccupationId IS NULL;
+
+        UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = def.Schedule_Occupation_Id
+        FROM #timecard_details tc
+            JOIN #defaultUnions2 def
                 ON tc.unionId = def.unionId
                    AND def.projectLocationID = tc.projectLocationID
                    AND def.timecardTrackingId = tc.timecardTrackingId
@@ -1880,6 +1975,26 @@ BEGIN
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
             JOIN #defaultUnions def
+                ON def.timecardTrackingId = tc.timecardTrackingId
+            JOIN CapsPay.Hg_Schedule_Occupation schedocc
+                ON schedocc.Schedule_Id = def.Schedule_Id
+                   AND schedocc.Is_Deleted = 0
+            JOIN CapsPay.Em_Occupation em
+                ON em.Project_Employee_Id = tc.projectEmployeeId
+                   AND em.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+                   AND em.Is_Deleted = 0
+        WHERE (
+                  tc.occupationCode = schedocc.Occ_Code
+                  OR tc.occupationCode = schedocc.Description
+              )
+              AND tc.unionLocalId = def.unionLocalId
+              AND tc.contractUnionScheduleOccupationId IS NULL;
+
+        UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id,
+            tc.jobTitle = schedocc.Description
+        FROM #timecard_details tc
+            JOIN #defaultUnions2 def
                 ON def.timecardTrackingId = tc.timecardTrackingId
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
@@ -1913,12 +2028,43 @@ BEGIN
               AND tc.unionLocalId = def.unionLocalId
               AND tc.contractUnionScheduleOccupationId IS NULL;
 
+        UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+            tc.jobTitle = schedocc.Description
+        FROM #timecard_details tc
+            JOIN #defaultUnions2 def
+                ON def.timecardTrackingId = tc.timecardTrackingId
+            JOIN CapsPay.Hg_Schedule_Occupation schedocc
+                ON schedocc.Schedule_Id = def.Schedule_Id
+                   AND schedocc.Is_Deleted = 0
+        WHERE (
+                  tc.occupationCode = schedocc.Occ_Code
+                  OR tc.occupationCode = schedocc.Description
+              )
+              AND tc.unionLocalId = def.unionLocalId
+              AND tc.contractUnionScheduleOccupationId IS NULL;
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
             JOIN #defaultUnions def
+                ON def.timecardTrackingId = tc.timecardTrackingId
+            JOIN CapsPay.Hg_Schedule_Occupation schedocc
+                ON schedocc.Schedule_Id = def.Schedule_Id
+                   AND schedocc.Is_Deleted = 0
+        WHERE (
+                  REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Occ_Code, ' ', '')
+                  OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Description, ' ', '')
+              )
+              AND tc.unionLocalId = def.unionLocalId
+              AND tc.contractUnionScheduleOccupationId IS NULL;
+
+        UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+            tc.jobTitle = schedocc.Description
+        FROM #timecard_details tc
+            JOIN #defaultUnions2 def
                 ON def.timecardTrackingId = tc.timecardTrackingId
             JOIN CapsPay.Hg_Schedule_Occupation schedocc
                 ON schedocc.Schedule_Id = def.Schedule_Id
@@ -1940,7 +2086,7 @@ BEGIN
                    AND em.Is_Deleted = 0
         WHERE tc.contractUnionScheduleOccupationId IS NULL;
 
-
+/*
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
@@ -1969,7 +2115,7 @@ BEGIN
             JOIN CapsPay.Ax_Union_Local AS aul
                 ON tc.unionId = aul.Union_Id
         WHERE tc.unionLocalId IS NULL;
-
+*/
 	
         UPDATE tc
         SET tc.occupationId = occ.Occupation_Id
@@ -2096,7 +2242,7 @@ BEGIN
                   OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(Hso.Description, ' ', '')
               )
               AND tc.contractUnionScheduleOccupationId IS NULL;
-
+			  /*
         WITH distinctOccupationCodes
         AS (SELECT DISTINCT
                    Occ_Code,
@@ -2109,15 +2255,16 @@ BEGIN
             LEFT JOIN distinctOccupationCodes defschedocc
                 ON tc.occupationCode = defschedocc.Occ_Code
         WHERE contractUnionScheduleOccupationId IS NULL;
-
-        --UPDATE tc
-        --SET tc.isErrored = 1,
-        --    tc.defaultMsgs = CONCAT(
-        --                               defaultMsgs,
-        --                               'There is no occupation mapping for given project employee and occupation code; '
-        --                           )
-        --FROM #timecard_details tc
-        --WHERE tc.occupationId IS NULL;
+		
+        UPDATE tc
+        SET tc.isErrored = 1,
+            tc.defaultMsgs = CONCAT(
+                                       defaultMsgs,
+                                       'There is no occupation mapping for given project employee and occupation code; '
+                                   )
+        FROM #timecard_details tc
+        WHERE tc.occupationId IS NULL;
+		*/
 
         UPDATE tc
         SET tc.isErrored = 1,
@@ -2167,7 +2314,12 @@ WHERE tc.lastName IS NULL AND tc.isfirstlastname=0
     UPDATE tc
 SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1)
 FROM #timecard_details tc 
-WHERE tc.firstName IS NULL AND tc.isfirstlastname=0  
+WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
+
+			UPDATE tc SET tc.projectEmployeeId=NULL
+			FROM #timecard_details tc
+			JOIN CapsPay.Em_Project_Employee projemp ON tc.projectEmployeeId=projemp.Project_Employee_Id
+			WHERE tc.contractId!=projemp.Contract_Id
 
         INSERT INTO CapsPay.Em_Employee
         (
@@ -2447,10 +2599,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                 ON proj_emp.Employee_Id = tc.employeeId
                    AND proj_emp.Project_Id = tc.projectId
                    AND proj_emp.Is_Deleted = 0
-        WHERE proj_emp.Is_Draft = 1
-              AND tc.projectEmployeeId IS NOT NULL
+        WHERE /*proj_emp.Is_Draft = 1
+              AND*/ tc.projectEmployeeId IS NOT NULL
               AND tc.contractUnionScheduleOccupationId IS NOT NULL;
-
 
         UPDATE tc
         SET tc.occupationId = OCC.Occupation_Id
@@ -2458,7 +2609,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             JOIN CapsPay.Em_Occupation OCC
                 ON OCC.Project_Employee_Id = tc.projectEmployeeId
                    AND OCC.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
-                   AND OCC.Is_Deleted = 0;		
+                   AND OCC.Is_Deleted = 0;
 
 
         BEGIN TRY
@@ -3876,6 +4027,11 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			       source
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
+		END TRY
+		BEGIN CATCH
+		THROW;
+		END CATCH
+			
 END;
 		
 GO
