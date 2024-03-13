@@ -57,18 +57,18 @@
 				AND is_deleted = 0;
 	</update>
 	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
-     	SELECT ISNULL(proj.proj_name,'')                     AS projectName,
-               ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
-               ISNULL(proj.Project_Id,0)                AS projectId,
-			   ISNULL(cl.Client_Id,0)                AS clientId,
+     	SELECT ISNULL(proj.proj_name,'')                 AS projectName,
+               proj.Project_Org_Id               AS projectOrgId,
+               proj.Project_Id                   AS projectId,
+			   cl.Client_Id                      AS clientId,
                ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
                ISNULL(proj.Is_White_Listed_In_IPCP, 0)          AS isIpcpFolderCreated,
                ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
                ISNULL(cl.Is_Enabled_For_Automation, 0)        AS isEnabledForAutomation,
                Concat(COALESCE(cl.client_name, ''),IIF(cl.Client_Name IS NULL,' ',' - '), COALESCE(cl.am_customer_num, '')) AS clientName,
-               ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
-               ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
-               ISNULL(pcl.Client_Id,0)                   AS parentClientId,
+               cl.Client_Org_Id                 AS clientOrgId,
+               pcl.Client_Org_Id                AS parentClientOrgId,
+               pcl.Client_Id                    AS parentClientId,
                Concat(COALESCE(pcl.Client_Name, ''), IIF(pcl.Client_Name IS NULL,' ',' - '), COALESCE(pcl.am_customer_num, '')) AS parentClientName                
         FROM   CapsPay.Cl_Project proj
                JOIN CapsPay.Cl_Client cl
