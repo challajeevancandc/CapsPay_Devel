@@ -40,11 +40,11 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
-      pcl.client_id,  
-      pcl.client_name,  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_id) as clientParentId,  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as clientParentName,  
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id
         FROM CapsPay.Pr_Invoice_Group Ig   
        JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -73,11 +73,11 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
-      pcl.client_id,  
-      pcl.client_name,  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_id) as clientParentId,  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as clientParentName, 
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id  
+      iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id
         FROM CapsPay.Pr_Invoice_Group Ig  
     JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  

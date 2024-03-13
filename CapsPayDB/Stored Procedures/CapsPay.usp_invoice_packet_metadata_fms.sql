@@ -42,11 +42,11 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
-      pcl.client_id,  
-      pcl.client_name,  
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_id) as clientParentId,  
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_name) as clientParentName,    
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id,
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id,
 	  ig.Is_Sent_To_Accounting as isSentToAccounting
         FROM CapsPay.Pr_Invoice_Group Ig   
        JOIN  CapsPay.Ax_Office Office  
@@ -77,11 +77,11 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
-      pcl.client_id,  
-      pcl.client_name,  
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_id) as clientParentId,  
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_name) as clientParentName,  
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
-      cl.Parent_Client_Org_Id,
+      IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id,
 	  ig.Is_Sent_To_Accounting as isSentToAccounting	  
         FROM CapsPay.Pr_Invoice_Group Ig  
     JOIN  CapsPay.Ax_Office Office  

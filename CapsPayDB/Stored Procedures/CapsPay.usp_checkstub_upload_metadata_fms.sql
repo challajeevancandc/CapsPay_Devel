@@ -84,10 +84,10 @@ AS
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   proj.project_org_id AS projectOrgId,
 					   cl.client_org_id AS clientOrgId,
-					   cl.client_parent_id as parentClientId,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.client_parent_id) as parentClientId,
 					   cl.client_name as clientName,
-					   cl.parent_client_org_id as parentClientOrgId,
-					   pcl.client_name as parentClientName,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.parent_client_org_id) as parentClientOrgId,
+					   iff(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as parentClientName,
 					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
@@ -145,10 +145,10 @@ AS
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   ISNULL(proj.project_org_id,0) AS projectOrgId,
 					   ISNULL(cl.client_org_id,0) AS clientOrgId,
-					   ISNULL(cl.client_parent_id,0) as parentClientId,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.client_parent_id) as parentClientId,
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
-					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
-					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.parent_client_org_id) as parentClientOrgId,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, ''''))) AS parentClientName,
 					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
@@ -205,10 +205,10 @@ AS
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   ISNULL(proj.project_org_id,0) AS projectOrgId,
 					   ISNULL(cl.client_org_id,0) AS clientOrgId,
-					   ISNULL(cl.client_parent_id,0) as parentClientId,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.client_parent_id) as parentClientId,
 					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
-					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
-					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.parent_client_org_id) as parentClientOrgId,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, ''''))) AS parentClientName,
 					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
