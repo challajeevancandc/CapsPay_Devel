@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignTitle : null,
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
-	a : [],
+	copyEntrieRecords : [],
 
 	renderColor : function() {
 		var me = this;
@@ -262,6 +262,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.timecardHeaderId = timecardHeaderId;
 		me.batchStatus = batchStatus;
 		me.modifiedRecords = [];
+		while(me.copyEntrieRecords.length > 0) {
+			me.copyEntrieRecords.pop();
+		}
 		var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {
 			'timecardHeaderId' : timecardHeaderId
 		}, false);
@@ -301,6 +304,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.timecardHeaderId = timecardHeaderId;
 		me.batchStatus = batchStatus;
 		me.modifiedRecords = [];
+		while(me.copyEntrieRecords.length > 0) {
+			me.copyEntrieRecords.pop();
+		}
 		var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderOverrideDetail', 'CapsPay.model.timecard.HourTimecard', {
 			'timecardHeaderId' : timecardHeaderId
 		}, false);
@@ -1412,6 +1418,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (me.modifiedRecords[i].get('id') == hourcardGross.get('id')) {
 						me.modifiedRecords.splice(i, 1);
 					}
+					if(hourcardGross.get('id') == me.copyEntrieRecords[i].data.id){
+						me.copyEntrieRecords.splice(i, 1);
+					}
 				}
 			}
 			me.setDefaultValues(false, false);
@@ -1432,6 +1441,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('projectLocationId');
 		if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 			me.modifiedRecords = [];
+			while(me.copyEntrieRecords.length > 0) {
+				me.copyEntrieRecords.pop();
+			}
 		}
 		if (me.lookupReference('sickTimeAccrualCheckBox') != undefined && me.lookupReference('sickTimeAccrualCheckBox') != null) {
 			sickTimeAccrualCheckBoxValue = me.lookupReference('sickTimeAccrualCheckBox').getValue();
@@ -1476,11 +1488,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;
-		me.a.forEach(function(record){
+		 me.copyEntrieRecords.forEach(function(record){
 			me.modifiedRecords.push(record);
+		 });
 
-		});
-		var me = this;		
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
@@ -1505,6 +1516,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			me.modifiedRecords = [];
+			while(me.copyEntrieRecords.length > 0) {
+				me.copyEntrieRecords.pop();
+			}
 			if (hourcardGrossStore.getCount() > 0) {
 				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
 					me.modifiedRecords.push(hourcardGrossStore.getAt(i));
@@ -1601,6 +1615,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		delete hourTimecardDto.createdId;
 		// reseting the modified records on save
 		me.modifiedRecords = [];
+		while(me.copyEntrieRecords.length > 0) {
+			me.copyEntrieRecords.pop();
+		}
 		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
 	},
 	saveHourTimecard : function(formValues, url) {
@@ -1618,6 +1635,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
 					me.modifiedRecords = [];
+					while(me.copyEntrieRecords.length > 0) {
+						me.copyEntrieRecords.pop();
+					}
 					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
@@ -2346,6 +2366,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.keepHourcardGrossList = false;
 			me.timecardHeaderId = null;
 			me.modifiedRecords = [];
+			while(me.copyEntrieRecords.length > 0) {
+				me.copyEntrieRecords.pop();
+			}
 		}
 
 		// initialize revert button
@@ -2650,6 +2673,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var contractType = Helper.getCurrentProjectData().contractType;
 		var clientType = Helper.getClientType();
 		me.modifiedRecords = [];
+		while(me.copyEntrieRecords.length > 0) {
+			me.copyEntrieRecords.pop();
+		}
 		me.modifiedHourscardTk = [];
 		me.lookupReference('sickTimeHoursField').hide();
 		me.lookupReference('payAmountField').disable();
@@ -3241,6 +3267,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		}
+		me.copyEntrieRecords.forEach(function (eachRecord) {
+			if (eachRecord.get('id') === hourcardGrossSelection[0].get('id')) {
+				me.copyEntrieRecords.splice(me.copyEntrieRecords.indexOf(eachRecord), 1);
+			}
+		});
+
 		var count = hourcardGrossStore.getCount();
 		count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 		me.setDefaultValues(false, false);
@@ -3282,10 +3314,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var copyEntriesStartDate = selectedRecords[0].data.workStartDate;
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
-		if(selectedRecords.length > 10){
-			Ext.Msg.alert('Warning', 'Please select upto 10 records at a time.');
-			return;
-		}
+
 		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
 			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
 			return;
@@ -3294,14 +3323,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.');
 			return;
 		}
-		for(var i =0;i<selectedRecords.length;i++){
-			for(var j=i+1;j<selectedRecords.length;j++){
-				if(selectedRecords[i].data.workStartDate != selectedRecords[j].data.workStartDate){
-					Ext.Msg.alert('Warning', 'Please select records with same start date.');
-					return;
-				}
-			}
-		}
+
 		selectedRecords.forEach(function (eachRecord) {
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
 			while (currentDate <= copyEntriesEndDate) {
@@ -3478,7 +3500,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         hourcardGross.commit();
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);
-		me.modifiedRecords.push(hourcardGross);
-		me.a.push(hourcardGross);
-}
+		me.copyEntrieRecords.push(hourcardGross);
+	}
 });
