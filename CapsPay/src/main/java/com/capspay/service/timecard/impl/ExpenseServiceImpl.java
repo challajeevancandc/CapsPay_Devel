@@ -239,6 +239,11 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			return "Fail";
 		}
 	}
+
+	@Override
+	public Integer isValidContract(Integer contractId, Integer projectId){
+		return expenseDao.isValidContract(contractId, projectId);
+	}
 		
 }
 

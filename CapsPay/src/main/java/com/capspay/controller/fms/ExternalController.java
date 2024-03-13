@@ -6682,6 +6682,9 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 0) {
                 throw new Exception("Invalid User");
             }
+            if (CommonUtil.nullCheck(expenseService.isValidContract(contractId, projectId)) == 0) {
+                throw new Exception("Contract not found under the given project");
+            }
             BigDecimal responses = expenseService.getContractExpenseScaleRate(contractId, expenseDefinitionId);
 
             if (BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(responses))) {

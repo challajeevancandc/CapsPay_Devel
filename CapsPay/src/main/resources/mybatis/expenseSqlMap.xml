@@ -370,4 +370,18 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 		  AND is_active = 1
 		ORDER BY Expense_Name
 	</select>
+
+	<select id="isValidContract" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 WHERE EXISTS(
+                SELECT 1
+                FROM CapsPay.Cl_Project proj
+                JOIN CapsPay.Cl_Client_Contract clcont
+                    ON proj.client_id=clcont.Client_Id AND clcont.Is_Deleted=0
+                LEFT JOIN CapsPay.Cl_Project_Contract projcont
+                    ON proj.Project_Id=projcont.Project_Id AND projcont.Is_Deleted=0
+                JOIN CapsPay.Hg_Contract cont
+                    ON (cont.Contract_Id = projcont.Contract_Id OR cont.Contract_Id = clcont.Contract_Id) AND cont.Is_Deleted=0
+                WHERE proj.Project_Id=#{projectId} AND cont.contract_id=#{contractId}
+            )
+	</select>
 </mapper>

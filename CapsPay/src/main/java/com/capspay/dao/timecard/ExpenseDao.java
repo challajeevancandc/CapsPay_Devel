@@ -42,4 +42,6 @@ public interface ExpenseDao {
 	Boolean getMileageDetails(Long timecardHeaderId);
 
 	List<Map<String, Object>> getReimbursementsList(String searchParam);
+
+	Integer isValidContract(Integer contractId, Integer projectId);
 }
