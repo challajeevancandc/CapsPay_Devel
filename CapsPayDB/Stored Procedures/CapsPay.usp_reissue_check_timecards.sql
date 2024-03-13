@@ -765,7 +765,7 @@ AS
                  tcg.project_employee_id,
                  tcg.contract_id,
                  tcg.union_local_id,
-                 tcg.union_id,
+                 ax.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
                  tcg.occupation_id,
@@ -785,6 +785,8 @@ AS
                                                        AND tch_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
+      INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = isnull(tcg.Union_Local_Id,tch.Union_Local_Id)
+												AND ax.Is_Deleted=0
       WHERE      tcg.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Fringe
@@ -1868,7 +1870,7 @@ AS
                  tcg.project_employee_id,
                  tcg.contract_id,
                  tcg.union_local_id,
-                 tcg.union_id,
+                 ax.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
                  tcg.occupation_id,
@@ -1888,6 +1890,8 @@ AS
                                                        AND tch_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
+	  INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = isnull(tcg.Union_Local_Id,tch.Union_Local_Id)
+												AND ax.Is_Deleted=0
       WHERE      tcg.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Fringe

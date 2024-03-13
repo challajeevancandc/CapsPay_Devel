@@ -303,7 +303,7 @@ BEGIN
                    AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                    AND tcg.Is_Deleted = 0
 			INNER JOIN CapsPay.Ax_Union_Local ax
-				ON ax.Union_Local_Id = tch.Union_Local_Id
+				ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
 					AND ax.Is_Deleted=0
             INNER JOIN CapsPay.Em_Occupation occ
                 ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tcd.Occupation_Id, tch.Occupation_Id)
@@ -342,7 +342,7 @@ BEGIN
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
 			INNER JOIN CapsPay.Ax_Union_Local ax
-				ON ax.Union_Local_Id = tch.Union_Local_Id
+				ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
 					AND ax.Is_Deleted=0
             INNER JOIN CapsPay.Em_Occupation occ
                 ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)

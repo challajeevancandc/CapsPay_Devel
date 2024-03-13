@@ -1462,7 +1462,7 @@ AS
                      proj_mapping.project_employee_id,
                      Tcg.contract_id,
                      Tcg.union_local_id,
-                     Tcg.union_id,
+                     ax.union_id,
                      Tcg.project_location_id,
                      Tcg.expense_location,
                      proj_mapping.occupation_id_new,
@@ -1488,6 +1488,8 @@ AS
                                                         AND Tcd_new.is_deleted = 0
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
+		  INNER JOIN  CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+													AND ax.Is_Deleted=0
           WHERE      Tcg.is_deleted = 0
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
@@ -2585,7 +2587,7 @@ AS
                      Tcg.project_employee_id,
                      Tcg.contract_id,
                      Tcg.union_local_id,
-                     Tcg.union_id,
+                     ax.union_id,
                      Tcg.project_location_id,
                      Tcg.expense_location,
                      Tcg.occupation_id,
@@ -2608,6 +2610,8 @@ AS
                                                         AND Tcd_new.is_deleted = 0
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
+		  INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+													AND ax.Is_Deleted=0
           WHERE      Tcg.is_deleted = 0
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
