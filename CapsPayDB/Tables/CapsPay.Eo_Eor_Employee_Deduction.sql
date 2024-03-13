@@ -45,10 +45,20 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Deduction]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Restrict_To_Client_Parent] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Is_Re__114F5774] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Last_Payroll_Input_Id] [bigint] NULL
+CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED
+(
+	[Eor_Employee_Deduction_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] ADD CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED  ([Eor_Employee_Deduction_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Deduction])
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Calc_By_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Deduction] ([Calc_By], [Is_Deleted]) INCLUDE ([Client_Id], [Deduction_Type_Id], [Description], [Effective_Date], [Eor_Employee_Id], [Invoice_Group_Id], [Pay_Cycle], [Union_Local_Id]) ON [PRIMARY]
 GO
