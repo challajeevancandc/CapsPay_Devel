@@ -5530,18 +5530,11 @@ public class ExternalController extends ErrorHandlingController {
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
                     fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
-
+                    Boolean isSuccess   =  CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false: true;
                     if (!timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
-                            if (messages.getIsError() == 1) {
-                                String errorMessage = messages.getMessage();
-                                if (!errorMessage.contains("is expired. Please select another job title")) {
-                                    htgErrorMessageList.add(errorMessage);
-                                }
-                            } else {
-                                String warningMessage = messages.getMessage();
-                                htgWarningMessageList.add(warningMessage);
-                            }
+                            String warningMessage = messages.getMessage();
+                            htgWarningMessageList.add(warningMessage);
                         }
                     }
                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && timecardHeaderDto.getIsMinWageError() == 1) {
@@ -5551,11 +5544,11 @@ public class ExternalController extends ErrorHandlingController {
                     }
                     if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
-                            htgErrorMessageList.add(fringeError.getComputeMessage());
+                            htgWarningMessageList.add(fringeError.getComputeMessage());
                         }
                     }
-                    timecardResponse.put("isSuccess", "".equals(CommonUtil.nullCheck(errorMessages)) ? 1 : 0);
-                    timecardResponse.put("message", "Timecard computed successfully.");
+                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     String newline = System.getProperty("line.separator");
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
@@ -5564,15 +5557,6 @@ public class ExternalController extends ErrorHandlingController {
                             warning += warnMessage + newline;
                             timecardResponse.put("warning", warning);
                         }
-                        timecardResponse.put("message", "Timecard computed successfully.");
-                    }
-                    if (!CollectionUtils.isEmpty(htgErrorMessageList)) {
-                        String error = CommonUtil.nullCheck(errorMessages);
-                        for (String errMessage : htgErrorMessageList) {
-                            error += errMessage + newline;
-                        }
-                        timecardResponse.put("message", error);
-                        timecardResponse.put("isSuccess", 0);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
@@ -5606,11 +5590,11 @@ public class ExternalController extends ErrorHandlingController {
 				input.put("timecardHeaderId", timecardHeaderId);
 				input.put("action", "Update");
 
-				payrollInputDao.payrollModificationsNotifier(input);
-			} catch (Exception e) {
+                payrollInputDao.payrollModificationsNotifier(input);
+            } catch (Exception e) {
 
-			}
-		}
+            }
+        }
         return timecardResponse;
     }
 
