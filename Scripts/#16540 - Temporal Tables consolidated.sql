@@ -198,7 +198,16 @@ VALUES
 ('Sys_Security_User_Role'),
 ('Sys_System_Status'),
 ('Tc_Timecard_Punch'),
-('Tc_Timecard_Type');
+('Tc_Timecard_Type'),
+( N'Eo_Eor_Employee_Emergency_Contact' ),
+( N'Eo_Eor_Employee_Minor_Trust_Fund' ),
+( N'Eo_Eor_Loan_Out_Corp' ),
+( N'Eo_Eor_Loan_Out_Corp_State' ),
+( N'Pr_Tax_Non_Symmetry_Citizen_Status' ),
+( N'Symmetry_Taxes_State_Parms' ),
+( N'Symmetry_Taxes_Tax_Info' ),
+( N'Symmetry_Taxes_Tax_Locals' ),
+( N'Symmetry_Taxes_Version' )
 
 
 
