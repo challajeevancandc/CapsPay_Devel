@@ -24,5 +24,3 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Emergency_Contact] ADD CONSTRAINT [PK_Eo_
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Emergency_Contact] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Emergency_Contact_Eor_Employee_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
-
-
