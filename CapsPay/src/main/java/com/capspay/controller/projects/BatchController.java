@@ -298,18 +298,19 @@ public class BatchController extends ErrorHandlingController {
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
 			fileDataVO.setFileName(fileName);
-			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
+			fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
 			fileDataVO.setClientName(uploadBatchFMSDto.getClientName());
-			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
+			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
-			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
 			fileDataVO.setClientParentId(uploadBatchFMSDto.getParentClientId());
 			fileDataVO.setClientParentOrgId(uploadBatchFMSDto.getParentClientOrgId());
 			fileDataVO.setClientParentName(uploadBatchFMSDto.getParentClientName());
+			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
+
 			
 			//Create Org structure on FMS for client
 			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
