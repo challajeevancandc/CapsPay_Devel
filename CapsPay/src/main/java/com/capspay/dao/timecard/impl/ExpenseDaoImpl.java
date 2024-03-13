@@ -201,6 +201,14 @@ public class ExpenseDaoImpl implements ExpenseDao {
 
 
 	@Override
+	public Integer isValidContract(Integer contractId, Integer projectId){
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("expenseSqlMap.isValidContract", params);
+	}
+
+	@Override
 	public List<Map<String, Object>> getReimbursementsList(String searchParam) {
 		return externalRSessionTemplate.selectList("expenseSqlMap.getReimbursementsList", searchParam);
 		}

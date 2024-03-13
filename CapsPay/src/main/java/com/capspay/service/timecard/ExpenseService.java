@@ -20,4 +20,6 @@ public interface ExpenseService {
 	String checkExpenseDefinitionInUse(Integer expenseDefinitionId);
 
 	public String saveModifiedTkValues(String params);
+
+	Integer isValidContract(Integer contractId, Integer projectId);
 }
