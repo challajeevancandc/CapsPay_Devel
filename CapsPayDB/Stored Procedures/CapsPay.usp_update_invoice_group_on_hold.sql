@@ -8,7 +8,8 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_invoice_group_on_hold]
     @P_Invoice_Group_Ids VARCHAR(MAX),
-    @P_Is_On_Hold BIT
+    @P_Is_On_Hold BIT,
+	@updatedBy VARCHAR(20)
 AS
     SET NOCOUNT ON;
 
@@ -79,7 +80,8 @@ AS
                 ig.is_sent_to_accounting = 1,
 				ig.hold_release_on = GETDATE(),
 				ig.is_ready_to_push_fms = 1,
-				ig.is_auto_invoice_report_sent=0
+				ig.is_auto_invoice_report_sent=0,
+				ig.updated_by=@updatedBy
         FROM CapsPay.Pr_Invoice_Group ig
 		WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id )
                 AND ig.is_checks_printed = 1
