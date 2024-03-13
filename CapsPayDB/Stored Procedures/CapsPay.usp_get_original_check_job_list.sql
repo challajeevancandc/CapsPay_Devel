@@ -20,9 +20,9 @@ BEGIN
            Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,  
            cl.Am_Customer_Num AS customerNum,  
            cl.Client_Org_Id AS clientOrgId,  
-           pcl.Client_Org_Id AS parentClientOrgId,  
-           pcl.Client_Id AS parentClientId,  
-           Concat(COALESCE(pcl.Client_Name, ''), ' - ', COALESCE(pcl.am_customer_num, ''))               AS parentClientName,  
+           IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.Client_Org_Id) AS parentClientOrgId,  
+           IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.Client_Id) AS parentClientId,  
+           IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,Concat(COALESCE(pcl.Client_Name, ''), ' - ', COALESCE(pcl.am_customer_num, ''))) AS parentClientName,  
            proj.Project_Org_Id as projectOrgId  
     FROM CapsPay.Pr_Invoice_Group ig  WITH (NOLOCK)
         JOIN CapsPay.Cl_Project proj  WITH (NOLOCK)
