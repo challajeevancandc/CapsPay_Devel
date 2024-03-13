@@ -1,5 +1,4 @@
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -10,270 +9,144 @@ CREATE PROCEDURE CapsPay.usp_process_delete_payroll_timecards
     @P_User_Id INT
 )
 AS
---DECLARE @P_Payroll_Input_Id BIGINT = 63310,
---        @P_Batch_Id BIGINT = 1531069,
+--CapsPay.usp_process_delete_payroll_timecards 84016,1479652,null
+--DECLARE @P_Payroll_Input_Id BIGINT = 84016,
+--        @P_Batch_Id BIGINT = 1479652,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    DECLARE @json VARCHAR(MAX) =
-            (
-                SELECT Payroll_Input
-                FROM CapsPay.Payroll_Input
-                WHERE Payroll_Input_Id = @P_Payroll_Input_Id
-            );
 
-    DECLARE @batchId INT;
-    DECLARE @source VARCHAR(200);
-    DECLARE @updateUser INT;
+    DECLARE @Json NVARCHAR(MAX),
+            @batchId BIGINT,
+            @UpdateUser INT;
 
-    SELECT @batchId = batchId,
-           @source = source,
-           @updateUser = updateUser
-    FROM
-        OPENJSON(@json)
-        WITH
-        (
-            batchId INT '$.batchId',
-            PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
-            source VARCHAR(200) '$.source',
-            updateUser VARCHAR(200) '$.updateUser'
-        );
+    -- Retrieve JSON data and user information
+    SELECT @Json = Payroll_Input,
+           @UpdateUser = ISNULL(JSON_VALUE(Payroll_Input, '$.updateUser'), @P_User_Id),
+           @batchId = ISNULL(JSON_VALUE(Payroll_Input, '$.batchId'), @P_Batch_Id)
+    FROM CapsPay.Payroll_Input
+    WHERE Payroll_Input_Id = @P_Payroll_Input_Id;
 
-    DROP TABLE IF EXISTS #deletealldayrecords;
-    SELECT DISTINCT
-           timecardHeaderId,
-           timecardTrackingId
-    INTO #deletealldayrecords
-    FROM
-        OPENJSON(@json, '$.tcPayrollInput')
-        WITH
-        (
-            packageHeader NVARCHAR(MAX) '$.packageHeader' AS JSON,
-            timecards NVARCHAR(MAX) '$.timecards' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(timecards)
-        WITH
-        (
-            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardTrackingId VARCHAR(100) '$.timecardTrackingId'
-        );
 
-    DROP TABLE IF EXISTS #timecard_details;
-    CREATE TABLE #timecard_details
+    DROP TABLE IF EXISTS #TimecardDetails;
+    CREATE TABLE #TimecardDetails
     (
-        id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
         timecardDayId BIGINT,
-        startOfWeek DATE,
-        ssn VARCHAR(20),
-        eorEmployeeId INT,
-        firstName VARCHAR(200),
-        lastName VARCHAR(200),
-        batchId BIGINT,
-        clientId INT,
-        projectId INT,
-        updateUser INT,
-        isdeleted BIT NOT NULL
-            DEFAULT ((0)),
-        updatedOn DATETIME NOT NULL
-            DEFAULT ((GETDATE())),
-        updatedBy INT,
-        timecardTrackingId VARCHAR(300) NULL,
-        timecardDayTrackingId VARCHAR(300) NULL,
-        source VARCHAR(200)
+        timecardTrackingId VARCHAR(100)
     );
 
-    INSERT INTO #timecard_details
+    -- Insert relevant timecard details into the temporary table
+    INSERT INTO #TimecardDetails
     (
         timecardHeaderId,
         timecardDayId,
-        startOfWeek,
-        ssn,
-        eorEmployeeId,
-        firstName,
-        lastName,
-        batchId,
-        clientId,
-        projectId,
-        updateUser,
-        updatedOn,
-        updatedBy,
-        timecardTrackingId,
-        timecardDayTrackingId,
-        source
+        timecardTrackingId
     )
     SELECT DISTINCT
-           timecardHeaderId AS timecardheaderId,
-           timecardDetailsTimecardDayId AS timeCardDayId,
-           startOfWeek,
-           REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
-           eorEmployeeId AS eorEmployeeId,
-           firstName AS firstName,
-           lastName AS lastName,
-           @batchId AS batchId,
-           clientId AS clientId,
-           projectId AS projectId,
-           ISNULL(@updateUser, @P_User_Id) AS updateUser,
-           GETDATE() AS updatedOn,
-           ISNULL(@updateUser, @P_User_Id) AS updatedBy,
-           timecardTrackingId,
-           timecardDayTrackingId,
-           @source AS source
+           timecardHeaderId,
+           timecardDayId,
+           timecardTrackingId
     FROM
-        OPENJSON(@json, '$.tcPayrollInput')
+        OPENJSON(@Json, '$.tcPayrollInput.timecards')
         WITH
         (
-            packageHeader NVARCHAR(MAX) '$.packageHeader' AS JSON,
-            timecards NVARCHAR(MAX) '$.timecards' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(timecards)
-        WITH
-        (
-            timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
-            timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
-            startOfWeek DATE '$.startOfWeek',
-            clientId INT '$.clientId',
-            projectId INT '$.projectId',
-            employee NVARCHAR(MAX) '$.employee' AS JSON,
+            timecardHeaderId BIGINT,
+            timecardTrackingId VARCHAR(100) '$.headerItemId',
             timecardDetails NVARCHAR(MAX) '$.timecardDetails' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(employee)
-        WITH
-        (
-            eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
-            ssn VARCHAR(20) '$.Code',
-            firstName VARCHAR(200) '$.firstName',
-            lastName VARCHAR(200) '$.lastName'
         )
         CROSS APPLY
         OPENJSON(timecardDetails)
         WITH
         (
-            timecardDetailsTimecardDayId BIGINT '$.timecardDayId',
-            timecardDayTrackingId VARCHAR(100) '$.timecardDayTrackingId',
-            timecardDetailsTimecardHeaderId BIGINT '$.timecardHeaderId',
-            timecardDetailsGridDate DATE '$.gridDate'
+            timecardDayId BIGINT '$.timecardDayId'
         );
 
 
-    DROP TABLE IF EXISTS #timecard_expenses_details;
-    CREATE TABLE #timecard_expenses_details
+    DROP TABLE IF EXISTS #TimecardExpensesDetails;
+    CREATE TABLE #TimecardExpensesDetails
     (
         id INT IDENTITY(1, 1),
         timecardHeaderId BIGINT,
-        timecardExpenseId BIGINT NULL,
-        timecardexpenseIsDeleted BIT NOT NULL
-            DEFAULT ((0)),
+        timecardExpenseId BIGINT NULL
     );
-
-    INSERT INTO #timecard_expenses_details
+    INSERT INTO #TimecardExpensesDetails
     (
         timecardHeaderId,
         timecardExpenseId
     )
-    SELECT timecardHeaderId,
-           timecardExpenseId
+    SELECT tc.timecardHeaderId,
+           ted.timecardExpenseId
     FROM
-        OPENJSON(@json, '$.tcPayrollInput')
-        WITH
-        (
-            timecards NVARCHAR(MAX) '$.timecards' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(timecards)
+        OPENJSON(@Json, '$.tcPayrollInput.timecards')
         WITH
         (
             timecardHeaderId BIGINT '$.timecardHeaderId',
-            expenses NVARCHAR(MAX) '$.reimbursements' AS JSON
-        )
+            reimbursements NVARCHAR(MAX) '$.reimbursements' AS JSON
+        ) AS tc
         CROSS APPLY
-        OPENJSON(expenses)
+        OPENJSON(tc.reimbursements)
         WITH
         (
             timecardExpenseId BIGINT '$.timecardExpenseId'
-        );
+        ) AS ted;
 
 
     BEGIN TRY
-
         BEGIN TRANSACTION deletion;
 
-        DROP TABLE IF EXISTS #timecard_day;
-        SELECT DISTINCT
-               timecardDayId
-        INTO #timecard_day
-        FROM #timecard_details;
-
+        -- Delete records from Tc_Timecard_Day
 
         UPDATE tcd
         SET tcd.Is_Deleted = 1
-        FROM #timecard_details tc
+        FROM #TimecardDetails tc
             JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tc.timecardHeaderId = tcd.Timecard_Header_Id
+            JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Timecard_Header_Id = tc.timecardHeaderId
+                   AND tch.Batch_Id = @batchId
+                   AND tch.Is_Deleted = 0
         WHERE tcd.Is_Deleted = 0
               AND tcd.Timecard_Day_Id NOT IN
                   (
                       SELECT DISTINCT
                              tc.timecardDayId
-                      FROM #timecard_details tc
+                      FROM #TimecardDetails tc
                       WHERE ISNULL(tc.timecardDayId, 0) != 0
                   );
 
-        UPDATE tcd
-        SET tcd.Is_Deleted = 1
-        FROM #deletealldayrecords tc
-            JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tc.timecardHeaderId = tcd.Timecard_Header_Id
-        WHERE tcd.Is_Deleted = 0
-              AND NOT EXISTS
-        (
-            SELECT 1 FROM #timecard_day
-        );
+        -- Delete records from Tc_Timecard_Gross
 
         UPDATE tcg
         SET tcg.Is_Deleted = 1
         FROM CapsPay.Tc_Timecard_Gross tcg
-            JOIN #timecard_details tc
+            JOIN #TimecardDetails tc
                 ON tcg.Timecard_Header_Id = tc.timecardHeaderId
         WHERE tcg.Is_Deleted = 0
               AND tcg.Timecard_Day_Id NOT IN
                   (
                       SELECT DISTINCT
                              tc.timecardDayId
-                      FROM #timecard_details tc
+                      FROM #TimecardDetails tc
                       WHERE ISNULL(tc.timecardDayId, 0) != 0
                   );
 
-        ---Deleting expenses if missing from payload-------
+        -- Delete records from Tc_Expense
 
         UPDATE tce
         SET tce.Is_Deleted = 1
-        FROM #timecard_details tc
-            JOIN CapsPay.Tc_Expense tce
-                ON tc.timecardHeaderId = tce.Timecard_Header_Id
+        FROM CapsPay.Tc_Expense tce
+            JOIN #TimecardDetails td
+                ON tce.Timecard_Header_Id = td.timecardHeaderId
         WHERE tce.Is_Deleted = 0
               AND tce.Timecard_Expense_Id NOT IN
                   (
                       SELECT DISTINCT
-                             timecardExpenseId
-                      FROM #timecard_expenses_details tmp_tce
+                             tmp_tce.timecardExpenseId
+                      FROM #TimecardExpensesDetails tmp_tce
                       WHERE ISNULL(tmp_tce.timecardExpenseId, 0) != 0
                   );
-
-        UPDATE tce
-        SET tce.Is_Deleted = 1
-        FROM #timecard_details tc
-            JOIN CapsPay.Tc_Expense tce
-                ON tc.timecardHeaderId = tce.Timecard_Header_Id
-        WHERE tce.Is_Deleted = 0
-              AND NOT EXISTS
-        (
-            SELECT 1 FROM #timecard_expenses_details tmp_tce
-        );
 
         COMMIT TRANSACTION deletion;
     END TRY
