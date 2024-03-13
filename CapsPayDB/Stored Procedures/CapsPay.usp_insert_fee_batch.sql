@@ -18,7 +18,7 @@ BEGIN
 
         ;
         WITH tmp_batch_fees
-        AS (SELECT pbf.Batch_Id,
+        AS (SELECT pb.Batch_Id,
                    pbf.Fee_Type_Id,
                    pbf.Is_Flat_Fee_For_Batch,
                    pbf.Is_Default,
