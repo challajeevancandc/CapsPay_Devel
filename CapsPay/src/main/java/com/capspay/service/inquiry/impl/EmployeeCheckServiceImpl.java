@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.inquiry.EmployeeCheckDao;
 import com.capspay.dto.inquiry.EmployeeCheckDto;
 import com.capspay.service.inquiry.EmployeeCheckService;
+import com.capspay.utils.CommonUtil;
 
 @Transactional (timeout = 3600)
 @Service(value = "employeeCheckService")
@@ -38,7 +39,7 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
 		try {
 			Integer isStopPayment = employeeCheckDao.isStopPayment(checkNumber);
-			if(isStopPayment != null && isStopPayment == 1) {
+			if("1".equals(CommonUtil.nullCheck(isStopPayment+""))) {
 				throw new Exception("Create Stop Payment request is already submitted for the check number: "+checkNumber+".");
 			}else{
 				employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
