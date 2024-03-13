@@ -4,9 +4,9 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='03/05/2024'
+DECLARE @enddate DATE='03/11/2024'
 DECLARE @sicktimeruleid INT=47
-DECLARE @eoremployeeid INT=1321442
+DECLARE @eoremployeeid INT=826449--594458
 DECLARE @clientid INT =7867
 
 
@@ -188,7 +188,6 @@ WHERE  ig.Is_Sent_To_Accounting = 1
 
 
 
-
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
     t.rehire = 1
@@ -221,72 +220,6 @@ FROM #tempsickhourdetails_H t
            AND r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
            AND t.Work_End_Date < r.rehireDate;
 
-DROP TABLE IF EXISTS #rehiredList2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Sick_Time_Rule_Id,
-       MAX(t.Work_End_Date) AS lastWorkedDate
-INTO #rehiredList2
-FROM #tempsickhourdetails_H t
-    JOIN #Sick_Time_Accrual_Rule_H sr
-        ON sr.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-WHERE t.isDeleted = 0
-      AND sr.Is_Carry_On_Rehire = 1
-      AND sr.Rehired_Days > 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Sick_Time_Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
-
-
-UPDATE t
-SET t.rehireDate = lastWorkedDate,
-    t.rehire = 1
-FROM #tempsickhourdetails_H t
-    JOIN #rehiredList2 r
-        ON r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Client_Id = t.Client_Id
-           AND NOT EXISTS
-                   (
-                       SELECT 1
-                       FROM #rehiredate rd
-                       WHERE rd.Client_Id = t.Client_Id
-                             AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-                             AND rd.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-                   );
-
-
-DROP TABLE IF EXISTS #rehiredate2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Sick_Time_Rule_Id,
-       MAX(t.rehireDate) AS rehireDate
-INTO #rehiredate2
-FROM #tempsickhourdetails_H t
-WHERE t.rehire = 1
-      AND t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Sick_Time_Rule_Id;
-
-UPDATE t
-SET t.isDeleted = 1
-FROM #tempsickhourdetails_H t
-    JOIN #rehiredate2 r
-        ON r.Client_Id = t.Client_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-           AND t.Work_End_Date <= r.rehireDate
-           AND t.isDeleted = 0
-           AND NOT EXISTS
-                   (
-                       SELECT 1
-                       FROM #rehiredate rd
-                       WHERE rd.Client_Id = t.Client_Id
-                             AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-                             AND rd.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-                   );
 
 DROP TABLE IF EXISTS #tempsickhours_H;
 SELECT t.Eor_Employee_Id,
@@ -312,6 +245,8 @@ GROUP BY t.Eor_Employee_Id,
          ISNULL(t.isCurrentYear, 0),
          YEAR(t.Work_Start_Date);
 
+
+		 --select * from #ru
 DROP TABLE IF EXISTS #prevFrontLoadHours_H;
 SELECT t.Eor_Employee_Id,
        t.Client_Id,
@@ -705,72 +640,6 @@ FROM #tempsickhourdetails_C t
            AND r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
            AND t.Work_End_Date < r.rehireDate;
 
-DROP TABLE IF EXISTS #rehiredList2_C;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Sick_Time_Rule_Id,
-       MAX(t.Work_End_Date) AS lastWorkedDate
-INTO #rehiredList2_C
-FROM #tempsickhourdetails_C t
-    JOIN #Sick_Time_Accrual_Rule_C sr
-        ON sr.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-WHERE t.isDeleted = 0
-      AND sr.Is_Carry_On_Rehire = 1
-      AND sr.Rehired_Days > 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Sick_Time_Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/01/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
-
-
-
-UPDATE t
-SET t.rehireDate = lastWorkedDate,
-    t.rehire = 1
-FROM #tempsickhourdetails_C t
-    JOIN #rehiredList2_C r
-        ON r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Client_Id = t.Client_Id
-           AND NOT EXISTS
-                   (
-                       SELECT 1
-                       FROM #rehiredate_C rd
-                       WHERE rd.Client_Id = t.Client_Id
-                             AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-                             AND rd.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-                   );;
-
-DROP TABLE IF EXISTS #rehiredate_C2;
-SELECT t.Client_Id,
-       t.Eor_Employee_Id,
-       t.Sick_Time_Rule_Id,
-       MAX(t.rehireDate) AS rehireDate
-INTO #rehiredate_C2
-FROM #tempsickhourdetails_C t
-WHERE t.rehire = 1
-      AND t.isDeleted = 0
-GROUP BY t.Client_Id,
-         t.Eor_Employee_Id,
-         t.Sick_Time_Rule_Id;
-
-UPDATE t
-SET t.isDeleted = 1
-FROM #tempsickhourdetails_C t
-    JOIN #rehiredate_C2 r
-        ON r.Client_Id = t.Client_Id
-           AND r.Eor_Employee_Id = t.Eor_Employee_Id
-           AND r.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-           AND t.Work_End_Date <= r.rehireDate
-           AND t.isDeleted = 0
-           AND NOT EXISTS
-                   (
-                       SELECT 1
-                       FROM #rehiredate_C rd
-                       WHERE rd.Client_Id = t.Client_Id
-                             AND rd.Eor_Employee_Id = t.Eor_Employee_Id
-                             AND rd.Sick_Time_Rule_Id = t.Sick_Time_Rule_Id
-                   );
 
 DROP TABLE IF EXISTS #tempsickhours_C;
 SELECT t.Eor_Employee_Id,
@@ -1287,13 +1156,16 @@ OR
 --AND  t.PYC<0
 --AND sp.Eor_Employee_Id=1759713
 
-SELECT *
-FROM #tempsickhours_C
---where eor_employee_id=622776
+--SELECT *
+--FROM #tempsickhours_C
 
 --SELECT *
---FROM #tempsickhourdetails_C
---where Eor_Employee_Id=622776
+--FROM #tempsickhours_H
+----where eor_employee_id=622776
+
+SELECT *
+FROM #tempsickhourdetails_h
+----where Eor_Employee_Id=622776
 
 --SELECT *
 --FROM #test_sick_data
