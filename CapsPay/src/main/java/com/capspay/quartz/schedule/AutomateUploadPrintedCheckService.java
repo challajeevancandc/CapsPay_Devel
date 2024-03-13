@@ -101,14 +101,14 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setProjectName(invcDtls.getProjectName());
-			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
+			fileDataVO.setProjectId(invcDtls.getProjectId());
 			fileDataVO.setProjectOrganizationId(invcDtls.getProjectOrgId());
-			fileDataVO.setDefaultOrganizationId(invcDtls.getProjectOrgId()+"");	
+			fileDataVO.setDefaultOrganizationId(String.valueOf(invcDtls.getProjectOrgId()));
 			fileDataVO.setClientName(invcDtls.getClientName());
-			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
-			fileDataVO.setClientOrganizationId(Integer.valueOf(invcDtls.getClientOrgId()+""));
-			fileDataVO.setClientParentId(Integer.valueOf(invcDtls.getParentClientId()+""));
-			fileDataVO.setClientParentOrgId(Integer.valueOf(invcDtls.getParentClientOrgId()+""));
+			fileDataVO.setClientId(invcDtls.getClientId());
+			fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());
+			fileDataVO.setClientParentId(invcDtls.getParentClientId());
+			fileDataVO.setClientParentOrgId(invcDtls.getParentClientOrgId());
 			fileDataVO.setClientParentName(invcDtls.getParentClientName());			
 
 			fileDataVO.setToken(token);

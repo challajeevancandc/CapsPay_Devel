@@ -4,8 +4,8 @@ public class OriginalCheckFMSDto {
 	private Long invoiceGroupId;
 	private Integer eorId;
 	private String payDate;
-	private Long clientId;
-	private Long projectId;
+	private Integer clientId;
+	private Integer projectId;
 	private Integer updatedBy;
 	private String clientName;
 	private String customerNum;
@@ -35,16 +35,16 @@ public class OriginalCheckFMSDto {
 	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 	public Integer getUpdatedBy() {

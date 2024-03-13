@@ -300,15 +300,15 @@ public class BatchController extends ErrorHandlingController {
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
 			fileDataVO.setFileName(URLEncoder.encode(fileName));
-			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
+			fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
 			fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
-			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
+			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
-			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
+			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
 			if(fileDataVO.getInvoiceGroupId()==null){
 				fileDataVO.setInvoiceGroupId(0L);
 			}

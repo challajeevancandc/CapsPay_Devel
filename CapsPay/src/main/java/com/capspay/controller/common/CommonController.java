@@ -696,7 +696,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 	}
-	public  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String params, String jobType) throws ClientProtocolException, IOException {
+/*	public  Integer createOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String params, String jobType) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
@@ -737,10 +737,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			commonDao.saveScheduleJobLog(params, jobType, "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode());
 			if (responseVO != null && responseVO.getError() != null
-					&& responseVO.getError().getMessage() != null/*
-																	 * && responseVO.getError().getMessage().contains(
-																	 * ApplicationConstants.FMS_DUPLICATE_OR_ERROR)
-																	 */) {
+					&& responseVO.getError().getMessage() != null) {
 				commonDao.saveScheduleJobLog(params, jobType, "Updating Missing orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationdebugInCapsPay(externalId, isClient, token, displayName, params, jobType); // -1 implementation ?
@@ -887,7 +884,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 		return getOrganizationsVOs;
-	}
+	}*/
 	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName,requestedBy ,"Enters into ipcpAuthentication", null);
