@@ -3267,12 +3267,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		}
-		me.copyEntrieRecords.forEach(function (eachRecord) {
-			if (eachRecord.get('id') === hourcardGrossSelection[0].get('id')) {
-				me.copyEntrieRecords.splice(me.copyEntrieRecords.indexOf(eachRecord), 1);
+		for (var i = 0; i < hourcardGrossSelection.length;i++) {
+			for (var j = 0; j < me.copyEntrieRecords.length; j++) {
+				if (me.copyEntrieRecords[j].data.id == hourcardGrossSelection[i].data.id) {
+					me.copyEntrieRecords.splice(j, 1);
+				}
 			}
-		});
-
+		}
 		var count = hourcardGrossStore.getCount();
 		count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 		me.setDefaultValues(false, false);
