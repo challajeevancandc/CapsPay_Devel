@@ -1219,5 +1219,26 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return batchStatus;
+	},
+
+	 saveAPILog:function(methodName, step, msg, createdBy) {
+		 const paramsObject = {
+			 methodName: methodName,
+			 step: step,
+			 msg: msg,
+			 createdBy: createdBy
+		 };
+		 Ext.Ajax.request({
+			url: 'timecardController/saveAPILog',
+			 method : 'GET',
+			 async : false,
+			 params : paramsObject,
+			success: function (response) {
+				console.log("Api  successfully completed");
+			},
+			failure: function (response) {
+				console.log("Api failed");
+			}
+		});
 	}
 });
