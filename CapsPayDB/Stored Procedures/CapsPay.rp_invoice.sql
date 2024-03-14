@@ -302,7 +302,7 @@ AS
 			                                AND cl.Is_Deleted = 0
       INNER JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
 			                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
-	  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
+	  LEFT JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
 	  AND sysuser.office_id = pb.office_id
 			                                AND sysuser.Is_Deleted = 0)
 
