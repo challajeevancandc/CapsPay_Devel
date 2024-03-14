@@ -637,7 +637,7 @@ AS
                                                   AND s.is_deleted = 0
                   GROUP      BY
                    #tmpkeys2.invoice_id) invMsg ON #tmpkeys.invoice_id = invMsg.invoice_id
-      INNER JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
+      LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
       GROUP      BY
         isnull(office_inv.is_virtual_office, 0),
         office_inv.process_center_name,
