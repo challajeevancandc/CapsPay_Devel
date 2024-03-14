@@ -12,6 +12,17 @@
 	
 	<update id="stopPaymentRequest" parameterType = "java.util.Map">     
 	    EXEC Capspay.usp_stop_payment_request  #{checkNumber}, #{stopPaymentActionType}, #{userId};	     
-     </update> 
+     </update>
+
+	<select id="isStopPayment" resultType="java.lang.Integer" parameterType = "java.lang.String">
+
+		SELECT 1 AS isStopRequested
+			WHERE EXISTS(SELECT    psa.check_number,
+                             psa.request_date AS stop_Date
+                   FROM      CapsPay.Ps_Stop_Payment_Detail psa
+                   WHERE     psa.stop_payment_action_type = 'A'
+				   AND psa.Is_Deleted=0
+				   AND psa.Check_Number=#{checkNumber})
+	</select>
 
 	</mapper>
