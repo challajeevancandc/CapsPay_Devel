@@ -19,6 +19,7 @@ import java.util.zip.ZipOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.model.common.APILog;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -1113,6 +1114,15 @@ public class TimecardController extends ErrorHandlingController {
 				throw new Exception(e.getMessage());
 			}else
 			throw new Exception("Error while downloading file");
+		}
+	}
+	@RequestMapping(value = "/timecardController/saveAPILog", method = RequestMethod.GET,headers = "Accept=application/json")
+	public void saveAPILog(@RequestParam String methodName,@RequestParam String step,@RequestParam String msg,@RequestParam String createdBy) {
+		try {
+			commonDao.saveAPILog(methodName, step, msg, createdBy);
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
 		}
 	}
 }

@@ -170,7 +170,7 @@ AS
                                                 AND emp.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON tch.client_prod_job_num_id = cliProd.client_prod_job_num_id AND cliProd.Is_Deleted =0
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON tch.client_prod_job_num_id = cliProd.client_prod_job_num_id
       WHERE      cl.eor_id = @V_Eor_Id
                  AND (@V_Batch_Id_From IS NULL
                        OR (pb.batch_id >= @V_Batch_Id_From
@@ -179,13 +179,13 @@ AS
                        OR (emp_m.ssn >= @V_Ssn_From
                            AND emp_m.ssn <= @V_Ssn_To))
                  AND (@V_Client_Id IS NULL
-                       OR (Cl.client_id IN (SELECT client_id
+                       OR (Cl.client_id IN (SELECT *
                                             FROM   #tmp_client_id)))
                  AND (@V_Project_Id IS NULL
-                       OR (Proj.project_id IN (SELECT project_id
+                       OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
                  AND (@V_Client_Prod_Job_Num_Id IS NULL
-                       OR (cliProd.prod_job_num IN (SELECT client_prod_job_num_id
+                       OR (cliProd.prod_job_num IN (SELECT *
                                                     FROM   #tmp_client_prod_job_num_id)))
                  AND (@V_Invoice_Num_From IS NULL
                        OR (inv.invoice_num >= isnull(@V_Invoice_Num_From, inv.invoice_num)
@@ -244,7 +244,7 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
-      INNER JOIN Capspay.Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id AND dedType.Is_Deleted =0
+      INNER JOIN Capspay.Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id
 
       GROUP      BY
         isnull(dedType.description, ''),
@@ -292,13 +292,13 @@ AS
       INNER JOIN Capspay.Tc_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
                                               AND billing.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
-                                                  AND frLine.is_bill_to_client = 1 AND frLine.Is_Deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id AND frType.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id AND hgScheduleOcc.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id AND hgSchedule.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id AND unCont.Is_Deleted = 0
-      INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id AND unLocal.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id AND cont.Is_Deleted = 0
+                                                  AND frLine.is_bill_to_client = 1
+      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
+      INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
+      INNER JOIN Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
+      INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
+      INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
+      INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
       LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
                                                        AND cont_type.is_deleted = 0
       WHERE      frType.is_holiday = 0
@@ -353,7 +353,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Billing_Tax billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON billing.tax_type_id = taxType.tax_type_id
-                                                AND taxType.is_employer = 1 AND taxType.Is_Deleted = 0
+                                                AND taxType.is_employer = 1
       GROUP      BY
         taxType.sort_order,
         isnull(taxType.description, ''),
@@ -376,12 +376,12 @@ AS
       FROM       #bea2keys
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #bea2keys.invoice_group_id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id AND cl.Is_Deleted = 0
-      INNER JOIN Capspay.Cl_Project proj ON ig.project_id = proj.project_id AND proj.Is_Deleted = 0
+      INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+      INNER JOIN Capspay.Cl_Project proj ON ig.project_id = proj.project_id
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Cf_Wc_State ws ON COALESCE(ig.wc_group_id, proj.wc_group_id, cl.wc_group_id) = ws.wc_group_id
-                                           AND ws.is_employee_workers_comp = 0 AND ws.Is_Deleted = 0
+                                           AND ws.is_employee_workers_comp = 0
       WHERE      CONVERT(DATE, ws.effective_date) <= ig.pay_date
       GROUP      BY
         ws.wc_group_id,
@@ -425,8 +425,8 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id AND cl.Is_Deleted = 0
-      INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id AND wcType.Is_Deleted = 0
+      INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
+      INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
       LEFT JOIN  (SELECT     DISTINCT
                              #wc_State_Effective.wc_group_id,
                              #wc_State_Effective.wc_code_id,
@@ -489,7 +489,7 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN CapsPay.Tc_Timecard_Billing_Fee billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
-      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id AND feeType.Is_Deleted = 0
+      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
 
       GROUP      BY
         isnull(feeType.description, ''),
@@ -540,7 +540,7 @@ AS
       FROM      #DISTINCTbatch AS  #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
-      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id AND feeType.Is_Deleted = 0-- PS 4/23/12
+      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
       GROUP      BY
         COALESCE(billing.description, ISNULL(feeType.description, '')),
         feeType.rate,
