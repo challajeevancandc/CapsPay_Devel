@@ -572,7 +572,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					}
 				}
 			}
-			
 			if (totalOtBump.compareTo(BigDecimal.ZERO) > 0 || otherPayNp.compareTo(BigDecimal.ZERO) > 0) {
 				// change the ot rate for each line
 				CrewTimecardDayDto timecadDay = crewTimecardDto.getTimecardDayList().get(0);
@@ -582,7 +581,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				if (otRule != null) {
 					hours = HtgServiceHelper.calculateHours(otRule, "D", hours);	
 				}
-				
+
 				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP);
 				
 				CrewTimecardDayDto tcdDto = new CrewTimecardDayDto();
@@ -857,6 +856,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			timecardHeader.setIsAuto(oneDaySagHeaderDto.getIsAuto());
 			timecardHeader.setCreateDatetime(new Date());
+			timecardHeader.setHourlyPayRate(timecardHeader.getPayRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 			BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);
@@ -940,6 +940,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					timecardDay.setSohRuleId(tcd.getSohRuleId());
 					timecardDay.setSohRuleName(tcd.getSohRuleName());
 				}
+				timecardDay.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 			
@@ -1108,6 +1109,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			    	if (timecardGross.getHourlyOtRate() != null && timecardGross.getHourlyOtRate().compareTo(BigDecimal.ZERO) != 0) {
 			    		timecardGross.setCalcPayRate(timecardGross.getHourlyOtRate());
 			    	}
+					timecardGross.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+					timecardGross.setHourlyPayRate(timecardGross.getCalcPayRate());
 					timecardDao.saveOrUpdateTimecardGross(timecardGross);
 				}
 			}
