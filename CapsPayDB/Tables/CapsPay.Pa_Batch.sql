@@ -50,9 +50,9 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Cfwt_Exempt] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [SMALLINT] NULL,
 [Source] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
-[Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
-[Created_By] [INT] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
+[Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Arrival_Date_Time] DEFAULT (NULL),
+[Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Submitted_Date_Time] DEFAULT (NULL),
+[Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Created_By] DEFAULT (NULL),
 [First_PreInvoiced_Date_Time] [DATETIME] NULL,
 [Payroll_Soruce_Id] [TINYINT] NULL,
 [Is_Do_Not_Display_Checks] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
@@ -94,7 +94,10 @@ ECAD DATE NULL,
 [Arrival_Time] [VARCHAR] (10) NULL,
 [Audit_Sent_Time] [VARCHAR] (10) NULL,
 [Payroll_Input_Id] BIGINT NULL,
-[Report_Group_Id] [smallint] NULL
+[Report_Group_Id] [smallint] NULL,
+[Work_End_Date] [DATE] NULL,
+[Is_Exclude_Weekends] BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
+[Is_Combine_To_One_Line]BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -287,7 +290,10 @@ AS
         Arrival_Time,
         Audit_Sent_Time,
         Payroll_Input_Id,
-		Report_Group_Id
+		Report_Group_Id,
+		Work_End_Date,
+        Is_Exclude_Weekends,
+        Is_Combine_To_One_Line
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -383,7 +389,10 @@ AS
            dd.Arrival_Time,
            dd.Audit_Sent_Time,
            dd.Payroll_Input_Id,
-		   dd.Report_Group_Id
+		   dd.Report_Group_Id,
+		   dd.Work_End_Date,
+           dd.Is_Exclude_Weekends,
+           dd.Is_Combine_To_One_Line
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -489,6 +498,9 @@ AS
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
               OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
 			  OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
+			  OR ISNULL(dd.Work_End_Date, '') != ISNULL(id.Work_End_Date, '')
+              OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
+			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
           );
   END 
 
