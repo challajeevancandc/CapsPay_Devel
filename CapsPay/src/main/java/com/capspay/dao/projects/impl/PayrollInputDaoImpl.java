@@ -181,6 +181,13 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Timecard");
 				payrolModifySouceDetails.put("entity", "Timecard");
 				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Timecard", "Time Card SouceDetails = " + payrolModifySouceDetails, "");
+			}else if (payrolModifyDetails.containsKey("employee_id") && !"".equals(payrolModifyDetails.get("employee_id") + "")) {
+				entityId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
+				payrolModifySouceDetails = this.getEntityUpdates(entityId, "Project");
+				payrolModifySouceDetails.put("entity", "Employee");
+				payrolModifySouceDetails.put("payrollId", payrolModifyDetails.get("employee_id"));
+				payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 			}
 			commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications", " Size = " + payrolModifySouceDetails.size(), "");
 

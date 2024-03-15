@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.service.security.UserService;
@@ -122,6 +123,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 
 
 	@Override
@@ -259,7 +263,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer empDeleted=eorEmployeeDataDto.getDeleted();
 			Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
-			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
+			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();
+			String action ="";
 			
 			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			if(CollectionUtils.isEmpty(eorEmployeeIds) && CommonUtil.nullCheck(employeeId) !=0) {
@@ -414,6 +419,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}					
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
+					action ="Add";
 					if(eorEmployeeDataDto.getLoiUpdateDatetime()!=null){
 						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
 					}					
@@ -423,6 +429,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) == 0 || CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) < 1) {
 						eorEmployeeDataDto.setNewEorEmployee(true);
 						eorEmployeeData.setCreateDatetime(new Date());
+						action ="Add";
+					}
+					if (action.equals("")){
+						action ="Update";
 					}
 					eorEmployeeMaster.setUpdateDatetime(new Date());
 					eorEmployeeMaster.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
@@ -1127,6 +1137,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 				}
 			}
+			if (eorEmployeeData.getEorEmployeeId() != null && eorEmployeeData.getEorEmployeeId() > 0) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("employee_id", eorEmployeeData.getEorEmployeeId());
+					input.put("action", action.equals("") ? "Update" : action);
+					input.put("userId", eorEmployeeDataDto.getUpdateUser());
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+
+				}
+			}
 			return eorEmployeeDataDto;
 
 		} catch (Exception e) {
@@ -1164,6 +1185,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
 			this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeId, updateUser);
 			eorEmployeeResultDto.setDeleted(deleted);
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("employee_id", eorEmployeeId);
+				input.put("action", "Delete");
+				input.put("userId", updateUser);
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+
+			}
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -1678,7 +1708,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
-			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
+			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();
+			String action ="";
 			
 			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			
@@ -1804,6 +1835,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeMaster.setUpdateCount(0);
 				eorEmployeeMaster.setUpdateDatetime(new Date());
 				eorEmployeeMaster.setCreateDatetime(new Date());
+				action ="Add";
 				eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
 				BeanUtils.copyProperties(eorEmployeeMaster, eorEmployeeDataDto);
 				// an indicator that a new employee was created... for UI hints
@@ -1840,6 +1872,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
 					eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeData.setUpdateDatetime(new Date());
+					action ="Update";
 					}
 				else {
 					eorEmployeeData.setEorEmployeeId(null);
@@ -1847,6 +1880,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					//eorEmployeeData.setSource("MyCnC");
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
+					action ="Add";
 				}
 				
 				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
@@ -2186,6 +2220,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 				BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 			}
+			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
+					input.put("action", action.equals("") ? "Update" : action);
+					input.put("userId", eorEmployeeDataDto.getUpdateUser());
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+
+				}
+			}
 			
 			return eorEmployeeDataDto;
 
@@ -2199,6 +2244,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
 			String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
+			String action ="";
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())
 					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))
 					|| CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0
@@ -2390,6 +2436,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeMaster.setUpdateCount(0);
 				eorEmployeeMaster.setUpdateDatetime(new Date());
 				eorEmployeeMaster.setCreateDatetime(new Date());
+				action = "Add";
 				eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
 				BeanUtils.copyProperties(eorEmployeeMaster, eorEmployeeDataDto);
 				// an indicator that a new employee was created... for UI hints
@@ -2411,6 +2458,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 			} else if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() >= 1 && eorEmployeeDataDto.getEorEmployeeId() == null) {
 				eorEmployeeMaster.setUpdateDatetime(new Date());
+				action = "Update";
 				eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
 				BeanUtils.copyProperties(eorEmployeeMaster, eorEmployeeDataDto);
 				EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
@@ -2767,6 +2815,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				clientEmployee = this.createDraftClientEmployeeFromEorEmployeeData(eorEmployeeDataDto);
 				eorEmployeeDataDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 			}*/
+			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
+					input.put("action", action.equals("") ? "Update" : action);
+					input.put("userId", eorEmployeeDataDto.getUpdateUser());
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+
+				}
+			}
 			return eorEmployeeDataDto;
 
 		} catch (Exception e) {
