@@ -238,7 +238,8 @@ AS
                  CAST(NULL AS CHAR(50)) AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id,
-				 NULL AS effective_rate
+				 NULL AS effective_rate,
+				 NULL AS is_single_pct_rate
       INTO       #bea2tx
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
@@ -556,6 +557,63 @@ AS
         calc_rate
 		--,
   --      rate_type
+
+   UPDATE #bea2tx
+    SET is_single_pct_rate = RC.Rate_Count
+            FROM #bea2tx
+        INNER JOIN
+        (
+            SELECT category,
+                   item_description,
+                   COUNT(DISTINCT ISNULL(sul.Description, '')) AS Rate_Count
+            FROM #bea2tx
+                LEFT JOIN CapsPay.Su_Lookup sul
+                    ON sul.Lookup_Name = 'RATE_TYPE'
+                       AND sul.Value = #bea2tx.rate_type
+          WHERE category !='Union Fringes'
+            GROUP BY category,
+                     item_description
+        ) RC
+            ON #bea2tx.category = RC.category
+               AND #bea2tx.item_description = RC.item_description;
+
+	
+
+    --  and special case for Union fringes  
+    UPDATE #bea2tx
+    SET is_single_pct_rate = RC.RATE_COUNT
+    FROM #bea2tx
+        INNER JOIN
+        (
+            SELECT category,
+                   union_id,
+                   COUNT(DISTINCT ISNULL(LU.Description, '')) AS RATE_COUNT,
+                   STUFF(
+                            (
+                                SELECT DISTINCT
+                                       CONCAT(',', sul.Description)
+                                FROM CapsPay.Su_Lookup sul
+                                WHERE sul.Lookup_Name = 'RATE_TYPE'
+                                      AND sul.Value = MAX(#bea2tx.rate_type)
+                                FOR XML PATH(''), TYPE
+                            ).value('.', 'NVARCHAR(MAX)'),
+                            1,
+                            1,
+                            ''
+                        ) AS RATE_TYPES
+            FROM #bea2tx
+                LEFT JOIN CapsPay.Su_Lookup LU
+                    ON LU.Lookup_Name = 'RATE_TYPE'
+                       AND LU.Value = #bea2tx.rate_type
+            WHERE category ='Union Fringes'
+            GROUP BY category,
+                     union_id
+        ) RC
+            ON #bea2tx.category = RC.category
+               AND #bea2tx.union_id = RC.union_id
+               AND RATE_TYPES = '%';
+
+
   DECLARE @ig_totals_sp_call BIT=0;
 	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
 	  BEGIN
@@ -598,7 +656,24 @@ AS
              wcomp_type_code,
              sort_order,
              billed_on,
-             calc_rate,
+           CASE
+                           WHEN is_single_pct_rate = 1
+                                AND MAX(category) != 'Workers Compensation' THEN
+                               CASE
+							    WHEN (SUM(calc_rate) = 0) THEN
+                                       NULL
+                                   ELSE
+                                       SUM(calc_rate)
+                               END
+                           ELSE
+                               CASE
+                                   WHEN SUM(calc_rate) = 0 THEN
+                                       NULL
+                                   ELSE
+                                       SUM(calc_rate)
+                               END
+                       END AS 
+							   calc_rate,
              rate_type,
              bill_amount,
              Invoice_group_id,
@@ -612,17 +687,44 @@ AS
                                ELSE
                    (bill_amount / billed_on)
                            END
-                   END AS effective_rate
+                   END AS effective_rate,
+				   is_single_pct_rate,
+				   COUNT(DISTINCT (calc_rate)) AS rate_count
       FROM   #bea2tx
       WHERE  bill_amount != 0
+	  GROUP BY CASE
+               WHEN billed_on = 0 THEN
+               NULL
+               ELSE
+               CASE
+               WHEN rate_type = '%' THEN
+               ROUND((bill_amount / billed_on * 100), 2)
+               ELSE
+               (bill_amount / billed_on)
+               END
+               END,
+               category,
+               category_order,
+               item_description,
+               state,
+               union_id,
+               schedule_code,
+               contract_type,
+               contract_name,
+               wcomp_type_code,
+               sort_order,
+               billed_on,
+               rate_type,
+               bill_amount,
+               Invoice_group_id,
+			   is_single_pct_rate
       ORDER  BY
         category_order,
         sort_order,
         item_description,
         state,
-        calc_rate
-        --rate_type
-		END;
+		calc_rate
+         END;
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#BEA2Tx') IS NOT NULL
