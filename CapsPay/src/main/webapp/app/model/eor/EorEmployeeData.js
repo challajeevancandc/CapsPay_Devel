@@ -143,8 +143,11 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'updateUser',
 		type : 'int'
 	}, {
-		name : 'userId',
-		type : 'string'
+		name: 'userId',
+		type: 'string'
+	}, {
+		name :'isNonBinary',
+		type: 'int'
 	}, {
 		name : 'updateDatetime',
 		type : 'date',
