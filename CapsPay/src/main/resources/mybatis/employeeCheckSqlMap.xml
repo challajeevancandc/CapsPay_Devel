@@ -19,7 +19,7 @@
 		SELECT 1 AS isStopRequested
 			WHERE EXISTS(SELECT    psa.check_number,
                              psa.request_date AS stop_Date
-                   FROM      CapsPay.Ps_Stop_Payment_Detail psa
+                   FROM      CapsPay.Ps_Stop_Payment_Detail psa WITH (NOLOCK)
                    WHERE     psa.stop_payment_action_type = 'A'
 				   AND psa.Is_Deleted=0
 				   AND psa.Check_Number=#{checkNumber})
