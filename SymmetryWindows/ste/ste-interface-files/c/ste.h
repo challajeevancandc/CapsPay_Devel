@@ -656,7 +656,8 @@ enum JEDD {
 	ste_JEDD_Ravenna_Rootstown_Township = 152,
 	ste_JEDD_East_Union_Twp_Apple_Creek = 153,
 	ste_JEDD_East_Union_Twp_Apple_Creek_JEDD_II = 154,
-	ste_JEDD_Violet_Township_Canal_Winchester = 155
+	ste_JEDD_Violet_Township_Canal_Winchester = 155,
+	ste_JEDD_Violet_Township_Lancaster = 156
 };
 
 enum DAF {
