@@ -7,7 +7,8 @@ public class SearchEmployeeDetailsDto {
 	private Integer employeeTypeId ;
 	private String firstName;
 	private String lastName;
-	private String last4SSN;	
+	private String last4SSN;
+	private String fEIN;
 	
 	public String getSsn() {
 		return ssn;
@@ -44,5 +45,11 @@ public class SearchEmployeeDetailsDto {
 	}
 	public void setLast4SSN(String last4ssn) {
 		last4SSN = last4ssn;
+	}
+	public String getfEIN() {
+		return fEIN;
+	}
+	public void setfEIN(String fEIN) {
+		this.fEIN = fEIN;
 	}
 }
