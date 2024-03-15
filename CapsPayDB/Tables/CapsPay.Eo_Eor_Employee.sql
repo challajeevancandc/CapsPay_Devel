@@ -35,6 +35,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Last_Payroll_Input_Id] [bigint] NULL,
+[Is_Non_Binary] [BIT] NULL CONSTRAINT [DF_Eo_Eor_Employee_Is_Non_Binary] DEFAULT ((0))
  CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Id] ASC
