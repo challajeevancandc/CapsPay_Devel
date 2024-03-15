@@ -315,20 +315,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 
 			if (StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName)&& StringUtils.isNotEmpty(pasword)) {
 				// Create Org structure on FMS
-				if (fileDetailsVo.getProjectOrganizationId() == null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
-					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
-					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-				}
-				if (projectInfoVO.getClientOrgId() != null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"Update Client Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),preInvoiceAuditDto.getInvoiceGroupId());
-				}
-				if (projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),preInvoiceAuditDto.getInvoiceGroupId());
-				}
-
+				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
+				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
+				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
+				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 
 				// If report not found in directory generating again
