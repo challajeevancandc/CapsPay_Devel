@@ -12,7 +12,7 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Defaults]
   [Updated_On] DATETIME NULL,
   [Updated_By] INT NULL,
   [Created_On] DATETIME NULL,
-  [Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Created_By] DEFAULT (NULL)
+  [Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Created_By] DEFAULT (NULL)
   );
 
 ALTER TABLE [CapsPay].[Pa_Batch_Gross_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Gross_Defaults_Batch_Id] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
