@@ -820,7 +820,7 @@ public class CommonController extends ErrorHandlingController {
 			throw e;
 		}
 		return getOrganizationsVOs;
-	}*/
+	}
 	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> headers = new HashMap<String,String>();
