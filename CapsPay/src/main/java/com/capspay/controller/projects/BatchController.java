@@ -263,7 +263,7 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
-	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy,AuthResponse authResponse) throws Exception {
+	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy, @RequestParam("Iteration") Integer iteration,AuthResponse authResponse) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
@@ -313,11 +313,11 @@ public class BatchController extends ErrorHandlingController {
 				fileDataVO.setInvoiceGroupId(0L);
 			}
 
-			
-			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+			if(iteration==0){
+				fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
+			}
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
-		
-			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
