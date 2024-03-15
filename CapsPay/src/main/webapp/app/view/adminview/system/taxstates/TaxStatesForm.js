@@ -93,15 +93,16 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		maxLength : 10,
 		inputValue : 1,
 		uncheckedValue : 0,
+		disabled : true, // this change will be modified when the new ticket is created for the OT Rule
 		padding : '5 5 0 0',
 		name : 'isAffectsOtRule',
 		reference:'isAffectsOtRule',
-		bind : {
-		disabled : '{!isNondiscretionary.checked}'
-		},
-		listeners : {
-			change : 'onAffectsOtRuleClick'
-		}
+		// bind : {
+		// disabled : '{!isNondiscretionary.checked}'
+		// },
+		// listeners : {
+		// 	change : 'onAffectsOtRuleClick'
+		// }
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
