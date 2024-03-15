@@ -3083,7 +3083,7 @@ public class ExternalController extends ErrorHandlingController {
             responseListVo.add(responseVo);
             responseListVo.get(0).setMessage(e.getLocalizedMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
         }
-        payrollInput.setPayrollInputSent(new Gson().toJson(projectUserList));
+        payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
         return responseListVo;
     }
