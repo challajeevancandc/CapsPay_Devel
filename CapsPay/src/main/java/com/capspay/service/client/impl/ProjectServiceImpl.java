@@ -2,6 +2,7 @@ package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.model.client.Client;
 import com.capspay.model.projects.PayrollInput;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -240,7 +242,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectNameUpdated = true;
 				}
 				
-				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
+				//checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 				}
 			}
 			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
@@ -334,7 +336,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
-					
+					whileListProject(projectDto, project);
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (project.getProjectId() != null && project.getProjectId() > 0) {
 						try {
@@ -453,6 +455,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
 						project.setIsCFWTExempt(CommonUtil.nullCheck(project.getIsCFWTExempt()));
 						project.setIsSickTimeAccrual(CommonUtil.nullCheck(project.getIsSickTimeAccrual()));
+						whileListProject(projectDto, project);
 						project = this.projectDao.saveOrUpdateProject(project);
 						if (project.getProjectId() != null && project.getProjectId() > 0) {
 							try {
@@ -1454,6 +1457,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			return e.getMessage();
 		}
 
+	}
+
+	private void whileListProject(ProjectDto projectDto,Project project) throws Exception {
+		if (projectDto.getClientId() != null && projectDto.getClientId() > 0) {
+			Client client = getEntityById(Client.class,projectDto.getClientId());
+			if(projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1)==0){
+				project.setIsWhiteListedInIPCP(1);
+				project.setIpcpAssessmentType(2);
+			}
+		}
 	}
 
 }
