@@ -3380,8 +3380,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId) {
-		String ssn = this.eorEmployeeDao.getEmployeeSSNByDetails(last4SSN, firstName, lastName, employeeTypeId);
+	public List<String> getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId, Integer eorId, String fEIN) {
+		List<String> ssn = this.eorEmployeeDao.getEmployeeSSNByDetails(last4SSN, firstName, lastName, employeeTypeId, eorId, fEIN);
 		return ssn;
 	}
 	

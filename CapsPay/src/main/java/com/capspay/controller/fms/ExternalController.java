@@ -2888,39 +2888,46 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
         logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
-        String ssn = searchEmployeeDetailsDto.getSsn();
-        String firstName = searchEmployeeDetailsDto.getFirstName();
-        String lastName = searchEmployeeDetailsDto.getLastName();
-        String last4SSN = searchEmployeeDetailsDto.getLast4SSN();
-        ssn = escapeHtml(ssn);
-        ssn = unescapeHtml(ssn);
-        firstName = escapeHtml(firstName);
-        lastName = escapeHtml(lastName);
-        last4SSN = escapeHtml(last4SSN);
-        if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
-            if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0) {
-                throw new Exception("Employee Type Id is a mandatory parameter");
-            } else if (ApplicationConstants.EMPTY_STRING.equals(last4SSN) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(firstName)) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(lastName))) {
-                throw new Exception("If SSN is not available, last4SSn, FirstName and LastName are mandatory parameters");
-            } else {
-                ssn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId());
-            }
-            }
-        int eorEmployeeId = 0;
-        List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
-        EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
-        if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
-            eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
-            if (eorEmpMappingDto != null) {
-                eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-                eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
-            } else {
-                throw new Exception(ApplicationConstants.Invalid_SSN);
-            }
-        } else {
-            throw new Exception(ApplicationConstants.Empty_SSN);
-        }
-        return eorEmployeeDataDtos;
+	    String ssn = searchEmployeeDetailsDto.getSsn();
+	    String firstName = searchEmployeeDetailsDto.getFirstName();
+	    String lastName = searchEmployeeDetailsDto.getLastName();
+	    String last4SSN = searchEmployeeDetailsDto.getLast4SSN();
+	    ssn = escapeHtml(ssn);
+	    ssn = unescapeHtml(ssn);
+	    firstName = escapeHtml(firstName);
+	    lastName = escapeHtml(lastName);
+	    last4SSN = escapeHtml(last4SSN);
+	    Integer eorEmployeeId = 0;
+	    List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
+	    EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+	    if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEorId()) == 0) {
+	        throw new Exception("'eorId' is a required field");
+	    }else if(CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0) {
+	        throw new Exception("'employeeTypeId' is a required field");
+	    }else if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(searchEmployeeDetailsDto.getfEIN())) && searchEmployeeDetailsDto.getEmployeeTypeId() == 1) {
+	        throw new Exception("'employeeTypeId' does not match for FEIN");
+	    }
+	    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+	        List<String> checkSsn = new ArrayList<String>();
+	        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId(), searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getfEIN());
+	        if (checkSsn == null || checkSsn.size() > 1) {
+	            throw new Exception("There are more than one employee with the same details.");
+	        } else {
+	            ssn = checkSsn.get(0);
+	        }
+	    }
+	    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
+	        if (eorEmpMappingDto != null) {
+	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
+	            eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
+	        } else {
+	            throw new Exception(ApplicationConstants.Invalid_SSN);
+	        }
+	    } else {
+	        throw new Exception(ApplicationConstants.Empty_SSN);
+	    }
+	    return eorEmployeeDataDtos;
     }
 
     @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")

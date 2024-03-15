@@ -157,7 +157,7 @@ public interface EorEmployeeService {
 	
 	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
 	
-	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
+	List<String> getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId, Integer eorId, String fEIN);
 	
 	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId) throws Exception;
 	

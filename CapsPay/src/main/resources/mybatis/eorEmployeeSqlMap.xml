@@ -1385,14 +1385,29 @@
 		      
     </update>
     <select id="getEmployeeSSNByDetails" parameterType="java.util.Map" resultType="java.lang.String" >
-	    SELECT DISTINCT empm.ssn
+		SELECT DISTINCT empm.ssn
+
 		FROM CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK)
+
 		JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
+
+		LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc.Is_Deleted = 0
+
 		WHERE empm.Is_Deleted=0
-		AND RIGHT(empm.SSN,4)=#{last4SSN}
-		AND empm.First_Name=#{firstName}
-		AND empm.Last_Name=#{lastName}
-		AND emp.Employee_Type_Id=#{employeeTypeId}
+
+		AND emp.Eor_Id=#{eorId}
+
+		AND ((#{employeeTypeId} = 2 AND emp.Employee_Type_Id=#{employeeTypeId})
+
+			   OR (#{employeeTypeId} != 2 AND emp.Employee_Type_Id!=2))
+
+		AND (#{last4SSN} IS NULL OR RIGHT(empm.SSN,4)=#{last4SSN})
+
+		AND (#{fEIN} IS NULL OR loc.Fed_Id = #{fEIN})
+
+		AND (#{firstName} IS NULL OR empm.First_Name = #{firstName})
+
+		AND (#{lastName} IS NULL OR empm.Last_Name = #{lastName})
     </select>
 	
 	<select id="getOnboardingEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.OnboardingDirectDepositDetailsDto">
