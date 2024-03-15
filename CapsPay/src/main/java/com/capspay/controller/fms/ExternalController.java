@@ -2967,9 +2967,12 @@ public class ExternalController extends ErrorHandlingController {
 	    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
 	        List<String> checkSsn = new ArrayList<String>();
 	        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId(), searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getfEIN());
-	        if (checkSsn == null || checkSsn.size() > 1) {
-	            throw new Exception("There are more than one employee with the same details.");
-	        } else {
+	        if (checkSsn == null || checkSsn.size() == 0) {
+	            throw new Exception("No employee data was found with the given details.");
+	        }else if(checkSsn.size() > 1) {
+	        	throw new Exception("There are more than one employee with the same details.");
+	        }
+	        else {
 	            ssn = checkSsn.get(0);
 	        }
 	    }
