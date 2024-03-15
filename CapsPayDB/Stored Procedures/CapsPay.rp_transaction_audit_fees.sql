@@ -237,7 +237,8 @@ AS
                  CAST(0.0000 AS DECIMAL(20, 6)) AS calc_rate,
                  CAST(NULL AS CHAR(50)) AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
-				 Invoice_group_id
+				 Invoice_group_id,
+				 NULL AS effective_rate
       INTO       #bea2tx
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
@@ -416,8 +417,8 @@ AS
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  -- isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
-				 CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE ROUND((100.0 * (SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))), 2) END  AS calc_rate,
-                 billing.calc_by AS rate_type,
+         				  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
+			        	 ISNULL((MAX(lu.Description)), '') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
       FROM       #bea2keys
@@ -427,6 +428,8 @@ AS
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
+      LEFT JOIN CapsPay.Su_Lookup lu ON  lu.Lookup_Name = 'RATE_TYPE'
+									                        	AND lu.Value = billing.calc_by            
       LEFT JOIN  (SELECT     DISTINCT
                              #wc_State_Effective.wc_group_id,
                              #wc_State_Effective.wc_code_id,
@@ -584,7 +587,32 @@ AS
          BEGIN
 
       --  final resultset
-      SELECT *
+      SELECT category,
+             category_order,
+             item_description,
+             state,
+             union_id,
+             schedule_code,
+             contract_type,
+             contract_name,
+             wcomp_type_code,
+             sort_order,
+             billed_on,
+             calc_rate,
+             rate_type,
+             bill_amount,
+             Invoice_group_id,
+             CASE
+                       WHEN billed_on = 0 THEN
+                           NULL
+                       ELSE
+                           CASE
+                               WHEN rate_type = '%' THEN
+                                   ROUND((bill_amount / billed_on * 100), 2)
+                               ELSE
+                   (bill_amount / billed_on)
+                           END
+                   END AS effective_rate
       FROM   #bea2tx
       WHERE  bill_amount != 0
       ORDER  BY
