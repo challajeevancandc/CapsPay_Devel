@@ -669,4 +669,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("userId", userId);
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetailsForClientAdmin", params);
 	}
+
+	@Override
+	public Integer isFileUploaded(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.isFileUploaded", batchId);
+
+	}
 }

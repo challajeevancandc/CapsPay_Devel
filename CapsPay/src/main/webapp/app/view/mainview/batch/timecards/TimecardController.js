@@ -2687,7 +2687,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
+					if(payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && me.isEtcBatch == 0){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
@@ -4100,12 +4100,35 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			}
 		});
 	},
-	
+
 	onUploadTimecardBtnClick: function(btn){
-		//var me = this;
-		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
-		var ctlr = uploadSearchWindow.getController();
-		ctlr.uploadTimecardBtn = btn;
+		var me = this;
+		var batchId= Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().data.batchId;
+		var paramsObject = {
+			batchId : batchId
+		};
+		Ext.Ajax.setTimeout(60000);
+		Ext.Ajax.request({
+			url: 'timecardController/isFileUploaded',
+			timeout: 1000,
+			method: 'POST',
+			params: paramsObject,
+			success: function(response) {
+				try {
+					var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
+					var ctlr = uploadSearchWindow.getController();
+					ctlr.uploadTimecardBtn = btn;
+				} catch (ex) {
+				}
+			},
+			failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+					me.onRefreshBtnClick();
+				}
+			}
+		});
+
 	},
 	
 	onUploadSelectTcrBtnClick: function(){
