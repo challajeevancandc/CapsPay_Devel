@@ -958,4 +958,10 @@
 		  AND pb.Is_Deleted = 0
 	</select>
 	
+	<select id="isFileUploaded" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+		SELECT 1 as isExist WHERE EXISTS (SELECT 1
+		FROM CapsPay.File_Input WITH (NOLOCK)  WHERE Is_Deleted=0 AND Is_Reviewed=0 AND Batch_Id=#{batchId}
+		AND File_Type='TIMECARD_REVIEW')
+	</select>
+
 </mapper>
