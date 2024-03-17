@@ -1125,4 +1125,9 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+
+	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
+		timecardService.isFileUploaded(batchId);
+	}
 }

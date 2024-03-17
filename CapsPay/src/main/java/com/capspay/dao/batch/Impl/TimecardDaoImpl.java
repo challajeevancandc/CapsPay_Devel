@@ -667,4 +667,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimecardDetailsByBatchId", param);
 		return tcDetails;
 	}
+
+	@Override
+	public Integer isFileUploaded(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.isFileUploaded", batchId);
+
+	}
 }

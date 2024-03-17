@@ -124,4 +124,6 @@ public interface TimecardDao {
 
 	List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId, Integer outputId);
 
+	Integer isFileUploaded(Long batchId);
+
 }
