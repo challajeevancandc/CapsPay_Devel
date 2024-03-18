@@ -10,8 +10,9 @@ public class ClientUserEmailDto implements Serializable {
 	private String clientEmail;
 	private String projectName;
 	private String projectEmail;
-	private Integer clienId;
+	private Integer clientId;
 	private Integer projectId;
+	private String batchDescription;
 
 
 	public String getClientName() {
@@ -46,12 +47,12 @@ public class ClientUserEmailDto implements Serializable {
 		this.projectEmail = projectEmail;
 	}
 
-	public Integer getClienId() {
-		return clienId;
+	public Integer getClientId() {
+		return clientId;
 	}
 
-	public void setClienId(Integer clienId) {
-		this.clienId = clienId;
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 	public Integer getProjectId() {
@@ -60,6 +61,14 @@ public class ClientUserEmailDto implements Serializable {
 
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
+	}
+
+	public String getBatchDescription() {
+		return batchDescription;
+	}
+
+	public void setBatchDescription(String batchDescription) {
+		this.batchDescription = batchDescription;
 	}
 
 }
