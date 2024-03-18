@@ -345,9 +345,11 @@
 		 AND cc.is_deleted = 0 AND ( 0 = #{isExternalUser} OR loc.is_hide_on_external = 0 )
 	</select>
 
-	<update id="updateProjectLocationDetails" parameterType="java.util.Map" >
+	<update id="deleteProjectLocationDetails" parameterType="java.util.Map" >
 		update CapsPay.Cl_Project_Location 
-		set Is_Deleted=#{deleted}
+		set Is_Deleted=#{deleted},
+		    Updated_On = getDate(),
+		    Updated_By = #{userId}
 		where Project_Location_Id=#{projectLocationId}
     </update>
 

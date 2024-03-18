@@ -2,7 +2,6 @@ package com.capspay.controller.fms;
 
 import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.AWSSessionCredentials;
-import com.amazonaws.auth.profile.ProfileCredentialsProvider;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
@@ -48,15 +47,12 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
-import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
-import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -74,7 +70,6 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
-import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
@@ -88,7 +83,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.poi.hpsf.GUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -127,7 +121,6 @@ import static com.capspay.utils.ApplicationConstants.INVALID_USER;
 
 import redis.clients.jedis.Jedis;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.auth.AWSSessionCredentials;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -3191,7 +3184,7 @@ public class ExternalController extends ErrorHandlingController {
                                 responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                                 throw new Exception("Location is used in batch");
                             } else {
-                                projectLocationDao.updateProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted());
+                                projectLocationDao.deleteProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted(), pld.getUpdateUser());
                                 responseVo.setIsSuccess(1);
                                 responseVo.setMessage("Project Location Deleted Succesfully");
                                 responseVo.setLocationId(pld.getLocationId());
