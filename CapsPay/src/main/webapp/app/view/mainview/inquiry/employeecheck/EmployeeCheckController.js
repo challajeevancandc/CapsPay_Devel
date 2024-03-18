@@ -211,6 +211,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				} else {
 					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
+				me.getEmployeeCheckList();
 				me.lookupReference('createStopPaymentBtn').enable();
 			}
 		});
