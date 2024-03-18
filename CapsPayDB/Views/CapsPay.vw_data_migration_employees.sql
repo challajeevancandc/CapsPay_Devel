@@ -1,4 +1,5 @@
 --select * from [CapsPay].[vw_data_migration_employees]
+--check for duplicates
 --SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employees] 
 --group by SSN
 --having count(*) > 1
