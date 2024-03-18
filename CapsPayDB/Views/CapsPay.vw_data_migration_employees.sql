@@ -86,7 +86,7 @@ SELECT DISTINCT
 	NULL as I9_END_DATE,		--FORMAT(CAST(I.I9ExpirationDate AS DATE), 'yyyy-MM-dd') as I9_END_DATE,
 	NULL as INDEMNIFICATION,
 	'N' as LOCK_EXEMPTIONS,
-	'' as TAX_ID_NUMBER,
+	E.TAX_ID_NUMBER,    --if employee is also paid as corp
 	NULL as AGENT_NUMBER,
 	NULL as ADDRESS_NUMBER,
 	NULL as LAST_NAME_CHANGE,
@@ -176,6 +176,7 @@ SELECT DISTINCT
 FROM CapsPay.Eo_Eor_Employee_Master A WITH (NOLOCK)
 INNER JOIN CapsPay.Eo_Eor_Employee P WITH (NOLOCK) ON P.Eor_Employee_Master_Id = A.Eor_Employee_Master_Id AND P.Is_Deleted = 0 AND P.Status = 'A' AND P.Employee_Type_Id <> 2  -- not loan-out
 INNER JOIN CapsPay.Aa_Employee_Type T WITH (NOLOCK) ON T.Employee_Type_Id = P.Employee_Type_Id AND T.Is_Deleted = 0
+LEFT JOIN CapsPay.vw_data_migration_loan_outs E WITH (NOLOCK) ON E.Eor_Loan_Out_Corp_Id = P.Eor_Loan_Out_Corp_Id  --if employee is also paid as corp
 LEFT JOIN CapsPay.Eo_Eor_Employee_Address D WITH (NOLOCK) ON D.Eor_Employee_Id = P.Eor_Employee_Id AND D.Addr_Type = 'P' AND D.Is_Latest = 1 AND D.Is_Deleted = 0 
 --LEFT JOIN CapsPay.Su_Text st WITH (NOLOCK) ON st.Parent_Key = P.Eor_Employee_Id
 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed W4 WITH (NOLOCK) ON W4.Eor_Employee_Id = P.Eor_Employee_Id AND W4.Is_Current_W4_Federal = 1 AND W4.Is_Deleted = 0
@@ -222,7 +223,8 @@ GROUP BY
 	D.City,
 	D.State,
 	D.Zip,
-	D.Country
+	D.Country,
+	E.TAX_ID_NUMBER
 	--st.Comment
 
 GO
