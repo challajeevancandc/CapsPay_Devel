@@ -59,20 +59,27 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
 		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
-									// IT
 		Object contextConnection = null;
 
 		try {
 			Context context = new InitialContext();
 			if (dbConnectionNumber > 0) {
 				try {
-					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
+					if(report!=null && report.getReportName()!=null && report.getReportName().equals("caps_tc_batch")){
+						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					}else{
+						contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
+					}
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				if(report!=null && report.getReportName()!=null && report.getReportName().equals("caps_tc_batch")){
+					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				}else{
+					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				}
 			}
 
 			File reportFile = new File(reportFileName);
