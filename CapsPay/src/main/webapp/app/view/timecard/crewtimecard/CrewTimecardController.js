@@ -5032,13 +5032,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var hideGross = Helper.isHideGross() ? 1 : 0;
 			if (me.crewTimecardData != undefined && me.crewTimecardData.timecardHeaderId != 0) {
 				timecardHeaderId = me.crewTimecardData.timecardHeaderId;
-			}else{
+			}
+			/*else{
 				if(me.crewTimecardData===undefined){
 					Helper.saveAPILog("onPrintBtnClick","Crew Timecard Data is undefined in onPrintBtnClick","CrewTimecardData::"+me.crewTimecardData,Helper._loginData!==undefined?Helper._loginData.userId:"");
 				}else if(me.crewTimecardData != undefined && me.crewTimecardData.timecardHeaderId===0){
 					Helper.saveAPILog("onPrintBtnClick","Crew Timecard timecardHeaderId is zero in onPrintBtnClick","TimecardHeaderId::"+me.crewTimecardData.timecardHeaderId,Helper._loginData!==undefined?Helper._loginData.userId:"");
 				}
-			}
+			}*/
 			if (batchType.toUpperCase() == "Extras".toUpperCase()) {
 				reportName = "caps_tc_1day";
 			} else {
@@ -5755,7 +5756,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.isStartOfWeekChanged = 0;
 						me.crewTimecardData = responseObj;
 						me.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
-						Helper.saveAPILog('SaveOrUpdateCrewTimecard', 'Success',"TimecardHeaderId: " + me.timecardHeaderId ,Helper._loginData!==undefined?Helper._loginData.userId:"");
+					//	Helper.saveAPILog('SaveOrUpdateCrewTimecard', 'Success',"TimecardHeaderId: " + me.timecardHeaderId ,Helper._loginData!==undefined?Helper._loginData.userId:"");
 						if (Helper.isClientUser() && Helper.isCommercialClient()) {
 							me.showTotalFlag = 0;
 							if (responseObj.isCalcError != 1) {
