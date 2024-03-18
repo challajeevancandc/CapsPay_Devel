@@ -65,7 +65,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			Context context = new InitialContext();
 			if (dbConnectionNumber > 0) {
 				try {
-					if(report!=null && report.getReportName()!=null && report.getReportName().equals("caps_tc_batch")){
+					if(report!=null && "caps_tc_batch".equalsIgnoreCase(report.getReportName())){
 						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
 					}else{
 						contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
