@@ -768,7 +768,7 @@ public class CommonController extends ErrorHandlingController {
 			//logger.debug(organizationUnitId + " user  " +userId +" added Successfully ");
 			commonDao.saveScheduleJobLog(params, jobType, organizationUnitId + " user  " +userId +" added Successfully ");			
 		} 
-	}*/
+	}
 	public Integer updateMissingOrganizationdebugInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String params, String jobType)throws IOException {
 		commonDao.saveScheduleJobLog(params, jobType, "Updating Missing orgid on CapsPay  by FMS, externalId:"+externalId+" and displayName: "+displayName);
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(params, jobType, token, externalId);
@@ -820,7 +820,7 @@ public class CommonController extends ErrorHandlingController {
 			throw e;
 		}
 		return getOrganizationsVOs;
-	}
+	}*/
 	public   AuthResponse getIPCPAuthToken(String requestedBy) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> headers = new HashMap<String,String>();
