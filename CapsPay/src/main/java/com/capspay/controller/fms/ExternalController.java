@@ -3120,7 +3120,7 @@ public class ExternalController extends ErrorHandlingController {
                                 responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                                 throw new Exception("Location is used in batch");
                             } else {
-                                projectLocationDao.updateProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted());
+                                projectLocationDao.deleteProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted(), pld.getUpdateUser());
                                 responseVo.setIsSuccess(1);
                                 responseVo.setMessage("Project Location Deleted Succesfully");
                                 responseVo.setLocationId(pld.getLocationId());

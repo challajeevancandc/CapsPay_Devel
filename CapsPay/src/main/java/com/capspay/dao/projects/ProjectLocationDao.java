@@ -44,6 +44,6 @@ public interface ProjectLocationDao {
 	
 	ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser);
 	
-	void updateProjectLocationDetails(Integer projectLocationId,Integer deleted);
+	void deleteProjectLocationDetails(Integer projectLocationId, Integer deleted, Integer userId);
 
 }
