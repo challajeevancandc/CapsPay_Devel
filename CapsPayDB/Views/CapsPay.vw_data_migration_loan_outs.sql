@@ -87,6 +87,7 @@ WITH CTE AS (
 	INNER JOIN CapsPay.Ax_Product_Line prod WITH (NOLOCK) ON cli.Product_Line_Id = prod.Product_Line_Id AND prod.Is_Deleted = 0
 	WHERE 1=1
 		AND A.Is_Deleted = 0
+		AND A.Is_Active = 1
 		AND prod.Product_Line in ('ff','tv','ott')	-- FTVS
 		AND cli.Am_Customer_Num <> 'TEST01'
 		AND proj.Proj_Name not like '%test%'
@@ -94,7 +95,6 @@ WITH CTE AS (
 		AND proj.Is_Active = 1
 		AND ps.Pay_Year >= 2023
 		AND ISNULL(pmt.Payment_Status, '') not in ('V')  -- not voided
-		--AND 
 	--GROUP BY
 	--	A.Eor_Loan_Out_Corp_Id,
 	--	A.Fed_Id,
