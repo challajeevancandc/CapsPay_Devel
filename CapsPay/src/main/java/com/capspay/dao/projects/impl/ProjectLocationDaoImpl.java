@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.sun.xml.internal.bind.v2.TODO;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,11 +184,13 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationMapping", params);
 	  }
 	  @Override
-		public void updateProjectLocationDetails(Integer projectLocationId,Integer deleted) {
+		public void deleteProjectLocationDetails(Integer projectLocationId, Integer deleted, Integer userId) {
+		  //TODO:Implement entity merge;
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("projectLocationId", projectLocationId);
 			params.put("deleted", deleted);
-			sessionTemplate.update("projectLocationSqlMap.updateProjectLocationDetails", params);
+			params.put("userId",userId);
+			sessionTemplate.update("projectLocationSqlMap.deleteProjectLocationDetails", params);
 		}
     @Override
 	public List<ProjectLocationDto> fetchProjectLocations(Integer clientId,Integer projectId,String state) {

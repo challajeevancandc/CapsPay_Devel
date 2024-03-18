@@ -3436,7 +3436,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return map;
 	}
 	
-	public Integer getCheckStubReportId (String checkNumber) {
+	public Integer getCheckStubReportId (Long checkNumber) {
 		logger.info("SubmitReportServiceImpl -> getCheckStubReportId");
 		return submitReportDao.getCheckStubReportId(checkNumber);
 	}
