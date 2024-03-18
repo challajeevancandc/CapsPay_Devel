@@ -363,7 +363,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		}
 		Integer reportId = 0;
 
-		reportId = submitReportService.getCheckStubReportId(checkNumber);
+		reportId = submitReportService.getCheckStubReportId(Long.parseLong(checkNumber));
 		if (reportId==null) {
 			reportId=-1;
 		}
