@@ -74,6 +74,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	Calendar cal = Calendar.getInstance();
 	BigDecimal weeklyHours = BigDecimal.ZERO;
+	BigDecimal totMaxHours = BigDecimal.ZERO;
 	@Override
 	public List<FringeDto> getTimecardFringeList(Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes) throws Exception {
 		logger.info("FringeServiceImpl -> getTimecardFringeList");
@@ -327,8 +328,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			// Update TimecardHeader No Pension Flag
 			updateTimecardHeaderNoPensionFlag(timecardHeaderId, noPension);
 		}
-		timecardTotalFringeHours = BigDecimal.ZERO;
 		weeklyHours = BigDecimal.ZERO;
+		totMaxHours = BigDecimal.ZERO;
 		while (fringeDetails != null) {
 
 			long previousTimecardHeaderId = fringeDetails.getTimecardHeaderId();
@@ -1549,8 +1550,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if ((fringeDetails.getMultiplierCode().equalsIgnoreCase("STNGHWG")) 
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XNGHWG"))) {
 
-			BigDecimal maxHours = fringeDetails.getPensionHours();				//	<<<============= Pension Hours
-
+			BigDecimal maxHours = fringeDetails.getPensionHours();			//	<<<============= Pension Hours
+			
 			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 				maxHours = additionalHours;	
@@ -1601,14 +1602,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			// Weekly Hours calculation
 			if(CommonUtil.nullCheck(fringeDetails.getMaxUnitsPerWeek()).compareTo(BigDecimal.ZERO) > 0){
+				totMaxHours = totMaxHours.add(maxHours);
 				if(weeklyHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 0) {
 					maxHours = BigDecimal.ZERO;
 				}else {
-					if (timecardTotalFringeHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 1){				
+					if (totMaxHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 1){				
 						maxHours = fringeDetails.getMaxUnitsPerWeek().subtract(weeklyHours);
 						weeklyHours = fringeDetails.getMaxUnitsPerWeek();
 					}else {
-						weeklyHours = timecardTotalFringeHours ;
+						weeklyHours = totMaxHours ;
 					}
 				}
 			}
