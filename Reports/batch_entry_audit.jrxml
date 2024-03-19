@@ -3,26 +3,26 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="480"/>
+	<property name="ireport.x" value="355"/>
+	<property name="ireport.y" value="624"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_from" class="java.lang.String">
+	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -30,7 +30,7 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.Long">
+	<parameter name="pInvoice_to" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -50,39 +50,39 @@
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.util.Date">
+	<parameter name="pInvoiceDate_from" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.util.Date">
+	<parameter name="pInvoiceDate_to" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkState" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pAggregateBy" class="java.lang.String">
+	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new String("Batch")]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pRadioButton" class="java.lang.String">
+	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long">
+	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean">
+	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[true]]></defaultValueExpression>
 	</parameter>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pReportId" class="java.lang.Integer"/>
-	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
+	<parameter name="pReportId" class="java.lang.Integer" isForPrompting="false"/>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean" isForPrompting="false">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIsGTN" class="java.lang.Boolean"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_batch_entry_audit
 $P{pClient_from},
@@ -739,7 +739,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="26">
 				<subreport>
-					<reportElement uuid="52ef9357-ee84-4527-9b0a-432b24c6f1e2" isPrintRepeatedValues="false" x="43" y="5" width="709" height="18" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="52ef9357-ee84-4527-9b0a-432b24c6f1e2" isPrintRepeatedValues="false" x="2" y="5" width="747" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
 					</subreportParameter>
@@ -827,7 +827,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="57">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="27907ee5-3e9b-497d-87ba-6263085174c1" key="textField" mode="Opaque" x="609" y="1" width="58" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
+					<reportElement uuid="27907ee5-3e9b-497d-87ba-6263085174c1" key="textField" mode="Opaque" x="673" y="1" width="58" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
 					<box leftPadding="0" rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
