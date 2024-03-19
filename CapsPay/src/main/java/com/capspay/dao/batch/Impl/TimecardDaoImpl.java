@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -672,5 +673,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	public Integer isFileUploaded(Long batchId) {
 		return sessionTemplate.selectOne("timecardSqlMap.isFileUploaded", batchId);
 
+	}
+
+	@Override
+	public void saveTimecardHeader(TimecardHeader timecardHeader) {
+		entityManager.merge(timecardHeader);
 	}
 }

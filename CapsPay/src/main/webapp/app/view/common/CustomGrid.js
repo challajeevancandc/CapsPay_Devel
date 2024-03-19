@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	btnCopy : null,
 	btnDuplicate : null,
 	btnClearFilter : null,
+	enablePGCellEditing : false,
 	/* end */
 	// config property to enable the pagination
 	enablePaging : {
@@ -268,6 +269,26 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			};
 			me.plugins.push(multisearch);
 		}
+		// Edit Paid Gross Logic for TimeCard screen
+		if (me.enablePGCellEditing) {
+			me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing', {
+				clicksToEdit : 1,
+				pluginId : 'cellplugin',
+				listeners : {
+					afteredit: function(editor, ctx, rec, index) {
+						// me.lookupReference('savePaidGrossBtn').setDisabled(false);
+						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
+						var modifiedRecords = timecardview.getStore().getModifiedRecords();
+						var items = Ext.ComponentQuery.query('batch-timecard',timecardview)[0];
+						if (modifiedRecords.length > 0) {
+							// timecardview.lookupReference('savePaidGrossBtn').setDisabled(false);
+						}
+
+						// var timecardstore = timecardview.getStore();
+					}
+				}
+			}));
+		}
 		me.callParent();
 
 		// Apply grid column level filtering
@@ -336,6 +357,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			currentGrid.btnDelete.setDisabled(true);
 		if (currentGrid.btnCopy)
 			currentGrid.btnCopy.setDisabled(true);
-	}
+	},
+
 
 });

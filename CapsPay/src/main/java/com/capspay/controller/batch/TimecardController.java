@@ -23,7 +23,7 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.security.ClientUserEmailDto;
-import com.capspay.model.common.APILog;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
@@ -1158,5 +1159,10 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
 		timecardService.isFileUploaded(batchId);
+	}
+
+	@RequestMapping(value = "timecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody  void updatePaidGrosses(@RequestBody List<TimecardHeaderDto> timecardHeaderDtoList) throws Exception {
+		timecardService.updateTimeCardPaidGrosses(timecardHeaderDtoList);
 	}
 }

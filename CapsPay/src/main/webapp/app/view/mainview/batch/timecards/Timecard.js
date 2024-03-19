@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		enableDDCellEditing : true,
+		enablePGCellEditing : true,
 		viewConfig : {
 			enableTextSelection:true,
 			getRowClass : function(record, rowIndex, rowParams, store) {
@@ -232,7 +232,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onDeleteTimecardBtnClick',
 				reference : 'deleteTimecardBtn'
 			},
-
+			{
+				xtype : 'button',
+				text : 'Save PaidGross',
+				iconCls : 'unions-icon',
+				disabled : true,
+				handler : 'onSavePaidGrossBtnClick',
+				reference : 'savePaidGrossBtn',
+				itemId : 'savePaidGrossBtn'
+			},
 			/*
 			 * { xtype : 'tbseparator', reference : 'deleteTimecardBtnSep' },
 			 */
@@ -393,6 +401,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				allowBlank : false,
 				name : 'paidGross ',
 				minValue : 0,
+			},
+			listeners : {
+				onChange : 'onPaidGrossChange'
 			}
 		}, {
 			text : 'Total Gross',

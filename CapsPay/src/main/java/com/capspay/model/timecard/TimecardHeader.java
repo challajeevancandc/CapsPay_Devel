@@ -217,6 +217,9 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Rounded_Gross")
     private BigDecimal roundedGross;
 
+	@Column(name = "Paid_Gross")
+	private BigDecimal paidGross;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -744,5 +747,12 @@ public class TimecardHeader implements Serializable {
 	public void setRoundedGross(BigDecimal roundedGross) {
 		this.roundedGross = roundedGross;
 	}
-	
+
+	public BigDecimal getPaidGross() {
+		return paidGross;
+	}
+
+	public void setPaidGross(BigDecimal paidGross) {
+		this.paidGross = paidGross;
+	}
 }

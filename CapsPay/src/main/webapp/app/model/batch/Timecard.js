@@ -173,6 +173,9 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'payrollSourceId',
 		type : 'int'
+	},{
+		name : 'paidGross',
+		type : 'float'
 	}]
 
 });

@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
@@ -1512,6 +1513,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Integer isExists = timecardDao.isFileUploaded(batchId);
 		if(("1".equals(CommonUtil.nullCheck(isExists+"")))){
 			throw new Exception("File is already uploaded for this batch");
+		}
+	}
+
+	@Override
+	public void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) {
+		//timecardDao.updateTimeCardPaidGrosses(timecardHeaderDto);
+		for (TimecardHeaderDto timecardHeaderDto2 : timecardHeaderDto) {
+			TimecardHeader timecardHeader =  commonDao.getEntityById(TimecardHeader.class, timecardHeaderDto2.getTimecardHeaderId());
+			timecardHeader.setPaidGross(timecardHeaderDto2.getPaidGross());
 		}
 	}
 }

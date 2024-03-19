@@ -4269,5 +4269,59 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		if(hourtimecard != undefined) {
 			tabPanel.remove(hourtimecard);
 		}
+	},
+
+	onSavePaidGrossBtnClick: function(btn) {
+		var me = this;
+		var modifiedTimeCardHeaders = [];
+		modifiedTimeCardHeaders = me.lookupReference('timecardGrid').getStore().getModifiedRecords();
+		var timecardHeaderList = [];
+		for(var i = 0; i < modifiedTimeCardHeaders.length; i++) {
+			var timecardHeader = {};
+			timecardHeader.timecardHeaderId = modifiedTimeCardHeaders[i].data.timecardHeaderId;
+			timecardHeader.paidGross = modifiedTimeCardHeaders[i].data.paidGross;
+			timecardHeaderList.push(timecardHeader);
+		}
+		if (timecardHeaderList.length > 0) {
+			me.sendAjaxRequestForUpdatePaidGrosses('timecardController/updateTimeCardPaidGrosses', timecardHeaderList);
+		}
+	},
+
+	sendAjaxRequestForUpdatePaidGrosses(serviceUrl, timcardList) {
+		var me = this;
+		Helper.showProgressWin("Update Paid Gross for TimeCards, please wait...", "Loading..");
+		var timecardHeader = [];
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 360000, // 120 seconds
+			method : 'POST',
+			jsonData : timcardList,
+			success : function(response) {
+				try {
+//					var result = Ext.decode(response.responseText);
+					me.onRefreshBtnClick();
+					Ext.MessageBox.hide();
+					//Refreshing worklist data
+					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+					if (workListView != undefined) {
+						var workListController = workListView.getController();
+						if (workListController.getStore('workListDetails').getCount() > 0) {
+							workListController.onRefreshBtnClick();
+						}
+					}
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });
