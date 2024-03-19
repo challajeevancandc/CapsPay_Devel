@@ -46,7 +46,7 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 	}
 	
 	public void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) {
-		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
+		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest checkNumber: "+checkNumber+" stopPaymentActionType: "+stopPaymentActionType);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("checkNumber", checkNumber);
 		parameters.put("stopPaymentActionType", stopPaymentActionType);

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.inquiry.EmployeeCheckDao;
@@ -35,8 +36,9 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) throws Exception {
-		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
+		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest checkNumber: "+checkNumber+" stopPaymentActionType: "+stopPaymentActionType);
 		try {
 			Integer isStopPayment = employeeCheckDao.isStopPayment(checkNumber);
 			if("1".equals(CommonUtil.nullCheck(isStopPayment+""))) {
