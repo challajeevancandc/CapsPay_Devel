@@ -4287,7 +4287,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		}
 	},
 
-	sendAjaxRequestForUpdatePaidGrosses(serviceUrl, timcardList) {
+	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
 		var me = this;
 		Helper.showProgressWin("Update Paid Gross for TimeCards, please wait...", "Loading..");
 		var timecardHeader = [];
