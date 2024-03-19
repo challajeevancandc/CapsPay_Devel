@@ -5869,8 +5869,6 @@ public class ExternalController extends ErrorHandlingController {
             }
             String path = "";
             String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
             Long batchId = 0l;
             String source = "";
             Integer updateUser = 0;
@@ -5912,7 +5910,7 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -5922,7 +5920,7 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
                     } else {
                         response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
+                        response.put("message", "Internal Server Error");
                     }
                 }
             }
@@ -5955,8 +5953,6 @@ public class ExternalController extends ErrorHandlingController {
             }
             String path = "";
             String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
             Long batchId;
             List<Long> timecardHeaderIds = new ArrayList<Long>();
             String source;
@@ -5989,7 +5985,7 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -5999,7 +5995,7 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
                     } else {
                         response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
+                        response.put("message", "Internal Server Error");
                     }
                 }
             }
@@ -6021,8 +6017,6 @@ public class ExternalController extends ErrorHandlingController {
 
             String path = "";
             String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
 
             String source = params.get("source").toString();
             Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
@@ -6045,7 +6039,7 @@ public class ExternalController extends ErrorHandlingController {
             if (report != null){
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -6055,7 +6049,7 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
                     } else {
                         response.put("isSuccess", 0);
-                        response.put("message", s3Response.get("errorMessage"));
+                        response.put("message", "Internal Server Error");
                     }
                 }
             }
@@ -6225,8 +6219,6 @@ public class ExternalController extends ErrorHandlingController {
 
             String path = "";
             String reportName = "";
-            String targetFileName = "";
-            String targetPath = "";
 
             Integer batchId = (Integer) params.get("batchId");
 
@@ -6241,7 +6233,7 @@ public class ExternalController extends ErrorHandlingController {
            if (report !=null) {
                path = report.getPath();
                reportName = report.getName();
-               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, targetFileName, targetPath);
+               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
                if (s3ResponseMap != null) {
                    Map<String, String> s3Response = s3ResponseMap.getBody();
                    if (s3Response != null) {
@@ -6251,7 +6243,7 @@ public class ExternalController extends ErrorHandlingController {
                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
                        } else {
                            response.put("isSuccess", 0);
-                           response.put("message", s3Response.get("errorMessage"));
+                           response.put("message", "Internal Server Error");
                        }
                    }
                }
@@ -6443,7 +6435,6 @@ public class ExternalController extends ErrorHandlingController {
 
             String sourcePath = "";
             String fileName = "";
-            String targetFileName = "";
             String targetPath = "";
 
             Integer batchId = (Integer) params.get("batchId");
@@ -6460,7 +6451,7 @@ public class ExternalController extends ErrorHandlingController {
 
                 String bucketName = environment.getProperty("S3_BUCKET_NAME");
                 if (sourcePath != null && !sourcePath.isEmpty()) {
-                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                    targetPath = "30_Days_Expiry/" + fileName;
                     Path sourceFilePath = Paths.get(sourcePath);
                     logger.info("targetPath: " + targetPath);
                     amazonS3Client = AmazonS3ClientBuilder.standard()
