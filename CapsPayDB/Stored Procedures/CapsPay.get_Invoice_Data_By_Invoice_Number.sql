@@ -130,7 +130,7 @@ BEGIN
 
      DROP TABLE IF EXISTS #InvoiceMessages
     SELECT ig.invoiceGroupId,
-		   SUM(CASE WHEN igm.Severity = 'E' THEN 1 ELSE 0 END) AS errors,
+		 --  SUM(CASE WHEN igm.Severity = 'E' THEN 1 ELSE 0 END) AS errors,
            SUM(CASE WHEN igm.Severity = 'W' THEN 1 ELSE 0 END) AS warnings
     INTO #InvoiceMessages
     FROM CapsPay.Pr_Invoice_Messages igm
@@ -141,7 +141,8 @@ BEGIN
    
    
    UPDATE ig
-    SET ig.errors = igm.errors,
+    SET 
+	--ig.errors = igm.errors,
 	ig.warnings=igm.warnings
     FROM #invoicegroupdetails ig
 	JOIN #InvoiceMessages igm 

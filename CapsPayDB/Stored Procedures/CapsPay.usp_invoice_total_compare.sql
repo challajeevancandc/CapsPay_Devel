@@ -215,7 +215,7 @@ BEGIN
                GETDATE() AS Created_On,
                @P_User_Id AS Created_By,
                @P_Invoice_Group_Id AS Invoice_Group_Id,
-               'E' AS Severity
+               'W' AS Severity
         FROM #tmpresult t
         WHERE NOT EXISTS
         (
@@ -247,7 +247,7 @@ BEGIN
                GETDATE() AS Created_On,
                @P_User_Id AS Created_By,
                @P_Invoice_Group_Id AS Invoice_Group_Id,
-               'E' AS Severity
+               'W' AS Severity
         FROM #tmpresult t1
         WHERE NOT EXISTS
         (
