@@ -199,6 +199,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				try {
 //					var result = Ext.decode(response.responseText);
 					me.getEmployeeCheckList();
+					me.onRefreshBtnClick()
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
