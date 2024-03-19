@@ -525,12 +525,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 
     onMultiplierCodeChange: function (cmb, record, eOpts) {
-        var me = this;
-        var selectedMultiplierCode = cmb.getSelectedRecord().get('multiplierCode');
-        if (selectedMultiplierCode != 'STNGHWG') {
-            me.lookupReference('erMatchMaxPercentField').disable();
-        } else {
-            me.lookupReference('erMatchMaxPercentField').enable();
-        }
+        var me = this;        
+        if(cmb.getSelectedRecord() != null){
+			var selectedMultiplierCode = cmb.getSelectedRecord().get('multiplierCode');
+			if (selectedMultiplierCode != 'STNGHWG') {
+            	me.lookupReference('erMatchMaxPercentField').disable();
+        	} else {
+            	me.lookupReference('erMatchMaxPercentField').enable();
+        	}
+		}
+        
     }
 });
