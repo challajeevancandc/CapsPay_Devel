@@ -24,27 +24,27 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Created_On] [DATETIME] NULL,
 [Finalized_Date] [DATETIME] NULL,
 [Updated_On] [DATETIME] NULL,
-[Updated_By] [INT] NULL CONSTRAINT FK_Pr_Invoice_Group_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id),
+[Updated_By] [INT] NULL ,
 [Bank_Id] [TINYINT] NULL,
 [Bank_Dd_Id] [TINYINT] NULL,
 [Is_Executive_Pay] [BIT] NULL CONSTRAINT [DF_Pr_Invoice_Group_Is_Executive_Pay] DEFAULT ((0)),
 [Is_Prior_Year_W2] [BIT] NULL CONSTRAINT [DF_Pr_Invoice_Group_Is_Prior_Year_W2] DEFAULT ((0)),
 [Is_Adjusted_Pre_Close_W2] [BIT] NULL CONSTRAINT [DF_Pr_Invoice_Group_Is_Adjusted_Pre_Close_W2] DEFAULT ((0)),
-[Is_ACH_Debit] [BIT] NOT NULL CONSTRAINT [DF__pr_invoic__Is_AC__19E3D21E] DEFAULT ((0)),
-[Is_ACH_Debit_Approved] [BIT] NOT NULL CONSTRAINT [DF__pr_invoic__Is_AC__1BCC1A90] DEFAULT ((0)),
+[Is_ACH_Debit] [BIT] NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_Is_ACH_Debit] DEFAULT ((0)),
+[Is_ACH_Debit_Approved] [BIT] NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_] DEFAULT ((0)),
 [ACH_Debit_Approve_Date] [DATETIME] NULL,
 [ACH_Debit_Approve_By] [INT] NULL,
-[Net_Amount] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [DF__Pr_Invoic__Net_A__4ADCDA8B] DEFAULT ((0)),
-[Invoice_Amount] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [DF__Pr_Invoic__Invoi__4BD0FEC4] DEFAULT ((0)),
-[Check_Count] [INT] NOT NULL CONSTRAINT [DF__Pr_Invoic__Check__4CC522FD] DEFAULT ((0)),
-[Sent_To_GL] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Sent___2852B85D] DEFAULT (NULL),
-[Hold_Release_On] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Hold___2946DC96] DEFAULT (NULL),
-[Posted_To_AR] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2A3B00CF] DEFAULT (NULL),
-[Posted_To_AP] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2B2F2508] DEFAULT (NULL),
-[Posted_To_IPR] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2C234941] DEFAULT (NULL),
-[ACH_Debit_Date] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL),
-[Checks_Printed_On] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Check__39D24A1A] DEFAULT (NULL),
-[Dd_Effective_Date] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoic__Grp_DDEffect_Date__39D24A1A] DEFAULT (NULL),
+[Net_Amount] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_Net_Amount] DEFAULT ((0)),
+[Invoice_Amount] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_Invoice_Amount] DEFAULT ((0)),
+[Check_Count] [INT] NOT NULL CONSTRAINT [DF_Pr_Invoice_Group_Check_Count] DEFAULT ((0)),
+[Sent_To_GL] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Sent_To_GL] DEFAULT (NULL),
+[Hold_Release_On] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Hold_Release_On] DEFAULT (NULL),
+[Posted_To_AR] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Posted_To_AR] DEFAULT (NULL),
+[Posted_To_AP] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Posted_To_AP] DEFAULT (NULL),
+[Posted_To_IPR] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Posted_To_IPR] DEFAULT (NULL),
+[ACH_Debit_Date] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_ACH_Debit_Date] DEFAULT (NULL),
+[Checks_Printed_On] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Checks_Printed_On] DEFAULT (NULL),
+[Dd_Effective_Date] [DATETIME] NULL CONSTRAINT [DF_Pr_Invoice_Group_Dd_Effective_Date] DEFAULT (NULL),
 [Is_Invoice_Locked_For_ACH_Debit] [BIT] NOT NULL CONSTRAINT [DF__Pr_Invoice_Group_Is_Invoice_Locked_For_ACH] DEFAULT ((0)),
 [Invoice_Locked_Date] [DATETIME] NULL CONSTRAINT [DF__Pr_Invoice_Group_Invoice_Locked_Date] DEFAULT (NULL),
 [File_Reference_Id] VARCHAR(200)  CONSTRAINT [DF_Pr_Invoice_Group_File_Reference_Id] DEFAULT(NULL),
@@ -156,6 +156,8 @@ GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT FK_Pr_Invoice_Group_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
 GO
 
 CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Group_List_History]
