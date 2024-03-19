@@ -785,13 +785,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Object contextConnection = null;
 			if (dbConnectionNumber > 0) {
 				try {
-					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
+					if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
+						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					}else {
+						contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
+					}
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				if(report.getReportName().equalsIgnoreCase("Auto_Timecard_Review_Report")) {
+				if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
 				}else {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
