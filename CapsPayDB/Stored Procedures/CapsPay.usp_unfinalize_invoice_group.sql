@@ -122,7 +122,9 @@ AS
 				 Bank_Id=NULL,
 				 is_Approved=0,
 				 Approved_on=NULL,
-				 Approved_By=NULL
+				 Approved_By=NULL,
+				  Is_Invoice_Total_Mismatch=0,
+				  is_net_calc_error=0
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           WHERE  is_finalized = 1
