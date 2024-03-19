@@ -1141,7 +1141,8 @@ onSaveAutoClick : function() {
 		var invoiceGrpId = data[0].invoiceGroupId;		
 		var index = store.findExact('invoiceGroupId', invoiceGrpId);		
 		var isInvoiceTotalMismatch = data[0].isInvoiceTotalMismatch;
-		var errors = data[0].errors;		
+		var errors = data[0].errors;
+		var warnings = data[0].warnings;
 		var buttonText = btn.text;			
 		if(index >= 0) {
 			//var selectRecord = store.getAt(index);			
@@ -1150,7 +1151,7 @@ onSaveAutoClick : function() {
 			store.getAt(index).commit();			
 		}
 					
-    	if(errors > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){       
+    	if(warnings > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){
             message.push("Invoice Group "+invoiceGrpId+" has Invoice Total Mismatch error. Please check.");
             Ext.Msg.show({
 			title : 'Warning',
@@ -1238,7 +1239,8 @@ onSaveAutoClick : function() {
 		var invoiceGrpId = data[0].invoiceGroupId;		
 		var index = store.findExact('invoiceGroupId', invoiceGrpId);		
 		var isInvoiceTotalMismatch = data[0].isInvoiceTotalMismatch;
-		var errors = data[0].errors;					
+		var errors = data[0].errors;
+		var warnings = data[0].warnings;
 		if(index >= 0) {
 			//var selectRecord = store.getAt(index);			
 			store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
@@ -1246,7 +1248,7 @@ onSaveAutoClick : function() {
 			store.getAt(index).commit();			
 		}
 					
-    	if(errors > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){       
+    	if(warnings > 0 && (isInvoiceTotalMismatch == 1 || selectedRecord.isInvoiceTotalMismatch == 1)){
             message.push("Invoice Group "+invoiceGrpId+" has Invoice Total Mismatch error. Please check.");
             Ext.Msg.show({
 			title : 'Warning',
