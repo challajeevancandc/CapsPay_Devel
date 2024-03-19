@@ -29,6 +29,8 @@ public interface AutomationTimecardService {
 	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId);
 	
 	public void updatedReviewLogByFileName(String fineName, String status,  Long batchId, Integer updatedBy);
+
+	public void sendEmail(String toEmail, String subject, String message);
 	
 }
 

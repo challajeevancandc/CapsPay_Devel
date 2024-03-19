@@ -1,6 +1,6 @@
---SELECT * FROM CapsPay.vw_data_migration_employee_federal_w4 where SSN ='172-23-3058' --in ('139-28-3081', '154-12-8191')
+--SELECT * FROM CapsPay.vw_data_migration_employee_federal_w4 where SSN in ('172-23-3058', '139-28-3081', '154-12-8191')
 --SELECT * FROM CapsPay.vw_data_migration_employee_federal_w4 where SSN like '-%'
---select distinct Filing_Status from CapsPay.Eo_Eor_Employee_W4_Fed
+--select * from CapsPay.Eo_Eor_Employee_W4_Fed where Is_Current_W4_Federal = 1
 --SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employee_federal_w4] 
 --group by SSN
 --having count(*) > 1
@@ -41,11 +41,12 @@ WITH CTE AS (
 		NULL as updated_ts,
 		ROW_NUMBER() OVER (PARTITION BY B.SSN ORDER BY C.Effective_Date desc) AS Seq
 	FROM CapsPay.Eo_Eor_Employee_W4_Fed C WITH (NOLOCK)  
-	INNER JOIN CapsPay.Eo_Eor_Employee A WITH (NOLOCK) ON A.Eor_Employee_Id = C.Eor_Employee_Id AND A.Is_Deleted = 0 AND A.Status = 'A' AND A.Employee_Type_Id <> 2  -- not loan-out
+	INNER JOIN CapsPay.Eo_Eor_Employee A WITH (NOLOCK) ON A.Eor_Employee_Id = C.Eor_Employee_Id AND A.Is_Deleted = 0 AND A.Status = 'A' AND A.Eor_Id in (1,3) AND A.Employee_Type_Id <> 2  -- not loan-out
 	INNER JOIN CapsPay.vw_data_migration_employees B WITH (NOLOCK) ON B.Eor_Employee_Master_ID = A.Eor_Employee_Master_ID
 	WHERE 1=1
 	AND C.Is_Deleted = 0
 	AND C.Is_Latest = 1 
+	AND C.Is_Current_W4_Federal = 1
 )
 
 SELECT SSN, payroll_company, production_comp, form_on_file, filing_status, multiple_jobs, claim_amount, other_income, other_deductions, other_with_holding, is_exempt, is_non_resident, Effective_Date, expiration_date, 

@@ -251,7 +251,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 	}
 	
-	
+	@Override
 	public void sendEmail(String toEmail, String subject, String message) {
 		String toAddresses = toEmail;
 		String ccAddresses = EMPTY_STRING;

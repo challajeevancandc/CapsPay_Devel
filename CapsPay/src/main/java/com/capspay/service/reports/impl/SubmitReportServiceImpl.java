@@ -789,7 +789,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				if(report.getReportName().equalsIgnoreCase("Auto_Timecard_Review_Report")) {
+					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				}else {
+					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				}
 			}
 
 			DataSource dataSource = (DataSource) contextConnection;

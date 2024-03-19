@@ -675,7 +675,8 @@
 		        cp.Contact_Email AS projectEmail,
 		        cc.Client_Coordinator_Email AS clientEmail,
 		        pb.Project_Id AS projectId,
-	  			cp.Client_Id AS clientId
+	  			cp.Client_Id AS clientId,
+				pb.Batch_Description AS batchDescription
 		FROM    CapsPay.Pa_Batch pb WITH (NOLOCK) 
 		        INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Project_Id = pb.Project_Id
 		                                            AND cp.Is_Deleted = 0
