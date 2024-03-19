@@ -41,7 +41,7 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<EmployeeCheckDto> employeeCheckList = rptSessionTemplate.selectList("employeeCheckSqlMap.getEmployeeCheckSqlMapList", parameters);
+		List<EmployeeCheckDto> employeeCheckList = sessionTemplate.selectList("employeeCheckSqlMap.getEmployeeCheckSqlMapList", parameters);
 		return employeeCheckList;
 	}
 	
