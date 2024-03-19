@@ -1,10 +1,19 @@
-
+USE Caps_Pay_Payroll_Prod;
+GO
 
 DROP TABLE IF EXISTS #Sick_Time_Data_details;
 DECLARE @P_Start_Date DATE = '07-01-2015',
         @P_End_Date DATE,
         @P_Eor_Employee_Id INT,
         @P_Client_Id INT = 7867;
+
+UPDATE sp
+SET sp.Is_Deleted = 1
+FROM CapsPay.Sick_Time_Data sp
+WHERE Client_Id = @P_Client_Id
+      AND sp.Is_Deleted = 0;
+
+
 SELECT DISTINCT
        cl.Client_Id,
        ps.Eor_Employee_Id,
@@ -84,7 +93,8 @@ WHERE ig.Is_Sent_To_Accounting = 1
           @P_Client_Id IS NULL
           OR ig.Client_Id = @P_Client_Id
       )
-      AND tcg.Work_Start_Date >= @P_Start_Date
+      AND ps.Pay_Date >= @P_Start_Date
+      AND ps.Pay_Date < '03-18-2024'
       --AND ps.Pay_Date <= @P_End_Date
       AND
       (
@@ -99,6 +109,48 @@ WHERE ig.Is_Sent_To_Accounting = 1
     WHERE std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
           AND std.Is_Deleted = 0
 );
+
+INSERT INTO CapsPay.Sick_Time_Data
+(
+    Client_Id,
+    Eor_Employee_Id,
+    Timecard_Gross_Id,
+    Work_Start_Date,
+    Work_End_Date,
+    Total_Worked_Hours,
+    Sick_Taken_Hours,
+    Is_Negative_Adjustment,
+    Days_Gap,
+    Day_Work_Start,
+    Is_Expired,
+    Pay_Date,
+    Pay_Year,
+    Last_Run_Date,
+    Is_Deleted,
+    Is_Processed,
+    Client_Sick_Time_Pool_Id,
+    Created_On
+)
+SELECT Client_Id,
+       Eor_Employee_Id,
+       Timecard_Gross_Id,
+       Work_Start_Date,
+       Work_End_Date,
+       Total_Worked_Hours,
+       Sick_Taken_Hours,
+       Is_Negative_Adjustment,
+       Days_Gap,
+       Day_Work_Start,
+       0 AS Is_Expired,
+       Pay_Date,
+       Pay_Year,
+       GETDATE() Last_Run_Date,
+       0 AS Is_deleted,
+       0 AS Is_Processed,
+       NULL AS Client_Sick_Time_Pool_Id,
+       GETDATE() Created_On
+FROM #Sick_Time_Data_details;
+
 DROP TABLE IF EXISTS #recalac_days_gap;
 SELECT std.Client_Id,
        std.Eor_Employee_Id,
@@ -139,10 +191,7 @@ FROM #Sick_Time_Data_details sp
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON sr.Rule_Id = sp.rule_id
            AND sr.Is_Deleted = 0
-WHERE sp.Days_Gap > COALESCE(
-                                IIF(csr.Is_Carry_On_Rehire = 1, csr.Rehired_Days, NULL),
-                                IIF(sr.Is_Carry_On_Rehire = 1, sr.Rehired_Days, 9999)
-                            )
+WHERE sp.Days_Gap > COALESCE(IIF(sr.Is_Carry_On_Rehire = 1, sr.Rehired_Days, 9999), NULL)
       AND sp.Is_Expired = 0
 GROUP BY sp.Client_Id,
          sp.Eor_Employee_Id,
@@ -151,52 +200,9 @@ GROUP BY sp.Client_Id,
 
 UPDATE sp
 SET sp.Is_Expired = 1
-FROM #Sick_Time_Data_details sp
+FROM CapsPay.Sick_Time_Data sp
     JOIN #tmprehiredgrossline rcg
         ON rcg.Client_Id = sp.Client_Id
            AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
            AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
-
-
-INSERT INTO CapsPay.Sick_Time_Data
-(
-    Client_Id,
-    Eor_Employee_Id,
-    Timecard_Gross_Id,
-    Work_Start_Date,
-    Work_End_Date,
-    Total_Worked_Hours,
-    Sick_Taken_Hours,
-    Is_Negative_Adjustment,
-    Days_Gap,
-    Day_Work_Start,
-    Is_Expired,
-    Pay_Date,
-    Pay_Year,
-    Last_Run_Date,
-    Is_Deleted,
-    Is_Processed,
-    Client_Sick_Time_Pool_Id,
-    Created_On
-)
-SELECT Client_Id,
-       Eor_Employee_Id,
-       Timecard_Gross_Id,
-       Work_Start_Date,
-       Work_End_Date,
-       Total_Worked_Hours,
-       Sick_Taken_Hours,
-       Is_Negative_Adjustment,
-       Days_Gap,
-       Day_Work_Start,
-       Is_Expired,
-       Pay_Date,
-       Pay_Year,
-       Last_Run_Date,
-       Is_deleted,
-       Is_Processed,
-       Client_Sick_Time_Pool_Id,
-       Created_On
-FROM #Sick_Time_Data_details
---WHERE Is_Expired = 0;
 
