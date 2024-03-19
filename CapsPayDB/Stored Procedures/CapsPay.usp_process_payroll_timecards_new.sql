@@ -1985,7 +1985,7 @@ BEGIN
                   OR prc.Contract_Id IS NOT NULL
               )
               AND (s.Timecard_Type_Id != 5)
-			  AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
+			 -- AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
 
 
 			        UPDATE tc
