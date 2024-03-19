@@ -1,19 +1,16 @@
-USE Caps_Pay_Payroll_Prod;
-GO
 
-DROP TABLE IF EXISTS #Sick_Time_Data_details;
+
 DECLARE @P_Start_Date DATE = '07-01-2015',
-        @P_End_Date DATE,
+        @P_End_Date DATE = '03-17-2024',
         @P_Eor_Employee_Id INT,
         @P_Client_Id INT = 7867;
 
-UPDATE sp
-SET sp.Is_Deleted = 1
-FROM CapsPay.Sick_Time_Data sp
-WHERE Client_Id = @P_Client_Id
-      AND sp.Is_Deleted = 0;
 
+UPDATE CapsPay.Sick_Time_Data
+SET Is_Expired = 0
+WHERE Client_Id = @P_Client_Id;
 
+DROP TABLE IF EXISTS #Sick_Time_Data_details;
 SELECT DISTINCT
        cl.Client_Id,
        ps.Eor_Employee_Id,
@@ -94,13 +91,7 @@ WHERE ig.Is_Sent_To_Accounting = 1
           OR ig.Client_Id = @P_Client_Id
       )
       AND ps.Pay_Date >= @P_Start_Date
-      AND ps.Pay_Date < '03-18-2024'
-      --AND ps.Pay_Date <= @P_End_Date
-      AND
-      (
-          @P_Eor_Employee_Id IS NULL
-          OR ps.Eor_Employee_Id = @P_Eor_Employee_Id
-      )
+      AND ps.Pay_Date < =@P_End_Date
       AND cl.Client_Sick_Time_Pool_Id IS NULL
       AND NOT EXISTS
 (
@@ -146,14 +137,14 @@ SELECT Client_Id,
        Pay_Year,
        GETDATE() Last_Run_Date,
        0 AS Is_deleted,
-       0 AS Is_Processed,
+       1 AS Is_Processed,
        NULL AS Client_Sick_Time_Pool_Id,
        GETDATE() Created_On
 FROM #Sick_Time_Data_details;
 
 DROP TABLE IF EXISTS #recalac_days_gap;
-SELECT std.Client_Id,
-       std.Eor_Employee_Id,
+SELECT st.Client_Id,
+       st.Eor_Employee_Id,
        ABS(DATEDIFF(
                        DAY,
                        st.Work_Start_Date,
@@ -167,42 +158,79 @@ SELECT std.Client_Id,
           ) AS Days_Gap,
        st.Timecard_Gross_Id
 INTO #recalac_days_gap
-FROM #Sick_Time_Data_details std
-    JOIN CapsPay.Sick_Time_Data st
-        ON st.Client_Id = std.Client_Id
-           AND st.Eor_Employee_Id = std.Eor_Employee_Id
-WHERE st.Days_Gap = 0
-      AND st.Is_Expired = 0
+FROM CapsPay.Sick_Time_Data st
+WHERE st.Client_Id = @P_Client_Id
 ORDER BY st.Timecard_Gross_Id DESC;
 
 UPDATE sp
-SET sp.Days_Gap = rdg.Days_Gap
+SET sp.Days_Gap = rdg.Days_Gap,
+    sp.Last_Run_Date = GETDATE()
 FROM CapsPay.Sick_Time_Data sp
     JOIN #recalac_days_gap rdg
         ON rdg.Timecard_Gross_Id = sp.Timecard_Gross_Id;
 
+
 DROP TABLE IF EXISTS #tmprehiredgrossline;
 SELECT sp.Client_Id,
        sp.Eor_Employee_Id,
-       sp.rule_id,
        MAX(sp.Timecard_Gross_Id) AS Timecard_Gross_Id
 INTO #tmprehiredgrossline
-FROM #Sick_Time_Data_details sp
+FROM CapsPay.Sick_Time_Data sp
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
-        ON sr.Rule_Id = sp.rule_id
+        ON 1 = 1
            AND sr.Is_Deleted = 0
 WHERE sp.Days_Gap > COALESCE(IIF(sr.Is_Carry_On_Rehire = 1, sr.Rehired_Days, 9999), NULL)
       AND sp.Is_Expired = 0
+      AND sr.Rule_Id = 47
+	  AND sp.Client_Id=@P_Client_Id
 GROUP BY sp.Client_Id,
-         sp.Eor_Employee_Id,
-         sp.rule_id;
+         sp.Eor_Employee_Id;
 
 
 UPDATE sp
-SET sp.Is_Expired = 1
+SET sp.Is_Expired = 1,
+    sp.Last_Run_Date = GETDATE()
 FROM CapsPay.Sick_Time_Data sp
     JOIN #tmprehiredgrossline rcg
         ON rcg.Client_Id = sp.Client_Id
            AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
            AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
+
+DROP TABLE IF EXISTS #tmp_Day_Work_Start;
+SELECT sp.Client_Id,
+       sp.Eor_Employee_Id,
+       MIN(sp.Work_Start_Date) AS Day_Work_Start
+INTO #tmp_Day_Work_Start
+FROM CapsPay.Sick_Time_Data sp
+WHERE sp.Is_Expired = 0
+      AND sp.Client_Id = @P_Client_Id
+GROUP BY sp.Client_Id,
+         sp.Eor_Employee_Id;
+
+
+UPDATE sp
+SET sp.Day_Work_Start = dayst.Day_Work_Start
+FROM CapsPay.Sick_Time_Data sp
+    JOIN #tmp_Day_Work_Start dayst
+        ON dayst.Client_Id = sp.Client_Id
+           AND dayst.Eor_Employee_Id = sp.Eor_Employee_Id;
+
+UPDATE CapsPay.Sick_Time_Data
+SET Is_Processed = 1,
+    Last_Run_Date = GETDATE()
+WHERE Client_Id = @P_Client_Id
+      AND Is_Processed = 0;
+
+
+UPDATE sp
+SET sp.Last_Run_Date = CONVERT(DATE, sp.Created_On)
+FROM CapsPay.Sick_Time_Data sp
+WHERE Last_Run_Date IS NULL;
+
+
+
+
+
+
+
 
