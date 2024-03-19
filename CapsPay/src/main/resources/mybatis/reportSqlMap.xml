@@ -167,36 +167,52 @@
     </select>-->
     
     <select id="getCheckStubReportId" parameterType="java.lang.Long" resultType="java.lang.Integer">
-		;WITH
-		    reportGroupId
-			AS
-		    (
-		    	Select
-					COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id) AS Report_Group_Id
-				FROM CapsPay.Ps_Pay_Sheet ps
-					JOIN CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
-						ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
-					JOIN CapsPay.Pa_Batch pb WITH(NOLOCK)
-						ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0
-					JOIN CapsPay.Cl_Project proj WITH(NOLOCK)
-						ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
-					JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-						ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
-				WHERE ps.Is_Deleted = 0
-		  			AND ps.Check_Number = #{checkNumber}
+		IF EXISTS
+			(
+		   		SELECT 1
+				FROM CapsPay.Ps_Pay_Sheet WITH (NOLOCK)
+				WHERE Check_Number = #{checkNumber}
+				AND ISNULL(Report_Id, 0) != 0
+				AND Is_Deleted = 0
 			)
+			BEGIN
+				SELECT DISTINCT Report_Id
+				FROM CapsPay.Ps_Pay_Sheet WITH (NOLOCK)
+				WHERE Check_Number = #{checkNumber}
+				AND Is_Deleted = 0
+				ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
+			END;
 
-		SELECT
-		    rpt.Report_Id
-		FROM reportGroupId
-			INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK)
-				ON reportGroupId.Report_Group_Id = rpd.Report_Group_Id AND rpd.is_deleted=0
-			INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK)
-				ON rpt.Report_Id = rpd.Report_Id AND rpt.Is_Deleted = 0
-		WHERE rpt.Is_Check = 1
-		ORDER BY 1
-		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
-		OPTION (RECOMPILE)
+			ELSE
+
+			BEGIN
+   				;WITH
+					  reportGroupId AS
+						  (
+								SELECT COALESCE(ps.Report_Group_Id, pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id) AS Report_Group_Id
+								FROM CapsPay.Ps_Pay_Sheet ps
+								JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+								    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+					  			JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+					  			    ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0
+					 			JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+					 			    ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
+					  			JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+					  			    ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
+	 							WHERE ps.Is_Deleted = 0
+	 							AND ps.Check_Number = #{checkNumber}
+					 	 )
+
+				SELECT rpt.Report_Id
+				FROM reportGroupId
+				INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK)
+					ON reportGroupId.Report_Group_Id = rpd.Report_Group_Id AND rpd.Is_Deleted = 0
+				INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK)
+		    		ON rpt.Report_Id = rpd.Report_Id AND rpt.Is_Deleted = 0
+				WHERE rpt.Is_Check = 1
+				ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+				OPTION(RECOMPILE);
+			END;
     </select>
     
     <select id="getBatchEntryAuditReportName" parameterType="java.lang.Integer" resultType="java.lang.String">
