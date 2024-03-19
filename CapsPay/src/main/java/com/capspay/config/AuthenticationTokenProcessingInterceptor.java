@@ -1,5 +1,24 @@
 package com.capspay.config;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.security.UserDto;
+import com.capspay.service.security.UserService;
+import com.capspay.service.security.impl.URLDetails;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Base64Util;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.text.ParseException;
@@ -10,26 +29,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
-import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.PropertySource;
-import org.springframework.core.env.Environment;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-
-import com.capspay.dto.security.UserDto;
-import com.capspay.service.security.UserService;
-import com.capspay.service.security.impl.URLDetails;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.Base64Util;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
 	private static final Logger logger = LoggerFactory.getLogger(AuthenticationTokenProcessingInterceptor.class);
@@ -38,6 +37,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	private CommonDao commonDao;
 
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
@@ -218,6 +220,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					} catch (Exception e) {
 						e.printStackTrace();
 						logger.info("From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage());
+						commonDao.saveAPILog("getAuthorizationStatus", "updating redis by using sceurable","From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage(),userDto.getUserId());
 					}
 					
 				});
@@ -230,9 +233,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
 			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
+			commonDao.saveAPILog("getAuthorizationStatus", "Checking Access from Redis",e.getMessage()+"|"+e.getLocalizedMessage(),userDto.getUserId());
 		}
 		if(status == null) {
 			logger.info("Auth user status - "+status+"|"+userDto.getUserId());
+			commonDao.saveAPILog("getAuthorizationStatus", "status is null","Auth user status - "+status+"|"+userDto.getUserId(),userDto.getUserId());
 			return false;
 		}
 		return status;
