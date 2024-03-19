@@ -359,13 +359,14 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 		SELECT
 			aed.Expense_Definition_Id AS reimbursementId,
 			aed.Expense_Description AS reimbursementDescription,
+			aed.Expense_Name AS reimbursementName,
 			aed.Is_Taxable AS isTaxable
 		FROM CapsPay.As_Expense_Definition aed WITH (NOLOCK)
         INNER JOIN CapsPay.Pr_Pay_Type ppt WITH ( NOLOCK ) ON ppt.pay_type = aed.am_pay_code AND ppt.Is_Deleted=0
 		WHERE aed.is_deleted = 0
 		  AND
 			(
-				aed.Expense_Description LIKE '%' + #{searchString} + '%'
+		   		aed.Expense_Name LIKE '%' + #{searchString} + '%'
 		   		OR #{searchString} IS NULL
 			)
 		  AND aed.is_active = 1
