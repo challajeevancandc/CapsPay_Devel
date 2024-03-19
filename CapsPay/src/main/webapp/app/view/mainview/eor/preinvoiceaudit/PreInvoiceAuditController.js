@@ -683,10 +683,7 @@ onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
         var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;        
-        var result = me.getInvoicedataByParams();
-        if(result == 0){
-	       return;
-        }
+        me.getInvoicedataByParams();
         var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
 		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
@@ -1390,10 +1387,7 @@ onSaveAutoClick : function() {
 		var me = this;
 		var msg=[];
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		var result = me.getInvoicedataByParams();
-        if(result == 0){
-	       return;
-        }
+		me.getInvoicedataByParams();
 		if (selectedRecord.invoiceGroupId != null) {
 			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED'
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('QUEUE')
@@ -1940,6 +1934,7 @@ onSaveAutoClick : function() {
 					var isNetCalcError = data[j].isNetCalcError;
 					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
 					var errors = data[j].errors;
+					var warnings = data[j].warnings;
 					var batchId = data[j].batchId;
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
@@ -1951,10 +1946,11 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('isNetCalcError', isNetCalcError);
 						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 						store.getAt(index).set('errors', errors);
+						store.getAt(index).set('warnings', warnings);
 						store.getAt(index).commit();						
 					}
 					
-	        	if(errors > 0){       	
+	        	if(warnings > 0){
 
 		           if(isInvoiceTotalMismatch == 1){
 			          message.push("Batch "+batchId+" has Invoice Total Mismatch error and cannot be finalized.");
@@ -1976,8 +1972,7 @@ onSaveAutoClick : function() {
 	         			invoiceGroupList.splice(index, 1);
 	         		}         		
 	         	}
-	         	Ext.Msg.alert('Error',  conslodatedMsg);
-				return 0;
+	         	Ext.Msg.alert('Warning',  conslodatedMsg);
 	         }
 		
 	}
