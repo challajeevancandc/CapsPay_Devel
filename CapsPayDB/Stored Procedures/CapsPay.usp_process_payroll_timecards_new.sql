@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-ALTER PROCEDURE CapsPay.usp_process_payroll_timecards_new
+CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -1985,7 +1985,7 @@ BEGIN
                   OR prc.Contract_Id IS NOT NULL
               )
               AND (s.Timecard_Type_Id != 5)
-			 -- AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
+			  AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
 
 
 			        UPDATE tc
