@@ -198,5 +198,5 @@ SELECT Client_Id,
        Client_Sick_Time_Pool_Id,
        Created_On
 FROM #Sick_Time_Data_details
-WHERE Is_Expired = 0;
+--WHERE Is_Expired = 0;
 
