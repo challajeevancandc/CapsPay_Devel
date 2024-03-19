@@ -52,4 +52,8 @@ public interface BatchService {
 	public String getBatchStatusByBatchId(Long batchId);
 
 	public String updateBatchValidation(Long batchId);
+
+    List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId);
+
+	BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto);
 }

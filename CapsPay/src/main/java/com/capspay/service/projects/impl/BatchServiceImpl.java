@@ -14,6 +14,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.model.security.User;
+import com.capspay.service.projects.BatchGrossDefaultDetailDto;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
@@ -768,5 +769,29 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			return ApplicationConstants.BatchING_Not_Exist;
 		}
 		return "";
+	}
+
+	@Override
+	public List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Save/Update Batch", "BatchServiceImpl -> getBatchGrossDefaultList "+batchId ,null);
+		List<Map<String, Object>> details = new ArrayList<>();
+		try {
+			List<BatchGrossDefaultDetailDto> batchGrossDefaultList = batchDao.getBatchGrossDefaultList(batchId);
+			return batchGrossDefaultList;
+		} catch(Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto) {
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "saveOrUpdateBatchGrossHeader", "BatchServiceImpl -> saveOrUpdateBatchGrossHeader "+"","");
+
+		batchDto = batchDao.saveOrUpdateBatchGrossHeader(batchDto);
+		return batchDto;
 	}
 }

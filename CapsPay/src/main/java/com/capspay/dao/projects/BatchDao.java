@@ -13,6 +13,7 @@ import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.service.projects.BatchGrossDefaultDetailDto;
 
 public interface BatchDao {
 	
@@ -112,4 +113,8 @@ public interface BatchDao {
 	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
+
+	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId);
+
+	BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto);
 }

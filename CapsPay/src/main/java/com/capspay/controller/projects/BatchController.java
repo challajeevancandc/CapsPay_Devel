@@ -58,6 +58,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.service.projects.BatchGrossDefaultDetailDto;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -357,5 +358,17 @@ public class BatchController extends ErrorHandlingController {
 	public @ResponseBody
 	String getBatchStatusByBatchId(Long batchId) throws Exception {
 		return batchService.getBatchStatusByBatchId(batchId);
+	}
+
+	@RequestMapping(value = "/batchController/getBatchGrossDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) throws Exception {
+		return batchService.getBatchGrossDefaultList(batchId);
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchGrossHeader", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	BatchDto saveOrUpdateBatchGrossHeader(@RequestBody BatchDto batchDto) throws Exception {
+		return batchService.saveOrUpdateBatchGrossHeader(batchDto);
 	}
 }

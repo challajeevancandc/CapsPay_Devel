@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.service.projects.BatchGrossDefaultDetailDto;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -511,5 +512,17 @@ public class BatchDaoImpl implements BatchDao {
 		List<Map<String, Object>> details = new ArrayList<>();
 		details = sessionTemplate.selectList("batchSqlMap.updateBatchValidation", batchId);
 		return details;
+	}
+
+	@Override
+	public List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) {
+		List<BatchGrossDefaultDetailDto> batchGrossDefaultDetailsDto = new ArrayList<BatchGrossDefaultDetailDto>();
+		batchGrossDefaultDetailsDto = sessionTemplate.selectList("batchSqlMap.getBatchGrossDefaultList", batchId);
+		return batchGrossDefaultDetailsDto;
+	}
+
+	@Override
+	public BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto) {
+		return null;
 	}
 }
