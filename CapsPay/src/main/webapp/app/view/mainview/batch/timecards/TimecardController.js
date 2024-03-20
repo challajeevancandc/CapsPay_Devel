@@ -4107,10 +4107,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		var paramsObject = {
 			batchId : batchId
 		};
-		Ext.Ajax.setTimeout(60000);
+		Ext.Ajax.setTimeout(6000);
 		Ext.Ajax.request({
 			url: 'timecardController/isFileUploaded',
-			timeout: 1000,
 			method: 'POST',
 			params: paramsObject,
 			success: function(response) {
