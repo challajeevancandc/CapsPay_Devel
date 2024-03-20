@@ -105,8 +105,9 @@ BEGIN
                                     FORMAT(MAX(tcg.Work_End_Date), 'MM/dd/yyyy')
                                 )
                    FROM CapsPay.Tc_Timecard_Gross tcg
+				   JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted=0
                    WHERE tcg.Is_Deleted = 0
-                         AND tcg.Timecard_Header_Id = keys.Timecard_Header_Id
+                         AND tch.Batch_Id = keys.batchid
                ) AS workStartDate,
                IIF(num.count_Client_Id = 1, gLExpirationDates, '') AS gLExpirationDates,
                IIF(num.count_Client_Id = 1, autoExpirationDates, '') AS autoExpirationDates,
