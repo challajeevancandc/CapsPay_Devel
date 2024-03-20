@@ -9,8 +9,18 @@
 --select * from CapsPay.Eo_Eor_Employee where Eor_Employee_Id = 563299
 --select * from CapsPay.Eo_Eor_Employee_Master where Eor_Employee_Master_Id = 1683390
 --select top 100 * from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 and Is_Current_State_W4 = 1
---select distinct Internal_Param_Name from CapsPay.Eo_Eor_Employee_W4_State
---select top 100 * from CapsPay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'SPOUSEBLINDNESS'
+--select distinct Internal_Param_Name from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 
+--select top 100 * from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 and Internal_Param_Name = 'SPOUSEWORKS'
+--SELECT distinct [state], [Value] FROM Capspay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'FILINGSTATUS' and Is_Deleted = 0
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where marital_status = ''
+--select C.SSN, b.Eor_Employee_Id, a.* 
+--from CapsPay.Eo_Eor_Employee_W4_State A 
+--inner join CapsPay.Eo_Eor_Employee B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.Is_Deleted = 0
+--inner join CapsPay.Eo_Eor_Employee_Master C on C.Eor_Employee_Master_Id = B.Eor_Employee_Master_Id and C.Is_Deleted = 0
+--where A.Is_Deleted = 0 
+----and Eor_Employee_Id= 563299 
+--and C.ssn in ('173133971') --'620072674', '622287504')
+--order by C.SSN, b.Eor_Employee_Id, a.state
 
 CREATE OR ALTER VIEW [CapsPay].[vw_data_migration_employee_state_w4]
 AS
@@ -24,23 +34,26 @@ WITH CTE AS (
 		'Y' as form_on_file,
 		CASE 
 			WHEN B1.[State] = 'AL' AND B1.FILINGSTATUS = 'MS' THEN 'F'
-			WHEN B1.[State] IN ('DC', 'NJ', 'VT') AND B1.FILINGSTATUS = 'MS' THEN 'M'
+			--WHEN B1.[State] IN ('NJ', 'VT') AND B1.FILINGSTATUS = 'MS' THEN 'M'
+			--WHEN B1.[State] IN ('DC') AND B1.FILINGSTATUS IN ('MS', 'MJ', 'MDS') THEN 'M'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS IN ('A', 'E') THEN 'S' 
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'B' THEN 'F'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'C' THEN 'J'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'D' THEN 'H'
-			WHEN B1.FILINGSTATUS = 'MH' THEN 'M' 
+			WHEN B1.FILINGSTATUS IN ('MH', 'MS', 'MJ', 'MDS') THEN 'M' 
+			WHEN ISNULL(B1.FILINGSTATUS, '') = '' THEN 'S'
 			ELSE B1.FILINGSTATUS
 		END as marital_status,
+		--B1.FILINGSTATUS as FILINGSTATUS,
 		NULL as filing_status,
-		NULL as spouse_works,
+		B1.SPOUSEWORKS as spouse_works,
 		B1.TOTALALLOWANCES as exemptions,
 		CASE WHEN B1.WITHHOLDINGCODE = 'NO_FORM' THEN 'Z' ELSE B1.WITHHOLDINGCODE END as ct_withhold_code,
 		B1.EXEMPT as is_exempt,
 		B1.ADDITIONALWITHHOLDING as added_amount,
 		NULL as added_percent,
 		NULL as remarks,  
-		B1.effective_date,
+		GETDATE() as effective_date, --B1.effective_date,
 		NULL as expiration_date,
 		'CAPS' as external_source,
 		NULL as special_options,
@@ -65,11 +78,11 @@ WITH CTE AS (
 		GETDATE() as created_ts,
 		NULL as updated_by,
 		NULL as updated_ts,
-		ROW_NUMBER() OVER (PARTITION BY B1.SSN ORDER BY B1.[State], B1.Effective_Date desc) as Seq
+		ROW_NUMBER() OVER (PARTITION BY B1.SSN ORDER BY B1.[state], B1.effective_date desc) as Seq
 	FROM (SELECT
 				B.ssn,
 				C.[State],
-				CONVERT(DATE, C.effective_date) as effective_date,
+				C.effective_date,
 				MAX(CASE WHEN C.Internal_Param_Name = 'FILINGSTATUS' THEN C.Value END) as 'FILINGSTATUS',
 				MAX(CASE WHEN C.Internal_Param_Name = 'EXEMPT' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'EXEMPT',
 				MAX(CASE WHEN (C.State <> 'GA' AND C.Internal_Param_Name = 'ADDITIONALALLOWANCES') OR C.Internal_Param_Name IN ('PERSONALEXEMPTION', 'PERSONALEXEMPTIONS', 'DEPENDENTEXEMPTIONS', 'TOTALALLOWANCESNYC') THEN ISNULL(C.Value, 0) END) as 'ADDITIONALALLOWANCES',
@@ -81,6 +94,7 @@ WITH CTE AS (
 				MAX(CASE WHEN C.Internal_Param_Name = 'PERCENTSTATE' THEN ISNULL(C.Value, 0.00) END) as 'PERCENTSTATE',
 				MAX(CASE WHEN C.Internal_Param_Name = 'PERSONALBLINDNESS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'PERSONALBLINDNESS',
 				MAX(CASE WHEN C.Internal_Param_Name = 'SPOUSEBLINDNESS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'SPOUSEBLINDNESS',
+				MAX(CASE WHEN C.Internal_Param_Name = 'SPOUSEWORKS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'SPOUSEWORKS',
 				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-NYC' THEN ISNULL(C.Value, 0) END) as 'ADDITIONALWHNYC',
 				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-YONKERS' THEN ISNULL(C.Value, 0) END) as 'ADDITIONALWHYONKERS'
 			FROM CapsPay.Eo_Eor_Employee_W4_State C WITH (NOLOCK)  
