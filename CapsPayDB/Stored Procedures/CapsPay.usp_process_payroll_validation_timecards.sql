@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -12,9 +12,9 @@ AS
 ---CapsPay.usp_process_payroll_validation_timecards 83542,1478113,null  
 
 
---DECLARE @P_Payroll_Input_Id BIGINT = 16635,
---        @P_Batch_Id BIGINT = 1615946,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 299052,
+--@P_Batch_Id BIGINT = 1615946,
+--@P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1742,210 +1742,312 @@ BEGIN
               AND tc.workZone != 'SHOOT';
     END;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk1Name, ' ', 'is required')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk1value, 0) = 0
-          AND tk.tk1value = 1;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk2value, 0) = 0
-          AND tk.tk2value = 1;
+    WHERE ISNULL(tc.tk2value, '') != ''
+          AND ISNUMERIC(tc.tk2value) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk3value, 0) = 0
-          AND tk.tk3value = 1;
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'is required')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk4value, 0) = 0
-          AND tk.tk4value = 1;
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'is required')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk5value, 0) = 0
-          AND tk.tk5value = 1;
+    WHERE ISNULL(tc.tk3value, '') != ''
+          AND ISNUMERIC(tc.tk3value) = 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk6value, 0) = 0
-          AND tk.tk6value = 1;
+    WHERE ISNULL(tc.tk4value, '') != ''
+          AND ISNUMERIC(tc.tk4value) = 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk7value, 0) = 0
-          AND tk.tk7value = 1;
+    WHERE ISNULL(tc.tk5value, '') != ''
+          AND ISNUMERIC(tc.tk5value) = 0;
 
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk8value, 0) = 0
-          AND tk.tk8value = 1;
+    WHERE ISNULL(tc.tk6value, '') != ''
+          AND ISNUMERIC(tc.tk6value) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'is required')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk9value, 0) = 0
-          AND tk.tk9value = 1;
-
-
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'is required')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk10value, 0) = 0
-          AND tk.tk10value = 1;
-
-    ------------------------------------------ Tracking key not allowed-----------  
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk1Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk1value, 0) != 0
-          AND tk.tk1allow = 0;
+    WHERE ISNULL(tc.tk7value, '') != ''
+          AND ISNUMERIC(tc.tk7value) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'is not allowed')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk2value, 0) != 0
-          AND tk.tk2allow = 0;
+    WHERE ISNULL(tc.tk8value, '') != ''
+          AND ISNUMERIC(tc.tk8value) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'is not allowed')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk3value, 0) != 0
-          AND tk.tk3allow = 0;
+    WHERE ISNULL(tc.tk9value, '') != ''
+          AND ISNUMERIC(tc.tk9value) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
         tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'is not allowed')
+        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'must be numeric')
     FROM #timecardday tc
         INNER JOIN #tracking_keys tk
             ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk4value, 0) != 0
-          AND tk.tk4allow = 0;
+    WHERE ISNULL(tc.tk10value, '') != ''
+          AND ISNUMERIC(tc.tk10value) = 0;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk5value, 0) != 0
-          AND tk.tk5allow = 0;
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM #timecardday
+        WHERE timecardDayMsgs LIKE '%must be numeric%'
+    )
+    BEGIN
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk1Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk1value, '') = ''
+              AND tk.tk1value = 1;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk6value, 0) != 0
-          AND tk.tk6allow = 0;
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk2value, 0) = 0
+              AND tk.tk2value = 1;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk7value, 0) != 0
-          AND tk.tk7allow = 0;
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk3value, 0) = 0
+              AND tk.tk3value = 1;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk8value, 0) != 0
-          AND tk.tk8allow = 0;
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk4value, 0) = 0
+              AND tk.tk4value = 1;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk9value, 0) != 0
-          AND tk.tk9allow = 0;
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk5value, 0) = 0
+              AND tk.tk5value = 1;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.daysourceTable = 'Timecard Day',
-        timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'is not allowed')
-    FROM #timecardday tc
-        INNER JOIN #tracking_keys tk
-            ON tc.projectId = tk.projectId
-    WHERE ISNULL(tc.tk10value, 0) != 0
-          AND tk.tk10allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk6value, 0) = 0
+              AND tk.tk6value = 1;
+
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk7value, 0) = 0
+              AND tk.tk7value = 1;
+
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk8value, 0) = 0
+              AND tk.tk8value = 1;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk9value, 0) = 0
+              AND tk.tk9value = 1;
+
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'is required')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk10value, 0) = 0
+              AND tk.tk10value = 1;
+
+        ------------------------------------------ Tracking key not allowed-----------  
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk1Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk1value, '') != ''
+              AND tk.tk1allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk2Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk2value, 0) != 0
+              AND tk.tk2allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk3Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk3value, 0) != 0
+              AND tk.tk3allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk4Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk4value, 0) != 0
+              AND tk.tk4allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk5Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk5value, 0) != 0
+              AND tk.tk5allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk6Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk6value, 0) != 0
+              AND tk.tk6allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk7Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk7value, 0) != 0
+              AND tk.tk7allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk8Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk8value, 0) != 0
+              AND tk.tk8allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk9Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk9value, 0) != 0
+              AND tk.tk9allow = 0;
+
+        UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', tk.tk10Name, ' ', 'is not allowed')
+        FROM #timecardday tc
+            INNER JOIN #tracking_keys tk
+                ON tc.projectId = tk.projectId
+        WHERE ISNULL(tc.tk10value, 0) != 0
+              AND tk.tk10allow = 0;
+    END;
 
     --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------  
 
