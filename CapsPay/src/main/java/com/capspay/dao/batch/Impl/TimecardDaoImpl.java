@@ -476,6 +476,11 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetails", batchId);
 	}
+
+	@Override
+	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetailsForClientAdmin", batchId);
+	}
 	
 	@Override
 	public List<ApproveBatchDto> getBatchErrors(Long batchId) {

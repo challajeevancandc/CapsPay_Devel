@@ -128,4 +128,5 @@ public interface TimecardDao {
 	Integer isFileUploaded(Long batchId);
 
 	void saveTimecardHeader(TimecardHeader timecardHeader);
+	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId);
 }
