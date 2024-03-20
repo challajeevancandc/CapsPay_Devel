@@ -414,8 +414,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					}
 					projectEmployeeOccupation.setUpdateDatetime(new Date());
 					projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
-					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
-					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
 					projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
 					projectEmployeeOccupation.setDeleted(0);
 					
