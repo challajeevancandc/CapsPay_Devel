@@ -96,8 +96,8 @@ ECAD DATE NULL,
 [Payroll_Input_Id] BIGINT NULL,
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
-[Is_Exclude_Weekends] BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-[Is_Combine_To_One_Line]BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
+[Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
+[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

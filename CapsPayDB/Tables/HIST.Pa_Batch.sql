@@ -114,8 +114,8 @@ CREATE TABLE HIST.Pa_Batch
     [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE())),
 	[Report_Group_Id] [smallint] NULL,
     [Work_End_Date] [DATE] NULL,
-    [Is_Exclude_Weekends] BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-    [Is_Combine_To_One_Line]BIT  NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
+    [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
+    [Is_Combine_To_One_Line]BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
 ) ON [PRIMARY];
 GO
 
