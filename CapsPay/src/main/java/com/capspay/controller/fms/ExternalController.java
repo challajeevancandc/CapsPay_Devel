@@ -5748,7 +5748,7 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             timecardResponse = new HashMap<String, Object>();
             timecardResponse.put("isSuccess", 0);
-            timecardResponse.put("message", "Timecard calculation failed because " + e.getMessage());
+            timecardResponse.put("message", "Timecard calculation failed because " + (e.getMessage().toLowerCase().contains("exception") ? "of Internal Server Error" : e.getMessage()));
             timecardResponses.add(timecardResponse);
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
