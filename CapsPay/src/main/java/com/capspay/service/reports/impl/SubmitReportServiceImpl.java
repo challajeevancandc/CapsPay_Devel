@@ -2179,6 +2179,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												parameters.put("pShowReissueDetail", "true");
 												parameters.put("pShowAdjustment", "true");
 											}
+											if(invoiceGroupReport.getReportName().equalsIgnoreCase("Monthly union report")) {
+												parameters.put("pShowAdjustment", "true");
+											}
 											
 											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
 										}
