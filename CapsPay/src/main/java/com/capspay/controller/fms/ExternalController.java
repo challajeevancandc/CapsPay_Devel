@@ -5585,7 +5585,11 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
-
+                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && timecardHeaderDto.getIsExemptWageError() == 1) {
+                        String exemptWageMessage = "THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS." + "\n" +
+                                "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
+                        htgWarningMessageList.add(exemptWageMessage);
+                    }
                     /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
                             htgWarningMessageList.add(fringeError.getComputeMessage());
