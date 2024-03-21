@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="288"/>
+	<property name="ireport.x" value="69"/>
+	<property name="ireport.y" value="240"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -488,7 +488,7 @@ $F{remit_Country} + "<br>" +
 				<elementGroup/>
 				<elementGroup/>
 				<line>
-					<reportElement uuid="223338f3-e6aa-4937-aaf9-61a66babf3ea" key="line-21" stretchType="RelativeToTallestObject" x="53" y="0" width="503" height="1" forecolor="#999999"/>
+					<reportElement uuid="223338f3-e6aa-4937-aaf9-61a66babf3ea" key="line-21" x="53" y="0" width="503" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineStyle="Solid"/>
 					</graphicElement>
@@ -614,7 +614,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Coordinator:]]></text>
 				</staticText>
 			</band>
-			<band height="28">
+			<band height="26">
 				<printWhenExpression><![CDATA[$F{comment}.compareTo(new String("")) != 0;]]></printWhenExpression>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="540c7a39-e672-4c6b-ae2e-571e98c82478" stretchType="RelativeToTallestObject" x="53" y="15" width="486" height="11" isRemoveLineWhenBlank="true"/>
@@ -647,7 +647,7 @@ $F{remit_Country} + "<br>" +
 			</band>
 			<band height="68">
 				<line>
-					<reportElement uuid="a27084e9-1ec0-4552-b186-8a4832556506" key="line-21" x="53" y="3" width="484" height="1" forecolor="#999999"/>
+					<reportElement uuid="a27084e9-1ec0-4552-b186-8a4832556506" key="line-21" x="53" y="3" width="503" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.5" lineStyle="Solid"/>
 					</graphicElement>
@@ -674,7 +674,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Holiday:]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="912b14c6-71ea-47a6-8047-34063129cf29" key="line-21" x="51" y="60" width="486" height="1" forecolor="#999999"/>
+					<reportElement uuid="912b14c6-71ea-47a6-8047-34063129cf29" key="line-21" x="51" y="60" width="503" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.5" lineStyle="Solid"/>
 					</graphicElement>
@@ -800,7 +800,7 @@ $F{remit_Country} + "<br>" +
 			</band>
 			<band height="32">
 				<line>
-					<reportElement uuid="1a5bd133-ca6c-45df-946c-74e8d878fc3c" key="line-21" x="53" y="1" width="486" height="1" forecolor="#999999"/>
+					<reportElement uuid="1a5bd133-ca6c-45df-946c-74e8d878fc3c" key="line-21" x="53" y="1" width="503" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineStyle="Solid"/>
 					</graphicElement>
