@@ -78,6 +78,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			iconCls : 'refresh-icon',
 			handler : 'onRefreshBtnClick',
 			reference : 'refreshBtn'
+		},{
+			text : 'Batches Default',
+			handler : 'onBatchesDefaultBtnClick',
+			reference : 'batchesDefaultBtn'
 		}, {
 			xtype : 'tbseparator',
 			reference : 'refreshBtnSep'

@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
 	isChangeSubmit : 1,
 	isChangeArrival : 1,
+	addCount : 0,
 	
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -1514,5 +1515,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadToFMSSearch');
 		var ctlr = uploadSearchWindow.getController();
 		ctlr.tbUploadToFMSBtn = btn;	
+	},
+	onBatchesDefaultBtnClick: function(btn){
+		var me = this;
+		var batchDefaultWindow = Ext.create('CapsPay.view.mainview.project.batches.BatchDefaults');
+		batchDefaultWindow.show();
+	},
+	onAddPayType : function(btn){
+		var me = this;
+		//me.lookupReference('paytype6').show();
+		switch (me.addCount){
+			case 1:me.lookupReference('paytype7').show();me.addCount++;break;
+			case 2:me.lookupReference('paytype8').show();me.addCount++;break;
+			case 3:me.lookupReference('paytype9').show();me.addCount++;break;
+			default: me.lookupReference('paytype6').show();me.addCount++;break;
+		}
 	}
 });
