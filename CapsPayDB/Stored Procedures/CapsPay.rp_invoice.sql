@@ -815,7 +815,7 @@ AS
                  billTo_Addr_Zip,
                  billTo_Addr_Country,
                  billTo_contact,
-                 Proj_Name,
+                 LTRIM(RTRIM(REPLACE(Proj_Name,CHAR(9),CHAR(32)))) as Proj_Name,
                  job_number,
                  batches,
                  idinvoice_group,
