@@ -596,6 +596,6 @@
 	</select>
 
 	<update id="calculateNonDiscretionaryGross" parameterType = "java.lang.Long">
-		EXEC CapsPay.usp_htg_calc_Nondiscretionary_gross #{timecardHeaderId},#{updateUser};
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross #{timecardHeaderId},#{updateUser};
 	</update>
 </mapper>
