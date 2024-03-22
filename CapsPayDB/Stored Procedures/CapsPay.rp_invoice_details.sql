@@ -45,8 +45,7 @@ AS
            rate_type          VARCHAR(50),
            is_single_pct_rate SMALLINT,
            amount             DECIMAL(18, 2),
-           effective_rate     DECIMAL(18, 4),
-		   wcBased_On_Hours   bit
+           effective_rate     DECIMAL(18, 4)
         );
 
       CREATE INDEX Ix_tmptx_idinvoice
@@ -56,27 +55,6 @@ AS
       -- Salary Advance
       --
       INSERT INTO #tmptx
-	  ( idinvoice			  ,--BIGINT,
-		   idinvoicegroup	  ,--BIGINT,
-           category_name      ,--VARCHAR(60),
-           category           ,--SMALLINT,
-           category_order     ,--SMALLINT,
-           fee_type           ,--VARCHAR(20),
-           item_description   ,--VARCHAR(100),
-           state              ,--VARCHAR(20),
-           union_id           ,--VARCHAR(20),
-           union_name         ,--VARCHAR(50),
-           contract_type      ,--VARCHAR(50),
-           contract_name      ,--VARCHAR(128),
-           sort_order         ,--BIGINT,
-           pen_gross          ,--DECIMAL(18, 2),
-           billed_on          ,--DECIMAL(18, 2),
-           actual_rate        ,--DECIMAL(18, 4),
-           rate_type          ,--VARCHAR(50),
-           is_single_pct_rate ,--SMALLINT,
-           amount             ,--DECIMAL(18, 2),
-           effective_rate    --DECIMAL(18, 4),
-	  )
       SELECT     batch.invoice_id,
 				 sheet.Invoice_Group_Id,
                  'Miscellaneous & Advances' AS category_name,
@@ -522,8 +500,7 @@ AS
                    billed_on,
                    actual_rate,
                    rate_type,
-                   amount,
-				   wcBased_On_Hours)
+                   amount)
       SELECT     batch.invoice_id,
 				 sheet.Invoice_Group_Id,
                  'Workers Compensation' AS category_name,
@@ -535,8 +512,7 @@ AS
                  SUM(isnull(comp.amount_billed_on, 0)) AS billed_on,
                  MAX(wcState.rate) AS actual_rate,
                  comp.calc_by AS rate_type,
-                 SUM(isnull(comp.amount, 0)) AS amount,
-				 wcState.Is_Based_On_Hours
+                 SUM(isnull(comp.amount, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
@@ -562,60 +538,9 @@ AS
 		sheet.Invoice_Group_Id,
         concat(iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'), ' ', CONCAT(ISNULL(wcState.sub_wc_code,''),'-',ISNULL(wctype.description, ''))),
         isnull(comp.work_state, ''),
-        comp.calc_by,
-		wcState.Is_Based_On_Hours;
+        comp.calc_by
 
-			UPDATE #tmptx
-		SET #tmptx.amount=ZZ.pay_amount*actual_rate
-	 FROM #tmptx
-		 JOIN 
-		(SELECT SUM(pay_amount) AS pay_amount, a.Invoice_Id
-                  FROM   (
-				  SELECT     SUM(tcG.G_Hours) AS pay_amount,
-				  batch.Invoice_Id
-                          FROM      CapsPay.Pa_Batch batch
-						  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id
-																AND TCH.Is_Deleted=0
-						  INNER JOIN CapsPay.vw_tc_timecard_gross tcG ON tcG.Timecard_Header_Id = tch.Timecard_Header_Id
-																		AND tcg.Is_Deleted=0
-                          INNER JOIN Capspay.Pr_Pay_Type payType ON tcG.pay_type_id = payType.pay_type_id
-																AND payType.Is_Deleted=0
-                          WHERE     batch.Invoice_Id=@P_Invoice_Id
-                                     AND tcG.is_deleted = 0
-									 AND payType.is_worked_hours=1 AND tcG.Work_State='WA'
-									 GROUP BY batch.Invoice_Id
-                          UNION ALL
-                          SELECT SUM(tce.Expense_Quantity) AS pay_amount,
-						  batch.Invoice_Id
-                          FROM   CapsPay.Pa_Batch batch
-						  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id
-																AND TCH.Is_Deleted=0
-						  INNER JOIN CapsPay.vw_tc_expense tce ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
-															AND tce.Is_Deleted=0
-                          INNER JOIN Capspay.Pr_Pay_Type payType ON tce.pay_type_id = payType.pay_type_id
-																AND payType.Is_Deleted=0
-                          WHERE  batch.Invoice_Id=@P_Invoice_Id
-								 AND batch.is_deleted = 0
-								 AND payType.is_worked_hours=1 AND tce.Work_State='WA'
-								 GROUP BY batch.Invoice_Id
-                          UNION ALL
-                          SELECT SUM(Other_Pay_Quantity) AS pay_amount,
-						  batch.Invoice_Id
-                          FROM   CapsPay.Pa_Batch batch
-						  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id
-																AND TCH.Is_Deleted=0
-						  INNER JOIN  CapsPay.vw_Tc_Other_Pay tco ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
-																AND tco.Is_Deleted=0
-                          INNER JOIN Capspay.Pr_Pay_Type payType ON tco.pay_type_id = payType.pay_type_id
-																AND payType.Is_Deleted=0
-                          WHERE  batch.Invoice_Id=@P_Invoice_Id
-								AND batch.Is_Deleted=0
-								AND payType.is_worked_hours=1 AND tco.Work_State='WA'
-								GROUP BY batch.Invoice_Id)AS a
-								GROUP BY a.Invoice_Id) AS ZZ
-								ON idinvoice=zz.Invoice_Id
-								WHERE state='WA' AND category_name='Workers Compensation' AND wcBased_On_Hours=1
-		
+      --
       -- Batch Fees
       --
       INSERT INTO #tmptx
