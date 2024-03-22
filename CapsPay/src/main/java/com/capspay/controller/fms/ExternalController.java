@@ -5541,11 +5541,13 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
+
                     /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
                             htgWarningMessageList.add(fringeError.getComputeMessage());
                         }
                     }*/
+                    
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
