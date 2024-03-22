@@ -46,8 +46,7 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
                     "&Action="+ payrolModifyDetails.get("action") +
                     "&TenantId=" + payrolModifyDetails.get("tenantId");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "requestBody ="+requestBody , "");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "apiUrlWithParams ="+apiUrlWithParams , "");
+            commonDao.saveAPILog("sendtoNotifierApi ","RequestBody & apiUrlWithParams ", "apiUrlWithParams ="+apiUrlWithParams+", requestBody ="+requestBody , "");
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -58,11 +57,11 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
             logger.info("callNotifierApi - response : " + response);
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImpl", "response ="+response , "");
+            commonDao.saveAPILog("sendtoNotifierApi ","Response", "response ="+response , "");
             //save API LOg
             ObjectMapper objectMapper = new ObjectMapper();
             String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
-            commonDao.saveAPILog("sendtoNotifierApi","PayrollModificationsNotifierImpl", "Request : "+requestDetails+", Response :"+ response , "");
+            commonDao.saveAPILog("sendtoNotifierApi","RequestDetails", "RequestDetails : "+requestDetails, "");
         } catch (Exception e) {
             e.printStackTrace();
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
