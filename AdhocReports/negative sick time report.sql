@@ -97,7 +97,7 @@ SELECT sph.Client_Id,
        cl.Client_Name,
        cl.Am_Customer_Num,
        sph.Eor_Employee_Id,
-       RIGHT(4, em.SSN) AS last4ssn,
+       RIGHT(em.SSN,4) AS last4ssn,
        em.Last_Name,
        em.First_Name,
        sph.rule_id,
@@ -119,6 +119,6 @@ FROM #tmp t
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
 WHERE ((sph.Total_Sick_Time_Availble + sph.prev_year_sick_time_available) - sph.Total_Sick_Time_Taken) < 0
-AND sph.rule_id!=47 
+AND sph.rule_id!=47  AND cl.Am_Customer_Num NOT LIKE 'AEGP%' AND sph.prev_year_sick_time_available>0
 ORDER BY cl.Client_Name,cl.Am_Customer_Num,sph.Eor_Employee_Id
 
