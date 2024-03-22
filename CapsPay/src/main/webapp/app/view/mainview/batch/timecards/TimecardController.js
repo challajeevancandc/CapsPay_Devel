@@ -4125,8 +4125,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			},
 			failure: function(response) {
 				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-					me.onRefreshBtnClick();
+					Ext.Msg.alert('Error', response.responseText, function() {
+						me.onRefreshBtnClick();
+					});
 				}
 			}
 		});
