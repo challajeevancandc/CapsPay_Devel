@@ -5669,7 +5669,7 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> timecardResponses = new ArrayList<Map<String, Object>>();
         List<String> htgErrorMessageList = new ArrayList<String>();
         List<String> htgWarningMessageList = new ArrayList<String>();
-        List<TimeCardMessageDto> fringeErrorList = new ArrayList<TimeCardMessageDto>();
+        //List<TimeCardMessageDto> fringeErrorList = new ArrayList<TimeCardMessageDto>();
         Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
         Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
         String source = crewTimeCardInput.get("source");
@@ -5700,7 +5700,7 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponse = new HashMap<String, Object>();
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
-                    fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
+                    //fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
                     Boolean isSuccess   =  CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false: true;
                     if (!timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
@@ -5718,11 +5718,11 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
                     }
-                    if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
+                    /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
                             htgWarningMessageList.add(fringeError.getComputeMessage());
                         }
-                    }
+                    }*/
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
