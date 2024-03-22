@@ -9,7 +9,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 83542,1478113,null  
+---CapsPay.usp_process_payroll_validation_timecards 287836,1478113,null  
 
 
 --DECLARE @P_Payroll_Input_Id BIGINT = 299052,
@@ -2228,7 +2228,7 @@ BEGIN
             FROM #timecardday
         ) AS a
         WHERE a.isValidationFailed = 1
-        ORDER BY a.sourceTable;
+        ORDER BY a.sourceTable,a.gridDate;
     END;
     ELSE
         SELECT DISTINCT
