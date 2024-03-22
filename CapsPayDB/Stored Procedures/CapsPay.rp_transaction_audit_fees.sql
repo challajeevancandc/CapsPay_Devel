@@ -417,8 +417,8 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 isnull(wc.rate, CONVERT(DECIMAL(16, 6), 0.000000)) AS calc_rate,
-         			--	  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
+                 -- isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
+         				  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
 			        	 ISNULL((MAX(lu.Description)), '') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
@@ -450,7 +450,7 @@ AS
       GROUP      BY
         isnull(wcType.description, ''),
         billing.work_state,
-        isnull(wc.rate, CONVERT(DECIMAL(16, 6), 0.000000)),
+        isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)),
         billing.calc_by,
 		Invoice_group_id;
 
