@@ -1,9 +1,9 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[usp_htg_calc_Nondiscretionary_gross]
-	@P_Timecard_Header_Id BIGINT,
-    @P_User_Id INT
+CREATE PROCEDURE [CapsPay].[usp_htg_calc_nondiscretionary_gross]
+	 @P_Timecard_Header_Id BIGINT,
+    @P_User_Id INT=10347
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -12,7 +12,7 @@ BEGIN
     BEGIN TRY
         DROP TABLE IF EXISTS #tmp_keys;
         DROP TABLE IF EXISTS #tmp_nondisc_gross;
-        DROP TABLE IF EXISTS #tmp_total_gross;
+        DROP TABLE IF EXISTS #tmp_total_nondisc_gross;
         DROP TABLE IF EXISTS #tmp_final;
 
         IF @P_User_Id IS NULL
@@ -74,16 +74,16 @@ BEGIN
         ORDER BY 1;
 
         SELECT DISTINCT
-               tmp.Timecard_Day_Id,
+               tmp.Timecard_Header_Id,
                tmp.Work_Start_Date,
                tmp.G_Gross
         INTO #tmp_nondisc_gross
         FROM
         (
-            SELECT tcg.Timecard_Day_Id,
+            SELECT tcg.Timecard_Header_Id,
                    tcg.Work_Start_Date,
                    tcg.G_Gross
-            FROM #tmp_keys tkey
+            FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
                 JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
@@ -92,31 +92,25 @@ BEGIN
                        AND pt.Is_Deleted = 0
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
-            SELECT tcd.Timecard_Day_Id,
+            SELECT tkey.Timecard_Header_Id,
                    tcg.Expense_Date,
                    tcg.Expense_Amount
-            FROM #tmp_keys tkey
+            FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
                 JOIN CapsPay.vw_Tc_Expense tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
-                JOIN CapsPay.Tc_Timecard_Day tcd
-                    ON tcd.Timecard_Header_Id = tkey.Timecard_Header_Id
-                       AND tcd.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
                     ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                        AND pt.Is_Deleted = 0
                        AND pt.Is_Nondiscretionary = 1
             UNION ALL
-            SELECT tcg.Timecard_Day_Id,
+            SELECT tcg.Timecard_Header_Id,
                    tcg.Other_Pay_Date,
                    tcg.Other_Pay_Total_Gross
-            FROM #tmp_keys tkey
+            FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
                 JOIN CapsPay.vw_Tc_Other_Pay tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
-                JOIN CapsPay.Tc_Timecard_Day tcd
-                    ON tcd.Timecard_Header_Id = tkey.Timecard_Header_Id
-                       AND tcd.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
                     ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                        AND pt.Is_Deleted = 0
@@ -124,20 +118,19 @@ BEGIN
         ) tmp;
 
 
-        SELECT Timecard_Day_Id,
+        SELECT Timecard_Header_Id,
                Work_Start_Date,
                SUM(G_Gross) AS nondiscgross
-        INTO #tmp_total_gross
+        INTO #tmp_total_nondisc_gross
         FROM #tmp_nondisc_gross
         GROUP BY Work_Start_Date,
-                 Timecard_Day_Id;
+                 Timecard_Header_Id;
 
         SELECT tmpkey.Timecard_Day_Id,
                tcg.Work_Start_Date,
                tmpkey.Pay_Rate,
                tcg.nondiscgross,
                IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours) AS g_hours,
-               (tmpkey.Pay_Rate + tcg.nondiscgross) AS a,
                Rate_Units,
                CASE
                    WHEN Rate_Units IN ( 'D', 'W' ) THEN
@@ -148,10 +141,11 @@ BEGIN
                        + (tcg.nondiscgross / IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours))
                END AS new_payrate
         INTO #tmp_final
-        FROM #tmp_total_gross tcg
+        FROM #tmp_total_nondisc_gross tcg
             JOIN #tmp_keys tmpkey
-                ON tcg.Timecard_Day_Id = tmpkey.Timecard_Day_Id;
-				SELECT * FROM #tmp_final
+                ON tcg.Timecard_Header_Id = tmpkey.Timecard_Header_Id
+				AND tcg.Work_Start_Date=tmpkey.G_Date;
+					
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
