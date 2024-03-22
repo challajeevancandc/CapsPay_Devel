@@ -61,7 +61,8 @@ AS
 			   sui_state Varchar(2) null,
 			   country varchar(2) null,
 			   [state] varchar(2) null,
-			   employeeType varchar(5) null
+			   employeeType varchar(5) NULL,
+			   is_worked_hours bit
             )
 
 			DROP TABLE IF EXISTS #tmp
@@ -188,7 +189,8 @@ AS
 							     convert(varchar(2),null) as sui_state,
 							     convert(varchar(2),null) as country,
 							     convert(varchar(2),null) as [state],
-							     emptype.Employee_Type as employeeType
+							     emptype.Employee_Type as employeeType,
+								 pt.is_worked_hours
                  FROM            CapsPay.Ps_Pay_Sheet ps
 				 INNER JOIN CapsPay.Aa_Employee_Type emptype on emptype.Employee_Type_Id=ps.Employee_Type_Id
 				 INNER JOIN Capspay.Tc_Timecard_Header tch WITH (INDEX (IX_Tc_Timecard_Header_Pay_Sheet_Id_Is_Deleted)) on tch.Pay_Sheet_Id=ps.Pay_Sheet_Id and tch.Is_Deleted=0
@@ -198,6 +200,7 @@ AS
                  INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                   AND tcg.is_deleted = 0
+				 INNER JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id=pt.Pay_Type_Id AND pt.Is_Deleted=0
 				 WHERE tcg.is_compable = 1
 
                  --Expenses
@@ -216,7 +219,7 @@ AS
 								 tce.expense_quantity AS Pay_units,
 								 ISNULL(tcea.Split_Expense, tce.expense_amount) AS Pay_amount,
 								 tch.hourly_pay_rate AS Hourly_pay_rate,
-								 scale AS Scale,
+								 tce.Scale AS Scale,
 								 tce.is_expense AS Is_expense,
                                  ISNULL(tcea.tk1_val, tce.tk1_val) AS tk1_val,
                                  ISNULL(tcea.tk2_val, tce.tk2_val) AS tk2_val,
@@ -238,7 +241,8 @@ AS
 							     convert(varchar(2),null) as sui_state,
 							     convert(varchar(2),null) as country,
 							     convert(varchar(2),null) as [state],
-							     emptype.Employee_Type as employeeType
+							     emptype.Employee_Type as employeeType,
+								 pt.is_worked_hours
                  FROM            CapsPay.Ps_Pay_Sheet ps
 				 INNER JOIN CapsPay.Aa_Employee_Type emptype on emptype.Employee_Type_Id=ps.Employee_Type_Id
 				 AND ps.invoice_group_id = @V_Invoice_Group_Id and ps.Is_Deleted=0
@@ -255,6 +259,7 @@ AS
                                                             AND loc.is_deleted = 0                 
 				 INNER JOIN      Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                             AND exp_def.is_deleted = 0
+				 INNER JOIN CapsPay.Pr_Pay_Type pt ON tce.Pay_Type_Id=pt.Pay_Type_Id AND pt.Is_Deleted=0
                  WHERE           tch.is_deleted = 0
                                  AND tce.is_compable = 1
                                  AND ISNULL(tch.timecard_type_id, 0) != 5
@@ -276,8 +281,8 @@ AS
 								  tco.other_pay_quantity AS Pay_units,
 								  tco.other_pay_total_gross AS Pay_amount,
 								  tch.hourly_pay_rate AS Hourly_pay_rate,
-                                  scale AS Scale,
-                                  is_expense AS Is_expense,
+                                  tco.Scale AS Scale,
+                                  tco.Is_Expense AS Is_expense,
                                   tco.tk1_val,
                                   tco.tk2_val,
                                   tco.tk3_val,
@@ -298,7 +303,8 @@ AS
 							     convert(varchar(2),null) as sui_state,
 							     convert(varchar(2),null) as country,
 							     convert(varchar(2),null) as [state],
-							     emptype.Employee_Type as employeeType
+							     emptype.Employee_Type as employeeType,
+								 pt.is_worked_hours
                  FROM            CapsPay.Ps_Pay_Sheet ps
 				 INNER JOIN CapsPay.Aa_Employee_Type emptype on emptype.Employee_Type_Id=ps.Employee_Type_Id
 				 AND ps.invoice_group_id = @V_Invoice_Group_Id and ps.Is_Deleted=0
@@ -313,6 +319,7 @@ AS
                                                              AND loc.is_deleted = 0
                   INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                                    AND other_pay_def.is_deleted = 0
+				  INNER JOIN CapsPay.Pr_Pay_Type pt ON tco.Pay_Type_Id=pt.Pay_Type_Id AND pt.Is_Deleted=0
                   WHERE           tch.is_deleted = 0
                                   AND tco.is_compable = 1
                                   AND ISNULL(tch.timecard_type_id, 0) != 5
@@ -432,6 +439,13 @@ AS
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.work_state='WA'
 
+	  UPDATE tcg
+	  SET tcg.pay_units=IIF(tcg.is_worked_hours=1,tcg.pay_units,0),
+	  tcg.actual_work_hours=IIF(tcg.is_worked_hours=1,tcg.actual_work_hours,0)
+	  FROM #tmp_gross_lines tcg
+	  WHERE  work_state='WA'
+
+	  
 				DROP TABLE IF EXISTS #tmp_compable_gross_list_details
           SELECT          ig.client_id AS clientId,
                           COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency) AS payFrequency,
