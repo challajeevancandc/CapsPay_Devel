@@ -1,40 +1,59 @@
-DECLARE @dt DATE=DATEADD(YEAR,-10,GETDATE())
+DECLARE @archivedate DATE=DATEADD(YEAR,-10,GETDATE());
 
-DROP TABLE IF EXISTS #tmpig
-CREATE TABLE #tmpig
-(Invoice_Group_Id BIGINT)
+DROP TABLE IF EXISTS #invoicegroups
+SELECT s.Invoice_Group_Id
+INTO #invoicegroups
 
-INSERT INTO #tmpig
-(
-    Invoice_Group_Id
-)
-SELECT ig.Invoice_Group_Id
-FROM CapsPay.Pr_Invoice_Group ig
-WHERE CONVERT(DATE,ISNULL(ig.Hold_Release_On,ig.Pay_Date))<=@dt
-AND ig.Is_Deleted=0
+FROM capspay.pr_invoice_group s
+WHERE s.Pay_Date<@archivedate
+AND s.Is_Deleted=0
+
+DROP TABLE IF EXISTS #invoice
+SELECT s.Invoice_Id
+INTO #invoice
+FROM CapsPay.Pr_Invoice s
+JOIN #invoicegroups t ON s.Invoice_Group_Id = t.Invoice_Group_Id
+WHERE s.Is_Deleted=0
+--AND CONVERT(DATE,inv.Created_On)>@archivedate
+
+DROP TABLE IF EXISTS #batch
+SELECT s.Batch_Id
+INTO #batch
+FROM CapsPay.Pa_Batch s
+JOIN #invoice t ON s.Invoice_Id = t.Invoice_Id
+WHERE s.Is_Deleted=0
+--AND CONVERT(DATE,ISNULL(pb.Created_On,pb.Updated_On))>@archivedate
+
+DROP TABLE IF EXISTS #timecard_header
+SELECT s.Timecard_Header_Id--,s.Updated_On,@archivedate
+INTO #timecard_header
+FROM CapsPay.Tc_Timecard_Header s
+JOIN #batch t ON s.Batch_Id = t.Batch_Id
+WHERE s.Is_Deleted=0
+AND CONVERT(DATE,ISNULL(s.Created_On,s.Updated_On))>@archivedate
+
+DROP TABLE IF EXISTS #timecard_day
+SELECT s.Timecard_Day_Id--,s.Updated_On,@archivedate
+INTO #timecard_day
+FROM CapsPay.Tc_Timecard_Day s
+JOIN #timecard_header t ON s.Timecard_Header_Id = t.Timecard_Header_Id
+WHERE s.Is_Deleted=0
+--AND CONVERT(DATE,s.Updated_On)>@archivedate
+
+DROP TABLE IF EXISTS #timecard_gross
+SELECT s.Timecard_Gross_Id--,s.Updated_On,@archivedate AS priorto10years
+INTO #timecard_gross
+FROM CapsPay.Tc_Timecard_Gross s
+JOIN #timecard_day t ON s.Timecard_Day_Id = t.Timecard_Day_Id
+WHERE s.Is_Deleted=0
+AND CONVERT(DATE,s.Updated_On)>@archivedate
+
+DROP TABLE IF EXISTS #timecard_gross_alloc
+SELECT s.Timecard_Gross_Alloc_Id,s.Updated_On,@archivedate AS priorto10years
+INTO #timecard_gross_alloc
+FROM CapsPay.Tc_Timecard_Gross_Alloc s
+JOIN #timecard_gross t ON s.Timecard_Gross_Id = t.Timecard_Gross_Id
+WHERE s.Is_Deleted=0
+--AND CONVERT(DATE,ISNULL(s.Created_On,s.Updated_On))>@archivedate
 
 
-
-SELECT aa.Bank_Check_Num_Audit_Id
-FROM CapsPay.Aa_Bank_Check_Num_Audit aa
-JOIN #tmpig ig ON ig.Invoice_Group_Id = aa.Invoice_Group_Id
-
-
-DROP TABLE IF EXISTS #tmpps
-SELECT ps.Pay_Sheet_Id,ps.Invoice_Group_Id
-INTO #tmpps
-FROM CapsPay.Ps_Pay_Sheet ps
-JOIN #tmpig ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-WHERE ps.Is_Deleted=0
-
-SELECT psw4state.Eor_Employee_Pay_Sheet_W4__Id
-FROM CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State psw4state
-JOIN #tmpps ps ON ps.Pay_Sheet_Id = psw4state.Pay_sheet_id
-WHERE psw4state.Is_Deleted=0
-
-
-SELECT *
-FROM CapsPay.Tc_Timecard_Header
-WHERE Is_Deleted=0
---AND Pay_Sheet_Id IS NULL
-AND Batch_Id IS NULL
