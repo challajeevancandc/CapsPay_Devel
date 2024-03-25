@@ -81,6 +81,7 @@ import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.UploadTypeEnum;
+import com.capspay.utils.DateUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
@@ -1143,6 +1144,7 @@ public class GtnController  extends ErrorHandlingController {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
 		String invGroups = "";
+		String payDate = "";
 		List<PreInvoiceAuditDto> calcErrorLst = new ArrayList<PreInvoiceAuditDto>();
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
@@ -1217,6 +1219,10 @@ public class GtnController  extends ErrorHandlingController {
 						} catch (Exception e) {
 							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}*/
+					    if (StringUtils.isBlank(preInvoiceAuditDto.getPayDate()) || DateUtil.parseDate(preInvoiceAuditDto.getPayDate()).before(DateUtil.getFullDate())) {
+						  payDate = DateUtil.getCurrentDate();
+					    }
+					    preInvoiceAuditDto.setPayDate(payDate);
 						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
