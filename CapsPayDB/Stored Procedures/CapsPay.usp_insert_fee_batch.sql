@@ -55,9 +55,9 @@ BEGIN
                   (
                       SELECT MAX(fee.Effective_Date)
                       FROM CapsPay.Cl_Project_Batch_Fee fee
-                      WHERE pbf.Project_Batch_Fee_Id = fee.Project_Batch_Fee_Id
+                      WHERE pbf.Fee_Type_Id = fee.Fee_Type_Id
                             AND fee.Is_Deleted = 0
-                            AND fee.Effective_Date >= pb.Pay_Date
+                            AND fee.Effective_Date <= pb.Pay_Date
                             AND ISNULL(fee.Expiry_Date, DATEADD(DAY, 1, pb.Pay_Date)) >= pb.Pay_Date
                   )
                   AND pb.Batch_Id = @P_Batch_Id)
