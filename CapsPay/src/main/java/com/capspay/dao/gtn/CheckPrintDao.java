@@ -61,5 +61,5 @@ public interface CheckPrintDao {
 	
 	Integer isBankMappingValid(Long invoiceGroupId);
 	
-	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId);
+	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId, Integer updateUser) throws Exception;
 }

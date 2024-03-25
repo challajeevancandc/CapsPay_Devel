@@ -3,10 +3,13 @@ package com.capspay.dao.gtn.impl;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.model.batch.PaySheet;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
@@ -38,6 +42,9 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	HourTimecardDao hourTimecardDao;
 
 	@Override
 	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto) {
@@ -207,11 +214,22 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 	
 	@Override
-	public void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId) {		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("reportId", reportId);
-		params.put("reportGroupId", reportGroupId);
-		sessionTemplate.update("checkPrintSqlMap.updatingReportIdAndReportGroupId", params);
+	public void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId, Integer updateUser) throws Exception {
+		//Get PaysheetId By InvoiceGroupId
+		try{
+			List<Long> paySheetIds = sessionTemplate.selectList("checkPrintSqlMap.getPaysheetIdByInvoiceGroupId", invoiceGroupId);
+			if(paySheetIds != null && paySheetIds.size() > 0) {
+				for ( Long paySheetId : paySheetIds) {
+					PaySheet paySheet = commonDao.getEntityById(PaySheet.class, paySheetId);
+					paySheet.setReportId(Math.toIntExact(reportId));
+					paySheet.setReportGroupId(Math.toIntExact(reportGroupId));
+					paySheet.setUpdateUser(CommonUtil.nullCheck(updateUser) == 0 ? paySheet.getUpdateUser() : updateUser);
+					paySheet.setUpdateDatetime(new Date());
+					hourTimecardDao.saveNetAmount(paySheet);
+				}
+			}
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }

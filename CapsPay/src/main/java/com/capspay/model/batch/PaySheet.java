@@ -125,6 +125,36 @@ public class PaySheet implements Serializable {
     @Column(name = "Is_Do_Not_Display_Checks")
     private Integer isDoNotDisplayChecks;
 
+    @Column(name = "Pay_Sheet_Reprint_Id")
+    private Long paySheetReprintId;
+
+    @Column(name = "State_W4_Effective_Date")
+    private Date stateW4EffectiveDate;
+
+    @Column(name = "Check_Memo")
+    private String checkMemo;
+
+    @Column(name = "ECAD")
+    private Date isECAD;
+
+    @Column(name = "File_Reference_Id")
+    private String fileReferenceId;
+
+    @Column(name = "Fms_File_Uploaded_On")
+    private Date fmsFileUploadedOn;
+
+    @Column(name = "Is_Override")
+    private Integer isOverride;
+
+    @Column(name = "FMS_Upload_Initiated_On")
+    private Date fmsUploadInitiatedOn;
+
+    @Column(name = "Report_Id")
+    private Integer reportId;
+
+    @Column(name = "Report_Group_Id")
+    private Integer reportGroupId;
+
     public Long getPaySheetId() {
         return paySheetId;
     }
@@ -427,5 +457,85 @@ public class PaySheet implements Serializable {
 
     public void setIsDoNotDisplayChecks(Integer isDoNotDisplayChecks) {
         this.isDoNotDisplayChecks = isDoNotDisplayChecks;
+    }
+
+    public Long getPaySheetReprintId() {
+        return paySheetReprintId;
+    }
+
+    public void setPaySheetReprintId(Long paySheetReprintId) {
+        this.paySheetReprintId = paySheetReprintId;
+    }
+
+    public Date getStateW4EffectiveDate() {
+        return stateW4EffectiveDate;
+    }
+
+    public void setStateW4EffectiveDate(Date stateW4EffectiveDate) {
+        this.stateW4EffectiveDate = stateW4EffectiveDate;
+    }
+
+    public String getCheckMemo() {
+        return checkMemo;
+    }
+
+    public void setCheckMemo(String checkMemo) {
+        this.checkMemo = checkMemo;
+    }
+
+    public Date getIsECAD() {
+        return isECAD;
+    }
+
+    public void setIsECAD(Date isECAD) {
+        this.isECAD = isECAD;
+    }
+
+    public String getFileReferenceId() {
+        return fileReferenceId;
+    }
+
+    public void setFileReferenceId(String fileReferenceId) {
+        this.fileReferenceId = fileReferenceId;
+    }
+
+    public Date getFmsFileUploadedOn() {
+        return fmsFileUploadedOn;
+    }
+
+    public void setFmsFileUploadedOn(Date fmsFileUploadedOn) {
+        this.fmsFileUploadedOn = fmsFileUploadedOn;
+    }
+
+    public Integer getIsOverride() {
+        return isOverride;
+    }
+
+    public void setIsOverride(Integer isOverride) {
+        this.isOverride = isOverride;
+    }
+
+    public Date getFmsUploadInitiatedOn() {
+        return fmsUploadInitiatedOn;
+    }
+
+    public void setFmsUploadInitiatedOn(Date fmsUploadInitiatedOn) {
+        this.fmsUploadInitiatedOn = fmsUploadInitiatedOn;
+    }
+
+    public Integer getReportId() {
+        return reportId;
+    }
+
+    public void setReportId(Integer reportId) {
+        this.reportId = reportId;
+    }
+
+    public Integer getReportGroupId() {
+        return reportGroupId;
+    }
+
+    public void setReportGroupId(Integer reportGroupId) {
+        this.reportGroupId = reportGroupId;
     }
 }
