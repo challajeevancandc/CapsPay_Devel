@@ -209,9 +209,6 @@ public class ExternalController extends ErrorHandlingController {
     ClientDao clientDao;
 
     @Autowired
-    RestTemplate restTemplate;
-
-    @Autowired
     GtnCalculationService gtnCalculationService;
 
     @Autowired
@@ -276,12 +273,6 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ExpenseService expenseService;
-
-    @Bean
-    public RestTemplate restTemplate() {
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate;
-    }
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
