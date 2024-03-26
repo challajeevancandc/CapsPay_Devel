@@ -1067,6 +1067,7 @@ BEGIN
     FROM #timecardheader tc
     WHERE tc.isPayPremiumOt = 1
           AND tc.rateUnit != 'W'
+           AND ISNULL(@contract_type_id, 0) != 2
           AND
           (
               tc.guaranteeHours != 10
