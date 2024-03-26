@@ -389,11 +389,12 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeByInvoiceGroupId", invoiceGroupId);
 	}
 	@Override
-	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId) {
+	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId,Integer updateUser) {
 		logger.info("BatchDaoImpl -> updateFileRefId" + fileRefId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fileInputId", fileInputId);
 		params.put("fileRefId", fileRefId);
+		params.put("updateUser", updateUser);
 		sessionTemplate.update("batchSqlMap.updateFileRefIdByFileInputId", params);	
 	}
 	

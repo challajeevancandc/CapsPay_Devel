@@ -168,43 +168,71 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			return;
 		}	
 		var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-		
+		var paramsObject = {
+			batchId: batchId
+
+		};
+		var me = this;
+			Ext.Ajax.setTimeout(600000);
+			Ext.Ajax.request({
+				url: 'batchController/getOrganizationDetailsByBatchId',
+				timeout: 600000,
+				method: 'POST',
+				params: paramsObject,
+				headers: {
+					"Accept": "application/json"
+				},
+				success: function (response) {
+					try {
+						response = Ext.decode(response.responseText);
+							for (var i = 0; i < fileList.length; i++) {
+								var xhr = new XMLHttpRequest();
+								var fd = new FormData();
+								var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+								xhr.open("POST", 'batchController/uploadBatchFileToFMS', true);
+								//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
+								//xhr.setRequestHeader('Accept', 'application/json');
+								fd.append('fileList', fileList[i].data.file);
+								fd.append('batchId', batchId);
+								fd.append('createdBy', Helper.getLoginUserId());
+								xhr.onreadystatechange = function () {
+									try {
+										if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {
+											//handle the answer, in order to detect any server side error
+											if (xhr.responseText) {
+												var response = Ext.decode(xhr.responseText);
+												if (response && response.status == "Success") {
+													if (me.tbUploadToFMSBtn) me.tbUploadToFMSBtn.disable();
+													//Ext.Msg.alert('Info', response.msg);
+												} else if (response && response.status == "Error") {
+													Ext.MessageBox.hide();
+													//Ext.Msg.alert('Info', response.msg);
+												}
+											}
+										}
+									} catch (e) {
+										Ext.MessageBox.hide();
+										Ext.Msg.alert('Status', 'Exception: ' + e.Message);
+									}
+								};
+								// Initiate a multipart/form-data upload
+								xhr.send(fd);
+							}
+					} catch (ex) {
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure: function (response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}
+			});
+		me.onCancelClicked();
 		Ext.Msg.alert('Info', 'File upload to FMS initiated. Files will be uploaded in some time.  </br>  Please do not refresh or close your browser in the next 15-20 mins </br> to ensure files are uploaded successfully.');
 		tbUploadToFMSBtn.disable();
-	    for(var i=0; i<fileList.length; i++){
-			var xhr = new XMLHttpRequest();
-	        var fd = new FormData();
-	        xhr.open("POST", 'batchController/uploadBatchFileToFMS', true);
-	      	//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
-	      	//xhr.setRequestHeader('Accept', 'application/json');
-	        fd.append('fileList', fileList[i].data.file);
-	        fd.append('batchId', batchId);
-	        fd.append('createdBy', Helper.getLoginUserId());
-			fd.append('Iteration',i);
-	        xhr.onreadystatechange = function () {
-            try {
-                if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
-                    //handle the answer, in order to detect any server side error
-                    if (xhr.responseText) {
-                        var response = Ext.decode(xhr.responseText);
-                        if (response && response.status == "Success") {
-	                     	if(me.tbUploadToFMSBtn)me.tbUploadToFMSBtn.disable();
-							//Ext.Msg.alert('Info', response.msg);
-                        }
-                        else if (response && response.status == "Error") {
-							Ext.MessageBox.hide();
-							//Ext.Msg.alert('Info', response.msg);
-                        }	
-                    }
-                } 
-            } catch (e) { 				
-				Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + e.Message);
-			}
-          };
-        // Initiate a multipart/form-data upload
-        xhr.send(fd);	
-	  }
-	  me.onCancelClicked();
 	}
 });

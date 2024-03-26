@@ -268,7 +268,7 @@
     <update id="updateFileRefIdByFileInputId" parameterType="java.util.Map">
 		UPDATE finp SET finp.File_Reference_Id= #{fileRefId},
 		finp.Updated_On=GETDATE(),
-		finp.Updated_By= 45476
+		finp.Updated_By= #{updateUser}
 		FROM CapsPay.File_Input finp
 		WHERE File_Input_Id=#{fileInputId}
 	</update>
@@ -285,7 +285,7 @@
 		WHERE finp.Is_Reviewed=0 AND finp.Is_Deleted=0 
 		AND finp.Batch_Id=#{batchId}
 	
-		UPDATE finp SET finp.Is_Processed=1 
+		UPDATE finp SET finp.Is_Processed=1,finp.updated_on=GETDATE(),finp.updated_by=#{userId}
 		FROM CapsPay.Payroll_Input finp 
 		JOIN CapsPay.Pa_Batch pb ON pb.Payroll_Input_Id = finp.Payroll_Input_Id AND pb.Is_Deleted=0 
 		WHERE finp.Is_Processed=0 
