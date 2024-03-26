@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			dataIndex : 'subWorkersCompCode'
 		}, {
 			// xtype: 'checkcolumn',
-			text : 'Based On Hours',
+			text : 'Based on Worked Hours',
 			minWidth : 150,
 			flex : 1,
 			dataIndex : 'isBasedOnHours',

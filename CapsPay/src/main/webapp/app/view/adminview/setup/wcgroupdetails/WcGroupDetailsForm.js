@@ -104,7 +104,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			name : 'effectiveDate'
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Based on Hours',
+			fieldLabel : 'Based on Worked Hours',
 			labelWidth : 150,
 			margin : '0 0 0 20',
 			inputValue : 1,
