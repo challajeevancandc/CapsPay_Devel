@@ -2056,7 +2056,7 @@ BEGIN
     SET isValidationFailed = 1,
         tc.expenseMsgs = CONCAT(expenseMsgs, ' | ', 'Invalid Tk1value')
     FROM #timecard_expenses tc
-    WHERE ISNULL(tk1value, 0) != 0
+    WHERE ISNULL(tk1value, '') != ''
           AND LEN(tk1value) > 20;
 
     UPDATE texp
@@ -2067,7 +2067,7 @@ BEGIN
             ON tc.projectId = tk.projectId
         INNER JOIN #timecard_expenses texp
             ON texp.eorEmployeeId = tc.eorEmployeeId
-    WHERE ISNULL(texp.tk1value, 0) != 0
+    WHERE ISNULL(texp.tk1value, '') != ''
           AND tk.tk1allow = 0;
 
     UPDATE texp
@@ -2078,7 +2078,7 @@ BEGIN
             ON tc.projectId = tk.projectId
         INNER JOIN #timecard_expenses texp
             ON texp.eorEmployeeId = tc.eorEmployeeId
-    WHERE ISNULL(texp.tk1value, 0) = 0
+    WHERE ISNULL(texp.tk1value, '') = ''
           AND tk.tk1value = 1;
 
     UPDATE tcd
