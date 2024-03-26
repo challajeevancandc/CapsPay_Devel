@@ -543,16 +543,18 @@ BEGIN
 			  AND emp.Is_Deleted=0;
 
 			UPDATE emplist
-			SET emplist.isUpdate=1 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
+			SET emplist.isUpdate=1 
+			FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			WHERE EXISTS (
 			  SELECT 1 FROM  hist.Eo_Eor_Employee hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
 			   UPDATE emplist
-			SET emplist.isUpdate=1 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
-			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0
+			SET emplist.isUpdate=1 
+			 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 AND paym.Last_Payroll_Input_Id = emplist.PayrollInputId
 			WHERE  EXISTS (
 			  SELECT 1 FROM  hist.Eo_Eor_Employee_Payment hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0)
@@ -605,7 +607,7 @@ BEGIN
             JOIN #pdfPageNumberForDD pdf
 				ON emp.ssn=pdf.ddssn
 					AND  emp.fileType=pdf.ddpagetype
-        WHERE emp.fileType = 'DD'
+        WHERE emp.fileType = 'DD'  
 		ORDER BY ddpdfPageNumber,
 		emp.lastName,
                emp.firstName,
@@ -649,7 +651,6 @@ BEGIN
                        'N'
 					   END END;
 
-					  
 
     END;
     IF (@P_Output_Id = 2 AND @P_Employee_Type = 1)
