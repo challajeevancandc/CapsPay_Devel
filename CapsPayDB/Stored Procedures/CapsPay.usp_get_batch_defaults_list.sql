@@ -1,0 +1,51 @@
+SET ANSI_NULLS ON;
+GO
+
+SET QUOTED_IDENTIFIER ON;
+GO
+
+
+CREATE PROCEDURE [CapsPay].[usp_get_batch_defaults_list] (@P_Batch_Id BIGINT)
+AS
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+BEGIN
+
+    BEGIN TRY
+
+        SELECT      pb.Batch_Id AS batchId,
+                    pb.Work_Start_Date AS batchWorkStartDate,
+                    pb.Work_End_Date AS batchWorkEndDate,
+                    pb.Is_Exclude_Weekends AS isExcludeWeekends,
+                    pb.Is_Combine_To_One_Line AS isCombineToOneLine,
+                    pbd.Batch_Gross_Defaults_Id AS batchGrossDefaultsId,
+                    pbd.Work_Start_Date AS workStartDate,
+                    pbd.Work_End_Date AS workEndDate,
+                    pbd.Project_Location_Id AS projectLocationId,
+                    pbd.Payment_Type_Id AS paymentTypeId,
+                    pt.Scale AS paySacle,
+                    pt.Description AS payDescription,
+                    pbd.Units AS units,
+                    pbd.Amount AS Amount,
+                    pbd.Is_Deleted AS isDeleted,
+                    pbd.Updated_By AS updatedBy
+          FROM      CapsPay.Pa_Batch pb
+         INNER JOIN CapsPay.Pa_Batch_Gross_Defaults pbd
+            ON pbd.Batch_Id        = pb.Batch_Id
+           AND pb.Is_Deleted       = 0
+         INNER JOIN CapsPay.Pr_Pay_Type pt
+            ON pbd.Payment_Type_Id = pt.Pay_Type
+           AND pt.Is_Deleted       = 0
+         WHERE      pb.Batch_Id = @P_Batch_Id
+           AND      pb.Is_Deleted    = 0;
+
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH;
+END;
+
+
+GO
