@@ -3296,11 +3296,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardHeaderId = me.timecardHeaderId;
 		var batchStatus = me.batchStatus;
 		var selectedRecord = me.lookupReference('hourcardGrid').getSelection();
-		for(var i=0; i<selectedRecord.length; i++){
-		   if(selectedRecord[i].data.workStartDate != selectedRecord[i].data.workEndDate ){
-			   Ext.Msg.alert('Warning', 'Please select records with same start and end date.');
-			   return;
-		    }
+		for(var i=0;selectedRecord.length;i++) {
+			for (var j = i; j < selectedRecord; j++) {
+				if (selectedRecord[i] = selectedRecord[j]) {
+					Ext.Msg.alert('warning', 'Please select records with same start and end date.', function () {
+						return;
+					});
+				}
+			}
 		}
 		if(selectedRecord.length > 10){
 			Ext.Msg.alert('Warning', 'Please select Only 10 records at a time.');
@@ -3317,12 +3320,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 
 		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
-			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
-			return;
+			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.',function (){
+				return;
+			});
+
 		}
 		if(Ext.Date.diff(copyEntriesStartDate,new Date()) > 90){
-			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.');
-			return;
+			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.',function (){
+				return;
+			});
+
 		}
 
 		selectedRecords.forEach(function (eachRecord) {
