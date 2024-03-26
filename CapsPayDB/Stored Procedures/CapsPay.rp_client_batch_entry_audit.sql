@@ -31,9 +31,6 @@ AS
       IF isnull(@P_Aggregate_By, '') = ''
         SET @P_Aggregate_By = 'Timecard'
 
-		 IF isnull(@P_Is_Gtn, 0) = 1
-        SET @P_Aggregate_By = 'Invoice'
-
 		DROP TABLE IF EXISTS #tmp_cba
 		CREATE TABLE #tmp_cba(
 		report_name VARCHAR(10)
