@@ -299,7 +299,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     @Override
     public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDirectDepositListByEorEmployeeId");
-		return rptSessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
     }
 
     @Override
