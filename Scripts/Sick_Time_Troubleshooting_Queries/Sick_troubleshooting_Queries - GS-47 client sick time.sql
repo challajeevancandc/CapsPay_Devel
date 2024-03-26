@@ -1,13 +1,12 @@
-USE Caps_Pay_Payroll_Prod
-GO
+
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='03-17-2024'
+DECLARE @enddate DATE='03-25-2024'
 DECLARE @ruleid INT=47
 DECLARE @eoremployeeid INT--=1625027
-DECLARE @clientid INT =7867
+DECLARE @clientid INT --=16133
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 SELECT *
@@ -1071,6 +1070,6 @@ WHERE (
 		  )
 		  
       )
-	 	
 	  
+
 

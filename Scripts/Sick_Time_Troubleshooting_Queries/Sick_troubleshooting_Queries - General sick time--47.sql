@@ -4,10 +4,10 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='03/11/2024'
+DECLARE @enddate DATE='03/25/2024'
 DECLARE @sicktimeruleid INT=47
-DECLARE @eoremployeeid INT=826449--594458
-DECLARE @clientid INT =7867
+DECLARE @eoremployeeid INT--=826449--594458
+DECLARE @clientid INT-- =7867
 
 
 
@@ -1163,8 +1163,8 @@ OR
 --FROM #tempsickhours_H
 ----where eor_employee_id=622776
 
-SELECT *
-FROM #tempsickhourdetails_h
+--SELECT *
+--FROM #tempsickhourdetails_h
 ----where Eor_Employee_Id=622776
 
 --SELECT *
