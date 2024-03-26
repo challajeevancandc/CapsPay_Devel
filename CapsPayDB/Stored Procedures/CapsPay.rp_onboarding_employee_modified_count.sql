@@ -607,7 +607,7 @@ BEGIN
             JOIN #pdfPageNumberForDD pdf
 				ON emp.ssn=pdf.ddssn
 					AND  emp.fileType=pdf.ddpagetype
-        WHERE emp.fileType = 'DD'  --AND emp.ssn='785216029'
+        WHERE emp.fileType = 'DD'  
 		ORDER BY ddpdfPageNumber,
 		emp.lastName,
                emp.firstName,
@@ -651,11 +651,6 @@ BEGIN
                        'N'
 					   END END;
 
-				--	  SELECT * FROM #emp_list emp
-    --        JOIN #pdfPageNumberForDD pdf
-				--ON emp.ssn=pdf.ddssn
-				--	AND  emp.fileType=pdf.ddpagetype
-    --    WHERE emp.fileType = 'DD' 
 
     END;
     IF (@P_Output_Id = 2 AND @P_Employee_Type = 1)
@@ -941,12 +936,12 @@ BEGIN
 			   WHERE fileType IN ('W9')
 		END;
 
- --   DROP TABLE IF EXISTS #payroll_list;
- --   DROP TABLE IF EXISTS #emp_list;
- --   DROP TABLE IF EXISTS #pdfPageNumber;
-	--DROP TABLE IF EXISTS #pdfPageNumberForDD;
-	--DROP TABLE IF EXISTS #totalw9Employees;
-	--DROP TABLE IF EXISTS #totalOnboardedEmployees
+    DROP TABLE IF EXISTS #payroll_list;
+    DROP TABLE IF EXISTS #emp_list;
+    DROP TABLE IF EXISTS #pdfPageNumber;
+	DROP TABLE IF EXISTS #pdfPageNumberForDD;
+	DROP TABLE IF EXISTS #totalw9Employees;
+	DROP TABLE IF EXISTS #totalOnboardedEmployees
 	
 END;
 GO
