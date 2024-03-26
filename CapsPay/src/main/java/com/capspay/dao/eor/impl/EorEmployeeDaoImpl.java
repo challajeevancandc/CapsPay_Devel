@@ -189,7 +189,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-	@Transactional
     public EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeData");
 		eorEmployeeData = entityManager.merge(eorEmployeeData);
@@ -1021,7 +1020,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<Map<String, Object>> eorEmployeeDetails = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
 		return eorEmployeeDetails;
 	}
+
 	@Override
+	@Transactional
 	public void updatingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser){
 		List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = this.getOnboardingEmployeeDDDetailsBySSN(ssn, employeeTypeId);
 		for (OnboardingDirectDepositDetailsDto onboardingDirectDepositDetailsDto : eorEmployeeDDDetails) {
