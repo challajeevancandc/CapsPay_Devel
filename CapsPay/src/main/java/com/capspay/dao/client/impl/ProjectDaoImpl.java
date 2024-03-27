@@ -11,6 +11,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,7 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -235,7 +237,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateProjectOrgEditsDetails(Integer projectId, Integer projectOrgEditsId) {
-		logger.info("ClientDaoImpl -> updateProjectOrgEditsDetails");
+		logger.info("projectDaoImpl -> updateProjectOrgEditsDetails");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("projectOrgEditsId", projectOrgEditsId);
@@ -252,7 +254,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId) {
-		logger.info("ClientDaoImpl -> updateProjectOrgInvoicesDetails");
+		logger.info("projectDaoImpl -> updateProjectOrgInvoicesDetails");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("projectOrgInvoicesId", projectOrgInvoicesId);
@@ -261,7 +263,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatus(Integer projectId, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatus");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatus");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("status", status);
@@ -270,7 +272,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatusforProjects(String projectIds, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusforProjects");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusforProjects");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectIds", projectIds);
 		param.put("status", status);
@@ -279,7 +281,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatusForClient(Integer clientId, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusForClient");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusForClient");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("clientId", clientId);
 		param.put("status", status);
@@ -288,7 +290,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public Integer getUpdateCount (Integer clientId) {
-		logger.info("ClientDaoImpl -> getUpdateCount");
+		logger.info("projectDaoImpl -> getUpdateCount");
 		return sessionTemplate.selectOne("projectSqlMap.getUpdateCount", clientId);
 	}
 	
@@ -330,69 +332,6 @@ public class ProjectDaoImpl implements ProjectDao {
 		logger.info("projectDaoImpl -> getIsOnboardedToStudioPlusByClientId");
 		return sessionTemplate.selectOne("projectSqlMap.getIsOnboardedToStudioPlusByClientId", clientId);
 	}
-	
-	@Override
-	public List<ProjectsSubDto> projectDtoList(Integer clientId,Integer projectId,Integer isExternalUser){
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("clientId", clientId);
-		param.put("projectId", projectId);
-		param.put("isExternalUser",isExternalUser);
-		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
-	}
-	
-	public Map<String, Object> checkProjectId(Integer projectId) {
-		Map<String, Object> projectDetails = new HashMap<String, Object>();
-		projectDetails = sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
-		if (projectDetails != null){
-			projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
-		}
-		return projectDetails;
-	}
-
-	@Override
-	public void updateProject(Integer projectId,Integer isActive,Integer updateUser){
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectId);
-		param.put("isActive", isActive);
-		param.put("updateUser",updateUser);
-		sessionTemplate.update("projectSqlMap.updateProject",param);
-	}
-	
-	@Override
-	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId,Integer projectId) {
-		logger.info("ContractDaoImpl -> getContractComboList");
-		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		parameterMap.put("clientId", clientId);
-		parameterMap.put("contractTypeId", contractTypeId);
-		parameterMap.put("projectId", projectId);
-		return sessionTemplate.selectOne("contractSqlMap.validateContractTypeId",parameterMap);
-	}
-
-	@Override
-	public Integer getIsLatestContractType(Integer projectId) {
-		logger.info("projectDaoImpl -> getIsLatestContractType");
-		return sessionTemplate.selectOne("projectSqlMap.getIsLatestContractType", projectId);
-	}
-
-	@Override   
-	public Integer checkClientId(Integer clientId) {
-		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
-	}
-	@Override
-	public void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId){
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("contactName", contactName);
-		param.put("contactEmail", contactEmail);
-		param.put("contactPhone", contactPhone);
-		param.put("projectId", projectId);
-		
-		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
-	}
-
-	@Override   
-	public Integer getProjectUserCount(Integer projetId) {
-		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
-	}
 
 	@Override
 	public Map<String,String> getUserIdPrefix(Integer projetId) {
@@ -408,34 +347,67 @@ public class ProjectDaoImpl implements ProjectDao {
 		return  result;
 	}
 	
-	@Override
-	public void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception{
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectId);
-		param.put("updateUser",updateUser);
-		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
+	@Override   
+	public Integer getProjectUserCount(Integer projetId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
 	}
 	
 	@Override
-	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId) {
+	public void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("contactName", contactName);
+		param.put("contactEmail", contactEmail);
+		param.put("contactPhone", contactPhone);
+		param.put("projectId", projectId);
+		
+		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
+	}
+	@Override   
+	public Integer checkClientId(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
+	}
+	@Override   
+	public Map<String, Object> checkProjectId(Integer projectId) {
+		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		projectDetails = sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+		if (projectDetails != null){
+			projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
+		}
+		return projectDetails;
+	}
+	
+	@Override
+	public Integer getIsLatestContractType(Integer projectId) {
+		logger.info("projectDaoImpl -> getIsLatestContractType");
+		return sessionTemplate.selectOne("projectSqlMap.getIsLatestContractType", projectId);
+	}
+	
+	
+	@Override
+	public void updateProject(Integer projectId,Integer isActive,Integer updateUser){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("isActive", isActive);
+		param.put("updateUser",updateUser);
+		sessionTemplate.update("projectSqlMap.updateProject",param);
+	}
+	
+	@Override
+	public List<ProjectsSubDto> projectDtoList(Integer clientId,Integer projectId,Integer isExternalUser){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		param.put("isExternalUser",isExternalUser);
+		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
+	}
+	@Override
+	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
-	
 	@Override
-	public String getContractTypeByProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
-	}
-	
-	@Override
-	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
-		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
-		}
-	
-	@Override
-	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto) {
-
+	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("clientId", searchProjectEmployeeDto.getClientId());
 		param.put("projectId", searchProjectEmployeeDto.getProjectId());
@@ -444,14 +416,8 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("ssn", searchProjectEmployeeDto.getSsn());
 		param.put("last4ssn", searchProjectEmployeeDto.getLast4ssn());
 		return rptSessionTemplate.selectList("projectSqlMap.getProjectEmpolyeeList",param);
-	
 	}
 
-	@Override
-	public Map<String, Object> getClientDetailsByProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
-		}
-	
 	@Override
 	public Map<String, Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception {
 		Map<String,Integer> paramsObject = new HashMap<String,Integer>();
@@ -462,12 +428,6 @@ public class ProjectDaoImpl implements ProjectDao {
 								
 		return map;
 	}
-
-	@Override
-	public Map<String,Object> getProjectDetailsByBatchId(Long batchId) {
-		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByBatchId",batchId);
-	}
-	
 	@Override
 	public List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString){
 		Map<String, Object> param = new HashMap<String, Object>();
@@ -475,6 +435,34 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
 		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
 		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
+	}
+
+	@Override
+	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
+		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
+	}
+
+	@Override
+	public void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception{
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("updateUser",updateUser);
+		sessionTemplate.update("projectSqlMap.deleteProjectByProjectId",param);	
+	}
+
+	@Override
+	public Map<String, Object> getClientDetailsByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
+	}
+
+	@Override
+	public String getContractTypeByProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
+	}
+
+	@Override
+	public Map<String,Object> getProjectDetailsByBatchId(Long batchId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByBatchId",batchId);
 	}
 
 	@Override

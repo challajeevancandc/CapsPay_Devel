@@ -56,12 +56,11 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
-	
+	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
+
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
 
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
 
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
-
-	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 }

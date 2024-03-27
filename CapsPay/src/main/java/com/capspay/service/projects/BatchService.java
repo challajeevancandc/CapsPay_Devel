@@ -36,18 +36,18 @@ public interface BatchService {
 	Integer getClientActiveStatus(Integer projectId, Integer clientId);
 	
 	void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser);
-
+	
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId);
 	
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
 
-	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
+	BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception;
 
 	String batchServiceValidations(BatchDto batchDto, String step) throws Exception;
 
-	BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception;
+	String validateDeleteTimecard(Long batchId, List<Long> timecardHeaderIds) throws Exception;
 
 	public String getBatchStatusByBatchId(Long batchId);
 

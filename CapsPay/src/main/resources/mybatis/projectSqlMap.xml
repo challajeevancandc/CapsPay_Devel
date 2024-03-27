@@ -47,6 +47,36 @@
 		        AND Is_Deleted = 0;    
     
     </update>
+    
+    <update id="updateProjectOrgDetails" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     project_org_id=#{projectOrgId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
+     	SELECT ISNULL(proj.proj_name,'')                 AS projectName,
+               proj.Project_Org_Id               AS projectOrgId,
+               proj.Project_Id                   AS projectId,
+			   cl.Client_Id                      AS clientId,
+               ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
+               ISNULL(proj.Is_White_Listed_In_IPCP, 0)          AS isIpcpFolderCreated,
+               ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
+               ISNULL(cl.Is_Enabled_For_Automation, 0)        AS isEnabledForAutomation,
+               Concat(COALESCE(cl.client_name, ''),IIF(cl.Client_Name IS NULL,' ',' - '), COALESCE(cl.am_customer_num, '')) AS clientName,
+               cl.Client_Org_Id                 AS clientOrgId,
+               pcl.Client_Org_Id                AS parentClientOrgId,
+               pcl.Client_Id                    AS parentClientId,
+               Concat(COALESCE(pcl.Client_Name, ''), IIF(pcl.Client_Name IS NULL,'',' - '), COALESCE(pcl.am_customer_num, '')) AS parentClientName                
+        FROM   CapsPay.Cl_Project proj
+               JOIN CapsPay.Cl_Client cl
+                 ON cl.Client_Id = proj.Client_Id
+                LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
+        WHERE  proj.is_deleted = 0
+               AND proj.project_id = #{projectId};	
+    </select>
     <select id="isSentToGLProject" parameterType="java.util.Map" resultType="java.lang.Integer">
 			SELECT  TOP 1 1
 			FROM   CapsPay.Cl_Project prj
@@ -60,36 +90,6 @@
 				   AND prj.Is_Deleted = 0
 				   AND ig.Is_Sent_To_Accounting = 1      
      </select>
-    
-    <update id="updateProjectOrgDetails" parameterType="java.util.Map">
-	    UPDATE  CapsPay.Cl_Project
-		SET     project_org_id=#{projectOrgId},
-		        update_count = update_count + 1,
-		        updated_on = GETDATE()
-		WHERE   Project_Id = #{projectId}
-				AND is_deleted = 0;
-	</update>
-	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
-     	SELECT ISNULL(proj.proj_name,'')                     AS projectName,
-               ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
-               ISNULL(proj.Project_Id,0)                AS projectId,
-			   ISNULL(cl.Client_Id,0)                AS clientId,
-               ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
-               ISNULL(proj.Is_White_Listed_In_IPCP, 0)          AS isIpcpFolderCreated,
-               ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
-               ISNULL(cl.Is_Enabled_For_Automation, 0)        AS isEnabledForAutomation,
-               Concat(COALESCE(cl.client_name, ''),IIF(cl.Client_Name IS NULL,'',' - '), COALESCE(cl.am_customer_num, '')) AS clientName,
-               ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
-               ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
-               ISNULL(pcl.Client_Id,0)                   AS parentClientId,
-               Concat(COALESCE(pcl.Client_Name, ''), IIF(pcl.Client_Name IS NULL,'',' - '), COALESCE(pcl.am_customer_num, '')) AS parentClientName               
-        FROM   CapsPay.Cl_Project proj
-               JOIN CapsPay.Cl_Client cl
-                 ON cl.Client_Id = proj.Client_Id
-                LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
-        WHERE  proj.is_deleted = 0
-               AND proj.project_id = #{projectId};	
-    </select>
     
      <select id="getProjectOrgIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT  Project_Org_Id AS projectOrgId
@@ -200,60 +200,7 @@
 		WHERE 	Is_Deleted = 0
 		AND		client_id = #{clientId}
 	</select>
-	<select id="projectDtoList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectsSubDto">
-	    SELECT Proj.Project_Id AS projectId, 
-	    Proj.Client_Id AS clientId,
-	    Proj.Proj_Name AS projectName,
-	    Proj.Job_Number AS jobNumber,
-	    Contact_Name AS contactName,
-	    Description AS description,
-	    Contact_Phone AS contactPhone,
-	    Contact_Email AS contactEmail,
-	    ct.Contract_Type AS contractType,
-	    Proj.Is_Active AS isActive FROM CapsPay.Cl_Project Proj WITH (NOLOCK)
-	    LEFT JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
-	    ON Proj.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0 
-	    WHERE Proj.Client_Id = #{clientId} AND Proj.Is_Deleted = 0 AND 
-	    (#{projectId} IS NULL OR Proj.Project_Id = #{projectId})
-	    AND Proj.is_active=1;
-    </select>
-
-	<select id="checkProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
-		SELECT proj.Is_Active AS isActive,
-			   cl.Time_Card_Sow AS timecardSow
-		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
-				 JOIN CapsPay.Cl_Client cl WITH(NOLOCK) ON cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
-		WHERE proj.Project_id=#{projectId}
-		  AND proj.Is_Deleted = 0
-	</select>
-
-		<update id="updateProject" parameterType="java.util.Map">
-	UPDATE CapsPay.Cl_Project
-	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
-	WHERE  Project_Id = #{projectId};
-	</update>
 	
-	<select id="getIsLatestContractType" parameterType="java.util.Map" resultType="java.lang.Integer"> 
-		SELECT Contract_Type_Id FROM CapsPay.Cl_Project WITH (NOLOCK)
- 			 WHERE Is_Active = 1 
- 			 AND Is_Deleted = 0 
- 			 AND Project_Id = #{projectId}
-	</select>
-		<select id="checkClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
-		SELECT 1 
-		FROM CapsPay.Cl_Client
-		WHERE Is_Deleted=0 AND Client_Id = #{clientId} 
-	</select>
-	<update id="updateContactInfo" parameterType="java.util.Map" >
-		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone} 
-		WHERE Project_Id=#{projectId}
-	</update>
-	
-	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
-		SELECT count(ssu.User_Id) 
-		FROM CapsPay.Sys_Security_User ssu 
-		WHERE Project_Id = #{projectId} 
-	</select>
 	<select id="getUserIdPrefix" parameterType="java.lang.Integer" resultType="java.util.Map">
 		SELECT
 		cl.Client_Name AS clientName,
@@ -293,54 +240,70 @@
 						JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
 						WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser})
 	</select>
-	 
-	 <update id="deleteProjectByProjectId" parameterType="java.util.Map">
-	    UPDATE  CapsPay.Cl_Project
-		SET     is_deleted = 1,
-		        update_count = update_count + 1,
-		        updated_on = GETDATE(),
-		        Updated_by = #{updateUser}
-		WHERE   Project_Id = #{projectId}
-				AND is_deleted = 0;
-	</update>
 	
-	<select id="getTrackingKeyDetailsByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TrackingkeysDto">
+	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT count(ssu.User_Id) 
+		FROM CapsPay.Sys_Security_User ssu 
+		WHERE Project_Id = #{projectId} 
+	</select>
+	
+	<update id="updateContactInfo" parameterType="java.util.Map" >
+		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone} 
+		WHERE Project_Id=#{projectId}
+	</update>
+		<select id="checkClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT 1 
+		FROM CapsPay.Cl_Client
+		WHERE Is_Deleted=0 AND Client_Id = #{clientId} 
+	</select>
+	
+	<select id="checkProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT proj.Is_Active AS isActive,
+			   cl.Time_Card_Sow AS timecardSow
+		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
+				 JOIN CapsPay.Cl_Client cl WITH(NOLOCK) ON cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
+		WHERE proj.Project_id=#{projectId}
+		  AND proj.Is_Deleted = 0
+	</select>
+	
+	<select id="getIsLatestContractType" parameterType="java.util.Map" resultType="java.lang.Integer"> 
+		SELECT Contract_Type_Id FROM CapsPay.Cl_Project WITH (NOLOCK)
+ 			 WHERE Is_Active = 1 
+ 			 AND Is_Deleted = 0 
+ 			 AND Project_Id = #{projectId}
+	</select>
+	
+	<select id="getProjectUpdateCount" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	    SELECT Update_Count FROM CapsPay.Cl_Project WITH (NOLOCK) WHERE Project_Id=#{projectId}
+	</select>
+	<update id="updateProject" parameterType="java.util.Map">
+	UPDATE CapsPay.Cl_Project
+	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
+	WHERE  Project_Id = #{projectId};
+	</update>
+	    <select id="projectDtoList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectsSubDto">
+	    SELECT Proj.Project_Id AS projectId, 
+	    Proj.Client_Id AS clientId,
+	    Proj.Proj_Name AS projectName,
+	    Proj.Job_Number AS jobNumber,
+	    Contact_Name AS contactName,
+	    Description AS description,
+	    Contact_Phone AS contactPhone,
+	    Contact_Email AS contactEmail,
+	    ct.Contract_Type AS contractType,
+	    Proj.Is_Active AS isActive FROM CapsPay.Cl_Project Proj WITH (NOLOCK)
+	    LEFT JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+	    ON Proj.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0 
+	    WHERE Proj.Client_Id = #{clientId} AND Proj.Is_Deleted = 0 AND 
+	    (#{projectId} IS NULL OR Proj.Project_Id = #{projectId})
+	    AND Proj.is_active=1;
+    </select>
+    <select id="getTrackingKeyDetailsByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TrackingkeysDto">
 	    EXEC CapsPay.usp_get_tracking_key_set_list #{projectId};
 	 </select>
-	 
-	 <select id="getContractTypeByProjectId" parameterType="java.lang.Integer" resultType="java.lang.String">
-		SELECT ISNULL(ct.Contract_Type, '') AS contractType
-		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-    	JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
-		ON proj.contract_type_id = ct.contract_type_id
-			AND ct.is_deleted = 0
-		WHERE proj.is_deleted = 0
-		  AND proj.project_id = #{projectId};
-	</select>
-	<select id="getProjectSettingByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProjectSettingResponseDto">
-	 EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
-	 </select>	 
-	 
 	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="java.util.Map">
 	  EXEC CapsPay.usp_get_project_employee_list #{clientId},#{projectId},#{ssn},#{firstName},#{lastName};
 	 </select>
-	
-
-	 <select id="getClientDetailsByProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
-		SELECT cl.Client_Id AS clientId,
-			   clt.client_Type AS clientType
-		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-    	JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-			ON cl.Client_Id = proj.Client_Id
-			AND cl.Is_Deleted = 0
-		JOIN capspay.cl_client_type clt WITH (NOLOCK)
-			ON 1 = 1
-			AND clt.client_type_id = cl.client_type_id
-			AND clt.is_deleted = 0
-		WHERE proj.Project_Id = #{projectId}
-		  	AND proj.Is_Deleted = 0;
-	</select>
-	
 	<select id="getProjectInput" parameterType="java.util.Map" resultType="java.util.Map">
 		SELECT DISTINCT proj.Client_Id      AS clientId,
 						con.Contract_Type   AS contractType,
@@ -356,8 +319,50 @@
 		WHERE proj.Project_Id = #{projectId}
 		  AND proj.Is_Deleted = 0
 		  AND projloc.Project_Location_Id = #{projectLocationId};
-	</select>	 
+	</select>
+	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
+	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
+	 </select>
 	 
+	 <select id="getProjectSettingByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProjectSettingResponseDto">
+	  	EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
+	 </select>
+	 
+	 <update id="deleteProjectByProjectId" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     is_deleted = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        Updated_by = #{updateUser}
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+
+	<select id="getClientDetailsByProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT cl.Client_Id AS clientId,
+			   clt.client_Type AS clientType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+			ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+		JOIN capspay.cl_client_type clt WITH (NOLOCK)
+			ON 1 = 1
+			AND clt.client_type_id = cl.client_type_id
+			AND clt.is_deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  	AND proj.Is_Deleted = 0;
+	</select>
+
+	<select id="getContractTypeByProjectId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT ISNULL(ct.Contract_Type, '') AS contractType
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    	JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+		ON proj.contract_type_id = ct.contract_type_id
+			AND ct.is_deleted = 0
+		WHERE proj.is_deleted = 0
+		  AND proj.project_id = #{projectId};
+	</select>
+
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
 		Select proj.project_id AS projectId, cli.Eor_Id AS eorId
 		from CapsPay.Pa_Batch pb
@@ -367,10 +372,6 @@
 		  AND pb.Is_Deleted=0
 	</select>
 
-	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
-	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
-	</select>
-	 
     <select id="getProjectDetailsByProjectId" parameterType="java.util.Map" resultType="java.util.Map">
         EXEC CapsPay.usp_get_project_details_by_project_id #{projectId};
     </select>

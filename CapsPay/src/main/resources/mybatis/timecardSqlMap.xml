@@ -380,7 +380,6 @@
 		        AND  cp.is_active = 1 
 		ORDER BY pb.batch_id DESC
 		END ;   
-     
      </select>
      
      <update id="changeLocationForTimecardHeader" parameterType = "java.util.Map">
@@ -859,19 +858,18 @@
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
         WHERE Timecard_Header_Id=#{timecardHeaderId}
 	</update>
-
+	
 	<select id="isValidTargetBatch" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_batch_and_timecard_validation #{targetBatchId}, #{sourceBatchId}, #{timecardHeaderIds};
     </select>
-
-	<select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
+    
+    <select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
     	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId}, #{outputId};
     </select>
 
-		<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
 		EXEC CapsPay.usp_get_timecard_count_by_timecards_list #{batchId}, #{timecardHedaerIds};
 	</select>
-
     <select id="getTokenByAppId" parameterType="java.util.Map" resultType="com.capspay.model.common.ExternalAppProperties">
 		SELECT  Property_Value AS propertyValue, External_App_Property_Id AS externalAppPropertyId,
 		External_App_Name AS externalAppName, Property_Name AS propertyName,
@@ -883,8 +881,8 @@
 		AND is_deleted=0
 		Order By External_App_Property_Id desc offset 0 rows fetch next 1 rows only;
 	</select>
-	
-    <select id="validateTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+
+	<select id="validateTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
 		IF EXISTS
 		(
 		SELECT 1
@@ -898,13 +896,13 @@
 		ELSE
 		SELECT 0 AS isTimecardExists;
 	</select>
-
 	<select id="getBatchUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS payrollId,pb.Batch_Status AS batchStatus, pb.Updated_by  as payrollUserId
 		FROM CapsPay.Pa_Batch pb
 				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
+
 	<select id="getTimecardUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT pb.Project_Id AS projectId ,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,tch.Timecard_Header_Id AS payrollId,pb.Batch_Status AS batchStatus, tch.Tc_Automation_Tracking_Id as externalReferenceId, tch.Updated_By as payrollUserId
 		FROM CapsPay.Tc_Timecard_Header tch
@@ -935,5 +933,4 @@
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
-	
 </mapper>
