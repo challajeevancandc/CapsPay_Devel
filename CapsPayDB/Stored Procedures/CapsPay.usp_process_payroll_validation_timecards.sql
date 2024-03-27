@@ -1290,11 +1290,13 @@ BEGIN
                                         ' | ',
                                         'Half day permitted on travel, Idle and Cancelled days only'
                                     )
-        FROM #timecardday tc
-            JOIN #checkworkStatus ws
-                ON ws.WorkStatus = tc.workStatus
+        FROM #timecardday tc     
         WHERE isHalfDay = 1
-              AND ws.Statuscode NOT IN ( 'IDLE', 'TRVD', 'CANC' );
+		AND NOT EXISTS
+		(SELECT 1
+		FROM #checkworkStatus ws
+		WHERE ws.WorkStatus=tc.workStatus
+              AND ws.Statuscode IN ( 'IDLE', 'TRVD', 'CANC' ));
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -1369,10 +1371,10 @@ BEGIN
             tc.daysourceTable = 'Timecard Day',
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid workstatus')
         FROM #timecardday tc
-        WHERE tc.workStatus NOT IN
-              (
-                  SELECT WorkStatus FROM #checkworkStatus
-              );
+        WHERE NOT EXISTS
+		(SELECT 1
+		FROM  #checkworkStatus ws
+		WHERE ws.WorkStatus=tc.workStatus);
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -1735,7 +1737,7 @@ BEGIN
                 ON ws.WorkStatus = tc.workStatus
         WHERE ISNULL(tc.timeOut, 0) = 0
               AND ws.Statuscode NOT IN ( 'HOL', 'HOLNOPAY', 'HOLPAY' )
-              AND tk1allow = 1
+              AND tk.tk1allow = 1
               AND tk.tk1value = 1
               AND (ISNULL(tc.tk1value, '') = '')
               AND ws.Statuscode = 'WORK'
