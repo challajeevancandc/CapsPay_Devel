@@ -183,10 +183,12 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationMapping", params);
 	  }
 	  @Override
-		public void updateProjectLocationDetails(Integer projectLocationId,Integer deleted) {
+		public void deleteProjectLocationDetails(Integer projectLocationId, Integer deleted, Integer userId) {
+		  //TODO:Implement entity merge;
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("projectLocationId", projectLocationId);
 			params.put("deleted", deleted);
-			sessionTemplate.update("projectLocationSqlMap.updateProjectLocationDetails", params);
+			params.put("userId",userId);
+			sessionTemplate.update("projectLocationSqlMap.deleteProjectLocationDetails", params);
 		}
 }

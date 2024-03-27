@@ -1,12 +1,16 @@
 package com.capspay.service.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.security.UserDto;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectService {
@@ -32,11 +36,13 @@ public interface ProjectService {
 	ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception;
 	
 	public String projectValidations(ProjectDto projectDto) throws Exception;
-	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
 	
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
-	String deleteProject(Integer projectId, Integer updateUser) throws Exception;
-
+	
+	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
+	
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+
+	String deleteProject(Integer projectId, Integer updateUser) throws Exception;
 
 }
