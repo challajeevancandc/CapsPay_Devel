@@ -1,12 +1,11 @@
 package com.capspay.service.awsS3.impl;
 
+
 import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
-import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
-import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.awsS3.S3Service;
 import org.apache.commons.io.IOUtils;
@@ -40,7 +39,7 @@ public class S3ServiceImpl implements S3Service {
     @Autowired
     CommonDao commonDao;
 
-    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
+    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName) throws Exception {
         Map<String, String> s3ResponseMap = null;
         try {
             logger.info("sendtoS3 - Started");
@@ -48,7 +47,7 @@ public class S3ServiceImpl implements S3Service {
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             s3ResponseMap = new HashMap<>();
             if (sourcePath != null && !sourcePath.isEmpty()) {
-                targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
+                String targetPath = "30_Days_Expiry/" + fileName;
                 Path sourceFilePath = Paths.get(sourcePath);
                 logger.info("targetPath: " + targetPath);
                 AmazonS3 amazonS3Client = AmazonS3ClientBuilder.standard()
@@ -58,15 +57,6 @@ public class S3ServiceImpl implements S3Service {
                 // Upload the file to S3
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
-
-                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                        .withId("ExpireRule")
-                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-                        .withStatus(BucketLifecycleConfiguration.ENABLED)
-                        .withExpirationInDays(1);
-                BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
-                SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
-                amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
 
                 int expirationTimeInMinutes = 10;
                 Date expiration = new Date();
@@ -80,7 +70,7 @@ public class S3ServiceImpl implements S3Service {
                                 .withMethod(HttpMethod.GET)
                                 .withExpiration(expiration);
 
-               URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
+                URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
 
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
@@ -120,9 +110,9 @@ public class S3ServiceImpl implements S3Service {
                 // Download the file from S3
                 GetObjectRequest downloadRequest = null;
                 if(versionId == null || versionId.isEmpty()){
-                     downloadRequest = new GetObjectRequest(bucketName, fileKey);
+                    downloadRequest = new GetObjectRequest(bucketName, fileKey);
                 }else{
-                     downloadRequest = new GetObjectRequest(bucketName, fileKey,versionId);
+                    downloadRequest = new GetObjectRequest(bucketName, fileKey,versionId);
                 }
 
                 S3Object downloadObject = amazonS3Client.getObject(downloadRequest);
