@@ -25,13 +25,14 @@ AS
 
       CREATE TABLE #v_tch_id_list
         (
+		   is_override BIT NULL,		   
            timecard_header_id BIGINT
         )
 
       IF(@P_Tch_Id IS NOT NULL)
         BEGIN
-            SET @V_Tch_Id_Sql='Insert Into #v_tch_id_List Select '''
-                              + REPLACE(@P_Tch_Id, ',', ''' Union ALL SELECT ''')
+            SET @V_Tch_Id_Sql='Insert Into #v_tch_id_List Select 0 AS is_override,'''
+                              + REPLACE(@P_Tch_Id, ',', ''' Union ALL SELECT 0 AS is_override,''')
                               + ''''
 
             EXEC(@V_Tch_Id_Sql)
@@ -40,13 +41,14 @@ AS
          AND @P_Batch_Id IS NOT NULL)
         BEGIN
             INSERT INTO #v_tch_id_list
-            SELECT timecard_header_id
+            SELECT 0 AS is_override, 
+			       timecard_header_id
             FROM   Capspay.Tc_Timecard_Header
             WHERE  batch_id = @P_Batch_Id
                    AND is_deleted = 0
         END
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Tch_Id IS NULL
             RETURN
 
@@ -54,8 +56,14 @@ AS
 
 		/*Is_Deleted=99 for overriden timecards*/
 
+		  UPDATE tl SET tl.is_override=1
+          FROM #v_tch_id_list tl 
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Overriden_From_Id = tl.timecard_header_id
+		  AND tch.Is_Deleted=0
+
+	      
           UPDATE Capspay.Tc_Timecard_Header
-          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
+          SET    is_deleted = IIF((@P_Is_Overriden=1 OR is_override=1),99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header tch
