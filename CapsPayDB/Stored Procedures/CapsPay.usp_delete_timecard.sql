@@ -10,7 +10,7 @@ CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id   VARCHAR(1000),
                                                   @P_User_Id  INT,
                                                   @P_Batch_Id BIGINT,
                                                   @Return     INT OUTPUT,
-									          	  @P_Is_Overriden BIT=0)
+										@P_Is_Overriden BIT=0)
 AS
   BEGIN
   SET NOCOUNT ON;
@@ -61,8 +61,6 @@ AS
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Overriden_From_Id = tl.timecard_header_id
 		  AND tch.Is_Deleted=0
 
-		  UPDATE #v_tch_id_list SET is_override=0
-		  WHERE is_override!=1
 	      
           UPDATE Capspay.Tc_Timecard_Header
           SET    is_deleted = IIF((@P_Is_Overriden=1 OR is_override=1),99,1),
@@ -81,7 +79,7 @@ AS
 			AND tch.is_deleted = 0
 
           UPDATE tcg
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Gross tcg
@@ -89,7 +87,7 @@ AS
                                               AND tcg.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Deduction
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
@@ -97,13 +95,13 @@ AS
                                               AND tc_ded.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Billing_Deduction
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1)
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1)
           FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Billing_Fee
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1)
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1)
           FROM   Capspay.Tc_Timecard_Billing_Fee tcb
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
@@ -114,19 +112,19 @@ AS
           --       JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
           --                                    AND tcb.is_deleted = 0
           UPDATE Capspay.Tc_Timecard_Billing_Tax
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1)
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1)
           FROM   Capspay.Tc_Timecard_Billing_Tax tcb
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1)
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1)
           FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
           UPDATE tce
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   CapsPay.tc_expense tce
@@ -134,7 +132,7 @@ AS
                                               AND tce.is_deleted = 0
 
           UPDATE Capspay.Tc_Fringe
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Fringe tcf
@@ -142,7 +140,7 @@ AS
                                               AND tcf.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Day
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Day tcd
@@ -150,7 +148,7 @@ AS
                                               AND tcd.is_deleted = 0
 
           UPDATE tco
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   CapsPay.Tc_Other_Pay tco
@@ -158,7 +156,7 @@ AS
                                               AND tco.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Header_Adjustment
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
@@ -166,7 +164,7 @@ AS
                                               AND tcha.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Header_Tk
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header_Tk tch_tk
@@ -174,7 +172,7 @@ AS
                                               AND tch_tk.is_deleted = 0
 
 		  UPDATE Capspay.Tc_Timecard_Msgs
-          SET    is_deleted = IIF(@P_Is_Overriden=1 OR is_override=1,99,1),
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Msgs tch_msg
                  JOIN #v_tch_id_list tchid ON tch_msg.timecard_header_id = tchid.timecard_header_id
