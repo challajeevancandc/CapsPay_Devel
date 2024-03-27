@@ -1,11 +1,12 @@
 package com.capspay.service.awsS3.impl;
 
-
 import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
+import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
+import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.awsS3.S3Service;
 import org.apache.commons.io.IOUtils;
@@ -39,25 +40,33 @@ public class S3ServiceImpl implements S3Service {
     @Autowired
     CommonDao commonDao;
 
-    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName) throws Exception {
+    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, String targetFileName, String targetPath) throws Exception {
         Map<String, String> s3ResponseMap = null;
-        AmazonS3 amazonS3Client = null;
         try {
             logger.info("sendtoS3 - Started");
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             s3ResponseMap = new HashMap<>();
             if (sourcePath != null && !sourcePath.isEmpty()) {
-                String targetPath = "30_Days_Expiry/" + fileName;
+                targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
                 Path sourceFilePath = Paths.get(sourcePath);
                 logger.info("targetPath: " + targetPath);
-                amazonS3Client = AmazonS3ClientBuilder.standard()
+                AmazonS3 amazonS3Client = AmazonS3ClientBuilder.standard()
                         .withRegion(environment.getProperty("AWS_REGION"))
                         .withCredentials(new DefaultAWSCredentialsProviderChain())
                         .build();
                 // Upload the file to S3
                 PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
                 PutObjectResult result = amazonS3Client.putObject(request);
+
+                BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
+                        .withId("ExpireRule")
+                        .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
+                        .withStatus(BucketLifecycleConfiguration.ENABLED)
+                        .withExpirationInDays(1);
+                BucketLifecycleConfiguration configuration = new BucketLifecycleConfiguration().withRules(expirationRule);
+                SetBucketLifecycleConfigurationRequest bucketLifeCyclerequest = new SetBucketLifecycleConfigurationRequest(bucketName, configuration);
+                amazonS3Client.setBucketLifecycleConfiguration(bucketLifeCyclerequest);
 
                 int expirationTimeInMinutes = 10;
                 Date expiration = new Date();
@@ -90,11 +99,6 @@ public class S3ServiceImpl implements S3Service {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
             s3ResponseMap.put("errorMessage", "Error uploading file: " + e.getMessage());
-        }finally {
-            // Close S3 client
-            if (amazonS3Client != null) {
-                amazonS3Client.shutdown();
-            }
         }
         return ResponseEntity.ok(s3ResponseMap);
     }
