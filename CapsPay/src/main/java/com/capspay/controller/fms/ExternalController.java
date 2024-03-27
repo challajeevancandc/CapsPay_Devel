@@ -1,12 +1,5 @@
 package com.capspay.controller.fms;
 
-import com.amazonaws.HttpMethod;
-import com.amazonaws.auth.AWSSessionCredentials;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.s3.model.*;
-import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
-import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.timecard.CrewTimecardController;
@@ -22,7 +15,6 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
-import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
@@ -36,10 +28,7 @@ import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.common.*;
 import com.capspay.dto.eor.*;
-import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
-import com.capspay.dto.gtn.TestConsumerInputDto;
-import com.capspay.dto.htgmediaweb.BankDTO;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
@@ -87,14 +76,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -103,10 +87,6 @@ import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigDecimal;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -118,9 +98,6 @@ import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.INVALID_USER;
-
-import redis.clients.jedis.Jedis;
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -290,7 +267,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType("DraftData");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
 
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
@@ -347,8 +324,13 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
         try {
             ObjectMapper mapper = new ObjectMapper();
+            logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n" + mapper.writeValueAsString(externalDirectDepositDto));
             List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = externalDirectDepositDto.getDirectDeposits();
-
+            for (EorEmployeeDirectDepositDto eorEmpdd : eorEmployeeDirectDepositDto) {
+                if (!eorEmpdd.getBankAccount().matches("[0-9]+")) {
+                    throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
+                }
+            }
             //capture payload into payrollInput
             PayrollInput payrollInput = new PayrollInput();
             payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));
@@ -357,18 +339,13 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-            for (EorEmployeeDirectDepositDto eorEmpdd : eorEmployeeDirectDepositDto) {
-                if (!eorEmpdd.getBankAccount().matches("[0-9]+")) {
-                    throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
-                }
-            }
             String errorMessage = "";
             String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
             if (CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
                 logger.info("Entering updateIsDirectDepositFlag");
                 eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
                 eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
-                eorEmployeeDao.updatingIsDirectDepositFlag(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), payrollInput.getPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+                eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
                 return errorMessage = ApplicationConstants.Inactivating_DD;
             }
             //errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -380,7 +357,7 @@ public class ExternalController extends ErrorHandlingController {
                     if (ddSortDto.getDeleted() == 0) {
                         sortEorEmployeeDirectDepositList.add(ddSortDto);
                     }
-                    if (ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 78) {
+                    if (ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 50) {
                         throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
                     }
                 }
@@ -443,7 +420,6 @@ public class ExternalController extends ErrorHandlingController {
                                     totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
                                 }
                                 eorEmployeeDirectDeposit.setIsFMSRequest(1);
-                                eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
                                 fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
                             }
                             if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
@@ -451,14 +427,15 @@ public class ExternalController extends ErrorHandlingController {
                             }
                         }
                         eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-                        for (EorEmployeeDirectDepositDto fmsEorDirectDepositList : fmsEorEmployeeDirectDepositList) {
-                            if (fmsEorDirectDepositList.getIsDirectDeposit() == 1
-                                    && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) != 0
-                                    && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted()) == 0) {
-                                eorEmployeeDao.updatingIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
-                                break;
-                            }
-                        }
+                        for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList){
+							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
+							   && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
+							   && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
+                                eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
+
+								break;
+							}
+						}
                         errorMessage = "Direct Deposit information updated successfully";
                     } else {
                         throw new Exception("Fail, Employee with SSN " + ssn.replace(ssn.substring(0, 5), "XXX-XX-") + " not found");
@@ -581,7 +558,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setEorId(list.intValue());
                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
                     if (eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
-                        eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null, null);
+                        eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
                     }
                     Integer existingInactiveeorEmployeeId = null;
                     for (EorEmployeeSearchDto eorEmployeeDto : eorEmployeeSsnDetails) {
@@ -1094,7 +1071,7 @@ public class ExternalController extends ErrorHandlingController {
 
                 for (EorEmployeeDirectDepositDto ddFlagDto : eorEmployeeDirectDepositDto) {
                     if (ddFlagDto.getIsDirectDeposit() == 1) {
-                        eorEmployeeDao.updatingIsDirectDepositFlag(ddFlagDto.getSsn(), ddFlagDto.getEmployeeTypeId(), lastPayrollInputId, ddFlagDto.getIsDirectDeposit(), null, ddFlagDto.getUpdateUser());
+                        eorEmployeeDao.updateIsDirectDepositFlag(ddFlagDto);
                         break;
                     }
                 }
@@ -1104,7 +1081,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 errorMessage = "Direct Deposit information updated successfully";
             }
-            return escapeHtml(errorMessage);
+            return errorMessage;
         } catch (Exception e) {
             //payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
@@ -1117,7 +1094,7 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
-    ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, Integer clientId) throws Exception {
+    ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
         logger.info("FMS Controller -> getEorEmployeeSearchByParams");
         Integer totalRecords = 0;
         try {
@@ -1128,7 +1105,7 @@ public class ExternalController extends ErrorHandlingController {
             sortColumn = escapeHtml(sortColumn);
             List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
             EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
-            employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection, clientId);
+            employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
             eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
             employeeSearchList.remove(employeeSearchList.size() - 1);
             totalRecords = eorEmployeeSearchDto.getTotalCount();
@@ -1641,8 +1618,8 @@ public class ExternalController extends ErrorHandlingController {
                                     createW4Data = onBoardingEmployeeDataDto.getW4FormDto();
                                     payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4CreateFormList.getPayrollInputId());
                                     if (ssnCreateI9List.contains(createW4Data.getSsn())) {
-                                    	Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
-                                    	this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
+                                        Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
+                                        this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
                                     } else {
                                         this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4, ApplicationConstants.EMPTY_STRING);
                                     }
@@ -1716,17 +1693,17 @@ public class ExternalController extends ErrorHandlingController {
                                     Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
                                     String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
                                     if (ssnErrorMsg.isEmpty()) {
-                                        if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId())) {
+                                        if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn())) {
                                             List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
                                             onBoardingDDDtoList.add(onBoardingDDDataDto3);
-                                            ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId(), onBoardingDDDtoList);
+                                            ddFormDtoMap2.put(onBoardingDDDataDto3.getSsn(), onBoardingDDDtoList);
                                         } else {
                                             List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
                                             onBoardingDDDtoList.add(onBoardingDDDataDto3);
-                                            ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId()).addAll(onBoardingDDDtoList);
+                                            ddFormDtoMap2.get(onBoardingDDDataDto3.getSsn()).addAll(onBoardingDDDtoList);
                                         }
                                         if (onBoardingDDDataDto3.getIsDDSkipped() == 1) {
-                                            testSSN.add(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId());
+                                            testSSN.add(onBoardingDDDataDto3.getSsn());
                                             batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Skipped.getStatus() + ":" + " | " + "SSN : " + onBoardingDDDataDto3.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
                                         } else if (onBoardingDDDataDto3.getIsDDReviewRequired() == 1 && onBoardingDDDataDto3.getIsDDSkipped() == 0) {
                                             batchDao.saveFileReviewLog(fileInputId, "DD Review Required :" + " | " + "SSN : " + onBoardingDDDataDto3.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
@@ -1760,15 +1737,15 @@ public class ExternalController extends ErrorHandlingController {
                                         BeanUtils.copyProperties(dd, onBoardingDDDataDto2);
                                         onBoardingDDDataDto2.setDirectDeposits(null);
                                         detailsDtoList = dd.getDirectDeposits();
-                                        ddFormDtoMap.put(dd.getSsn() + dd.getEmployeeTypeId(), onBoardingDDDataDto2);
-                                        if (!eorEmployeePayrollMap.containsKey(dd.getSsn() + dd.getEmployeeTypeId())) {
+                                        ddFormDtoMap.put(dd.getSsn(), onBoardingDDDataDto2);
+                                        if (!eorEmployeePayrollMap.containsKey(dd.getSsn())) {
                                             List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
                                             detailsDtoList2.addAll(detailsDtoList);
-                                            eorEmployeePayrollMap.put(dd.getSsn() + dd.getEmployeeTypeId(), detailsDtoList2);
+                                            eorEmployeePayrollMap.put(dd.getSsn(), detailsDtoList2);
                                         } else {
                                             List<OnboardingDirectDepositDetailsDto> detailsDtoList2 = new ArrayList<OnboardingDirectDepositDetailsDto>();
                                             detailsDtoList2.addAll(detailsDtoList);
-                                            eorEmployeePayrollMap.get(dd.getSsn() + dd.getEmployeeTypeId()).addAll(detailsDtoList2);
+                                            eorEmployeePayrollMap.get(dd.getSsn()).addAll(detailsDtoList2);
                                         }
                                     }
                                 }
@@ -2107,17 +2084,6 @@ public class ExternalController extends ErrorHandlingController {
         return noteDto;
     }
 
-
-    /*
-	 @Autowired
-	 private SqlSessionTemplate sessionTemplate;
-	 @Autowired
-	 BatchDao batchDao;
-	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
-		@ResponseBody
-		public void uploadBatchFilesToStudioPlus() throws Exception {
-
-		}*/
     @RequestMapping(value = "/fmsController/getEorIdByClientId", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
     Integer getEorIdByClientId(@RequestParam Integer clientId) throws Exception {
@@ -2163,7 +2129,6 @@ public class ExternalController extends ErrorHandlingController {
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
         W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
-        OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
         PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
         EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
         PayrollInput payrollInput = new PayrollInput();
@@ -2177,10 +2142,6 @@ public class ExternalController extends ErrorHandlingController {
             source = w9FormData.getSource();
             user = w9FormData.getUpdateUser();
             payrollInputType = "CREATE_W9_EMPLOYEE";
-        }
-        if (ddFormDto != null) {
-            eorEmpMappingDto.setExceptionMessage("Direct Deposit cannot be sent in Create Request");
-            return eorEmpMappingDto;
         }
         String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
         String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
@@ -2285,8 +2246,6 @@ public class ExternalController extends ErrorHandlingController {
                 } else if (CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 0) {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no IRS form received." + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     String isDraft = "D";
-//		    			 i9FormData.setEmployeeStatus("D");
-//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
                     this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
                     return;
                 }
@@ -2296,8 +2255,6 @@ public class ExternalController extends ErrorHandlingController {
                 } else if (w9FormData.getIs1065TRFReceived() == 0) {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no 1065TRF form received " + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     String isDraft = "D";
-//		    			 i9FormData.setEmployeeStatus("D");
-//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
                     this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
                     return;
                 }
@@ -2388,7 +2345,6 @@ public class ExternalController extends ErrorHandlingController {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: |" + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     eorEmployeeDataDto.setEmployeeStatus("P");
                 }
-                eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
                 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                 batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
             } catch (Exception e) {
@@ -2928,51 +2884,41 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
-    	logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
-	    String ssn = searchEmployeeDetailsDto.getSsn();
-	    String firstName = searchEmployeeDetailsDto.getFirstName();
-	    String lastName = searchEmployeeDetailsDto.getLastName();
-	    String last4SSN = searchEmployeeDetailsDto.getLast4SSN();
-	    ssn = escapeHtml(ssn);
-	    ssn = unescapeHtml(ssn);
-	    firstName = escapeHtml(firstName);
-	    lastName = escapeHtml(lastName);
-	    last4SSN = escapeHtml(last4SSN);
-	    Integer eorEmployeeId = 0;
-	    List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
-	    EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
-	    if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEorId()) == 0) {
-	        throw new Exception("'eorId' is a required field");
-	    }else if(CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0) {
-	        throw new Exception("'employeeTypeId' is a required field");
-	    }else if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(searchEmployeeDetailsDto.getfEIN())) && searchEmployeeDetailsDto.getEmployeeTypeId() == 1) {
-	        throw new Exception("'employeeTypeId' does not match for FEIN");
-	    }
-	    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
-	        List<String> checkSsn = new ArrayList<String>();
-	        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId(), searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getfEIN());
-	        if (checkSsn == null || checkSsn.size() == 0) {
-	            throw new Exception("No employee data was found with the given details.");
-	        }else if(checkSsn.size() > 1) {
-	        	throw new Exception("There are more than one employee with the same details.");
-	        }
-	        else {
-	            ssn = checkSsn.get(0);
-	        }
-	    }
-	    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
-	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
-	        if (eorEmpMappingDto != null) {
-	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-	            eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
-	        } else {
-	            throw new Exception(ApplicationConstants.Invalid_SSN);
-	        }
-	    } else {
-	        throw new Exception(ApplicationConstants.Empty_SSN);
-	    }
-	    return eorEmployeeDataDtos;
-   }
+        logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
+        String ssn = searchEmployeeDetailsDto.getSsn();
+        String firstName = searchEmployeeDetailsDto.getFirstName();
+        String lastName = searchEmployeeDetailsDto.getLastName();
+        String last4SSN = searchEmployeeDetailsDto.getLast4SSN();
+        ssn = escapeHtml(ssn);
+        ssn = unescapeHtml(ssn);
+        firstName = escapeHtml(firstName);
+        lastName = escapeHtml(lastName);
+        last4SSN = escapeHtml(last4SSN);
+        if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+            if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0) {
+                throw new Exception("Employee Type Id is a mandatory parameter");
+            } else if (ApplicationConstants.EMPTY_STRING.equals(last4SSN) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(firstName)) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(lastName))) {
+                throw new Exception("If SSN is not available, last4SSn, FirstName and LastName are mandatory parameters");
+            } else {
+                ssn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId());
+            }
+            }
+        int eorEmployeeId = 0;
+        List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
+        EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+        if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+            eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
+            if (eorEmpMappingDto != null) {
+                eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
+                eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
+            } else {
+                throw new Exception(ApplicationConstants.Invalid_SSN);
+            }
+        } else {
+            throw new Exception(ApplicationConstants.Empty_SSN);
+        }
+        return eorEmployeeDataDtos;
+    }
 
     @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -3175,7 +3121,7 @@ public class ExternalController extends ErrorHandlingController {
                                 responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                                 throw new Exception("Location is used in batch");
                             } else {
-                                projectLocationDao.deleteProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted(), pld.getUpdateUser());
+                                projectLocationDao.updateProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted());
                                 responseVo.setIsSuccess(1);
                                 responseVo.setMessage("Project Location Deleted Succesfully");
                                 responseVo.setLocationId(pld.getLocationId());
@@ -3222,7 +3168,6 @@ public class ExternalController extends ErrorHandlingController {
                 } catch (Exception e) {
                     payrollInput.setException(e.getLocalizedMessage());
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
-                    //commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString());
                     responseVo.setIsSuccess(0);
                     responseVo.setMessage(e.getMessage());
                     responseVo.setLocationId(projLocationDto.getLocationId());
@@ -3491,17 +3436,6 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-
-    /*
-     * @Autowired GtnEorTaxService eorTaxService;
-     *
-     * @RequestMapping(value = "/fmsController/symmetryTestAPI", method =
-     * RequestMethod.POST, headers = "Accept=application/json")
-     *
-     * @ResponseBody public void uploadBatchFilesToStudioPlus() throws Exception {
-     *
-     * Boolean vlaue = eorTaxService.symmetryMockTest(); }
-     */
     @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> getProjectLocationList(Integer projectId, Integer isExternalUser, String source, Integer projectLocationId) throws Exception {
@@ -3564,67 +3498,6 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @SuppressWarnings("unchecked")
-    @RequestMapping(value = "/fmsController/testMediaweb", method = RequestMethod.GET, headers = "Accept=application/json")
-    @ResponseBody
-    public List<BankDTO> getMediawebBankList() throws Exception {
-        logger.info("/fmsController/testMediaweb -> getMediaweb");
-
-
-        //	 List<String> bankdatalist=null;
-        List<BankDTO> bandetails = null;
-        HttpHeaders headers = new HttpHeaders();
-
-        try {
-            //call mediplus authentication
-            String cookievalue = mwsAuthentication();
-
-            //call mediplus url by adding cookie
-            headers.set("Accept", "*/*");
-            headers.set("Cookie", cookievalue);
-            HttpEntity<String> entity1 = new HttpEntity<>(headers);
-            //   ResponseEntity<List<BankDTO>> response2 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_Bank_URL,HttpMethod.GET,entity1,new ParameterizedTypeReference<List<BankDTO>>(){});
-            //	 bandetails = response2.getBody();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        //get result into mediplus dto and return
-        return bandetails;
-    }
-
-    private String mwsAuthentication() {
-        // TODO Auto-generated method stub
-
-
-        ResponseEntity<String> response1 = null;
-        String element2 = null;
-        HttpHeaders headers = new HttpHeaders();
-        try {
-            headers.set("Content-Type", MediaType.APPLICATION_JSON_VALUE);
-            headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
-            String input = "{\"username\":\"" + environment.getProperty("MW_USER_NAME") + "\", \"password\":\"" + environment.getProperty("MW_USER_PWD") + "\"}";
-            HttpEntity<String> entity = new HttpEntity<>(input, headers);
-            // ResponseEntity <String> response1 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_LOGIN_URL, HttpMethod.POST, entity, String.class);
-            Map<String, List<String>> headers1 = response1.getHeaders();
-            String cookieheader = "Set-Cookie";
-            String cookieheader1 = ".MW_ASPXAUTH";
-            List<String> value = null;
-            if (headers1.containsKey(cookieheader)) {
-                value = headers1.get(cookieheader);
-            }
-            for (String element : value) {
-                if (element.contains(cookieheader1)) {
-                    element2 = element;
-                    System.out.println(element);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return element2;
-    }
-
     public void insertingMessageIntoNotes(Long eorEmployeeId, String parentTable, String effectiveDate, Integer updateUser, String message) throws Exception {
         NoteDto noteDto = new NoteDto();
         noteDto.setParentTable(parentTable);
@@ -3635,41 +3508,6 @@ public class ExternalController extends ErrorHandlingController {
         noteDto.setDeleted(0);
         saveOrUpdateNote(noteDto);
     }
-
-    @RequestMapping(value = "/fmsController/testConsumerService", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void processConsumerByType(@RequestBody TestConsumerInputDto testConsumerInputDto) throws Exception {
-        Long invoiceGroupId = null;
-        GtnBatchInfoDto batchInfo = new GtnBatchInfoDto();
-        PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-        PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();
-        //	testConsumerInputDto = gtnService.getDetailsToConsumer(1045355L);
-        batchInfo.setInvoiceGroupId(testConsumerInputDto.getInvoiceGroupId());
-        batchInfo.setBatchId(testConsumerInputDto.getBatchId());
-        batchInfo.setBatchType(testConsumerInputDto.getBatchType());
-        batchInfo.setAdjustmentType(testConsumerInputDto.getAdjustmentType());
-        batchInfo.setClientId(testConsumerInputDto.getClientId());
-        batchInfo.setVoidType(testConsumerInputDto.getVoidType());
-        batchInfo.setIsNetReturned(0);
-        batchInfo.setEorId(testConsumerInputDto.getEorId());
-        preInvoiceAudit.setPensionAdjustment(false);
-        preInvoiceAudit.setInvoiceGroupId(testConsumerInputDto.getInvoiceGroupId());
-        preInvoiceAudit.setPayDate(testConsumerInputDto.getPayDate());
-        preInvoiceAudit.setUpdateUser(0);
-        preInvoiceAudit.setStatus(testConsumerInputDto.getStatus());
-        preInvoiceBatchDataVO.setBatchInfo(batchInfo);
-        preInvoiceBatchDataVO.setIsPensionAdjustment(0);
-        preInvoiceBatchDataVO.setUpdatedUser(0);
-        preInvoiceBatchDataVO.setResult(preInvoiceAudit);
-        String type = testConsumerInputDto.getQueueType();
-        if (type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
-            invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
-            gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
-            int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
-            preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
-            //	consumerProcessService.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-        }
-    }
-
     // @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
     public String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception {
         Gson gson = new Gson();
@@ -3684,11 +3522,11 @@ public class ExternalController extends ErrorHandlingController {
             String consolidatedDDPayload = gson.toJson(onBoardingDirectDepositDto);
             payrollInput.setPayrollInputSent(consolidatedDDPayload);
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-            batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus() + " | " + "SSN : " + ssn.substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+            batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Started.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
             if (CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
-                eorEmployeeDao.updatingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), payrollInput.getPayrollInputId(), onBoardingDirectDepositDto.getIsDirectDepositActive(), onBoardingDirectDepositDto.getSource(), onBoardingDirectDepositDto.getUpdateUser());
-                batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus() + " | " + "SSN : " + ssn.substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
-                batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus() + " | " + "SSN : " + ssn.substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+                eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 0);
+                batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Terminating_DD.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+                batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
                 return errorMessage = ApplicationConstants.Inactivating_DD;
             }
             errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
@@ -3698,7 +3536,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput.setPayrollInputSent(employeeDDDataList);
                 payrollInput.setException(errorMessage);
                 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
-                batchDao.saveFileReviewLog(fileInputId, "DD Validation : " + FileStatusEnum.DD_Errored.getStatus() + " due to validation errors : " + errorMessage + " | SSN : " + ssn.substring(5, 9) + " | " + " LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+                batchDao.saveFileReviewLog(fileInputId, "DD Validation : " + FileStatusEnum.DD_Errored.getStatus() + " for this SSN : " + ssn.replace(ssn.substring(0, 5), "XXX-XX-") + " | " + " LastName : " + onBoardingDirectDepositDto.getLastName() + " | due to validation errors : " + errorMessage, batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
                 return errorMessage;
             } else {
                 List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
@@ -3706,7 +3544,7 @@ public class ExternalController extends ErrorHandlingController {
                     sortEorEmployeeDirectDepositList.add(ddSortDto);
                 }
                 //deleting all the DD records
-                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 0, payrollInput.getPayrollInputId());
+                eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 0);
                 List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
                 if (!eorEmployeeDDDetails.isEmpty()) {
                     List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
@@ -3728,9 +3566,11 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
                     eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositList);
-                    eorEmployeeDao.updatingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), payrollInput.getPayrollInputId(), onBoardingDirectDepositDto.getIsDirectDepositActive(), onBoardingDirectDepositDto.getSource(), onBoardingDirectDepositDto.getUpdateUser());
+                    if (onBoardingDirectDepositDto.getIsDirectDepositActive() != 0) {
+                        eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn, onBoardingDirectDepositDto.getEmployeeTypeId(), onBoardingDirectDepositDto.getUpdateUser(), 1);
+                    }
                     errorMessage = "Direct Deposit information updated successfully";
-                    batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus() + " | " + "SSN : " + onBoardingDirectDepositDto.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+                    batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus(), batchId, FileStatusEnum.Batch.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
                     return errorMessage;
                 } else {
                     throw new Exception("Fail, Employee with SSN " + ssn.replace(ssn.substring(0, 5), "XXX-XX-") + " not found");
@@ -4253,13 +4093,11 @@ public class ExternalController extends ErrorHandlingController {
         if (invoiceGroupTotals != null && !invoiceGroupTotals.isEmpty()) {
             results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
             if (results != null && !results.isEmpty()) {
-                commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results saved successfully " + invoiceGroupId, userId + ApplicationConstants.EMPTY_STRING);
+                commonDao.saveAPILog(methodName, "INGTNPROCESS", "Have InvoiceTotals Mismatch, updated Invoicetotals table" + invoiceGroupId, userId + ApplicationConstants.EMPTY_STRING);
             }
         } else {
-            commonDao.saveAPILog(methodName, "INGTNPROCESS", "Invoice Total results are empty " + invoiceGroupId, userId + ApplicationConstants.EMPTY_STRING);
+            commonDao.saveAPILog(methodName, "INGTNPROCESS", "No InvoiceTotals Mismatch" + invoiceGroupId, userId + ApplicationConstants.EMPTY_STRING);
         }
-        gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId, userId);
-
         return results;
     }
 
@@ -4653,7 +4491,6 @@ public class ExternalController extends ErrorHandlingController {
                         if (!emptyString.equals(errorMessage)) {
                             batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| " + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                         }
-                        eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         batchDao.saveFileReviewLog(fileInputId, "W9 Update Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     } catch (Exception e) {
@@ -5704,11 +5541,6 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
-                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && timecardHeaderDto.getIsExemptWageError() == 1) {
-                        String exemptWageMessage = "THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS." + "\n" +
-                                "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
-                        htgWarningMessageList.add(exemptWageMessage);
-                    }
                     /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
                             htgWarningMessageList.add(fringeError.getComputeMessage());
@@ -6033,22 +5865,22 @@ public class ExternalController extends ErrorHandlingController {
             Map<String, String> results = timecardService.generateTcReport(requestParams);
             File report = submitReportService.displayReport(results.get("reportName"), updateUser, responses);
             if (report != null){
-            path = report.getPath();
-            reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
-            if (s3ResponseMap != null) {
-                Map<String, String> s3Response = s3ResponseMap.getBody();
-                if (s3Response != null) {
-                    if ("".equals(s3Response.get("errorMessage"))) {
-                        response.put("isSuccess", 1);
-                        response.put("preSignedURL", s3Response.get("preSignedURL"));
-                        response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                    } else {
-                        response.put("isSuccess", 0);
-                        response.put("message", "Internal Server Error");
+                path = report.getPath();
+                reportName = report.getName();
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                if (s3ResponseMap != null) {
+                    Map<String, String> s3Response = s3ResponseMap.getBody();
+                    if (s3Response != null) {
+                        if ("".equals(s3Response.get("errorMessage"))) {
+                            response.put("isSuccess", 1);
+                            response.put("preSignedURL", s3Response.get("preSignedURL"));
+                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        } else {
+                            response.put("isSuccess", 0);
+                            response.put("message", "Internal Server Error");
+                        }
                     }
                 }
-            }
             }else{
                 response.put("isSuccess", 0);
                 response.put("message", "No data available for this batch");
@@ -6084,40 +5916,6 @@ public class ExternalController extends ErrorHandlingController {
         }
     }
 
-    @RequestMapping(value = "/externalController/updateProjectLocations", method = RequestMethod.POST, headers = "Accept=application/json")
-    public List<Map<String, Object>> updateProjectLocations(@RequestBody Map<String, Object> params) throws Exception {
-        logger.info("ProjectLocationServiceImpl -> updateProjectLocations");
-        List<Map<String, Object>> responseList = new ArrayList<>();
-        Map<String, Object> response;
-        // Validate input parameters
-        FetchProjectLocationParams[] validParams = FetchProjectLocationParams.values();
-        validateInputParams(params, validParams);
-        List<ProjectLocationDto> projectLocations = projectLocationDao.fetchProjectLocations(params.get("clientId") != null ? Integer.valueOf(params.get("clientId").toString()) : null, params.get("projectId") != null ? Integer.valueOf(params.get("projectId").toString()) : null, params.get("state") != null ? params.get("state").toString() : null);
-        if (projectLocations != null && projectLocations.isEmpty()) {
-            response = new HashMap<>();
-            response.put("isSuccess", 0);
-            response.put("message", "No Project Locations found for this combination");
-            responseList.add(response);
-        }
-        for (ProjectLocationDto projectLocationDto : projectLocations) {
-            try {
-                projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-                commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId() + " Project Location saved successfully ", null);
-                response = new HashMap<>();
-                response.put("isSuccess", 1);
-                response.put("message", projectLocationDto.getProjectLocationId() + " Project Location saved successfully");
-                responseList.add(response);
-            } catch (Exception e) {
-                logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId() + " Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
-                response = new HashMap<>();
-                response.put("isSuccess", 0);
-                response.put("message", e.getMessage().toLowerCase().contains("exception") ? projectLocationDto.getProjectLocationId() + " Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage() : e.getMessage());
-                responseList.add(response);
-            }
-        }
-        return responseList;
-    }
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
@@ -6226,27 +6024,27 @@ public class ExternalController extends ErrorHandlingController {
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             File report = submitReportService.pointZeroReport(batchId, responses);
-           if (report !=null) {
-               path = report.getPath();
-               reportName = report.getName();
-               ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
-               if (s3ResponseMap != null) {
-                   Map<String, String> s3Response = s3ResponseMap.getBody();
-                   if (s3Response != null) {
-                       if ("".equals(s3Response.get("errorMessage"))) {
-                           response.put("isSuccess", 1);
-                           response.put("preSignedURL", s3Response.get("preSignedURL"));
-                           response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                       } else {
-                           response.put("isSuccess", 0);
-                           response.put("message", "Internal Server Error");
-                       }
-                   }
-               }
-           } else {
-               response.put("isSuccess", 0);
-               response.put("message", "No data available for this batch");
-           }
+            if (report !=null) {
+                path = report.getPath();
+                reportName = report.getName();
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                if (s3ResponseMap != null) {
+                    Map<String, String> s3Response = s3ResponseMap.getBody();
+                    if (s3Response != null) {
+                        if ("".equals(s3Response.get("errorMessage"))) {
+                            response.put("isSuccess", 1);
+                            response.put("preSignedURL", s3Response.get("preSignedURL"));
+                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        } else {
+                            response.put("isSuccess", 0);
+                            response.put("message", "Internal Server Error");
+                        }
+                    }
+                }
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No data available for this batch");
+            }
 
         } catch (Exception e) {
             response.put("isSuccess", 0);
@@ -6363,281 +6161,9 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
-    @Autowired
-    RedisDAO redisDAO;
-    @RequestMapping (value = "/externalController/redisTest", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void redisTest() {
-        Jedis jedis = null;
-        try {
-            Map<String, String> headers = new HashMap<String, String>();
-            String token = "Wxtgg6ool1dUkTVetFtvblwaSR89YPgG/+PwRpB4sm6tv8W688VL0j7X4r9yi0kOitBjIrueph2QTDDqwGMQfcTPbYOQUdLqW6+LIHQvQA6pcBY1sDTRSUM7d+uvSXKQ==";
-            String key = "FMS_TOKEN";
-
-            // AWS Redis configuration
-            String redisHost = environment.getProperty("REDIS_IP");
-            int redisPort = 6379;
-            // Create Jedis instance
-            jedis = new Jedis(redisHost, redisPort);
-
-            try{
-                redisDAO.setValueByKey(key, token);
-                commonDao.saveAPILog("redisDAO", "redisTest setValueByKey", "redisDAO.setValueByKey ", "Redis");
-                String redisDaoToken =    redisDAO.getValueByKey(key);
-                commonDao.saveAPILog("redisDAO", "redisTest getValueByKey", "redisDaoToken = "+redisDaoToken, "Redis");
-
-            }catch(Exception redisExc){
-                commonDao.saveAPILog("redisDAO", "redisTest ", "RedisDAO Exception in Class : " + redisExc.getStackTrace()[1].getClassName() + " and Method : " + redisExc.getStackTrace()[1].getMethodName() + " : " + redisExc.getMessage(), null);
-            }
-
-            // Use DefaultAWSCredentialsProviderChain to automatically pick up credentials
-            DefaultAWSCredentialsProviderChain credentialsProvider = new DefaultAWSCredentialsProviderChain();
-            // Authenticate with AWS credentials
-            String accessKeyId = credentialsProvider.getCredentials().getAWSAccessKeyId();
-            String secretAccessKey = credentialsProvider.getCredentials().getAWSSecretKey();
-            // Retrieve the session token if available
-            String sessionToken = null;
-            if (credentialsProvider.getCredentials() instanceof AWSSessionCredentials) {
-                sessionToken = ((AWSSessionCredentials) credentialsProvider.getCredentials()).getSessionToken();
-            }
-
-            // Build the authentication string
-            String authString = accessKeyId + ":" + secretAccessKey;
-            if (sessionToken != null) {
-                authString += ":" + sessionToken;
-            }
-            commonDao.saveAPILog("Jedis", "redisTest Authentication", "authString = "+authString, "Redis");
-            jedis.auth(authString);
-            commonDao.saveAPILog("Jedis", "redisTest After Authentication", "authString", "Redis");
-            jedis.set(key, token);
-            commonDao.saveAPILog("Jedis", "redisTest After Jedis set ", "authString", "Redis");
-            String RedisToken = jedis.get(key);
-            commonDao.saveAPILog("Jedis", "redisTest After Jedis get ", "RedisToken from jedis = "+RedisToken, "Redis");
-            logger.info("Retrieved RedisToken: " + RedisToken);
-
-        } catch (Exception e) {
-            logger.info("Exception in Redis = "+e.getMessage());
-            commonDao.saveAPILog("Jedis Exception", "redisTest Jedis Exception", "Jedis Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
-        }
-        finally{
-            jedis.close();
-        }
-    }
-
-    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestSet", method = RequestMethod.POST, headers = "Accept=application/json")
-    public Map<String, Object> s3LifeCycleConfigTestSet(@RequestBody Map<String, Object> params) {
-        Map<String, Object> response = new LinkedHashMap<>();
-        AmazonS3 amazonS3Client = null;
-        try {
-
-            String sourcePath = "";
-            String fileName = "";
-            String targetPath = "";
-
-            Integer batchId = (Integer) params.get("batchId");
-
-            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
-
-            File report = submitReportService.pointZeroReport(batchId, responses);
-            if (report !=null) {
-                sourcePath = report.getPath();
-                fileName = report.getName();
-
-                logger.info("sendtoS3 - Started");
-
-                String bucketName = environment.getProperty("S3_BUCKET_NAME");
-                if (sourcePath != null && !sourcePath.isEmpty()) {
-                    targetPath = "30_Days_Expiry/" + fileName;
-                    Path sourceFilePath = Paths.get(sourcePath);
-                    logger.info("targetPath: " + targetPath);
-                    amazonS3Client = AmazonS3ClientBuilder.standard()
-                            .withRegion(environment.getProperty("AWS_REGION"))
-                            .withCredentials(new DefaultAWSCredentialsProviderChain())
-                            .build();
-                    // Upload the file to S3
-                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
-                    PutObjectResult result = amazonS3Client.putObject(request);
-
-                    commonDao.saveAPILog("sendtoS3", "S3 Before SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
-
-                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
-                    // If there's no existing configuration, create a new one
-                    if (currentConfig == null) {
-                        currentConfig = new BucketLifecycleConfiguration();
-                    }
-                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                            .withId("ExpireRule_" + targetPath)
-                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-                            .withStatus(BucketLifecycleConfiguration.ENABLED)
-                            .withExpirationInDays(1);
-
-                    currentConfig.getRules().add(expirationRule);
-                    // Set the updated configuration back to the bucket
-                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
-
-                    commonDao.saveAPILog("sendtoS3", "S3 After SetLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
-                    int expirationTimeInMinutes = 10;
-                    Date expiration = new Date();
-                    long expTimeMillis = expiration.getTime();
-                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
-                    expiration.setTime(expTimeMillis);
-
-                    // Generate the pre-signed URL
-                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
-                            new GeneratePresignedUrlRequest(bucketName, targetPath)
-                                    .withMethod(HttpMethod.GET)
-                                    .withExpiration(expiration);
-
-                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
-
-                    response.put("isSuccess", 1);
-                    response.put("preSignedURL", presignedURL.toString());
-                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
 
 
-                    Files.delete(sourceFilePath);
-                } else {
-                    response.put("isSuccess", 0);
-                    response.put("errorMessage", "NO Data");
-                }
-            } else {
-                response.put("errorMessage", "No data available for this batch");
-            }
 
-        } catch (AmazonS3Exception s3Exception) {
-            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
-            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
-            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
-        } catch (Exception e) {
-            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-           response.put("isSuccess", 0);
-            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }finally {
-            // Close S3 client
-            if (amazonS3Client != null) {
-                amazonS3Client.shutdown();
-            }
-        }
-        return response;
-    }
-    @RequestMapping (value = "/externalController/s3LifeCycleConfigTestWith", method = RequestMethod.POST, headers = "Accept=application/json")
-    public Map<String, Object> s3LifeCycleConfigTestWith(@RequestBody Map<String, Object> params) {
-        Map<String, Object> response = new LinkedHashMap<>();
-        AmazonS3 amazonS3Client = null;
-        try {
-
-            String sourcePath = "";
-            String fileName = "";
-            String targetFileName = "";
-            String targetPath = "";
-
-            Integer batchId = (Integer) params.get("batchId");
-
-            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
-
-            File report = submitReportService.pointZeroReport(batchId, responses);
-            if (report !=null) {
-                sourcePath = report.getPath();
-                fileName = report.getName();
-
-                logger.info("sendtoS3 - Started");
-
-                String bucketName = environment.getProperty("S3_BUCKET_NAME");
-                if (sourcePath != null && !sourcePath.isEmpty()) {
-                    targetPath = Paths.get(targetPath, (targetFileName != null && !targetFileName.isEmpty()) ? targetFileName : fileName).toString();
-                    Path sourceFilePath = Paths.get(sourcePath);
-                    logger.info("targetPath: " + targetPath);
-                    amazonS3Client = AmazonS3ClientBuilder.standard()
-                            .withRegion(environment.getProperty("AWS_REGION"))
-                            .withCredentials(new DefaultAWSCredentialsProviderChain())
-                            .build();
-                    // Upload the file to S3
-                    PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
-                    PutObjectResult result = amazonS3Client.putObject(request);
-
-                    commonDao.saveAPILog("sendtoS3", "S3 Before WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
-
-                    BucketLifecycleConfiguration currentConfig = amazonS3Client.getBucketLifecycleConfiguration(bucketName);
-                    // If there's no existing configuration, create a new one
-                    if (currentConfig == null) {
-                        currentConfig = new BucketLifecycleConfiguration();
-                    }
-                    BucketLifecycleConfiguration.Rule expirationRule = new BucketLifecycleConfiguration.Rule()
-                            .withId("ExpireRule_" + targetPath)
-                            .withFilter(new LifecycleFilter(new LifecyclePrefixPredicate(targetPath)))
-                            .withStatus(BucketLifecycleConfiguration.ENABLED)
-                            .withExpiredObjectDeleteMarker(true)
-                            .withExpirationInDays(1);
-
-                    currentConfig.getRules().add(expirationRule);
-                    // Set the updated configuration back to the bucket
-                    amazonS3Client.setBucketLifecycleConfiguration(bucketName, currentConfig);
-
-                    commonDao.saveAPILog("sendtoS3", "S3 After WithLifeCycleConfig", "bucketName : " + bucketName + ", targetPath : " + targetPath, "");
-                    int expirationTimeInMinutes = 10;
-                    Date expiration = new Date();
-                    long expTimeMillis = expiration.getTime();
-                    expTimeMillis += expirationTimeInMinutes * 60 * 1000; // Set expiration time in milliseconds
-                    expiration.setTime(expTimeMillis);
-
-                    // Generate the pre-signed URL
-                    GeneratePresignedUrlRequest generatePresignedUrlRequest =
-                            new GeneratePresignedUrlRequest(bucketName, targetPath)
-                                    .withMethod(HttpMethod.GET)
-                                    .withExpiration(expiration);
-
-                    URL presignedURL = amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest);
-
-                    response.put("isSuccess", 1);
-                    response.put("preSignedURL", presignedURL.toString());
-                    response.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
-
-
-                    Files.delete(sourceFilePath);
-                } else {
-                    response.put("isSuccess", 0);
-                    response.put("errorMessage", "NO Data");
-                }
-            } else {
-                response.put("errorMessage", "No data available for this batch");
-            }
-
-        } catch (AmazonS3Exception s3Exception) {
-            logger.error("S3 Exception in Class : " + s3Exception.getStackTrace()[1].getClassName() + " and Method : " + s3Exception.getStackTrace()[1].getMethodName() + " : " + s3Exception.getMessage());
-            commonDao.saveAPILog(s3Exception.getStackTrace()[1].getMethodName(), "S3 Exception", "Exception Message : " + s3Exception.getStackTrace()[1].getClassName() + ":" + s3Exception.getMessage(), "");
-            response.put("errorMessage", "Error uploading file: " + s3Exception.getMessage());
-        } catch (Exception e) {
-            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "S3ServiceImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-            response.put("isSuccess", 0);
-            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }finally {
-            // Close S3 client
-            if (amazonS3Client != null) {
-                amazonS3Client.shutdown();
-            }
-        }
-        return response;
-    }
-
-    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void deleteReport(@RequestParam String reportName) throws Exception {
-        String methodName = "deleteReport";
-        try {
-            File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
-            if (resultFile.exists()) {
-                resultFile.delete();
-                commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
-            } else {
-                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
-            }
-
-        } catch (Exception e) {
-            commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
-        }
-    }
 
     @RequestMapping(value = "/externalController/getContractExpenseScaleRate", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getContractExpenseScaleRate(@RequestBody Map<String, Object> params) throws Exception {
@@ -6692,50 +6218,5 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("rate", null);
         }
         return responseParams;
-    }
-
-    @RequestMapping (value = "/externalController/sendtoNotifierApiTest", method = RequestMethod.POST, headers = "Accept=application/json")
-    public Map<String, Object>  sendtoNotifierApiTest(@RequestBody Map<String, Object> payrolModifyDetails)throws Exception {
-        Map<String, Object>  apiResponse = new LinkedHashMap<>();
-        String response ="";
-        try {
-            logger.info("callNotifierApi - Started");
-            String apiUrl = environment.getProperty("PMN_API_URL");
-            String apiKey = environment.getProperty("PMN_API_KEY");
-            // Build requestBody
-            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\", \"PayrollUserId\":\"" + payrolModifyDetails.get("payrollUserId") + "\"}";
-
-            // Build apiUrlWithParams
-            String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
-                    "&Action="+ payrolModifyDetails.get("action") +
-                    "&TenantId=" + payrolModifyDetails.get("tenantId");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "requestBody ="+requestBody , "");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "apiUrlWithParams ="+apiUrlWithParams , "");
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("x-api-key", apiKey);
-
-            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-
-            RestTemplate restTemplate = new RestTemplate();
-            response = restTemplate.exchange(apiUrlWithParams, org.springframework.http.HttpMethod.POST, requestEntity, String.class).getBody();
-            logger.info("callNotifierApi - response : " + response);
-            apiResponse.put("isSuccess",1);
-            apiResponse.put("Message", "Notification sent successfully");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "response ="+response , "");
-            //save API LOg
-            ObjectMapper objectMapper = new ObjectMapper();
-            String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
-            commonDao.saveAPILog("sendtoNotifierApi","PayrollModificationsNotifierImplTest", "Request : "+requestDetails+", Response :"+ response , "");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImplTest", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-            apiResponse.put("isSuccess",0);
-            apiResponse.put("Message", e.getMessage());
-        }
-        return apiResponse;
     }
 }
