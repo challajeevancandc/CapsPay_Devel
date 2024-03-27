@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 		xtype : 'container',
 		layout : 'vbox',
 		items : [{
-			xtype : 'customnumberfield',
+			xtype : 'customnegitivenumberfield',
 			fieldLabel : 'Invoice Balance',
 			labelWidth : 120,
 			width : 250,
