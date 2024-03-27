@@ -11,7 +11,6 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
-import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -40,11 +39,11 @@ public interface ProjectDao {
 
 	String getProjectNameById(Integer projectId);
 
+	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
+	
 	void updateProjectOrgDetails(Integer projectId, Integer projectOrgId);
 
 	ProjectInfoVO getProjectNameByIdFromXml(Integer projectId);
-
-	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
 
 	Integer getProjectOrgIdById(Integer projectId);
 
@@ -71,42 +70,42 @@ public interface ProjectDao {
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
-
-	Map<String, String> getUserIdPrefix(Integer clientId);
-
-	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
-
-	Integer getProjectUserCount(Integer projetId);
-
-	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
 	
-	Integer checkClientId(Integer ClientId);
-
-	Map<String, Object> checkProjectId(Integer projectId);
-
-	Integer getIsLatestContractType(Integer projectId);
-	
-	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
-
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	
-	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
+	Map<String, Object> checkProjectId(Integer projectId);
 	
-	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
+	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
 	
-	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
-
-	List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString);
+	Integer validateContractTypeId(Integer clientId, Integer contractTypeId, Integer projectId);
 	
-	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+	Integer getIsLatestContractType(Integer projectId);
 	
+	Integer checkClientId(Integer ClientId);
+	
+	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
+	
+	Integer getProjectUserCount(Integer projetId);
+	
+	Map<String, String> getUserIdPrefix(Integer clientId);
+	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
 	void deleteProjectByProjectId(Integer projectId, Integer updateUser) throws Exception;
 
-	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
+	TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId);
 
 	String getContractTypeByProjectId(Integer projectId);
 
+	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
+
+	List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
+
+	Map<String, Object> getClientDetailsByProjectId(Integer projectId);
+	
+	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
+
 	Map<String,Object> getProjectDetailsByBatchId(Long batchId);
+
+	List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString);
 
 	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 }

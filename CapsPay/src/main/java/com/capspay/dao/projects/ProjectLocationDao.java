@@ -34,16 +34,13 @@ public interface ProjectLocationDao {
 
 	ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation);
 	
+	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);		
+	
+	Integer isLocationAvailable(Integer projectId, Integer locationId, Integer isExternalUser);
+	
 	Map<String, String> getProjectLocationId(Integer projectId, String zip, Integer locationId);
 	
 	Integer IsProjectLocationInUse(Integer projectLocationId, Integer isExternalUser);
 
-	Integer isLocationAvailable(Integer projectId, Integer locationId, Integer isExternalUser);
-	
-	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);
-	
-	ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser);
-	
 	void updateProjectLocationDetails(Integer projectLocationId,Integer deleted);
-
 }

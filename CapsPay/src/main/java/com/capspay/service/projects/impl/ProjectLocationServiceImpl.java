@@ -1,8 +1,6 @@
 package com.capspay.service.projects.impl;
 
 import java.util.*;
-
-import com.amazonaws.services.guardduty.model.AwsApiCallAction;
 import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -42,7 +40,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	EmailService emailService;
-	
+
 	@Autowired
 	CommonDao commonDao;
 	
@@ -51,7 +49,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	PayrollInputDao payrollInputDao;
-
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -170,7 +167,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 
-			if (projectLocationDto.getDeleted()!=null && projectLocationDto.getDeleted() != 1) {
+			if (projectLocationDto.getDeleted() != 1) {
 				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
 			}
 			if (duplicate > 0) {
@@ -178,12 +175,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				projectLocationDto.setUpdateCount(-1);
 			} else {
 				// Concurrency Control
-				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0 && projectLocationDto.getIsFMSRequest()!=1 ) {
+				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0) {
 					projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
 					checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
 				}
 
-				if (projectLocationDto.getDeleted() == 0 &&  projectLocationDto.getCountry().equalsIgnoreCase("US")  ) {
+				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
 					
 					if (StringUtils.isBlank(projectLocationDto.getCity())) {
 						String zipCode = projectLocationDto.getZip();
@@ -254,7 +251,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setProjectLocationId(null);
 					projectLocation.setUpdateCount(0);
 				} else {
-					projectLocation.setUpdateCount(CommonUtil.nullCheck(projectLocationDto.getUpdateCount()) + 1);
+					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
 					save =1;
 				}
 				projectLocation.setUpdateDatetime(new Date());
@@ -267,24 +264,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						input.put("Project_location_id", projectLocation.getProjectLocationId());
 						input.put("action", save==1? projectLocation.getDeleted()==1 ? "Delete":"Update":"Add");
 						input.put("userId", projectLocation.getUpdateUser());
-                        payrollInputDao.payrollModificationsNotifier(input);
-
+						payrollInputDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 
 					}
 				}
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
-				//location name Mapping
-				if(CommonUtil.nullCheck(projectLocationDto.getProjectId())!=0) {
-					Integer isExternal="CapsPayOne".equalsIgnoreCase(projectLocationDto.getSource())?1:0;
-				ProjectLocationDto locationMapping = new ProjectLocationDto();
-				locationMapping = this.projectLocationDao.getProjectLocationMapping(projectLocationDto.getProjectId(),projectLocationDto.getLocationId(),isExternal);
-				if(locationMapping!=null) {
-				projectLocationDto.setLocationName(locationMapping.getLocationName());
-				projectLocationDto.setLocationCode(locationMapping.getLocationCode());
-				}
-				
-				}
 				
 				//mail code for Louisiana, Georgia locations
 				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA")|| projectLocationDto.getState().equals("NJ")|| projectLocationDto.getState().equals("MA")) && projectLocationDto.getDeleted() == 0) {
@@ -393,42 +378,37 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		this.projectLocationDao = projectLocationDao;
 	}
 	
-	@Override
 	 public String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
 		
 		String message = ApplicationConstants.EMPTY_STRING;
-
-		if (CommonUtil.nullCheck(projectLocation.getLocationId()) == 0
-				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState()))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
-			message = message + CommonUtil.invalidParams.getMessage();
-			return message;
+		
+		if( CommonUtil.nullCheck(projectLocation.getLocationId())==0 || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))){
+  		 
+			if(CommonUtil.nullCheck(projectLocation.getLocationId())==0) {
+				message= message+"Location Id cannot be null/empty";
+				return message;
+  		 	}
+  		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))) {
+  		 		message= message+"Zip cannot be null/empty";
+  		 	return message;
+  		 	}
 		}
 		Integer isLocationAvailable = projectLocationDao.isLocationAvailable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
 		if(CommonUtil.nullCheck(isLocationAvailable)==0) {
-			message= message+"Invalid Location";
+			message= message+"Location is not avaliable for this client.";
 			return message;
 		}
-		if(CommonUtil.nullCheck(projectLocation.getState()).length()>2){
-			message= message+(message.length()>0? " | ": "" )+"State can not exceed 2 characters";
+		
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState())))  {
+			message= message+(message.length()>0? " | ": "" )+"State cannot be null/empty";
 		}
-		if(CommonUtil.nullCheck(projectLocation.getCountry()).length()>2) {
-			message = message + (message.length() > 0 ? " | " : "") + "Country can not exceed 2 characters";
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
+			message= message+(message.length()>0? " | ": "" )+"Country cannot be null/empty";
 		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length()>20){
-			message= message+(message.length()>0? " | ": "" )+"City can not exceed 20 characters";
-		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length()>40){
-			message= message+(message.length()>0? " | ": "" )+"Address1 cannot exceed 40 characters";
-		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length()>6){
-			message= message+(message.length()>0? " | ": "" )+"Zip cannot exceed 6 characters";
-		}
+
 		return message;
 	}
-
-
+	
 }
