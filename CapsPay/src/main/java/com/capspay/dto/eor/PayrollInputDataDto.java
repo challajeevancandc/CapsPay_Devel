@@ -1,6 +1,7 @@
 package com.capspay.dto.eor;
 
 public class PayrollInputDataDto {
+
 	
 	private Long payrollInputId;	
 	private String payrollInput;

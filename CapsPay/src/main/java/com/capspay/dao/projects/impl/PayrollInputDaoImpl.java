@@ -94,10 +94,6 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		FileInputDto inputDto=null;
 		/*
 		String fileRefIds="";
-		List<FileInputDto> fileinputList=new ArrayList<FileInputDto>();
-		FileInputDto inputDto=null;
-		/*
-		String fileRefIds="";
 		for(String str : fileIds) {
 			fileRefIds+="'"+str+"',";
 		}

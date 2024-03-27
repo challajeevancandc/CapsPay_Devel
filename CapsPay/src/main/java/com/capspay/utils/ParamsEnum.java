@@ -11,7 +11,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetTimecardDetailsParams {
-		timecardHeaderId, updateUser, source, batchId;
+		batchId, timecardHeaderId, updateUser, source;
 	}
 	
 	public enum UnconsolidateParams{
@@ -29,11 +29,9 @@ public enum ParamsEnum {
 	public enum GetReimbursementParams {
 		 searchParam, updateUser, source;
 	}
-	
 	public enum GetWorkZoneWorkStatusParams {
 		projectId, unionId, updateUser, source;
 	}
-
 	public enum getContractAndScheduleInformationParams {
 		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source, hireLocationId;
 	}

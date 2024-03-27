@@ -93,7 +93,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 
 	@Override
 	public Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId) {
-		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+		logger.info("ProjectLocationDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("zip", zip);
@@ -136,25 +136,6 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 	
 	@Override
-	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer projectLocationId,Integer isExternalUser) {
-		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectId);
-		params.put("projectLocationId", projectLocationId);
-		params.put("isExternalUser", isExternalUser);
-		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
-	}
-	
-	@Override
-	public Integer isLocationAvailable(Integer projectId, Integer locationId, Integer isExternalUser) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("locationId", locationId);
-		params.put("projectId", projectId);
-		params.put("isExternalUser", isExternalUser);
-		return sessionTemplate.selectOne("projectLocationSqlMap.isLocationAvailable", params);
-	}
-	
-	@Override
 	public Map<String,String> getProjectLocationId(Integer projectId, String zip, Integer locationId) {
 		logger.info("ProjectLocationDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -172,14 +153,40 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("isExternalUser", isExternalUser);
 		return sessionTemplate.selectOne("projectLocationSqlMap.IsProjectLocationInUse", params);
 	}
-		
-		@Override
+	
+	@Override
+	public Integer isLocationAvailable(Integer projectId, Integer locationId, Integer isExternalUser) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("locationId", locationId);
+		params.put("projectId", projectId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectOne("projectLocationSqlMap.isLocationAvailable", params);
+	}
+	  @Override
+		public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer projectLocationId,Integer isExternalUser) {
+			logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("projectId", projectId);
+			params.put("projectLocationId", projectLocationId);
+			params.put("isExternalUser", isExternalUser);
+			return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
+		}
+	  
+	  @Override
+	public ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser)
+	  {
+		  logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("projectId", projectId);
+			params.put("locationId", locationId);
+			params.put("isExternalUser", isExternalUser);
+			return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationMapping", params);
+	  }
+	  @Override
 		public void updateProjectLocationDetails(Integer projectLocationId,Integer deleted) {
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("projectLocationId", projectLocationId);
 			params.put("deleted", deleted);
 			sessionTemplate.update("projectLocationSqlMap.updateProjectLocationDetails", params);
 		}
-
-	
 }

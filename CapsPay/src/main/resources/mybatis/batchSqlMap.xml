@@ -115,22 +115,22 @@
 	</select>
 	
 	<select id="getProjectLocationForBatch" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
-		SELECT  TOP 1
+		SELECT TOP 1
                t1.Project_Location_Id as projectLocationId,
                t1.Location_Id as locationId
         FROM
                 CapsPay.Cl_Project_Location t1 WITH (NOLOCK)
             INNER JOIN
                 CapsPay.Su_Location         t2 WITH (NOLOCK)
-                    ON t1.Location_Id = t2.Location_Id
-        WHERE
+				ON t1.Location_Id = t2.Location_Id
+		WHERE
                 t1.Is_Deleted     = 0
                 AND t1.Project_Id = #{projectId}
-                AND t1.Zip IS NOT NULL
-				AND t1.Country='US'
-        ORDER BY
-                t2.Loc_Code,
-                t2.Loc_Name;
+		 	AND t1.Zip IS NOT NULL
+		  	AND t1.Country='US'
+		ORDER BY
+			t2.Loc_Code,
+			t2.Loc_Name;
 	</select>
 	
 	<select id="getClientActiveStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -153,12 +153,12 @@
 	  WHERE #{projectId} IS NOT NULL AND #{clientId} IS NOT NULL AND proj.Project_Id=#{projectId} AND proj.Is_Deleted=0
 		) AND (#{clientId} IS NOT NULL OR #{projectId} IS NOT NULL)
 	</select>
-	
+
 	<select id="getBatchCount" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	SELECT 1 FROM CapsPay.Pa_Batch 
 	WHERE Batch_Id=#{Batch_Id}
 	</select>
-	
+
 	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT Upload_File_Name
 		FROM CapsPay.File_Input WITH (NOLOCK)
@@ -234,11 +234,7 @@
 		WHERE Batch_Id=#{batchId} AND File_Reference_Id=#{fileRefId}
 		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted,0)=0
 	</update>
-	<update id="updateStatusForFile" parameterType="java.util.Map">
-		UPDATE finp SET finp.Is_Deleted=1, finp.Updated_On=GETDATE(), finp.Updated_By= #{updateUser}
-		FROM CapsPay.File_Input finp
-		WHERE File_Input_Id=#{fileInputId}
-	</update>
+	
 	<select id="getReviewLogIdForFile" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT DISTINCT fi.File_Input_Id FROM 
 		CapsPay.File_Input fi WITH (NOLOCK) 
@@ -276,7 +272,12 @@
 		WHERE File_Input_Id=#{fileInputId}
 	</update>
     
-
+    <update id="updateStatusForFile" parameterType="java.util.Map">
+		UPDATE finp SET finp.Is_Deleted=1, finp.Updated_On=GETDATE(), finp.Updated_By= #{updateUser}
+		FROM CapsPay.File_Input finp
+		WHERE File_Input_Id=#{fileInputId}
+	</update>
+	
 	<update id="updatingIsReviewedAndIsProcessedFlags" parameterType="java.lang.Long">
 		UPDATE finp SET finp.Is_Reviewed=1,finp.Is_File_Upload_In_Progress=0 
 		FROM CapsPay.File_Input finp 
@@ -291,7 +292,6 @@
 		AND finp.Is_Errored=0 
 		AND pb.Batch_Id=#{batchId}
 	</update>
-
 	<update id="updatingIsMasterFiledAndIsCheckKeyedFlags" parameterType="java.util.Map">	
 		UPDATE pb
 		SET pb.Is_Checked_Keyed = 1,
@@ -329,16 +329,18 @@
     </select>
 
 	<select id="validateContractType" parameterType="java.lang.Integer" resultType="java.lang.String">
-	SELECT DISTINCT wz.Work_Zone AS workZone
+	SELECT DISTINCT
+	wz.Work_Zone AS workZone
 	FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-	JOIN CapsPay.Cl_client cc WITH (NOLOCK)  on cc.client_id=proj.Client_id and cc.is_deleted=0
+	JOIN CapsPay.Cl_Client cc WITH (NOLOCK)
+	ON cc.Client_Id = proj.Client_Id
+	AND cc.Is_Deleted = 0
 	INNER JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
 	ON ct.Contract_Type_Id = proj.Contract_Type_Id
 	AND ct.Is_Deleted = 0
 	JOIN CapsPay.Su_Work_Zone wz WITH (NOLOCK)
-	ON wz.Contract_Type_Id = cc.Client_Type_Id
+	ON wz.Contract_Type_Id = ct.Contract_Type_Id
 	AND wz.Is_Deleted = 0
-	AND wz.Union_Local_Id = 0
 	WHERE proj.Project_Id =#{projectId}
 	AND proj.Is_Deleted = 0;
 	</select>
@@ -379,6 +381,15 @@
 		ORDER BY 1
     </select>
     
+    <select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
+		SELECT Batch_Id
+		FROM CapsPay.Pa_Batch
+		WHERE Batch_Description = #{batchDesc}
+		AND Project_Id = #{projectId}
+		AND Is_Deleted=0
+		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+    </select>
+
     <select id="getI9DataForCreateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
 	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
 	   cpinp.Payroll_Input AS payrollInput 
@@ -444,17 +455,6 @@
 	   WHERE pb.Batch_Id=#{batchId} 
 	   AND cpinp.Payroll_Input_Type='UPDATE_W4_EMPLOYEE' 
 	</select>
-
-	<select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
-		SELECT Batch_Id
-		FROM CapsPay.Pa_Batch
-		WHERE Batch_Description = #{batchDesc}
-		AND Project_Id = #{projectId}
-		AND Is_Deleted=0
-		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
-    </select>
-
-
 	
 	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map">
 		SELECT DISTINCT

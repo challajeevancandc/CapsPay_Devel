@@ -9,7 +9,7 @@
 		        last_name AS lastName ,
 		        first_name AS firstName,
 		        ISNULL(Office_Id, 0) AS officeId
-		FROM    capspay.sys_security_user
+		FROM    capspay.sys_security_user with (nolock)
 		WHERE   is_deleted = 0
 		        AND is_client_coordinator = 1
 		ORDER BY last_name ,
@@ -89,7 +89,7 @@
 	<select id="getCapsPayUserId" resultType="java.lang.String"
 		parameterType="java.lang.String">
 		SELECT user_id as userId
-		FROM CapsPay.Sys_Security_User
+		FROM CapsPay.Sys_Security_User with(nolock)
 		WHERE email = #{oktaLoginId} AND is_deleted = 0 AND is_Active = 1;
 	</select>
 
@@ -303,7 +303,7 @@
 		SELECT  cc.Client_Name AS clientName,
 		        cc.Client_Coordinator_Email clientEmail,
 		        cp.Proj_Name AS projectName
-		FROM    CapsPay.Cl_Client cc
+		FROM    CapsPay.Cl_Client cc with(nolock)
 		        INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cc.Client_Id
 		                                            AND cp.Is_Deleted = 0
 		WHERE   cp.Project_Id = #{projectId}
@@ -456,6 +456,66 @@
 		       AND is_deleted = 0 
 	</update>
 
+	<select id="getExternalUserDetails" resultType="com.capspay.dto.projects.BatchDto">
+		SELECT ct.Client_Type                                                                             AS clientType,
+			   pr.Proj_Name                                                                               AS projectName,
+			   COALESCE(usr.Office_Id, 0)                                                                 AS officeId,
+			   COALESCE(cl.Eor_Id, 0)                                                                     AS eorId,
+			   COALESCE(usr.Client_Id, 0)                                                                 AS clientId,
+			   COALESCE(pr.Default_Work_Zone, '')                                                         AS defaultWorkZone,
+			   COALESCE(pr.Is_Waive_Mp, 0)                                                                AS isWaiveMp,
+			   COALESCE(pr.is_allow_walking_meals, 0)                                                     AS isAllowWalkingMeals,
+			   COALESCE(pr.is_use_french_hours, 0)                                                        AS isUseFrenchHours,
+			   COALESCE(pr.Project_Special_Rule_Id, 0)                                                    as projectSpecialRuleId,
+			   COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0)                                                  AS isTravelAtOTPremRate,
+			   COALESCE(pr.Is_Default_On_Prod, 0)                                                         AS isDefaultOnProd,
+			   COALESCE(pr.Signatory_Number, 0)                                                           AS signatoryNumber,
+			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
+			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
+				   0)                                                                                     AS isIgnorePremiumOT,
+			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId
+		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
+		JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
+				ON 1=1 AND pr.Is_Deleted=0 AND pr.Is_Active=1 AND pr.Project_Id=#{projectId}
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+				ON cl.Client_Id = pr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
+		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK)
+				ON ct.Client_Type_Id=cl.Client_Type_Id
+		WHERE usr.Security_User_Id=#{updateUser}
+		  AND usr.Is_External_For_All_Clients=1
+		  AND usr.Is_Deleted=0
+		  AND usr.Is_Active=1
+		UNION ALL
+		SELECT ct.Client_Type                                                                             AS clientType,
+			   pr.Proj_Name                                                                               AS projectName,
+			   COALESCE(usr.Office_Id, 0)                                                                 AS officeId,
+			   COALESCE(cl.Eor_Id, 0)                                                                     AS eorId,
+			   COALESCE(usr.Client_Id, 0)                                                                 AS clientId,
+			   COALESCE(pr.Default_Work_Zone, '')                                                         AS defaultWorkZone,
+			   COALESCE(pr.Is_Waive_Mp, 0)                                                                AS isWaiveMp,
+			   COALESCE(pr.is_allow_walking_meals, 0)                                                     AS isAllowWalkingMeals,
+			   COALESCE(pr.is_use_french_hours, 0)                                                        AS isUseFrenchHours,
+			   COALESCE(pr.Project_Special_Rule_Id, 0)                                                    as projectSpecialRuleId,
+			   COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0)                                                  AS isTravelAtOTPremRate,
+			   COALESCE(pr.Is_Default_On_Prod, 0)                                                         AS isDefaultOnProd,
+			   COALESCE(pr.Signatory_Number, 0)                                                           AS signatoryNumber,
+			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
+			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
+				   0)                                                                                     AS isIgnorePremiumOT,
+			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId
+		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+				ON cl.Client_Id=usr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
+		JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
+				ON pr.Client_Id=cl.Client_Id AND pr.Is_Deleted=0 AND pr.Is_Active=1
+		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK)
+				ON ct.Client_Type_Id=cl.Client_Type_Id
+		WHERE usr.Security_User_Id=#{updateUser}
+		  AND pr.Project_Id=#{projectId}
+		  AND usr.Is_Deleted=0
+		  AND usr.Is_Active=1;
+    </select>
+
 	<select id="getSysSecurityUserDetails" parameterType="java.util.Map" resultType="com.capspay.model.security.User">
 		SELECT usr.Security_User_Id           as securityUserId,
 			   usr.Office_Id                  as officeId,
@@ -510,8 +570,8 @@
 		AND     security_user_id = #{securityUserId}
 		
     </select>
-    
-    <select id="isExternalUser" parameterType="java.util.Map" resultType="java.lang.Integer">
+
+	<select id="isExternalUser" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT
 		    IIF((usr.Is_External_For_All_Clients = 1 OR usr.Client_Id IS NOT NULL), 1, 0) AS isExternalUser
 		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
@@ -521,73 +581,15 @@
 		  	AND
 				(
 					usr.client_id = #{clientId}
-		   			OR #{clientId} IS NULL
+					OR #{clientId} IS NULL
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 		  	AND
 				(
 					usr.Project_Id = #{projectId}
-		   			OR #{projectId} IS NULL
+			    	OR #{projectId} IS NULL
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
-	
-	<select id="getExternalUserDetails" resultType="com.capspay.dto.projects.BatchDto">
-		SELECT ct.Client_Type                                                                             AS clientType,
-			   pr.Proj_Name                                                                               AS projectName,
-			   COALESCE(usr.Office_Id, 0)                                                                 AS officeId,
-			   COALESCE(cl.Eor_Id, 0)                                                                     AS eorId,
-			   COALESCE(usr.Client_Id, 0)                                                                 AS clientId,
-			   COALESCE(pr.Default_Work_Zone, '')                                                         AS defaultWorkZone,
-			   COALESCE(pr.Is_Waive_Mp, 0)                                                                AS isWaiveMp,
-			   COALESCE(pr.is_allow_walking_meals, 0)                                                     AS isAllowWalkingMeals,
-			   COALESCE(pr.is_use_french_hours, 0)                                                        AS isUseFrenchHours,
-			   COALESCE(pr.Project_Special_Rule_Id, 0)                                                    as projectSpecialRuleId,
-			   COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0)                                                  AS isTravelAtOTPremRate,
-			   COALESCE(pr.Is_Default_On_Prod, 0)                                                         AS isDefaultOnProd,
-			   COALESCE(pr.Signatory_Number, 0)                                                           AS signatoryNumber,
-			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
-			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
-				   0)                                                                                     AS isIgnorePremiumOT
-		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
-		JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
-				ON 1=1 AND pr.Is_Deleted=0 AND pr.Is_Active=1 AND pr.Project_Id=#{projectId}
-		JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-				ON cl.Client_Id = pr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
-		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK)
-				ON ct.Client_Type_Id=cl.Client_Type_Id
-		WHERE usr.Security_User_Id=#{updateUser}
-		  AND usr.Is_External_For_All_Clients=1
-		  AND usr.Is_Deleted=0
-		  AND usr.Is_Active=1
-		UNION ALL
-		SELECT ct.Client_Type                                                                             AS clientType,
-			   pr.Proj_Name                                                                               AS projectName,
-			   COALESCE(usr.Office_Id, 0)                                                                 AS officeId,
-			   COALESCE(cl.Eor_Id, 0)                                                                     AS eorId,
-			   COALESCE(usr.Client_Id, 0)                                                                 AS clientId,
-			   COALESCE(pr.Default_Work_Zone, '')                                                         AS defaultWorkZone,
-			   COALESCE(pr.Is_Waive_Mp, 0)                                                                AS isWaiveMp,
-			   COALESCE(pr.is_allow_walking_meals, 0)                                                     AS isAllowWalkingMeals,
-			   COALESCE(pr.is_use_french_hours, 0)                                                        AS isUseFrenchHours,
-			   COALESCE(pr.Project_Special_Rule_Id, 0)                                                    as projectSpecialRuleId,
-			   COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0)                                                  AS isTravelAtOTPremRate,
-			   COALESCE(pr.Is_Default_On_Prod, 0)                                                         AS isDefaultOnProd,
-			   COALESCE(pr.Signatory_Number, 0)                                                           AS signatoryNumber,
-			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
-			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
-				   0)                                                                                     AS isIgnorePremiumOT
-		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
-		JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
-				ON cl.Client_Id=usr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
-		JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
-				ON pr.Client_Id=cl.Client_Id AND pr.Is_Deleted=0 AND pr.Is_Active=1
-		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK)
-				ON ct.Client_Type_Id=cl.Client_Type_Id
-		WHERE usr.Security_User_Id=#{updateUser}
-		  AND pr.Project_Id=#{projectId}
-		  AND usr.Is_Deleted=0
-		  AND usr.Is_Active=1;
-    </select>
 </mapper>
 

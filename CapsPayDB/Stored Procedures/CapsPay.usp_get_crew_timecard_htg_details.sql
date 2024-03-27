@@ -8,6 +8,11 @@ CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
     @P_Output TINYINT
 AS
 BEGIN
+
+			IF NOT EXISTS (SELECT 1 FROM CapsPay.Tc_Timecard_Header
+			WHERE  Timecard_Header_Id =@P_Timecard_Header_Id AND Batch_Id = @P_Batch_Id AND Is_Deleted =0)
+			RETURN;
+
     IF @P_Output = 1
     BEGIN
         SET NOCOUNT ON;
@@ -17,8 +22,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                'ST' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS [hours],
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -37,7 +42,6 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-              AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
         GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
@@ -46,8 +50,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '1.5G' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -75,8 +79,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '1.5X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -104,8 +108,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '2X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -132,8 +136,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '2.5X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -160,8 +164,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '3X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -188,8 +192,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '4X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -216,8 +220,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '5X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -244,8 +248,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                '6X' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -272,8 +276,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                'TURN-AROUND' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -300,8 +304,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                'TRAVEL' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -328,8 +332,8 @@ BEGIN
                tcg.Work_Start_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
                'OTHER' AS htgPayCode,
-               SUM(ISNULL(tcg.G_Hours, 0)) AS hours,
-               SUM(ISNULL(tcg.G_Gross, 0)) AS gross
+               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
+               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -365,7 +369,7 @@ BEGIN
                'MP1' AS htgPayCode,
                ISNULL(SUM(tcg.G_Mp1units), 0) AS Hours,
                --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-               IIF(ISNULL(SUM(tcg.G_Mp1units), 0) = 0, 0, SUM(ISNULL(tcg.G_Gross, 0))) AS gross
+               IIF(ISNULL(SUM(tcg.G_Mp1units), 0) = 0, 0, SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0))) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -394,7 +398,7 @@ BEGIN
                'MP2' AS htgPayCode,
                ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
                --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-               IIF(ISNULL(SUM(tcg.G_Mp2units), 0) = 0, 0, SUM(ISNULL(tcg.G_Gross, 0))) AS gross
+               IIF(ISNULL(SUM(tcg.G_Mp2units), 0) = 0, 0, SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0))) AS gross
         FROM CapsPay.vw_Tc_Timecard_Gross tcg
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -421,7 +425,7 @@ BEGIN
     END;
     IF @P_Output = 2
     BEGIN
-        SELECT DISTINCT
+        SELECT 
                tce.Expense_Date AS expenseDate,
                exp_def.Expense_Name AS expenseName,
                tce.Expense_Definition_Id AS expenseDefId,
