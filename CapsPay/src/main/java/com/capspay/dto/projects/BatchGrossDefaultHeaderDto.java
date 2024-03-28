@@ -1,0 +1,30 @@
+package com.capspay.dto.projects;
+
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Data
+@Setter
+@Getter
+public class BatchGrossDefaultHeaderDto {
+    private Integer batchId;
+    private String batchWorkStartDate;
+    private String batchWorkEndDate;
+    private Integer isExcludeWeekends;
+    private Integer isCombineToOneLine;
+    private Integer batchGrossDefaultsId;
+    private Date workStartDate;
+    private Date workEndDate;
+    private Integer projectLocationId;
+    private Integer paymentTypeId;
+    private Integer paySacleId;
+    private String payDescription;
+    private BigDecimal units;
+    private BigDecimal amount;
+    private Integer isDeleted;
+    private Integer updatedBy;
+}

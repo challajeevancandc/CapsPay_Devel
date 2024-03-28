@@ -8,7 +8,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import com.capspay.service.projects.BatchGrossDefaultDetailDto;
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +23,6 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
@@ -516,14 +514,15 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) {
-		List<BatchGrossDefaultDetailDto> batchGrossDefaultDetailsDto = new ArrayList<BatchGrossDefaultDetailDto>();
-		batchGrossDefaultDetailsDto = sessionTemplate.selectList("batchSqlMap.getBatchGrossDefaultList", batchId);
-		return batchGrossDefaultDetailsDto;
+	public List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) {
+		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderDto = sessionTemplate.selectList("batchSqlMap.getBatchGrossDefaultList", batchId);
+		return batchGrossDefaultHeaderDto;
 	}
 
 	@Override
-	public BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto) {
-		return null;
+	public BatchGrossDefaults saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults) {
+		batchGrossDefaults =  entityManager.merge(batchGrossDefaults);
+		entityManager.flush();
+		return batchGrossDefaults;
 	}
 }

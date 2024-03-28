@@ -705,4 +705,20 @@ public class Batch implements Serializable {
 	public void setWorkEndDate(Date workEndDate) {
 		this.workEndDate = workEndDate;
 	}
+
+	public Integer getIsExcludeWeekends() {
+		return isExcludeWeekends;
+	}
+
+	public void setIsExcludeWeekends(Integer isExcludeWeekends) {
+		this.isExcludeWeekends = isExcludeWeekends;
+	}
+
+	public Integer getIsCombineToOneLine() {
+		return isCombineToOneLine;
+	}
+
+	public void setIsCombineToOneLine(Integer isCombineToOneLine) {
+		this.isCombineToOneLine = isCombineToOneLine;
+	}
 }

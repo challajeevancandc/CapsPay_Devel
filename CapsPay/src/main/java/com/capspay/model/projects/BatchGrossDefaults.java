@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
-@Table(name = "Pa_Batch_Defaults")
+@Table(name = "Pa_Batch_Gross_Defaults")
 @Data
 @Getter
 @Setter
@@ -25,10 +25,10 @@ public class BatchGrossDefaults {
     private Integer batchId;
 
     @Column(name = "Work_Start_Date")
-    private Date workStartDate;
+    private Date batchWorkStartDate;
 
     @Column(name = "Work_End_Date ")
-    private Date workEndDate;
+    private Date batchWorkEndDate;
 
     @Column(name = "Project_Location_Id")
     private Integer projectLocationId;

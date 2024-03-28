@@ -22,6 +22,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
@@ -652,9 +653,9 @@ public class TimecardController extends ErrorHandlingController {
 											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 										}
-										
+
 									}
-									
+
 									TimeCardMessageDto htgDto = new TimeCardMessageDto();
 									htgDto.setBatchId(crewTimecardDto.getBatchId());
 									htgDto.setComputeMessage(coiWarningMsg);
@@ -665,7 +666,7 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setCreatedOn(DateUtil.getFullDate());
 									htgDto.setProcessType("HTG");
 									messageList.add(htgDto);
-									
+
 								}
 							}
 						}
@@ -685,6 +686,8 @@ public class TimecardController extends ErrorHandlingController {
 					logHtgEnd.setCreatedOn(new Date());
 					htgLog.put(logHtgEnd.getStep(),logHtgEnd);
 				}
+
+
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
 					timecardService.insertHtgMessages(messageList);
@@ -1168,5 +1171,16 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "timecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody  void updatePaidGrosses(@RequestBody List<TimecardHeaderDto> timecardHeaderDtoList) throws Exception {
 		timecardService.updateTimeCardPaidGrosses(timecardHeaderDtoList);
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaults", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void saveOrUpdateBatchDefaults(Long batchId, Long timecardHeaderId) throws Exception {
+		// List<TimecardDto> timcardList = timecardService.getTimecardsList(batchId, null, 0, 0, 0, 0, null, null, 0, 200, null);
+
+		timecardService.saveOrUpdateBatchDefaults(batchId, timecardHeaderId);
+
+
+
 	}
 }

@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.model.security.User;
-import com.capspay.service.projects.BatchGrossDefaultDetailDto;
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
@@ -35,9 +35,6 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -46,9 +43,6 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 
 @Service(value = "batchService")
@@ -773,13 +767,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) {
+	public List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Save/Update Batch", "BatchServiceImpl -> getBatchGrossDefaultList "+batchId ,null);
+		commonDao.saveAPILog(methodName, "Get Batch Defaults", "BatchServiceImpl -> getBatchGrossDefaultList "+batchId ,null);
 		List<Map<String, Object>> details = new ArrayList<>();
 		try {
-			List<BatchGrossDefaultDetailDto> batchGrossDefaultList = batchDao.getBatchGrossDefaultList(batchId);
-			return batchGrossDefaultList;
+			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(batchId);
+			return batchGrossDefaultHeaderList;
 		} catch(Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -787,12 +781,21 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto) {
-
+	public BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "saveOrUpdateBatchGrossHeader", "BatchServiceImpl -> saveOrUpdateBatchGrossHeader "+"","");
-
-		batchDto = batchDao.saveOrUpdateBatchGrossHeader(batchDto);
-		return batchDto;
+		Batch batch = new Batch();
+		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
+		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
+		batch.setWorkEndDate(batchGrossDefaultDetailDto.getWorkEndDate());
+	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExludeWeekend());
+		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
+		batchDao.saveOrUpdateBatch(batch);
+		for (BatchGrossDefaultsDto batchGrossDefaultsDto : batchGrossDefaultDetailDto.getBatchGrossDefaults()) {
+			BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+			BeanUtils.copyProperties(batchGrossDefaultsDto, batchGrossDefaults);
+			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+		}
+		return batchGrossDefaultDetailDto;
 	}
 }

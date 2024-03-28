@@ -1,4 +1,4 @@
-package com.capspay.service.projects;
+package com.capspay.dto.projects;
 
 import lombok.Data;
 import lombok.Getter;
@@ -11,8 +11,8 @@ import java.util.List;
 @Setter
 public class BatchGrossDefaultDetailDto {
 
-    private  Integer batchId;
-    private Date workStartDate;
+    private  Long batchId;
+    private String workStartDate;
     private Date workEndDate;
     private Integer isExludeWeekend;
     private Integer isCombinedToOneLine;

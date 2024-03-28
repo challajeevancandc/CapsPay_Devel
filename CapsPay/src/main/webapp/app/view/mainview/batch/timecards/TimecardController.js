@@ -4280,6 +4280,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			var timecardHeader = {};
 			timecardHeader.timecardHeaderId = modifiedTimeCardHeaders[i].data.timecardHeaderId;
 			timecardHeader.paidGross = modifiedTimeCardHeaders[i].data.paidGross;
+			timecardHeader.batchId = modifiedTimeCardHeaders[i].data.batchId;
 			timecardHeaderList.push(timecardHeader);
 		}
 		if (timecardHeaderList.length > 0) {

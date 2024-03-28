@@ -176,6 +176,8 @@ public class HourTimecardDto implements Serializable {
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 	
 	private String coiExpireWarningMsg = "";
+
+	private BigDecimal paidGross;
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
 	public Long getTimecardHeaderId() {
@@ -1305,5 +1307,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setMp2Units(Integer mp2Units) {
 		this.mp2Units = mp2Units;
+	}
+
+	public BigDecimal getPaidGross() {
+		return paidGross;
+	}
+
+	public void setPaidGross(BigDecimal paidGross) {
+		this.paidGross = paidGross;
 	}
 }

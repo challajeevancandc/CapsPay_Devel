@@ -499,5 +499,8 @@
 		WHERE pb.Batch_Id=#{batch_Id}
 		  AND pb.Is_Deleted = 0
 	</select>
-	
+
+	<select id="getBatchGrossDefaultList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchGrossDefaultHeaderDto">
+		EXEC CapsPay.usp_get_batch_defaults_list #{batchId}
+	</select>
 </mapper>

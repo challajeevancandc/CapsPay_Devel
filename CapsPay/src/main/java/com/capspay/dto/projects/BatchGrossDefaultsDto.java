@@ -1,4 +1,4 @@
-package com.capspay.service.projects;
+package com.capspay.dto.projects;
 
 import lombok.Data;
 import lombok.Getter;

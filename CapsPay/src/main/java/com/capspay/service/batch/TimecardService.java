@@ -13,6 +13,7 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.common.TimecardDetailsResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -112,5 +113,7 @@ public interface TimecardService {
 	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
 
-    void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto);
+    void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
+
+    void saveOrUpdateBatchDefaults(Long batchId, Long timecardHeaderId) throws Exception;
 }

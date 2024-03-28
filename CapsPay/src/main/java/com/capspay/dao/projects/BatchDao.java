@@ -7,13 +7,11 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
-import com.capspay.service.projects.BatchGrossDefaultDetailDto;
+import com.capspay.model.projects.BatchGrossDefaults;
 
 public interface BatchDao {
 	
@@ -114,7 +112,7 @@ public interface BatchDao {
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 
-	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId);
+	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
 
-	BatchDto saveOrUpdateBatchGrossHeader(BatchDto batchDto);
+	BatchGrossDefaults saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
 }

@@ -1,8 +1,5 @@
 package com.capspay.controller.projects;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,7 +9,8 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.projects.PayrollInputDao;
-import org.apache.commons.lang.RandomStringUtils;
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
@@ -33,14 +31,10 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
@@ -52,13 +46,11 @@ import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.capspay.service.projects.BatchGrossDefaultDetailDto;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -356,14 +348,14 @@ public class BatchController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/batchController/getBatchGrossDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) throws Exception {
+	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) throws Exception {
 		return batchService.getBatchGrossDefaultList(batchId);
 	}
 
 	@RequestMapping(value = "/batchController/saveOrUpdateBatchGrossHeader", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BatchDto saveOrUpdateBatchGrossHeader(@RequestBody BatchDto batchDto) throws Exception {
-		return batchService.saveOrUpdateBatchGrossHeader(batchDto);
+	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(@RequestBody BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception {
+		return batchService.saveOrUpdateBatchGrossHeader(batchGrossDefaultDetailDto);
 	}
 	@RequestMapping(value = "/batchController/getOrganizationDetailsByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
