@@ -1790,7 +1790,7 @@ public class ExternalController extends ErrorHandlingController {
                         String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                         automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
                         if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
-                            batchService.updatingIsReviewedAndIsProcessedFlags(batchId);
+                            batchService.updatingIsReviewedAndIsProcessedFlags(batchId,Integer.parseInt(userId.trim()));
                             // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
                             batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
                         }

@@ -35,7 +35,7 @@ public interface BatchDao {
 	
 	String checkRowInUse(Long batchId);
 	
-	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount);
+	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount, Integer updateUser);
 	
 	void newBatchProc(Long batchId, Integer updateUser);
 	
@@ -78,7 +78,7 @@ public interface BatchDao {
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId,Integer updateUser);
 	
-	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId, Integer userId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
 

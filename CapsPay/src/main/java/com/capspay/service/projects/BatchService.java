@@ -38,7 +38,7 @@ public interface BatchService {
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId,Integer updateUser);
 	
-	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId,Integer userId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
 

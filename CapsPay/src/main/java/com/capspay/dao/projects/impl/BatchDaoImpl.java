@@ -169,11 +169,12 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public void deleteOldPaBatchDefaults(Long batchId, Integer updateCount) {
+	public void deleteOldPaBatchDefaults(Long batchId, Integer updateCount,Integer updateUser) {
 		logger.info("BatchDaoImpl -> deleteOldPaBatchDefaults");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updateCount", updateCount);
+		params.put("updateUser", updateUser);
 		sessionTemplate.update("batchSqlMap.deleteOldPaBatchDefaults", params);
 	}
 	
@@ -397,9 +398,12 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId,Integer userId) {
 		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
-		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("userId", userId);
+		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", params);
 	}
 	
 	@Override
