@@ -530,14 +530,12 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(),
-										crewTimecardDto.getUpdateUser(), true, false);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false, BigDecimal.ZERO);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(),
-										crewTimecardDto.getUpdateUser(), true, true);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true, BigDecimal.ZERO);
 								if (result < 0) {
 									isErrored = true;
 								}

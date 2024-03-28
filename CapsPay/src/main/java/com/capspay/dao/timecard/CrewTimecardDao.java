@@ -92,4 +92,8 @@ public interface CrewTimecardDao {
 	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
+
+	BigDecimal getTotalGross (Long timecardHeaderId);
+
+	BigDecimal getCalcRate (Integer eorEmployeeId);
 }

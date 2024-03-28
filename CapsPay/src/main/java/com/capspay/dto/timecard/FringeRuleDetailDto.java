@@ -153,6 +153,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private String geocode;
 	private BigDecimal minAmtDaily = BigDecimal.ZERO;
 	private BigDecimal maxUnitsPerWeek = BigDecimal.ZERO;
+	private BigDecimal erMatchMaxPercent;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1224,5 +1225,13 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
 		this.maxUnitsPerWeek = maxUnitsPerWeek;
-	}	
+	}
+
+	public BigDecimal getErMatchMaxPercent() {
+		return erMatchMaxPercent;
+	}
+
+	public void setErMatchMaxPercent(BigDecimal erMatchMaxPercent) {
+		this.erMatchMaxPercent = erMatchMaxPercent;
+	}
 }

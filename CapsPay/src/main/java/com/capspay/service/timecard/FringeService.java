@@ -1,5 +1,6 @@
 package com.capspay.service.timecard;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -10,8 +11,8 @@ public interface FringeService {
 	public List<FringeDto> getTimecardFringeList( Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes ) throws Exception;
 	
 	public List<FringeDto> saveOrUpdateFringes(List<FringeDto> fringeList)  throws Exception;
-
-	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals);
+	
+	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals, BigDecimal totalDeductionAmount);
 	
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 	

@@ -361,12 +361,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			// Caclulate fringes
 			Integer result = -1;
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false, BigDecimal.ZERO);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
 			} else {
-				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true, BigDecimal.ZERO);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
