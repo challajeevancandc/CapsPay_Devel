@@ -392,4 +392,16 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGross", params);
 	}
+
+	@Override
+	public BigDecimal getTotalGross (Long timecardHeaderId) {
+		BigDecimal totalGross = sessionTemplate.selectOne("crewTimecardSqlMap.getTotalGross", timecardHeaderId);
+		return totalGross;
+	}
+
+	@Override
+	public BigDecimal getCalcRate (Integer eorEmployeeId) {
+		BigDecimal calcRate = sessionTemplate.selectOne("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
+		return calcRate;
+	}
 }
