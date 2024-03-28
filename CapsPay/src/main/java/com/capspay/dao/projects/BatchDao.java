@@ -36,7 +36,7 @@ public interface BatchDao {
 	
 	String checkRowInUse(Long batchId);
 	
-	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount);
+	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount, Integer updateUser);
 	
 	void newBatchProc(Long batchId, Integer updateUser);
 	
@@ -78,7 +78,9 @@ public interface BatchDao {
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
-
+	
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId, Integer userId);
+	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
 
 	Integer getBatchUpdateCount(Long batchId);
@@ -88,8 +90,6 @@ public interface BatchDao {
 	List<Integer> getFileInputIds(Long batchId);
 	
 	List<Integer> getStudioFileInputIds(Long batchId);
-	
-	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 
 	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
 	

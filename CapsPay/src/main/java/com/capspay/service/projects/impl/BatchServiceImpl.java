@@ -331,7 +331,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					
 				}
 				
-				this.batchDao.deleteOldPaBatchDefaults(batchDto.getBatchId(), batchDto.getUpdateCount());
+				this.batchDao.deleteOldPaBatchDefaults(batchDto.getBatchId(), batchDto.getUpdateCount(),batchDto.getUpdateUser());
 				
 				if (batchCreated) {
 					this.batchDao.newBatchProc(batchDto.getBatchId(), batchDto.getUpdateUser());
@@ -466,8 +466,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
-		batchDao.updatingIsReviewedAndIsProcessedFlags(batchId);
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId,Integer userId) {
+		batchDao.updatingIsReviewedAndIsProcessedFlags(batchId,userId);
 	}
 	
 	@Override

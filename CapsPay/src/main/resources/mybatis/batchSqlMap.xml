@@ -64,7 +64,9 @@
     
     <update id="deleteOldPaBatchDefaults" parameterType="java.util.Map">
     	UPDATE  CapsPay.Pa_Batch_Defaults
-		SET     Is_Deleted = 1
+		SET     Is_Deleted = 1,
+		        updated_by = #{updateUser},
+		        updated_on = GETDATE()
 		WHERE   Batch_Id = #{batchId}
 		        AND Is_Deleted = 0
 		        AND Update_Count != #{updateCount};
@@ -278,13 +280,13 @@
 		WHERE File_Input_Id=#{fileInputId}
 	</update>
 	
-	<update id="updatingIsReviewedAndIsProcessedFlags" parameterType="java.lang.Long">
-		UPDATE finp SET finp.Is_Reviewed=1,finp.Is_File_Upload_In_Progress=0 
+	<update id="updatingIsReviewedAndIsProcessedFlags" parameterType="java.util.Map">
+		UPDATE finp SET finp.Is_Reviewed=1,finp.Is_File_Upload_In_Progress=0,finp.Updated_On=GETDATE(),finp.Updated_By=#{userId}
 		FROM CapsPay.File_Input finp 
 		WHERE finp.Is_Reviewed=0 AND finp.Is_Deleted=0 
 		AND finp.Batch_Id=#{batchId}
 	
-		UPDATE finp SET finp.Is_Processed=1 
+		UPDATE finp SET finp.Is_Processed=1,finp.Updated_On=GETDATE(),finp.Updated_By=#{userId}
 		FROM CapsPay.Payroll_Input finp 
 		JOIN CapsPay.Pa_Batch pb ON pb.Payroll_Input_Id = finp.Payroll_Input_Id AND pb.Is_Deleted=0 
 		WHERE finp.Is_Processed=0 
