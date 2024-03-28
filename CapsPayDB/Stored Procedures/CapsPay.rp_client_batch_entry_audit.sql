@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -28,8 +27,26 @@ AS
       SET TRANSACTION Isolation Level READ UNCOMMITTED;
 
       --  variables
-      IF isnull(@P_Aggregate_By, '') = ''
-        SET @P_Aggregate_By = 'Timecard'
+      --IF isnull(@P_Aggregate_By, '') = ''
+      --  SET @P_Aggregate_By = 'Timecard'
+
+	  
+		DECLARE @V_Batch_Count INT;
+		 SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
+                            FROM       Capspay.Pa_Batch pb
+                            INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                                 AND inv.is_deleted = 0
+                            INNER JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
+                                                                        AND invg.is_deleted = 0
+                            WHERE pb.Is_Deleted = 0 AND inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
+
+      IF @P_Aggregate_By IS NULL
+        SET @P_Aggregate_By = (CASE
+                                 WHEN @V_Batch_Count > 1 THEN
+                                   'Invoice'
+                                 ELSE
+                                   'Timecard'
+                               END);
 
 		DROP TABLE IF EXISTS #tmp_cba
 		CREATE TABLE #tmp_cba(

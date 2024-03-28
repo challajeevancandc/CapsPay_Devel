@@ -68,7 +68,7 @@
 	</parameter>
 	<parameter name="pWorkState" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String">
-		<defaultValueExpression><![CDATA[new String("Timecard")]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[new String("Batch")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
