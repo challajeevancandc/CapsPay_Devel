@@ -947,6 +947,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			// Getting the current form object
+			me.lookupReference('batchesDefaultBtn').enable();
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
 			var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
@@ -1525,10 +1526,137 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		//me.lookupReference('paytype6').show();
 		switch (me.addCount){
+			case 0:me.lookupReference('paytype6').show();me.addCount++;break;
 			case 1:me.lookupReference('paytype7').show();me.addCount++;break;
 			case 2:me.lookupReference('paytype8').show();me.addCount++;break;
 			case 3:me.lookupReference('paytype9').show();me.addCount++;break;
-			default: me.lookupReference('paytype6').show();me.addCount++;break;
+			case 4:me.lookupReference('paytype10').show();me.addCount++;break;
+			default: break;
+		}
+	},
+	onGridClick : function (){
+		var me = this;
+	},
+	onGridItemDblClick : function(grid, record, item, index, e, eOpts) {
+		var me = this;
+	},
+	onGridItemClick : function(grid, record, item, index, e, eOpts) {
+		var me = this;
+	},
+	onAfterbatchDefaultRender : function () {
+		var me = this;
+		var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
+		me.lookupReference('batchStartDate').setValue(selectedRecord.workStartDate);
+		me.lookupReference('excludeWeekends').setValue(selectedRecord.isExludeWeekend);
+		me.lookupReference('combineToLine').setValue(selectedRecord.isCombinedToOneLine);
+		me.loadBatchDefaults(selectedRecord.batchId);
+	},
+	loadBatchDefaults : function(batchId){
+      var me  = this;
+	  var batchGrossListStore = me.getStore('getBatchgrossList');
+		batchGrossListStore.getProxy().setExtraParams({
+			'batchId' : batchId
+		});
+		batchGrossListStore.load();
+	},
+	sickOrVacationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+		var me = this;
+		var sickOrVacationList = me.getStore('sickOrVacationComboList');
+		var sickOrVacationIndex = sickOrVacationList.findExact('sickOrVacation', value);
+
+		if (sickOrVacationIndex < 0) {
+			return "";
+		}
+		return sickOrVacationList.getAt(sickOrVacationIndex).get('description');
+	},
+	workLocationRenderer : function (value, metaData, record, rowIndex, colIndex, store, view) {
+		var me = this;
+		var workLocationList = me.getStore('workLocationList');
+		var workLocationIndex = workLocationList.findExact('locationId', value);
+		if (workLocationIndex < 0) {
+			return "";
+		}
+		return workLocationList.getAt(workLocationIndex).get('locationName');
+
+	},
+	onEnterPayTypeDetailByPayType : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+			me.getPayTypeDetailByPayType();
+		}
+	},getPayTypeDetailByPayType : function(record,field, e) {
+		var me = this;
+		var isDisplayMp=0;
+		if (me.lookupReference('payTypeTxtField').getValue() != "") {
+			var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
+				'payType' : me.lookupReference('payTypeTxtField').getValue()
+			}, false);
+			payTypeStore.load(function(records, operation, success) {
+				if (success && operation._response.responseText != '') {
+					var payTypeRecord = Ext.decode(operation._response.responseText);
+
+					if (payTypeRecord[0] != undefined) {
+						me.payTypeInformation = payTypeRecord[0];
+						me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
+						me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
+						me.lookupReference('payTypeDescription').setValue(payTypeRecord[0].description);
+
+
+					}
+				}
+				me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable();
+			});
+		} else if (me.lookupReference('payTypeDescription').getValue() == "UNMAPPED") {
+			me.lookupReference('payTypeTxtField').setValue('---');
+		} else {
+			me.lookupReference('payTypeIdTxtField').setValue('');
+			me.lookupReference('payTypeTxtField').setValue('');
+			me.lookupReference('payTypeDescription').setValue("");
+		}
+	},
+	showPayTypeSearchWindow : function() {
+		var me = this;
+		var payTypeSearchView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow');
+		payTypeSearchViewController = payTypeSearchView.getController();
+		// pass parent controller to pop up window
+		payTypeSearchViewController.hourcardController = me;
+		payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
+		var payTypeSearchValue = me.lookupReference('payTypeTxtField').getValue().trim();
+		if (payTypeSearchValue != "") {
+			payTypeSearchViewController.lookupReference("payTypeTextField").setValue(payTypeSearchValue);
+			var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');
+			payTypeSearchStore.getProxy().setExtraParams({
+				'searchByColumn' : payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
+				'searchByValue' : payTypeSearchValue,
+				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
+			});
+			payTypeSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (payTypeSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.ERROR);
+					}
+				}
+			});
+		}
+	},
+	onEnterPayTypeDetailByPayType : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+			me.getPayTypeDetailByPayType();
+		}
+	},onFindPayTypeBtnClick : function() {
+		var me = this;
+		me.showPayTypeSearchWindow();
+	},
+	onPayTypeRecordSelect : function(view, record, item, index, e, eOpts) {
+		var me = this;
+		if (record != undefined) {
+			me.hourcardController.lookupReference('payTypeIdTxtField').setValue(record.get('payTypeId'));
+			me.hourcardController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
+			me.hourcardController.lookupReference('payTypeDescription').setValue(record.get('description'));
+			me.hourcardController.lookupReference('formPayTypeCodeDescription').setValue(record.get('payType') + ' - ' + record.get('description'));
+			// close the window
+			me.getView().destroy();
 		}
 	}
 });

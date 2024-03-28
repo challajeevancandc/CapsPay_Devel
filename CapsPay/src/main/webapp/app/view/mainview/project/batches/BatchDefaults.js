@@ -85,8 +85,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         region: 'center',
         xtype: 'grid',
         border: true,
-        ptype: 'cellEditing',
-        pluginId: 'cellEditing',
+        plugins : {
+            ptype : 'cellediting',
+            clicksToEdit : 1,
+        },
         enableCellEditing: true,
         columnLines: true,
         scrollable: true,
@@ -105,199 +107,225 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'datefield',
                 format: 'm/d/Y'
             }
-        }, {
+        },  {
             text : 'Work Location',
             dataIndex : 'workLocation',
-            editor: {
-                xtype: 'textfield'
-            }
-        },{
-            text: 'PAY TYPE',
-            width: 160,
-            height: 80,
-            align: 'center',
-            reference: 'paytype',
-            items:[{
-                xtype : 'fieldcontainer',
-                layout : 'hbox',
-                width : 130,
-                margin : '0 10 0 20',
-                defaults : {
-                    labelSeparator : ''
+            reference : 'workLocationCombo',
+            // flex : 1,
+            align : 'center',
+            renderer : 'workLocationRenderer',
+            editor : {
+                xtype : 'combo',
+                selectOnFocus : true,
+                bind : {
+                    store : '{workLocationList}'
                 },
-                items : [{
-                    xtype : 'textfield',
+                listConfig : {
+                    minWidth : 300
+                },
+                valueField : 'locationId',
+                displayField : 'locationName',
+                queryMode : 'local'
+            },
+            width : 100
+        }, {
+            text : 'Payment Type',
+            columns : [ {
+                width: 160,
+                height: 80,
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    dataindex: 'payRate',
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 80,
+                        emptyText : 'Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField',
+                        listeners : {
+                            blur : 'getPayTypeDetailByPayType',
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '5 0 0 10',
                     align: 'center',
-                    width : 80,
-                    reference : 'payTypeTxtField',
-                    name : 'payType',
-                    listeners : {
-                        blur : 'getPayTypeDetailByPayType',
-                        specialkey : 'onEnterPayTypeDetailByPayType',
-                        change : 'onPayTypeValueChange'
-                    }
-                }, {
-                    xtype : 'hiddenfield',
-                    fieldLabel : 'Pay Type Id',
-                    reference : 'payTypeIdTxtField',
-                    name : 'payTypeId'
-                }, {
-                    xtype : 'button',
-                    iconCls : 'magnifier-icon',
-                    tooltip : 'Find PayType',
-                    width : 25,
-                    height : 22,
-                    listeners : {
-                        click : 'onFindPayTypeBtnClick'
-                    }
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription',
+                    name : 'payTypeDescription'
+                },{
+                    xtype: 'checkbox',
+                    align: 'center',
+                    width: 60,
+                    margin: '5 0 0 10',
+                    dataindex: 'amt',
+                    fieldLabel: 'Amount',
+                    reference: 'amt',
                 }]
             },{
-                xtype: 'checkbox',
-                align: 'center',
-                margin: '5 0 0 0',
-                fieldLabel: 'AMT',
-                reference: 'amt',
-            }]
-        },{
-            text: 'PAY TYPE',
-            width: 160,
-            height: 80,
-            align: 'center',
-            reference: 'paytype',
-            items:[{
-                xtype : 'fieldcontainer',
-                layout : 'hbox',
-                width : 130,
-                margin : '0 10 0 20',
-                defaults : {
-                    labelSeparator : ''
-                },
-                items : [{
-                    xtype : 'textfield',
+                width: 160,
+                height: 80,
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 80,
+                        emptyText: 'Pay Type',
+                        dataindex: 'payType',
+                        reference : 'payTypeTxtField',
+                        name : 'payType',
+                        listeners : {
+                            blur : 'getPayTypeDetailByPayType',
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype: 'checkbox',
                     align: 'center',
-                    width : 80,
-                    reference : 'payTypeTxtField',
-                    name : 'payType',
-                    listeners : {
-                        blur : 'getPayTypeDetailByPayType',
-                        specialkey : 'onEnterPayTypeDetailByPayType',
-                        change : 'onPayTypeValueChange'
-                    }
-                }, {
-                    xtype : 'hiddenfield',
-                    fieldLabel : 'Pay Type Id',
-                    reference : 'payTypeIdTxtField',
-                    name : 'payTypeId'
-                }, {
-                    xtype : 'button',
-                    iconCls : 'magnifier-icon',
-                    tooltip : 'Find PayType',
-                    width : 25,
-                    height : 22,
-                    listeners : {
-                        click : 'onFindPayTypeBtnClick'
-                    }
+                    width: 60,
+                    margin: '5 0 0 10',
+                    fieldLabel: 'Amount',
+                    dataindex: 'amt',
+                    reference: 'amt',
                 }]
             },{
-                xtype: 'checkbox',
-                align: 'center',
-                margin: '5 0 0 0',
-                fieldLabel: 'AMT',
-                reference: 'amt',
-            }]
-        },{
-            text: 'PAY TYPE',
-            width: 160,
-            height: 80,
-            align: 'center',
-            reference: 'paytype',
-            items:[{
-                xtype : 'fieldcontainer',
-                layout : 'hbox',
-                width : 130,
-                margin : '0 10 0 20',
-                defaults : {
-                    labelSeparator : ''
-                },
-                items : [{
-                    xtype : 'textfield',
+                width: 160,
+                height: 80,
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 80,
+                        emptyText: 'Pay Type',
+                        dataindex: 'payType',
+                        reference : 'payTypeTxtField',
+                        name : 'payType',
+                        listeners : {
+                            blur : 'getPayTypeDetailByPayType',
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype: 'checkbox',
                     align: 'center',
-                    width : 80,
-                    reference : 'payTypeTxtField',
-                    name : 'payType',
-                    listeners : {
-                        blur : 'getPayTypeDetailByPayType',
-                        specialkey : 'onEnterPayTypeDetailByPayType',
-                        change : 'onPayTypeValueChange'
-                    }
-                }, {
-                    xtype : 'hiddenfield',
-                    fieldLabel : 'Pay Type Id',
-                    reference : 'payTypeIdTxtField',
-                    name : 'payTypeId'
-                }, {
-                    xtype : 'button',
-                    iconCls : 'magnifier-icon',
-                    tooltip : 'Find PayType',
-                    width : 25,
-                    height : 22,
-                    listeners : {
-                        click : 'onFindPayTypeBtnClick'
-                    }
+                    width: 60,
+                    margin: '5 0 0 10',
+                    fieldLabel: 'Amount',
+                    dataindex: 'amt',
+                    reference: 'amt',
                 }]
             },{
-                xtype: 'checkbox',
-                align: 'center',
-                margin: '5 0 0 0',
-                fieldLabel: 'AMT',
-                reference: 'amt',
-            }]
-        },{
-            text: 'PAY TYPE',
-            width: 160,
-            height: 80,
-            align: 'center',
-            reference: 'paytype',
-            items:[{
-                xtype : 'fieldcontainer',
-                layout : 'hbox',
-                width : 130,
-                margin : '0 10 0 20',
-                defaults : {
-                    labelSeparator : ''
-                },
-                items : [{
-                    xtype : 'textfield',
+                width: 160,
+                height: 80,
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 80,
+                        emptyText: 'Pay Type',
+                        dataindex: 'payType',
+                        reference : 'payTypeTxtField',
+                        name : 'payType',
+                        listeners : {
+                            blur : 'getPayTypeDetailByPayType',
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype: 'checkbox',
                     align: 'center',
-                    width : 80,
-                    reference : 'payTypeTxtField',
-                    name : 'payType',
-                    listeners : {
-                        blur : 'getPayTypeDetailByPayType',
-                        specialkey : 'onEnterPayTypeDetailByPayType',
-                        change : 'onPayTypeValueChange'
-                    }
-                }, {
-                    xtype : 'hiddenfield',
-                    fieldLabel : 'Pay Type Id',
-                    reference : 'payTypeIdTxtField',
-                    name : 'payTypeId'
-                }, {
-                    xtype : 'button',
-                    iconCls : 'magnifier-icon',
-                    tooltip : 'Find PayType',
-                    width : 25,
-                    height : 22,
-                    listeners : {
-                        click : 'onFindPayTypeBtnClick'
-                    }
+                    width: 60,
+                    margin: '5 0 0 10',
+                    fieldLabel: 'Amount',
+                    dataindex: 'amt',
+                    reference: 'amt',
                 }]
-            },{
-                xtype: 'checkbox',
-                align: 'center',
-                margin: '5 0 0 0',
-                fieldLabel: 'AMT',
-                reference: 'amt',
             }]
         }],
         dockedItems: [{
@@ -344,6 +372,43 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 handler: 'onAddPayType'
 
             }]
-        }]
+        }],
+        store: {
+            fields: ['workStartDate', 'workEndDate', 'workLocation', 'payRate', 'payType', 'amt'],
+            data: [
+                {
+                    workStartDate: '2023-11-01',
+                    workEndDate: '2023-11-05',
+                    workLocation: 'A',
+                    payRate: 'Rate1',
+                    payType: 'Type1',
+                    amt: true
+                },
+                {
+                    workStartDate: '2023-11-06',
+                    workEndDate: '2023-11-10',
+                    workLocation: 'B',
+                    payRate: 'Rate2',
+                    payType: 'Type2',
+                    amt: false
+                },
+                {
+                    workStartDate: '2023-11-11',
+                    workEndDate: '2023-11-15',
+                    workLocation: 'C',
+                    payRate: 'Rate3',
+                    payType: 'Type3',
+                    amt: true
+                },
+                {
+                    workStartDate: '2023-11-16',
+                    workEndDate: '2023-11-20',
+                    workLocation: 'D',
+                    payRate: 'Rate4',
+                    payType: 'Type4',
+                    amt: false
+                }
+            ]
+        }
     }]
 })
