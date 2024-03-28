@@ -115,11 +115,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 							msg : eorMsg,
 							buttons : Ext.Msg.OK,
 							icon : Ext.Msg.INFO,
+							/*
+							#18099-retain form values after inovice balance update
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onInvoiceClearBtnClick();
 								}
-							}
+							}*/
 						});
 					}
 				} catch (ex) {
