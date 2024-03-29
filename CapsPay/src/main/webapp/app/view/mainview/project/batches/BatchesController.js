@@ -1585,27 +1585,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
 			me.getPayTypeDetailByPayType();
 		}
-	},getPayTypeDetailByPayType : function(record,field, e) {
+	},getPayTypeDetailByPayType : function(fieldRef) {
 		var me = this;
-		var isDisplayMp=0;
-		if (me.lookupReference('payTypeTxtField').getValue() != "") {
+		if (me.lookupReference(fieldRef).getValue() != "") {
 			var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
-				'payType' : me.lookupReference('payTypeTxtField').getValue()
+				'payType' : me.lookupReference(fieldRef).getValue()
 			}, false);
 			payTypeStore.load(function(records, operation, success) {
 				if (success && operation._response.responseText != '') {
 					var payTypeRecord = Ext.decode(operation._response.responseText);
-
 					if (payTypeRecord[0] != undefined) {
 						me.payTypeInformation = payTypeRecord[0];
-						me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
-						me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
-						me.lookupReference('payTypeDescription').setValue(payTypeRecord[0].description);
+						me.lookupReference(fieldRef).setValue(payTypeRecord[0].payType);
+						fieldRef.endsWith("1") ? me.lookupReference('payTypeDescription1').setValue(payTypeRecord[0].description):fieldRef.endsWith("2") ? me.lookupReference('payTypeDescription2').setValue(payTypeRecord[0].description):fieldRef.endsWith("3") ? me.lookupReference('payTypeDescription3').setValue(payTypeRecord[0].description):fieldRef.endsWith("4") ? me.lookupReference('payTypeDescription4').setValue(payTypeRecord[0].description):fieldRef.endsWith("5") ? me.lookupReference('payTypeDescription5').setValue(payTypeRecord[0].description):fieldRef.endsWith("6") ? me.lookupReference('payTypeDescription6').setValue(payTypeRecord[0].description):fieldRef.endsWith("7") ? me.lookupReference('payTypeDescription7').setValue(payTypeRecord[0].description):fieldRef.endsWith("8") ? me.lookupReference('payTypeDescription8').setValue(payTypeRecord[0].description):fieldRef.endsWith("9") ? me.lookupReference('payTypeDescription9').setValue(payTypeRecord[0].description):me.lookupReference('payTypeDescription10').setValue(payTypeRecord[0].description);
+						for (let i = 1; i <= 10; i++) {
+							if (fieldRef.endsWith(i.toString())) {
+								me.lookupReference(`payTypeDescription${i}`).setValue(payTypeRecord[0].description);
+								break;
+							}
+						}
 
 
 					}
 				}
-				me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable();
 			});
 		} else if (me.lookupReference('payTypeDescription').getValue() == "UNMAPPED") {
 			me.lookupReference('payTypeTxtField').setValue('---');
@@ -1643,7 +1645,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onEnterPayTypeDetailByPayType : function(field, e) {
 		var me = this;
 		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-			me.getPayTypeDetailByPayType();
+			me.getPayTypeDetailByPayType(field.reference);
 		}
 	},onFindPayTypeBtnClick : function() {
 		var me = this;
