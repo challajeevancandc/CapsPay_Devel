@@ -947,9 +947,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			// Getting the current form object
-			me.lookupReference('batchesDefaultBtn').enable();
+
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
+			me.lookupReference('batchesDefaultBtn').enable();
 			var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 			// store feeTypeId
 			me.batchId = selectedRecord.get('batchId');
