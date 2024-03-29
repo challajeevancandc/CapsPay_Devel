@@ -1239,14 +1239,19 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public HourTimecardDto updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
-		for (TimecardHeaderDto timecardHeaderDtoData : timecardHeaderDto) {
-			return getUpdatedTimecardGross(timecardHeaderDtoData.getBatchId(), timecardHeaderDtoData.getTimecardHeaderId(), timecardHeaderDtoData.getPaidGross());
-		}
-		return null;
+	public void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
+
 	}
 
-	public HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross) throws Exception {
+//	@Override
+//	public void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
+//		for (TimecardHeaderDto timecardHeaderDtoData : timecardHeaderDto) {
+//			HourTimecardDto hourTimecardDto = getUpdatedTimecardGross(timecardHeaderDtoData.getBatchId(), timecardHeaderDtoData.getTimecardHeaderId(), timecardHeaderDtoData.getPaidGross());
+//			hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
+//		}
+//	}
+
+	public HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross) throws Exception{
 		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId);
 		Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
 		List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();

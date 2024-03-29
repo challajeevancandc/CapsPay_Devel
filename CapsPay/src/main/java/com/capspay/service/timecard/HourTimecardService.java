@@ -1,5 +1,6 @@
 package com.capspay.service.timecard;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -36,5 +37,7 @@ public interface HourTimecardService {
 	
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;
 
-	HourTimecardDto updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
+	void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
+
+	HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross) throws Exception;
 }
