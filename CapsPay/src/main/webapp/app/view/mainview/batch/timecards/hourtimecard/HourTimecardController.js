@@ -435,6 +435,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('agentAddressField').setValue(hourcardDetail.agentAddress);
 			me.lookupReference('agentNameField').setValue(hourcardDetail.agentName);
 		}
+		if (hourcardDetail.paidGross != null) {
+			me.lookupReference('paidGrossField').setValue(hourcardDetail.paidGross);
+		}
 		if(Helper.isClientUser()){
 			me.lookupReference('agentAddressField').hide();
 			me.lookupReference('agentNameField').hide();

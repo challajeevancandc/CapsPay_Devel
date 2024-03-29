@@ -1168,20 +1168,4 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
 		timecardService.isFileUploaded(batchId);
 	}
-
-	@RequestMapping(value = "timecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody  void updatePaidGrosses(@RequestBody List<TimecardHeaderDto> timecardHeaderDtoList) throws Exception {
-		timecardService.updateTimeCardPaidGrosses(timecardHeaderDtoList);
-	}
-
-	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaults", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	void saveOrUpdateBatchDefaults(Long batchId, Long timecardHeaderId) throws Exception {
-		// List<TimecardDto> timcardList = timecardService.getTimecardsList(batchId, null, 0, 0, 0, 0, null, null, 0, 200, null);
-
-		timecardService.saveOrUpdateBatchDefaults(batchId, timecardHeaderId);
-
-
-
-	}
 }

@@ -11,7 +11,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dao.setup.ContractUnionDao;
+import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.model.batch.PaySheet;
+import com.capspay.model.setup.Contract;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -101,6 +109,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	TimecardDao timecardDao;
+
+	@Autowired
+	private BatchDao batchDao;
+
+	@Autowired
+	ContractUnionDao contractUnionDao;
+
+	@Autowired
+	private ProjectEmployeeDao projectEmployeeDao;
+
+	@Autowired
+	HourTimecardController hourTimecardController;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -942,7 +962,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			return hourTimecardDto;
-		} catch (Exception e) {
+			} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//commonDao.saveAPILog(methodName, "Computing HourTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 			if(htgLog!=null) {
@@ -1216,5 +1236,147 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				} 
 			}
           return taxOverrideDto;
+	}
+
+	@Override
+	public HourTimecardDto updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
+		for (TimecardHeaderDto timecardHeaderDtoData : timecardHeaderDto) {
+			return getUpdatedTimecardGross(timecardHeaderDtoData.getBatchId(), timecardHeaderDtoData.getTimecardHeaderId(), timecardHeaderDtoData.getPaidGross());
+		}
+		return null;
+	}
+
+	public HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId);
+		Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
+		List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(batchId);
+		List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
+		for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
+			if (contractUnionComboDto.getUnionLocalId().equals(timecardHeader.getUnionLocalId())) {
+				contractUnionComboListByContractId.clear();
+				contractUnionComboListByContractId.add(contractUnionComboDto);
+				break;
+			}
+
+		}
+		List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(timecardHeader.getProjectEmployeeId());
+		List<TimecardDto> timcardList = timecardService.getTimecardsList(batchId, null, null, null, null, 0, null, null, 0, 200, "");
+		TimecardDto timeCardObj = new TimecardDto();
+		for (TimecardDto timecardDto : timcardList) {
+			if (timecardDto.getTimecardHeaderId().equals(timecardHeaderId)) {
+				timeCardObj = timecardDto;
+				break;
+			}
+		}
+
+		org.apache.commons.beanutils.BeanUtils.copyProperties(hourTimecardDto, timeCardObj);
+		ProjectEmployee projectEmployee = getEntityById(ProjectEmployee.class, hourTimecardDto.getProjectEmployeeId());
+		hourTimecardDto.setContractUnionScheduleId(projectEmployee.getContractUnionScheduleId());
+		hourTimecardDto.setContractUnionId(projectEmployee.getContractUnionId());
+		hourTimecardDto.setIsOverride(0);
+		hourTimecardDto.setContractId(contract.getContractId());
+		hourTimecardDto.setContractName(contract.getContractName());
+		hourTimecardDto.setProjectId(projectEmployee.getProjectId());
+		hourTimecardDto.setPaidGross(paidGross);
+		if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
+			for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
+				HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
+				hourTimecardGrossDto.setWorkStartDate(batchGrossDefaultHeaderDto.getWorkStartDate());
+				hourTimecardGrossDto.setWorkEndDate(batchGrossDefaultHeaderDto.getWorkEndDate());
+				hourTimecardGrossDto.setUnionId(contractUnionComboListByContractId.get(0).getUnionId());
+				hourTimecardGrossDto.setUnionLocalId(timecardHeader.getUnionLocalId());
+				hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+				hourTimecardGrossDto.setCalculateRate(timecardHeader.getPayRate());
+				hourTimecardGrossDto.setClientProductionJobNumberId(null);
+				hourTimecardGrossDto.setContractId(timecardHeader.getContractId());
+				hourTimecardGrossDto.setContractName(contractUnionComboListByContractId.get(0).getDescription());
+				// hourTimecardGrossDto.setContractType(contractUnionComboListByContractId.get(0).getContractType());
+				hourTimecardGrossDto.setContractUnionId(contractUnionComboListByContractId.get(0).getContractUnionId());
+				hourTimecardGrossDto.setContractUnionScheduleId(projectEmployee.getContractUnionScheduleId());
+				hourTimecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationList.get(0).getContractUnionScheduleOccupationId());
+				hourTimecardGrossDto.setDay(0);
+				hourTimecardGrossDto.setDeleted(0);
+				// hourTimecardGrossDto.setExpMask(timecardHeader.getExpMask());
+				hourTimecardGrossDto.setExpMaskCorp("");
+				hourTimecardGrossDto.setExpenseLocation("");
+				hourTimecardGrossDto.setGeoCode("");
+				hourTimecardGrossDto.setGuaranteeHours(BigDecimal.ZERO);
+				hourTimecardGrossDto.setHourlyOTRate(timecardHeader.getHourlyOTRate());
+				hourTimecardGrossDto.setHourlyPayRate(timecardHeader.getHourlyPayRate());
+				hourTimecardGrossDto.setIsActualWork(0);
+				hourTimecardGrossDto.setIsBillable(0);
+				hourTimecardGrossDto.setIsCommissionable(1);
+				hourTimecardGrossDto.setIsCompable(1);
+				hourTimecardGrossDto.setIsCwftExempt(1);
+				hourTimecardGrossDto.setIsExpense(1);
+				hourTimecardGrossDto.setIsFeesable(1);
+				// hourTimecardGrossDto.setisFringeable(1);
+				hourTimecardGrossDto.setIsHideRate(0);
+				hourTimecardGrossDto.setIsHoliday(0);
+				hourTimecardGrossDto.setIsMealCon("");
+				hourTimecardGrossDto.setIsMisc(0);
+				hourTimecardGrossDto.setIsMultiple(0);
+				hourTimecardGrossDto.setIsOverridePayAmount(0);
+				hourTimecardGrossDto.setIsOverrideSickTimeHours(0);
+				hourTimecardGrossDto.setIsProduction(0);
+				hourTimecardGrossDto.setIsSession(0);
+				hourTimecardGrossDto.setIsSickTimeAccrual(1);
+				hourTimecardGrossDto.setIsSupplementalPay(0);
+				hourTimecardGrossDto.setIsTaxable(1);
+				hourTimecardGrossDto.setIsUsage(0);
+				hourTimecardGrossDto.setIsVacation(0);
+				hourTimecardGrossDto.setLocationCode("");
+				hourTimecardGrossDto.setLocationId(timecardHeader.getLocationId());
+				hourTimecardGrossDto.setMp1Units(1);
+				hourTimecardGrossDto.setMp2Units(1);
+				hourTimecardGrossDto.setMultiplier(BigDecimal.ZERO);
+				hourTimecardGrossDto.setOccupationCode(projectEmployeeOccupationList.get(0).getOccupationCode());
+				hourTimecardGrossDto.setOccupationDescription(projectEmployeeOccupationList.get(0).getDescription());
+				hourTimecardGrossDto.setPayAmount(batchGrossDefaultHeaderDto.getAmount());
+				hourTimecardGrossDto.setPayRate(timecardHeader.getPayRate());
+				// hourTimecardGrossDto.setPayType(batchGrossDefaultHeaderDto.getPayType());
+				hourTimecardGrossDto.setPayTypeCode("");
+				hourTimecardGrossDto.setPayTypeCodeDescription("");
+				hourTimecardGrossDto.setPayTypeDescription(batchGrossDefaultHeaderDto.getPayDescription());
+				hourTimecardGrossDto.setPayType(batchGrossDefaultHeaderDto.getPayType());
+				hourTimecardGrossDto.setPayTypeId(batchGrossDefaultHeaderDto.getPaymentTypeId());
+				hourTimecardGrossDto.setScale(batchGrossDefaultHeaderDto.getScale());
+				hourTimecardGrossDto.setPayUnits(batchGrossDefaultHeaderDto.getUnits());
+				hourTimecardGrossDto.setPensionHours(BigDecimal.ZERO);
+				hourTimecardGrossDto.setPensionGross(BigDecimal.ZERO);
+				hourTimecardGrossDto.setPensionUnits(BigDecimal.ZERO);
+				hourTimecardGrossDto.setProductionJobNumber(0);
+				hourTimecardGrossDto.setProjectLocationId(timecardHeader.getProjectLocationId());
+				hourTimecardGrossDto.setRevMask("");
+				hourTimecardGrossDto.setRevMaskCorp("");
+				hourTimecardGrossDto.setScale(BigDecimal.ZERO);
+				hourTimecardGrossDto.setSickTimeHours(BigDecimal.TEN);
+				hourTimecardGrossDto.setSortOrder(10);
+				hourTimecardGrossDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+				hourTimecardGrossDto.setTimecardDayId(0L);
+				hourTimecardGrossDto.setTimecardGrossId(0L);
+				hourTimecardGrossDto.setTk1Value("001");
+				hourTimecardGrossDto.setTk2Value("0");
+				hourTimecardGrossDto.setTk3Value("0");
+				hourTimecardGrossDto.setTk4Value("0");
+				hourTimecardGrossDto.setTk5Value("0");
+				hourTimecardGrossDto.setTk6Value("0");
+				hourTimecardGrossDto.setTk7Value("0");
+				hourTimecardGrossDto.setTk8Value("0");
+				hourTimecardGrossDto.setTk9Value("0");
+				hourTimecardGrossDto.setTk10Value("0");
+				// hourTimecardGrossDto.setWorkCountry("");
+				hourTimecardGrossDto.setWorkLocation("");
+				hourTimecardGrossDto.setWorkCountry("");
+				hourTimecardGrossDto.setWorkState("");
+				hourTimecardGrossDto.setWorkStatus("");
+				hourTimecardGrossDto.setUpdateCount(0);
+				hourTimecardGrossList.add(hourTimecardGrossDto);
+			}
+		}
+		hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossList);
+		return hourTimecardDto;
 	}
 }

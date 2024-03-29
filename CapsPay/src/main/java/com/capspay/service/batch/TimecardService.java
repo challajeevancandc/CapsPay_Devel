@@ -112,8 +112,4 @@ public interface TimecardService {
 
 	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
-
-    void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
-
-    void saveOrUpdateBatchDefaults(Long batchId, Long timecardHeaderId) throws Exception;
 }

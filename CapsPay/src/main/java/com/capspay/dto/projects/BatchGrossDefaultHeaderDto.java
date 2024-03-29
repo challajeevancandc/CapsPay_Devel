@@ -17,8 +17,8 @@ public class BatchGrossDefaultHeaderDto {
     private Integer isExcludeWeekends;
     private Integer isCombineToOneLine;
     private Integer batchGrossDefaultsId;
-    private Date workStartDate;
-    private Date workEndDate;
+    private String workStartDate;
+    private String workEndDate;
     private Integer projectLocationId;
     private Integer paymentTypeId;
     private Integer paySacleId;
@@ -27,4 +27,6 @@ public class BatchGrossDefaultHeaderDto {
     private BigDecimal amount;
     private Integer isDeleted;
     private Integer updatedBy;
+    private BigDecimal scale;
+    private String payType;
 }

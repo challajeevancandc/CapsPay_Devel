@@ -4284,7 +4284,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeaderList.push(timecardHeader);
 		}
 		if (timecardHeaderList.length > 0) {
-			me.sendAjaxRequestForUpdatePaidGrosses('timecardController/updateTimeCardPaidGrosses', timecardHeaderList);
+			me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeaderList);
 		}
 	},
 

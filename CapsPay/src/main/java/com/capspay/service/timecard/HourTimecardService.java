@@ -35,4 +35,6 @@ public interface HourTimecardService {
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception;
 	
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;
+
+	HourTimecardDto updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
 }

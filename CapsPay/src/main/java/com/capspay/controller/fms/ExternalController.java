@@ -6738,9 +6738,4 @@ public class ExternalController extends ErrorHandlingController {
         }
         return apiResponse;
     }
-
-    @RequestMapping (value = "/externalController/saveOrUpdateBatchDefaultsTest", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void  saveOrUpdateBatchDefaultsTest(@RequestParam Long batchId,@RequestParam Long timecardHeaderId)throws Exception {
-        timecardService.saveOrUpdateBatchDefaults(batchId, timecardHeaderId);
-    }
 }

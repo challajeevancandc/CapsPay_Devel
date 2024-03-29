@@ -355,4 +355,11 @@ public class HourTimecardController extends ErrorHandlingController {
 		return hourTimecardService.saveOrUpdateTaxOverrideAmount(taxOverrideDto);
 	}
 
+	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void updateTimeCardPaidGrosses(@RequestBody List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
+		for (TimecardHeaderDto timecardHeaderDtoIter : timecardHeaderDto) {
+			HourTimecardDto hourTimecardDto = hourTimecardService.updateTimeCardPaidGrosses(timecardHeaderDto);
+			saveOrUpdateHourTimecard(hourTimecardDto);
+		}
+	}
 }
