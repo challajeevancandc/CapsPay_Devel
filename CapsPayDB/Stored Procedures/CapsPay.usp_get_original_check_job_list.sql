@@ -15,13 +15,13 @@ BEGIN
            ig.Pay_Date AS payDate,  
            ig.Client_Id AS clientId,  
            ig.Project_Id AS projectId, 
-		   ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
+		   proj.Project_Org_Id AS projectOrgId,
            proj.Proj_Name AS projectName,  
            Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,  
            cl.Am_Customer_Num AS customerNum,  
-           ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,  
-           ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,  
-           ISNULL(pcl.Client_Id,0)                   AS parentClientId,  
+           cl.Client_Org_Id AS clientOrgId,  
+           pcl.Client_Org_Id AS parentClientOrgId,  
+           pcl.Client_Id AS parentClientId,  
            Concat(COALESCE(pcl.Client_Name, ''), ' - ', COALESCE(pcl.am_customer_num, ''))               AS parentClientName,  
            proj.Project_Org_Id as projectOrgId  
     FROM CapsPay.Pr_Invoice_Group ig  WITH (NOLOCK)

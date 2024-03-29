@@ -313,6 +313,7 @@ public class BatchController extends ErrorHandlingController {
 			
 			//Create Org structure on FMS for client
 			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 			
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
