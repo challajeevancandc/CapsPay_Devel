@@ -76,7 +76,7 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pAggregateBy" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[new String("Invoice")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pShowAdjustment" class="java.lang.Byte">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
