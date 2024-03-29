@@ -402,6 +402,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	@Override
 	public BigDecimal getCalcRate (Integer eorEmployeeId) {
 		BigDecimal calcRate = sessionTemplate.selectOne("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
-		return calcRate;
+		return calcRate == null ? BigDecimal.ZERO : calcRate;
 	}
 }

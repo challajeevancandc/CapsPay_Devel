@@ -171,7 +171,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					BigDecimal totalDeductionAmount = BigDecimal.ZERO;
 					if (crewTimecardHeaderDto.getEorEmployeeId() != null && crewTimecardHeaderDto.getEorEmployeeId() > 0){
 						BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getEorEmployeeId());
-						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+						if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
+							totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+						}						
 					}
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
 					if (result < 0) {
