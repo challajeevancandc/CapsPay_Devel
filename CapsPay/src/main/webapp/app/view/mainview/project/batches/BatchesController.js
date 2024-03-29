@@ -1598,9 +1598,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						me.payTypeInformation = payTypeRecord[0];
 						me.lookupReference(fieldRef).setValue(payTypeRecord[0].payType);
 						fieldRef.endsWith("1") ? me.lookupReference('payTypeDescription1').setValue(payTypeRecord[0].description):fieldRef.endsWith("2") ? me.lookupReference('payTypeDescription2').setValue(payTypeRecord[0].description):fieldRef.endsWith("3") ? me.lookupReference('payTypeDescription3').setValue(payTypeRecord[0].description):fieldRef.endsWith("4") ? me.lookupReference('payTypeDescription4').setValue(payTypeRecord[0].description):fieldRef.endsWith("5") ? me.lookupReference('payTypeDescription5').setValue(payTypeRecord[0].description):fieldRef.endsWith("6") ? me.lookupReference('payTypeDescription6').setValue(payTypeRecord[0].description):fieldRef.endsWith("7") ? me.lookupReference('payTypeDescription7').setValue(payTypeRecord[0].description):fieldRef.endsWith("8") ? me.lookupReference('payTypeDescription8').setValue(payTypeRecord[0].description):fieldRef.endsWith("9") ? me.lookupReference('payTypeDescription9').setValue(payTypeRecord[0].description):me.lookupReference('payTypeDescription10').setValue(payTypeRecord[0].description);
-						for (let i = 1; i <= 10; i++) {
+						for(var i=0;i<10;i++){
 							if (fieldRef.endsWith(i.toString())) {
-								me.lookupReference(`payTypeDescription${i}`).setValue(payTypeRecord[0].description);
+								me.lookupReference('payTypeDescription'.concat(i)).setValue(payTypeRecord[0].description);
 								break;
 							}
 						}
