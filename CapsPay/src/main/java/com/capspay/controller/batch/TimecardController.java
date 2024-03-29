@@ -981,13 +981,13 @@ public class TimecardController extends ErrorHandlingController {
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
 			if(batchId!=null) {
-				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId);
+				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
 				if(clientUserEmailDto!=null) {
 					subject = "Payroll uploaded on external portal for " + batchId;
 					msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
 					msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
 					msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
-					msg.append("Batch Submitted By: " + createdBy.toString()).append("\n\n");
+					msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
 					msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
 					msg.append("Batch Number: " + batchId).append("\n\n");
 					msg.append("\nThanks\nCapsPay Team");

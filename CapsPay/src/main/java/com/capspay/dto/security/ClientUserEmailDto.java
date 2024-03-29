@@ -13,6 +13,7 @@ public class ClientUserEmailDto implements Serializable {
 	private Integer clientId;
 	private Integer projectId;
 	private String batchDescription;
+	private String userId;
 
 
 	public String getClientName() {
@@ -69,6 +70,13 @@ public class ClientUserEmailDto implements Serializable {
 
 	public void setBatchDescription(String batchDescription) {
 		this.batchDescription = batchDescription;
+	}
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

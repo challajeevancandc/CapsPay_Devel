@@ -478,8 +478,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId) {
-		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetailsForClientAdmin", batchId);
+	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("userId", userId);
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetailsForClientAdmin", params);
 	}
 	
 	@Override
