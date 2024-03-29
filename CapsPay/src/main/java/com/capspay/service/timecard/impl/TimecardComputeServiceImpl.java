@@ -2993,9 +2993,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} 
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
-			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
-			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
-			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
+			Calendar currentCal = Calendar.getInstance();
+			currentCal.setTime(currentWorkDate);
+			Calendar prevCal = Calendar.getInstance();
+			prevCal.setTime(crewTimeCardHtgDetails.getPrevWorkDate());
+			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
+			diff--;
+			restTime = restTime.add(BigDecimal.valueOf(diff*24));
 		}
 		boolean isWeeklyBandApplied = false;
 		//Check week start date and weekly band setup available then get weekly band details from below method
