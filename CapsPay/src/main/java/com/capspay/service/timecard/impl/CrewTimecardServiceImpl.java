@@ -2751,8 +2751,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				String workSateDate = formatter.format(coiDet.getWorkStartDate());
 				message.append("<b>Work Dates (Batch Level) : </b>").append(coiDet.getWorkStartDate() + "</br></br>");
 				message.append("<b>COI Dates : </b></br>").append("GL: " + coiDet.getGlExpirationDates() + "</br>");
-				message.append("AUTO: " + coiDet.getUmbrellaExpirationDates() + "</br>");
-				message.append("UMBRELLA: " + coiDet.getAutoExpirationDates() + "</br>");
+				message.append("AUTO: " + coiDet.getAutoExpirationDates() + "</br>");
+				message.append("UMBRELLA: " + coiDet.getUmbrellaExpirationDates() + "</br>");
 				message.append("WC: " + coiDet.getWCompExpirationDates() + " </br>");
 				message.append("</b>");
 				message.append("</br><b>Policy Holder/Broker : </b>"+"</br>");
