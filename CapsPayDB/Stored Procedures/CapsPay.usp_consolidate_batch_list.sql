@@ -47,6 +47,9 @@ AS
            billingpoolname     VARCHAR(100),
            updatecount         INT,
            wagebaseperclient   BIT
+           wagebaseperclient   BIT,
+           projectType         VARCHAR(30)
+		    
         )
 
       INSERT INTO #tmp_pre_result
@@ -69,11 +72,16 @@ AS
                  Billpool.pool_name AS Billingpoolname,
                  Pb.update_count AS Updatecount,
                  Cl.is_wage_base_per_client AS Wagebaseperclient
+                 Cl.is_wage_base_per_client AS Wagebaseperclient,
+				 hgcon.Contract_Type AS projectType
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
                                           AND Ofc.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
                                             AND Proj.is_deleted = 0
+ 	  INNER JOIN CapsPay.Hg_Contract_Type hgcon
+	  ON hgcon.Contract_Type_Id = proj.Contract_Type_Id
+	  AND hgcon.Is_Deleted=0
       INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
                                          AND Cl.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client cl_parent ON Cl_parent.client_id = Cl.client_parent_id
@@ -123,6 +131,7 @@ AS
              0 AS Clientid,
              '' AS Projectname,
              0 AS Projectid,
+			 '' AS projectType,
              0 AS Batchid,
              '' AS Batchtype,
              '' AS Batchdescription,
