@@ -28,6 +28,15 @@ public class ConsolidateDto implements Serializable {
 	private String wageBasePerClient;
 	private Integer offsetRecordCount;
 	private Integer reportGroupId;
+	private String ProjectType;
+
+	public String getProjectType() {
+		return ProjectType;
+	}
+
+	public void setProjectType(String projectType) {
+		ProjectType = projectType;
+	}
 
 	public String getBatchId() {
 		return batchId;

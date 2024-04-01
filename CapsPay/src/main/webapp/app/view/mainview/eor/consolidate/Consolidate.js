@@ -216,10 +216,15 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			hideable : false,
 			dataIndex : 'projectName'
 		}, {
-			text : 'ProjectId',
-			minWidth : 120,
-			hidden : true,
-			dataIndex : 'projectId'
+			text: 'ProjectId',
+			minWidth: 120,
+			hidden: true,
+			dataIndex: 'projectId'
+		}, {
+			text: 'ProjectType',
+			minWidth: 120,
+			hidden: true,
+			dataIndex: 'projectType'
 		}, {
 			text : 'Batch Number',
 			minWidth : 150,
