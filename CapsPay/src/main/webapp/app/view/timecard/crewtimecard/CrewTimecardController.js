@@ -5185,12 +5185,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
-			if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
-					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
-					return;
-				}
-			if(!Helper.isExternalUser() || payrollSource == 10 ){
-			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0 ){
+			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
 				if(crewTimecardData.lastName!=null)
@@ -5200,6 +5195,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if(crewTimecardData.lastName==""||crewTimecardData.lastName==null){
 					crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
 				}
+				
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 				if(crewTimecardData.firstName!=null){
 					crewTimecardData.firstName=crewTimecardData.firstName.trim();
@@ -5208,8 +5204,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if(crewTimecardData.firstName==""||crewTimecardData.firstName==null){
 					crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
 				}
-				 
-				if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
+				if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
+					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
+					return;
+				}else if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
 					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
 					return;
 				}	
@@ -5239,11 +5237,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if(crewTimecardData.firstName==""||crewTimecardData.firstName==null){
 					crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
 				}
-				if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
+				if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
+					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
+					return;
+				}else if((crewTimecardData.lastName == "" || crewTimecardData.lastName==null)|| (crewTimecardData.firstName == ""||crewTimecardData.firstName==null)){
 					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
 					return;
 				}				
-			}
 			}
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
