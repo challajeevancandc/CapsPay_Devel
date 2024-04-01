@@ -2,8 +2,8 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_htg_calc_nondiscretionary_gross]
-	 @P_Timecard_Header_Id BIGINT,
-    @P_User_Id INT=10347
+    @P_Timecard_Header_Id BIGINT,
+    @P_User_Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -14,6 +14,7 @@ BEGIN
         DROP TABLE IF EXISTS #tmp_nondisc_gross;
         DROP TABLE IF EXISTS #tmp_total_nondisc_gross;
         DROP TABLE IF EXISTS #tmp_final;
+		DROP TABLE	IF EXISTS #tmp_total_work_hours;
 
         IF @P_User_Id IS NULL
             SET @P_User_Id =
@@ -62,6 +63,7 @@ BEGIN
                    AND st.Is_Nondiscretionary = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Actual_Work = 1
+			  AND tcg.Is_Misc=1
         GROUP BY tch.Timecard_Header_Id,
                  tcg.Timecard_Day_Id,
                  tcd.G_Date,
@@ -119,33 +121,37 @@ BEGIN
 
 
         SELECT Timecard_Header_Id,
-               Work_Start_Date,
                SUM(G_Gross) AS nondiscgross
         INTO #tmp_total_nondisc_gross
         FROM #tmp_nondisc_gross
-        GROUP BY Work_Start_Date,
-                 Timecard_Header_Id;
+        GROUP BY Timecard_Header_Id;
+		
+		SELECT Timecard_Header_Id,
+		SUM(work_hours) AS total_work_hours
+		INTO  #tmp_total_work_hours
+		FROM #tmp_keys
+		GROUP BY Timecard_Header_Id
 
         SELECT tmpkey.Timecard_Day_Id,
-               tcg.Work_Start_Date,
                tmpkey.Pay_Rate,
                tcg.nondiscgross,
-               IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours) AS g_hours,
+               IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                Rate_Units,
                CASE
                    WHEN Rate_Units IN ( 'D', 'W' ) THEN
-               (tmpkey.Pay_Rate + tcg.nondiscgross)
-               / IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours)
+               (tmpkey.Pay_Rate/tmpkey.Guarantee_Hours )+ (tcg.nondiscgross / twh.total_work_hours)
                    ELSE
                        tmpkey.Pay_Rate
-                       + (tcg.nondiscgross / IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, tmpkey.work_hours))
+                       + (tcg.nondiscgross /twh.total_work_hours)
                END AS new_payrate
         INTO #tmp_final
         FROM #tmp_total_nondisc_gross tcg
             JOIN #tmp_keys tmpkey
                 ON tcg.Timecard_Header_Id = tmpkey.Timecard_Header_Id
-				AND tcg.Work_Start_Date=tmpkey.G_Date;
-					
+			JOIN #tmp_total_work_hours twh
+			ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
+	
+	
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
