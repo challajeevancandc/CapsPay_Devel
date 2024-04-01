@@ -2740,7 +2740,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				message.append("<b>Project Name : </b>").append(coiDet.getProjectName() + "</br></br>");
 				message.append("<b>Product Line : </b>").append(coiDet.getProductLine() + "</br></br>");
 				message.append("<b>Org Type : </b>").append(coiDet.getClientOrgId() + "</br></br>");
-				SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+				SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy");
 				String createdDateOn = formatter.format(coiDet.getCreatedOn());
 				message.append("<b>Created On : </b>").append(createdDateOn + "</br></br>");
 				String lastCrewInvoiceDate = formatter.format(coiDet.getLastCrewInvoiceDate());
