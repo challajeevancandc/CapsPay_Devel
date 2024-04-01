@@ -153,6 +153,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 					Helper.showMessage('Error', "All the batches selected must be from the same Processing Office, Parent Client and Billing Pool", null, Ext.MessageBox.ERROR);
 					return;
 				}
+				if(me.lookupReference('consolidateListGrid').getSelection()[i].get('projectType') != firstRecord.get('projectType')){
+					Helper.showMessage('Error', "All batches must have the same Project Type", null, Ext.MessageBox.ERROR);
+					return;
+				}
 			}
 			// Add code here for generating invoice
 			if (me.lookupReference('consolidateForm').isValid()) {

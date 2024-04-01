@@ -27,7 +27,9 @@ public class ConsolidateDto implements Serializable {
 	private String updateCount;
 	private String wageBasePerClient;
 	private Integer offsetRecordCount;
+	private String ProjectType;
 
+	
 	public String getBatchId() {
 		return batchId;
 	}
@@ -195,5 +197,14 @@ public class ConsolidateDto implements Serializable {
 	public void setOffsetRecordCount(Integer offsetRecordCount) {
 		this.offsetRecordCount = offsetRecordCount;
 	}
+
+	public String getProjectType() {
+		return ProjectType;
+	}
+
+	public void setProjectType(String projectType) {
+		ProjectType = projectType;
+	}
+
 	
 }
