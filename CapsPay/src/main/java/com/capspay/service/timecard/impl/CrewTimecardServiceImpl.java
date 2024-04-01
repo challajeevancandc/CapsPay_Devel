@@ -2763,7 +2763,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				message.append("</b></br>");
 				message.append("</br><b>Client Protocols - Client Contact(s) : </b> "+ "</br>");
 				message.append("</b></br>"+ coiDet.getClientProtocols() != null ? coiDet.getClientProtocols() : " " + "</br></br>");
-				message.append("</br></br>" + coiDet.getOfficeName() + ":</br></br>");
 				emailService.sendEmailInHTMLFormat(toAddress, ccAddress, subject, message.toString());
 				emailStatus = " Email sent successfully";
 				commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus + " & Sending Mails ENDS", null);
