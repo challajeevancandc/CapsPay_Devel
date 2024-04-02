@@ -1,7 +1,7 @@
---SELECT * FROM CapsPay.vw_data_migration_loan_outs where SSN = '498-84-6137'
---SELECT * FROM CapsPay.vw_data_migration_loan_outs where TAX_ID_NUMBER in ('00-0185785', '00-0648061', '00-0356721')
+--SELECT * FROM CapsPay.vw_data_migration_loan_outs 
+--SELECT * FROM CapsPay.vw_data_migration_loan_outs where TAX_ID_NUMBER = '92-1832325' -- in ('00-0185785', '00-0648061', '00-0356721')
 --SELECT * FROM CapsPay.vw_data_migration_loan_outs where Eor_Employee_Id = 602439
---SELECT * FROM CapsPay.vw_data_migration_loan_outs where Eor_Loan_Out_Corp_Id = 15743
+--SELECT * FROM CapsPay.vw_data_migration_loan_outs where Eor_Loan_Out_Corp_Id = 22305
 --select * from CapsPay.Eo_Eor_Loan_Out_Corp where Eor_Loan_Out_Corp_Id = 15743
 --select * from CapsPay.Eo_Eor_Employee where Eor_Loan_Out_Corp_Id = 15743  
 --SELECT Eor_Loan_Out_Corp_Id, count(*) FROM [CapsPay].[vw_data_migration_loan_outs] 
@@ -13,6 +13,7 @@ AS
 
 WITH CTE AS (
 	SELECT DISTINCT 
+		--epm.SSN,
 		A.Eor_Loan_Out_Corp_Id,
 		CONCAT(LEFT(A.Fed_Id, 2), '-', RIGHT(A.Fed_Id, 7)) as TAX_ID_NUMBER,
 		LEFT(A.Corp_Name, 40) as [NAME],
@@ -74,6 +75,7 @@ WITH CTE AS (
 		ROW_NUMBER() OVER (PARTITION BY A.Eor_Loan_Out_Corp_Id ORDER BY P.Last_W9_Verified_Date desc) AS Seq  -- get theemployee record with the latest  per state
 	FROM CapsPay.Eo_Eor_Loan_Out_Corp A WITH (NOLOCK)
 	INNER JOIN CapsPay.Eo_Eor_Employee P WITH (NOLOCK) ON P.Eor_Loan_Out_Corp_Id = A.Eor_Loan_Out_Corp_Id AND P.Is_Deleted = 0 AND P.Status = 'A'
+	--INNER JOIN CapsPay.Eo_Eor_Employee_Master epm WITH (NOLOCK) on epm.Eor_Employee_Master_Id = P.Eor_Employee_Master_Id
 	INNER JOIN CapsPay.Aa_Employee_Type T WITH (NOLOCK) ON T.Employee_Type_Id = P.Employee_Type_Id AND T.Is_Deleted = 0
 	LEFT JOIN CapsPay.Eo_Eor_Employee_Address D WITH (NOLOCK) ON D.Eor_Employee_Id = P.Eor_Employee_Id AND D.Addr_Type = 'P' AND D.Is_Latest = 1 AND D.Is_Deleted = 0 
 	--LEFT JOIN CapsPay.Su_Text st WITH (NOLOCK) ON st.Parent_Key = P.Eor_Employee_Id
