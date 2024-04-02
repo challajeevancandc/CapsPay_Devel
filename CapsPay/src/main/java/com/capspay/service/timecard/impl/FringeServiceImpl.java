@@ -73,8 +73,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	SimpleDateFormat sdfDayOfWeek = new SimpleDateFormat("E");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	Calendar cal = Calendar.getInstance();
-	BigDecimal weeklyHours = BigDecimal.ZERO;
 	BigDecimal totMaxHours = BigDecimal.ZERO;
+	Map<Integer, BigDecimal> maxHoursMap = new HashMap<>();
+
 	@Override
 	public List<FringeDto> getTimecardFringeList(Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes) throws Exception {
 		logger.info("FringeServiceImpl -> getTimecardFringeList");
@@ -328,8 +329,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			// Update TimecardHeader No Pension Flag
 			updateTimecardHeaderNoPensionFlag(timecardHeaderId, noPension);
 		}
-		weeklyHours = BigDecimal.ZERO;
 		totMaxHours = BigDecimal.ZERO;
+		maxHoursMap.clear();
 		while (fringeDetails != null) {
 
 			long previousTimecardHeaderId = fringeDetails.getTimecardHeaderId();
@@ -1601,34 +1602,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
+			//Er Match Max Check
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
+			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
+				matchMaxValue =  totalDeductionAmount.multiply(fringeDetails.getErMatchMaxPercent());
+			}
 			// Weekly Hours calculation
 			if(CommonUtil.nullCheck(fringeDetails.getMaxUnitsPerWeek()).compareTo(BigDecimal.ZERO) > 0){
-				if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0){
-					matchMaxValue =  totalDeductionAmount.multiply(fringeDetails.getErMatchMaxPercent());
-				}
-				totMaxHours = totMaxHours.add(maxHours);
-				if(weeklyHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 0) {
-					maxHours = BigDecimal.ZERO;
-				}else {
-					if (totMaxHours.compareTo(fringeDetails.getMaxUnitsPerWeek()) == 1){				
-						maxHours = fringeDetails.getMaxUnitsPerWeek().subtract(weeklyHours);
-						weeklyHours = fringeDetails.getMaxUnitsPerWeek();
-					}else {
-						weeklyHours = totMaxHours ;
-					}
-				}
+				totMaxHours = this.calculatedMaxHours(maxHours, fringeDetails.getFringeLineId(), fringeDetails.getMaxUnitsPerWeek());
+				maxHours = totMaxHours;
 			}
-			
 			if ((fringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) 
 			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
-				
 				quantity = (roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(fringeDetails.getHourlyPayRate())).add(npAmount);
-			}
-			else {
-				
+			}else {
 				quantity = BigDecimal.ZERO;
-				
 			}
 			BigDecimal frAmount = (quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)).compareTo(totalDeductionAmount) == 1 ? (matchMaxValue.compareTo(BigDecimal.ZERO) > 0 ? matchMaxValue : quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)) : quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			fringeDetails.setFringeQuantity(quantity);
@@ -1636,7 +1624,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
 			return;
-			
 		}
 		
 		if ((fringeDetails.getMultiplierCode().equalsIgnoreCase("STSCHWG")) 
@@ -2169,5 +2156,27 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public void setFringeDao(FringeDao fringeDao) {
 		this.fringeDao = fringeDao;
 	}
-	
+
+	private BigDecimal calculatedMaxHours(BigDecimal maxHours, Integer fringeLineId, BigDecimal maxUnitsPerWeek){
+		BigDecimal totMaxHours = BigDecimal.ZERO;
+		if(maxHoursMap.size() > 0){
+            if(maxHoursMap.containsKey(fringeLineId)){
+				if(maxHoursMap.get(fringeLineId).compareTo(maxUnitsPerWeek) == 1){
+					return BigDecimal.ZERO;
+				}
+				maxHoursMap.put(fringeLineId, maxHoursMap.get(fringeLineId).add(maxHours));
+				totMaxHours = maxHoursMap.get(fringeLineId);
+				if (totMaxHours.compareTo(maxUnitsPerWeek) == 1) {
+					return totMaxHours = maxUnitsPerWeek.subtract(totMaxHours.subtract(maxHours));
+				}
+				return maxHours;
+            }else {
+				maxHoursMap.put(fringeLineId, maxHours);
+				return maxHours = maxHours.compareTo(maxUnitsPerWeek) == 1 ? maxUnitsPerWeek : maxHours;
+			}
+		}else {
+			maxHoursMap.put(fringeLineId, maxHours);
+			return maxHours = maxHours.compareTo(maxUnitsPerWeek) == 1 ? maxUnitsPerWeek : maxHours;
+		}
+	}
 }
