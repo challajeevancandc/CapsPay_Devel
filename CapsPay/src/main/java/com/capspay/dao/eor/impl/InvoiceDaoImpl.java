@@ -128,14 +128,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return result;
 	}
 
-	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold,Integer updatedBy) {
+	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) {
 		
 		
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroups", invoiceGroups);
 		parameters.put("isOnHold", isOnHold);
-		parameters.put("updatedBy", updatedBy);
 		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
 		return result;
 	}
