@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Check Register" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="f3a08473-b249-46f3-b824-e814f5fa11f2">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="4.0000000000000036"/>
-	<property name="ireport.x" value="2176"/>
-	<property name="ireport.y" value="303"/>
+	<property name="ireport.zoom" value="3.0052592036063133"/>
+	<property name="ireport.x" value="569"/>
+	<property name="ireport.y" value="347"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -110,7 +110,7 @@
 		<defaultValueExpression><![CDATA[true]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_check_register_BMP
+		<![CDATA[EXEC CapsPay.rp_payroll_register_YTD
 $P{pOffice},
 $P{pClient_from},
 $P{pProject_from},
