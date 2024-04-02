@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_hawaii_excise_quarterly_tax
+CREATE PROC [CapsPay].[rp_hawaii_excise_quarterly_tax]
 AS
 BEGIN
 
@@ -13,7 +13,7 @@ INSERT INTO @TempTable
     [Date]
 )
 VALUES
-(GETDATE());
+(GETDATE()-90);
 
 SET @start_date = (SELECT DATEFROMPARTS(DATEPART(YEAR, [Date]), (CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3) - 2, 1) FROM @TempTable)
 SET @end_date   = (SELECT EOMONTH(DATEFROMPARTS(DATEPART(YEAR, [Date]), CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3, 1)) FROM @TempTable)
@@ -89,7 +89,7 @@ DECLARE  @county_tax TABLE
 	tax_type_id	int	,
 	tax_type	varchar	(50),
 	description	varchar	(255),
-	tax_rate	decimal	(9),
+	tax_rate	decimal	(9,2),
 	county	varchar	(50),
 	partial_geocode	varchar	(7)
 )
@@ -431,47 +431,48 @@ INSERT INTO @county_tax
     county,
     partial_geocode
 )
-select tt.tax_type_id, tt.tax_type, tt.description, nst.tax_rate, upper(counties.county) as county, partial_geocode
-from capspay.pr_tax_type tt
-join [CapsPay].[Pr_Tax_Non_Symmetry] nst
-on tt.tax_type_id = nst.tax_type_id
-and tt.state = 'HI' AND tt.is_deleted = 0
-join (
-select concat(c.state_id, '-', c.county_id,'-') as partial_geocode, --case when c.name = 'Honolulu' then 'OAHU' else UPPER(c.name) end as county
-UPPER(c.name) as county
-from [CapsPay].[Symmetry_Locations_States] s
-join [CapsPay].[Symmetry_Locations_Counties] c
-on s.state_id = c.state_id
-and s.state_abbrev='HI'
+SELECT tt.tax_type_id, tt.tax_type, tt.description, nst.tax_rate, UPPER(counties.county) AS county, partial_geocode
+FROM capspay.pr_tax_type tt
+JOIN [CapsPay].[Pr_Tax_Non_Symmetry] nst
+ON tt.tax_type_id = nst.tax_type_id
+AND tt.state = 'HI' AND tt.is_deleted = 0 AND nst.Is_Deleted = 0
+JOIN (
+SELECT CONCAT(c.state_id, '-', c.county_id,'-') AS partial_geocode, --case when c.name = 'Honolulu' then 'OAHU' else UPPER(c.name) end as county
+UPPER(c.name) AS county
+FROM [CapsPay].[Symmetry_Locations_States] s
+JOIN [CapsPay].[Symmetry_Locations_Counties] c
+ON s.state_id = c.state_id
+AND s.state_abbrev='HI'
 ) counties
-on left(tt.tax_type, 7) = counties.partial_geocode
+ON LEFT(tt.tax_type, 7) = counties.partial_geocode
 
 
 
-SELECT Corp_Code, batch_id, 
-Invoice_Number, Pay_Date, case when ISNULL(ct.county, SPACE(50))='HONOLULU' THEN 'OAHU' ELSE ISNULL(ct.county, SPACE(50)) END as county, handling_fee,  ROUND((handling_fee * tax_rate) / 100.00, 2) AS tax, 
+SELECT DISTINCT Corp_Code, batch_id, 
+Invoice_Number, Pay_Date, CASE WHEN ISNULL(ct.county, SPACE(50))='HONOLULU' THEN 'OAHU' ELSE ISNULL(ct.county, SPACE(50)) END AS county, handling_fee,  ROUND((handling_fee * tax_rate) / 100.00, 2) AS tax, 
 CT.tax_rate
 FROM
 (
-select Corp_Code, w.batch_id, w.Invoice_Num as Invoice_Number, w.Pay_Date, ISNULL(county, SPACE(50)) AS county, SUM(handling_fee) handling_fee,
+SELECT Corp_Code, w.batch_id, w.Invoice_Num AS Invoice_Number, w.Pay_Date, ISNULL(county, SPACE(50)) AS county, SUM(handling_fee) handling_fee,
 ba.batch_status, ig.Is_Sent_To_Accounting, ig.Is_Finalized, ig.Finalized_Date
-from @hawaii_wages w
-join capspay.pa_batch ba
-on w.Batch_Id = ba.Batch_Id
-and ba.is_deleted = 0
-left join capspay.pr_invoice inv
-on w.Invoice_Num = inv.Invoice_Num
-and inv.is_deleted = 0
-join capspay.pr_invoice_group ig
-on inv.Invoice_Group_Id = ig.Invoice_Group_Id
-and ig.is_deleted = 0
-and ig.Pay_Date BETWEEN @start_date and @end_date
-group by Corp_Code, w.Invoice_Num , w.Pay_Date, county, w.batch_id, ig.Is_Sent_To_Accounting, ig.Is_Finalized, ig.Finalized_Date, ba.Batch_Status
-having (county like '%hawaii%' or county like '%honolulu%' or county like '%maui%' or county like 'kauai%')
+FROM @hawaii_wages w
+JOIN capspay.pa_batch ba
+ON w.Batch_Id = ba.Batch_Id
+AND ba.is_deleted = 0
+LEFT JOIN capspay.pr_invoice inv
+ON w.Invoice_Num = inv.Invoice_Num
+AND inv.is_deleted = 0
+JOIN capspay.pr_invoice_group ig
+ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+AND ig.is_deleted = 0
+AND ig.Pay_Date BETWEEN @start_date AND @end_date
+GROUP BY Corp_Code, w.Invoice_Num , w.Pay_Date, county, w.batch_id, ig.Is_Sent_To_Accounting, ig.Is_Finalized, ig.Finalized_Date, ba.Batch_Status
+HAVING (county LIKE '%hawaii%' OR county LIKE '%honolulu%' OR county LIKE '%maui%' OR county LIKE 'kauai%')
 ) agg
 JOIN @county_tax ct
-on ltrim(rtrim(agg.county)) = ltrim(rtrim(ct.county))
-order by Corp_Code, Pay_Date
+ON LTRIM(RTRIM(agg.county)) = LTRIM(RTRIM(ct.county))
+ORDER BY Corp_Code, Pay_Date
 
 END
 
+GO
