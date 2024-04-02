@@ -2,8 +2,8 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="check_register_sub_report_ytd" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="792" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d080b569-0bbf-4c07-8360-90fdfa246164">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="4.840000000000001"/>
-	<property name="ireport.x" value="1980"/>
+	<property name="ireport.zoom" value="2.25789572021511"/>
+	<property name="ireport.x" value="938"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -142,8 +142,8 @@ $P{pUserId}]]>
 	<field name="hour_nontaxable_units" class="java.math.BigDecimal"/>
 	<field name="ded_type_code" class="java.lang.String"/>
 	<field name="ded_cost_code" class="java.lang.String"/>
-	<field name="ded_curr_amount" class="java.math.BigDecimal"/>
-	<field name="ded_ytd_amount" class="java.math.BigDecimal"/>
+	<field name="Curr_ded_amount" class="java.math.BigDecimal"/>
+	<field name="Ytd_ded_amount" class="java.math.BigDecimal"/>
 	<variable name="lineIndex" class="java.lang.Integer">
 		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
 		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
@@ -167,13 +167,13 @@ $P{pUserId}]]>
 		<variableExpression><![CDATA[$F{hour_nontaxable_units}]]></variableExpression>
 	</variable>
 	<variable name="subTotal5" class="java.math.BigDecimal" resetType="Group" resetGroup="G1" calculation="Sum">
-		<variableExpression><![CDATA[$F{ded_curr_amount} == null ? new java.math.BigDecimal(0) :$F{ded_curr_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{Curr_ded_amount} == null ? new java.math.BigDecimal(0) : $F{Curr_ded_amount}]]></variableExpression>
 	</variable>
 	<variable name="subTotal6" class="java.math.BigDecimal" resetType="Group" resetGroup="G1">
 		<variableExpression><![CDATA[(($V{subTotal1}.add($V{subTotal2})).subtract($V{subTotal5}))]]></variableExpression>
 	</variable>
 	<variable name="subTotal7" class="java.math.BigDecimal" resetType="Group" resetGroup="G1" calculation="Sum">
-		<variableExpression><![CDATA[$F{ded_ytd_amount} == null ? new java.math.BigDecimal(0) :$F{ded_ytd_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{Ytd_ded_amount} == null ? new java.math.BigDecimal(0) : $F{Ytd_ded_amount}]]></variableExpression>
 	</variable>
 	<group name="G1">
 		<groupExpression><![CDATA[$F{idPay_sheet}]]></groupExpression>
@@ -510,7 +510,7 @@ $P{pUserId}]]>
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{ded_curr_amount}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Curr_ded_amount}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="b5b1ef9b-2a5c-4e1a-89c1-c50ff6595255" x="6" y="0" width="188" height="10"/>
@@ -577,7 +577,7 @@ $P{pUserId}]]>
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{ded_ytd_amount}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Ytd_ded_amount}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
