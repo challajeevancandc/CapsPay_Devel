@@ -39,6 +39,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.batch.ApproveBatchDto;
@@ -46,11 +48,13 @@ import com.capspay.dto.batch.ComputeBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -126,6 +130,12 @@ public class TimecardController extends ErrorHandlingController {
 
 	@Autowired
 	PayrollInputDao payrollInputDao;
+	
+	@Autowired
+  	ClientCoordinatorDao coordinatorDao;
+	
+  	@Autowired
+  	TimecardDao timecardDao;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -992,6 +1002,9 @@ public class TimecardController extends ErrorHandlingController {
 		String fileName = file.getOriginalFilename();
 		fileName = escapeHtml(fileName);
 		String newFileName = null;
+		String subject = "";
+		StringBuilder msg = new StringBuilder();
+		List<ClientCoordinatorDto> coordList=null;
 		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
 		if (fileName.indexOf(".") > 0) {
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
@@ -1010,7 +1023,26 @@ public class TimecardController extends ErrorHandlingController {
 			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-
+			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
+			if(batchId!=null) {
+				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
+				if(clientUserEmailDto!=null) {
+					subject = "Payroll uploaded on external portal for " + batchId;
+					msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
+					msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
+					msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
+					msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
+					msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
+					msg.append("Batch Number: " + batchId).append("\n\n");
+					msg.append("\nThanks\nCapsPay Team");
+					coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
+                    if (coordList != null && !coordList.isEmpty()) {
+						for (ClientCoordinatorDto coord : coordList) {
+							automationTimecardService.sendEmail(coord.getEmail(), subject, msg.toString());
+						}
+					}
+				}
+			}
 		} catch (final Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
