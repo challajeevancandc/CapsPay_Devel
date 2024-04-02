@@ -62,8 +62,7 @@ AS
                pay_units             DECIMAL(18, 4),
                hour_units            DECIMAL(18, 4),
                pay_rate              DECIMAL(18, 4),
-               Current_deduction_amount          DECIMAL(18, 2),
-			   Ytd_deduction_amount              DECIMAL(18, 2),
+               pay_amount            DECIMAL(18, 2),
                pay_taxable_gross     DECIMAL(18, 2),
                pay_nontaxable_gross  DECIMAL(18, 2),
                pay_taxable_units     DECIMAL(18, 2),
@@ -72,7 +71,8 @@ AS
                hour_nontaxable_units DECIMAL(18, 2),
                ded_type_code         VARCHAR(100),
                ded_cost_code         VARCHAR(100),
-               ded_amount            DECIMAL(18, 2),
+               Curr_ded_amount       DECIMAL(18, 2),
+			   Ytd_ded_amount		DECIMAL(18, 2),
                PRIMARY KEY(table_id)
             )
 
@@ -830,68 +830,6 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.Timecard_He
 		   DELETE FROM #tmptx
           WHERE  Current_deduction_amount = 0 AND Ytd_deduction_amount=0
 
-         INSERT INTO #tmptxagg (pay_sheet_id,
-                                tx_type,
-                                tx_order,
-                                rownum,
-                                tx_item,
-                                work_state,
-                                pay_units,
-                                hour_units,
-                                tx_rate,
-                                sort_order,
-                                cost_code,
-                                Current_deduction_amount,
-                                Ytd_deduction_amount,
-                                pay_taxable_gross,
-                                pay_nontaxable_gross,
-                                pay_taxable_units,
-                                pay_nontaxable_units,
-                                hour_taxable_units,
-                                hour_nontaxable_units,
-                                is_negative_adjustment)
-          SELECT  
-                       pay_sheet_id,
-                       tx_type,
-                       tx_order,
-                       rownum,
-                       tx_item,
-                       work_state,
-                       pay_units,
-                       hour_units,
-                       tx_rate,
-                       sort_order,
-                       cost_code,
-                       SUM(Current_deduction_amount) AS Current_deduction_amount,
-                       SUM(Ytd_deduction_amount) AS Ytd_deduction_amount,
-                       pay_taxable_gross,
-                       pay_nontaxable_gross,
-                       pay_taxable_units,
-                       pay_nontaxable_units,
-                       hour_taxable_units,
-                       hour_nontaxable_units,
-                       is_negative_adjustment
-          FROM   #tmptx
-		  GROUP BY pay_sheet_id,
-                       tx_type,
-                       tx_order,
-                       rownum,
-                       tx_item,
-                       work_state,
-                       pay_units,
-                       hour_units,
-                       tx_rate,
-                       sort_order,
-                       cost_code,
-                       pay_taxable_gross,
-                       pay_nontaxable_gross,
-                       pay_taxable_units,
-                       pay_nontaxable_units,
-                       hour_taxable_units,
-                       hour_nontaxable_units,
-                       is_negative_adjustment
-					   ORDER BY tx_item
-
           INSERT INTO #tmptxagg
                       (pay_sheet_id,
                        tx_type,
@@ -1023,8 +961,7 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.Timecard_He
                  pay_units = t1.pay_units,
                  hour_units = t1.hour_units,
                  pay_rate = t1.tx_rate,
-                 Current_deduction_amount = t1.Current_deduction_amount,
-				 Ytd_deduction_amount=t1.Ytd_deduction_amount,
+                 pay_amount = t1.Current_deduction_amount,
                  pay_taxable_gross = t1.pay_taxable_gross,
                  pay_nontaxable_gross = t1.pay_nontaxable_gross,
                  pay_taxable_units = t1.pay_taxable_units,
@@ -1040,8 +977,8 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.Timecard_He
           UPDATE tr
           SET    ded_type_code = t1.tx_item,
                  ded_cost_code = t1.cost_code,
-                 tr.Current_deduction_amount = t1.Current_deduction_amount,
-				 tr.Ytd_deduction_amount=t1.Ytd_deduction_amount
+                 Curr_ded_amount = t1.Current_deduction_amount,
+				 Ytd_ded_amount=t1.Ytd_deduction_amount
           FROM   #tmpctab tr
           INNER JOIN #tmptxagg T1
           ON tr.pay_sheet_id = t1.pay_sheet_id
@@ -1056,8 +993,7 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.Timecard_He
                  #tmpctab.pay_units,
                  #tmpctab.hour_units,
                  #tmpctab.pay_rate,
-				 #tmpctab.Current_deduction_amount,
-                 #tmpctab.Ytd_deduction_amount,
+				 #tmpctab.pay_amount,
                  #tmpctab.pay_taxable_gross,
                  #tmpctab.pay_nontaxable_gross,
                  #tmpctab.pay_taxable_units,
@@ -1066,7 +1002,8 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.Timecard_He
                  #tmpctab.hour_nontaxable_units,
                  #tmpctab.ded_type_code,
                  #tmpctab.ded_cost_code,
-                 #tmpctab.ded_amount
+                 #tmpctab.Curr_ded_amount,
+				 Ytd_ded_amount
           FROM   #tmpctab
           ORDER  BY
             #tmpctab.rownum
