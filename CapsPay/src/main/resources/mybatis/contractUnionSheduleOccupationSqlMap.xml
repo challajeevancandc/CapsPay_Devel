@@ -132,7 +132,9 @@
 		        so.Schedule_Occupation_Id AS jobTitleId,
 		        s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
-		        s.Is_Exempt_Ind AS isExemptIndicator
+		        s.Is_Exempt_Ind AS isExemptIndicator,
+		        c.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBased10,
+		        cl.Ignore_Premium_Ot AS ignorePremiumOt
 		FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK) 
 		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
 		        INNER JOIN CapsPay.Hg_Union_Contract uc  WITH (NOLOCK) ON s.Union_Contract_Id = uc.Union_Contract_Id AND uc.Is_Deleted = 0
@@ -143,6 +145,7 @@
 		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = c.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
 		        INNER JOIN CapsPay.Hg_Contract_Type cont_type  WITH (NOLOCK) ON cont_type.Contract_Type_Id = c.Contract_Type_Id
 		        INNER JOIN CapsPay.Tc_Timecard_Type tc_type  WITH (NOLOCK) ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
+		        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id=#{clientId} AND cl.Is_Deleted=0
 		WHERE   ul.Union_Id = #{unionId}
 		        AND cwl.Location_Id = #{locationId}
 		        AND cont_type.Contract_Type = #{contractType}
