@@ -125,18 +125,27 @@
 	
 	
 	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.GtnFcrData">
-		<![CDATA[
-		SELECT  state_num AS state,
-		        rate AS rateFCR
-		FROM    Capspay.pr_futa_credit_reduction_billing pfcrb WITH (NOLOCK) 
-		        INNER JOIN Capspay.pr_tax_states st  WITH (NOLOCK) ON pfcrb.state = st.state_code
-		WHERE   year = YEAR(#{payDate})
-		        AND rate >= 0.00
-		        AND effective_date <= #{payDate}
-		        AND pfcrb.is_deleted = 0
-		ORDER BY state_num,
-		        effective_date DESC
-		        ]]>
+		<![CDATA[	;WITH W2_Period_Last_Work_Date
+			AS (SELECT TOP 1
+           W2_Period_Last_Work_Date
+    		FROM CapsPay.Aa_Eor_Status
+    		WHERE (
+              Eor_Status = 'Pre-Close'
+              OR Eor_Status = 'PreClose'
+          ))
+		SELECT State_Num AS state,
+       Rate AS rateFCR
+		FROM CapsPay.Pr_Futa_Credit_Reduction_Billing pfcrb WITH (NOLOCK)
+   		INNER JOIN CapsPay.Pr_Tax_States st WITH (NOLOCK)
+        ON pfcrb.State = st.State_Code
+    		LEFT JOIN W2_Period_Last_Work_Date
+        ON 1 = 1
+		WHERE Year = YEAR(ISNULL(W2_Period_Last_Work_Date, #{payDate}))
+      AND Rate >= 0.00
+      AND Effective_Date <= ISNULL(W2_Period_Last_Work_Date,#{payDate})
+      AND pfcrb.Is_Deleted = 0
+		ORDER BY State_Num,
+         Effective_Date DESC; ]]>
 	</select>
 	
 	<update id="updateEorEmployeePermanentAddress" parameterType="com.capspay.dto.eor.EorEmployeePermanentAddressDto">
