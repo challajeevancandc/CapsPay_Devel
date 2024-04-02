@@ -167,13 +167,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				} else {
 					// send total gross to fringe methods
-					BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardHeaderDto.getTimecardHeaderId());
 					BigDecimal totalDeductionAmount = BigDecimal.ZERO;
 					if (crewTimecardHeaderDto.getEorEmployeeId() != null && crewTimecardHeaderDto.getEorEmployeeId() > 0){
+						BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardHeaderDto.getTimecardHeaderId());
 						BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getEorEmployeeId());
 						if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
 							totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
-						}						
+						}
 					}
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
 					if (result < 0) {
@@ -287,7 +287,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
+	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
 		Long tchId = 0L;
@@ -311,7 +311,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog, BigDecimal.ZERO) >= 0 ? true : false);
+				// send total gross to fringe methods
+				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+				if (eorEmployeeId != null && eorEmployeeId > 0){
+					BigDecimal totGross = crewTimecardDao.getTotalGross(Long.valueOf(timecardHeaderId));
+					BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
+					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
+						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+					}
+				}
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog, totalDeductionAmount) >= 0 ? true : false);
 				
 				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				
