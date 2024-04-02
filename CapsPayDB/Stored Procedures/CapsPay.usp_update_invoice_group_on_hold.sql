@@ -8,8 +8,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_invoice_group_on_hold]
     @P_Invoice_Group_Ids VARCHAR(MAX),
-    @P_Is_On_Hold BIT,
-	@P_Updated_By INT
+    @P_Is_On_Hold BIT
 AS
     SET NOCOUNT ON;
 
@@ -80,9 +79,7 @@ AS
                 ig.is_sent_to_accounting = 1,
 				ig.hold_release_on = GETDATE(),
 				ig.is_ready_to_push_fms = 1,
-				ig.is_auto_invoice_report_sent=0,
-				ig.updated_by=@P_Updated_By,
-				ig.Updated_On=GETDATE()
+				ig.is_auto_invoice_report_sent=0
         FROM CapsPay.Pr_Invoice_Group ig
 		WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id )
                 AND ig.is_checks_printed = 1
@@ -94,9 +91,7 @@ AS
 				FROM #bankmismatchinvg invg
 				WHERE invg.Invoice_Group_Id=ig.Invoice_Group_Id);
 
-		UPDATE pb SET pb.ECAD=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN NULL ELSE CONVERT(DATE,ig.Hold_Release_On) END,
-		       pb.Updated_On=GETDATE(),
-			   pb.Updated_By=@P_Updated_By
+		UPDATE pb SET pb.ECAD=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN NULL ELSE CONVERT(DATE,ig.Hold_Release_On) END
 		FROM CapsPay.Pr_Invoice_Group ig
 		JOIN CapsPay.Pr_Invoice inv ON Inv.Invoice_Group_Id = Ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = Inv.Invoice_Id AND pb.Is_Deleted=0
@@ -113,9 +108,7 @@ AS
                                                          ELSE
 		                                                    TRY_PARSE( LEFT(SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000), PATINDEX('%[^0-9.-]%', SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000)
 		                                                                                                                                                + 'X') - 1) AS INT)
-                                                    END, Ig.pay_date),
-                 inv.Updated_By=@P_Updated_By,
-				 inv.Updated_On=GETDATE()
+                                                    END, Ig.pay_date)
         FROM    Capspay.Pr_Invoice Inv
                 JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                     AND Ig.is_deleted = 0
