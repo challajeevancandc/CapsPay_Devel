@@ -134,50 +134,45 @@ public class AutomateDDService {
 		int status = 0;
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {			
 			try {
-				if(directDepositAutomationDto.getSize() != 0 && directDepositAutomationDto.getSize() != null ) {
-				Thread.sleep(2000);
-				if (directDepositAutomationDto != null) {
-					// update aa_bank
-					directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
-					// update ps_payment
-					 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
-				}
-				}else {
-					throw new Exception("File has no data");
-				}
+				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+				if(directDepositAutomationDto != null && directDepositAutomationDto.getSize() != null) {
+					if( directDepositAutomationDto.getSize() != 0  ) {
+						Thread.sleep(2000);
+						commonDao.saveScheduleJobLog(("".equals(batchNumber+"") ? "null" : batchNumber+"" ),"Direct Deposit",("".equals(directDepositAutomationDto.getSize()+"") ? "null" : directDepositAutomationDto.getSize()+"" ));
+							// update aa_bank
+							directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+							// update ps_payment
+							 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+						}else {
+							throw new Exception("File has no data");
+							}	
+						}else {
+							throw new Exception("Empty data returned");
+						}
 				}
 			catch(Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				if(e.equals("File has no data")) {              
+				if(e != null && !"File has no data".equals(e.getMessage()) && !"Empty data returned".equals(e.getMessage())) {
 					String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
-	                String tempCcEmail = "";
-	                Date date = new Date();
-	                ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-	                String serverEnvironment = resource.getString("serverEnvironment");
-	                String enivironment = "";
-	                if(!"PROD".equals(serverEnvironment)) {
-	                	enivironment = serverEnvironment;
-	                }
-	                String subject = "Errored : Direct Deposit files generated with no data "+ enivironment +" "+format.format(date) ;
-	                String message = "File "+ directDepositAutomationDto.getGeneratedFileName()+" has no data in it " ;
-	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);
-	                }
-				else {
-					String tempEmail = environment.getProperty("CAPSPAY_DEV_EMAIL");
-	                String tempCcEmail = "";
-	                Date date = new Date();
-	                ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-	                String serverEnvironment = resource.getString("serverEnvironment");
-	                String enivironment = "";
-	                if(!"PROD".equals(serverEnvironment)) {
-	                	enivironment = serverEnvironment;
-	                }
-	                String subject = "Errored : Direct Deposit file got errored "+ enivironment +" "+format.format(date) ;
-	                String message = "File "+( "".equals(CommonUtil.nullCheck(directDepositAutomationDto.getGeneratedFileName())) ?  "not generated. " : directDepositAutomationDto.getGeneratedFileName() ) +" Generation failed due to  "+e.getMessage() ;
-	                emailService.sendEmail(tempEmail, tempCcEmail,subject, message);
-				}	
-			} 
-			logger.debug("status :" + status);
+					String tempCcEmail = "";
+					String subject = "";
+					String message = "";
+					Date date = new Date();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String enivironment = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						enivironment = serverEnvironment;
+					}
+					subject = "Errored : Direct Deposit file got errored " + enivironment + " " + format.format(date);
+					message = "File " + ("".equals((directDepositAutomationDto != null && directDepositAutomationDto.getGeneratedFileName() != null ? directDepositAutomationDto.getGeneratedFileName() : "")) ? "not generated." : directDepositAutomationDto.getGeneratedFileName()) + " Generation failed due to  " + ( e != null && e.getMessage() != null ?  e.getMessage() : e);
+					emailService.sendEmail(tempEmail, tempCcEmail, subject, message);
+
+				}else{
+					commonDao.saveScheduleJobLog(batchNumber+"", "Direct Deposit",(e != null && "File has no data".equals(e.getMessage()) ? "File has no data" : "Empty data returned") );
+				}
+			}
+			logger.info("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 	                String serverEnvironment = resource.getString("serverEnvironment");
