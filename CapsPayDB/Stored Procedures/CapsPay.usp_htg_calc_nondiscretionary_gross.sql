@@ -132,9 +132,9 @@ BEGIN
 		FROM #tmp_keys
 		GROUP BY Timecard_Header_Id
 
-        SELECT tmpkey.Timecard_Day_Id,
+        SELECT DISTINCT tmpkey.Timecard_Header_Id,
                tmpkey.Pay_Rate,
-               tcg.nondiscgross,
+               tcg.nondiscgross,tch.Work_Start_Date,
                IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                Rate_Units,
                CASE
@@ -146,8 +146,9 @@ BEGIN
                END AS new_payrate
         INTO #tmp_final
         FROM #tmp_total_nondisc_gross tcg
-            JOIN #tmp_keys tmpkey
-                ON tcg.Timecard_Header_Id = tmpkey.Timecard_Header_Id
+            JOIN CapsPay.Tc_Timecard_Gross tch
+                ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tch.Is_Deleted=0 AND tch.Is_Meal_Penalty=1
+		   JOIN #tmp_keys tmpkey ON tmpkey.Timecard_Header_Id = tcg.Timecard_Header_Id 
 			JOIN #tmp_total_work_hours twh
 			ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
 	
@@ -159,11 +160,11 @@ BEGIN
             tcg.Updated_By = @P_User_Id,
 			tcg.Hourly_Ot_Rate=new_payrate,
 			tcg.Hourly_Pay_Rate=new_payrate
-   FROM CapsPay.Tc_Timecard_Gross tcg
-            JOIN #tmp_final final
-                ON final.Timecard_Day_Id = tcg.Timecard_Day_Id
+ FROM CapsPay.Tc_Timecard_Gross tcg
+            JOIN #tmp_final final ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
+			AND final.Work_Start_Date= tcg.Work_Start_Date
             JOIN #tmp_keys KEys
-                ON KEys.Timecard_Day_Id = tcg.Timecard_Day_Id
+                ON KEys.Timecard_Header_Id = tcg.Timecard_Header_Id
                    AND KEys.Is_Affects_MP_Rule = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
@@ -178,12 +179,12 @@ BEGIN
 			tcg.Hourly_Pay_Rate=new_payrate
        FROM CapsPay.Tc_Timecard_Gross tcg
             JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+                ON tcd.Timecard_Header_Id = tcg.Timecard_Header_Id
                    AND tcd.Is_Deleted = 0
             JOIN #tmp_final final
-                ON final.Timecard_Day_Id = tcg.Timecard_Day_Id
+                ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
             JOIN #tmp_keys keys
-                ON keys.Timecard_Day_Id = tcd.Timecard_Day_Id
+                ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
                    AND keys.Is_Affects_OT_Rule = 1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Deleted = 0
