@@ -2743,12 +2743,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy");
 				String createdDateOn = formatter.format(coiDet.getCreatedOn());
 				message.append("<b>Created On : </b>").append(createdDateOn + "</br></br>");
-				String lastCrewInvoiceDate = formatter.format(coiDet.getLastCrewInvoiceDate());
-				message.append("<b>Last Crew Batch Invoice  Date : </b>").append(lastCrewInvoiceDate + "</br></br>");
+				message.append("<b>Last Crew Batch Invoice  Date : </b>").append(coiDet.getLastCrewInvoiceDate() + "</br></br>");
 				message.append("<b>Batch Number : </b>").append(coiDet.getBatchId() + "</br></br>");
 				message.append("<b>Batch Type : </b>").append(coiDet.getBatchType() + "</br></br>");
 				message.append("<b>Batch Description : </b>").append(coiDet.getBatchDescription() + "</br></br>");
-				String workSateDate = formatter.format(coiDet.getWorkStartDate());
 				message.append("<b>Work Dates (Batch Level) : </b>").append(coiDet.getWorkStartDate() + "</br></br>");
 				message.append("<b>COI Dates : </b></br>").append("GL: " + coiDet.getGlExpirationDates() + "</br>");
 				message.append("AUTO: " + coiDet.getAutoExpirationDates() + "</br>");
