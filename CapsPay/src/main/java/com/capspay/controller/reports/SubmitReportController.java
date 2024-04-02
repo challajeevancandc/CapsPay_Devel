@@ -877,9 +877,9 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
-				columnData.setStyleType(ExcelStyleTypeEnum.DATE);
-				columnData.setColumnValue(employeeInquiry.getCheckDate() == null ? null : employeeInquiry.getCheckDate().toString());
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getCheckDate() == null ? null : DateUtil.getFormatDate(employeeInquiry.getCheckDate()).toString());
 				columnDataList.add(columnData);
 
 				columnData = new ExcelColumnData();
