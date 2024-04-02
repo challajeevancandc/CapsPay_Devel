@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			labelWidth : 120,
 			width : 300
 		}, {
-			xtype : 'customnegitivenumberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Create Payment Record in this Amount',
 			labelWidth : 210,
 			width : 300,
