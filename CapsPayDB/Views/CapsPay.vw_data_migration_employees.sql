@@ -1,4 +1,4 @@
---select * from [CapsPay].[vw_data_migration_employees]
+--select * from [CapsPay].[vw_data_migration_employees] where Tax_ID_Number is not null
 --check for duplicates
 --SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employees] 
 --group by SSN
@@ -87,7 +87,7 @@ SELECT DISTINCT
 	NULL as I9_END_DATE,		--FORMAT(CAST(I.I9ExpirationDate AS DATE), 'yyyy-MM-dd') as I9_END_DATE,
 	NULL as INDEMNIFICATION,
 	'N' as LOCK_EXEMPTIONS,
-	E.TAX_ID_NUMBER,    --if employee is also paid as corp
+	corp.TAX_ID_NUMBER,    --if employee is also paid as corp
 	NULL as AGENT_NUMBER,
 	NULL as ADDRESS_NUMBER,
 	NULL as LAST_NAME_CHANGE,
@@ -177,7 +177,12 @@ SELECT DISTINCT
 FROM CapsPay.Eo_Eor_Employee_Master A WITH (NOLOCK)
 INNER JOIN CapsPay.Eo_Eor_Employee P WITH (NOLOCK) ON P.Eor_Employee_Master_Id = A.Eor_Employee_Master_Id AND P.Is_Deleted = 0 AND P.Status = 'A' AND P.Employee_Type_Id <> 2  -- not loan-out
 INNER JOIN CapsPay.Aa_Employee_Type T WITH (NOLOCK) ON T.Employee_Type_Id = P.Employee_Type_Id AND T.Is_Deleted = 0
-LEFT JOIN CapsPay.vw_data_migration_loan_outs E WITH (NOLOCK) ON E.Eor_Loan_Out_Corp_Id = P.Eor_Loan_Out_Corp_Id  --if employee is also paid as corp
+LEFT JOIN (
+	SELECT DISTINCT empm.ssn, lo.Eor_Loan_Out_Corp_Id, lo.TAX_ID_NUMBER 
+	FROM CapsPay.vw_data_migration_loan_outs lo WITH (NOLOCK) 
+	INNER JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Loan_Out_Corp_Id = lo.Eor_Loan_Out_Corp_Id and emp.Is_Deleted = 0
+	INNER JOIN CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK) on empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id and empm.Is_Deleted = 0
+) corp ON corp.ssn = A.ssn	 --E.Eor_Loan_Out_Corp_Id = P.Eor_Loan_Out_Corp_Id  --if employee is also paid as corp
 LEFT JOIN CapsPay.Eo_Eor_Employee_Address D WITH (NOLOCK) ON D.Eor_Employee_Id = P.Eor_Employee_Id AND D.Addr_Type = 'P' AND D.Is_Latest = 1 AND D.Is_Deleted = 0 
 --LEFT JOIN CapsPay.Su_Text st WITH (NOLOCK) ON st.Parent_Key = P.Eor_Employee_Id
 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed W4 WITH (NOLOCK) ON W4.Eor_Employee_Id = P.Eor_Employee_Id AND W4.Is_Current_W4_Federal = 1 AND W4.Is_Deleted = 0
@@ -225,7 +230,7 @@ GROUP BY
 	D.State,
 	D.Zip,
 	D.Country,
-	E.TAX_ID_NUMBER
+	corp.TAX_ID_NUMBER
 	--st.Comment
 
 GO
