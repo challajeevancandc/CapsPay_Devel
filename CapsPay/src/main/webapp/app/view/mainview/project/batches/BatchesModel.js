@@ -231,6 +231,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			]
 		},
 
+		workLocationList : {
+			fields : ['workLocation', 'workLocationDesc'],
+			data : [{
+				"workLocation" : "On Location",
+				"workLocationDesc" : "Kondapur"
+			}, {
+				"workLocation" : "On Set",
+				"workLocationDesc" : "Gachhibowli"
+			}, {
+				"workLocation" : "On Stage",
+				"workLocationDesc" : "Madhapur"
+			}, {
+				"workLocation" : "On Location/On Set",
+				"workLocationDesc" : "HitechCity"
+			}]
+		},
+
 		// for Batch Status Combo list
 		batchStatusList : {
 			fields : ['id', 'value'],

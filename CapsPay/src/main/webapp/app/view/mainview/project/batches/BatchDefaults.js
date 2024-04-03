@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         align : 'stretch',
         pack : 'start'
     },
-    width: 1000,
+    width: 1100,
     height: 500,
     layout: 'border',
     modal: true,
@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 labelWidth: 210,
                 fieldLabel: 'Combine to one line',
                 reference: 'isCombinedToOneLine',
+                handler: 'onCombineToOneLine'
             }]
         }],
         dockedItems: [{
@@ -97,14 +98,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 handler: 'onDuplicate'
 
             }, {
+                text: 'Add Pay Type',
                 xtype: 'button',
-                iconCls: 'add-icon color-blue small-btn-font-size',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
 
             },{
+                text: 'Remove Pay Type',
                 xtype: 'button',
-                iconCls: 'minus-icon color-blue small-btn-font-size',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             }]
@@ -118,13 +119,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             clicksToEdit : 1,
             pluginId : 'cellediting'
         }],
+        selModel : {
+            selType : 'checkboxmodel'
+        },
         reference : 'batchDefualtsFGrid',
         enableCellEditing: true,
         columnLines: true,
         scrollable: true,
         columns: [{
             text: 'Work Start Date',
-            minWidth: 125,
+            minWidth: 115,
             height: 70,
             dataIndex: 'workStartDate',
             editor: {
@@ -133,6 +137,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }
         }, {
             text: 'Work End Date',
+            minWidth: 115,
             dataIndex: 'workEndDate',
             editor: {
                 xtype: 'datefield',
@@ -155,8 +160,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 listConfig : {
                     minWidth : 300
                 },
-                valueField : 'locationId',
-                displayField : 'locationName',
+                valueField : 'workLocation',
+                displayField : 'workLocationDesc',
                 queryMode : 'local'
             },
             width : 100
@@ -786,7 +791,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }]
         }],
         store: {
-            fields: ['workStartDate', 'workEndDate', 'workLocation','payUnits1','payUnits2','payUnits3','payUnits4', 'payType', 'amt'],
+            fields: ['workStartDate', 'workEndDate', 'workLocation','payUnits1','payUnits2','payUnits3','payUnits4', 'payUnits5','payUnits6','payUnits7','payUnits8','payUnits9','payUnits10', 'amt'],
             data: []
            }
     }],
