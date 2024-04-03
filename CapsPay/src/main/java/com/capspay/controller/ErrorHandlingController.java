@@ -33,7 +33,8 @@ public class ErrorHandlingController {
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
 				|| ex.getMessage().toLowerCase().contains("unexpected")
-				|| ex.getMessage().contains("Required request parameter")) {
+				|| ex.getMessage().contains("Required request parameter")
+				|| ex.getMessage().contains("Transaction silently rolled back")) {
 			return ApplicationConstants.INTERNAL_ERROR;
 		}
 		return ex.getLocalizedMessage();
