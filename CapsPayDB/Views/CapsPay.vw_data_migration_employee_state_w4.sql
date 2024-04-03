@@ -1,8 +1,14 @@
---SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN = '130-06-6308'  --'172-23-3058' --in ('139-28-3081', '154-12-8191')
---SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN like '-%'
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN = '145-07-7334'  --'172-23-3058' --in ('139-28-3081', '154-12-8191')
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where exemptions > 999 or added_exempts > 999
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where added_amount = ''
 --select distinct Filing_Status from CapsPay.Eo_Eor_Employee_W4_Fed
---SELECT SSN, count(*) FROM [CapsPay].[vw_data_migration_employee_state_w4] 
+--check for SSNs with multiple state W4s
+--SELECT SSN, count(distinct [State]) FROM [CapsPay].[vw_data_migration_employee_state_w4] 
 --group by SSN
+--having count(distinct [State]) > 1
+--check for duplicates per SSN and state
+--SELECT SSN, [State], count(*) FROM [CapsPay].[vw_data_migration_employee_state_w4] 
+--group by SSN, [State]
 --having count(*) > 1
 --select Eor_Employee_Id, count(distinct State) from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 group by Eor_Employee_Id having Count(distinct State) > 1 order by Eor_Employee_Id 
 --select * from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 and Eor_Employee_Id= 563299 order by Eor_Employee_Id, state
@@ -12,6 +18,7 @@
 --select distinct Internal_Param_Name from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 
 --select top 100 * from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 and Internal_Param_Name = 'SPOUSEWORKS'
 --SELECT distinct [state], [Value] FROM Capspay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'FILINGSTATUS' and Is_Deleted = 0
+--SELECT top 100 * FROM Capspay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'FILINGSTATUS' and Is_Deleted = 0 and Value = '0' and State not in ('AL', 'LA') order by Updated_On desc
 --SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where marital_status = ''
 --select C.SSN, b.Eor_Employee_Id, a.* 
 --from CapsPay.Eo_Eor_Employee_W4_State A 
@@ -40,14 +47,14 @@ WITH CTE AS (
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'B' THEN 'F'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'C' THEN 'J'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'D' THEN 'H'
-			WHEN B1.FILINGSTATUS IN ('MH', 'MS', 'MJ', 'MDS') THEN 'M' 
-			WHEN ISNULL(B1.FILINGSTATUS, '') = '' THEN 'S'
+			WHEN B1.FILINGSTATUS IN ('MH', 'MS', 'MJ', 'MDS', 'M1', 'M2') THEN 'M' 
+			WHEN (ISNULL(B1.FILINGSTATUS, '') = '') OR (B1.FILINGSTATUS = '0' AND B1.[STATE] NOT IN ('LA', 'AL')) THEN 'S'
 			ELSE B1.FILINGSTATUS
 		END as marital_status,
 		--B1.FILINGSTATUS as FILINGSTATUS,
 		NULL as filing_status,
 		B1.SPOUSEWORKS as spouse_works,
-		B1.TOTALALLOWANCES as exemptions,
+		IIF(B1.TOTALALLOWANCES > 999, 0, B1.TOTALALLOWANCES) as exemptions,
 		CASE WHEN B1.WITHHOLDINGCODE = 'NO_FORM' THEN 'Z' ELSE B1.WITHHOLDINGCODE END as ct_withhold_code,
 		B1.EXEMPT as is_exempt,
 		B1.ADDITIONALWITHHOLDING as added_amount,
@@ -64,7 +71,7 @@ WITH CTE AS (
 		B1.NONRESCERTIFICATE as is_non_resident,
 		B1.PERSONALBLINDNESS as is_blind,
 		B1.SPOUSEBLINDNESS as is_spouse_blind,
-		B1.ADDITIONALALLOWANCES as added_exempts,
+		IIF(B1.ADDITIONALALLOWANCES > 999, 0, B1.ADDITIONALALLOWANCES) as added_exempts,
 		NULL as override_amount,
 		B1.PERCENTSTATE as override_percent,
 		B1.REDUCED_WH_AMT as reduced_amount,
@@ -78,7 +85,7 @@ WITH CTE AS (
 		GETDATE() as created_ts,
 		NULL as updated_by,
 		NULL as updated_ts,
-		ROW_NUMBER() OVER (PARTITION BY B1.SSN ORDER BY B1.[state], B1.effective_date desc) as Seq
+		ROW_NUMBER() OVER (PARTITION BY B1.SSN, B1.[state] ORDER BY B1.[state], B1.effective_date desc) as Seq
 	FROM (SELECT
 				B.ssn,
 				C.[State],
@@ -95,8 +102,8 @@ WITH CTE AS (
 				MAX(CASE WHEN C.Internal_Param_Name = 'PERSONALBLINDNESS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'PERSONALBLINDNESS',
 				MAX(CASE WHEN C.Internal_Param_Name = 'SPOUSEBLINDNESS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'SPOUSEBLINDNESS',
 				MAX(CASE WHEN C.Internal_Param_Name = 'SPOUSEWORKS' THEN (CASE WHEN ISNULL(C.Value, 'FALSE') = 'FALSE' THEN 'N' ELSE 'Y' END) END) as 'SPOUSEWORKS',
-				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-NYC' THEN ISNULL(C.Value, 0) END) as 'ADDITIONALWHNYC',
-				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-YONKERS' THEN ISNULL(C.Value, 0) END) as 'ADDITIONALWHYONKERS'
+				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-NYC' THEN ISNULL(C.Value, 0.00) END) as 'ADDITIONALWHNYC',
+				MAX(CASE WHEN C.Internal_Param_Name = 'ADDITIONALWH-YONKERS' THEN ISNULL(C.Value, 0.00) END) as 'ADDITIONALWHYONKERS'
 			FROM CapsPay.Eo_Eor_Employee_W4_State C WITH (NOLOCK)  
 			INNER JOIN CapsPay.Eo_Eor_Employee A WITH (NOLOCK) ON A.Eor_Employee_Id = C.Eor_Employee_Id AND A.Is_Deleted = 0 AND A.Status = 'A' AND A.Eor_Id in (1,3) AND A.Employee_Type_Id <> 2  -- not loan-out
 			INNER JOIN CapsPay.vw_data_migration_employees B WITH (NOLOCK) ON B.Eor_Employee_Master_ID = A.Eor_Employee_Master_ID
