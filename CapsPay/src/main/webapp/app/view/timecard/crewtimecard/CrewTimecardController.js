@@ -5180,7 +5180,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').getSelectedRecord().get('isForcePremOtBased10');
 			var ignorePremiumOt = me.lookupReference('jobTitleCombo').getSelectedRecord().get('ignorePremiumOt');
 			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
-			if(payPremiumOTCheckBox.getValue() == true && ignorePremiumOt == 1 && isForcePremOtBased10 == 0){
+			if(payPremiumOTCheckBox.getValue() && ignorePremiumOt == 1 && isForcePremOtBased10 == 0){
 				Helper.showMessage('Error', "This client does not allow premium OT if not required by contract.", null, Ext.MessageBox.ERROR);
 				return;
 			}
