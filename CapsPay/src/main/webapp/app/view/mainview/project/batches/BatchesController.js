@@ -1668,8 +1668,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
 		me.lookupReference('startDate').setValue(selectedRecord.workStartDate);
-		me.lookupReference('excludeWeekends').setValue(selectedRecord.isExludeWeekend);
-		me.lookupReference('combineToLine').setValue(selectedRecord.isCombinedToOneLine);
+		me.lookupReference('isExcludeWeekends').setValue(selectedRecord.isExludeWeekend);
+		me.lookupReference('isCombinedToOneLine').setValue(selectedRecord.isCombinedToOneLine);
 		selectedRecord.isCombinedToOneLine ? me.lookupReference('Duplicate').enable() : me.lookupReference('CopyDown').enable();
 		//me.lookupReference('batchdefaultsave').disable();
 		for(var i=0;i<5;i++){
@@ -1697,6 +1697,43 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			case 5:me.lookupReference('payUnits10').hide();me.addCount--;break;
 			default: break;
 		}
-	}
-
+	},
+	onEndDateChange : function (){
+		var me = this;
+		var startDate = me.lookupReference('startDate').getValue();
+		var endDate = me.lookupReference('endDate').getValue();
+		if(endDate < startDate){
+			Helper.showMessage('Error', 'End Date cannot be less than Start Date', null, Ext.MessageBox.ERROR);
+			me.lookupReference('endDate').setValue('');
+		}
+		var grid = me.lookupReference('batchDefualtsFGrid').getStore();
+		var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
+		if(me.lookupReference('isCombinedToOneLine').getValue()){
+			record.set('workStartDate',startDate);
+			record.set('workEndDate',endDate);
+			for(var i=1;i<11;i++){
+				record.set('payunit'.concat(i),null);
+			}
+			record.commit();
+			grid.add(record);
+		}else{
+			if(me.lookupReference('isExcludeWeekends').getValue()){
+			}else{
+			var	diff = Ext.Date.diff(startDate, endDate, 'd');
+			for(var i=0;i<diff;i++){
+				var workStartDate = Ext.Date.format(me.lookupReference('startDate').getValue(),'D m/d/Y')
+				var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
+				record.set('workStartDate',workStartDate);
+				record.set('workEndDate',workStartDate);
+				for(var j=1;j<11;j++){
+					record.set('payunit'.concat(j),null);
+				}
+				record.commit();
+				grid.insert(i,record);
+				workStartDate.setDate(workStartDate.getDate() + 1);
+				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
+			}
+			}
+			}
+		}
 });

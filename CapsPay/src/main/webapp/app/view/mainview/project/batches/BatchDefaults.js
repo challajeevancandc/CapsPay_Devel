@@ -51,13 +51,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 align: 'left',
                 lableWidth: 210,
                 fieldLabel: 'Exclude Weekends',
-                reference: 'excludeWeekends',
+                reference: 'isExcludeWeekends',
             },{
                 xtype: 'checkbox',
                 align: 'left',
                 labelWidth: 210,
                 fieldLabel: 'Combine to one line',
-                reference: 'combineToLine',
+                reference: 'isCombinedToOneLine',
             }]
         }],
         dockedItems: [{
@@ -129,14 +129,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workStartDate',
             editor: {
                 xtype: 'datefield',
-                format: 'm/d/Y'
+                format: 'D m/d/Y'
             }
         }, {
             text: 'Work End Date',
             dataIndex: 'workEndDate',
             editor: {
                 xtype: 'datefield',
-                format: 'm/d/Y'
+                format: 'D m/d/Y'
             }
         },  {
             text : 'Work Location',
@@ -167,8 +167,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits1',
                 dataIndex: 'payUnits1',
                 menuDisabled: true,
+                allowBlank: true,
                 editor: {
                     xtype : 'numberfield',
+                    defaultValue : null,
                     allowBlank : true,
                     hideTrigger : true,
                 },
@@ -226,9 +228,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 width: 160,
                 reference: 'payUnits2',
                 dataIndex: 'payUnits2',
+                allowBlank: true,
                 menuDisabled: true,
                 editor: {
                     xtype : 'numberfield',
+                    defaultValue: null,
                     allowBlank : true,
                     hideTrigger : true,
                 },
@@ -288,6 +292,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits3',
                 dataIndex: 'payUnits3',
                 menuDisabled: true,
+                allowBlank: true,
                 editor: {
                     xtype : 'numberfield',
                     allowBlank : true,
@@ -347,6 +352,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 reference: 'payUnits4',
+                allowBlank: true,
                 dataIndex: 'payUnits4',
                 menuDisabled: true,
                 editor: {
@@ -409,6 +415,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 width: 160,
                 reference: 'payUnits5',
                 dataIndex: 'payUnits5',
+                allowBlank: true,
                 menuDisabled: true,
                 editor: {
                     xtype : 'numberfield',
