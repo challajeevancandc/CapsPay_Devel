@@ -1760,6 +1760,12 @@ BEGIN
     --          )
     --          AND (s.Timecard_Type_Id != 5);
 
+		UPDATE tc --222
+	SET dayOccupationCode=OccupationCode,
+	dayJobTitle = JobTitle
+	FROM #timecard_details tc
+	WHERE ISNULL(dayOccupationCode,'')= '' AND ISNULL(dayJobTitle,'')= ''
+
 			  ----Updation for daylevel occupdation----
 			 IF EXISTS (
 			 SELECT 
@@ -1906,12 +1912,12 @@ BEGIN
 				           AND
 				           (
 				               tc.dayOccupationCode = schedocc.Occ_Code
-				               OR tc.dayJobTitle = schedocc.Description
+				               and tc.dayJobTitle = schedocc.Description
 				           )
 				           AND
 				           (
 				               un.Union_Local_Id = tc.unionlocalid
-				               OR un.Union_Id = tc.unionid
+				               or un.Union_Id = tc.unionid
 				           )
 				           AND clemp.Eor_Employee_Id = tc.EorEmployeeId
 				WHERE projemp.Is_Deleted = 0;
@@ -1963,7 +1969,7 @@ BEGIN
                    AND s.Is_Deleted = 0
 				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
 				   AND schedocc.Is_Active= 1 
-				   AND ( tc.dayOccupationCode = schedocc.Occ_Code OR tc.dayJobTitle = schedocc.Description)
+				   AND ( tc.dayOccupationCode = schedocc.Occ_Code and tc.dayJobTitle = schedocc.Description)
             LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
                 ON cc.Contract_Id = t1.Contract_Id
                    AND cc.Is_Deleted = 0
@@ -1976,7 +1982,6 @@ BEGIN
                 ON cont_type.Contract_Type_Id = co.Contract_Type_Id
 			LEFT JOIN CapsPay.Hg_Contract_Hire_Location conthireloc ON conthireloc.Contract_Id = co.Contract_Id
 			AND cc.Is_Deleted=0
-			
         WHERE t1.Is_Deleted = 0
               AND cont_type.Contract_Type = tc.contractType
               AND
@@ -2129,16 +2134,6 @@ BEGIN
                 ON tc.projectEmployeeId = occ.Project_Employee_Id
                    AND tc.dayContractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
                    AND occ.Is_Deleted = 0;
-
-			
-		UPDATE tc
-        SET tc.dayOccupationId = OCC.Occupation_Id
-       FROM #timecard_details tc
-            JOIN CapsPay.Em_Occupation OCC
-                ON OCC.Project_Employee_Id = tc.projectEmployeeId
-                   AND OCC.Schedule_Occupation_Id = tc.dayContractUnionScheduleOccupationId
-                   AND OCC.Is_Deleted = 0;		
-
 				   END
 
         UPDATE tc
@@ -2417,14 +2412,6 @@ BEGIN
               AND tc.dayContractUnionScheduleOccupationId IS NULL;
 
               
-			       UPDATE tc
-        SET tc.dayOccupationId = occ.Occupation_Id
-        FROM #timecard_details tc
-             JOIN CapsPay.Em_Occupation occ
-                --ON tc.projectEmployeeId = occ.Project_Employee_Id
-                   on tc.dayContractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
-                   AND occ.Is_Deleted = 0;
-
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = Hso.Schedule_Occupation_Id,
             tc.occupationId = Eo.Occupation_Id
