@@ -81,7 +81,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		},{
 			text : 'Batches Default',
 			handler : 'onBatchesDefaultBtnClick',
-			reference : 'batchesDefaultBtn'
+			reference : 'batchesDefaultBtn',
+			defaults : {
+				disabled : true
+			}
 		}, {
 			xtype : 'tbseparator',
 			reference : 'refreshBtnSep'

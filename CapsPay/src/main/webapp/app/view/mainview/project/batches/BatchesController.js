@@ -362,6 +362,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
 		reportGroupStore.load();
+		me.lookupReference('batchesDefaultBtn').disable();
 	},
 
 	onBatchStatusSelect : function() {
@@ -1544,14 +1545,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onGridItemClick : function(grid, record, item, index, e, eOpts) {
 		var me = this;
 	},
-	onAfterbatchDefaultRender : function () {
-		var me = this;
-		var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
-		me.lookupReference('batchStartDate').setValue(selectedRecord.workStartDate);
-		me.lookupReference('excludeWeekends').setValue(selectedRecord.isExludeWeekend);
-		me.lookupReference('combineToLine').setValue(selectedRecord.isCombinedToOneLine);
-		me.loadBatchDefaults(selectedRecord.batchId);
-	},
+
 	loadBatchDefaults : function(batchId){
       var me  = this;
 	  var batchGrossListStore = me.getStore('getBatchgrossList');
@@ -1559,16 +1553,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'batchId' : batchId
 		});
 		batchGrossListStore.load();
-	},
-	sickOrVacationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
-		var me = this;
-		var sickOrVacationList = me.getStore('sickOrVacationComboList');
-		var sickOrVacationIndex = sickOrVacationList.findExact('sickOrVacation', value);
-
-		if (sickOrVacationIndex < 0) {
-			return "";
-		}
-		return sickOrVacationList.getAt(sickOrVacationIndex).get('description');
 	},
 	workLocationRenderer : function (value, metaData, record, rowIndex, colIndex, store, view) {
 		var me = this;
@@ -1578,7 +1562,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			return "";
 		}
 		return workLocationList.getAt(workLocationIndex).get('locationName');
-
 	},
 	onEnterPayTypeDetailByPayType : function(field, e) {
 		var me = this;
@@ -1604,8 +1587,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 								break;
 							}
 						}
-
-
 					}
 				}
 			});
@@ -1661,5 +1642,61 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// close the window
 			me.getView().destroy();
 		}
+	},
+	onBatchDefaultsSave: function (){
+		var me = this;
+		var list = [];
+		var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
+		for(var i=0;i<modifiedRecords.length;i++){
+			for(var j=1;j<11;j++){
+				var selectedData = {};
+				if(me.lookupReference('payTypeDescription'.concat(j)).getValue() != null){
+					selectedData.paymentType =  me.lookupReference('payTypeDescription'.concat(j)).getValue();
+					selectedData.payUnits   = modifiedRecords[i].get('payUnits'.concat(j));
+					selectedData.batchGrossDefaultId = modifiedRecords[i].data.batchGrossDefaultId == null ? 0 : modifiedRecords[i].data.batchGrossDefaultId;
+					selectedData.batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+					selectedData.workStartDate = modifiedRecords[i].data.workStartDate;
+					selectedData.workEndDate = modifiedRecords[i].data.workEndDate;
+					selectedData.projectLocationId =  modifiedRecords[i].data.projectLocationId;
+					selectedData.paymentTypeId = modifiedRecords[i].data.paymentTypeId;
+					list.push(selectedData);
+				}
+			}
+		}
+	},
+	onBatchDefaultsAfterRender : function(){
+		var me = this;
+		var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
+		me.lookupReference('startDate').setValue(selectedRecord.workStartDate);
+		me.lookupReference('excludeWeekends').setValue(selectedRecord.isExludeWeekend);
+		me.lookupReference('combineToLine').setValue(selectedRecord.isCombinedToOneLine);
+		selectedRecord.isCombinedToOneLine ? me.lookupReference('Duplicate').enable() : me.lookupReference('CopyDown').enable();
+		//me.lookupReference('batchdefaultsave').disable();
+		for(var i=0;i<5;i++){
+			me.lookupReference('batchDefualtsFGrid').getStore().add({});
+		}
+	},
+	onAddPayType : function(){
+		var me = this;
+		switch (me.addCount){
+			case 0:me.lookupReference('payUnits6').show();me.addCount++;break;
+			case 1:me.lookupReference('payUnits7').show();me.addCount++;break;
+			case 2:me.lookupReference('payUnits8').show();me.addCount++;break;
+			case 3:me.lookupReference('payUnits9').show();me.addCount++;break;
+			case 4:me.lookupReference('payUnits10').show();me.addCount++;break;
+			default: break;
+		}
+	},
+	onRemovePayType : function(){
+		var me = this;
+		switch (me.addCount){
+			case 1:me.lookupReference('payUnits6').hide();me.addCount--;break;
+			case 2:me.lookupReference('payUnits7').hide();me.addCount--;break;
+			case 3:me.lookupReference('payUnits8').hide();me.addCount--;break;
+			case 4:me.lookupReference('payUnits9').hide();me.addCount--;break;
+			case 5:me.lookupReference('payUnits10').hide();me.addCount--;break;
+			default: break;
+		}
 	}
+
 });
