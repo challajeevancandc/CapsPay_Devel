@@ -205,6 +205,7 @@
 		<mapper resource="mybatis/uploadAPISqlMap.xml"/>
 		<mapper resource="mybatis/poolEmployeeSickTimeAccrualSqlMap.xml"/>
 		<mapper resource="mybatis/uploadReportSqlMap.xml"/>
+		<mapper resource="mybatis/vacationAccrualSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

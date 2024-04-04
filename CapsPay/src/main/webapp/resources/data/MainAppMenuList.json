@@ -66,7 +66,9 @@
 	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck',securableName : "IqEmployeeCheck", categoryName : 'inquiry-category'},
 	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory',securableName : "IqEmpPayrollHist", categoryName : 'inquiry-category'},
 	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments',securableName : "IqDuplicatePayments", categoryName : 'inquiry-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
-	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate',securableName : "IqEmployeeWorkedByState", categoryName : 'inquiry-category'}
+	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate',securableName : "IqEmployeeWorkedByState", categoryName : 'inquiry-category'},
+	{'text':"Vacation Policy Accrual",'leaf':true,'iconCls':"table-icon","xtype":"vacation-vacationAccrual",securableName : "VacationAccrual", categoryName : 'rules-category', isHelpFile : false,isEorHeaderDependent : true}
+
 	]
 }
 ]
