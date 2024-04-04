@@ -1,0 +1,212 @@
+
+
+Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
+    extend : 'CapsPay.view.common.CustomForm',
+    xtype : 'vacation-vacationAccrual',
+    title : 'Vacation Accrual',
+    requires : ['CapsPay.view.common.CustomForm'],
+    controller : 'rules-vacationaccrual-viewctrl',
+    viewModel : {
+        type : 'rules-vacationaccrual-viewmodel'
+    },
+    bodyPadding : '15 0 5 10',
+    autoScroll : true,
+    layout : {
+        type : 'anchor',
+
+    },
+    fieldDefaults : {
+        labelSeparator : '',
+        fieldSeparator : ''
+    },
+    items : [{
+        xtype : 'numberfield',
+        name : 'waitPeriod',
+        hideTrigger : true,
+        width: 150,
+        margin : '10 0 0 15',
+        fieldLabel : 'Wait Period',
+        reference : 'waitPeriod',
+    },{
+        xtype : 'form',
+        border : false,
+        layout : {
+            type : 'vbox',
+            align : 'stretch'
+        },
+        items : [{
+            xtype : 'form',
+            border : false,
+            width : 500,
+            layout : 'hbox',
+            margin : '0 0 0 55',
+            reference : 'vacationAccuralForm',
+            defaults : {
+                labelSeparator : ''
+            },
+            layout : {
+                type : 'column',
+                pack : 'start'
+            },
+            items : [{
+                margin : '0 0 0 10',
+                width : 75,
+                xtype : 'label',
+                html : 'Duration',
+                flex : 1
+            }, {
+                margin : '0 0 0 10',
+                width : 75,
+                xtype : 'label',
+                //margin: '0 0 0 3',
+                html : 'Accrual Hours',
+                flex : 1
+            }, {
+                margin : '0 0 0 10',
+                width : 75,
+                xtype : 'label',
+                html : 'Max Accural Hours',
+                flex : 1
+            }]
+        },
+            {
+                xtype : 'form',
+                border : false,
+                layout : 'hbox',
+                margin: '0 0 0 10',
+                reference : 'Band1Form',
+                defaults : {
+                    labelSeparator : ''
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'Band 1',
+                    labelWidth : 40,
+                }, {
+                    xtype : 'customnumberfield',
+                    hidden : true,
+                    name : 'vacationAccuralId'
+                },{
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'duration'
+                },  {
+                    margin : '0 0 0 10',
+                    width : 76,
+                    xtype : 'customnumberfield',
+                    name : 'accuralHours'
+                }, {
+                    margin : '0 0 0 10',
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'maxAccuralHours',
+                    referene : 'maxAccuralHours'
+                } ]
+            },
+            {
+                xtype : 'form',
+                border : false,
+                layout : 'hbox',
+                margin: '0 0 0 10',
+                reference : 'Band2Form',
+                defaults : {
+                    labelSeparator : ''
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'Band 2',
+                    labelWidth : 40,
+
+                },  {
+                    xtype : 'customnumberfield',
+                    hidden : true,
+                    name : 'vacationAccuralId'
+                },{
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'duration'
+                },  {
+                    margin : '0 0 0 10',
+                    width : 76,
+                    xtype : 'customnumberfield',
+                    name : 'accuralHours'
+                }, {
+                    margin : '0 0 0 10',
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'maxAccuralHours',
+                    referene : 'maxAccuralHours'
+                }]
+            },
+            {
+                xtype : 'form',
+                border : false,
+                layout : 'hbox',
+                margin: '0 0 0 10',
+                reference : 'Band3Form',
+                defaults : {
+                    labelSeparator : ''
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'Band 3',
+                    labelWidth : 40,
+
+                }, {
+                    xtype : 'customnumberfield',
+                    hidden : true,
+                    name : 'vacationAccuralId'
+                }, {
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'duration'
+                },  {
+                    margin : '0 0 0 10',
+                    width : 76,
+                    xtype : 'customnumberfield',
+                    name : 'accuralHours'
+                }, {
+                    margin : '0 0 0 10',
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'maxAccuralHours',
+                    referene : 'maxAccuralHours'
+                }]
+            },{
+                xtype : 'form',
+                border : false,
+                layout : 'hbox',
+                margin: '0 0 0 10',
+                reference : 'Band4Form',
+                defaults : {
+                    labelSeparator : ''
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'Band 4',
+                    labelWidth : 40,
+
+                }, {
+                    xtype : 'customnumberfield',
+                    hidden : true,
+                    name : 'vacationAccuralId'
+                }, {
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'duration'
+                },  {
+                    margin : '0 0 0 10',
+                    width : 76,
+                    xtype : 'customnumberfield',
+                    name : 'accuralHours'
+                }, {
+                    margin : '0 0 0 10',
+                    width : 75,
+                    xtype : 'customnumberfield',
+                    name : 'maxAccuralHours',
+                    referene : 'maxAccuralHours'
+                }]
+            }
+        ]
+    }]
+});
