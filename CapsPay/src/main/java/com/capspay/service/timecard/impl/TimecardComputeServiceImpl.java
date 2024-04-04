@@ -242,7 +242,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				BigDecimal sickTimeHours = BigDecimal.ZERO;
 				String payType = "";
-			    List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), timecardDay.getGridDate(), tch.getWorkState());
+				String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? tch.getWorkState() : timecardDay.getWorkState();
+				Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? tch.getLocationId() : timecardDay.getLocationId();
+
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, timecardDay.getGridDate(), workState);
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					BigDecimal minimumFederalDailyRate = BigDecimal.ZERO;
 					BigDecimal minimumFederalWeeklyRate = BigDecimal.ZERO;
