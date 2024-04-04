@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.253944402704733"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="276"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -376,12 +376,14 @@ $P{P_ReportId}
 				<textFieldExpression><![CDATA[$F{bill_amount}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
-				<reportElement uuid="3126fe81-d6a5-4226-a627-6033399cb9d7" x="550" y="1" width="40" height="10"/>
+				<reportElement uuid="3126fe81-d6a5-4226-a627-6033399cb9d7" x="550" y="1" width="40" height="10">
+					<printWhenExpression><![CDATA[$F{rate_count}.compareTo(new Long(1)) == 0 || $F{is_single_pct_rate}.equals(1)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{subTotal1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{calc_rate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="a0defecf-bda4-4b37-851e-452431ed8787" x="282" y="1" width="62" height="10"/>
@@ -417,12 +419,12 @@ $P{P_ReportId}
 				</textElement>
 				<textFieldExpression><![CDATA[$F{effective_rate}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+			<textField pattern="" isBlankWhenNull="true">
 				<reportElement uuid="ec1f6d72-c31c-492c-98af-4f65cb74a990" x="640" y="1" width="43" height="10">
 					<printWhenExpression><![CDATA[$F{item_description}.equals("POSTAGE") || $F{rate_count}.compareTo(new Long(1)) != 0 ? false : true]]></printWhenExpression>
 				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Arial" size="7"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="5"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{rate_type}]]></textFieldExpression>
