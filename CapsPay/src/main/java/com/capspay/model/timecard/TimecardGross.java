@@ -4,18 +4,20 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
+
+@NamedQueries({
+		@NamedQuery(name = "TimecardGross.updateTimecardGross",
+				query = "UPDATE TimecardGross t set t.deleted = 1  WHERE t.timecardHeaderId = :timecardHeaderId"),
+})
 
 @Entity
 @Table(name = "Tc_Timecard_Gross")
 public class TimecardGross implements Serializable {
 
 	private static final long serialVersionUID = -6652882208112877879L;
+
+	public static final String UPDATE_TIMECARD_GROSS_USING_HEADERID = "TimecardGross.updateTimecardGross";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

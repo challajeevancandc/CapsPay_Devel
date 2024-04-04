@@ -8,6 +8,7 @@ import javax.persistence.Query;
 
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.batch.PaySheet;
+import com.capspay.model.rules.OTRules;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -338,6 +339,19 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			Map<String, Object> params  = new HashMap<String, Object>();
 			params.put("otRuleId", otRuleId);
 			return this.sessionTemplate.selectOne("hourTimecardSqlMap.getOtRuleDetailsByOTRuleId", params);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public void deleteExistingGrosses(Long timecardHeaderId) {
+		List<TimecardGross> timecardGross = new ArrayList<>();
+		try {
+			int updatedCount = entityManager.createNamedQuery(TimecardGross.UPDATE_TIMECARD_GROSS_USING_HEADERID)
+					.setParameter("timecardHeaderId", timecardHeaderId)
+					.executeUpdate();
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
