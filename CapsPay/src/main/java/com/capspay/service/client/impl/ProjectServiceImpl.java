@@ -1271,6 +1271,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			try {
 				if (projectUser.getIsActive() == 1) {
+					if (CommonUtil.nullCheck(projectUser.getProjectId()) > 0) {
+						Map<String, Object> projectDetails = new HashMap<String, Object>();
+						Integer isActive = null;
+						projectDetails = projectDao.checkProjectId(projectUser.getProjectId());
+						if (projectDetails != null) {
+							isActive = (Integer) projectDetails.get("isActive");
+						}
+						if (CommonUtil.nullCheck(isActive) == 0) {
+							throw new Exception("Project not Avaliable");
+						}
+					}
 					String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 					projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser);
 					if (ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
@@ -1385,21 +1396,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-			String message = ApplicationConstants.EMPTY_STRING;
-		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
-			Map<String, Object> projectDetails = new HashMap<String, Object>();
-			Integer isActive = null;
-			projectDetails = projectDao.checkProjectId(projectUser.getProjectId());
-			if(projectDetails!=null) {
-				isActive = (Integer) projectDetails.get("isActive");
-			}
-			if (CommonUtil.nullCheck(isActive) == 0) {
-				return  "Project not Avaliable";
-			}
-		}
-		Integer activeDuplicateEmail=0;
-		Integer inactiveDuplicateEmail=0;
 
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
 			return  CommonUtil.invalidParams.getMessage() ;
@@ -1420,7 +1416,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-		return message;
+		return ApplicationConstants.EMPTY_STRING;
 	}
 
 	@Override
