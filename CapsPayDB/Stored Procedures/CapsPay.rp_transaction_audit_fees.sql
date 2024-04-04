@@ -369,27 +369,27 @@ AS
       --
       --  effective rates
       --
-      SELECT     ws.wc_group_id,
-                 ws.wc_code_id,
-                 ws.state,
-                 MAX(ws.effective_date) AS effective_date,
-			     MAX(ISNULL(ws.sub_wc_code,'')) AS sub_wc_code
-      INTO       #wc_state_effective
-      FROM       #bea2keys
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON #bea2keys.invoice_group_id = ig.invoice_group_id
-                                                AND ig.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-      INNER JOIN Capspay.Cl_Project proj ON ig.project_id = proj.project_id
-      INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                           AND inv.is_deleted = 0
-      INNER JOIN Capspay.Cf_Wc_State ws ON COALESCE(ig.wc_group_id, proj.wc_group_id, cl.wc_group_id) = ws.wc_group_id
-                                           AND ISNULL(ws.is_employee_workers_comp,0) = 0
-      WHERE      CONVERT(DATE, ws.effective_date) <= ig.pay_date
-      GROUP      BY
-        ws.wc_group_id,
-        ws.wc_code_id,
-        ws.state
-
+      --SELECT     ws.wc_group_id,
+      --           ws.wc_code_id,
+      --           ws.state,
+      --           MAX(ws.effective_date) AS effective_date,
+			   --  MAX(ISNULL(ws.sub_wc_code,'')) AS sub_wc_code
+      --INTO       #wc_state_effective
+      --FROM       #bea2keys
+      --INNER JOIN Capspay.Pr_Invoice_Group ig ON #bea2keys.invoice_group_id = ig.invoice_group_id
+      --                                          AND ig.is_deleted = 0
+      --INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+      --INNER JOIN Capspay.Cl_Project proj ON ig.project_id = proj.project_id
+      --INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+      --                                     AND inv.is_deleted = 0
+      --INNER JOIN Capspay.Cf_Wc_State ws ON COALESCE(ig.wc_group_id, proj.wc_group_id, cl.wc_group_id) = ws.wc_group_id
+      --                                     AND ISNULL(ws.is_employee_workers_comp,0) = 0
+      --WHERE      CONVERT(DATE, ws.effective_date) <= ig.pay_date
+      --GROUP      BY
+      --  ws.wc_group_id,
+      --  ws.wc_code_id,
+      --  ws.state
+		
       INSERT #bea2tx
              (category,
               category_order,
@@ -417,7 +417,7 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 isnull(wc.rate, CONVERT(DECIMAL(16, 6), 0.000000)) AS calc_rate,
+                 isnull(wcState.rate, CONVERT(DECIMAL(16, 6), 0.000000)) AS calc_rate,
          			--	  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
 			        	 ISNULL((MAX(lu.Description)), '') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
@@ -430,27 +430,30 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
       LEFT JOIN CapsPay.Su_Lookup lu ON  lu.Lookup_Name = 'RATE_TYPE'
-									                        	AND lu.Value = billing.calc_by            
-      LEFT JOIN  (SELECT     DISTINCT
-                             #wc_State_Effective.wc_group_id,
-                             #wc_State_Effective.wc_code_id,
-                             #wc_State_Effective.state,
-                             wcstate.rate
-                  FROM       #wc_state_effective
-                  INNER JOIN Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
-                                                            AND #wc_State_Effective.wc_code_id = wcState.wc_code_id
-                                                            AND #wc_State_Effective.state = wcState.state
-                                                            AND #wc_State_Effective.effective_date = wcState.effective_date
-												AND ISNULL(wcState.sub_wc_code,'') = #wc_state_effective.sub_wc_code
-                                                            AND wcState.is_deleted = 0
-                                                            AND ISNULL(wcState.is_employee_workers_comp,0) = 0) wc ON cl.wc_group_id = wc.wc_group_id
-                                                                                                            AND billing.wc_code_id = wc.wc_code_id
-                                                                                                            AND billing.work_state = wc.state
+									                        	AND lu.Value = billing.calc_by     
+	  LEFT JOIN  Capspay.Cf_Wc_State wcState ON wcstate.wc_state_id = billing.wc_state_id
+                                                AND wcState.is_deleted = 0
+                                                AND isnull(wcState.is_employee_workers_comp, 0) = 0
+      --LEFT JOIN  (SELECT     DISTINCT
+      --                       #wc_State_Effective.wc_group_id,
+      --                       #wc_State_Effective.wc_code_id,
+      --                       #wc_State_Effective.state,
+      --                       wcstate.rate
+      --            FROM       #wc_state_effective
+      --            INNER JOIN Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
+      --                                                      AND #wc_State_Effective.wc_code_id = wcState.wc_code_id
+      --                                                      AND #wc_State_Effective.state = wcState.state
+      --                                                      AND #wc_State_Effective.effective_date = wcState.effective_date
+						--						AND ISNULL(wcState.sub_wc_code,'') = #wc_state_effective.sub_wc_code
+      --                                                      AND wcState.is_deleted = 0
+      --                                                      AND ISNULL(wcState.is_employee_workers_comp,0) = 0) wc ON cl.wc_group_id = wc.wc_group_id
+      --                                                                                                      AND billing.wc_code_id = wc.wc_code_id
+      --                                                                                                      AND billing.work_state = wc.state
 
       GROUP      BY
         isnull(wcType.description, ''),
         billing.work_state,
-        isnull(wc.rate, CONVERT(DECIMAL(16, 6), 0.000000)),
+        isnull(wcstate.rate, CONVERT(DECIMAL(16, 6), 0.000000)),
         billing.calc_by,
 		Invoice_group_id;
 
@@ -664,7 +667,7 @@ AS
              wcomp_type_code,
              sort_order,
              billed_on,
-           ISNULL(CASE
+           CASE
                            WHEN is_single_pct_rate = 1
                                 AND MAX(category) != 'Workers Compensation' THEN
                                CASE
@@ -680,7 +683,7 @@ AS
                                    ELSE
                                        SUM(calc_rate)
                                END
-                       END,0) AS 
+                       END AS 
 							   calc_rate,
              rate_type,
              bill_amount,
