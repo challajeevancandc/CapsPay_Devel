@@ -392,12 +392,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public void setProjectLocationDao(ProjectLocationDao projectLocationDao) {
 		this.projectLocationDao = projectLocationDao;
 	}
-	
+
 	@Override
-	 public String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception {
+	public String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
-		
+
 		String message = ApplicationConstants.EMPTY_STRING;
 
 		if (CommonUtil.nullCheck(projectLocation.getLocationId()) == 0
@@ -407,28 +407,26 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			message = message + CommonUtil.invalidParams.getMessage();
 			return message;
 		}
-		Integer isLocationAvailable = projectLocationDao.isLocationAvailable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
-		if(CommonUtil.nullCheck(isLocationAvailable)==0) {
-			message= message+"Invalid Location";
+		Integer isLocationAvailable = projectLocationDao.isLocationAvailable(projectLocation.getProjectId(), projectLocation.getLocationId(), isExternalUser);
+		if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
+			message = message + "Invalid Location";
 			return message;
 		}
-		if(CommonUtil.nullCheck(projectLocation.getState()).length()>2){
-			message= message+(message.length()>0? " | ": "" )+"State can not exceed 2 characters";
+		if (CommonUtil.nullCheck(projectLocation.getState()).length() > 2) {
+			message = message + (message.length() > 0 ? " | " : "") + "State can not exceed 2 characters";
 		}
-		if(CommonUtil.nullCheck(projectLocation.getCountry()).length()>2) {
+		if (CommonUtil.nullCheck(projectLocation.getCountry()).length() > 2) {
 			message = message + (message.length() > 0 ? " | " : "") + "Country can not exceed 2 characters";
 		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length()>20){
-			message= message+(message.length()>0? " | ": "" )+"City can not exceed 20 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length() > 20) {
+			message = message + (message.length() > 0 ? " | " : "") + "City can not exceed 20 characters";
 		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length()>40){
-			message= message+(message.length()>0? " | ": "" )+"Address1 cannot exceed 40 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 40) {
+			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 40 characters";
 		}
-		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length()>6){
-			message= message+(message.length()>0? " | ": "" )+"Zip cannot exceed 6 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 5) {
+			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 5 characters";
 		}
 		return message;
 	}
-
-
 }
