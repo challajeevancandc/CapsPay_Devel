@@ -114,6 +114,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         region: 'center',
         xtype: 'grid',
         border: true,
+        bind : {
+            store : '{gridrecordlist}'
+        },
         plugins : [{
             ptype : 'cellediting',
             clicksToEdit : 1,
@@ -146,9 +149,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         },  {
             text : 'Work Location',
             dataIndex : 'workLocation',
-            height: 70,
             reference : 'workLocationCombo',
-            // flex : 1,
             align : 'center',
             renderer : 'workLocationRenderer',
             editor : {
@@ -226,8 +227,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt1',
+                    reference: 'amt1',
                 }]
             },{
                 width: 160,
@@ -289,8 +290,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt2',
+                    reference: 'amt2',
                 }]
             },{
                 width: 160,
@@ -351,8 +352,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt3',
+                    reference: 'amt3',
                 }]
             },{
                 width: 160,
@@ -413,8 +414,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt4',
+                    reference: 'amt4',
                 }]
             },{
                 width: 160,
@@ -475,8 +476,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt5',
+                    reference: 'amt5',
                 }]
             },{
                 width: 160,
@@ -537,8 +538,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt6',
+                    reference: 'amt6',
                 }]
             },{
                 width: 160,
@@ -599,8 +600,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt7',
+                    reference: 'amt7',
                 }]
             },{
                 width: 160,
@@ -661,8 +662,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt8',
+                    reference: 'amt8',
                 }]
             },{
                 width: 160,
@@ -723,8 +724,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt9',
+                    reference: 'amt9',
                 }]
             },{
                 width: 160,
@@ -785,17 +786,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width: 60,
                     margin: '-7 0 0 10',
                     fieldLabel: 'Amount',
-                    dataindex: 'amt',
-                    reference: 'amt',
+                    dataindex: 'amt10',
+                    reference: 'amt10',
                 }]
             }]
         }],
-        store: {
-            fields: ['workStartDate', 'workEndDate', 'workLocation','payUnits1','payUnits2','payUnits3','payUnits4', 'payUnits5','payUnits6','payUnits7','payUnits8','payUnits9','payUnits10', 'amt'],
-            data: []
-           }
+       bind: {
+            store: '{batchGrossDefaults}'
+       }
     }],
     listeners: {
-        afterrender: 'onBatchDefaultsAfterRender'
+        afterrender: 'onBatchDefaultsAfterRender',
+        beforeClose: 'onBatchDefaultsBeforeClose'
     }
 })

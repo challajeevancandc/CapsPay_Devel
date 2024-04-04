@@ -230,7 +230,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			// ...
 			]
 		},
-
+		gridrecordlist : {
+			model : 'CapsPay.model.timecard.HourTimecardGross',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		workLocationList : {
 			fields : ['workLocation', 'workLocationDesc'],
 			data : [{
