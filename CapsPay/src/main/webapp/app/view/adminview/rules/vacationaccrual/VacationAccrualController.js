@@ -58,8 +58,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const me = this;
 		const vacation = [];
 		me.setformData(vacation);
-		for (let i = 0; i < vacation.length; i++) {
-			vacation[i].deleted=0;
+		for(var key in vacation){
+			vacation[key].deleted=0;
 		}
 		 me.submitFormDetails(vacation);
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -78,20 +78,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 				try {
 					var record = Ext.decode(response.responseText);
 					me.fetchVacationAccrual(record[0].clientId);
-					// for (let i = 0; i < record.length; i++ ) {
-					// 	me.lookupReference('waitPeriod').setValue(record[i].waitPeriod);
-					// 	const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
-					// 	Ext.apply(accrualModel.data, record[i]);
-					// 	if(record[i].band==1){
-					// 		me.lookupReference('Band1Form').loadRecord(accrualModel);
-					// 	}else if(record[i].band==2) {
-					// 		me.lookupReference('Band2Form').loadRecord(accrualModel);
-					// 	}else if(record[i].band==3) {
-					// 		me.lookupReference('Band3Form').loadRecord(accrualModel);
-					// 	}else if(record[i].band==4) {
-					// 		me.lookupReference('Band4Form').loadRecord(accrualModel);
-					// 	}
-					// }
 					if (record != undefined) {
 						var eorMsg = 'Details been updated successfully.';
 						Ext.Msg.show({
@@ -147,18 +133,18 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						me.lookupReference('Band3Form').loadRecord(accrualModel);
 						me.lookupReference('Band4Form').loadRecord(accrualModel);
 					}
-					for (let i = 0; i < record.length; i++ ) {
-						me.lookupReference('waitPeriod').setValue(record[i].waitPeriod);
-						const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
-						Ext.apply(accrualModel.data, record[i]);
-						if(record[i].band==1){
-							me.lookupReference('Band1Form').loadRecord(accrualModel);
-						}else if(record[i].band==2) {
-							me.lookupReference('Band2Form').loadRecord(accrualModel);
-						}else if(record[i].band==3) {
-							me.lookupReference('Band3Form').loadRecord(accrualModel);
-						}else if(record[i].band==4) {
-							me.lookupReference('Band4Form').loadRecord(accrualModel);
+					for (var key in record) {
+						me.lookupReference('waitPeriod').setValue(record[key].waitPeriod);
+						const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
+						Ext.apply(accrualModel1.data, record[key]);
+						if(record[key].band==1){
+							me.lookupReference('Band1Form').loadRecord(accrualModel1);
+						}else if(record[key].band==2) {
+							me.lookupReference('Band2Form').loadRecord(accrualModel1);
+						}else if(record[key].band==3) {
+							me.lookupReference('Band3Form').loadRecord(accrualModel1);
+						}else if(record[key].band==4) {
+							me.lookupReference('Band4Form').loadRecord(accrualModel1);
 						}
 					}
 					if (record != undefined) {
@@ -187,8 +173,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const me = this;
 		const vacation = [];
 		this.setformData(vacation);
-		for (let i = 0; i < vacation.length; i++) {
-			vacation[i].deleted=1;
+		for(var key in vacation){
+			vacation[key].deleted=1;
 		}
 		me.submitFormDetails(vacation);
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
