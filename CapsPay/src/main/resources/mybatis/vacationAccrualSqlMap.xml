@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="vacationAccrualSqlMap">
+
+	<select id="fetchVacationAccrual" parameterType="java.util.Map" resultType="com.capspay.model.rules.VacationAccrual">
+		select
+			Wait_Period as waitPeriod,
+			Client_Id as clientId,
+			Accural_Hours as accuralHours,
+			Max_Accural_Hours as maxAccuralHours,
+			Duration as duration,
+			Band as band,
+			Is_Deleted as deleted,
+			Vacation_Accural_Id as vacationAccuralId
+		    from CapsPay.Vacation_Accural
+		    where Client_Id = #{clientId} and is_deleted = 0;
+	</select>
+
+</mapper>

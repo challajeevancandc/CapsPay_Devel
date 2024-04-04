@@ -46,7 +46,9 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday"},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment"},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment"},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules"}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules"},
+	{'text':"Vacation Policy Accrual",'leaf':true,'iconCls':"table-icon","xtype":"vacation-vacationAccrual"}
+
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,

@@ -46,7 +46,9 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday",securableName : "HgChangeOfDay", categoryName : 'rules-category'},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment",securableName : "HgChangeOfDayAssignment", categoryName : 'rules-category'},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment",securableName : "HgProdFeeAssignment", categoryName : 'rules-category'},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'},
+	{'text':"Vacation Policy Accrual",'leaf':true,'iconCls':"table-icon","xtype":"vacation-vacationAccrual",securableName : "VacationAccrual", categoryName : 'rules-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
+
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'setup-category',
