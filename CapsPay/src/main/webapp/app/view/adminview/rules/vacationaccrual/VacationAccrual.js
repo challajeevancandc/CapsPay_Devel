@@ -87,23 +87,26 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     fieldLabel : 'Band 1',
                     labelWidth : 40,
                 }, {
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     hidden : true,
                     name : 'vacationAccuralId'
                 },{
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    hideTrigger : true,
+                    name : 'duration',
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
+                    hideTrigger : true,
                     name : 'accuralHours'
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     name : 'maxAccuralHours',
+                    hideTrigger : true,
                     referene : 'maxAccuralHours'
                 } ]
             },
@@ -122,24 +125,27 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     labelWidth : 40,
 
                 },  {
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     hidden : true,
                     name : 'vacationAccuralId'
                 },{
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'accuralHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    referene : 'maxAccuralHours',
+                    hideTrigger : true
                 }]
             },
             {
@@ -157,24 +163,27 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     labelWidth : 40,
 
                 }, {
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     hidden : true,
                     name : 'vacationAccuralId'
                 }, {
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'accuralHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    referene : 'maxAccuralHours',
+                    hideTrigger : true
                 }]
             },{
                 xtype : 'form',
@@ -191,24 +200,27 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     labelWidth : 40,
 
                 }, {
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     hidden : true,
                     name : 'vacationAccuralId'
                 }, {
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'accuralHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
+                    xtype : 'numberfield',
                     name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    referene : 'maxAccuralHours',
+                    hideTrigger : true
                 }]
             }
         ]
