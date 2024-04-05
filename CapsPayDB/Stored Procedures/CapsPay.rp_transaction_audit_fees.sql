@@ -24,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
 													   @P_Is_Gtn_Process         BIT,
 													   @P_Is_Gtn				 BIT,
 													   @P_ReportId				 INT
-AS 
+AS
  BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -408,7 +408,11 @@ AS
 			  Invoice_group_id)
       SELECT     CAST('Workers Compensation' AS CHAR(50)) AS category,
                  4 AS category_order,
-                 isnull(wcType.description, '') AS item_description,
+				   CONCAT(
+                     IIF(billing.Work_State = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
+                     ' ',
+                     CONCAT(ISNULL(wcState.sub_wc_code, ''), '-', ISNULL(wcType.Description, ''))
+                 ) AS item_description,
                  billing.work_state,
                  NULL AS union_id,
                  NULL AS schedule_code,
@@ -448,7 +452,11 @@ AS
       --                                                                                                      AND billing.work_state = wc.state
 
       GROUP      BY
-        isnull(wcType.description, ''),
+		  CONCAT(
+                     IIF(billing.Work_State = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
+                     ' ',
+                     CONCAT(ISNULL(wcState.sub_wc_code, ''), '-', ISNULL(wcType.Description, ''))
+                 ) ,
         billing.work_state,
         billing.calc_by,
 		Invoice_group_id;
