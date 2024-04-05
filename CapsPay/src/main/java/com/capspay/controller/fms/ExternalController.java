@@ -5155,7 +5155,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (i9FormData.getIsReviewRequired() != 0 || i9FormData.getIsSkipped() != 0) {
                     if (!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
                         Long batchId = Long.parseLong(capspayTrackingId + "");
-                        timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user);
+                        timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user, fileKeys);
                         errCount++;
                     }
                 }
@@ -5165,7 +5165,7 @@ public class ExternalController extends ErrorHandlingController {
                     if (errCount < 1) {
                         if (!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
                             Long batchId = Long.parseLong(capspayTrackingId + "");
-                            timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user);
+                            timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user, fileKeys);
                         }
                     }
                 }
