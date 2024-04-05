@@ -8,29 +8,29 @@
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_from" class="java.lang.String">
+	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCPJob_from" class="java.lang.String">
+	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String">
+	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -42,44 +42,44 @@
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
+	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.util.Date">
+	<parameter name="pInvoiceDate_from" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.util.Date">
+	<parameter name="pInvoiceDate_to" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pDueDate_from" class="java.util.Date">
+	<parameter name="pDueDate_from" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Due Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pDueDate_to" class="java.util.Date">
+	<parameter name="pDueDate_to" class="java.util.Date" isForPrompting="false">
 		<parameterDescription><![CDATA[Due Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkState" class="java.lang.String"/>
-	<parameter name="pAggregateBy" class="java.lang.String">
+	<parameter name="pWorkState" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new String("Batch")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long">
+	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIsGTNProcess" class="java.lang.Boolean">
+	<parameter name="pIsGTNProcess" class="java.lang.Boolean" isForPrompting="false">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIsGTN" class="java.lang.Boolean"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean" isForPrompting="false"/>
 	<parameter name="P_ReportId" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_transaction_audit_fees
