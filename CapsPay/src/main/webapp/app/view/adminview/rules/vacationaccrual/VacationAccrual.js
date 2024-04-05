@@ -2,9 +2,9 @@
 
 Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
     extend : 'CapsPay.view.common.CustomForm',
-    xtype : 'vacation-vacationAccrual',
+    xtype : 'rules-vacationaccrual',
     title : 'Vacation Accrual',
-    requires : ['CapsPay.view.common.CustomForm'],
+    requires : ['CapsPay.view.common.CustomForm','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController'],
     controller : 'rules-vacationaccrual-viewctrl',
     viewModel : {
         type : 'rules-vacationaccrual-viewmodel'
