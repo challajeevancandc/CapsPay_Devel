@@ -24,8 +24,8 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
 													   @P_Is_Gtn_Process         BIT,
 													   @P_Is_Gtn				 BIT,
 													   @P_ReportId				 INT
-AS
-  BEGIN
+AS 
+ BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
       DECLARE @Sql NVARCHAR(Max);
@@ -418,8 +418,7 @@ AS
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  max(wcState.rate) AS calc_rate,
-         			--	  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
-			        	 ISNULL((MAX(lu.Description)), '') AS rate_type,
+				         billing.Calc_By AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
       FROM       #bea2keys
@@ -428,9 +427,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
-      INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
-      LEFT JOIN CapsPay.Su_Lookup lu ON  lu.Lookup_Name = 'RATE_TYPE'
-									                        	AND lu.Value = billing.calc_by     
+      INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id AND wcType.Is_Deleted = 0
 	  LEFT JOIN  Capspay.Cf_Wc_State wcState ON wcstate.wc_state_id = billing.wc_state_id
                                                 AND wcState.is_deleted = 0
                                                 AND isnull(wcState.is_employee_workers_comp, 0) = 0
@@ -453,7 +450,6 @@ AS
       GROUP      BY
         isnull(wcType.description, ''),
         billing.work_state,
-        isnull(wcstate.rate, CONVERT(DECIMAL(16, 6), 0.000000)),
         billing.calc_by,
 		Invoice_group_id;
 
@@ -487,9 +483,8 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-               -- isnull(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
 				IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.rate), feeType.rate) AS calc_rate,
-                 billing.calc_by AS rate_type,
+                 feeType.Rate_Type AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
       FROM       #bea2keys
@@ -497,7 +492,7 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN CapsPay.Tc_Timecard_Billing_Fee billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
-      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
+      INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id AND feeType.Status = 'A'
 	  INNER JOIN Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0
 	  INNER JOIN Capspay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
@@ -505,10 +500,9 @@ AS
                                                     AND cl.client_id = clientfee.client_id
                                                     AND clientfee.is_deleted = 0
       GROUP      BY
-        isnull(feeType.description, ''),
+        ISNULL(feeType.description, ''),
         billing.work_state,
-        feeType.rate,
-        billing.calc_by,
+        feeType.Rate_Type,
 		Invoice_group_id,
 		 IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.rate), feeType.rate)
 
@@ -516,7 +510,7 @@ AS
 		SELECT DISTINCT Invoice_group_id,Batch_id
 		INTO #DISTINCTbatch FROM #bea2keys
 
-
+	
       --  Batch Fees
       INSERT #bea2tx
              (category,
@@ -543,23 +537,26 @@ AS
                  NULL AS contract_type,
                  NULL AS contract_name,
                  NULL AS wcomp_type_code,
-                 --    feeType.sort_order,
                  2 AS sort_order,
                  0 AS billed_on,
-                 ISNULL(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
-                 --    0.0000 AS calc_rate,
-                 billing.calc_by AS rate_type,
-                 --    feeType.ratetype,
+				        COALESCE(clientFee.Rate, feeType.Rate) AS calc_rate,
+				        COALESCE(feeType.Rate_Type, billing.Calc_By) AS rate_type,
                  SUM(ISNULL(billing.amount, 0)) AS bill_amount,
 				 #bea2keys.Invoice_Group_Id AS Invoice_group_id
       FROM      #DISTINCTbatch AS  #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
+	    INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = #bea2keys.Batch_id AND pb.Is_Deleted = 0
+	    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
+	    LEFT JOIN CapsPay.Cl_Client_Fee clientFee
+            ON billing.Fee_Type_Id = clientFee.Fee_Type_Id
+               AND proj.Client_Id = clientFee.Client_Id
+               AND clientFee.Is_Deleted = 0
       GROUP      BY
         COALESCE(billing.description, ISNULL(feeType.description, '')),
-        feeType.rate,
-        billing.calc_by,
+         COALESCE(clientFee.Rate, feeType.Rate),
+          COALESCE(feeType.Rate_Type, billing.Calc_By),
 		#bea2keys.Invoice_Group_Id
       ORDER      BY
         category_order,
@@ -587,8 +584,8 @@ AS
         ) RC
             ON #bea2tx.category = RC.category
                AND #bea2tx.item_description = RC.item_description;
-
 	
+
 
     --  and special case for Union fringes  
     UPDATE #bea2tx
@@ -656,7 +653,11 @@ AS
          BEGIN
 
       --  final resultset
-      SELECT category,
+	  	DROP TABLE IF EXISTS #final_result
+        SELECT *
+        INTO #final_result
+        FROM
+        (  SELECT category,
              category_order,
              item_description,
              state,
@@ -685,10 +686,57 @@ AS
                                END
                        END AS 
 							   calc_rate,
-             rate_type,
+             ISNULL((MAX(lu.Description)), '') AS rate_type,
              bill_amount,
              Invoice_group_id,
-             CASE
+           
+				   is_single_pct_rate,
+				   COUNT(DISTINCT (calc_rate)) AS rate_count
+      FROM   #bea2tx
+	   LEFT JOIN CapsPay.Su_Lookup lu
+                        ON lu.Lookup_Name = 'RATE_TYPE'
+                           AND lu.Value = #bea2tx.rate_type
+      WHERE  ISNULL(bill_amount,0) != 0
+	 GROUP BY category,
+              category_order,
+              item_description,
+              state,
+			  CASE
+                             WHEN #bea2tx.category = 'Workers Compensation' THEN
+                                 calc_rate
+                             ELSE
+                                 0
+                         END,
+              union_id,
+              schedule_code,
+              contract_type,
+              contract_name,
+              wcomp_type_code,
+              sort_order,
+              billed_on,
+              bill_amount,
+              Invoice_group_id,
+              is_single_pct_rate) AS a
+
+			  SELECT DISTINCT
+			              Invoice_group_id,
+			               category,
+                     category_order,
+                     item_description,
+                     state,
+                     union_id,
+                     schedule_code,
+                     contract_type,
+                     contract_name,
+                     wcomp_type_code,
+                     sort_order,
+                     billed_on,
+                     calc_rate,
+                     is_single_pct_rate,
+                     rate_type,
+                     rate_count,
+                     bill_amount,
+					   CASE
                        WHEN billed_on = 0 THEN
                            NULL
                        ELSE
@@ -698,37 +746,8 @@ AS
                                ELSE
                    (bill_amount / billed_on)
                            END
-                   END AS effective_rate,
-				   is_single_pct_rate,
-				   COUNT(DISTINCT (calc_rate)) AS rate_count
-      FROM   #bea2tx
-      WHERE  bill_amount != 0
-	  GROUP BY CASE
-               WHEN billed_on = 0 THEN
-               NULL
-               ELSE
-               CASE
-               WHEN rate_type = '%' THEN
-               ROUND((bill_amount / billed_on * 100), 2)
-               ELSE
-               (bill_amount / billed_on)
-               END
-               END,
-               category,
-               category_order,
-               item_description,
-               state,
-               union_id,
-               schedule_code,
-               contract_type,
-               contract_name,
-               wcomp_type_code,
-               sort_order,
-               billed_on,
-               rate_type,
-               bill_amount,
-               Invoice_group_id,
-               is_single_pct_rate
+                   END AS effective_rate
+			  FROM #final_result
       ORDER  BY
         category_order,
         sort_order,
