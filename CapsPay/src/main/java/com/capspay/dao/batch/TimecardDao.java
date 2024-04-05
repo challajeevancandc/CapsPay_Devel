@@ -105,7 +105,7 @@ public interface TimecardDao {
 
 	Integer submitInternalBatch(Long batchId, Integer updateUser);
 	
-	void updatingIsCalcError(String ssn, Long batchId, Integer updateUser);
+	void updatingIsCalcError(String ssn, Long batchId, Integer updateUser, String fileKeys);
 
 	List<CrewTimecardHeaderDto> checkJobTitleExpiry(Long timecardHeaderId);
 
