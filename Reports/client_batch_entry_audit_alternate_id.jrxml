@@ -709,7 +709,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="26">
 				<subreport>
-					<reportElement uuid="2c987ca7-c0b0-43fe-95c9-c2e8594c0add" isPrintRepeatedValues="false" x="2" y="5" width="685" height="18" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="2c987ca7-c0b0-43fe-95c9-c2e8594c0add" isPrintRepeatedValues="false" x="2" y="5" width="680" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
 					</subreportParameter>
