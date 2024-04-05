@@ -417,7 +417,7 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 isnull(wcState.rate, CONVERT(DECIMAL(16, 6), 0.000000)) AS calc_rate,
+                 max(wcState.rate) AS calc_rate,
          			--	  CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE CONVERT(DECIMAL(16, 6),(SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))) END  AS calc_rate,
 			        	 ISNULL((MAX(lu.Description)), '') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
