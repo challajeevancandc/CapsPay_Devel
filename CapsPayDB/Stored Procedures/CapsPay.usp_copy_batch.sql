@@ -132,6 +132,38 @@ AS
           WHERE      Tch.batch_id = @P_Old_Batch_Id
                      AND Tch.is_deleted = 0;
 
+					 INSERT INTO CapsPay.Pa_Batch_Gross_Defaults (Batch_Id,
+					                                              Work_Start_Date,
+					                                              Work_End_Date,
+					                                              Project_Location_Id,
+					                                              Payment_Type_Id,
+					                                              Units,
+					                                              Amount,
+					                                              Is_Deleted,
+					                                              Updated_By)
+				SELECT            pbnew.Batch_Id,
+                                  pbnew.Work_Start_Date,
+                                  pbnew.Work_End_Date,
+                                  pbg.Project_Location_Id,
+                                  pbg.Payment_Type_Id,
+                                  pbg.Units,
+                                  pbg.Amount,
+                                  0 AS Is_Deleted,
+                                  @P_User_Id AS Updated_By
+                 FROM            CapsPay.Tc_Timecard_Header tch
+                 INNER JOIN       #tmp_copy_batch zz
+                    ON zz.timecard_header_id                        = tch.Timecard_Header_Id
+                 INNER JOIN       CapsPay.Pa_Batch pb
+                    ON pb.Batch_Id                                  = tch.Batch_Id
+                   AND pb.Is_Deleted                                = 0
+                 INNER JOIN       CapsPay.Pa_Batch_Gross_Defaults pbg
+                    ON pbg.Batch_Id                                 = tch.Batch_Id
+                   AND pbg.Is_Deleted                               = 0
+                 INNER JOIN       CapsPay.Pa_Batch pbnew
+                    ON pb.Project_Id                                = zz.project_id_new
+                   AND pbnew.Batch_Id                                 = @P_New_Batch_Id
+                  LEFT OUTER JOIN CapsPay.Pa_Batch_Gross_Defaults pbgnew
+                    ON pbgnew.Batch_Id                              = pbnew.Batch_Id;
           -- When different project, copy project-locations that don't already exist
           --locations on timecard-header
           INSERT INTO Capspay.Cl_Project_Location
@@ -549,6 +581,7 @@ AS
                        is_payout_vacation,
                        is_payout_ot_only,
                        is_payout_st_only,
+					   Paid_Gross,
                        total_gross,
                        total_expenses,
                        total_otherpay,
@@ -622,6 +655,13 @@ AS
                           Tch.is_payout_vacation,
                           Tch.is_payout_ot_only,
                           Tch.is_payout_st_only,
+						  CASE
+                            WHEN Tch.timecard_type_id = 5
+                          THEN
+                              Tch.Paid_Gross
+                            ELSE
+                              0.00
+                          END AS Paid_Gross,
                           CASE
                             WHEN Tch.timecard_type_id = 5
                           -- AND COALESCE(Tch.prev_timecard_type_id, '') = '' THEN
