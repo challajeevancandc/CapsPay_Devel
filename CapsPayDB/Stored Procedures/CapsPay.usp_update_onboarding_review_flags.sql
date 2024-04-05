@@ -26,7 +26,7 @@ BEGIN
           AND tch.Is_Deleted = 0
           AND tch.Batch_Id = @P_Batch_Id;
 
-
+/*
     INSERT INTO CapsPay.Tc_Timecard_Msgs
     (
         Batch_Id,
@@ -58,5 +58,5 @@ BEGIN
     WHERE clemp.Ssn = @P_SSN
           AND tch.Is_Deleted = 0
           AND tch.Batch_Id = @P_Batch_Id;
-
+		  */
 END;
