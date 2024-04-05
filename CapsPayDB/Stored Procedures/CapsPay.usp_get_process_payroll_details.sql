@@ -8,10 +8,6 @@ CREATE PROCEDURE CapsPay.usp_get_process_payroll_details
     @P_Timecard_Header_Id BIGINT,
     @P_Output_Id TINYINT
 AS
---DECLARE @P_Batch_Id BIGINT = 1477877,
---        @P_Timecard_Header_Id BIGINT = 9640692,
---        @P_Output_Id TINYINT = 2;
---CapsPay.usp_get_process_payroll_details 1477877,9640692,1
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -28,6 +24,7 @@ BEGIN
                tch.Guarantee_Days AS guaranteeDays,
                tch.Tc_Automation_Tracking_Id AS headerItemId,
                hire_loc.Hire_Location_Id AS hireLocationId,
+               hire_loc.Hire_Location_Name AS hireLocationName,
                CONVERT(DECIMAL(16, 2), tch.Pay_Rate) AS negotiationRate,
                tch.Is_Pay_Premium_Ot AS isPayPremiumOt,
                proj.Project_Id AS projectId,
@@ -42,6 +39,7 @@ BEGIN
                tch.Rate_Units AS rateUnit,
                tcg.Union_Local_Id AS unionLocalId,
                tcg.Union_Id AS unionId,
+               un.Description AS unionDescription,
                tcd.G_Guarantee_Hours AS guaranteeHours,
                tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
                tcd.G_Is_Apply_Grace_Period_2 AS isApplyGracePeriod2,
@@ -62,8 +60,11 @@ BEGIN
                tcd.G_Unpaid_Travel_Hours_From AS unPaidTravelHoursFrom,
                tcd.G_Unpaid_Travel_Hours_To AS unPaidTravelHoursTo,
                tcd.G_Date AS gridDate,
-               tcg.Work_State AS dayworkLocation,
+               tch.Project_Location_Id AS projectLocationId,
+               loc_tch.Loc_Name AS projectLocationName,
                tcd.Project_Location_Id AS dayProjectLocationId,
+               tcg.Work_State AS dayworkLocation,
+               loc.Loc_Name AS dayProjectLocationName,
                tcd.G_Time_In AS timeIn,
                tcd.G_Time_Out AS [timeOut],
                tcd.G_Time_M1_Out AS meal1TimeOut,
@@ -92,6 +93,12 @@ BEGIN
             INNER JOIN CapsPay.Cl_Project_Location proj_loc
                 ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
                    AND proj_loc.Is_Deleted = 0
+            INNER JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = tcg.Location_Id
+                   AND loc.Is_Deleted = 0
+            INNER JOIN CapsPay.Su_Location loc_tch
+                ON loc_tch.Location_Id = tch.Location_Id
+                   AND loc_tch.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
                    AND emp.Is_Deleted = 0
@@ -104,6 +111,9 @@ BEGIN
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+            INNER JOIN CapsPay.Ax_Union_Local un
+                ON un.Union_Local_Id = tcg.Union_Local_Id
+                   AND un.Is_Deleted = 0
             LEFT JOIN CapsPay.Su_Hire_Location hire_loc
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
                    AND hire_loc.Is_Deleted = 0
@@ -115,6 +125,7 @@ BEGIN
     BEGIN
         SELECT DISTINCT
                tch.Timecard_Header_Id AS timecardHeaderId,
+               tce.Timecard_Expense_Id AS timecardExpenseId,
                tch.Batch_Id AS batchId,
                tce.Expense_Date AS expenseDate,
                exp_def.Expense_Definition_Id AS expenseDefId,
@@ -134,4 +145,5 @@ BEGIN
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
+
 
