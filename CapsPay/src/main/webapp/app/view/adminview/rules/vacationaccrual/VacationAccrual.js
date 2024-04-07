@@ -10,9 +10,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         type : 'rules-vacationaccrual-viewmodel'
     },
     bodyPadding : '15 0 5 10',
-    reference : 'vacationAccrual',
-    itemId: 'vacationAccrualId',
-    isDeleteBtn : true,
     autoScroll : true,
     layout : {
         type : 'anchor',
@@ -26,12 +23,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         xtype : 'numberfield',
         name : 'waitPeriod',
         hideTrigger : true,
-        labelWidth : 40,
-        width : 110,
-        margin : '0 0 0 10',
+        width: 150,
+        margin : '10 0 0 15',
         fieldLabel : 'Wait Period',
         reference : 'waitPeriod',
-        flex : 1
     },{
         xtype : 'form',
         border : false,
@@ -63,6 +58,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 margin : '0 0 0 10',
                 width : 75,
                 xtype : 'label',
+                //margin: '0 0 0 3',
                 html : 'Accrual Hours',
                 flex : 1
             }, {

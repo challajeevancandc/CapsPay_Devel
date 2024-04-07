@@ -9,11 +9,51 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		me.fetchVacationAccrual(clientCmb.getValue());
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
-		if (deleteBtn) {
-			deleteBtn.setDisabled(false);
+		//me.isDeleteBtn.setDisabled(false);
+	},
+	onAccrualSearchBtnClick : function() {
+		const me = this;
+		const currentgrid = me.lookupReference('vacationAccrualForm').getValues();
+		currentgrid.waitPeriod=parseInt(currentgrid.waitPeriod);
+		if (!Ext.isEmpty(currentgrid.waitPeriod)) {
+			var paramsObject = {
+				waitPeriod : currentgrid.waitPeriod
+			};
+			Ext.Ajax.request({
+				url : 'vacationAccrualController/fetchVacationAccrual',
+				timeout : 360000,
+				method : 'GET',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+						var invoiceBalanceForm = me.lookupReference('vacationAccrualForm');
+
+						if (result.length > 0) {
+							const invoiceBalanceRecord = Ext.create('CapsPay.model.eor.InvoiceBalance', {});
+							Ext.apply(invoiceBalanceRecord.data, result[0]);
+							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
+							Ext.MessageBox.hide();
+						} else {
+							Helper.showMessage('Error', 'No Data found with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
+						}
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}
+			});
 		}
 	},
+
 	onSaveBtnClick : function() {
 		const me = this;
 		const vacation = [];
@@ -26,6 +66,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	},
 
 	submitFormDetails : function( formValues) {
+		// add login user id
 		var me = this;
 		Ext.Ajax.request({
 			url : 'vacationAccrualController/saveVacationAccrual',
@@ -71,14 +112,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	},
 	fetchVacationAccrual : function(clientId) {
 		var me = this;
-		Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		var paramsObject = {
 			clientId : clientId
 		};
+	//	Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'vacationAccrualController/fetchVacationAccrual',
 			timeout : 320000,
 			method : 'GET',
+			//async: false,
 			params : paramsObject,
 			success : function(response) {
 				try {
@@ -173,5 +215,35 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('Band2Form').loadRecord(accrualModel);
 		me.lookupReference('Band3Form').loadRecord(accrualModel);
 		me.lookupReference('Band4Form').loadRecord(accrualModel);
+	},
+	// On Grid Data selection populate detail form
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			// Getting the current form object
+			me.currentForm = me.lookupReference('Band1Form');
+			//var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			// if (!Ext.isEmpty(selectedRecord.get('trainingTrustLimitMetList'))) {
+			// 	selectedRecord.data.trainingTrustLimitMet = selectedRecord.get('trainingTrustLimitMetList').split(",");
+			// } else {
+			// 	selectedRecord.data.trainingTrustLimitMet = null;
+			// }
+			// if (selectedRecord.get('clientParentId') > 0) {
+			// 	me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
+			// } else {
+			// 	// populate client combo list
+			// 	me.loadDefaultClientParentList();
+			// }
+			// if (!Permission.isUserAuthorized("ClClient_ProdCo_Update", null)) {
+			// 	me.lookupReference('ccProdCoCombo').disable();
+			// }
+			me.currentForm.loadRecord(selectedRecord);
+
+			// load record in form
+			// me.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
 	}
 });
