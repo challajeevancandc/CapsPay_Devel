@@ -1,47 +1,59 @@
 Ext.define('CapsPay.model.rules.VacationAccrual', {
     extend: 'Ext.data.Model',
-    // idProperty: 'waitPeriod',
     fields: [{
-        name: 'vacationAccuralId',
-        type: 'int'
-    }, {
-        name: 'band',
+        name: 'vacationAccrualId',
         type: 'int'
     }, {
         name: 'clientId',
         type: 'int'
-    }, {
+    },{
         name: 'waitPeriod',
         type: 'int'
-    }, {
-        name: 'accuralHours',
+    },{
+        name: 'band1Duration',
         type: 'int'
-    }, {
-        name: 'duration',
+    },{
+        name: 'band1AccrualHours',
         type: 'int'
-    }, {
-        name: 'maxAccuralHours',
+    },{
+        name: 'band1MaxAccrualHours',
         type: 'int'
-    }, {
-        name: 'deleted',
+    },{
+        name: 'band2Duration',
         type: 'int'
-    },
-        {
-            name: 'updatedOn',
-            type: 'date',
-            convert: function (v, record) {
-                return Ext.util.Format.date(new Date(record.data.updatedOn), Helper.getDefaultDateTimeFormat());
-            }
-        }, {
-            name: 'updateCount',
-            type: 'int'
-        }, {
-            name: 'updatedBy',
-            type: 'int'
-        }
-        , {
-            name: 'userId',
-            type: 'string'
-        }
-        ]
+    },{
+        name: 'band2AccrualHours',
+        type: 'int'
+    },{
+        name: 'band2MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'band3Duration',
+        type: 'int'
+    },{
+        name: 'band3AccrualHours',
+        type: 'int'
+    },{
+        name: 'band3MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'band4Duration',
+        type: 'int'
+    },{
+        name: 'band4AccrualHours',
+        type: 'int'
+    },{
+        name: 'band4MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'isDeleted',
+        type: 'int'
+    },{
+        name: 'updatedBy',
+        type: 'int'
+    },{
+        name: 'updateCount',
+        type: 'int'
+    }
+    ]
 });

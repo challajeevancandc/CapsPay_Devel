@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface VacationAccrualDao {
     VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual);
-    List<VacationAccrual> fetchVacationAccrual(Integer waitPeriod);
+    VacationAccrual fetchVacationAccrual(Integer waitPeriod);
 }

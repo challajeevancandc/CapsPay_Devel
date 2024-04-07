@@ -111,7 +111,7 @@
 	{'text':"Pooled Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-poolsicktimeaccrualrules",securableName : "PoolSickTimeAccrualRules", categoryName : 'rules-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Sick Time Zip Codes",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimezipcodes",securableName : "SickTimeZipCodes", categoryName : 'rules-category', isEorHeaderDependent : false, isHelpFile : false},
 	{'text':"SOH Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sohrules",securableName : "HgRuleSpreadOfHours", categoryName : 'rules-category', isHelpFile : false},
-	{'text':"Vacation Accrual",'leaf':true,'iconCls':"table-icon","xtype":"vacation-vacationAccrual",securableName : "VacationAccrual", categoryName : 'rules-category', isClientHeaderDependent : true, isProjectHeaderDependent : true, isHelpFile : true}
+	{'text':"Vacation Accrual",'leaf':true,'iconCls':"table-icon","xtype":"rules-vacationaccrual",securableName : "VacationAccrual", categoryName : 'rules-category', isClientHeaderDependent : true, isHelpFile : true}
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'setup-category',

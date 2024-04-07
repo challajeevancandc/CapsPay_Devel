@@ -2,10 +2,8 @@ package com.capspay.service.rules;
 
 import com.capspay.model.rules.VacationAccrual;
 
-import java.util.List;
-
 public interface VacationAccrualService {
-    List<VacationAccrual> saveVacationAccrual(List<VacationAccrual> vacationAccrual);
+    VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual);
 
-    List<VacationAccrual> fetchVacationAccrual(Integer clientId);
+    VacationAccrual fetchVacationAccrual(Integer clientId);
 }

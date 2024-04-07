@@ -10,6 +10,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         type : 'rules-vacationaccrual-viewmodel'
     },
     bodyPadding : '15 0 5 10',
+    reference : 'vacationAccrual',
+    isDeleteBtn : true,
     autoScroll : true,
     layout : {
         type : 'anchor',
@@ -58,7 +60,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 margin : '0 0 0 10',
                 width : 75,
                 xtype : 'label',
-                //margin: '0 0 0 3',
                 html : 'Accrual Hours',
                 flex : 1
             }, {
@@ -85,22 +86,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
-                    name : 'vacationAccuralId'
+                    name : 'vacationAccrualId'
                 },{
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    hideTrigger : true,
+                    name : 'band1Duration',
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    hideTrigger : true,
+                    name : 'band1AccrualHours'
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    xtype : 'numberfield',
+                    name : 'band1MaxAccrualHours',
+                    hideTrigger : true,
+                    referene : 'band1MaxAccrualHours'
                 } ]
             },
             {
@@ -120,22 +124,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 },  {
                     xtype : 'customnumberfield',
                     hidden : true,
-                    name : 'vacationAccuralId'
+                    name : 'vacationAccrualId'
                 },{
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'band2Duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'band2AccrualHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    xtype : 'numberfield',
+                    name : 'band2MaxAccrualHours',
+                    referene : 'band2MaxAccrualHours',
+                    hideTrigger : true
                 }]
             },
             {
@@ -155,22 +162,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
-                    name : 'vacationAccuralId'
+                    name : 'vacationAccrualId'
                 }, {
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'band3Duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'band3AccrualHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    xtype : 'numberfield',
+                    name : 'band3MaxAccrualHours',
+                    referene : 'band3MaxAccrualHours',
+                    hideTrigger : true
                 }]
             },{
                 xtype : 'form',
@@ -189,22 +199,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
-                    name : 'vacationAccuralId'
+                    name : 'vacationAccrualId'
                 }, {
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'duration'
+                    xtype : 'numberfield',
+                    name : 'band4Duration',
+                    hideTrigger : true
                 },  {
                     margin : '0 0 0 10',
                     width : 76,
-                    xtype : 'customnumberfield',
-                    name : 'accuralHours'
+                    xtype : 'numberfield',
+                    name : 'band4AccrualHours',
+                    hideTrigger : true
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
-                    xtype : 'customnumberfield',
-                    name : 'maxAccuralHours',
-                    referene : 'maxAccuralHours'
+                    xtype : 'numberfield',
+                    name : 'band4MaxAccrualHours',
+                    referene : 'band4MaxAccrualHours',
+                    hideTrigger : true
                 }]
             }
         ]
