@@ -8,65 +8,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	initViewModel : function(viewModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		me.fetchVacationAccrual(clientCmb.getValue());
-		//me.isDeleteBtn.setDisabled(false);
-	},
-	onAccrualSearchBtnClick : function() {
-		const me = this;
-		const currentgrid = me.lookupReference('vacationAccrualForm').getValues();
-		currentgrid.waitPeriod=parseInt(currentgrid.waitPeriod);
-		if (!Ext.isEmpty(currentgrid.waitPeriod)) {
-			var paramsObject = {
-				waitPeriod : currentgrid.waitPeriod
-			};
-			Ext.Ajax.request({
-				url : 'vacationAccrualController/fetchVacationAccrual',
-				timeout : 360000,
-				method : 'GET',
-				params : paramsObject,
-				success : function(response) {
-					try {
-						var result = Ext.decode(response.responseText);
-						var invoiceBalanceForm = me.lookupReference('vacationAccrualForm');
-
-						if (result.length > 0) {
-							const invoiceBalanceRecord = Ext.create('CapsPay.model.eor.InvoiceBalance', {});
-							Ext.apply(invoiceBalanceRecord.data, result[0]);
-							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
-							Ext.MessageBox.hide();
-						} else {
-							Helper.showMessage('Error', 'No Data found with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
-						}
-					} catch (ex) {
-						// Hide the progress bar upon success of operation
-						Ext.MessageBox.hide();
-						if (ex.Message) {
-							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-						}
-					}
-				},
-				failure : function(response) {
-					if (response.responseText) {
-						Ext.Msg.alert('Error', response.responseText);
-					}
-				}
-			});
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
+		if (deleteBtn) {
+			deleteBtn.setDisabled(false);
 		}
+		me.fetchVacationAccrual(clientCmb.getValue());
 	},
-
 	onSaveBtnClick : function() {
 		const me = this;
-		const vacation = [];
-		me.setformData(vacation);
-		for(var key in vacation){
-			vacation[key].deleted=0;
-		}
-		 me.submitFormDetails(vacation);
-		me.showProgressWindow('Updating, please wait...', 'Updating...');
+		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+		me.setformData(accrualModel);
+		accrualModel.isDeleted=0;
+		 me.submitFormDetails(accrualModel);
+		Helper.showProgressWin('Updating, please wait...', 'Updating...');
 	},
 
 	submitFormDetails : function( formValues) {
-		// add login user id
 		var me = this;
 		Ext.Ajax.request({
 			url : 'vacationAccrualController/saveVacationAccrual',
@@ -76,17 +33,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					var record = Ext.decode(response.responseText);
-					me.fetchVacationAccrual(record[0].clientId);
-					if (record != undefined) {
-						var eorMsg = 'Details been updated successfully.';
-						Ext.Msg.show({
-							title : 'Info',
-							msg : eorMsg,
-							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.INFO,
-						});
-					}
+					var result = Ext.decode(response.responseText);
+					me.fetchVacationAccrual(result.clientId);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -102,59 +50,53 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			}
 		});
 	},
-	setData : function(band,clientCmb,waitPeriod) {
-		band.waitPeriod=parseInt(waitPeriod);
-		band.clientId = clientCmb.getValue();
-		band.duration=parseInt(band.duration);
-		band.accuralHours=parseInt(band.accuralHours);
-		band.maxAccuralHours=parseInt(band.maxAccuralHours);
-		band.vacationAccuralId=parseInt(band.vacationAccuralId);
-	},
 	fetchVacationAccrual : function(clientId) {
 		var me = this;
+	    Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		var paramsObject = {
 			clientId : clientId
 		};
-	//	Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'vacationAccrualController/fetchVacationAccrual',
 			timeout : 320000,
 			method : 'GET',
-			//async: false,
 			params : paramsObject,
 			success : function(response) {
 				try {
-					const record = Ext.decode(response.responseText);
-					if(record && record.length==0){
-						me.lookupReference('waitPeriod').setValue(0);
-						const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
-						me.lookupReference('Band1Form').loadRecord(accrualModel);
-						me.lookupReference('Band2Form').loadRecord(accrualModel);
-						me.lookupReference('Band3Form').loadRecord(accrualModel);
-						me.lookupReference('Band4Form').loadRecord(accrualModel);
-					}
-					for (var key in record) {
-						me.lookupReference('waitPeriod').setValue(record[key].waitPeriod);
-						const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
-						Ext.apply(accrualModel1.data, record[key]);
-						if(record[key].band==1){
+					if(response.responseText){
+						const record = Ext.decode(response.responseText);
+						if (record!= undefined) {
+							const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
+							me.lookupReference('waitPeriod').setValue(record.waitPeriod);
+							Ext.apply(accrualModel1.data, record);
 							me.lookupReference('Band1Form').loadRecord(accrualModel1);
-						}else if(record[key].band==2) {
 							me.lookupReference('Band2Form').loadRecord(accrualModel1);
-						}else if(record[key].band==3) {
 							me.lookupReference('Band3Form').loadRecord(accrualModel1);
-						}else if(record[key].band==4) {
 							me.lookupReference('Band4Form').loadRecord(accrualModel1);
+							if (record != undefined) {
+								Ext.Msg.show({
+									title : 'Info',
+									msg : 'Data loaded successfully.',
+									buttons : Ext.Msg.OK,
+									icon : Ext.Msg.INFO,
+								});
+							}
 						}
-					}
-					if (record != undefined) {
+					}else {
+							me.lookupReference('waitPeriod').setValue(0);
+							const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+							me.lookupReference('Band1Form').loadRecord(accrualModel);
+							me.lookupReference('Band2Form').loadRecord(accrualModel);
+							me.lookupReference('Band3Form').loadRecord(accrualModel);
+							me.lookupReference('Band4Form').loadRecord(accrualModel);
 						Ext.Msg.show({
 							title : 'Info',
-							msg : eorMsg,
+							msg : 'No data found.',
 							buttons : Ext.Msg.OK,
 							icon : Ext.Msg.INFO,
 						});
 					}
+
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -171,36 +113,36 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	},
 	onDeleteBtnClick : function(btn) {
 		const me = this;
-		const vacation = [];
-		this.setformData(vacation);
-		for(var key in vacation){
-			vacation[key].deleted=1;
-		}
-		me.submitFormDetails(vacation);
-		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		me.fetchVacationAccrual(clientCmb.getValue());
-		me.showProgressWindow('Deleting, please wait...', 'Deleting...');
+		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+		me.setformData(accrualModel);
+		accrualModel.isDeleted=1;
+		me.submitFormDetails(accrualModel);
 	},
-	setformData: function(vacation) {
+	setformData: function(accrualModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		const waitPeriod= me.lookupReference('waitPeriod').getValue();
 		const band1 = me.lookupReference('Band1Form').getValues();
-		me.setData(band1,clientCmb,waitPeriod);
-		band1.band=1;
-		vacation.push(band1);
 		const band2 = me.lookupReference('Band2Form').getValues();
-		me.setData(band2,clientCmb,waitPeriod);
-		band2.band=2;
-		vacation.push(band2);
 		const band3 = me.lookupReference('Band3Form').getValues();
-		me.setData(band3,clientCmb,waitPeriod);
-		band3.band=3;
-		vacation.push(band3);
 		const band4 = me.lookupReference('Band4Form').getValues();
-		me.setData(band4,clientCmb,waitPeriod);
-		band4.band=4;
-		vacation.push(band4);
+		if(accrualModel!=undefined){
+			accrualModel.clientId = clientCmb.getValue();
+			accrualModel.waitPeriod = waitPeriod;
+			accrualModel.band1Duration = band1.band1Duration;
+			accrualModel.band1AccrualHours = band1.band1AccrualHours;
+			accrualModel.band1MaxAccrualHours = band1.band1MaxAccrualHours;
+			accrualModel.band2Duration = band2.band2Duration;
+			accrualModel.band2AccrualHours = band2.band2AccrualHours;
+			accrualModel.band2MaxAccrualHours = band2.band2MaxAccrualHours;
+			accrualModel.band3Duration = band3.band3Duration;
+			accrualModel.band3AccrualHours = band3.band3AccrualHours;
+			accrualModel.band3MaxAccrualHours = band3.band3MaxAccrualHours;
+			accrualModel.band4Duration = band4.band4Duration;
+			accrualModel.band4AccrualHours = band4.band4AccrualHours;
+			accrualModel.band4MaxAccrualHours = band4.band4MaxAccrualHours;
+			accrualModel.vacationAccrualId = band1.vacationAccrualId;
+		}
 	},
 	onRefreshBtnClick : function() {
 		const me = this;
@@ -215,35 +157,5 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('Band2Form').loadRecord(accrualModel);
 		me.lookupReference('Band3Form').loadRecord(accrualModel);
 		me.lookupReference('Band4Form').loadRecord(accrualModel);
-	},
-	// On Grid Data selection populate detail form
-	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-		var me = this;
-		if (selectedRecord != undefined) {
-			// Getting the current form object
-			me.currentForm = me.lookupReference('Band1Form');
-			//var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			// if (!Ext.isEmpty(selectedRecord.get('trainingTrustLimitMetList'))) {
-			// 	selectedRecord.data.trainingTrustLimitMet = selectedRecord.get('trainingTrustLimitMetList').split(",");
-			// } else {
-			// 	selectedRecord.data.trainingTrustLimitMet = null;
-			// }
-			// if (selectedRecord.get('clientParentId') > 0) {
-			// 	me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
-			// } else {
-			// 	// populate client combo list
-			// 	me.loadDefaultClientParentList();
-			// }
-			// if (!Permission.isUserAuthorized("ClClient_ProdCo_Update", null)) {
-			// 	me.lookupReference('ccProdCoCombo').disable();
-			// }
-			me.currentForm.loadRecord(selectedRecord);
-
-			// load record in form
-			// me.currentForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(me.currentForm);
-		}
 	}
 });

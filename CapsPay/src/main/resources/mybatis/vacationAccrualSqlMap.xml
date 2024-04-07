@@ -5,17 +5,25 @@
 <mapper namespace="vacationAccrualSqlMap">
 
 	<select id="fetchVacationAccrual" parameterType="java.util.Map" resultType="com.capspay.model.rules.VacationAccrual">
-		select
-			Wait_Period as waitPeriod,
-			Client_Id as clientId,
-			Accural_Hours as accuralHours,
-			Max_Accural_Hours as maxAccuralHours,
-			Duration as duration,
-			Band as band,
-			Is_Deleted as deleted,
-			Vacation_Accural_Id as vacationAccuralId
-		    from CapsPay.Vacation_Accural
-		    where Client_Id = #{clientId} and is_deleted = 0;
+		select acc.Vacation_Accrual_Id as vacationAccrualId,
+			   acc.client_id as clientId,
+			   acc.Wait_Period as waitPeriod,
+			   acc.Band1_Duration as band1Duration,
+			   acc.Band1_Accrual_Hours as band1AccrualHours,
+			   acc.Band1_Max_Accrual_Hours as band1MaxAccrualHours,
+			   acc.Band2_Duration as band2Duration,
+			   acc.Band2_Accrual_Hours as band2AccrualHours,
+			   acc.Band2_Max_Accrual_Hours as band2MaxAccrualHours,
+			   acc.Band3_Duration as band3Duration,
+			   acc.Band3_Accrual_Hours as band3AccrualHours,
+			   acc.Band3_Max_Accrual_Hours as band3MaxAccrualHours,
+			   acc.Band4_Duration as band4Duration,
+			   acc.Band4_Accrual_Hours as band4AccrualHours,
+			   acc.Band4_Max_Accrual_Hours as band4MaxAccrualHours,
+			   acc.Updated_By as updatedBy,
+			   acc.Update_Count as updateCount,
+			   acc.is_deleted as isDeleted
+		from CapsPay.Vacation_Accrual acc where acc.client_id = #{clientId} and acc.is_deleted = 0
 	</select>
 
 </mapper>

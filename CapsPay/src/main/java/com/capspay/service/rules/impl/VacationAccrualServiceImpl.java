@@ -10,11 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-
 
 @Service
 public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtility implements VacationAccrualService {
@@ -25,18 +20,15 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	@Transactional
-	public List<VacationAccrual> saveVacationAccrual(List<VacationAccrual> vacationAccrual) {
-		logger.info("InvoiceBalanceDaoImpl -> updateInvoiceBalance");
-		List<VacationAccrual> result= Collections.checkedList(new ArrayList<>(), VacationAccrual.class);
-		for(VacationAccrual accural:vacationAccrual){
-			result.add(vacationAccrualDao.saveVacationAccrual(accural));
-		}
-		return result;
+	public VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual) {
+		logger.info("VacationAccrualServiceImpl -> saveVacationAccrual");
+		return vacationAccrualDao.saveVacationAccrual(vacationAccrual);
 	}
 
 
 	@Override
-	public List<VacationAccrual> fetchVacationAccrual(Integer clientId) {
+	public VacationAccrual fetchVacationAccrual(Integer clientId) {
+		logger.info("VacationAccrualServiceImpl -> fetchVacationAccrual");
 		return vacationAccrualDao.fetchVacationAccrual(clientId);
 	}
 }

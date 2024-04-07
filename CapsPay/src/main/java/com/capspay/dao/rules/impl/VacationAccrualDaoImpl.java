@@ -35,11 +35,11 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 	}
 
 	@Override
-	public List<VacationAccrual> fetchVacationAccrual(Integer clientId) {
-		logger.info("InvoiceBalanceDaoImpl -> fetchVacationAccrual"+clientId);
+	public VacationAccrual fetchVacationAccrual(Integer clientId) {
+		logger.info("InvoiceBalanceDaoImpl -> fetchVacationAccrual "+clientId);
 		Map<String,Integer> params=new HashMap<>();
 		params.put("clientId",clientId);
-		return sessionTemplate.selectList("vacationAccrualSqlMap.fetchVacationAccrual", params);
+		return sessionTemplate.selectOne("vacationAccrualSqlMap.fetchVacationAccrual",params);
 	}
 
 }

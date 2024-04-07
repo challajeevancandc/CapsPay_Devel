@@ -47,7 +47,7 @@
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment",securableName : "HgChangeOfDayAssignment", categoryName : 'rules-category'},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment",securableName : "HgProdFeeAssignment", categoryName : 'rules-category'},
 	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'},
-	{'text':"Vacation Policy Accrual",'leaf':true,'iconCls':"table-icon","xtype":"rules-vacationaccrual",securableName : "VacationAccrual", categoryName : 'rules-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
+	{'text':"Vacation  Accrual",'leaf':true,'iconCls':"table-icon","xtype":"rules-vacationaccrual",securableName : "VacationAccrual", categoryName : 'rules-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
 
 	]
 },
