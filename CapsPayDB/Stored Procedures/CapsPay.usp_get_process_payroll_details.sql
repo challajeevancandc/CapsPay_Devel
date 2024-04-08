@@ -12,9 +12,6 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-
-    IF ISNULL(@P_Batch_Id, 0) = 0
-        RETURN;
     IF @P_Output_Id = 1
     BEGIN
 
@@ -118,7 +115,7 @@ BEGIN
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
                    AND hire_loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND pb.Batch_Id = @P_Batch_Id
+              AND (pb.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
     IF @P_Output_Id = 2
@@ -141,7 +138,7 @@ BEGIN
                 ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
                    AND exp_def.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND tch.Batch_Id = @P_Batch_Id
+              AND  (tch.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
