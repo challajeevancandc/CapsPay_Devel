@@ -911,13 +911,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0) {
 			me.calcGrossforLine(false);
-		} else {
-			var calcRate = parseFloat(calculateRateField.getValue());
-			var scale = parseFloat(scaleField.getValue());
-			var payUnits = parseFloat(payUnitsField.getValue());
-			var payAmount = (calcRate * scale * payUnits);
-			return payAmount.toFixed(2);
 		}
+		var calcRate = parseFloat(calculateRateField.getValue());
+		var scale = parseFloat(scaleField.getValue());
+		var payUnits = parseFloat(payUnitsField.getValue());
+		var payAmount = (calcRate * scale * payUnits);
+		return payAmount.toFixed(2);
+
 	},
 
 	onSickTimeAccrualChange : function() {
@@ -1312,7 +1312,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossAmount').setValue(total);
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0) {
-			me.calcGrossforLine(true);
+			me.calcGrossforLine(false);
 		}
 	},
 
@@ -3555,7 +3555,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.modifiedRecords.push(hourcardGross);
 			}
 		}
-
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + Math.round(total));
 		me.lookupReference('totalGrossAmount').setValue(Math.round(total));
 	},
