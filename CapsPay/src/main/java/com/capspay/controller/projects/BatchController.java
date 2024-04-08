@@ -55,8 +55,9 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
+import com.capspay.utils.EmailService;
+
 @RestController
 public class BatchController extends ErrorHandlingController {
 
