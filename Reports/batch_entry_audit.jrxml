@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="355"/>
+	<property name="ireport.x" value="267"/>
 	<property name="ireport.y" value="624"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -2443,7 +2443,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="a4ab55ce-ab7e-4308-ac51-a6c0b832fcd1" mode="Opaque" x="0" y="10" width="752" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement uuid="a4ab55ce-ab7e-4308-ac51-a6c0b832fcd1" mode="Opaque" x="0" y="10" width="747" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
