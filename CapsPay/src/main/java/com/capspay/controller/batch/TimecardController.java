@@ -995,7 +995,7 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
 			HttpServletResponse response, @RequestParam("batchId") Long batchId,
-			@RequestParam("createdBy") Integer createdBy) throws Exception {
+			@RequestParam("createdBy") Integer createdBy, @RequestParam("iteration") Integer iteration) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
 		final JSONObject jsonVo = new JSONObject();
@@ -1024,7 +1024,7 @@ public class TimecardController extends ErrorHandlingController {
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
-			if(batchId!=null) {
+			if(batchId!=null && iteration==0) {
 				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
 				if(clientUserEmailDto!=null) {
 					subject = "Payroll uploaded on external portal for " + batchId;
