@@ -1387,34 +1387,37 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				PayrollInputCrewTimecardDto.UnionDto union = new PayrollInputCrewTimecardDto.UnionDto();
 				PayrollInputCrewTimecardDto.DealMemoDto dealMemo = new PayrollInputCrewTimecardDto.DealMemoDto();
 
-				String negotiationRate = headerWise.get(0).get("negotiationRate") == null ? "0" : headerWise.get(0).get("negotiationRate").toString();
-				String guaranteedRate = headerWise.get(0).get("guaranteedRate") == null ? "0" : headerWise.get(0).get("guaranteedRate").toString();
+				String negotiationRate = headerWise.get(0).get("negotiationRate") == null ? null : headerWise.get(0).get("negotiationRate").toString();
+				String guaranteedRate = headerWise.get(0).get("guaranteedRate") == null ? null : headerWise.get(0).get("guaranteedRate").toString();
 
-				timecard.setTimecardHeaderId(Long.parseLong(headerWise.get(0).get("timecardHeaderId") == null ? "0" : headerWise.get(0).get("timecardHeaderId").toString()));
-				timecard.setHeaderItemId(headerWise.get(0).get("headerItemId") == null ? "0" : headerWise.get(0).get("headerItemId").toString());
-				timecard.setStartOfWeek(headerWise.get(0).get("startOfWeek") == null ? "0" : headerWise.get(0).get("startOfWeek").toString());
-				timecard.setProjectId(Integer.parseInt(headerWise.get(0).get("projectId") == null ? "0" : headerWise.get(0).get("projectId").toString()));
-				timecard.setNotes(headerWise.get(0).get("notes") == null ? "" : headerWise.get(0).get("notes").toString());
-				timecard.setIsCfwtExempt(Integer.parseInt(headerWise.get(0).get("isCfwtExempt") == null ? "0" : Boolean.valueOf(headerWise.get(0).get("isCfwtExempt").toString()) == true ? "1" : "0"));
+				timecard.setTimecardHeaderId(headerWise.get(0).get("timecardHeaderId") == null ? null : Long.parseLong(headerWise.get(0).get("timecardHeaderId").toString()));
+				timecard.setHeaderItemId(headerWise.get(0).get("headerItemId") == null ? null : headerWise.get(0).get("headerItemId").toString());
+				timecard.setStartOfWeek(headerWise.get(0).get("startOfWeek") == null ? null : headerWise.get(0).get("startOfWeek").toString());
+				timecard.setProjectId(headerWise.get(0).get("projectId") == null ? null : Integer.parseInt(headerWise.get(0).get("projectId").toString()));
+				timecard.setNotes(headerWise.get(0).get("notes") == null ? null : headerWise.get(0).get("notes").toString());
+				timecard.setIsCfwtExempt(headerWise.get(0).get("isCfwtExempt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isCfwtExempt").toString()) == true ? 1 : 0);
 				timecard.setIsPayPremiumOt(headerWise.get(0).get("isPayPremiumOt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isPayPremiumOt").toString()) == true ? 1 : 0);
-				timecard.setProjectLocationId(Integer.parseInt(headerWise.get(0).get("projectLocationId") == null ? "0" : headerWise.get(0).get("projectLocationId").toString()));
-				timecard.setRateUnit(headerWise.get(0).get("rateUnit") == null ? "" : headerWise.get(0).get("rateUnit").toString());
-				timecard.setGuaranteeDays(Integer.parseInt(headerWise.get(0).get("guaranteeDays") == null ? "0" : headerWise.get(0).get("guaranteeDays").toString()));
-				timecard.setHireLocationId(Integer.parseInt(headerWise.get(0).get("hireLocationId") == null ? "0" : headerWise.get(0).get("hireLocationId").toString()));
+				timecard.setProjectLocationId((headerWise.get(0).get("projectLocationId") == null || headerWise.get(0).get("projectLocationId") == "0") ? null : Integer.parseInt(headerWise.get(0).get("projectLocationId").toString()));
+				timecard.setRateUnit(headerWise.get(0).get("rateUnit") == null ? null : headerWise.get(0).get("rateUnit").toString());
+				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || headerWise.get(0).get("guaranteeDays") == "0") ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
+				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || headerWise.get(0).get("hireLocationId") == "0") ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
+				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || headerWise.get(0).get("projectLocationName") == "" ? null : headerWise.get(0).get("projectLocationName").toString());
+				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || headerWise.get(0).get("hireLocationName") == "" ? null : headerWise.get(0).get("hireLocationName").toString());
 
-				employee.setEorEmployeeId(Integer.parseInt(headerWise.get(0).get("eorEmployeeId") == null ? "0" : headerWise.get(0).get("eorEmployeeId").toString()));
+				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
 				timecard.setEmployee(employee);
 
-				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? "" : headerWise.get(0).get("occCode").toString());
-				occupation.setOccDesc(headerWise.get(0).get("occDesc") == null ? "" : headerWise.get(0).get("occDesc").toString());
+				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? null : headerWise.get(0).get("occCode").toString());
+				occupation.setOccDesc(headerWise.get(0).get("occDesc") == null ? null : headerWise.get(0).get("occDesc").toString());
 				timecard.setOccupation(occupation);
 
-				union.setUnionId(headerWise.get(0).get("unionId") == null ? "0" : headerWise.get(0).get("unionId").toString());
-				union.setUnionLocalId(Integer.parseInt(headerWise.get(0).get("unionLocalId") == null ? "0" : headerWise.get(0).get("unionLocalId").toString()));
+				union.setUnionId(headerWise.get(0).get("unionId") == null ? null : headerWise.get(0).get("unionId").toString());
+				union.setUnionLocalId(headerWise.get(0).get("unionLocalId") == null ? null : Integer.parseInt(headerWise.get(0).get("unionLocalId").toString()));
+				union.setUnionDescription(headerWise.get(0).get("unionDescription") == null ? null : headerWise.get(0).get("unionDescription").toString());
 				timecard.setUnion(union);
 
-				dealMemo.setNegotiationRate(new BigDecimal(negotiationRate));
-				dealMemo.setGuaranteeHours(new BigDecimal(guaranteedRate));
+				dealMemo.setNegotiationRate((negotiationRate == null || negotiationRate.equals(BigDecimal.ZERO.setScale(2)+""))? null : new BigDecimal(negotiationRate));
+				dealMemo.setGuaranteeHours((guaranteedRate == null || guaranteedRate.equals(BigDecimal.ZERO.setScale(2)+"")) ? null : new BigDecimal(guaranteedRate));
 				timecard.setDealMemo(dealMemo);
 
 				headerWise.stream().forEach(detail -> {
@@ -1422,54 +1425,57 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					PayrollInputCrewTimecardDto.OccupationDto occDay = new PayrollInputCrewTimecardDto.OccupationDto();
 					PayrollInputCrewTimecardDto.DealMemoDto dealDay = new PayrollInputCrewTimecardDto.DealMemoDto();
 
-					String timeIn = detail.get("timeIn") == null ? "0" : detail.get("timeIn").toString();
-					String timeOut = detail.get("timeOut") == null ? "0" : detail.get("timeOut").toString();
-					String meal1TimeIn = detail.get("meal1TimeIn") == null ? "0" : detail.get("meal1TimeIn").toString();
-					String meal1TimeOut = detail.get("meal1TimeOut") == null ? "0" : detail.get("meal1TimeOut").toString();
-					String meal2TimeIn = detail.get("meal2TimeIn") == null ? "0" : detail.get("meal2TimeIn").toString();
-					String meal2TimeOut = detail.get("meal2TimeOut") == null ? "0" : detail.get("meal2TimeOut").toString();
-					String unPaidTravelHoursFrom = detail.get("unPaidTravelHoursFrom") == null ? "0" : detail.get("unPaidTravelHoursFrom").toString();
-					String unPaidTravelHoursTo = detail.get("unPaidTravelHoursTo") == null ? "0" : detail.get("unPaidTravelHoursTo").toString();
-					String guaranteeHours = detail.get("guaranteeHours") == null ? "0" : detail.get("guaranteeHours").toString();
-					String negotiationRate1 = detail.get("negotiationRate") == null ? "0" : detail.get("negotiationRate").toString();
+					String timeIn = detail.get("timeIn") == null? null : detail.get("timeIn").toString();
+					String timeOut = detail.get("timeOut") == null ? null : detail.get("timeOut").toString();
+					String meal1TimeIn = detail.get("meal1TimeIn") == null ? null : detail.get("meal1TimeIn").toString();
+					String meal1TimeOut = detail.get("meal1TimeOut") == null ? null : detail.get("meal1TimeOut").toString();
+					String meal2TimeIn = detail.get("meal2TimeIn") == null ? null : detail.get("meal2TimeIn").toString();
+					String meal2TimeOut = detail.get("meal2TimeOut") == null ? null : detail.get("meal2TimeOut").toString();
+					String unPaidTravelHoursFrom = detail.get("unPaidTravelHoursFrom") == null  ? null : detail.get("unPaidTravelHoursFrom").toString();
+					String unPaidTravelHoursTo = detail.get("unPaidTravelHoursTo") == null ? null : detail.get("unPaidTravelHoursTo").toString();
+					String guaranteeHours = detail.get("guaranteeHours") == null ? null : detail.get("guaranteeHours").toString();
+					String negotiationRate1 = detail.get("negotiationRate") == null ? null : detail.get("negotiationRate").toString();
+					String travelHours = detail.get("travelHours") == null ? null : detail.get("travelHours").toString();
 
-					timecardDetails.setTimecardDayId(Long.parseLong(detail.get("timecardDayId") == null ? "0" : detail.get("timecardDayId").toString()));
-					timecardDetails.setTimecardHeaderId(Long.parseLong(detail.get("timecardHeaderId") == null ? "0" : detail.get("timecardHeaderId").toString()));
-					timecardDetails.setGridDate(detail.get("gridDate") == null ? "" : detail.get("gridDate").toString());
+					timecardDetails.setTimecardDayId(detail.get("timecardDayId") == null ? null : Long.parseLong(detail.get("timecardDayId").toString()));
+					timecardDetails.setTimecardHeaderId(detail.get("timecardHeaderId") == null ? null : Long.parseLong(detail.get("timecardHeaderId").toString()));
+					timecardDetails.setGridDate(detail.get("gridDate") == null ? null : detail.get("gridDate").toString());
 					timecardDetails.setIsHalfDay(detail.get("isHalfDay") == null ? 0 : Boolean.valueOf(detail.get("isHalfDay").toString()) == true ? 1 : 0);
-					timecardDetails.setTimeIn(new BigDecimal(timeIn));
+					timecardDetails.setTimeIn(timeIn == null || timeIn.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(timeIn));
 					timecardDetails.setIsNdb(detail.get("isNdb") == null ? 0 : Boolean.valueOf(detail.get("isNdb").toString()) == true ? 1 : 0);
-					timecardDetails.setMeal1TimeIn(new BigDecimal(meal1TimeIn));
-					timecardDetails.setMeal1TimeOut(new BigDecimal(meal1TimeOut));
-					timecardDetails.setMeal2TimeIn(new BigDecimal(meal2TimeIn));
-					timecardDetails.setMeal2TimeOut(new BigDecimal(meal2TimeOut));
-					timecardDetails.setTimeOut(new BigDecimal(timeOut));
-					timecardDetails.setTk1Value(detail.get("tk1Value") == null ? "0" : detail.get("tk1Value").toString());
-					timecardDetails.setTk2Value(detail.get("tk2Value") == null ? "0" : detail.get("tk2Value").toString());
-					timecardDetails.setTk3Value(detail.get("tk3Value") == null ? "0" : detail.get("tk3Value").toString());
-					timecardDetails.setTk4Value(detail.get("tk4Value") == null ? "0" : detail.get("tk4Value").toString());
-					timecardDetails.setTk5Value(detail.get("tk5Value") == null ? "0" : detail.get("tk5Value").toString());
-					timecardDetails.setTk6Value(detail.get("tk6Value") == null ? "0" : detail.get("tk6Value").toString());
-					timecardDetails.setTk7Value(detail.get("tk7Value") == null ? "0" : detail.get("tk7Value").toString());
-					timecardDetails.setTk8Value(detail.get("tk8Value") == null ? "0" : detail.get("tk8Value").toString());
-					timecardDetails.setTk9Value(detail.get("tk9Value") == null ? "0" : detail.get("tk9Value").toString());
-					timecardDetails.setTk10Value(detail.get("tk10Value") == null ? "0" : detail.get("tk10Value").toString());
-					timecardDetails.setProjectLocationId(Integer.parseInt(detail.get("projectLocationId") == null ? "0" : detail.get("projectLocationId").toString()));
-					timecardDetails.setWorkStatus(detail.get("workStatus") == null ? "" : detail.get("workStatus").toString());
-					timecardDetails.setWorkZone(detail.get("workZone") == null ? "" : detail.get("workZone").toString());
-					timecardDetails.setUnPaidTravelHoursFrom(new BigDecimal(unPaidTravelHoursFrom));
-					timecardDetails.setUnPaidTravelHoursTo(new BigDecimal(unPaidTravelHoursTo));
+					timecardDetails.setMeal1TimeIn(meal1TimeIn == null || meal1TimeIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(meal1TimeIn));
+					timecardDetails.setMeal1TimeOut(meal1TimeOut == null || meal1TimeOut.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(meal1TimeOut));
+					timecardDetails.setMeal2TimeIn(meal2TimeIn == null || meal2TimeIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(meal2TimeIn));
+					timecardDetails.setMeal2TimeOut(meal2TimeOut == null || meal2TimeOut.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(meal2TimeOut));
+					timecardDetails.setTimeOut(timeOut == null || timeOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(timeOut));
+					timecardDetails.setTk1Value(detail.get("tk1Value") == null ? null : detail.get("tk1Value").toString());
+					timecardDetails.setTk2Value(detail.get("tk2Value") == null ? null : detail.get("tk2Value").toString());
+					timecardDetails.setTk3Value(detail.get("tk3Value") == null ? null : detail.get("tk3Value").toString());
+					timecardDetails.setTk4Value(detail.get("tk4Value") == null ? null : detail.get("tk4Value").toString());
+					timecardDetails.setTk5Value(detail.get("tk5Value") == null ? null : detail.get("tk5Value").toString());
+					timecardDetails.setTk6Value(detail.get("tk6Value") == null ? null : detail.get("tk6Value").toString());
+					timecardDetails.setTk7Value(detail.get("tk7Value") == null ? null : detail.get("tk7Value").toString());
+					timecardDetails.setTk8Value(detail.get("tk8Value") == null ? null : detail.get("tk8Value").toString());
+					timecardDetails.setTk9Value(detail.get("tk9Value") == null ? null : detail.get("tk9Value").toString());
+					timecardDetails.setTk10Value(detail.get("tk10Value") == null ? null : detail.get("tk10Value").toString());
+					timecardDetails.setProjectLocationId(detail.get("dayProjectLocationId") == null ? null : Integer.parseInt(detail.get("dayProjectLocationId").toString()));
+					timecardDetails.setProjectLocationName(detail.get("dayProjectLocationName") == null ? null : detail.get("dayProjectLocationName").toString());
+					timecardDetails.setWorkStatus(detail.get("workStatus") == null ? null : detail.get("workStatus").toString());
+					timecardDetails.setWorkZone(detail.get("workZone") == null ? null : detail.get("workZone").toString());
+					timecardDetails.setUnPaidTravelHoursFrom(unPaidTravelHoursFrom == null || unPaidTravelHoursFrom.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(unPaidTravelHoursFrom));
+					timecardDetails.setUnPaidTravelHoursTo(unPaidTravelHoursTo == null || unPaidTravelHoursTo.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(unPaidTravelHoursTo));
 					timecardDetails.setIsApplyGracePeriod1(detail.get("isApplyGracePeriod1") == null ? 0 : Boolean.valueOf(detail.get("isApplyGracePeriod1").toString()) == true ? 1 : 0);
 					timecardDetails.setIsApplyWrapPeriod(detail.get("isApplyWrapPeriod") == null ? 0 : Boolean.valueOf(detail.get("isApplyWrapPeriod").toString()) == true ? 1 : 0);
 					timecardDetails.setIsApplyGracePeriod2(detail.get("isApplyGracePeriod2") == null ? 0 : Boolean.valueOf(detail.get("isApplyGracePeriod2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsWalkingMeal1(detail.get("isWalkingMeal1") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal1").toString()) == true ? 1 : 0);
+					timecardDetails.setTravelHours(travelHours == null || travelHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(travelHours));
 
-					occDay.setOccDesc(detail.get("occDesc") == null ? "" : detail.get("occDesc").toString());
-					occDay.setOccCode(detail.get("occCode") == null ? "" : detail.get("occCode").toString());
+					occDay.setOccDesc(detail.get("occDesc") == null ? null : detail.get("occDesc").toString());
+					occDay.setOccCode(detail.get("occCode") == null ? null : detail.get("occCode").toString());
 					timecardDetails.setOccupation(occDay);
 
-					dealDay.setGuaranteeHours(new BigDecimal(guaranteeHours));
-					dealDay.setNegotiationRate(new BigDecimal(negotiationRate));
+					dealDay.setGuaranteeHours(guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(guaranteeHours));
+					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
 
 					timecardDetailsList.add(timecardDetails);
@@ -1480,17 +1486,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					List<PayrollInputCrewTimecardDto.ReimbursementDto> reimbursements = new ArrayList<>();
 					expenseList.stream().forEach(expense -> {
 						PayrollInputCrewTimecardDto.ReimbursementDto reimbursement = new PayrollInputCrewTimecardDto.ReimbursementDto();
-						String expenseQuantity = expense.get("expenseQuantity") == null ? "0" : expense.get("expenseQuantity").toString();
-						String expenseRate = expense.get("expenseRate") == null ? "0" : expense.get("expenseRate").toString();
+						String expenseQuantity = expense.get("expenseQuantity") == null ? null : expense.get("expenseQuantity").toString();
+						String expenseRate = expense.get("expenseRate") == null ? null : expense.get("expenseRate").toString();
 
-						reimbursement.setTimecardExpenseId(Long.parseLong(expense.get("timecardExpenseId") == null ? "0" : expense.get("timecardExpenseId").toString()));
-						reimbursement.setExpenseDate(expense.get("expenseDate") == null ? "" : expense.get("expenseDate").toString());
-						reimbursement.setExpenseItemId(expense.get("expenseItemId") == null ? "0" : expense.get("expenseItemId").toString());
-						reimbursement.setExpenseName(expense.get("expenseName") == null ? "" : expense.get("expenseName").toString());
-						reimbursement.setExpenseDefId(Integer.parseInt(expense.get("expenseDefId") == null ? "0" : expense.get("expenseDefId").toString()));
-						reimbursement.setExpenseQuantity(new BigDecimal(expenseQuantity));
-						reimbursement.setExpenseRate(new BigDecimal(expenseRate));
-						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null ? "" : expense.get("expenseTK1").toString());
+						reimbursement.setTimecardExpenseId(expense.get("timecardExpenseId") == null ? null : Long.parseLong(expense.get("timecardExpenseId").toString()));
+						reimbursement.setExpenseDate(expense.get("expenseDate") == null ? null : expense.get("expenseDate").toString());
+						reimbursement.setExpenseItemId(expense.get("expenseItemId") == null ? null: expense.get("expenseItemId").toString());
+						reimbursement.setExpenseName(expense.get("expenseName") == null ? null : expense.get("expenseName").toString());
+						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
+						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
+						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
+						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || expense.get("expenseTK1") == ""? null : expense.get("expenseTK1").toString());
 						reimbursements.add(reimbursement);
 					});
 					timecard.setReimbursements(reimbursements);
