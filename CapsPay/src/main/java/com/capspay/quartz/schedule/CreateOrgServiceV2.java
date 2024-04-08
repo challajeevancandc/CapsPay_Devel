@@ -64,8 +64,22 @@ public class CreateOrgServiceV2 {
 	 * @throws Exception
 	 */
 	public  FileDataVO createOrg(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		String paramId = "";
+		String jobType = "";
+		
+			if(fileDataVO.getCheckNumber()!= null)
+			{
+				paramId=fileDataVO.getCheckNumber()+"";
+				jobType="chkStub";
+			}	
+			else if(fileDataVO.getInvoiceGroupId()!=null) {
+				paramId=fileDataVO.getInvoiceGroupId()+"";
+				jobType="invp";
+			}
+			else if(fileDataVO.getBatchId()!=null) {
+				paramId=fileDataVO.getBatchId()+"";
+				jobType="prbkp";
+			}
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
 			authResponse = commonController.fmsAuthentication(jobType);						
