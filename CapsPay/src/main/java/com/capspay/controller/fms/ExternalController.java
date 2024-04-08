@@ -2921,7 +2921,7 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    Map<String, Object> getProjectWorkLocationList(@RequestParam Integer clientId, Integer contractTypeId, Integer isExternalUser) throws Exception {
+    Map<String, Object> getProjectWorkLocationList(Integer clientId, Integer contractTypeId, Integer isExternalUser) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         try {
             if (CommonUtil.nullCheck(clientId) == 0)
