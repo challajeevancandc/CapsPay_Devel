@@ -25,6 +25,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private String arrivalDate;
 	private Integer isEnabledForAutomation;
 	private Integer isClientOnboardedToStudioPlus;
+	private Integer isWhiteListedForVerification;
 
 	public Long getBatchId() {
 		return batchId;
@@ -176,6 +177,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setIsClientOnboardedToStudioPlus(Integer isClientOnboardedToStudioPlus) {
 		this.isClientOnboardedToStudioPlus = isClientOnboardedToStudioPlus;
+	}
+
+	public Integer getIsWhiteListedForVerification() {
+		return isWhiteListedForVerification;
+	}
+
+	public void setIsWhiteListedForVerification(Integer isWhiteListedForVerification) {
+		this.isWhiteListedForVerification = isWhiteListedForVerification;
 	}
 	
 }
