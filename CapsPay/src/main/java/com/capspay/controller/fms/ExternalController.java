@@ -5961,20 +5961,21 @@ public class ExternalController extends ErrorHandlingController {
         try {
             GetTimecardDetailsByBatchIdParams[] valEnums = GetTimecardDetailsByBatchIdParams.values();
             this.validateInputParams(params, valEnums);
-            Long batchId;
+            Long batchId= null;
             Long timecardHeaderId;
             String source;
             Integer updateUser;
             try {
-                batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
+                if(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()) != null){
+                    batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
+                }
                 timecardHeaderId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.timecardHeaderId.toString()).toString());
                 updateUser = (Integer) params.get(GetTimecardDetailsByBatchIdParams.updateUser.toString());
                 source = params.get(GetTimecardDetailsByBatchIdParams.source.toString()).toString();
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(batchId) == 0
-                    || CommonUtil.nullCheck(timecardHeaderId) == 0
+            if ( CommonUtil.nullCheck(timecardHeaderId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
                     || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
