@@ -1375,6 +1375,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<Object> distTcHeaderIds = tcDetails.stream().map(o -> o.get("timecardHeaderId")).distinct().collect(Collectors.toList());
 			List<PayrollInputCrewTimecardDto> timecards = new ArrayList<>();
 			List<Map<String, Object>> finalTcDetails = tcDetails;
+			List<Map<String, Object>> finalTcDetails1 = tcDetails;
 			distTcHeaderIds.stream().forEach(tcHeaderId -> {
 				List<Map<String, Object>> headerWise = new ArrayList<Map<String, Object>>();
 				headerWise = finalTcDetails.stream().filter(o -> o.get("timecardHeaderId").equals(tcHeaderId)).collect(Collectors.toList());
@@ -1502,7 +1503,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecard.setReimbursements(reimbursements);
 				}
 				timecards.add(timecard);
-				result.put("batchId", batchId);
+				result.put("batchId", Integer.parseInt(finalTcDetails1.get(0).get("batchId").toString()));
 				result.put("timecards", timecards);
 
 				try {
