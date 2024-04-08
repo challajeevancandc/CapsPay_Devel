@@ -16,7 +16,7 @@ BEGIN
     BEGIN
 
         SELECT DISTINCT
-               pb.Batch_Id AS batchId,
+               tch.Batch_Id AS batchId,
                tcd.G_Guarantee_Hours AS guaranteeHours,
                tch.Guarantee_Days AS guaranteeDays,
                tch.Tc_Automation_Tracking_Id AS headerItemId,
