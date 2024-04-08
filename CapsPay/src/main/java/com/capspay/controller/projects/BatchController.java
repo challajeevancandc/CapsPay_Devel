@@ -92,6 +92,9 @@ public class BatchController extends ErrorHandlingController {
     @Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
 	
+    @Autowired
+	EmailService emailService;
+	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, String batchStatus, String batchType, final Integer isClientUser, Integer userId) throws Exception {
