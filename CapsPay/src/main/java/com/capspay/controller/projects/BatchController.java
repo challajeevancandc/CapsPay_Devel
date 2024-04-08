@@ -87,7 +87,9 @@ public class BatchController extends ErrorHandlingController {
 	@Autowired
 	PayrollInputDao payrollInputDao;
 	
-	
+	@Autowired
+	EmailService emailService;
+		
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, String batchStatus, String batchType, final Integer isClientUser, Integer userId) throws Exception {
@@ -326,14 +328,27 @@ public class BatchController extends ErrorHandlingController {
 			}
 			//file.delete();
 		} catch (Exception e) {
-			jsonVo.put("status", "Error");
-			jsonVo.put("msg", e.getMessage());
-			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
-			//file.delete();
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
+		jsonVo.put("status", "Error");
+		jsonVo.put("msg", e.getMessage());
+		timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+				, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+				, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
+		//file.delete();
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+		Date date = new Date();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = serverEnvironment;
+		}
+		
+		//logger.info("environmentName : " + environmentName);
+		String subject = "Errored: Batch File Upload to FMS - " + environmentName + "" + format.format(date);
+		emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject,
+				"Batch file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
+		throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+		}
 		return jsonVo;
 	}
 
