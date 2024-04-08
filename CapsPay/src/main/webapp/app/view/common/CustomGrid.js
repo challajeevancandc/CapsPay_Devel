@@ -279,11 +279,11 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						// me.lookupReference('savePaidGrossBtn').setDisabled(false);
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
 						var modifiedRecords = timecardview.getStore().getModifiedRecords();
-						var items = Ext.ComponentQuery.query('batch-timecard',timecardview)[0];
+						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
 						if (modifiedRecords.length > 0) {
 							// timecardview.lookupReference('savePaidGrossBtn').setDisabled(false);
 						}
-
+						itemsView.getController().onSavePaidGrossBtnClick();
 						// var timecardstore = timecardview.getStore();
 					}
 				}

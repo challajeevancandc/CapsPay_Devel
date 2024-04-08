@@ -4288,7 +4288,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 
 	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
 		var me = this;
-		Helper.showProgressWin("Update Paid Gross for TimeCards, please wait...", "Loading..");
 		var timecardHeader = [];
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
