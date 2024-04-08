@@ -4,7 +4,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
     extend : 'CapsPay.view.common.CustomForm',
     xtype : 'rules-vacationaccrual',
     title : 'Vacation Accrual',
-    requires : ['CapsPay.view.common.CustomForm','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController'],
+    requires : ['CapsPay.view.common.CustomForm','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
     controller : 'rules-vacationaccrual-viewctrl',
     viewModel : {
         type : 'rules-vacationaccrual-viewmodel'
@@ -25,10 +25,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         xtype : 'numberfield',
         name : 'waitPeriod',
         hideTrigger : true,
-        width: 150,
-        margin : '10 0 0 15',
+        labelWidth : 40,
+        width : 110,
+        margin : '0 0 0 10',
         fieldLabel : 'Wait Period',
         reference : 'waitPeriod',
+        flex : 1
     },{
         xtype : 'form',
         border : false,

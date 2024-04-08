@@ -129,19 +129,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		if(accrualModel!=undefined){
 			accrualModel.clientId = clientCmb.getValue();
 			accrualModel.waitPeriod = waitPeriod;
-			accrualModel.band1Duration = band1.band1Duration;
-			accrualModel.band1AccrualHours = band1.band1AccrualHours;
-			accrualModel.band1MaxAccrualHours = band1.band1MaxAccrualHours;
-			accrualModel.band2Duration = band2.band2Duration;
-			accrualModel.band2AccrualHours = band2.band2AccrualHours;
-			accrualModel.band2MaxAccrualHours = band2.band2MaxAccrualHours;
-			accrualModel.band3Duration = band3.band3Duration;
-			accrualModel.band3AccrualHours = band3.band3AccrualHours;
-			accrualModel.band3MaxAccrualHours = band3.band3MaxAccrualHours;
-			accrualModel.band4Duration = band4.band4Duration;
-			accrualModel.band4AccrualHours = band4.band4AccrualHours;
-			accrualModel.band4MaxAccrualHours = band4.band4MaxAccrualHours;
-			accrualModel.vacationAccrualId = band1.vacationAccrualId;
+			accrualModel.band1Duration = parseInt(band1.band1Duration);
+			accrualModel.band1AccrualHours = parseInt(band1.band1AccrualHours);
+			accrualModel.band1MaxAccrualHours = parseInt(band1.band1MaxAccrualHours);
+			accrualModel.band2Duration = parseInt(band2.band2Duration);
+			accrualModel.band2AccrualHours = parseInt(band2.band2AccrualHours);
+			accrualModel.band2MaxAccrualHours = parseInt(band2.band2MaxAccrualHours);
+			accrualModel.band3Duration = parseInt(band3.band3Duration);
+			accrualModel.band3AccrualHours = parseInt(band3.band3AccrualHours);
+			accrualModel.band3MaxAccrualHours = parseInt(band3.band3MaxAccrualHours);
+			accrualModel.band4Duration = parseInt(band4.band4Duration);
+			accrualModel.band4AccrualHours = parseInt(band4.band4AccrualHours);
+			accrualModel.band4MaxAccrualHours = parseInt(band4.band4MaxAccrualHours);
+			accrualModel.vacationAccrualId = parseInt(band1.vacationAccrualId);
 		}
 	},
 	onRefreshBtnClick : function() {
