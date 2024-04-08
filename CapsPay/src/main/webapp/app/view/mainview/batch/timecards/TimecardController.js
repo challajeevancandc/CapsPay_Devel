@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isTimecardReview : 0,
 	isEtcBatch : 0,
 	isDirectlyUploadToCaps : true,
+	isWhiteListedForVerification : 0,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -95,6 +96,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.isTimecardReview = record[0].isTimecardReview;
 			me.isEnabledForAutomation = record[0].isEnabledForAutomation;
 			me.isEtcBatch = record[0].isEtcBatch;
+			me.isWhiteListedForVerification = record[0].isWhiteListedForVerification;
 			var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
@@ -1449,10 +1451,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('timecardForm').reset();
 						me.selectedRecordId = [];
 						me.getTimecardList();
-						var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
-						var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
+						if(payrollSource != 10 && record.batchStatus == "Submitted" && record.isEnabledForAutomation == 1 && me.isWhiteListedForVerification == 1 && me.isEtcBatch == 0){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
 							if( me.isDirectlyUploadToCaps){
@@ -2684,10 +2684,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnTcReviewBatch').hide();
 					}
 					var batchStatus = timecardDetail.batchStatus;
-					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
-					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification == null ? 0 : projectDetails.isWhiteListedForVerification;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1 &&  me.isEtcBatch == 0){
+					if(payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && me.isWhiteListedForVerification == 1 &&  me.isEtcBatch == 0){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
