@@ -22,7 +22,7 @@ public class BatchGrossDefaults {
     private Integer batchGrossDefaultId;
 
     @Column(name = "Batch_Id")
-    private Integer batchId;
+    private Long batchId;
 
     @Column(name = "Work_Start_Date")
     private Date batchWorkStartDate;
@@ -36,10 +36,10 @@ public class BatchGrossDefaults {
     @Column(name = "Payment_Type_Id")
     private Integer paymentTypeId;
 
-    @Column(name = "Gross_Units")
+    @Column(name = "Units")
     private BigDecimal grossUnits;
 
-    @Column(name = "Gross_Amount")
+    @Column(name = "Amount")
     private BigDecimal grossAmount;
 
     @Column(name = "Is_Deleted")
@@ -48,9 +48,4 @@ public class BatchGrossDefaults {
     @Column(name = "Updated_By")
     private Integer updateUser;
 
-    @Column(name = "Valid_From")
-    private Date validFrom;
-
-    @Column(name = "Valid_To")
-    private Integer validTo;
 }

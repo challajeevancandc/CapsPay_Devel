@@ -393,4 +393,10 @@ public class BatchController extends ErrorHandlingController {
 
 	}
 
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	void saveOrUpdateBatchDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
+	}
+
 }

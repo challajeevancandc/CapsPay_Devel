@@ -524,9 +524,8 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public BatchGrossDefaults saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults) {
+	public void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults) {
 		batchGrossDefaults =  entityManager.merge(batchGrossDefaults);
 		entityManager.flush();
-		return batchGrossDefaults;
 	}
 }

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-batches-viewmodel',
-	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.ProjectLocationCombo'],
+	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.BatchGrossDefaults','CapsPay.model.project.ProjectLocationCombo'],
 	stores : {
 		batchesList : {
 			model : 'CapsPay.model.project.Batches',
@@ -231,7 +231,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			]
 		},
 		gridrecordlist : {
-			model : 'CapsPay.model.timecard.HourTimecardGross',
+			model : 'CapsPay.model.project.BatchGrossDefaults',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -243,18 +243,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 		workLocationList : {
-			fields : ['workLocation', 'workLocationDesc'],
+			fields : ['projectLocationId', 'workLocationDesc'],
 			data : [{
-				"workLocation" : "On Location",
+				"projectLocationId" : 4,
 				"workLocationDesc" : "Kondapur"
 			}, {
-				"workLocation" : "On Set",
+				"projectLocationId" : 3,
 				"workLocationDesc" : "Gachhibowli"
 			}, {
-				"workLocation" : "On Stage",
+				"projectLocationId" : 2,
 				"workLocationDesc" : "Madhapur"
 			}, {
-				"workLocation" : "On Location/On Set",
+				"projectLocationId" : 1,
 				"workLocationDesc" : "HitechCity"
 			}]
 		},

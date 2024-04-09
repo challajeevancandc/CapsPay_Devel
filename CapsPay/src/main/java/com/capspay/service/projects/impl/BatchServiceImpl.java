@@ -798,4 +798,37 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		return batchGrossDefaultDetailDto;
 	}
+
+	@Override
+	public void saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		for(int i=0;i<batchGrossDefaultsDto.size();i++){
+			if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getBatchGrossDefaultId()) !=0){
+				batchGrossDefaults = getEntityById(BatchGrossDefaults.class, batchGrossDefaultsDto.get(i).getBatchGrossDefaultId());
+				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
+				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
+				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
+				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
+				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
+				batchGrossDefaults.setIsDeleted(0);
+				batchGrossDefaults.setUpdateUser(007);
+
+			}else{
+				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
+				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
+				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
+				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
+				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
+				batchGrossDefaults.setIsDeleted(0);
+				batchGrossDefaults.setUpdateUser(007);
+			}
+			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+		}
+
+	}
+
 }

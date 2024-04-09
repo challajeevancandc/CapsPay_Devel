@@ -7,13 +7,22 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
         name : 'batchId',
         type : 'int',
     },{
+        name : 'startDate',
+        type : 'string',
+    },{
+        name : 'endDate',
+        type : 'string',
+    },{
         name : 'workStartDate',
-        type : 'date',
+        type : 'string',
     },{
         name : 'workEndDate',
-        type : 'date',
+        type : 'string',
     },{
-        name : 'workLocationId',
+        name : 'projectLocationId',
+        type : 'int',
+    },{
+        name : 'paymentTypeId',
         type : 'int',
     },{
         name : 'payUnits1',

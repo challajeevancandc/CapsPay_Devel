@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         align : 'stretch',
         pack : 'start'
     },
-    width: 1100,
+    width: 1150,
     height: 500,
     layout: 'border',
     modal: true,
@@ -102,12 +102,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'button',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
-
             },{
                 text: 'Remove Pay Type',
                 xtype: 'button',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
+            },{
+                text: 'Add row',
+                xtype: 'button',
+                reference: 'addRow',
+                handler: 'onAddRow'
             }]
         }]
     }, {
@@ -161,7 +165,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 listConfig : {
                     minWidth : 300
                 },
-                valueField : 'workLocation',
+                valueField : 'projectLocationId',
                 displayField : 'workLocationDesc',
                 queryMode : 'local'
             },
@@ -201,7 +205,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField1',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -216,7 +220,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 },{
                     xtype : 'displayfield',
                     margin: '0 0 0 12',
-                    align: 'center',
+                    align: 'left',
                     width : 100,
                     submitValue : false,
                     reference : 'payTypeDescription1',
@@ -264,7 +268,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField2',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -326,7 +330,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeTxtField3',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -388,7 +392,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField4',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -450,7 +454,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField5',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -512,7 +516,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField6',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -574,7 +578,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField7',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -636,7 +640,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField8',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -698,7 +702,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField9',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -760,7 +764,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeIdTxtField',
+                        reference : 'payTypeIdTxtField10',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -791,9 +795,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 }]
             }]
         }],
-       bind: {
-            store: '{batchGrossDefaults}'
-       }
+        store:{
+            fields: ['workStartDate', 'workEndDate', 'workLocation', 'payUnits1', 'payUnits2', 'payUnits3', 'payUnits4', 'payUnits5', 'payUnits6', 'payUnits7', 'payUnits8', 'payUnits9', 'payUnits10', 'payTypeDescription1', 'payTypeDescription2', 'payTypeDescription3', 'payTypeDescription4', 'payTypeDescription5', 'payTypeDescription6', 'payTypeDescription7', 'payTypeDescription8', 'payTypeDescription9', 'payTypeDescription10', 'amt1', 'amt2', 'amt3', 'amt4', 'amt5', 'amt6', 'amt7', 'amt8', 'amt9', 'amt10']
+        }
     }],
     listeners: {
         afterrender: 'onBatchDefaultsAfterRender',
