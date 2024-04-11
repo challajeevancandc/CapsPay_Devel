@@ -16,8 +16,11 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
         name: 'band1AccrualHours',
         type: 'int'
     },{
-        name: 'band1MaxAccrualHours',
+       name: 'band1MaxAccrualHours',
         type: 'int'
+    }, {
+        name: 'band1AccrualRate',
+        type: 'float'
     },{
         name: 'band2Duration',
         type: 'int'
@@ -28,6 +31,9 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
         name: 'band2MaxAccrualHours',
         type: 'int'
     },{
+        name: 'band2AccrualRate',
+        type: 'float'
+    }, {
         name: 'band3Duration',
         type: 'int'
     },{
@@ -37,6 +43,9 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
         name: 'band3MaxAccrualHours',
         type: 'int'
     },{
+        name: 'band3AccrualRate',
+        type: 'float'
+    }, {
         name: 'band4Duration',
         type: 'int'
     },{
@@ -46,6 +55,12 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
         name: 'band4MaxAccrualHours',
         type: 'int'
     },{
+       name: 'band4AccrualRate',
+        type: 'float'
+    }, {
+        name: 'isActive',
+        type: 'int'
+        }, {
         name: 'isDeleted',
         type: 'int'
     },{
@@ -54,6 +69,18 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
     },{
         name: 'updateCount',
         type: 'int'
-    }
+    },{
+        name: 'baseHourPerYear',
+        type: 'int'
+    }, {
+        name : 'updateDatetime',
+        type : 'date',
+        convert : function(v, record) {
+            return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+        }
+    },{
+            name : 'updateUser',
+            type : 'string'
+        }
     ]
 });

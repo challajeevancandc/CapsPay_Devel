@@ -20,10 +20,18 @@
 			   acc.Band4_Duration as band4Duration,
 			   acc.Band4_Accrual_Hours as band4AccrualHours,
 			   acc.Band4_Max_Accrual_Hours as band4MaxAccrualHours,
-			   acc.Updated_By as updatedBy,
-			   acc.Update_Count as updateCount,
-			   acc.is_deleted as isDeleted
-		from CapsPay.Vacation_Accrual acc where acc.client_id = #{clientId} and acc.is_deleted = 0
+			   acc.is_deleted as isDeleted,
+			   acc.Band1_Accrual_Rate as band1AccrualRate,
+			   acc.Band2_Accrual_Rate as band2AccrualRate,
+			   acc.Band3_Accrual_Rate as band3AccrualRate,
+			   acc.Band4_Accrual_Rate as band4AccrualRate,
+			   acc.is_Active as isActive,
+			  -- acc.Valid_to as updateDatetime,
+			   t2.User_Id  AS updateUser,
+			   acc.Update_Count as updateCount
+		from CapsPay.Vacation_Accrual acc  WITH ( NOLOCK )
+         LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON acc.updated_by = t2.security_user_id
+		where acc.client_id =12937 and acc.is_deleted = 0;
 	</select>
 
 </mapper>
