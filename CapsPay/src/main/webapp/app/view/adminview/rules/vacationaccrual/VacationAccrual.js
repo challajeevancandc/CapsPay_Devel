@@ -56,13 +56,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 fieldLabel : 'Base Hour Per Year',
                 flex : 1,
                 defaultValue : 2080,
-                readOnly : true,
+                disabled : true,
                 name: 'baseHourPerYear',
                 reference: 'baseHourPerYear'
             },{
                 xtype : 'checkbox',
-                labelWidth : 40,
-                width : 110,
+                labelWidth : 60,
+                maxWidth : 110,
+                width : '15%',
+                margin : '0 0 0 0',
                 labelAlign : 'right',
                 fieldLabel : 'Active',
                 checked : true,
@@ -76,6 +78,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
        {
         xtype : 'form',
         border : false,
+        style : 'padding-top : 30px;',
         layout : {
             type : 'vbox',
             align : 'stretch'
@@ -83,7 +86,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         items : [{
             xtype : 'form',
             border : false,
-            width : 500,
+            width : 700,
             layout : 'hbox',
             margin : '0 0 0 50',
             reference : 'vacationAccuralForm',
@@ -144,11 +147,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     hidden : true,
                     name : 'vacationAccrualId'
                 },{
-                    width : 75,
+                    width : 76,
                     xtype : 'numberfield',
                     hideTrigger : true,
                     name : 'band1Duration',
-                    margin : '0 0 0 22',
+                    margin : '0 0 0 19',
                 },  {
                     margin : '0 0 0 10',
                     width : 75,
@@ -175,7 +178,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     name : 'band1AccrualRate',
                     hideTrigger : true,
                     referene : 'band1AccrualRate',
-                    readOnly : true
+                   readOnly : true
                 } ]
             },
             {
@@ -211,7 +214,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         change: 'onBand2AccrualHoursChange'
                     }
                 }, {
-                    margin : '0 0 0 10',
+                    margin : '0 0 0 9',
                     width : 75,
                     xtype : 'numberfield',
                     name : 'band2MaxAccrualHours',
