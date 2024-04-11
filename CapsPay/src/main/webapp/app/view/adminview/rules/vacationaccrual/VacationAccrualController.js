@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
 							me.lookupReference('waitPeriod').setValue(record.waitPeriod);
 							me.lookupReference('updateUser').setValue(record.updateUser);
-							//me.lookupReference('updateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
+							me.lookupReference('updateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
 							Ext.apply(accrualModel1.data, record);
 							me.lookupReference('Band1Form').loadRecord(accrualModel1);
 							me.lookupReference('Band2Form').loadRecord(accrualModel1);

@@ -350,6 +350,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     margin : '0 0 0 47',
                     flex : 1,
                     reference : 'updateUser'
+                }, {
+                    xtype : 'displayfield',
+                    fieldLabel : '@',
+                    labelWidth : 20,
+                    name : 'updateDatetime',
+                    margin : '0 0 0 20',
+                    flex : 1,
+                    reference : 'updateDatetime'
                 }]
             }]
         }]
