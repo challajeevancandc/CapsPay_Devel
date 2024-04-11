@@ -475,7 +475,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 				
 		if(errorMsg.length()>0) {
-			commonDao.saveAPILog(methodName, "BatchRF", "before throwing ex"+errorMsg.length(), null);
+			commonDao.saveAPILog(methodName, "BatchRF", "Error message length "+errorMsg.length()+" throwing for batchId : "+batchFileUploadDto.getBatchId(), null);
 			throw new Exception(errorMsg);
 		}
 	}
@@ -658,7 +658,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						commonDao.saveAPILog(methodName, "BatchRF","Response result for batch "+batchId+" is : "+responseDetails.getResult(), null);
 					}		
 				}else {
-					commonDao.saveAPILog(methodName,"BatchRF","Response "+response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase(), null);
+					commonDao.saveAPILog(methodName,"BatchRF","Response for BatchId : | "+batchId+" | "+response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase(), null);
 					throw new ConnectionFailureException(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 				}
 				/*
@@ -679,14 +679,14 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				commonDao.saveAPILog(methodName,"BatchRF","Exception thrown for batch "+batchId+ " after retry count - "+retryCount, null);				
 				commonDao.saveAPILog(methodName,"BatchRF","Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "
-						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ " | "+batchId, null);
 				throw e;
 			}	
 			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser, payrollInputId);
 			
 		}catch (Exception ex) {
 			commonDao.saveAPILog(methodName,"BatchRF","Exception in Class : " + ex.getStackTrace()[1].getClassName() + " and Method : "
-					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage(), null);
+					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage() + " | "+batchId, null);
 			throw ex;
 		}
 		
