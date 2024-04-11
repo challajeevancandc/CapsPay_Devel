@@ -20,6 +20,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
 		me.setformData(accrualModel);
 		accrualModel.isDeleted=0;
+		if(accrualModel.band1AccrualHours>accrualModel.band1MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		if(accrualModel.band2AccrualHours>accrualModel.band2MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		if(accrualModel.band3AccrualHours>accrualModel.band3MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		if(accrualModel.band4AccrualHours>accrualModel.band4MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
 		 me.submitFormDetails(accrualModel);
 		Helper.showProgressWin('Updating, please wait...', 'Updating...');
 	},
@@ -162,22 +178,68 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	},
 	onBand1AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
+		const maxAccHours=me.lookupReference('Band1Form').getValues().band1MaxAccrualHours;
+		if(newValue>maxAccHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
 		newValue=newValue/2080;
 		me.lookupReference('Band1Form').down('numberfield[name=band1AccrualRate]').setValue(newValue.toFixed(2));
 	},
 	onBand2AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
+		const maxAccHours=me.lookupReference('Band2Form').getValues().band2MaxAccrualHours;
+		if(newValue>maxAccHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
 		newValue=newValue/2080;
 		me.lookupReference('Band2Form').down('numberfield[name=band2AccrualRate]').setValue(newValue.toFixed(2));
 	},
 	onBand3AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
+		const maxAccHours=me.lookupReference('Band3Form').getValues().band3MaxAccrualHours;
+		if(newValue>maxAccHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
 		newValue=newValue/2080;
 		me.lookupReference('Band3Form').down('numberfield[name=band3AccrualRate]').setValue(newValue.toFixed(2));
 	},
 	onBand4AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
+		const maxAccHours=me.lookupReference('Band4Form').getValues().band4MaxAccrualHours;
+		if(newValue>maxAccHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
 		newValue=newValue/2080;
 		me.lookupReference('Band4Form').down('numberfield[name=band4AccrualRate]').setValue(newValue.toFixed(2));
-	}
+	},
+	onBand1MaxAccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const accrualHours=me.lookupReference('Band1Form').getValues().band1AccrualHours;
+		if(accrualHours>newValue){
+			Helper.showMessage('Error', 'Max Accrual Hours can not less than accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
+	},
+	onBand2MaxAccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const accrualHours=me.lookupReference('Band2Form').getValues().band2AccrualHours;
+		if(accrualHours>newValue){
+			Helper.showMessage('Error', 'Max Accrual Hours can not less than accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
+	},
+
+	onBand3MaxAccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const accrualHours=me.lookupReference('Band3Form').getValues().band3AccrualHours;
+		if(accrualHours>newValue){
+			Helper.showMessage('Error', 'Max Accrual Hours can not less than accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
+	},
+
+	onBand4MaxAccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const accrualHours=me.lookupReference('Band4Form').getValues().band4AccrualHours;
+		if(accrualHours>newValue){
+			Helper.showMessage('Error', 'Max Accrual Hours can not less than accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+		}
+	},
 });
