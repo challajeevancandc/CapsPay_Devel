@@ -31,7 +31,7 @@
 			   acc.Update_Count as updateCount
 		from CapsPay.Vacation_Accrual acc  WITH ( NOLOCK )
          LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON acc.updated_by = t2.security_user_id
-		where acc.client_id =12937 and acc.is_deleted = 0;
+		where acc.client_id =#{clientId} and acc.is_deleted = 0;
 	</select>
 
 </mapper>

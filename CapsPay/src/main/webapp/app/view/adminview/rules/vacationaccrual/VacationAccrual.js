@@ -164,7 +164,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype : 'numberfield',
                     name : 'band1MaxAccrualHours',
                     hideTrigger : true,
-                    referene : 'band1MaxAccrualHours'
+                    referene : 'band1MaxAccrualHours',
+                    listeners : {
+                        change : 'onBand1MaxAccrualHoursChange'
+                    }
                 },{
                     margin : '0 0 0 10',
                     width : 75,
@@ -213,7 +216,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype : 'numberfield',
                     name : 'band2MaxAccrualHours',
                     referene : 'band2MaxAccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners : {
+                        change : 'onBand2MaxAccrualHoursChange'
+                    }
                 },
                     {
                         margin : '0 0 0 10',
@@ -263,7 +269,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype : 'numberfield',
                     name : 'band3MaxAccrualHours',
                     referene : 'band3MaxAccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners: {
+                        change: 'onBand3MaxAccrualHoursChange'
+                    }
                 },
                     {
                         margin : '0 0 0 10',
@@ -312,7 +321,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype : 'numberfield',
                     name : 'band4MaxAccrualHours',
                     referene : 'band4MaxAccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners: {
+                        change: 'onBand4MaxAccrualHoursChange'
+                    }
                 },
                     {
                         margin : '0 0 0 10',
