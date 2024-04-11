@@ -346,7 +346,7 @@ AS
                  taxType.sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(billing.tax_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
-                 '%' AS rate_type,
+                 COALESCE(billing.calc_by, '%') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
       FROM       #bea2keys
@@ -361,7 +361,8 @@ AS
         isnull(taxType.description, ''),
         billing.work_state,
         billing.tax_rate,
-		Invoice_group_id
+        COALESCE(billing.calc_by, '%'),
+		    Invoice_group_id
 
       -- -------------------------------------
       --  W/C
