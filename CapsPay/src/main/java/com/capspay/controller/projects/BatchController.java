@@ -369,7 +369,7 @@ public class BatchController extends ErrorHandlingController {
 		//logger.info("environmentName : " + environmentName);
 		String subject = "Errored: Batch File Upload to FMS - " + environmentName + "" + format.format(date);
 		emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject,
-				"Batch file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
+				"Batch ("+fileDataVO.getBatchId()+") file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
 		throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 		}
 		return jsonVo;

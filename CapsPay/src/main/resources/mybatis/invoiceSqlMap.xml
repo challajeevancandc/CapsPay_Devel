@@ -472,8 +472,9 @@
 					   IIF(pcl.Client_Name IS NULL, '', ' - '),
 					   COALESCE(pcl.Am_Customer_Num, '')
 			   )) AS parentClientName
-	FROM CapsPay.Pa_Batch pb JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
-	LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
+	FROM CapsPay.Pa_Batch pb WITH (NOLOCK)  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0 
+	JOIN CapsPay.Cl_Client cl WITH (NOLOCK)  ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
+	LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK)  ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
 	WHERE pb.Batch_Id= #{batch}
 	</select>
 	<select id="getInvoicePacketUploadDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
