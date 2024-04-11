@@ -22,16 +22,58 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         fieldSeparator : ''
     },
     items : [{
-        xtype : 'numberfield',
-        name : 'waitPeriod',
-        hideTrigger : true,
-        labelWidth : 40,
-        width : 110,
-        margin : '0 0 0 10',
-        fieldLabel : 'Wait Period',
-        reference : 'waitPeriod',
-        flex : 1
-    },{
+        columnWidth : 1.76,
+        xtype : 'container',
+        margin : '0 0 0 50',
+        maxWidth : 530,
+        layout : {
+            type : 'vbox',
+            align : 'stretch',
+            pack : 'start'
+        },
+        items : [{
+            xtype : 'fieldcontainer',
+            layout : {
+                type : 'column',
+                pack : 'start'
+            },
+            items : [{
+                xtype : 'numberfield',
+                name : 'waitPeriod',
+                hideTrigger : true,
+                margin : '0 0 0 10',
+                width : 127,
+                labelWidth : 70,
+                fieldLabel : 'Wait Period',
+                reference : 'waitPeriod',
+                flex : 1
+            },{
+                xtype : 'numberfield',
+                hideTrigger : true,
+                margin : '0 0 0 10',
+                width : 190,
+                labelWidth : 120,
+                fieldLabel : 'Base Hour Per Year',
+                flex : 1,
+                defaultValue : 2080,
+                readOnly : true,
+                name: 'baseHourPerYear',
+                reference: 'baseHourPerYear'
+            },{
+                xtype : 'checkbox',
+                labelWidth : 40,
+                width : 110,
+                labelAlign : 'right',
+                fieldLabel : 'Active',
+                checked : true,
+                name : 'isActive',
+                inputValue : 1,
+                uncheckedValue : 0,
+                reference : 'isActive'
+            }]
+        }]
+    },
+       {
         xtype : 'form',
         border : false,
         layout : {
@@ -43,7 +85,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             border : false,
             width : 500,
             layout : 'hbox',
-            margin : '0 0 0 55',
+            margin : '0 0 0 50',
             reference : 'vacationAccuralForm',
             defaults : {
                 labelSeparator : ''
@@ -53,38 +95,50 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 pack : 'start'
             },
             items : [{
-                margin : '0 0 0 10',
+                margin : '0 0 0 136',
                 width : 75,
+                labelWidth : 100,
                 xtype : 'label',
-                html : 'Duration',
+                html : 'Duration in days',
                 flex : 1
             }, {
                 margin : '0 0 0 10',
                 width : 75,
+                labelWidth: 100,
                 xtype : 'label',
                 html : 'Accrual Hours',
                 flex : 1
             }, {
                 margin : '0 0 0 10',
                 width : 75,
+                labelWidth: 100,
                 xtype : 'label',
                 html : 'Max Accural Hours',
                 flex : 1
-            }]
+            },
+                {
+                    margin : '0 0 0 10',
+                    width : 75,
+                    labelWidth: 100,
+                    xtype : 'label',
+                    html : 'Accrual Rate',
+                    flex : 1
+                }]
         },
             {
                 xtype : 'form',
                 border : false,
                 layout : 'hbox',
-                margin: '0 0 0 10',
+                margin: '0 0 0 50',
                 reference : 'Band1Form',
                 defaults : {
                     labelSeparator : ''
                 },
                 items : [{
                     xtype : 'displayfield',
-                    fieldLabel : 'Band 1',
-                    labelWidth : 40,
+                    fieldLabel : 'Band 1 (91-365)',
+                    labelWidth : 100,
+                    margin: '0 0 0 10'
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
@@ -94,12 +148,16 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype : 'numberfield',
                     hideTrigger : true,
                     name : 'band1Duration',
+                    margin : '0 0 0 22',
                 },  {
                     margin : '0 0 0 10',
-                    width : 76,
+                    width : 75,
                     xtype : 'numberfield',
                     hideTrigger : true,
-                    name : 'band1AccrualHours'
+                    name : 'band1AccrualHours',
+                    listeners : {
+                        change : 'onBand1AccrualHoursChange'
+                    }
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
@@ -107,22 +165,30 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     name : 'band1MaxAccrualHours',
                     hideTrigger : true,
                     referene : 'band1MaxAccrualHours'
+                },{
+                    margin : '0 0 0 10',
+                    width : 75,
+                    xtype : 'numberfield',
+                    name : 'band1AccrualRate',
+                    hideTrigger : true,
+                    referene : 'band1AccrualRate',
+                    readOnly : true
                 } ]
             },
             {
                 xtype : 'form',
                 border : false,
                 layout : 'hbox',
-                margin: '0 0 0 10',
+                margin: '0 0 0 50',
                 reference : 'Band2Form',
                 defaults : {
                     labelSeparator : ''
                 },
                 items : [{
                     xtype : 'displayfield',
-                    fieldLabel : 'Band 2',
-                    labelWidth : 40,
-
+                    fieldLabel : 'Band 2 (366-1825)',
+                    labelWidth : 120,
+                    margin: '0 0 0 10'
                 },  {
                     xtype : 'customnumberfield',
                     hidden : true,
@@ -137,7 +203,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     width : 76,
                     xtype : 'numberfield',
                     name : 'band2AccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners: {
+                        change: 'onBand2AccrualHoursChange'
+                    }
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
@@ -145,22 +214,31 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     name : 'band2MaxAccrualHours',
                     referene : 'band2MaxAccrualHours',
                     hideTrigger : true
-                }]
+                },
+                    {
+                        margin : '0 0 0 10',
+                        width : 75,
+                        xtype : 'numberfield',
+                        name : 'band2AccrualRate',
+                        hideTrigger : true,
+                        referene : 'band2AccrualRate',
+                        readOnly : true
+                    } ]
             },
             {
                 xtype : 'form',
                 border : false,
                 layout : 'hbox',
-                margin: '0 0 0 10',
+                margin: '0 0 0 50',
                 reference : 'Band3Form',
                 defaults : {
                     labelSeparator : ''
                 },
                 items : [{
                     xtype : 'displayfield',
-                    fieldLabel : 'Band 3',
-                    labelWidth : 40,
-
+                    fieldLabel : 'Band 3 (1826-3650)',
+                    labelWidth : 120,
+                    margin : '0 0 0 10'
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
@@ -175,7 +253,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     width : 76,
                     xtype : 'numberfield',
                     name : 'band3AccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners: {
+                        change: 'onBand3AccrualHoursChange'
+                    }
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
@@ -183,21 +264,30 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     name : 'band3MaxAccrualHours',
                     referene : 'band3MaxAccrualHours',
                     hideTrigger : true
-                }]
+                },
+                    {
+                        margin : '0 0 0 10',
+                        width : 75,
+                        xtype : 'numberfield',
+                        name : 'band3AccrualRate',
+                        hideTrigger : true,
+                        referene : 'band3AccrualRate',
+                        readOnly : true
+                    } ]
             },{
                 xtype : 'form',
                 border : false,
                 layout : 'hbox',
-                margin: '0 0 0 10',
+                margin: '0 0 0 50',
                 reference : 'Band4Form',
                 defaults : {
                     labelSeparator : ''
                 },
                 items : [{
                     xtype : 'displayfield',
-                    fieldLabel : 'Band 4',
-                    labelWidth : 40,
-
+                    fieldLabel : 'Band 4 (3650-0)',
+                    labelWidth : 120,
+                    margin : '0 0 0 10'
                 }, {
                     xtype : 'customnumberfield',
                     hidden : true,
@@ -212,7 +302,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     width : 76,
                     xtype : 'numberfield',
                     name : 'band4AccrualHours',
-                    hideTrigger : true
+                    hideTrigger : true,
+                    listeners: {
+                        change: 'onBand4AccrualHoursChange'
+                    }
                 }, {
                     margin : '0 0 0 10',
                     width : 75,
@@ -220,8 +313,44 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     name : 'band4MaxAccrualHours',
                     referene : 'band4MaxAccrualHours',
                     hideTrigger : true
-                }]
+                },
+                    {
+                        margin : '0 0 0 10',
+                        width : 75,
+                        xtype : 'numberfield',
+                        name : 'band4AccrualRate',
+                        hideTrigger : true,
+                        referene : 'band4AccrualRate',
+                        readOnly : true
+                    } ]
             }
         ]
-    }]
+    },
+        {
+            columnWidth : 1.76,
+            xtype : 'container',
+            margin : '5 0 0 10',
+            maxWidth : 530,
+            layout : {
+                type : 'vbox',
+                align : 'stretch',
+                pack : 'start'
+            },
+            items : [{
+                xtype : 'fieldcontainer',
+                layout : {
+                    type : 'column',
+                    pack : 'start'
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'Last updated By',
+                    labelWidth : 140,
+                    name : 'updateUser',
+                    margin : '0 0 0 47',
+                    flex : 1,
+                    reference : 'updateUser'
+                }]
+            }]
+        }]
 });

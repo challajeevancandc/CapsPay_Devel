@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		if (deleteBtn) {
 			deleteBtn.setDisabled(false);
 		}
+		me.lookupReference('baseHourPerYear').setValue(2080);
 		me.fetchVacationAccrual(clientCmb.getValue());
 	},
 	onSaveBtnClick : function() {
@@ -68,18 +69,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						if (record!= undefined) {
 							const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
 							me.lookupReference('waitPeriod').setValue(record.waitPeriod);
+							me.lookupReference('updateUser').setValue(record.updateUser);
+							//me.lookupReference('updateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
 							Ext.apply(accrualModel1.data, record);
 							me.lookupReference('Band1Form').loadRecord(accrualModel1);
 							me.lookupReference('Band2Form').loadRecord(accrualModel1);
 							me.lookupReference('Band3Form').loadRecord(accrualModel1);
 							me.lookupReference('Band4Form').loadRecord(accrualModel1);
 							if (record != undefined) {
-								Ext.Msg.show({
-									title : 'Info',
-									msg : 'Data loaded successfully.',
-									buttons : Ext.Msg.OK,
-									icon : Ext.Msg.INFO,
-								});
+								Ext.MessageBox.hide();
 							}
 						}
 					}else {
@@ -89,12 +87,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							me.lookupReference('Band2Form').loadRecord(accrualModel);
 							me.lookupReference('Band3Form').loadRecord(accrualModel);
 							me.lookupReference('Band4Form').loadRecord(accrualModel);
-						Ext.Msg.show({
-							title : 'Info',
-							msg : 'No data found.',
-							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.INFO,
-						});
+						Ext.MessageBox.hide();
 					}
 
 				} catch (ex) {
@@ -122,6 +115,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		const waitPeriod= me.lookupReference('waitPeriod').getValue();
+		const isActive=me.lookupReference('isActive').getValue();
 		const band1 = me.lookupReference('Band1Form').getValues();
 		const band2 = me.lookupReference('Band2Form').getValues();
 		const band3 = me.lookupReference('Band3Form').getValues();
@@ -142,6 +136,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			accrualModel.band4AccrualHours = parseInt(band4.band4AccrualHours);
 			accrualModel.band4MaxAccrualHours = parseInt(band4.band4MaxAccrualHours);
 			accrualModel.vacationAccrualId = parseInt(band1.vacationAccrualId);
+			accrualModel.band1AccrualRate = parseFloat(band1.band1AccrualRate);
+			accrualModel.band2AccrualRate = parseFloat(band2.band2AccrualRate);
+			accrualModel.band3AccrualRate = parseFloat(band3.band3AccrualRate);
+			accrualModel.band4AccrualRate = parseFloat(band4.band4AccrualRate);
+			accrualModel.isActive = isActive?1:0;
+			if(band1.vacationAccrualId){
+				accrualModel.updatedBy=Helper.getLoginUserId();
+			}
 		}
 	},
 	onRefreshBtnClick : function() {
@@ -157,5 +159,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('Band2Form').loadRecord(accrualModel);
 		me.lookupReference('Band3Form').loadRecord(accrualModel);
 		me.lookupReference('Band4Form').loadRecord(accrualModel);
+	},
+	onBand1AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		newValue=newValue/2080;
+		me.lookupReference('Band1Form').down('numberfield[name=band1AccrualRate]').setValue(newValue.toFixed(2));
+	},
+	onBand2AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		newValue=newValue/2080;
+		me.lookupReference('Band2Form').down('numberfield[name=band2AccrualRate]').setValue(newValue.toFixed(2));
+	},
+	onBand3AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		newValue=newValue/2080;
+		me.lookupReference('Band3Form').down('numberfield[name=band3AccrualRate]').setValue(newValue.toFixed(2));
+	},
+	onBand4AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		newValue=newValue/2080;
+		me.lookupReference('Band4Form').down('numberfield[name=band4AccrualRate]').setValue(newValue.toFixed(2));
 	}
 });

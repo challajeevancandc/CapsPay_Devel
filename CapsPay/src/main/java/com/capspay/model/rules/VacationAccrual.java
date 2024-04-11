@@ -67,4 +67,26 @@ public class VacationAccrual implements Serializable {
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+
+	@Column(name = "Is_Active")
+	private Integer isActive;
+
+	@Column(name = "Band1_Accrual_Rate")
+	private Double band1AccrualRate;
+
+	@Column(name = "Band2_Accrual_Rate")
+	private Double band2AccrualRate;
+
+	@Column(name = "Band3_Accrual_Rate")
+	private Double band3AccrualRate;
+
+	@Column(name = "Band4_Accrual_Rate")
+	private Double band4AccrualRate;
+
+//	@Column(name = "Valid_To")
+//	@Transient
+//	private Date updateDatetime;
+
+    @Transient
+	private String updateUser;
 }
