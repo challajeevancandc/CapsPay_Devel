@@ -1012,7 +1012,7 @@ BEGIN
                          ELSE
                            (amount / billed_on)
                        END
-                   END) AS actual_rate
+                   END) AS actual_rate,
                    is_single_pct_rate,
                    rate_type,
                    rate_count,
