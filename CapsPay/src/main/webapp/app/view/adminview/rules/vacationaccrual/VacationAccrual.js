@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 labelWidth : 60,
                 maxWidth : 110,
                 width : '15%',
-                margin : '0 0 0 0',
+                margin : '0 0 25 0',
                 labelAlign : 'right',
                 fieldLabel : 'Active',
                 checked : true,
@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
        {
         xtype : 'form',
         border : false,
-        style : 'padding-top : 30px;',
+        style : 'padding-top : 5px;',
         layout : {
             type : 'vbox',
             align : 'stretch'

@@ -20,19 +20,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
 		me.setformData(accrualModel);
 		accrualModel.isDeleted=0;
-		if(accrualModel.band1AccrualHours>accrualModel.band1MaxAccrualHours){
+		if((accrualModel.band1AccrualHours!=0 && accrualModel.band1MaxAccrualHours) && accrualModel.band1AccrualHours>accrualModel.band1MaxAccrualHours){
 			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
 		}
-		if(accrualModel.band2AccrualHours>accrualModel.band2MaxAccrualHours){
+		if((accrualModel.band2AccrualHours!=0 && accrualModel.band2MaxAccrualHours) && accrualModel.band2AccrualHours>accrualModel.band2MaxAccrualHours){
 			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
 		}
-		if(accrualModel.band3AccrualHours>accrualModel.band3MaxAccrualHours){
+		if((accrualModel.band3AccrualHours && accrualModel.band3MaxAccrualHours) && accrualModel.band3AccrualHours>accrualModel.band3MaxAccrualHours){
 			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
 		}
-		if(accrualModel.band4AccrualHours>accrualModel.band4MaxAccrualHours){
+		if((accrualModel.band4AccrualHours && accrualModel.band4MaxAccrualHours) && accrualModel.band4AccrualHours>accrualModel.band4MaxAccrualHours){
 			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
 		}
