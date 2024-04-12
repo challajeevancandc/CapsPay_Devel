@@ -3,23 +3,23 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Vacation_Accrual_Id] [INT] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Client_Id] [INT] NOT NULL,
 [Wait_Period] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Wait_Period] DEFAULT ((0)),
-
 [Band1_Duration] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band1_Duration] DEFAULT ((0)),
 [Band1_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band1_Accrual_Hours] DEFAULT ((0)),
 [Band1_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band1_Max_Accrual_Hours] DEFAULT ((0)),
-
+[Band1_Accrual_Rate] DECIMAL(18,6),
 [Band2_Duration] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band2_Duration] DEFAULT ((0)),
 [Band2_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band2_Accrual_Hours] DEFAULT ((0)),
 [Band2_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band2_Max_Accrual_Hours] DEFAULT ((0)),
-
+[Band2_Accrual_Rate] DECIMAL(18,6),
 [Band3_Duration] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band3_Duration] DEFAULT ((0)),
 [Band3_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band3_Accrual_Hours] DEFAULT ((0)),
 [Band3_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band3_Max_Accrual_Hours] DEFAULT ((0)),
-
+[Band3_Accrual_Rate] DECIMAL(18,6) ,
 [Band4_Duration] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band4_Duration] DEFAULT ((0)),
 [Band4_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band4_Accrual_Hours] DEFAULT ((0)),
 [Band4_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band4_Max_Accrual_Hours] DEFAULT ((0)),
-
+[Band4_Accrual_Rate] DECIMAL(18,6) ,
+[Is_Active] BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Active] DEFAULT ((0)),
 [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Deleted] DEFAULT ((0)),
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
 [Update_Count] [INT] NULL,
