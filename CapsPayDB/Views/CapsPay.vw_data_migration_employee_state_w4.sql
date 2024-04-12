@@ -1,6 +1,6 @@
 --SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN = '145-07-7334'  --'172-23-3058' --in ('139-28-3081', '154-12-8191')
 --SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where exemptions > 999 or added_exempts > 999
---SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 order by SSN --where added_amount = ''
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where isnull(state, '') = '' -- added_amount = '' order by SSN --
 --select distinct added_amount from CapsPay.vw_data_migration_employee_state_w4
 --check for SSNs with multiple state W4s
 --SELECT SSN, count(distinct [State]) FROM [CapsPay].[vw_data_migration_employee_state_w4] 
@@ -19,7 +19,7 @@
 --select top 100 * from CapsPay.Eo_Eor_Employee_W4_State where Is_Deleted = 0 and Internal_Param_Name = 'SPOUSEWORKS'
 --SELECT distinct [state], [Value] FROM Capspay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'FILINGSTATUS' and Is_Deleted = 0
 --SELECT top 100 * FROM Capspay.Eo_Eor_Employee_W4_State where Internal_Param_Name = 'FILINGSTATUS' and Is_Deleted = 0 and Value = '0' and State not in ('AL', 'LA') order by Updated_On desc
---SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where marital_status = ''
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where isnull(marital_status, '') = ''
 --select C.SSN, b.Eor_Employee_Id, a.* 
 --from CapsPay.Eo_Eor_Employee_W4_State A 
 --inner join CapsPay.Eo_Eor_Employee B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.Is_Deleted = 0
@@ -49,7 +49,7 @@ WITH CTE AS (
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'D' THEN 'H'
 			WHEN B1.FILINGSTATUS IN ('MH', 'MS', 'MJ', 'MDS', 'M1', 'M2') THEN 'M' 
 			WHEN (ISNULL(B1.FILINGSTATUS, '') = '') OR (B1.FILINGSTATUS = '0' AND B1.[STATE] NOT IN ('LA', 'AL')) THEN 'S'
-			ELSE B1.FILINGSTATUS
+			ELSE ISNULL(B1.FILINGSTATUS, 'S')  -- default to S if NULL
 		END as marital_status,
 		--B1.FILINGSTATUS as FILINGSTATUS,
 		NULL as filing_status,
@@ -57,7 +57,8 @@ WITH CTE AS (
 		IIF(ISNULL(B1.TOTALALLOWANCES, 0) > 999, 0, ISNULL(B1.TOTALALLOWANCES, 0)) as exemptions,
 		CASE WHEN B1.WITHHOLDINGCODE = 'NO_FORM' THEN 'Z' ELSE B1.WITHHOLDINGCODE END as ct_withhold_code,
 		B1.EXEMPT as is_exempt,
-		ISNULL(B1.ADDITIONALWITHHOLDING, 0) as added_amount,  --CASE WHEN (ISNUMERIC(B1.ADDITIONALWITHHOLDING) = 0 AND B1.ADDITIONALWITHHOLDING = '') THEN 0.00 ELSE ISNULL(B1.ADDITIONALWITHHOLDING, 0) END
+		--ISNULL(B1.ADDITIONALWITHHOLDING, 0) as added_amount,  
+		CASE WHEN ISNUMERIC(B1.ADDITIONALWITHHOLDING) = 0 THEN '0' ELSE ISNULL(B1.ADDITIONALWITHHOLDING, '0') END as added_amount,  
 		NULL as added_percent,
 		NULL as remarks,  
 		GETDATE() as effective_date, --B1.effective_date,
@@ -111,6 +112,7 @@ WITH CTE AS (
 				AND C.Is_Deleted = 0
 				--AND C.Is_Current_State_W4 = 1 
 				--AND B.ssn = '133-67-7535' AND C.State = 'MD'
+				AND ISNULL(C.[State], '') <> ''
 			GROUP BY
 				B.ssn,
 				C.[State],
