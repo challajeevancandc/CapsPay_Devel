@@ -1520,12 +1520,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
 						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || expense.get("expenseTK1") == ""? null : expense.get("expenseTK1").toString());
+						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
+						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
 						reimbursements.add(reimbursement);
 					});
 					timecard.setReimbursements(reimbursements);
 				}
 				timecards.add(timecard);
 				result.put("batchId", Integer.parseInt(finalTcDetails1.get(0).get("batchId").toString()));
+				result.put("batchStatus", finalTcDetails1.get(0).get("batchStatus").toString());
 				result.put("timecards", timecards);
 
 				try {
