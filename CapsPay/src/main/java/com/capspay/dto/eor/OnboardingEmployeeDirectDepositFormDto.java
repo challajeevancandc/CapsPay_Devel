@@ -24,6 +24,8 @@ public class OnboardingEmployeeDirectDepositFormDto {
 	private Long payrollInputId;
 	@JsonIgnore
 	private String fileReferenceId;
+	private String fedId;
+	private String corpName;
 	private List<OnboardingDirectDepositDetailsDto> directDeposits;	
 	
 	public Integer getIsDirectDepositActive() {
@@ -146,6 +148,18 @@ public class OnboardingEmployeeDirectDepositFormDto {
 		this.fileReferenceId = fileReferenceId;
 	}
 
+	public String getFedId() {
+		return fedId;
+	}
+	public void setFedId(String fedId) {
+		this.fedId = fedId;
+	}
+	public String getCorpName() {
+		return corpName;
+	}
+	public void setCorpName(String corpName) {
+		this.corpName = corpName;
+	}
 	public List<OnboardingDirectDepositDetailsDto> getDirectDeposits() {
 		return directDeposits;
 	}
