@@ -32,7 +32,7 @@ NULL as ar_contact,
 NULL as ar_phone_number,
 NULL as ar_fax_number,
 NULL as production_type,
-CONCAT(LEFT(C.Fein_Number, 2), '-', RIGHT(C.Fein_Number, 7)) as federal_tax_id,
+IIF(LEN(ISNULL(C.Fein_Number, '')) > 2, CONCAT(LEFT(C.Fein_Number, 2), '-', RIGHT(C.Fein_Number, 7)), C.Fein_Number) as federal_tax_id,
 NULL as cl_employer_id,
 NULL as is_cle,
 NULL as fringe_table_id,
@@ -48,39 +48,39 @@ NULL as billing_company,
 NULL as print_location,
 NULL as print_std_rpts,
 NULL as require_days,
-CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'DD'
-	WHEN C.Credit_Terms = 'COD CK' THEN 'CO'
-	WHEN C.Credit_Terms = 'COD EFT' THEN 'CO'
-	WHEN C.Credit_Terms = 'NET 00 ACH' THEN 'DD'
-	WHEN C.Credit_Terms = 'NET 00 CK' THEN 'CO'
-	WHEN C.Credit_Terms = 'NET 00 EFT' THEN 'DD'
-	WHEN C.Credit_Terms = 'NET 00 W' THEN 'CO'
-	WHEN C.Credit_Terms = 'NET 02 EFT' THEN '01'
-	WHEN C.Credit_Terms = 'NET 03 ACH' THEN 'D3'
-	WHEN C.Credit_Terms = 'NET 03 CK' THEN '03'
-	WHEN C.Credit_Terms = 'NET 03 EFT' THEN '03'
-	WHEN C.Credit_Terms = 'NET 03 W' THEN '03'
-	WHEN C.Credit_Terms = 'NET 05 ACH' THEN 'D3'
-	WHEN C.Credit_Terms = 'NET 05 CK' THEN '05'
-	WHEN C.Credit_Terms = 'NET 05 W' THEN '05'
-	WHEN C.Credit_Terms = 'NET 07 ACH' THEN 'D7'
-	WHEN C.Credit_Terms = 'NET 07 CK' THEN '07'
-	WHEN C.Credit_Terms = 'NET 07 EFT' THEN '07'
-	WHEN C.Credit_Terms = 'NET 07 W' THEN '07'
-	WHEN C.Credit_Terms = 'NET 10 ACH' THEN 'D7'
-	WHEN C.Credit_Terms = 'NET 10 CK' THEN '10'
-	WHEN C.Credit_Terms = 'NET 10 EFT' THEN '10'
-	WHEN C.Credit_Terms = 'NET 10 W' THEN '10'
-	WHEN C.Credit_Terms = 'NET 14 ACH' THEN 'D7'
-	WHEN C.Credit_Terms = 'NET 14 CK' THEN '14'
-	WHEN C.Credit_Terms = 'NET 14 EFT' THEN '14'
-	WHEN C.Credit_Terms = 'NET 15 CK' THEN '15'
-	WHEN C.Credit_Terms = 'NET 15 EFT' THEN '15'
-	WHEN C.Credit_Terms = 'NET 21 CK' THEN '21'
-	WHEN C.Credit_Terms = 'NET 30 CK' THEN '30'
-	WHEN C.Credit_Terms = 'PPD DRAW' THEN 'PP'
-	WHEN C.Credit_Terms = 'PREPY DRDN' THEN 'PP'
-	WHEN C.Credit_Terms = 'NET 30 ACH' THEN 'N/A'
+CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
+	WHEN C.Credit_Terms = 'COD CK' THEN 'C.O.D'
+	WHEN C.Credit_Terms = 'COD EFT' THEN 'C.O.D'
+	WHEN C.Credit_Terms = 'NET 00 ACH' THEN 'Direct Debit'
+	WHEN C.Credit_Terms = 'NET 00 CK' THEN 'C.O.D'
+	WHEN C.Credit_Terms = 'NET 00 EFT' THEN 'Direct Debit'
+	WHEN C.Credit_Terms = 'NET 00 W' THEN 'C.O.D'
+	WHEN C.Credit_Terms = 'NET 02 EFT' THEN 'Net 1 day'
+	WHEN C.Credit_Terms = 'NET 03 ACH' THEN 'DD Net 3 Days'
+	WHEN C.Credit_Terms = 'NET 03 CK' THEN 'Net 3 Days'
+	WHEN C.Credit_Terms = 'NET 03 EFT' THEN 'Net 3 Days'
+	WHEN C.Credit_Terms = 'NET 03 W' THEN 'Net 3 Days'
+	WHEN C.Credit_Terms = 'NET 05 ACH' THEN 'DD Net 3 Days'
+	WHEN C.Credit_Terms = 'NET 05 CK' THEN 'Net 5 Days'
+	WHEN C.Credit_Terms = 'NET 05 W' THEN 'Net 5 Days'
+	WHEN C.Credit_Terms = 'NET 07 ACH' THEN 'DD Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 07 CK' THEN 'Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 07 EFT' THEN 'Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 07 W' THEN 'Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 10 ACH' THEN 'DD Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 10 CK' THEN 'Net 10 Days'
+	WHEN C.Credit_Terms = 'NET 10 EFT' THEN 'Net 10 Days'
+	WHEN C.Credit_Terms = 'NET 10 W' THEN 'Net 10 Days'
+	WHEN C.Credit_Terms = 'NET 14 ACH' THEN 'DD Net 7 Days'
+	WHEN C.Credit_Terms = 'NET 14 CK' THEN 'Net 14 Days'
+	WHEN C.Credit_Terms = 'NET 14 EFT' THEN 'Net 14 Days'
+	WHEN C.Credit_Terms = 'NET 15 CK' THEN 'Net 15 Days'
+	WHEN C.Credit_Terms = 'NET 15 EFT' THEN 'Net 15 Days'
+	WHEN C.Credit_Terms = 'NET 21 CK' THEN 'Net 21 Days'
+	WHEN C.Credit_Terms = 'NET 30 ACH' THEN 'N/A'  --??
+	WHEN C.Credit_Terms = 'NET 30 CK' THEN 'Net 30 Days'
+	WHEN C.Credit_Terms = 'PPD DRAW' THEN 'Pre-Payment'
+	WHEN C.Credit_Terms = 'PREPY DRDN' THEN 'Pre-Payment'
 	ELSE 'N/A'
 END as payment_terms,
 'A' as client_status,
@@ -132,8 +132,8 @@ NULL as resid_agreement,
 NULL as pslone_agreement,
 NULL as must_key_clprdnm,
 NULL as work_comp_policy,
-NULL as gen_liab_exp_dt,
-NULL as gen_liab_eff_dt,
+D.GL_Expiration_Date as gen_liab_exp_dt,
+D.GL_Expiration_Start_Date as gen_liab_eff_dt,
 NULL as tcc_number,
 NULL as sales_type,
 NULL as episode_default,
@@ -357,6 +357,7 @@ NULL as ach_cons_email,
 NULL as pr_priority_ovrd
 FROM CapsPay.Cl_Client C WITH (NOLOCK)  
 LEFT JOIN CapsPay.Cl_Client_Billing_Contact B WITH (NOLOCK) ON B.Client_Id = C.Client_Id and B.Is_Deleted = 0 AND B.Addr_Type = 'P' 
+LEFT JOIN CapsPay.Cl_Client_Coi D WITH (NOLOCK) ON D.Client_Id = C.Client_Id and D.Is_Deleted = 0
 INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2023
 INNER JOIN CapsPay.Aa_Tca_Hierarchy T WITH (NOLOCK) ON T.cc_prodco = C.cc_prodco and T.Is_Deleted = 0
 INNER JOIN CapsPay.Ax_Product_Line P WITH (NOLOCK) ON P.Product_Line_Id = C.Product_Line_Id AND P.Is_Deleted = 0

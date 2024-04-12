@@ -37,7 +37,75 @@ NULL as photography_date,
 NULL as post_prod_date,
 NULL as completion_date,
 NULL as paymaster,
-NULL as payment_terms,
+/*CASE WHEN P.Credit_Terms = 'COD ACH' THEN 'DD'
+	WHEN P.Credit_Terms = 'COD CK' THEN 'CO'
+	WHEN P.Credit_Terms = 'COD EFT' THEN 'CO'
+	WHEN P.Credit_Terms = 'NET 00 ACH' THEN 'DD'
+	WHEN P.Credit_Terms = 'NET 00 CK' THEN 'CO'
+	WHEN P.Credit_Terms = 'NET 00 EFT' THEN 'DD'
+	WHEN P.Credit_Terms = 'NET 00 W' THEN 'CO'
+	WHEN P.Credit_Terms = 'NET 02 EFT' THEN '01'
+	WHEN P.Credit_Terms = 'NET 03 ACH' THEN 'D3'
+	WHEN P.Credit_Terms = 'NET 03 CK' THEN '03'
+	WHEN P.Credit_Terms = 'NET 03 EFT' THEN '03'
+	WHEN P.Credit_Terms = 'NET 03 W' THEN '03'
+	WHEN P.Credit_Terms = 'NET 05 ACH' THEN 'D3'
+	WHEN P.Credit_Terms = 'NET 05 CK' THEN '05'
+	WHEN P.Credit_Terms = 'NET 05 W' THEN '05'
+	WHEN P.Credit_Terms = 'NET 07 ACH' THEN 'D7'
+	WHEN P.Credit_Terms = 'NET 07 CK' THEN '07'
+	WHEN P.Credit_Terms = 'NET 07 EFT' THEN '07'
+	WHEN P.Credit_Terms = 'NET 07 W' THEN '07'
+	WHEN P.Credit_Terms = 'NET 10 ACH' THEN '10'
+	WHEN P.Credit_Terms = 'NET 10 CK' THEN '10'
+	WHEN P.Credit_Terms = 'NET 10 EFT' THEN '10'
+	WHEN P.Credit_Terms = 'NET 10 W' THEN '10'
+	WHEN P.Credit_Terms = 'NET 14 ACH' THEN 'D7'
+	WHEN P.Credit_Terms = 'NET 14 CK' THEN '14'
+	WHEN P.Credit_Terms = 'NET 14 EFT' THEN '14'
+	WHEN P.Credit_Terms = 'NET 15 CK' THEN '15'
+	WHEN P.Credit_Terms = 'NET 15 EFT' THEN '15'
+	WHEN P.Credit_Terms = 'NET 21 CK' THEN '21'
+	WHEN P.Credit_Terms = 'NET 30 CK' THEN '30'
+	WHEN P.Credit_Terms = 'PPD DRAW' THEN 'PP'
+	WHEN P.Credit_Terms = 'PREPY DRDN' THEN 'PP'
+	WHEN P.Credit_Terms = 'NET 30 ACH' THEN 'N/A'
+	ELSE 'N/A'*/
+CASE WHEN P.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
+	WHEN P.Credit_Terms = 'COD CK' THEN 'C.O.D'
+	WHEN P.Credit_Terms = 'COD EFT' THEN 'C.O.D'
+	WHEN P.Credit_Terms = 'NET 00 ACH' THEN 'Direct Debit'
+	WHEN P.Credit_Terms = 'NET 00 CK' THEN 'C.O.D'
+	WHEN P.Credit_Terms = 'NET 00 EFT' THEN 'Direct Debit'
+	WHEN P.Credit_Terms = 'NET 00 W' THEN 'C.O.D'
+	WHEN P.Credit_Terms = 'NET 02 EFT' THEN 'Net 1 day'
+	WHEN P.Credit_Terms = 'NET 03 ACH' THEN 'DD Net 3 Days'
+	WHEN P.Credit_Terms = 'NET 03 CK' THEN 'Net 3 Days'
+	WHEN P.Credit_Terms = 'NET 03 EFT' THEN 'Net 3 Days'
+	WHEN P.Credit_Terms = 'NET 03 W' THEN 'Net 3 Days'
+	WHEN P.Credit_Terms = 'NET 05 ACH' THEN 'DD Net 3 Days'
+	WHEN P.Credit_Terms = 'NET 05 CK' THEN 'Net 5 Days'
+	WHEN P.Credit_Terms = 'NET 05 W' THEN 'Net 5 Days'
+	WHEN P.Credit_Terms = 'NET 07 ACH' THEN 'DD Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 07 CK' THEN 'Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 07 EFT' THEN 'Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 07 W' THEN 'Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 10 ACH' THEN 'DD Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 10 CK' THEN 'Net 10 Days'
+	WHEN P.Credit_Terms = 'NET 10 EFT' THEN 'Net 10 Days'
+	WHEN P.Credit_Terms = 'NET 10 W' THEN 'Net 10 Days'
+	WHEN P.Credit_Terms = 'NET 14 ACH' THEN 'DD Net 7 Days'
+	WHEN P.Credit_Terms = 'NET 14 CK' THEN 'Net 14 Days'
+	WHEN P.Credit_Terms = 'NET 14 EFT' THEN 'Net 14 Days'
+	WHEN P.Credit_Terms = 'NET 15 CK' THEN 'Net 15 Days'
+	WHEN P.Credit_Terms = 'NET 15 EFT' THEN 'Net 15 Days'
+	WHEN P.Credit_Terms = 'NET 21 CK' THEN 'Net 21 Days'
+	WHEN P.Credit_Terms = 'NET 30 ACH' THEN 'N/A'  --??
+	WHEN P.Credit_Terms = 'NET 30 CK' THEN 'Net 30 Days'
+	WHEN P.Credit_Terms = 'PPD DRAW' THEN 'Pre-Payment'
+	WHEN P.Credit_Terms = 'PREPY DRDN' THEN 'Pre-Payment'
+	ELSE 'N/A'
+END as payment_terms,
 P.Contact_Name as attention,
 NULL as ar_contact,
 NULL as ar_phone_number,
@@ -132,8 +200,8 @@ NULL as combine_checks,
 NULL as resid_agreement,
 NULL as pslone_agreement,
 NULL as work_comp_policy,
-NULL as gen_liab_exp_dt,
-NULL as gen_liab_eff_dt,
+C.gen_liab_exp_dt,
+C.gen_liab_eff_dt,
 NULL as sales_type,
 NULL as episode_default,
 NULL as signatory_entity,
