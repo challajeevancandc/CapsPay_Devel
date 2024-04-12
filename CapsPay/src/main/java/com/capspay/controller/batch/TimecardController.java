@@ -284,9 +284,23 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
+		String responce = "";
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+			
+			responce = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+			if(!"".equals(responce)) {
+			try {
+				Map<String,Object> input =new HashMap<String,Object>();
+				input.put("timecardHeaderIds",timecardHeaderIds);
+				input.put("action","Update");
+				
+				payrollInputDao.payrollModificationsNotifier(input);
+			}catch(Exception patRollException) {
+				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
+			}
+			}
+			return responce;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -797,14 +811,15 @@ public class TimecardController extends ErrorHandlingController {
 	}
 
 
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
+		@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
 	List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
 			batchType = escapeHtml(batchType);
 			return timecardService.getTargetBatchList(isClientUser,projectId, batchType, batchId);
-		} catch (final Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
