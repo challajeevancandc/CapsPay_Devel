@@ -1714,8 +1714,21 @@ public class ExternalController extends ErrorHandlingController {
                                     onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
                                     onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
                                     Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
+                                    Integer corpSSN = 0;
+                                    if(CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).isEmpty() && onBoardingDDDataDto3.getFedId() != null && onBoardingDDDataDto3.getFedId().length() > 0){
+                                        Integer eorId = this.getEorIdByClientId(packageTrackingDetailsDto.getClientId());
+                                        List<String> checkSsn = new ArrayList<String>();
+                                        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(null, onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getEmployeeTypeId(), eorId, onBoardingDDDataDto3.getFedId());
+                                        if (checkSsn == null || checkSsn.size() == 0) {
+                                            corpSSN = 1;
+                                            batchDao.saveFileReviewLog(fileInputId, "DD Validation : No CORP employee found |" + " LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+                                        }else {
+                                            onBoardingDDDataDto3.setSsn(checkSsn.get(0));
+                                            onBoardingDDDataDto3.setIsDDSkipped(0);
+                                        }
+                                    }
                                     String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
-                                    if (ssnErrorMsg.isEmpty()) {
+                                    if (ssnErrorMsg.isEmpty() && corpSSN == 0) {
                                         if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId())) {
                                             List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
                                             onBoardingDDDtoList.add(onBoardingDDDataDto3);
@@ -1739,7 +1752,7 @@ public class ExternalController extends ErrorHandlingController {
                                                 onBoardingDDDataDto3.setIsDirectDepositActive(0);
                                             }
                                         }
-                                    } else {
+                                    } else if (corpSSN == 0){
                                         String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()) : onBoardingDDDataDto3.getSsn().substring(5, 9);
                                         batchDao.saveFileReviewLog(fileInputId, "DD Validation : " + ssnErrorMsg + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
                                         for (OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
