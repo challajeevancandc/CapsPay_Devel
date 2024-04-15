@@ -179,6 +179,16 @@ public class ClientDaoImpl implements ClientDao {
 		param.put("parentClientOrgId", parentClientOrgId);
 		sessionTemplate.update("clientSqlMap.updateClientOrgDetails",param);
 	}
+
+	@Override
+	public void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId) {
+		logger.info("ClientDaoImpl -> updateClientOrgDetails");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("clientOrgId", clientOrgId);
+		param.put("parentClientOrgId", parentClientOrgId);
+		sessionTemplate.update("clientSqlMap.updateParentClientOrgDetails",param);
+	}
 	
 	@Override
 	public List<ClientHeaderComboDto> getClientDetailByClientId(final Integer clientId) {
