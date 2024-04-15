@@ -2880,7 +2880,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			subject = environmentName+"COI EXPIRED for "+amCustomerNumber+" and batch "+batchId;
 			ClientCOIDetailsDto coiDet = crewTimecardDao.getDetailsForClientCOIExpired(timecardHeaderId, batchId, clientId);
 			if (coiDet != null) {
-				message.append("<b>Client Name	:</b>").append(coiDet.getClientName() + "</br></br>");
+				message.append("<b>Client Name	: </b>").append(coiDet.getClientName() + "</br></br>");
 				message.append("<b>Project Name : </b>").append(coiDet.getProjectName() + "</br></br>");
 				message.append("<b>Product Line : </b>").append(coiDet.getProductLine() + "</br></br>");
 				message.append("<b>Org Type : </b>").append(coiDet.getClientOrgId() + "</br></br>");
@@ -2892,10 +2892,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				message.append("<b>Batch Type : </b>").append(coiDet.getBatchType() + "</br></br>");
 				message.append("<b>Batch Description : </b>").append(coiDet.getBatchDescription() + "</br></br>");
 				message.append("<b>Work Dates (Batch Level) : </b>").append(coiDet.getWorkStartDate() + "</br></br>");
-				message.append("<b>COI Dates : </b></br>").append("GL: " + coiDet.getGlExpirationDates() + "</br>");
-				message.append("AUTO: " + coiDet.getAutoExpirationDates() + "</br>");
-				message.append("UMBRELLA: " + coiDet.getUmbrellaExpirationDates() + "</br>");
-				message.append("WC: " + coiDet.getWCompExpirationDates() + " </br>");
+				message.append("<b>COI Dates : </b></br>").append("GL : " + coiDet.getGlExpirationDates() + "</br>");
+				message.append("AUTO : " + coiDet.getAutoExpirationDates() + "</br>");
+				message.append("UMBRELLA : " + coiDet.getUmbrellaExpirationDates() + "</br>");
+				message.append("WC : " + coiDet.getWCompExpirationDates() + " </br>");
 				message.append("</b>");
 				message.append("</br><b>Policy Holder/Broker : </b>"+"</br>");
 				message.append(coiDet.getPolicyHolderBroker() != null ? coiDet.getPolicyHolderBroker() : " " + "</br></br>");
