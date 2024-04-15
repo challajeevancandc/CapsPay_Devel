@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 fieldLabel: 'End Date',
                 reference: 'endDate',
                 listeners: {
-                    change: 'onEndDateChange'
+                    select: 'onEndDateChange'
                 }
             }]
         }, {
@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 lableWidth: 210,
                 fieldLabel: 'Exclude Weekends',
                 reference: 'isExcludeWeekends',
+                handler: 'onExcludeWeekends'
             },{
                 xtype: 'checkbox',
                 align: 'left',
@@ -150,27 +151,36 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'datefield',
                 format: 'D m/d/Y'
             }
-        }, {
-            text : 'Work Location',
-            dataIndex : 'workLocation',
-            reference : 'workLocationCombo',
-            align : 'center',
-            emptyText : 'Select Location',
-            editor : {
-                xtype : 'combo',
-                selectOnFocus : true,
-                bind : {
-                    store : '{projectLocationComboList}'
+        },{
+            text: 'Work Location',
+            dataIndex: 'workLocation',
+            reference: 'workLocationCombo',
+            align: 'center',
+            emptyText: 'Select Location',
+            editor: {
+                emptyText: 'Select Location',
+                xtype: 'combo',
+                selectOnFocus: true,
+                bind: {
+                    store: '{projectLocationComboList}'
                 },
-                listConfig : {
-                    minWidth : 300
+                listConfig: {
+                    minWidth: 300
                 },
-                valueField : 'projectLocationId',
-                displayField : 'locationCode',
-                queryMode : 'local',
+                valueField: 'projectLocationId',
+                displayField: 'locationCode',
+                queryMode: 'local',
+                tpl: Ext.create('Ext.XTemplate',
+                    '<tpl for=".">',
+                    '<div class="x-boundlist-item">',
+                    '{locationCode}',
+                    '</div>',
+                    '</tpl>'
+                )
             },
-            width : 100
-        }, {
+            width: 100
+        }
+            , {
             text : 'Payment Type',
             columns : [ {
                 width: 160,

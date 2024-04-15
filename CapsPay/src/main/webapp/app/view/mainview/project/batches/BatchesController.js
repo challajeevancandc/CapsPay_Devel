@@ -943,7 +943,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
-			me.lookupReference('batchesDefaultBtn').enable();
+			selectedRecord.data.batchStatus.toUpperCase() == 'OPEN' ? me.lookupReference('batchesDefaultBtn').enable() : me.lookupReference('batchesDefaultBtn').disable();
 			var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 			// store feeTypeId
 			me.batchId = selectedRecord.get('batchId');
@@ -1778,10 +1778,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			gridData.insert(0, record);
 			gridData.getAt(0).set('workStartDate', workStartDate);
 			gridData.getAt(0).set('workEndDate', endDate);
-			gridData.getAt(0).set('workLocation',null)
-			for(var i=1;i<11;i++){
-				gridData.getAt(0).set('payUnits'.concat(i),null);
-			}
+			gridData.getAt(0).set('workLocation',null);
 		} else {
 			if (me.lookupReference('isExcludeWeekends').getValue()) {
 				var diff = Ext.Date.diff(startDate, endDate, 'd');
@@ -1820,8 +1817,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
 		me.lookupReference('Duplicate').setDisabled(!isCombined);
 		me.lookupReference('CopyDown').setDisabled(isCombined);
+		if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
+			me.onEndDateChange();
+		}
 	},
-
+	onExcludeWeekends: function () {
+		var me = this;
+		if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
+			me.onEndDateChange();
+		}
+	},
 	onBatchDefaultsAfterRender: function () {
 		var me = this;
 		var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
@@ -1847,6 +1852,21 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var i = gridData.length-3;
 		me.insertBatchRecord(selectedRecord.workStartDate, gridData, i);
 		gridData.getAt(i).set('workLocation', selectedRecord.workLocation);
+	},
+	onCopyDown: function () {
+		var me = this;
+		var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
+		var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+		var index = gridData.indexOf(selectedRecord.data)+1;
+		for (var i = index; gridData.length; i++) {
+			gridData.getAt(i).set('workLocation', selectedRecord.workLocation);
+			for (var j = 1; j < 11; j++) {
+				if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "") {
+					gridData.getAt(i).set('payUnits'.concat(j), selectedRecord.get('payUnits'.concat(j)));
+				}
+			}
+		}
+
 	},
 
 	onBatchDefaultsBeforeClose : function () {
