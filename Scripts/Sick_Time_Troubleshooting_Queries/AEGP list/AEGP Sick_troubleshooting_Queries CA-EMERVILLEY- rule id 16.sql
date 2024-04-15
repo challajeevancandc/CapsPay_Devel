@@ -4,7 +4,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='04/08/2024'
+DECLARE @enddate DATE='04/15/2024'
 DECLARE @ruleid INT=16
 DECLARE @eoremployeeid INT
 
@@ -22,31 +22,36 @@ FROM CapsPay.Sick_Time_Accrual_Rule
 WHERE Rule_Id=@ruleid AND Is_Deleted=0
 
 
-
 DROP TABLE IF EXISTS #AEGLemps;
 SELECT DISTINCT
        cl.Client_Id,
        ps.Eor_Employee_Id
 INTO #AEGLemps
 FROM CapsPay.Cl_Client cl
+	JOIN CapsPay.Cl_Project proj ON proj.Client_Id = cl.Client_Id AND proj.Is_Deleted=0
+	JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted=0
+	JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id and inv.Is_Deleted=0
     JOIN CapsPay.Pr_Invoice_Group ig
-        ON ig.Client_Id = cl.Client_Id
+        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
            AND ig.Is_Deleted = 0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
            AND ps.Is_Deleted = 0
 WHERE ig.Is_Sent_To_Accounting = 1
       AND cl.Am_Customer_Num LIKE '%AEGL%';
-
-
+ 
+ 
 DROP TABLE IF EXISTS #AEGPemplist
 SELECT DISTINCT
-       ig.Client_Id,
+       cl.Client_Id,
        ps.Eor_Employee_Id
 INTO #AEGPemplist
 FROM CapsPay.Cl_Client cl
+	JOIN CapsPay.Cl_Project proj ON proj.Client_Id = cl.Client_Id AND proj.Is_Deleted=0
+	JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted=0
+	JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id and inv.Is_Deleted=0
     JOIN CapsPay.Pr_Invoice_Group ig
-        ON ig.Client_Id = cl.Client_Id
+        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
            AND ig.Is_Deleted = 0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
