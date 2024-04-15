@@ -1656,10 +1656,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				if (me.lookupReference('payTypeDescription'.concat(j)).getValue() != null) {
 					selectedData.paymentTypeId = me.lookupReference('payTypeIdTxtField'.concat(j)).getValue();
 					selectedData.batchGrossDefaultId = modifiedRecords[i].data.batchGrossDefaultId == null ? 0 : modifiedRecords[i].data.batchGrossDefaultId;
-					selectedData.batchId = Ext.componentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+					selectedData.batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
 					selectedData.workStartDate = new Date(modifiedRecords[i].data.workStartDate);
 					selectedData.workEndDate = new Date(modifiedRecords[i].data.workEndDate);
-					selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
+					selectedData.projectLocationId = 895164;
+					selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
+					selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
+					selectedData.batchWorkStartDate = new Date(me.lookupReference('startDate').getValue());
+					selectedData.batchWorkEndDate = new Date(me.lookupReference('endDate').getValue());
 					if(me.lookupReference('amt'.concat(j)).getValue()){
 						selectedData.grossAmount = modifiedRecords[i].get('payUnits'.concat(j))
 						selectedData.grossUnits = 0;
@@ -1673,6 +1677,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 				}
 			}
+
 		}
 		Ext.Ajax.request({
 			url : 'batchController/saveOrUpdateBatchDefaultDetail',

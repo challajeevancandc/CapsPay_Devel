@@ -1037,6 +1037,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },    
 	onApproveBatchBtnClick : function(btn) {
 	   var me = this;
+	   var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.paidGross <= 0 && selectedRecord.isBatchDefault == 1) {
+			Helper.showMessage('Error', 'Batch can not be approved because the PaidGross is not Added.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+			return;
+		}
 	   var monthsdiff = me.monthDiff();
 		   if(monthsdiff > 3){			
 			  Ext.Msg.show({
@@ -2607,6 +2612,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var isShowErrored = me.lookupReference('cbErrors').getValue();
 		var isShowNotes = me.lookupReference('cbNotes').getValue();
 		var timecardListStore = me.getStore('timecardList');
+		if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
+			for (var i = 0; i < timecardListStore.data.items.length; i++) {
+				if (timecardListStore.data.items[i].data.isBatchDefault == 1) {
+					me.lookupReference('paidGrossEditable').show();
+				} else {
+					me.lookupReference('paidGrossEditable').hide();
+				}
+				break;
+			}
+		}
 		timecardListStore.clearFilter();
 		// load timecards list
 		if (headerBatchId > 0) {
@@ -2622,6 +2637,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (timecardListStore.currentPage > 1 && records.length < 1) {
 						var pageNumber = timecardListStore.currentPage - 1;
 						timecardListStore.loadPage(pageNumber);
+						var paidBtn = Ext.componentQuery.query('paidGrossCls')[0];
+						// paidGrossEditable paidGrossNonEditable
 					}
 				}
 			});
@@ -3235,8 +3252,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		if (Helper.isClientUser()) {
 			me.lookupReference('notesColumn').setHidden(true);
+			//me.lookupReference('paidGrossNonEditable').setHidden(false);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
+			//me.lookupReference('paidGrossEditable').setHidden(true);
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();

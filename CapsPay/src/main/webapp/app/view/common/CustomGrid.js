@@ -275,6 +275,12 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				clicksToEdit : 1,
 				pluginId : 'cellplugin',
 				listeners : {
+					beforeedit : function(editor, context) {
+						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
+						if (Ext.ComponentQuery.query('#timecardGridItemId')[0].getSelectionModel().getSelection()[0].data.isBatchDefault != 1) {
+							return false;
+						}
+					},
 					afteredit: function(editor, ctx, rec, index) {
 						// me.lookupReference('savePaidGrossBtn').setDisabled(false);
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];

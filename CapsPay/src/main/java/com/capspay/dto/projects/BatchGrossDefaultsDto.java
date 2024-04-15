@@ -23,4 +23,8 @@ public class BatchGrossDefaultsDto {
     private Date validFrom;
     private Date validTo;
     private Integer updatedBy;
+    private Date batchWorkStartDate;
+    private Date batchWorkEndDate;
+    private Integer isExludeWeekend;
+    private Integer isCombinedToOneLine;
 }

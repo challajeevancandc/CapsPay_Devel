@@ -237,6 +237,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Save PaidGross',
 				iconCls : 'unions-icon',
 				disabled: true,
+				hidden: true,
 				handler : 'onSavePaidGrossBtnClick',
 				reference : 'savePaidGrossBtn',
 				itemId : 'savePaidGrossBtn'
@@ -394,6 +395,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			reference : 'paidGrossEditable',
 			renderer : Ext.util.Format.usMoney,
 			dataIndex : 'paidGross',
+			itemId : 'paidGrossCls',
 			filterField : true,
 			editor : {
 				xtype : 'customnumberfield',
