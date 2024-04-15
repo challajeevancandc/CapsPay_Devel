@@ -287,16 +287,17 @@
 		        update_count = update_count + 1,
 		        updated_on = GETDATE()
 		WHERE   client_id = #{clientId}
-				AND is_deleted = 0;
-				
+		AND is_deleted = 0;
+	 </update>
+
+	<update id="updateParentClientOrgDetails" parameterType="java.util.Map">
 	 UPDATE  capspay.cl_client
-		SET     
-				parent_client_org_id=#{clientOrgId},
-		        update_count = update_count + 1,
-		        updated_on = GETDATE()
-		WHERE   Client_Parent_Id = #{clientId}	
-		AND 	#{clientOrgId} IS NOT NULL
-				AND is_deleted = 0;
+	 SET     parent_client_org_id=#{clientOrgId},
+		     update_count = update_count + 1,
+		     updated_on = GETDATE()
+	 WHERE   Client_Parent_Id = #{clientId}
+	 AND 	#{clientOrgId} IS NOT NULL
+	 AND is_deleted = 0;
 	</update>
 	
 	
