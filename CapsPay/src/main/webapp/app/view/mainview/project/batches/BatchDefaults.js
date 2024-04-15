@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         align : 'stretch',
         pack : 'start'
     },
-    width: 1150,
+    width: 1167,
     height: 500,
     layout: 'border',
     modal: true,
@@ -150,39 +150,44 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'datefield',
                 format: 'D m/d/Y'
             }
-        },  {
+        }, {
             text : 'Work Location',
             dataIndex : 'workLocation',
             reference : 'workLocationCombo',
             align : 'center',
-            renderer : 'workLocationRenderer',
+            emptyText : 'Select Location',
             editor : {
                 xtype : 'combo',
                 selectOnFocus : true,
                 bind : {
-                    store : '{workLocationList}'
+                    store : '{projectLocationComboList}'
                 },
                 listConfig : {
                     minWidth : 300
                 },
                 valueField : 'projectLocationId',
-                displayField : 'workLocationDesc',
-                queryMode : 'local'
+                displayField : 'locationCode',
+                queryMode : 'local',
             },
             width : 100
         }, {
             text : 'Payment Type',
             columns : [ {
                 width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits1',
                 dataIndex: 'payUnits1',
                 menuDisabled: true,
-                allowBlank: true,
                 editor: {
-                    xtype : 'numberfield',
-                    defaultValue : null,
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    defaultValue : 0.00,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -227,24 +232,27 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt1',
                     reference: 'amt1',
                 }]
             },{
                 width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits2',
                 dataIndex: 'payUnits2',
-                allowBlank: true,
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    defaultValue: null,
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -258,10 +266,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField2',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -283,30 +290,34 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 },{
                     xtype : 'displayfield',
                     margin: '0 0 0 12',
-                    align: 'center',
+                    align: 'left',
                     width : 100,
                     submitValue : false,
                     reference : 'payTypeDescription2',
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt2',
                     reference: 'amt2',
                 }]
             },{
                 width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits3',
                 dataIndex: 'payUnits3',
                 menuDisabled: true,
-                allowBlank: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -320,17 +331,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField3',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
                     }, {
                         xtype : 'hiddenfield',
                         fieldLabel : 'Pay Type Id',
-                        reference : 'payTypeTxtField3',
+                        reference : 'payTypeIdTxtField3',
                         name : 'payTypeId'
                     }, {
                         xtype : 'button',
@@ -345,30 +355,34 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 },{
                     xtype : 'displayfield',
                     margin: '0 0 0 12',
-                    align: 'center',
+                    align: 'left',
                     width : 100,
                     submitValue : false,
                     reference : 'payTypeDescription3',
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt3',
                     reference: 'amt3',
                 }]
             },{
                 width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits4',
-                allowBlank: true,
                 dataIndex: 'payUnits4',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -382,10 +396,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField4',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -414,23 +427,27 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt4',
                     reference: 'amt4',
                 }]
             },{
                 width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits5',
                 dataIndex: 'payUnits5',
-                allowBlank: true,
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -444,10 +461,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField5',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -476,9 +492,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt5',
                     reference: 'amt5',
@@ -486,13 +501,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits6',
                 dataIndex: 'payUnits6',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -506,10 +527,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField6',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -538,9 +558,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt6',
                     reference: 'amt6',
@@ -548,13 +567,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits7',
                 dataIndex: 'payUnits7',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -568,10 +593,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField7',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -600,9 +624,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt7',
                     reference: 'amt7',
@@ -610,13 +633,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits8',
                 dataIndex: 'payUnits8',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -630,10 +659,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField8',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -662,9 +690,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt8',
                     reference: 'amt8',
@@ -672,13 +699,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits9',
                 dataIndex: 'payUnits9',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -692,10 +725,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField9',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -724,9 +756,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt9',
                     reference: 'amt9',
@@ -734,13 +765,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },{
                 width: 160,
                 hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits10',
                 dataIndex: 'payUnits10',
                 menuDisabled: true,
                 editor: {
-                    xtype : 'numberfield',
-                    allowBlank : true,
+                    xtype: 'numberfield',
                     hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
                 },
                 items:[{
                     xtype : 'fieldcontainer',
@@ -754,10 +791,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'textfield',
                         align: 'center',
                         width : 90,
-                        emptyText: 'Enter Pay Type',
-                        dataindex: 'payType',
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
                         reference : 'payTypeTxtField10',
-                        name : 'payType',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
                         }
@@ -786,9 +822,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     name : 'payTypeDescription'
                 },{
                     xtype: 'checkbox',
-                    align: 'center',
                     width: 60,
-                    margin: '-7 0 0 10',
+                    margin: '-8 0 0 -15',
                     fieldLabel: 'Amount',
                     dataindex: 'amt10',
                     reference: 'amt10',

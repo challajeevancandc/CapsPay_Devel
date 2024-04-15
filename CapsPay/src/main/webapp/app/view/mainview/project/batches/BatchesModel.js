@@ -242,22 +242,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		workLocationList : {
-			fields : ['projectLocationId', 'workLocationDesc'],
-			data : [{
-				"projectLocationId" : 4,
-				"workLocationDesc" : "Kondapur"
-			}, {
-				"projectLocationId" : 3,
-				"workLocationDesc" : "Gachhibowli"
-			}, {
-				"projectLocationId" : 2,
-				"workLocationDesc" : "Madhapur"
-			}, {
-				"projectLocationId" : 1,
-				"workLocationDesc" : "HitechCity"
-			}]
-		},
 
 		// for Batch Status Combo list
 		batchStatusList : {

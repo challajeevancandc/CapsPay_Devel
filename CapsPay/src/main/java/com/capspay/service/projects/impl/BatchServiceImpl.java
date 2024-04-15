@@ -813,8 +813,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
 				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
 				batchGrossDefaults.setIsDeleted(0);
-				batchGrossDefaults.setUpdateUser(007);
-
+				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
 			}else{
 				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
 				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
@@ -824,7 +823,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
 				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
 				batchGrossDefaults.setIsDeleted(0);
-				batchGrossDefaults.setUpdateUser(007);
+				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
 			}
 			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
 		}
