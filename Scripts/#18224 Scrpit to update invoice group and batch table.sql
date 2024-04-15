@@ -14,7 +14,7 @@ FROM CapsPay.Pa_Batch pb
            AND ig.Is_Deleted = 0
     JOIN HIST.Pa_Batch pbb
         ON pbb.Batch_Id = pb.Batch_Id
-WHERE pbb.ECAD IS NULL
+WHERE ISNULL(pbb.ECAD,'')='' AND ISNULL(pbb.Is_Do_Not_Display_Checks,0)=0
       AND ig.Is_Deleted = 0
       --AND pb.Batch_Id=1621978
       AND CONVERT(DATE, ig.Hold_Release_On) > '03-14-2024'
@@ -81,9 +81,20 @@ BEGIN TRY
     WHERE ing.rownum = 1
           AND ig.Updated_By != ing.histupdated;
 
-    SELECT *
-    FROM #updatedlist 
-	
+    SELECT u.Batch_Id AS batchidinvoicegroupid,
+           u.cuurentrecord,
+		   usr.User_Id AS cuurentrecordusername,
+           u.oldrecord,
+		   oldusr.User_Id AS oldrecordusername,
+           u.record_type
+    FROM #updatedlist u
+	JOIN CapsPay.Sys_Security_User usr 
+	ON u.cuurentrecord=usr.Security_User_Id
+	AND usr.Is_Deleted=0
+	JOIN CapsPay.Sys_Security_User oldusr
+	ON u.oldrecord=oldusr.Security_User_Id
+	AND oldusr.Is_Deleted=0
+
     COMMIT TRANSACTION p1;
 END TRY
 BEGIN CATCH
