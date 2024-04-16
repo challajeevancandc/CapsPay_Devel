@@ -246,13 +246,13 @@ public class CreateOrgServiceV2 {
 				if (fmsOrganizationId != null) {
 					return fmsOrganizationId;
 				}else{
-					throw new Exception("Exception due to organization details mismatch");
+					throw new Exception("Exception occurred for "+paramId+" due to organization details mismatch");
 				}
 			}
 			
 		}
 		}catch(Exception e) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in createOrg call to FMS, Exception Message1 :"+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in create or update Org call to FMS: "+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
 			throw new Exception(e.getMessage());
 		}
         return fmsOrganizationId;
