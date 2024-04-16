@@ -183,10 +183,11 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private  Integer createOrUpdateOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws ClientProtocolException, IOException {
+	private  Integer createOrUpdateOrganization(Integer id,Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
+		Integer fmsOrganizationId = null;
 		try {
 		if(displayName != null && displayName.contains("\"")){
 			displayName = displayName.replaceAll("\"", " ");
@@ -227,7 +228,8 @@ public class CreateOrgServiceV2 {
 			}else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId updated Successfully for externalId "+externalId+" by FMS :"+createOrgResponse.getId());
 			}
-			return createOrgResponse.getId();
+			fmsOrganizationId = createOrgResponse.getId();
+			return fmsOrganizationId;
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if(CommonUtil.nullCheck(id)==0) {
@@ -246,15 +248,20 @@ public class CreateOrgServiceV2 {
 				  commonDao.saveScheduleJobLog(paramId, jobType, "Error in updating orgid for externalId "+externalId+" on CapsPay  by FMS :"+responseVO.getError().getMessage());
 				}
 				//Updating Missing orgid on CapsPay
-				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName,paramId,jobType); // -1 implementation ?
+				fmsOrganizationId =  this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName,paramId,jobType); // -1 implementation ?
+				if (fmsOrganizationId != null) {
+					return fmsOrganizationId;
+				}else{
+					throw new Exception("Exception due to organization details mismatch");
+				}
 			}
 			
 		}
 		}catch(Exception e) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in createOrg call to FMS, Exception Message1 :"+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
-			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in createOrg call to FMS, Exception Message2 :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw new Exception(e.getMessage());
 		}
-		return null;
+		return fmsOrganizationId;
 	}
 
 	/**
