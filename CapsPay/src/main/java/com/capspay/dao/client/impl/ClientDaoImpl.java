@@ -1,13 +1,12 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +45,10 @@ public class ClientDaoImpl implements ClientDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private CommonDao commonDao;
+
 	
 	/**
 	 * Get Clients list for combo
@@ -171,22 +174,24 @@ public class ClientDaoImpl implements ClientDao {
 	
 	@Override
 	public void updateClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId) {
-		logger.info("ClientDaoImpl -> updateClientOrgDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("clientId", clientId);
-		param.put("clientOrgId", clientOrgId);
-		param.put("parentClientOrgId", parentClientOrgId);
-		sessionTemplate.update("clientSqlMap.updateClientOrgDetails",param);
+		Client client = commonDao.getEntityById(Client.class, clientId);
+		client.setClientOrgId(clientOrgId);
+		client.setParentClientOrgId(parentClientOrgId);
+		client.setUpdateDatetime(new Date());
+		client.setUpdateCount(client.getUpdateCount() + 1);
+		entityManager.merge(client);
 	}
 
 	@Override
-	public void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId) {
-		logger.info("ClientDaoImpl -> updateClientOrgDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("clientId", clientId);
-		param.put("clientOrgId", clientOrgId);
-		param.put("parentClientOrgId", parentClientOrgId);
-		sessionTemplate.update("clientSqlMap.updateParentClientOrgDetails",param);
+	public void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId) {
+		Client client = commonDao.getEntityById(Client.class, clientId);
+		if(clientOrgId!=null && CommonUtil.nullCheck(client.getClientParentId()).equals(CommonUtil.nullCheck(client.getClientId()))){
+			client.setParentClientOrgId(clientOrgId);
+			client.setUpdateDatetime(new Date());
+			client.setUpdateUser(client.getUpdateUser());
+			client.setUpdateCount(client.getUpdateCount() + 1);
+		}
+		entityManager.merge(client);
 	}
 	
 	@Override
