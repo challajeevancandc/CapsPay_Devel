@@ -456,7 +456,7 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							ISNULL(tch.Is_Batch_Default, 0) 														   AS isBatchDefault
+							ISNULL(tch.Is_Batch_Defaults, 0) 														   AS isBatchDefault
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -732,7 +732,7 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							ISNULL(tch.Is_Batch_Default, 0) 														   AS isBatchDefault
+							ISNULL(tch.Is_Batch_Defaults, 0) 														   AS isBatchDefault
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
