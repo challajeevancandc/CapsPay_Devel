@@ -12,6 +12,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.projects.*;
+import com.capspay.model.system.TimeCardType;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -587,8 +588,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 					timecardHeader.setCreateDatetime(new Date());
 					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
-
-					if(batchGrossDefaultHeaderList.size() > 0)
+					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
+					if(batchGrossDefaultHeaderList.size() > 0 && timeCardType.getTimeCardType().equals("HRC"))
 						timecardHeader.setIsBatchDefault(1);
 					else
 						timecardHeader.setIsBatchDefault(0);
