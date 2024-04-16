@@ -2,7 +2,10 @@ package com.capspay.dao.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -28,8 +31,6 @@ import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * DB layer for cl_project(Projects) table
@@ -173,13 +174,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		return inUse;
 	}
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateProjectOrgDetails(Integer projectId, Integer projectOrgId) {
-		Project project= commonDao.getEntityById(Project.class, projectId);
-		project.setProjectOrgId(projectOrgId);
-		project.setUpdateDatetime(new Date());
-		project.setUpdateCount(project.getUpdateCount()+1);
-		entityManager.merge(project);
+		logger.info("ClientDaoImpl -> updateProjectOrgDetails");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("projectOrgId", projectOrgId);
+		sessionTemplate.update("projectSqlMap.updateProjectOrgDetails",param);
 	}
 	@Override
 	public Integer turnOffPmLogOn(Integer projectId) {
