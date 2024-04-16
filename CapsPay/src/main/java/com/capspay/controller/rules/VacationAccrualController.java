@@ -3,11 +3,15 @@ package com.capspay.controller.rules;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.rules.VacationAccrual;
+import com.capspay.model.rules.VacationAccrualEmployee;
 import com.capspay.service.rules.VacationAccrualService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.Date;
 
 @RestController
 public class VacationAccrualController extends ErrorHandlingController {
@@ -43,6 +47,29 @@ public class VacationAccrualController extends ErrorHandlingController {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return accrual;
+	}
+	
+	@RequestMapping(value = "/vacationAccrualController/getDateOfJoining", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody VacationAccrualEmployee getDateOfJoining(@RequestParam Integer clientId, @RequestParam Integer eorEmployeeId) {
+		logger.info("VacationAccrualController -> getDateOfJoining");
+		VacationAccrualEmployee response = null;
+		try {
+			response = vacationAccrualService.getDateOfJoining(clientId, eorEmployeeId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		return response;
+	}
+	@RequestMapping(value = "/vacationAccrualController/saveVacationAccrualEmployee", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody VacationAccrualEmployee saveVacationAccrualEmployee(@RequestBody VacationAccrualEmployee vacationAccrualEmployee) {
+		logger.info("VacationAccrualController -> saveVacationAccrualEmployee");
+		VacationAccrualEmployee response = null;
+		try {
+			response = vacationAccrualService.saveVacationAccrualEmployee(vacationAccrualEmployee);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		return response;
 	}
 	
 
