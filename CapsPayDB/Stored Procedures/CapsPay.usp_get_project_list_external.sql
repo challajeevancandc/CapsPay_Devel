@@ -255,6 +255,7 @@ AS
                       AND (@P_Project_Id IS NULL
                             OR Proj.project_id = @P_Project_Id)
                       AND proj.is_active = 1
+					  AND proj.Source != 'CapsPayOne'
       ORDER           BY
         Proj.proj_name,
         Pl.project_location_id;
