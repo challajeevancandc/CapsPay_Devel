@@ -787,7 +787,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Batch batch = new Batch();
 		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
 		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
-		batch.setWorkEndDate(batchGrossDefaultDetailDto.getWorkEndDate());
 	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExludeWeekend());
 		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
