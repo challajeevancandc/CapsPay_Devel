@@ -1662,8 +1662,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					selectedData.projectLocationId = 895164;
 					selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1: 0;
 					selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1: 0;
-					selectedData.batchWorkStartDate = Ext.Date.format(me.lookupReference('startDate').getValue());
-					selectedData.batchWorkEndDate = Ext.Date.format(me.lookupReference('endDate').getValue());
+					selectedData.batchWorkStartDate = Ext.Date.format(me.lookupReference('startDate').getValue(),'Y-m-d');
+					selectedData.batchWorkEndDate = Ext.Date.format(me.lookupReference('endDate').getValue(),'Y-m-d');
 					if(me.lookupReference('amt'.concat(j)).getValue()){
 						selectedData.grossAmount = modifiedRecords[i].get('payUnits'.concat(j))
 						selectedData.grossUnits = 0;
@@ -1927,44 +1927,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						return item.workStartDate;
 					});
 					batchDates = Ext.Array.unique(batchDates);
-
-					batchDates.forEach(function (batchDate, j) {
-						var filteredData = data.filter(function (item) {
-							return item.workStartDate === batchDate;
-						});
 						var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
-
 						record.commit();
 						batchDefaultStore.insert(j, record);
-
 						var count = 0;
-						filteredData.forEach(function (item, i) {
-							batchDefaultStore.getAt(j).set('workStartDate', Ext.Date.format(new Date(item.workEndDate), 'D m/d/Y'));
-							batchDefaultStore.getAt(j).set('workEndDate', Ext.Date.format(new Date(item.workEndDate), 'D m/d/Y'));
-							batchDefaultStore.getAt(j).set('projectLocationId', item.projectLocationId);
-							batchDefaultStore.getAt(j).set('batchGrossDefaultId', item.batchGrossDefaultsId);
-							batchDefaultStore.getAt(j).set('batchId', item.batchId);
-							batchDefaultStore.getAt(j).set('paymentTypeId', item.paymentTypeId);
-							batchDefaultStore.getAt(j).set('payUnits'.concat(count + 1), item.units);
-
-							var payTypeDescription = me.lookupReference('payTypeDescription' + (count + 1));
-							var payTypeIdTxtField = me.lookupReference('payTypeIdTxtField' + (count + 1));
-
-							if (payTypeDescription.getValue() !== undefined) {
-								if (payTypeDescription.getValue() === item.payDescription) {
-									payTypeIdTxtField.setValue(item.paymentTypeId);
-								} else {
-									// You might want to handle this differently if necessary
-									// For now, it will not decrement the count to avoid negative count
-									// count--;
+						for(var i=0;i<data.length;i++){
+							if(batchDates[j] == data[i].workStartDate){
+								count++;
+								batchDefaultStore.data.getAt(j).set('workStartDate',Ext.Date.format(new Date(data[i].workEndDate),'D m/d/Y'));
+								batchDefaultStore.data.getAt(j).set('workEndDate',Ext.Date.format(new Date(data[i].workEndDate),'D m/d/Y'));
+								batchDefaultStore.data.getAt(j).set('projectLocationId',data[i].projectLocationId);
+								batchDefaultStore.data.getAt(j).set('batchGrossDefaultId',data[i].batchGrossDefaultsId);
+								batchDefaultStore.data.getAt(j).set('batchId',data[i].batchId);
+								batchDefaultStore.data.getAt(j).set('paymentTypeId',data[i].paymentTypeId);
+								if(me.lookupReference('payTypeDescription'.concat(count)).getValue() != undefined ){
+									if(me.lookupReference('payTypeDescription'.concat(count)).getValue() == data[i].payDescription){
+										batchDefaultStore.data.getAt(j).set('payUnits'.concat(count),data[i].units);
+									}else{
+										count--;
+									}
+								}else{
+									me.lookupReference('payTypeDescription'.concat(count)).setValue(data[i].payDescription);
+									batchDefaultStore.data.getAt(j).set('payUnits'.concat(count),data[i].units);
 								}
-							} else {
-								payTypeDescription.setValue(item.payDescription);
-								payTypeIdTxtField.setValue(item.paymentTypeId);
 							}
-							count++;
-						});
-					})
+						}
+
 				}else if (batchDefaultStore.data.length !== 5) {
 					batchDefaultStore.removeAll();
 					for(var i=1;i<11;i++){
