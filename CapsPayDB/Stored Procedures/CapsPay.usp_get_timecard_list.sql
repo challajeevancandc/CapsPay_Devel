@@ -97,7 +97,8 @@ AS
                 isForceGarnRefund               BIT            NULL,
                 adjustmentReason                VARCHAR(100)   NULL,
                 isErrored                       INT            NULL,
-                payrollSourceId                 TINYINT
+                payrollSourceId                 TINYINT,
+				isBatchDefault 					BIT            NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -454,7 +455,8 @@ AS
                             ISNULL(tch_adj.Is_Force_Garnishments_Refund, 0)                                            AS isForceGarnRefund,
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
-                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId
+                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
+							ISNULL(tch.Is_Batch_Default, 0) 														   AS isBatchDefault
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -729,7 +731,8 @@ AS
                             ISNULL(tch_adj.Is_Force_Garnishments_Refund, 0)                                            AS isForceGarnRefund,
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
-                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId
+                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
+							ISNULL(tch.Is_Batch_Default, 0) 														   AS isBatchDefault
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -912,7 +915,8 @@ AS
                         0           AS isForceGarnRefund,
                         ''          AS adjustmentReason,
                         0           AS isErrored,
-                        0           AS payrollSourceId
+                        0           AS payrollSourceId,
+						0  			AS isBatchDefault
                     FROM
                         #tc_list;
 
