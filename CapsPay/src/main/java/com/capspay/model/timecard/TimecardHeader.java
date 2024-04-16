@@ -220,7 +220,7 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Paid_Gross")
 	private BigDecimal paidGross;
 
-	@Column(name = "Is_Batch_Default")
+	@Column(name = "Is_Batch_Defaults")
 	private Integer isBatchDefault;
 
 	public Long getTimecardHeaderId() {
