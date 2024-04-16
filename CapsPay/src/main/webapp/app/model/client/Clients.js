@@ -279,5 +279,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'parentClientOrgId',
 		type : 'int'
+	},{
+		name : 'isAllowProjectCreationOnExtPortal',
+		type : 'int'
 	}]
 });

@@ -509,4 +509,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Map<String,Object> getProjectDetailsByProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByProjectId",projectId);
 	}
+
+	@Override
+	public Integer isAllowProjectCreationOnExtPortal(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.isAllowProjectCreationOnExtPortal",clientId);
+	}
 }

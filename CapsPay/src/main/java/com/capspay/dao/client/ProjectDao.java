@@ -112,4 +112,6 @@ public interface ProjectDao {
 	Map<String,Object> getProjectDetailsByBatchId(Long batchId);
 
 	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
+
+	public Integer isAllowProjectCreationOnExtPortal(Integer clientId);
 }
