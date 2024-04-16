@@ -1686,6 +1686,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				jsonData : list,
 				success : function(response, opts) {
 					var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+					for(var i=1;i<11;i++){
+						me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+						me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+						me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+						me.lookupReference('amt'.concat(i)).setValue(null);
+					}
 					me.loadBatchDefaults(batchId);
 				},	failure : function(response) {
 					if (response.responseText) {
@@ -1732,7 +1738,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		switch (me.addCount) {
 			case 1:
 				me.lookupReference('payUnits6').hide();
-				me.lookupReference('addPayTypeBtn').enable();
+				me.lookupReference('removePayType').disable();
 				me.addCount--;
 				break;
 			case 2:
@@ -1749,7 +1755,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				break;
 			case 5:
 				me.lookupReference('payUnits10').hide();
-				me.lookupReference('removePayType').disable();
+				me.lookupReference('addPayType').enable();
 				me.addCount--;
 				break;
 			default:
@@ -1927,6 +1933,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						return item.workStartDate;
 					});
 					batchDates = Ext.Array.unique(batchDates);
+					batchDates.forEach(function (batchDate, j) {
 						var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
 						record.commit();
 						batchDefaultStore.insert(j, record);
@@ -1946,13 +1953,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 									}else{
 										count--;
 									}
-								}else{
+								} else {
+									me.lookupReference('payTypeTxtField'.concat(count)).setValue(data[i].payType);
+									me.lookupReference('payTypeIdTxtField'.concat(count)).setValue(data[i].paymentTypeId);
 									me.lookupReference('payTypeDescription'.concat(count)).setValue(data[i].payDescription);
-									batchDefaultStore.data.getAt(j).set('payUnits'.concat(count),data[i].units);
+									batchDefaultStore.data.getAt(j).set('payUnits'.concat(count), data[i].units);
 								}
 							}
 						}
-
+                   })
 				}else if (batchDefaultStore.data.length !== 5) {
 					batchDefaultStore.removeAll();
 					for(var i=1;i<11;i++){
