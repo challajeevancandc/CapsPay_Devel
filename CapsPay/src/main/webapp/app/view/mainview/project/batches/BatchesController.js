@@ -1660,10 +1660,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					selectedData.workStartDate = new Date(modifiedRecords[i].data.workStartDate);
 					selectedData.workEndDate = new Date(modifiedRecords[i].data.workEndDate);
 					selectedData.projectLocationId = 895164;
-					selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
-					selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
-					selectedData.batchWorkStartDate = new Date(me.lookupReference('startDate').getValue());
-					selectedData.batchWorkEndDate = new Date(me.lookupReference('endDate').getValue());
+					selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1: 0;
+					selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1: 0;
+					selectedData.batchWorkStartDate = Ext.Date.format(me.lookupReference('startDate').getValue());
+					selectedData.batchWorkEndDate = Ext.Date.format(me.lookupReference('endDate').getValue());
 					if(me.lookupReference('amt'.concat(j)).getValue()){
 						selectedData.grossAmount = modifiedRecords[i].get('payUnits'.concat(j))
 						selectedData.grossUnits = 0;
@@ -1677,22 +1677,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 				}
 			}
-
 		}
-		Ext.Ajax.request({
-			url : 'batchController/saveOrUpdateBatchDefaultDetail',
-			timeout : 8000,
-			method : 'POST',
-			jsonData : list,
-			success : function(response, opts) {
-				var obj = Ext.decode(response.responseText);
-				me.loadBatchDefaults(Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId);
-			},	failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
+		if ( list.length > 0){
+			Ext.Ajax.request({
+				url : 'batchController/saveOrUpdateBatchDefaultDetail',
+				timeout : 360000,
+				method : 'POST',
+				jsonData : list,
+				success : function(response, opts) {
+					var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+					me.loadBatchDefaults(batchId);
+				},	failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
 				}
-			}
-		});
+			});
+		}
 	},
 
 	onAddPayType: function () {
@@ -1911,7 +1912,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		Ext.Ajax.request({
 			url: 'batchController/getBatchGrossDefaultList',
-			timeout: 10000,
+			timeout: 36000,
 			method: 'GET',
 			params: paramsObject,
 			success: function (conn, response, options, eOpts) {

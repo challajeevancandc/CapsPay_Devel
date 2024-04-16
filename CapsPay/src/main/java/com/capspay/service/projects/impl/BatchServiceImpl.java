@@ -802,6 +802,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public void saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		Batch batch = new Batch();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+		batch.setWorkStartDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkStartDate()));
+		batch.setWorkEndDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkEndDate()));
+		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
+		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
+		batchDao.saveOrUpdateBatch(batch);
 		for(int i=0;i<batchGrossDefaultsDto.size();i++){
 			if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getBatchGrossDefaultId()) !=0){
 				batchGrossDefaults = getEntityById(BatchGrossDefaults.class, batchGrossDefaultsDto.get(i).getBatchGrossDefaultId());
