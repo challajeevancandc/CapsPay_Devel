@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'checkbox',
                 align: 'left',
                 lableWidth: 210,
-                fieldLabel: 'Exclude Weekends',
+                fieldLabel: 'Exclude weekends',
                 reference: 'isExcludeWeekends',
                 handler: 'onExcludeWeekends'
             },{
@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 handler: 'onRefresh',
                 reference: 'refresh'
             }, {
-                text: 'Copy down',
+                text: 'Copy Down',
                 xtype: 'button',
                 reference: 'CopyDown',
                 handler: 'onCopyDown'
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
-                text: 'Add row',
+                text: 'Add Row',
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow'
@@ -138,6 +138,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             text: 'Work Start Date',
             minWidth: 115,
             height: 70,
+            sorters : [{
+                property : 'workStartDate',
+                direction : 'asc'
+            }],
             dataIndex: 'workStartDate',
             editor: {
                 xtype: 'datefield',
