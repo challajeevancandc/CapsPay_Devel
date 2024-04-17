@@ -3294,7 +3294,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardHeaderId = me.timecardHeaderId;
 		var batchStatus = me.batchStatus;
 		var selectedRecord = me.lookupReference('hourcardGrid').getSelection();
-		for(var i=0;selectedRecord.length;i++) {
+		for(var i=0;i<selectedRecord.length;i++) {
 			for (var j = i; j < selectedRecord; j++) {
 				if (selectedRecord[i] = selectedRecord[j]) {
 					Ext.Msg.alert('warning', 'Please select records with same start and end date.', function () {
