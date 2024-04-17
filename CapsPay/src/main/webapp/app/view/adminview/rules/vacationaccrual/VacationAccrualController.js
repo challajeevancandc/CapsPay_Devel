@@ -279,7 +279,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		}
 	},
 	convert :function(dateofjoining) {
-		return Ext.util.Format.date(new Date(dateofjoining), Helper.getDefaultDateTimeFormat());
+		return Ext.util.Format.date(new Date(dateofjoining));
 	},
 	onAddToEmployeeBtnClick : function() {
 		const me = this;
@@ -303,10 +303,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
-					me.fetchEmployeeDetails(result.eorEmployeeId);
-					if(result.vacationAccrualEmployeeId){
-						me.lookupReference('btnAddToEmployee').setDisabled(true);
+					if(response.responseText){
+						const record = Ext.decode(response.responseText);
+						if (record != undefined) {
+							me.fetchEmployeeDetails(record.eorEmployeeId);
+							//Ext.MessageBox.hide();
+						}
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -340,6 +342,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						const record = Ext.decode(response.responseText);
 						if (record != undefined) {
 						   me.lookupReference('txtDateOfJoining').setValue(me.convert(record.clientDateOfJoining));
+							me.lookupReference('btnAddToEmployee').setDisabled(true);
 							Ext.MessageBox.hide();
 						}
 					}else {
