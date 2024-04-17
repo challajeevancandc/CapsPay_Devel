@@ -54,7 +54,5 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updatedBy;
 
-    @Column (name = "Previous_Balance")
-	private BigDecimal previousBalance;
 
 }

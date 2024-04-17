@@ -56,7 +56,7 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 		vacationAccrualEmployee.setCurrentTaken(vacationAccrualEmployee.getCurrentTaken()==null?0.00:vacationAccrualEmployee.getCurrentTaken());
 		vacationAccrualEmployee.setLastPaysheetId(vacationAccrualEmployee.getLastPaysheetId()==null? BigDecimal.ZERO:vacationAccrualEmployee.getLastPaysheetId());
 		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
-		vacationAccrualEmployee.setPreviousBalance(vacationAccrualEmployee.getPreviousBalance()==null?BigDecimal.ZERO:vacationAccrualEmployee.getPreviousBalance());
+		//vacationAccrualEmployee.setPreviousBalance(vacationAccrualEmployee.getPreviousBalance()==null?BigDecimal.ZERO:vacationAccrualEmployee.getPreviousBalance());
 		vacationAccrualEmployee.setIsDeleted(vacationAccrualEmployee.getIsDeleted()==null?0:vacationAccrualEmployee.getIsDeleted());
 		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
 		return vacationAccrualDao.saveVacationAccrualEmployee(vacationAccrualEmployee);
