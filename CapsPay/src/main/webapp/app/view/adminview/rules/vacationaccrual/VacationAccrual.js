@@ -481,7 +481,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     flex : 2,
                     reference : 'txtEmployeeType',
                     width: 200,
-                    fieldCls : 'displayfield-crew',
+                   // fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;'
                 },{
                     xtype : 'datefield',
