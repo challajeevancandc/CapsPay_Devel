@@ -1530,7 +1530,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecard.setReimbursements(reimbursements);
 				}
 				timecards.add(timecard);
-				result.put("batchId", batchId);
+				result.put("batchId", batch);
 				result.put("batchStatus", batchStatus);
 				result.put("timecards", timecards);
 
