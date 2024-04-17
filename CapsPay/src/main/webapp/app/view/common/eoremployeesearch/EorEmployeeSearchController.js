@@ -141,6 +141,12 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				} else {
 					me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
 				}
+			} else if (me.parentViewController.type == 'rules-vacationaccrual-viewctrl') { // Vacation Accrual
+				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+				me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
+				me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
+				me.parentViewController.lookupReference('txtEmployeeType').setValue(selectedRecord.get('employeeType'));
+				//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
