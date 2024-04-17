@@ -96,8 +96,8 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.INVALID_USER;
+
+import static com.capspay.utils.ApplicationConstants.*;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -5437,7 +5437,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
         payrollInputData.setIsErrored(0);
         payrollInputData.setIsProcessed(0);
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         try {
             if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
@@ -5455,6 +5455,9 @@ public class ExternalController extends ErrorHandlingController {
             }
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
+            }
+            if(CapsPayOneSource.equalsIgnoreCase(source) && !BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)){
+                throw new Exception("Only batch submission is allowed");
             }
             validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId));
             if (!EMPTY_STRING.equals(validation)) {
@@ -5475,7 +5478,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setIsErrored(1);
             payrollInputData.setException(e.getMessage());
         }
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         if (updateBatchresponse.get("isSuccess").equals(1)) {
             try {
                 Map<String, Object> input = new HashMap<String, Object>();
