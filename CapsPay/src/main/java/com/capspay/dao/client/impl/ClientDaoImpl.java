@@ -191,8 +191,9 @@ public class ClientDaoImpl implements ClientDao {
 			client.setUpdateDatetime(new Date());
 			client.setUpdateUser(client.getUpdateUser());
 			client.setUpdateCount(client.getUpdateCount() + 1);
+			entityManager.merge(client);
 		}
-		entityManager.merge(client);
+
 	}
 	
 	@Override
