@@ -6,7 +6,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
 @Entity
-@Table(name = "Vacation_Accural")
+@Table(name = "Vacation_Accrual")
 @Data
 public class VacationAccrual implements Serializable {
 
@@ -14,31 +14,79 @@ public class VacationAccrual implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Vacation_Accural_Id")
-	private Integer vacationAccuralId;
+	@Column(name = "Vacation_Accrual_Id")
+	private Integer vacationAccrualId;
+
+	@Column(name = "Client_Id")
+	private Integer clientId;
 
 	@Column(name = "Wait_Period")
 	private Integer waitPeriod;
 
-	@Column(name = "Duration")
-	private Integer duration;
+	@Column(name = "Band1_Duration")
+	private Integer band1Duration;
 
-	@Column(name = "Band")
-	private Integer band;
+	@Column(name = "Band1_Accrual_Hours")
+	private Integer band1AccrualHours;
 
-	@Column(name = "Client_Id")
-	private Integer ClientId;
+	@Column(name = "Band1_Max_Accrual_Hours")
+	private Integer band1MaxAccrualHours;
 
-	@Column(name = "Accural_Hours")
-	private Integer accuralHours;
+	@Column(name = "Band2_Duration")
+	private Integer band2Duration;
 
-	@Column(name = "Max_Accural_Hours")
-	private Integer maxAccuralHours;
+	@Column(name = "Band2_Accrual_Hours")
+	private Integer band2AccrualHours;
+
+	@Column(name = "Band2_Max_Accrual_Hours")
+	private Integer band2MaxAccrualHours;
+
+	@Column(name = "Band3_Duration")
+	private Integer band3Duration;
+
+	@Column(name = "Band3_Accrual_Hours")
+	private Integer band3AccrualHours;
+
+	@Column(name = "Band3_Max_Accrual_Hours")
+	private Integer band3MaxAccrualHours;
+
+	@Column(name = "Band4_Duration")
+	private Integer band4Duration;
+
+	@Column(name = "Band4_Accrual_Hours")
+	private Integer band4AccrualHours;
+
+	@Column(name = "Band4_Max_Accrual_Hours")
+	private Integer band4MaxAccrualHours;
 
 	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	private Integer isDeleted;
 
 	@Column(name = "Updated_By")
 	private Integer updatedBy;
 
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
+	@Column(name = "Is_Active")
+	private Integer isActive;
+
+	@Column(name = "Band1_Accrual_Rate")
+	private Double band1AccrualRate;
+
+	@Column(name = "Band2_Accrual_Rate")
+	private Double band2AccrualRate;
+
+	@Column(name = "Band3_Accrual_Rate")
+	private Double band3AccrualRate;
+
+	@Column(name = "Band4_Accrual_Rate")
+	private Double band4AccrualRate;
+
+	@Column(name = "Valid_From")
+	@Transient
+	private Date updateDatetime;
+
+    @Transient
+	private String updateUser;
 }

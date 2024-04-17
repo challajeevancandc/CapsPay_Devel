@@ -183,7 +183,7 @@ public class ReviewFilesUploadService {
 
 							commonDao.saveAPILog(methodName, step,"Saving Json while sending timecards to IPCP for Batch "+batchId, updateUser.toString());
 							PayrollInput payrollInput = new PayrollInput();
-							payrollInput.setPayrollInput(CommonUtil.convertObjectToStr(jsonObj));
+							payrollInput.setPayrollInputSent(CommonUtil.convertObjectToStr(jsonObj));
 							payrollInput.setIsErrored(0);
 							payrollInput.setIsProcessed(0);
 							payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
@@ -200,8 +200,8 @@ public class ReviewFilesUploadService {
 							auth = counter % 10 == 0 ? null : auth;
 							commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
 							response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser, payrollInput.getPayrollInputId());
-							commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
 							if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
+								commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
 								final AutomationInput input = new AutomationInput();
 								input.setPackageTrackingId(response.getResult());
 								input.setPayrollInputStr(CommonUtil.convertObjectToStr(jsonObj));

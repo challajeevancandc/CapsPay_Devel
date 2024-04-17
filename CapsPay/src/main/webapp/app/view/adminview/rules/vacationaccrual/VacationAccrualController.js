@@ -8,21 +8,37 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	initViewModel : function(viewModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		me.fetchVacationAccrual(clientCmb.getValue());
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
 		if (deleteBtn) {
 			deleteBtn.setDisabled(false);
 		}
+		me.lookupReference('baseHourPerYear').setValue(2080);
+		me.fetchVacationAccrual(clientCmb.getValue());
+		me.lookupReference('btnAddToEmployee').setDisabled(true);
 	},
 	onSaveBtnClick : function() {
 		const me = this;
-		const vacation = [];
-		me.setformData(vacation);
-		for(var key in vacation){
-			vacation[key].deleted=0;
+		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+		me.setformData(accrualModel);
+		accrualModel.isDeleted=0;
+		if((accrualModel.band1AccrualHours!=0 && accrualModel.band1MaxAccrualHours) && accrualModel.band1AccrualHours>accrualModel.band1MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
 		}
-		 me.submitFormDetails(vacation);
-		me.showProgressWindow('Updating, please wait...', 'Updating...');
+		if((accrualModel.band2AccrualHours!=0 && accrualModel.band2MaxAccrualHours) && accrualModel.band2AccrualHours>accrualModel.band2MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		if((accrualModel.band3AccrualHours && accrualModel.band3MaxAccrualHours) && accrualModel.band3AccrualHours>accrualModel.band3MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		if((accrualModel.band4AccrualHours && accrualModel.band4MaxAccrualHours) && accrualModel.band4AccrualHours>accrualModel.band4MaxAccrualHours){
+			Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		 me.submitFormDetails(accrualModel);
+		Helper.showProgressWin('Updating, please wait...', 'Updating...');
 	},
 
 	submitFormDetails : function( formValues) {
@@ -35,17 +51,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					var record = Ext.decode(response.responseText);
-					me.fetchVacationAccrual(record[0].clientId);
-					if (record != undefined) {
-						var eorMsg = 'Details been updated successfully.';
-						Ext.Msg.show({
-							title : 'Info',
-							msg : eorMsg,
-							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.INFO,
-						});
-					}
+					var result = Ext.decode(response.responseText);
+					me.fetchVacationAccrual(result.clientId);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -61,17 +68,9 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			}
 		});
 	},
-	setData : function(band,clientCmb,waitPeriod) {
-		band.waitPeriod=parseInt(waitPeriod);
-		band.clientId = clientCmb.getValue();
-		band.duration=parseInt(band.duration);
-		band.accuralHours=parseInt(band.accuralHours);
-		band.maxAccuralHours=parseInt(band.maxAccuralHours);
-		band.vacationAccuralId=parseInt(band.vacationAccuralId);
-	},
 	fetchVacationAccrual : function(clientId) {
 		var me = this;
-		Helper.showProgressWin('Loading, please wait...', 'Loading..');
+	    Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		var paramsObject = {
 			clientId : clientId
 		};
@@ -82,37 +81,32 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			params : paramsObject,
 			success : function(response) {
 				try {
-					const record = Ext.decode(response.responseText);
-					if(record && record.length==0){
-						me.lookupReference('waitPeriod').setValue(0);
-						const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
-						me.lookupReference('Band1Form').loadRecord(accrualModel);
-						me.lookupReference('Band2Form').loadRecord(accrualModel);
-						me.lookupReference('Band3Form').loadRecord(accrualModel);
-						me.lookupReference('Band4Form').loadRecord(accrualModel);
-					}
-					for (var key in record) {
-						me.lookupReference('waitPeriod').setValue(record[key].waitPeriod);
-						const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
-						Ext.apply(accrualModel1.data, record[key]);
-						if(record[key].band==1){
+					if(response.responseText){
+						const record = Ext.decode(response.responseText);
+						if (record!= undefined) {
+							const accrualModel1 = Ext.create('CapsPay.model.rules.VacationAccrual');
+							me.lookupReference('waitPeriod').setValue(record.waitPeriod);
+							me.lookupReference('updateUser').setValue(record.updateUser);
+							me.lookupReference('updateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
+							Ext.apply(accrualModel1.data, record);
 							me.lookupReference('Band1Form').loadRecord(accrualModel1);
-						}else if(record[key].band==2) {
 							me.lookupReference('Band2Form').loadRecord(accrualModel1);
-						}else if(record[key].band==3) {
 							me.lookupReference('Band3Form').loadRecord(accrualModel1);
-						}else if(record[key].band==4) {
 							me.lookupReference('Band4Form').loadRecord(accrualModel1);
+							if (record != undefined) {
+								Ext.MessageBox.hide();
+							}
 						}
+					}else {
+							me.lookupReference('waitPeriod').setValue(0);
+							const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+							me.lookupReference('Band1Form').loadRecord(accrualModel);
+							me.lookupReference('Band2Form').loadRecord(accrualModel);
+							me.lookupReference('Band3Form').loadRecord(accrualModel);
+							me.lookupReference('Band4Form').loadRecord(accrualModel);
+						Ext.MessageBox.hide();
 					}
-					if (record != undefined) {
-						Ext.Msg.show({
-							title : 'Info',
-							msg : eorMsg,
-							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.INFO,
-						});
-					}
+
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -129,36 +123,45 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	},
 	onDeleteBtnClick : function(btn) {
 		const me = this;
-		const vacation = [];
-		this.setformData(vacation);
-		for(var key in vacation){
-			vacation[key].deleted=1;
-		}
-		me.submitFormDetails(vacation);
-		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		me.fetchVacationAccrual(clientCmb.getValue());
-		me.showProgressWindow('Deleting, please wait...', 'Deleting...');
+		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
+		me.setformData(accrualModel);
+		accrualModel.isDeleted=1;
+		me.submitFormDetails(accrualModel);
 	},
-	setformData: function(vacation) {
+	setformData: function(accrualModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		const waitPeriod= me.lookupReference('waitPeriod').getValue();
+		const isActive=me.lookupReference('isActive').getValue();
 		const band1 = me.lookupReference('Band1Form').getValues();
-		me.setData(band1,clientCmb,waitPeriod);
-		band1.band=1;
-		vacation.push(band1);
 		const band2 = me.lookupReference('Band2Form').getValues();
-		me.setData(band2,clientCmb,waitPeriod);
-		band2.band=2;
-		vacation.push(band2);
 		const band3 = me.lookupReference('Band3Form').getValues();
-		me.setData(band3,clientCmb,waitPeriod);
-		band3.band=3;
-		vacation.push(band3);
 		const band4 = me.lookupReference('Band4Form').getValues();
-		me.setData(band4,clientCmb,waitPeriod);
-		band4.band=4;
-		vacation.push(band4);
+		if(accrualModel!=undefined){
+			accrualModel.clientId = clientCmb.getValue();
+			accrualModel.waitPeriod = waitPeriod==null || waitPeriod=='' || waitPeriod==undefined?0: parseInt(waitPeriod);
+			accrualModel.band1Duration = isNaN(band1.band1Duration) || band1.band1Duration==''?0: parseInt(band1.band1Duration);
+			accrualModel.band1AccrualHours = isNaN(band1.band1AccrualHours) || band1.band1AccrualHours==''?0: parseInt(band1.band1AccrualHours);
+			accrualModel.band1MaxAccrualHours = isNaN(band1.band1MaxAccrualHours) || band1.band1MaxAccrualHours==''?0: parseInt(band1.band1MaxAccrualHours);
+			accrualModel.band2Duration = isNaN(band2.band2Duration) || band2.band2Duration==''?0: parseInt(band2.band2Duration);
+			accrualModel.band2AccrualHours = isNaN(band2.band2AccrualHours) || band2.band2AccrualHours==''?0: parseInt(band2.band2AccrualHours);
+			accrualModel.band2MaxAccrualHours = isNaN(band2.band2MaxAccrualHours) || band2.band2MaxAccrualHours==''?0: parseInt(band2.band2MaxAccrualHours);
+			accrualModel.band3Duration = isNaN(band3.band3Duration) || band3.band3Duration==''?0: parseInt(band3.band3Duration);
+			accrualModel.band3AccrualHours = isNaN(band3.band3AccrualHours) || band3.band3AccrualHours==''?0: parseInt(band3.band3AccrualHours);
+			accrualModel.band3MaxAccrualHours = isNaN(band3.band3MaxAccrualHours) || band3.band3MaxAccrualHours==''?0: parseInt(band3.band3MaxAccrualHours);
+			accrualModel.band4Duration = isNaN(band4.band4Duration) || band4.band4Duration==''?0: parseInt(band4.band4Duration);
+			accrualModel.band4AccrualHours = isNaN(band4.band4AccrualHours) || band4.band4AccrualHours==''?0: parseInt(band4.band4AccrualHours);
+			accrualModel.band4MaxAccrualHours = isNaN(band4.band4MaxAccrualHours) || band4.band4MaxAccrualHours==''?0: parseInt(band4.band4MaxAccrualHours);
+			accrualModel.vacationAccrualId = parseInt(band1.vacationAccrualId);
+			accrualModel.band1AccrualRate = band1.band1AccrualHours/2080;
+			accrualModel.band2AccrualRate = band2.band2AccrualHours/2080;
+			accrualModel.band3AccrualRate = band3.band3AccrualHours/2080;
+			accrualModel.band4AccrualRate = band4.band4AccrualHours/2080;
+			accrualModel.isActive = isActive?1:0;
+			if(band1.vacationAccrualId){
+				accrualModel.updatedBy=Helper.getLoginUserId();
+			}
+		}
 	},
 	onRefreshBtnClick : function() {
 		const me = this;
@@ -173,5 +176,202 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('Band2Form').loadRecord(accrualModel);
 		me.lookupReference('Band3Form').loadRecord(accrualModel);
 		me.lookupReference('Band4Form').loadRecord(accrualModel);
-	}
+	},
+	onBand1AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const maxAccHours=me.lookupReference('Band1Form').getValues().band1MaxAccrualHours;
+		newValue=me.lookupReference('Band1Form').getValues().band1AccrualHours/2080;
+		me.lookupReference('Band1Form').items.items[5].setValue(newValue.toFixed(6));
+	},
+	onBand2AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const maxAccHours=me.lookupReference('Band2Form').getValues().band2MaxAccrualHours;
+		newValue=newValue/2080;
+		me.lookupReference('Band2Form').items.items[5].setValue(newValue.toFixed(6));
+	},
+	onBand3AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const maxAccHours=me.lookupReference('Band3Form').getValues().band3MaxAccrualHours;
+		newValue=newValue/2080;
+		me.lookupReference('Band3Form').items.items[5].setValue(newValue.toFixed(6));
+	},
+	onBand4AccrualHoursChange : function(combo, newValue, oldValue) {
+		const me = this;
+		const maxAccHours=me.lookupReference('Band4Form').getValues().band4MaxAccrualHours;
+		newValue=newValue/2080;
+		me.lookupReference('Band4Form').items.items[5].setValue(newValue.toFixed(6));
+	},
+	onEnterKeyPressed : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.onFindEorEmployeeBtnClick();
+		}
+	},
+	onFindEorEmployeeBtnClick : function() {
+		var me = this;
+		var eorId = Helper.getEorId();
+		// me.lookupReference('txtEorEmployeeId').setValue();
+		// me.lookupReference('txtLastName').setValue();
+		// me.lookupReference('txtFirstName').setValue();
+		var ssnField = me.lookupReference('txtSSN');
+		var ssn = ssnField.getValue();
+		ssn = ssn.replace(/-/g, "");
+		var regExp = /^\d{9}$/;
+		if (!regExp.test(ssn)) {
+			Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+			ssnField.focus();
+			return;
+		}
+		var params = {
+			'eorId' : eorId,
+			'searchBy' : ssn,
+			'searchType' : 'SSN'
+		};
+		me.getEorEmployeeList(params);
+	},
+	getEorEmployeeList : function(params) {
+		try {
+			var me = this;
+			var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+			var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+			eorEmployeeSearchViewController.parentViewController = me;
+			Helper.showProgressWin('Loading...', 'Please wait...');
+			eorEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
+			if (params.searchType == "SSN") {
+				eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
+			}
+			var eorEmployeeSearchStore = eorEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
+			eorEmployeeSearchStore.getProxy().setExtraParams(params);
+			eorEmployeeSearchStore.load(function(records, operation, success) {
+				if (success) {
+					var txtSSN = me.lookupReference('txtSSN');
+					Ext.MessageBox.hide();
+					var selectedRecord = eorEmployeeSearchStore.getAt(0);
+					var ssn = txtSSN.getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (eorEmployeeSearchStore.getCount() == 0) {
+						eorEmployeeSearchWindow.destroy();
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (eorEmployeeSearchStore.getCount() == 1) {
+						if (selectedRecord.get('ssn') != ssn) {
+							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+						} else {
+							me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
+							me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
+							me.lookupReference('txtEmployeeType').setValue(selectedRecord.get('employeeType'));
+							me.lookupReference('eorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+							me.fetchEmployeeDetails(selectedRecord.get('eorEmployeeId'));
+							// close the window
+							eorEmployeeSearchWindow.destroy();
+							txtSSN.focus(false, 10);
+						}
+					} else {
+						if (selectedRecord.get('ssn') != ssn) {
+							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+						}
+						if(eorEmployeeSearchStore.getCount()>1) {
+							//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
+							me.lookupReference('btnAddToEmployee').setDisabled(false);
+						}
+					}
+				}
+			});
+		} catch (e) {
+			Ext.log.error(this.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
+	},
+	convert :function(dateofjoining) {
+		return Ext.util.Format.date(new Date(dateofjoining));
+	},
+	onAddToEmployeeBtnClick : function() {
+		const me = this;
+		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrualEmployee');
+		accrualModel.eorEmployeeId=parseInt(me.lookupReference('eorEmployeeId').getValue());
+		accrualModel.clientId=clientCmb.getValue();
+		accrualModel.clientDateOfJoining=me.lookupReference('txtDateOfJoining').getValue();
+		accrualModel.isDeleted=0;
+		accrualModel.updatedBy=Helper.getLoginUserId();
+		if(accrualModel.clientDateOfJoining==null || accrualModel.clientDateOfJoining=='' || accrualModel.clientDateOfJoining==undefined){
+			Helper.showMessage('Error', 'Please enter date of joining', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
+		me.submitEmployeeDetails(accrualModel);
+		Helper.showProgressWin('Updating, please wait...', 'Updating...');
+	},
+	submitEmployeeDetails : function(formValues) {
+		var me = this;
+		Ext.Ajax.request({
+			url : 'vacationAccrualController/saveVacationAccrualEmployee',
+			timeout : 360000,
+			method : 'POST',
+			async: false,
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					if(response.responseText){
+						const record = Ext.decode(response.responseText);
+						if (record != undefined) {
+							me.fetchEmployeeDetails(record.eorEmployeeId);
+							//Ext.MessageBox.hide();
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	fetchEmployeeDetails : function(eorEmployeeId) {
+		var me = this;
+		var paramsObject = {
+			'clientId' : Helper.getClientId(),
+			'eorEmployeeId' : eorEmployeeId
+		}
+		Ext.Ajax.request({
+			url : 'vacationAccrualController/getDateOfJoining',
+			timeout : 320000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					if(response.responseText){
+						const record = Ext.decode(response.responseText);
+						if (record != undefined) {
+						   me.lookupReference('txtDateOfJoining').setValue(me.convert(record.clientDateOfJoining));
+							me.lookupReference('btnAddToEmployee').setDisabled(true);
+							Ext.MessageBox.hide();
+						}
+					}else {
+						me.lookupReference('btnAddToEmployee').setDisabled(false);
+						me.lookupReference('txtDateOfJoining').setValue('');
+						Ext.MessageBox.hide();
+					}
+
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
 });

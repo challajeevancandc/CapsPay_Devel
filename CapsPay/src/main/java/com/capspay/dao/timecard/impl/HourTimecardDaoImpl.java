@@ -347,7 +347,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public void deleteExistingGrosses(Long timecardHeaderId) {
-		List<TimecardGross> timecardGross = new ArrayList<>();
 		try {
 			int updatedCount = entityManager.createNamedQuery(TimecardGross.UPDATE_TIMECARD_GROSS_USING_HEADERID)
 					.setParameter("timecardHeaderId", timecardHeaderId)

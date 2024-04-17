@@ -849,7 +849,7 @@
      
      </select>
     <select id="updatingIsCalcError" parameterType = "java.util.Map">
-    	EXEC CapsPay.usp_update_onboarding_review_flags #{ssn}, #{batchId}, #{updateUser};
+    	EXEC CapsPay.usp_update_onboarding_review_flags #{ssn}, #{batchId}, #{updateUser}, #{fileKeys};
     </select>
       <select id="checkJobTitleExpiryForHourCard" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
     	SELECT  DISTINCT 

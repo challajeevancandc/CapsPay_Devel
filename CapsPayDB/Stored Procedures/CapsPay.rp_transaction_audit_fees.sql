@@ -346,7 +346,7 @@ AS
                  taxType.sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(billing.tax_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
-                 '%' AS rate_type,
+                 COALESCE(billing.calc_by, '%') AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount,
 				 Invoice_group_id
       FROM       #bea2keys
@@ -361,7 +361,8 @@ AS
         isnull(taxType.description, ''),
         billing.work_state,
         billing.tax_rate,
-		Invoice_group_id
+        COALESCE(billing.calc_by, '%'),
+		    Invoice_group_id
 
       -- -------------------------------------
       --  W/C
@@ -433,8 +434,8 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id AND wcType.Is_Deleted = 0
 	  LEFT JOIN  Capspay.Cf_Wc_State wcState ON wcstate.wc_state_id = billing.wc_state_id
-                                                AND wcState.is_deleted = 0
                                                 AND isnull(wcState.is_employee_workers_comp, 0) = 0
+												WHERE wcState.is_deleted = 0
       --LEFT JOIN  (SELECT     DISTINCT
       --                       #wc_State_Effective.wc_group_id,
       --                       #wc_State_Effective.wc_code_id,
@@ -739,7 +740,17 @@ AS
                      wcomp_type_code,
                      sort_order,
                      billed_on,
-                     calc_rate,
+                     ISNULL(calc_rate,CASE
+                       WHEN billed_on = 0 THEN
+                           NULL
+                       ELSE
+                           CASE
+                               WHEN rate_type = '%' THEN
+                                   ROUND((bill_amount / billed_on * 100), 2)
+                               ELSE
+                   (bill_amount / billed_on)
+                           END
+                   END) AS calc_rate,
                      is_single_pct_rate,
                      rate_type,
                      rate_count,

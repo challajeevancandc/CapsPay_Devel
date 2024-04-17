@@ -275,15 +275,21 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				clicksToEdit : 1,
 				pluginId : 'cellplugin',
 				listeners : {
+					beforeedit : function(editor, context) {
+						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
+						if (Ext.ComponentQuery.query('#timecardGridItemId')[0].getSelectionModel().getSelection()[0].data.isBatchDefault != 1) {
+							return false;
+						}
+					},
 					afteredit: function(editor, ctx, rec, index) {
 						// me.lookupReference('savePaidGrossBtn').setDisabled(false);
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
 						var modifiedRecords = timecardview.getStore().getModifiedRecords();
-						var items = Ext.ComponentQuery.query('batch-timecard',timecardview)[0];
+						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
 						if (modifiedRecords.length > 0) {
 							// timecardview.lookupReference('savePaidGrossBtn').setDisabled(false);
 						}
-
+						itemsView.getController().onSavePaidGrossBtnClick();
 						// var timecardstore = timecardview.getStore();
 					}
 				}

@@ -380,5 +380,11 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
     <select id="getProjectDetailsByProjectId" parameterType="java.util.Map" resultType="java.util.Map">
         EXEC CapsPay.usp_get_project_details_by_project_id #{projectId};
     </select>
+
+	<select id="isAllowProjectCreationOnExtPortal" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT Is_Allow_Project_Creation_On_Ext_Portal
+		FROM CapsPay.Cl_Client WITH(NOLOCK)
+		WHERE Client_Id = #{clientId}
+	</select>
 </mapper>
 

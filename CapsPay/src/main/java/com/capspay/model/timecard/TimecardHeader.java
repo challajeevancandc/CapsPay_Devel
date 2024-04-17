@@ -220,6 +220,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Paid_Gross")
 	private BigDecimal paidGross;
 
+	@Column(name = "Is_Batch_Defaults")
+	private Integer isBatchDefault;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -754,5 +757,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setPaidGross(BigDecimal paidGross) {
 		this.paidGross = paidGross;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

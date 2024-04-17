@@ -1,47 +1,86 @@
 Ext.define('CapsPay.model.rules.VacationAccrual', {
     extend: 'Ext.data.Model',
-    // idProperty: 'waitPeriod',
     fields: [{
-        name: 'vacationAccuralId',
-        type: 'int'
-    }, {
-        name: 'band',
+        name: 'vacationAccrualId',
         type: 'int'
     }, {
         name: 'clientId',
         type: 'int'
-    }, {
+    },{
         name: 'waitPeriod',
         type: 'int'
-    }, {
-        name: 'accuralHours',
+    },{
+        name: 'band1Duration',
+        type: 'int'
+    },{
+        name: 'band1AccrualHours',
+        type: 'int'
+    },{
+       name: 'band1MaxAccrualHours',
         type: 'int'
     }, {
-        name: 'duration',
+        name: 'band1AccrualRate',
+        type: 'float'
+    },{
+        name: 'band2Duration',
         type: 'int'
+    },{
+        name: 'band2AccrualHours',
+        type: 'int'
+    },{
+        name: 'band2MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'band2AccrualRate',
+        type: 'float'
     }, {
-        name: 'maxAccuralHours',
+        name: 'band3Duration',
         type: 'int'
+    },{
+        name: 'band3AccrualHours',
+        type: 'int'
+    },{
+        name: 'band3MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'band3AccrualRate',
+        type: 'float'
     }, {
-        name: 'deleted',
+        name: 'band4Duration',
         type: 'int'
-    },
-        {
-            name: 'updatedOn',
-            type: 'date',
-            convert: function (v, record) {
-                return Ext.util.Format.date(new Date(record.data.updatedOn), Helper.getDefaultDateTimeFormat());
-            }
+    },{
+        name: 'band4AccrualHours',
+        type: 'int'
+    },{
+        name: 'band4MaxAccrualHours',
+        type: 'int'
+    },{
+       name: 'band4AccrualRate',
+        type: 'float'
+    }, {
+        name: 'isActive',
+        type: 'int'
         }, {
-            name: 'updateCount',
-            type: 'int'
-        }, {
-            name: 'updatedBy',
-            type: 'int'
+        name: 'isDeleted',
+        type: 'int'
+    },{
+        name: 'updatedBy',
+        type: 'int'
+    },{
+        name: 'updateCount',
+        type: 'int'
+    },{
+        name: 'baseHourPerYear',
+        type: 'int'
+    }, {
+        name : 'updateDatetime',
+        type : 'date',
+        convert : function(v, record) {
+            return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
         }
-        , {
-            name: 'userId',
-            type: 'string'
+    },{
+            name : 'updateUser',
+            type : 'string'
         }
-        ]
+    ]
 });

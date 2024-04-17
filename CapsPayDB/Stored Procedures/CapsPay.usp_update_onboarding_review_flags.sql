@@ -8,7 +8,7 @@ CREATE PROCEDURE CapsPay.usp_update_onboarding_review_flags
     @P_SSN VARCHAR(10),
     @P_Batch_Id BIGINT,
     @P_User_Id INT,
-	@P_File_Ref_Id INT
+	@P_File_Ref_Id VARCHAR(200)
 )
 AS
 BEGIN

@@ -12,14 +12,29 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-
-    IF ISNULL(@P_Batch_Id, 0) = 0
-        RETURN;
     IF @P_Output_Id = 1
     BEGIN
 
         SELECT DISTINCT
-               pb.Batch_Id AS batchId,
+               tch.Batch_Id AS batchId,
+               CASE
+				    WHEN pb.Batch_Status LIKE '%-ING' THEN
+					    'Submitted'
+				    WHEN ig.is_finalized IS NULL THEN
+					    pb.batch_status
+				    WHEN ig.is_finalized = 0 THEN
+					    'Pre-Invoiced'
+				    WHEN ig.is_sent_to_accounting = 1 THEN
+					    'Sent to GL'
+				    WHEN ig.is_ready_to_print =1 THEN
+					    'READY TO PRINT'
+				    WHEN ig.is_checks_printed = 1 THEN
+					    'Invoiced-cp'
+				    WHEN ig.is_finalized = 1 THEN
+					    'Invoiced'
+				    ELSE
+					    ig.status
+			    END                 AS batchStatus,
                tcd.G_Guarantee_Hours AS guaranteeHours,
                tch.Guarantee_Days AS guaranteeDays,
                tch.Tc_Automation_Tracking_Id AS headerItemId,
@@ -80,6 +95,12 @@ BEGIN
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
+            LEFT OUTER JOIN Capspay.Pr_Invoice inv 
+                ON Pb.invoice_id = inv.invoice_id 
+                    AND Inv.is_deleted = 0
+		    LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig 
+                ON ig.invoice_group_id = inv.invoice_group_id 
+                    AND ig.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcd.Is_Deleted = 0
@@ -118,7 +139,7 @@ BEGIN
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
                    AND hire_loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND pb.Batch_Id = @P_Batch_Id
+              AND (pb.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
     IF @P_Output_Id = 2
@@ -132,7 +153,9 @@ BEGIN
                exp_def.Expense_Name AS expenseName,
                tce.Expense_Quantity AS expenseQuantity,
                tce.Expense_Rate AS expenseRate,
-               tce.Tk1_Val AS expenseTK1
+               tce.Tk1_Val AS expenseTK1,
+               tce.Project_Location_Id AS projectLocationId,
+               loc.Loc_Name AS projectLocationName
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -140,10 +163,14 @@ BEGIN
             INNER JOIN CapsPay.As_Expense_Definition exp_def
                 ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
                    AND exp_def.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Project_Location proj_loc
+                ON proj_loc.Project_Location_Id = tce.Project_Location_Id
+                   AND proj_loc.Is_Deleted = 0
+            INNER JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = proj_loc.Location_Id
+                   AND loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND tch.Batch_Id = @P_Batch_Id
+              AND  (tch.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
-
-

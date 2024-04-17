@@ -202,7 +202,7 @@ public class Batch implements Serializable {
 	private Integer reportGroupId;
 
 	@Column(name = "Work_End_Date")
-	private Date workEndDate;
+	private String workEndDate;
 
 	@Column(name = "Is_Exclude_Weekends")
 	private Integer isExcludeWeekends;
@@ -698,11 +698,11 @@ public class Batch implements Serializable {
 		this.isDoNotDisplayChecks = isDoNotDisplayChecks;
 	}
 
-	public Date getWorkEndDate() {
+	public String getWorkEndDate() {
 		return workEndDate;
 	}
 
-	public void setWorkEndDate(Date workEndDate) {
+	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
 	}
 

@@ -78,7 +78,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Ssn] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Coi_Expire_Email_Sent_On] [datetime] NULL,
 [Source] Varchar(10) NULL,
-[Paid_Gross] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Paid_Gross] DEFAULT ((0.00))
+[Paid_Gross] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Paid_Gross] DEFAULT ((0.00)),
+[Is_Batch_Defaults] BIT NULL CONSTRAINT [DF_Tc_Timecard_Header_Is_Batch_Defaults] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]

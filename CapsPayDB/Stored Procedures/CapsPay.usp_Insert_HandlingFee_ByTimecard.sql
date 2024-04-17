@@ -270,7 +270,8 @@ BEGIN
                Tax.Work_Date,
                SUM(ISNULL(Tax.Amount, 0)) AS amount,
                SUM(ISNULL(Tax.Amount_Billed_On, 0)) AS billed_on,
-			   tch.Batch_Id
+			   tch.Batch_Id,
+			   cfty.Fee_Type_Id
         INTO #HandlingFees
         FROM CapsPay.Ps_Pay_Sheet ps
             JOIN CapsPay.Tc_Timecard_Header tch
@@ -301,7 +302,284 @@ BEGIN
                  cfty.Rate_Type,
                  ps.Invoice_Group_Id;
 
- 
+		DROP TABLE IF EXISTS #tmpgross
+		SELECT *
+  INTO #tmpgross
+  FROM (   SELECT tcg.Timecard_Header_Id,
+                  tcg.Timecard_Day_Id,
+                  NULL AS Timecard_Expense_Id,
+                  SUM(tcg.G_Gross) AS G_Gross,
+                  tcg.Work_State,
+                  tcg.Work_Start_Date,
+                  tcg.Location_Id,
+                  tcg.Schedule_Occupation_Id,
+				  tcg.Is_Taxable,
+				  tcg.Is_Feesable,
+                  tcg.Tk1_Val,
+                  tcg.Tk2_Val,
+                  tcg.Tk3_Val,
+                  tcg.Tk4_Val,
+                  tcg.Tk5_Val,
+                  tcg.Tk6_Val,
+                  tcg.Tk7_Val,
+                  tcg.Tk8_Val,
+                  tcg.Tk9_Val,
+                  tcg.Tk10_Val
+             FROM CapsPay.Tc_Timecard_Header tch
+             JOIN CapsPay.Tc_Timecard_Gross tcg
+               ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+              AND tcg.Is_Deleted         = 0
+             JOIN CapsPay.Ps_Pay_Sheet ps
+               ON ps.Pay_Sheet_Id        = tch.Pay_Sheet_Id
+              AND ps.Is_Deleted          = 0
+            WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+              AND tch.Is_Deleted      = 0
+            GROUP BY tcg.Timecard_Header_Id,
+                     tcg.Timecard_Day_Id,
+                     tcg.Work_State,
+                     tcg.Work_Start_Date,
+                     tcg.Location_Id,
+                     tcg.Schedule_Occupation_Id,
+					 tcg.Is_Taxable,
+				     tcg.Is_Feesable,
+                     tcg.Tk1_Val,
+                     tcg.Tk2_Val,
+                     tcg.Tk3_Val,
+                     tcg.Tk4_Val,
+                     tcg.Tk5_Val,
+                     tcg.Tk6_Val,
+                     tcg.Tk7_Val,
+                     tcg.Tk8_Val,
+                     tcg.Tk9_Val,
+                     tcg.Tk10_Val
+           UNION ALL
+           SELECT tcg.Timecard_Header_Id,
+                  NULL AS timecard_day_id,
+                  tcg.Timecard_Expense_Id,
+                  SUM(tcg.Expense_Amount) AS G_Gross,
+                  tcg.Work_State,
+                  tcg.Expense_Date,
+                  tcg.Location_Id,
+                  tcg.Schedule_Occupation_Id,
+				  tcg.Is_Taxable,
+				  tcg.Is_Feesable,
+                  tcg.Tk1_Val,
+                  tcg.Tk2_Val,
+                  tcg.Tk3_Val,
+                  tcg.Tk4_Val,
+                  tcg.Tk5_Val,
+                  tcg.Tk6_Val,
+                  tcg.Tk7_Val,
+                  tcg.Tk8_Val,
+                  tcg.Tk9_Val,
+                  tcg.Tk10_Val
+             FROM CapsPay.Tc_Timecard_Header tch
+             JOIN CapsPay.Tc_Expense tcg
+               ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+              AND tcg.Is_Deleted         = 0
+             JOIN CapsPay.Ps_Pay_Sheet ps
+               ON ps.Pay_Sheet_Id        = tch.Pay_Sheet_Id
+              AND ps.Is_Deleted          = 0
+            WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+              AND tch.Is_Deleted      = 0
+            GROUP BY tcg.Timecard_Header_Id,
+                     tcg.Timecard_Expense_Id,
+                     tcg.Work_State,
+                     tcg.Expense_Date,
+                     tcg.Location_Id,
+                     tcg.Schedule_Occupation_Id,
+					 tcg.Is_Taxable,
+				     tcg.Is_Feesable,
+                     tcg.Tk1_Val,
+                     tcg.Tk2_Val,
+                     tcg.Tk3_Val,
+                     tcg.Tk4_Val,
+                     tcg.Tk5_Val,
+                     tcg.Tk6_Val,
+                     tcg.Tk7_Val,
+                     tcg.Tk8_Val,
+                     tcg.Tk9_Val,
+                     tcg.Tk10_Val
+           UNION ALL
+           SELECT tcg.Timecard_Header_Id,
+                  NULL AS timecard_day_id,
+                  NULL AS Timecard_Expense_Id,
+                  SUM(tcg.Other_Pay_Rate) AS G_Gross,
+                  tcg.Work_State,
+                  tcg.Other_Pay_Date,
+                  NULL Location_Id,
+                  tcg.Schedule_Occupation_Id,
+				  tcg.Is_Taxable,
+				  tcg.Is_Feesable,
+                  tcg.Tk1_Val,
+                  tcg.Tk2_Val,
+                  tcg.Tk3_Val,
+                  tcg.Tk4_Val,
+                  tcg.Tk5_Val,
+                  tcg.Tk6_Val,
+                  tcg.Tk7_Val,
+                  tcg.Tk8_Val,
+                  tcg.Tk9_Val,
+                  tcg.Tk10_Val
+             FROM CapsPay.Tc_Timecard_Header tch
+             JOIN CapsPay.Tc_Other_Pay tcg
+               ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+              AND tcg.Is_Deleted         = 0
+             JOIN CapsPay.Ps_Pay_Sheet ps
+               ON ps.Pay_Sheet_Id        = tch.Pay_Sheet_Id
+              AND ps.Is_Deleted          = 0
+            WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+              AND tch.Is_Deleted      = 0
+            GROUP BY tcg.Timecard_Header_Id,
+                     tcg.Work_State,
+                     tcg.Other_Pay_Date,
+                     tcg.Schedule_Occupation_Id,
+					 tcg.Is_Taxable,
+					 tcg.Is_Feesable,
+                     tcg.Tk1_Val,
+                     tcg.Tk2_Val,
+                     tcg.Tk3_Val,
+                     tcg.Tk4_Val,
+                     tcg.Tk5_Val,
+                     tcg.Tk6_Val,
+                     tcg.Tk7_Val,
+                     tcg.Tk8_Val,
+                     tcg.Tk9_Val,
+                     tcg.Tk10_Val) AS gross;
+					 --SELECT * FROM #tmpgross
+
+					DROP TABLE IF EXISTS #tmpgrossamt
+		SELECT *
+  INTO #tmpgrossamt
+  FROM (SELECT   DISTINCT  tcg.Timecard_Header_Id,
+                  G_Gross,
+                  tcg.Work_State,
+                  Work_Start_Date,
+                  tcg.Location_Id,
+                  tcg.Schedule_Occupation_Id,
+                  tcg.Tk1_Val,
+                  tcg.Tk2_Val,
+                  tcg.Tk3_Val,
+                  tcg.Tk4_Val,
+                  tcg.Tk5_Val,
+                  tcg.Tk6_Val,
+                  tcg.Tk7_Val,
+                  tcg.Tk8_Val,
+                  tcg.Tk9_Val,
+                  tcg.Tk10_Val,
+				  fee_typ.Fee_Type_Id
+                    FROM      #HandlingFees hf
+                    INNER JOIN      CapsPay.Pr_Invoice_Group ig
+                      ON ig.Invoice_Group_Id                              = hf.Invoice_Group_Id
+                     AND ig.Is_Deleted                                    = 0
+                    INNER JOIN      #tmpgross tcg
+                      ON tcg.Timecard_Header_Id                           = hf.Timecard_Header_Id
+                    INNER JOIN      CapsPay.Tc_Timecard_Header tch
+                      ON tch.Timecard_Header_Id                           = tcg.Timecard_Header_Id
+                     AND tch.Is_Deleted                                   = 0
+                   INNER JOIN CapsPay.Pa_Batch_Fee pb_fee
+                      ON pb_fee.Batch_Id                                  = hf.Batch_Id
+                     AND pb_fee.Is_Deleted                                = 0
+                     AND pb_fee.Is_Flat_Fee_For_Batch                     = 0
+                     AND pb_fee.Fee_Type_Id                               = hf.Fee_Type_Id
+                    JOIN      CapsPay.Eo_Eor_Employee emp
+                      ON emp.Eor_Employee_Id                              = tch.Eor_Employee_Id
+                     AND emp.Is_Deleted                                   = 0
+                    JOIN      CapsPay.Aa_Employee_Type emp_typ
+                      ON emp_typ.Employee_Type_Id                         = emp.Employee_Type_Id
+                     AND emp_typ.Is_Deleted                               = 0
+                    JOIN      CapsPay.Cf_Fee_Type fee_typ
+                      ON fee_typ.Fee_Type_Id                              = pb_fee.Fee_Type_Id
+                     AND (   (   fee_typ.Is_Calc_On_Gross_Taxable         = 1
+                           AND   tcg.Timecard_Expense_Id IS NULL
+                           AND   tcg.Is_Taxable                           = 1)
+                        OR   (   fee_typ.Is_Calc_On_Gross_Nontaxable        = 1
+                           AND   tcg.Timecard_Expense_Id IS NULL
+                           AND   tcg.Is_Taxable                             = 0)
+                        OR   (   fee_typ.Is_Calc_On_Expense_Taxable         = 1
+                           AND   tcg.Timecard_Expense_Id IS NOT NULL
+                           AND   tcg.Is_Taxable                             = 1)
+                        OR   (   fee_typ.Is_Calc_On_Expense_Nontaxable      = 1
+                           AND   tcg.Timecard_Expense_Id IS NOT NULL
+                           AND   tcg.Is_Taxable                             = 0)
+                        OR   (fee_typ.Rate_Type                           = 'Per Paycheck')
+                        OR   (fee_typ.Rate_Type                           = 'Flat Amount'))
+                     AND fee_typ.Is_Based_On_Wcomp                        = 0
+                     AND (   (   (fee_typ.Fee_Employee_Type               = 'All')
+                            OR   (COALESCE(fee_typ.Fee_Employee_Type, '') <= ' '))
+                        OR   (   fee_typ.Fee_Employee_Type                  = 'Corporate'
+                           AND   emp_typ.Employee_Type                      = 'Corp')
+                        OR   (   fee_typ.Fee_Employee_Type                  = 'Non-Corporate'
+                           AND   emp_typ.Employee_Type                      != 'Corp'))
+                     AND fee_typ.Is_Deleted                               = 0
+                   WHERE      ig.Is_Sent_To_Accounting = 0
+                     AND      ig.Is_Deleted                 = 0
+	UNION all
+	   			SELECT   DISTINCT  tcg.Timecard_Header_Id,
+                  G_Gross,
+                  tcg.Work_State,
+                  Work_Start_Date,
+                  tcg.Location_Id,
+                  tcg.Schedule_Occupation_Id,
+                  tcg.Tk1_Val,
+                  tcg.Tk2_Val,
+                  tcg.Tk3_Val,
+                  tcg.Tk4_Val,
+                  tcg.Tk5_Val,
+                  tcg.Tk6_Val,
+                  tcg.Tk7_Val,
+                  tcg.Tk8_Val,
+                  tcg.Tk9_Val,
+                  tcg.Tk10_Val,
+				  fee_typ.Fee_Type_Id
+                    FROM      #HandlingFees hf
+                    INNER JOIN      CapsPay.Pr_Invoice_Group ig
+                      ON ig.Invoice_Group_Id                              = hf.Invoice_Group_Id
+                     AND ig.Is_Deleted                                    = 0
+					 INNER JOIN      CapsPay.Tc_Timecard_Header tch
+                      ON tch.Timecard_Header_Id = hf.Timecard_Header_Id
+                     AND tch.Is_Deleted                                   = 0
+                   INNER JOIN CapsPay.Pa_Batch_Fee pb_fee
+                      ON pb_fee.Batch_Id                                  = hf.Batch_Id
+					 AND pb_fee.Fee_Type_Id                               = hf.Fee_Type_Id
+                     AND pb_fee.Is_Deleted                                = 0
+                     AND pb_fee.Is_Flat_Fee_For_Batch                     = 0
+                    INNER JOIN      #tmpgross tcg
+                      ON tcg.Timecard_Header_Id = hf.Timecard_Header_Id
+					  AND tcg.Location_Id = tch.Location_Id
+					  AND tcg.Is_Feesable=1
+                    JOIN      CapsPay.Eo_Eor_Employee emp
+                      ON emp.Eor_Employee_Id                              = tch.Eor_Employee_Id
+                     AND emp.Is_Deleted                                   = 0
+                    JOIN      CapsPay.Aa_Employee_Type emp_typ
+                      ON emp_typ.Employee_Type_Id                         = emp.Employee_Type_Id
+                     AND emp_typ.Is_Deleted                               = 0
+                    JOIN      CapsPay.Cf_Fee_Type fee_typ
+                      ON fee_typ.Fee_Type_Id                              = pb_fee.Fee_Type_Id
+                    AND ((fee_typ.is_calc_on_gross_taxable = 1
+                                                                                      AND tcg.timecard_expense_id IS NULL
+                                                                                      AND tcg.is_taxable = 1)
+                                                                                      OR (fee_typ.is_calc_on_gross_nontaxable = 1
+                                                                                          AND tcg.timecard_expense_id IS NULL
+                                                                                          AND tcg.is_taxable = 0)
+                                                                                      OR (fee_typ.is_calc_on_expense_taxable = 1
+                                                                                          AND tcg.timecard_expense_id IS NOT NULL
+                                                                                          AND tcg.is_taxable = 1)
+                                                                                      OR (fee_typ.is_calc_on_expense_nontaxable = 1
+                                                                                          AND tcg.timecard_expense_id IS NOT NULL
+                                                                                          AND tcg.is_taxable = 0)
+                                                                                      OR (fee_typ.rate_type = 'Per Paycheck'))
+                                                                                AND fee_typ.is_based_on_wcomp = 1
+                                                                                AND (((fee_typ.fee_employee_type = 'All')
+                                                                                       OR (COALESCE(fee_typ.fee_employee_type, '') <= ' '))
+                                                                                      OR (fee_typ.fee_employee_type = 'Corporate'
+                                                                                          AND emp_typ.employee_type = 'Corp')
+                                                                                      OR (fee_typ.fee_employee_type = 'Non-Corporate'
+                                                                                          AND emp_typ.employee_type != 'Corp'))
+                   WHERE      ig.Is_Sent_To_Accounting = 0
+                     AND      ig.Is_Deleted                 = 0) AS amt
+   
+   
         DROP TABLE IF EXISTS #calculatedAmount;
         SELECT DISTINCT hf.Timecard_Header_Id,
                tcg.Work_State,
@@ -324,9 +602,9 @@ BEGIN
 			   tcg.Tk8_Val,
 			   tcg.Tk9_Val,
 			   tcg.Tk10_Val,
-			   hf.Batch_Id
+			   hf.Batch_Id,hf.Fee_Type_Id
         INTO #calculatedAmount
-       FROM
+      FROM
         (
             SELECT DISTINCT
                    Timecard_Header_Id,
@@ -334,49 +612,7 @@ BEGIN
 				   Location_Id
             FROM #handling_fee_Keys
         ) hfk
-            JOIN
-            (
-               SELECT tcg.Timecard_Header_Id,
-			       SUM(tcg.G_Gross) AS G_Gross,
-			       tcg.Work_State,
-			       tcg.Work_Start_Date,
-			       tcg.Location_Id,
-				   tcg.Schedule_Occupation_Id,
-				   tcg.Tk1_Val,
-				   tcg.Tk2_Val,
-				   tcg.Tk3_Val,
-				   tcg.Tk4_Val,
-				   tcg.Tk5_Val,
-				   tcg.Tk6_Val,
-				   tcg.Tk7_Val,
-				   tcg.Tk8_Val,
-				   tcg.Tk9_Val,
-				   tcg.Tk10_Val
-			FROM CapsPay.Tc_Timecard_Header tch
-			    JOIN CapsPay.Tc_Timecard_Gross tcg
-			        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-			           AND tcg.Is_Deleted = 0
-				 JOIN CapsPay.Ps_Pay_Sheet ps
-				  ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted=0
-			WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id   
-			      AND tch.Is_Deleted = 0
-			      AND tcg.Is_Taxable = 1 
-			GROUP BY tcg.Timecard_Header_Id,
-			         tcg.Work_State,
-			         tcg.Work_Start_Date,
-			         tcg.Location_Id,
-					 tcg.Schedule_Occupation_Id,
-					 tcg.Tk1_Val,
-				     tcg.Tk2_Val,
-				     tcg.Tk3_Val,
-				     tcg.Tk4_Val,
-				     tcg.Tk5_Val,
-				     tcg.Tk6_Val,
-				     tcg.Tk7_Val,
-				     tcg.Tk8_Val,
-				     tcg.Tk9_Val,
-				     tcg.Tk10_Val
-            ) tcg
+            JOIN #tmpgrossamt tcg
                 ON tcg.Timecard_Header_Id = hfk.Timecard_Header_Id
 					AND tcg.Location_Id = hfk.Location_Id
             JOIN CapsPay.Pr_Tax_Non_Symmetry nonsym
@@ -389,18 +625,19 @@ BEGIN
                    AND tcg.Location_Id = nonsymloc.Location_Id
             JOIN #HandlingFees hf
                 ON hf.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tcg.Work_Start_Date = hf.Work_Date;
+                   AND tcg.Work_Start_Date = hf.Work_Date
+				   AND hf.Fee_Type_Id = tcg.Fee_Type_Id
 
         DROP TABLE IF EXISTS #fee_rate;
-        SELECT Invoice_Group_Id,Batch_Id,
+        SELECT Invoice_Group_Id,Batch_Id,Fee_Type_Id,
                ROUND((SUM(ISNULL(amount, 0)) / NULLIF(SUM(ISNULL(billed_on, 0)),0) * 100), 2) AS rate
-        INTO #fee_rate
+       INTO #fee_rate
         FROM #HandlingFees
-        GROUP BY Invoice_Group_Id,Batch_Id;
+        GROUP BY Invoice_Group_Id,Batch_Id,Fee_Type_Id;
 
 
         UPDATE calcamt
-        SET calcamt.handling_fee = CONVERT(
+        SET calcamt.handling_fee =  CONVERT(
                                               DECIMAL(18, 2),
                                               CONVERT(DECIMAL(18, 2), calcamt.gross) * (CONVERT(DECIMAL(18, 2), rate))
                                               / 100
@@ -408,7 +645,8 @@ BEGIN
         FROM #calculatedAmount calcamt
             JOIN #fee_rate fee
                 ON fee.Invoice_Group_Id = calcamt.Invoice_Group_Id
-				AND fee.Batch_Id = calcamt.Batch_Id;
+				AND fee.Batch_Id = calcamt.Batch_Id
+				AND fee.Fee_Type_Id = calcamt.Fee_Type_Id
 
 
         UPDATE calcamt
@@ -418,9 +656,9 @@ BEGIN
                                         * (CONVERT(DECIMAL(18, 2), calcamt.Tax_Rate) / 100)
                                     )
         FROM #calculatedAmount calcamt;
-
-
-        /* Insert Final Records into Billing Tax */
+	
+		
+    --    /* Insert Final Records into Billing Tax */
 
         INSERT INTO CapsPay.Tc_Timecard_Billing_Tax
         (

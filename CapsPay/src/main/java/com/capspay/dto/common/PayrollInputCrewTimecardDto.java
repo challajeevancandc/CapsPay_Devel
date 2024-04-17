@@ -19,7 +19,9 @@ public class PayrollInputCrewTimecardDto {
     private Integer isCfwtExempt = 0;
     private int isPayPremiumOt = 0;
     private Integer projectLocationId;
+    private String projectLocationName;
     private Integer hireLocationId;
+    private String hireLocationName;
     private String rateUnit;
     private Integer guaranteeDays = 0;
 
@@ -161,6 +163,7 @@ public class PayrollInputCrewTimecardDto {
     public static class UnionDto {
         private Integer unionLocalId;
         private String unionId;
+        private String unionDescription;
 
         public UnionDto() {
         }
@@ -179,6 +182,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setUnionId(String unionId) {
             this.unionId = unionId;
+        }
+
+        public String getUnionDescription() {
+            return unionDescription;
+        }
+
+        public void setUnionDescription(String unionDescription) {
+            this.unionDescription = unionDescription;
         }
     }
 
@@ -234,6 +245,7 @@ public class PayrollInputCrewTimecardDto {
         private String tk9Value;
         private String tk10Value;
         private Integer projectLocationId;
+        private String projectLocationName;
         private String workStatus;
         private String workZone;
         private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO; // Hotel to Set
@@ -427,6 +439,14 @@ public class PayrollInputCrewTimecardDto {
             this.projectLocationId = projectLocationId;
         }
 
+        public String getProjectLocationName() {
+            return projectLocationName;
+        }
+
+        public void setProjectLocationName(String projectLocationName) {
+            this.projectLocationName = projectLocationName;
+        }
+
         public String getWorkStatus() {
             return workStatus;
         }
@@ -552,6 +572,7 @@ public class PayrollInputCrewTimecardDto {
         private String expenseTK1;
         private BigDecimal expenseQuantity;
         private Integer projectLocationId;
+        private String projectLocationName;
 
         public ReimbursementDto() {
         }
@@ -626,6 +647,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setProjectLocationId(Integer projectLocationId) {
             this.projectLocationId = projectLocationId;
+        }
+
+        public String getProjectLocationName() {
+            return projectLocationName;
+        }
+
+        public void setProjectLocationName(String projectLocationName) {
+            this.projectLocationName = projectLocationName;
         }
     }
 
@@ -782,4 +811,19 @@ public class PayrollInputCrewTimecardDto {
         this.reimbursements = reimbursements;
     }
 
+    public String getProjectLocationName() {
+        return projectLocationName;
+    }
+
+    public void setProjectLocationName(String projectLocationName) {
+        this.projectLocationName = projectLocationName;
+    }
+
+    public String getHireLocationName() {
+        return hireLocationName;
+    }
+
+    public void setHireLocationName(String hireLocationName) {
+        this.hireLocationName = hireLocationName;
+    }
 }

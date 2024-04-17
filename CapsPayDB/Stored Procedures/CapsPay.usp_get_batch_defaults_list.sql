@@ -38,7 +38,8 @@ BEGIN
             ON pbd.Payment_Type_Id = pt.Pay_Type_Id
            AND pt.Is_Deleted       = 0
          WHERE      pb.Batch_Id = @P_Batch_Id
-           AND      pb.Is_Deleted    = 0;
+           AND      pb.Is_Deleted    = 0
+		   order by pt.Description;
 END;
 
 

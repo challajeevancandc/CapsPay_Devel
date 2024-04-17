@@ -81,6 +81,7 @@ public class TimecardDto implements Serializable {
 	private Integer isErrored; 
 	private Integer payrollSourceId;
 	private BigDecimal paidGross;
+	private Integer isBatchDefault;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -630,5 +631,13 @@ public class TimecardDto implements Serializable {
 	}
 	public void setPaidGross(BigDecimal paidGross) {
 		this.paidGross = paidGross;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

@@ -1,7 +1,7 @@
 
 IF NOT EXISTS(SELECT 1
               FROM   CapsPay.Rp_Report
-              WHERE  report_name = 'Payroll Register YTD')
+              WHERE  report_name = 'Payroll Register YTD' AND Is_Deleted=0)
   BEGIN
       INSERT INTO CapsPay.Rp_Report
                   (report_code,
@@ -67,7 +67,7 @@ IF NOT EXISTS(SELECT 1
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT 1116 AS Report_Id,
+      SELECT @report_id AS Report_Id,
              param_id,
              display_order,
              param_code,
@@ -81,7 +81,8 @@ IF NOT EXISTS(SELECT 1
              GETDATE() AS Updated_On,
              10347 AS Updated_By
       FROM   CapsPay.Rp_Report_Param par
-      WHERE  par.report_id = 994 AND par.Is_Deleted=0
+	  JOIN CapsPay.Rp_Report rp ON rp.Report_Id = par.Report_Id AND rp.Is_Deleted=0
+      WHERE  rp.Report_Name='Payroll Register BMP'  AND par.Is_Deleted=0
   END
 ELSE
   BEGIN

@@ -7,44 +7,59 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
         name : 'batchId',
         type : 'int',
     },{
+        name : 'startDate',
+        type : 'string',
+    },{
+        name : 'endDate',
+        type : 'string',
+    },{
         name : 'workStartDate',
-        type : 'date',
+        type : 'string',
     },{
         name : 'workEndDate',
-        type : 'date',
+        type : 'string',
     },{
-        name : 'workLocationId',
-        type : 'int',
+        name : 'paymentTypeId',
+        type : 'auto',
     },{
         name : 'payUnits1',
-        type : 'int',
+        defaultValue : 0.00,
+        type : 'auto',
     },{
         name : 'payUnits2',
-        type : 'int',
+        defaultValue : 0.00,
+        type : 'float',
     },{
         name : 'payUnits3',
-        type : 'int',
+        defaultValue : 0.00,
+        type : 'float',
     },{
         name : 'payUnits4',
-        type : 'int',
+        type : 'float',
     },{
         name : 'payUnits5',
-        type : 'int',
+        defaultValue : 0.00,
+        type : 'auto',
     },{
         name : 'payUnits6',
-        type : 'int',
+        defaultValue : 0.00,
+        type : 'auto',
     },{
         name: 'payUnits7',
-        type: 'int',
+        defaultValue : 0.00,
+        type: 'auto',
     },{
         name: 'payUnits8',
-        type: 'int',
+        defaultValue : 0.00,
+        type: 'auto',
     },{
         name: 'payUnits9',
-        type: 'int',
+        defaultValue : 0.00,
+        type: 'auto',
     },{
         name: 'payUnits10',
-        type: 'int',
+        defaultValue : 0.00,
+        type: 'auto',
     },{
         name: 'payTypeDescription1',
         type: 'string',
@@ -75,36 +90,6 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
     },{
         name:  'payTypeDescription10',
         type: 'string',
-    },{
-        name: 'amt1',
-        type: 'int',
-    },{
-        name: 'amt2',
-        type: 'int',
-    },{
-        name: 'amt3',
-        type: 'int',
-    },{
-        name: 'amt4',
-        type: 'int',
-    },{
-        name: 'amt5',
-        type: 'int',
-    },{
-        name: 'amt6',
-        type: 'int',
-    },{
-        name: 'amt7',
-        type: 'int',
-    },{
-        name: 'amt8',
-        type: 'int',
-    },{
-        name: 'amt9',
-        type: 'int',
-    },{
-        name: 'amt10',
-        type: 'int',
     }]
 
 })

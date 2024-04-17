@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.ResourceBundle;
+import java.util.Date;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -51,6 +54,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.utils.EmailService;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -87,7 +91,9 @@ public class BatchController extends ErrorHandlingController {
 	@Autowired
 	PayrollInputDao payrollInputDao;
 	
-	
+	@Autowired
+	EmailService emailService;
+		
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, String batchStatus, String batchType, final Integer isClientUser, Integer userId) throws Exception {
@@ -301,9 +307,6 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
-			if(fileDataVO.getInvoiceGroupId()==null){
-				fileDataVO.setInvoiceGroupId(0L);
-			}
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
@@ -329,14 +332,27 @@ public class BatchController extends ErrorHandlingController {
 			}
 			//file.delete();
 		} catch (Exception e) {
-			jsonVo.put("status", "Error");
-			jsonVo.put("msg", e.getMessage());
-			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
-			//file.delete();
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
+		jsonVo.put("status", "Error");
+		jsonVo.put("msg", e.getMessage());
+		timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+				, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+				, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
+		//file.delete();
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+		Date date = new Date();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = serverEnvironment;
+		}
+		
+		//logger.info("environmentName : " + environmentName);
+		String subject = "Errored: Batch File Upload to FMS - " + environmentName + "" + format.format(date);
+		emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject,
+				"Batch file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
+		throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+		}
 		return jsonVo;
 	}
 
@@ -371,13 +387,16 @@ public class BatchController extends ErrorHandlingController {
 		fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 		fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 		fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
-		if(fileDataVO.getInvoiceGroupId()==null){
-			fileDataVO.setInvoiceGroupId(0L);
-		}
 		fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 		fileDataVO=createOrgServiceV2.createOrg(fileDataVO,null);
 		return fileDataVO;
 
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	void saveOrUpdateBatchDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
 	}
 
 }

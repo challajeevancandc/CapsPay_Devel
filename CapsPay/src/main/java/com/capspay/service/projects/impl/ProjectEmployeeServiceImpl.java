@@ -11,6 +11,8 @@ import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.projects.*;
+import com.capspay.model.system.TimeCardType;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,10 +31,6 @@ import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.client.ClientEmployee;
-import com.capspay.model.projects.Batch;
-import com.capspay.model.projects.ProjectEmployee;
-import com.capspay.model.projects.ProjectEmployeeExpense;
-import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardHeader;
@@ -589,10 +587,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						timecardHeader.setTimecardTypeId(null);
 					}
 					timecardHeader.setCreateDatetime(new Date());
+					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
+					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
+					if(batchGrossDefaultHeaderList.size() > 0 && timeCardType.getTimeCardType().equals("HRC"))
+						timecardHeader.setIsBatchDefault(1);
+					else
+						timecardHeader.setIsBatchDefault(0);
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 					HourTimecardDto hourTimecardDto = new HourTimecardDto();
 					BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
-//					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
+
+
 //					List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 //
 //					if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {

@@ -116,11 +116,10 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.INVALID_USER;
-
 import redis.clients.jedis.Jedis;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+
+import static com.capspay.utils.ApplicationConstants.*;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -1714,8 +1713,21 @@ public class ExternalController extends ErrorHandlingController {
                                     onBoardingDDDataDto3.setPayrollInputId(ddList2.getPayrollInputId());
                                     onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
                                     Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), onBoardingDDDataDto3.getBatchId());
+                                    Integer corpSSN = 0;
+                                    if(CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).isEmpty() && onBoardingDDDataDto3.getFedId() != null && onBoardingDDDataDto3.getFedId().length() > 0){
+                                        Integer eorId = this.getEorIdByClientId(packageTrackingDetailsDto.getClientId());
+                                        List<String> checkSsn = new ArrayList<String>();
+                                        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(null, onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getEmployeeTypeId(), eorId, onBoardingDDDataDto3.getFedId());
+                                        if (checkSsn == null || checkSsn.size() == 0) {
+                                            corpSSN = 1;
+                                            batchDao.saveFileReviewLog(fileInputId, "DD Validation : No CORP employee found |" + " LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+                                        }else {
+                                            onBoardingDDDataDto3.setSsn(checkSsn.get(0));
+                                            onBoardingDDDataDto3.setIsDDSkipped(0);
+                                        }
+                                    }
                                     String ssnErrorMsg = CommonUtil.checkSSNIsValidOrNot(onBoardingDDDataDto3.getSsn());
-                                    if (ssnErrorMsg.isEmpty()) {
+                                    if (ssnErrorMsg.isEmpty() && corpSSN == 0) {
                                         if (!ddFormDtoMap2.containsKey(onBoardingDDDataDto3.getSsn() + onBoardingDDDataDto3.getEmployeeTypeId())) {
                                             List<OnboardingEmployeeDirectDepositFormDto> onBoardingDDDtoList = new ArrayList<OnboardingEmployeeDirectDepositFormDto>();
                                             onBoardingDDDtoList.add(onBoardingDDDataDto3);
@@ -1739,7 +1751,7 @@ public class ExternalController extends ErrorHandlingController {
                                                 onBoardingDDDataDto3.setIsDirectDepositActive(0);
                                             }
                                         }
-                                    } else {
+                                    } else if (corpSSN == 0){
                                         String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()) : onBoardingDDDataDto3.getSsn().substring(5, 9);
                                         batchDao.saveFileReviewLog(fileInputId, "DD Validation : " + ssnErrorMsg + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
                                         for (OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
@@ -5600,7 +5612,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
         payrollInputData.setIsErrored(0);
         payrollInputData.setIsProcessed(0);
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         try {
             if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
@@ -5618,6 +5630,9 @@ public class ExternalController extends ErrorHandlingController {
             }
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
+            }
+            if(CapsPayOneSource.equalsIgnoreCase(source) && !BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)){
+                throw new Exception("Only batch submission is allowed");
             }
             validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId));
             if (!EMPTY_STRING.equals(validation)) {
@@ -5638,7 +5653,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setIsErrored(1);
             payrollInputData.setException(e.getMessage());
         }
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         if (updateBatchresponse.get("isSuccess").equals(1)) {
             try {
                 Map<String, Object> input = new HashMap<String, Object>();
@@ -6161,20 +6176,21 @@ public class ExternalController extends ErrorHandlingController {
         try {
             GetTimecardDetailsByBatchIdParams[] valEnums = GetTimecardDetailsByBatchIdParams.values();
             this.validateInputParams(params, valEnums);
-            Long batchId;
+            Long batchId= null;
             Long timecardHeaderId;
             String source;
             Integer updateUser;
             try {
-                batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
+                if(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()) != null){
+                    batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
+                }
                 timecardHeaderId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.timecardHeaderId.toString()).toString());
                 updateUser = (Integer) params.get(GetTimecardDetailsByBatchIdParams.updateUser.toString());
                 source = params.get(GetTimecardDetailsByBatchIdParams.source.toString()).toString();
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(batchId) == 0
-                    || CommonUtil.nullCheck(timecardHeaderId) == 0
+            if ( CommonUtil.nullCheck(timecardHeaderId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
                     || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;

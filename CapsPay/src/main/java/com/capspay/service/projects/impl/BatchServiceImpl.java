@@ -787,7 +787,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Batch batch = new Batch();
 		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
 		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
-		batch.setWorkEndDate(batchGrossDefaultDetailDto.getWorkEndDate());
 	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExludeWeekend());
 		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
@@ -798,4 +797,44 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		return batchGrossDefaultDetailDto;
 	}
+
+	@Override
+	public void saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		Batch batch = new Batch();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+		batch.setWorkStartDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkStartDate()));
+		batch.setWorkEndDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkEndDate()));
+		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
+		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
+		batchDao.saveOrUpdateBatch(batch);
+		for(int i=0;i<batchGrossDefaultsDto.size();i++){
+			if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getBatchGrossDefaultId()) !=0){
+				batchGrossDefaults = getEntityById(BatchGrossDefaults.class, batchGrossDefaultsDto.get(i).getBatchGrossDefaultId());
+				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
+				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
+				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
+				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
+				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
+				batchGrossDefaults.setIsDeleted(0);
+				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
+			}else{
+				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
+				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
+				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
+				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
+				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
+				batchGrossDefaults.setIsDeleted(0);
+				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
+			}
+			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+		}
+
+	}
+
 }

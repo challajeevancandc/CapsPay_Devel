@@ -167,7 +167,8 @@
                          ISNULL(enableTCReviewLog,0) AS enableTCReviewLog,
                          ISNULL(upl.enableUploadButton,0) AS enableUploadButton,
                          ISNULL(cl.Is_Enabled_For_Automation,0) as isEnabledForAutomation,
-                         ISNULL(cl.Is_Studio_Plus_Folder_Created,0) as isClientOnboardedToStudioPlus
+                         ISNULL(cl.Is_Studio_Plus_Folder_Created,0) as isClientOnboardedToStudioPlus,
+                         IIF(pr.Is_Studio_Plus_Folder_Created=1 and pr.Is_White_Listed_In_IPCP=1 and pr.IPCP_Assessment_Type=2,1,0) AS isWhitelistedForVerification
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id

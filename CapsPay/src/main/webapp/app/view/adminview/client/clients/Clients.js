@@ -392,6 +392,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Use nondiscretionary paycodes for MP and OT rules',
 			hidden : true,
 			dataIndex : 'isUseNondiscretionaryPaycodes'
+		},{
+			text : 'Allow Project Creation On Ext Portal',
+			hidden : true,
+			dataIndex : 'isAllowProjectCreationOnExtPortal'
 		}],
 		bind : {
 			store : '{clientList}'

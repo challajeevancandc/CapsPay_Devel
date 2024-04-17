@@ -431,13 +431,35 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					margin : '0 0 0 20'
 				}]
 			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Allow Special Characters for TK Values',
-				labelWidth : 140,
-				inputValue : 1,
-				uncheckedValue : 0,
-				reference : 'isAllowSpecialCharacterTKValues',
-				name : 'isAllowSpecialCharacterTKValues'
+				xtype : 'container',
+				width : '100%',
+				maxWidth : 470,
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 140,
+					inputValue : 1,
+					uncheckedValue : 0,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'checkbox',
+					fieldLabel : 'Allow Special Characters for TK Values',
+					reference : 'isAllowSpecialCharacterTKValues',
+					name : 'isAllowSpecialCharacterTKValues'
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Allow Project Creation On Ext Portal',
+					flex : 1,
+					checked : true,
+					margin : '0 0 0 20',
+					name : 'isAllowProjectCreationOnExtPortal',
+					reference : 'isAllowProjectCreationOnExtPortal'
+				}]
+
 			},{
 				xtype : 'container',
 				width : '100%',

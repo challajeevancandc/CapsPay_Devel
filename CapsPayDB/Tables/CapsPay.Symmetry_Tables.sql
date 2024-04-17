@@ -1,5 +1,5 @@
 CREATE TABLE [CapsPay].[Symmetry_Tables]
-([Symmetry_Tables_Id] INT IDENTITY(1,1) ,
+([Symmetry_Tables_Id] INT IDENTITY(1,1) NOT FOR REPLICATION,
 [Table_Name] VARCHAR(100) NOT NULL,
 [Release_Num] VARCHAR(100) NOT NULL,
 [Input_Json] varchar(MAX),

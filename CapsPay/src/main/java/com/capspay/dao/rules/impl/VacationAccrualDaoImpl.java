@@ -2,6 +2,7 @@ package com.capspay.dao.rules.impl;
 
 import com.capspay.dao.rules.VacationAccrualDao;
 import com.capspay.model.rules.VacationAccrual;
+import com.capspay.model.rules.VacationAccrualEmployee;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,16 +32,37 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 
 	@Override
 	public VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual) {
-		logger.info("InvoiceBalanceDaoImpl -> updateInvoiceBalance");
+		logger.info("VacationAccrualDaoImpl -> updateInvoiceBalance");
 		return entityManager.merge(vacationAccrual);
 	}
 
 	@Override
-	public List<VacationAccrual> fetchVacationAccrual(Integer clientId) {
-		logger.info("InvoiceBalanceDaoImpl -> fetchVacationAccrual"+clientId);
+	public VacationAccrual fetchVacationAccrual(Integer clientId) {
+		logger.info("VacationAccrualDaoImpl -> fetchVacationAccrual "+clientId);
 		Map<String,Integer> params=new HashMap<>();
 		params.put("clientId",clientId);
-		return sessionTemplate.selectList("vacationAccrualSqlMap.fetchVacationAccrual", params);
+		return sessionTemplate.selectOne("vacationAccrualSqlMap.fetchVacationAccrual",params);
+	}
+
+	@Override
+	public VacationAccrualEmployee getDateOfJoining(Integer clientId, Integer eorEmployeeId) {
+		logger.info("VacationAccrualDaoImpl -> getVacationAccrualDate "+clientId);
+		Map<String,Integer> params=new HashMap<>();
+		params.put("clientId",clientId);
+		params.put("eorEmployeeId",eorEmployeeId);
+		return sessionTemplate.selectOne("vacationAccrualSqlMap.getDateOfJoining",params);
+	}
+
+	@Override
+	public VacationAccrualEmployee saveVacationAccrualEmployee(VacationAccrualEmployee vacationAccrualEmployee) {
+		logger.info("VacationAccrualDaoImpl -> saveVacationAccrualEmployee");
+		VacationAccrualEmployee emp=getDateOfJoining(vacationAccrualEmployee.getClientId(),vacationAccrualEmployee.getEorEmployeeId());
+		if(emp!=null){
+			emp.setClientDateOfJoining(vacationAccrualEmployee.getClientDateOfJoining());
+			return entityManager.merge(emp);
+		}else{
+			return entityManager.merge(vacationAccrualEmployee);
+		}
 	}
 
 }

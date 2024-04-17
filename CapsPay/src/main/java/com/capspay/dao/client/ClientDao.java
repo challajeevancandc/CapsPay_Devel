@@ -45,6 +45,8 @@ public interface ClientDao {
 
 	void updateClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId);
 
+	void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId);
+
 	List<ClientHeaderComboDto> getClientDetailByClientId(Integer clientId);
 
 	boolean checkClientHasChilds(Integer clientId);

@@ -310,6 +310,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setAmJobNumber(0);
 			}
 
+			if (projectDto.getDeleted() != 1) {
+				Integer isExternalUser = userService.isExternalUser(projectDto.getUpdateUser(), null, null);
+				Integer isAllowProjectCreationOnExtPortal = projectDao.isAllowProjectCreationOnExtPortal(projectDto.getClientId());
+				if (isExternalUser == 1 && isAllowProjectCreationOnExtPortal != 1) {
+					throw new Exception("Cannot create project - project creation is not allowed under this client on the external portal.");
+				}
+			}
+
 			// Save/Update
 			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
 				if(projectDto.getIsTaxIncentiveProject() == null && projectDto.getIsExternalUser() != 1){		

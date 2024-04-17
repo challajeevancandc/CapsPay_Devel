@@ -114,5 +114,5 @@ public interface BatchDao {
 
 	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
 
-	BatchGrossDefaults saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
+	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
 }

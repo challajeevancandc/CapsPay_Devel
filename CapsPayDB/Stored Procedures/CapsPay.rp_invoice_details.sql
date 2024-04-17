@@ -8,7 +8,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_details]@P_Invoice_Id   BIGINT,
 												@P_Is_Gtn       BIT,
 												@P_ReportId		INT
 AS
-  BEGIN
+BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -529,10 +529,9 @@ AS
       INNER JOIN Capspay.Cf_Wc_Code wcType ON comp.wc_code_id = wcType.wc_code_id
                                               AND wcType.is_deleted = 0
       LEFT JOIN  Capspay.Cf_Wc_State wcState ON wcstate.wc_state_id = comp.wc_state_id
-                                                AND wcState.is_deleted = 0
                                                 AND isnull(wcState.is_employee_workers_comp, 0) = 0
       WHERE      batch.invoice_id = @P_Invoice_Id
-                 AND batch.is_deleted = 0
+                 AND batch.is_deleted = 0 AND wcState.is_deleted = 0 
       GROUP      BY
         batch.invoice_id,
 		sheet.Invoice_Group_Id,
@@ -1003,7 +1002,17 @@ AS
                    contract_name,
                    sort_order,
                    billed_on,
-                   actual_rate,
+                   ISNULL(actual_rate,CASE
+                     WHEN billed_on = 0 THEN
+                       NULL
+                     ELSE
+                       CASE
+                         WHEN rate_type = '%' THEN
+                           ROUND((amount / billed_on * 100), 2)
+                         ELSE
+                           (amount / billed_on)
+                       END
+                   END) AS actual_rate,
                    is_single_pct_rate,
                    rate_type,
                    rate_count,
@@ -1057,7 +1066,17 @@ AS
                   contract_name,
                   sort_order,
                   SUM(billed_on) AS billed_on,
-                  actual_rate,
+                  ISNULL(actual_rate,CASE
+                    WHEN SUM(billed_on) = 0 THEN
+                      NULL
+                    ELSE
+                      CASE
+                        WHEN ISNULL((MAX(lu.description)), '') = '%' THEN
+                          ROUND((SUM(amount) / SUM(billed_on) * 100), 2)
+                        ELSE
+                          (SUM(amount) / SUM(billed_on))
+                      END
+                  END) AS actual_rate,
                   is_single_pct_rate,
                   CASE
                     WHEN SUM(billed_on) = 0 THEN
