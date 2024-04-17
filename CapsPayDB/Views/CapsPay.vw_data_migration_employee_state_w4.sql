@@ -1,4 +1,4 @@
---SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN = '145-07-7334'  --'172-23-3058' --in ('139-28-3081', '154-12-8191')
+--SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where SSN = '111111111'  --'172-23-3058' --in ('139-28-3081', '154-12-8191')
 --SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where exemptions > 999 or added_exempts > 999
 --SELECT * FROM CapsPay.vw_data_migration_employee_state_w4 where isnull(state, '') = '' -- added_amount = '' order by SSN --
 --select distinct added_amount from CapsPay.vw_data_migration_employee_state_w4
@@ -40,13 +40,14 @@ WITH CTE AS (
 		NULL as production_comp,
 		'Y' as form_on_file,
 		CASE 
-			WHEN B1.[State] = 'AL' AND B1.FILINGSTATUS = 'MS' THEN 'F'
+			WHEN B1.[State] in ('AL', 'VT') AND B1.FILINGSTATUS = 'MS' THEN 'F'
 			--WHEN B1.[State] IN ('NJ', 'VT') AND B1.FILINGSTATUS = 'MS' THEN 'M'
 			--WHEN B1.[State] IN ('DC') AND B1.FILINGSTATUS IN ('MS', 'MJ', 'MDS') THEN 'M'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS IN ('A', 'E') THEN 'S' 
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'B' THEN 'F'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'C' THEN 'J'
 			WHEN B1.[State] = 'GA' AND B1.FILINGSTATUS = 'D' THEN 'H'
+			--WHEN B1.[State] = 'VT' AND B1.FILINGSTATUS = 'MH' THEN 'S' 
 			WHEN B1.FILINGSTATUS IN ('MH', 'MS', 'MJ', 'MDS', 'M1', 'M2') THEN 'M' 
 			WHEN (ISNULL(B1.FILINGSTATUS, '') = '') OR (B1.FILINGSTATUS = '0' AND B1.[STATE] NOT IN ('LA', 'AL')) THEN 'S'
 			ELSE ISNULL(B1.FILINGSTATUS, 'S')  -- default to S if NULL
@@ -111,7 +112,7 @@ WITH CTE AS (
 			WHERE 1=1
 				AND C.Is_Deleted = 0
 				--AND C.Is_Current_State_W4 = 1 
-				--AND B.ssn = '133-67-7535' AND C.State = 'MD'
+				--AND B.ssn = '111111111' AND C.State = 'VT'
 				AND ISNULL(C.[State], '') <> ''
 			GROUP BY
 				B.ssn,
