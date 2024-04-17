@@ -426,14 +426,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     items : [{
                         xtype : 'customtextfield',
                         fieldLabel : 'SSN',
-                        width : 145,
-                        labelWidth : 60,
+                        width : 210,
+                        labelWidth : 100,
                         allowBlank : false,
                         name : 'ssn',
                         reference : 'txtSSN',
                         maskRe : /[+0-9]/,
                         maskType : 'ssn',
-                        margin : '0 0 0 73',
+                        margin : '0 0 0 70',
                         listeners : {
                             specialkey : 'onEnterKeyPressed'
                         }
@@ -451,57 +451,63 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     reference : 'eorEmployeeId',
                     //fieldCls : 'displayfield-crew'
                 },{
-                    xtype : 'textfield',
+                    xtype : 'customtextfield',
                     fieldLabel : 'Last Name',
                     labelSeparator : '',
-                    labelWidth : 60,
-                    margin : '0 0 0 74',
+                    labelWidth : 100,
+                    margin : '0 0 0 70',
                     flex : 2,
                     reference : 'txtLastName',
-                   // fieldCls : 'displayfield-crew',
-                    style : 'padding-top : 10px;'
+                    fieldCls : 'displayfield-crew',
+                    style : 'padding-top : 10px;',
+                    maxLength : 45,
+                    width : 275
                 },{
-                    xtype : 'textfield',
+                    xtype : 'customtextfield',
                     selectOnFocus : true,
                     fieldLabel : 'First Name',
                     labelSeparator : '',
-                    labelWidth : 60,
-                    margin : '0 0 0 73',
+                    labelWidth : 100,
+                    margin : '0 0 0 69',
                     flex : 2,
                     reference : 'txtFirstName',
-                  //  fieldCls : 'displayfield-crew',
-                    style : 'padding-top : 10px;'
+                    fieldCls : 'displayfield-crew',
+                    style : 'padding-top : 10px;',
+                    maxLength : 45,
+                    width : 275
                 },{
-                    xtype : 'textfield',
+                    xtype : 'customtextfield',
                     selectOnFocus : true,
                     labelSeparator : '',
                     fieldLabel : 'Employee Type',
-                    margin : '0 0 0 70',
-                    labelWidth : 82,
+                    margin : '0 0 0 68',
+                    labelWidth : 100,
                     flex : 2,
+                    allowBlank : false,
                     reference : 'txtEmployeeType',
-                    width: 200,
-                   // fieldCls : 'displayfield-crew',
-                    style : 'padding-top : 10px;'
+                    fieldCls : 'displayfield-crew',
+                    style : 'padding-top : 10px;',
+                    maxLength : 45,
+                    width : 275,
                 },{
                     xtype : 'datefield',
                     labelSeparator : '',
                     fieldLabel : 'Date of joining',
-                    labelWidth : 90,
+                    labelWidth : 100,
                     margin : '0 0 0 68',
                     flex : 2,
-                    width : 200,
+                    width : 210,
                     reference : 'txtDateOfJoining',
                     format : Helper.getDefaultDateFormat(),
                     maxValue : new Date(),
-                    style : 'padding-top : 10px;'
+                    style : 'padding-top : 10px;',
                 },{
                     columnWidth : 0.5,
                     xtype : 'container',
                     items : [{
                         xtype : 'button',
                         text : 'Add to Employee',
-                        margin : '8 0 0 64',
+                        margin : '8 0 0 69',
                         reference: 'btnAddToEmployee',
                         handler : 'onAddToEmployeeBtnClick'
                     }]
