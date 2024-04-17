@@ -1268,11 +1268,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				reference : 'saveCCButton',
 				text : 'Save CC',
 				handler : 'onSaveCCBtnClick'
-			},{
-				xtype : 'button',
-				reference : 'deleteCCButton',
-				text : 'Delete',
-				handler : 'onDeleteCCBtnClick'
 			}, '->', {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',
