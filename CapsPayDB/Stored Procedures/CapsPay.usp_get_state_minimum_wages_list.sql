@@ -15,8 +15,8 @@ BEGIN
                COALESCE(t2.Loc_Code, '') AS locationCode,
                t1.Min_Wage AS minimumWage,
                t1.Effective_Date AS effectiveDate,
-               isnull(t1.Daily_Min_Wage_Exempt,0) AS dailyMinWageExempt,
-               isnull(t1.Weekly_Min_Wage_Exempt,0) AS weeklyMinWageExempt,
+               ISNULL(t1.Daily_Min_Wage_Exempt, 0) AS dailyMinWageExempt,
+               ISNULL(t1.Weekly_Min_Wage_Exempt, 0) AS weeklyMinWageExempt,
                t1.Is_Deleted AS deleted,
                t1.Update_Count AS updateCount,
                t3.User_Id AS userId,
@@ -50,18 +50,48 @@ BEGIN
                    userId,
                    updateDatetime
             FROM #tmp_keys
-			ORDER BY stateCode;
+            ORDER BY stateCode;
         END;
 
         IF (@P_Is_show_all = 0)
         BEGIN
-		 DROP TABLE IF EXISTS #tmp_effe_date;
-            SELECT MAX(sw.effectiveDate) AS EffectiveDate,
-                   sw.stateCode,
-				   sw.locationCode
+            DROP TABLE IF EXISTS #tmp_effe_date;
+            WITH maxrecords
+            AS (SELECT DISTINCT
+                       sw.effectiveDate AS EffectiveDate,
+                       sw.stateCode,
+                       sw.locationCode,
+                       ROW_NUMBER() OVER (PARTITION BY sw.stateCode,
+                                                       sw.locationCode
+                                          ORDER BY sw.effectiveDate DESC
+                                         ) AS rownum
+                FROM #tmp_keys sw
+                WHERE sw.effectiveDate >= GETDATE()),
+                 minrecords
+            AS (SELECT DISTINCT
+                       sw.effectiveDate AS EffectiveDate,
+                       sw.stateCode,
+                       sw.locationCode,
+                       ROW_NUMBER() OVER (PARTITION BY sw.stateCode,
+                                                       sw.locationCode
+                                          ORDER BY sw.effectiveDate DESC
+                                         ) AS rownum
+                FROM #tmp_keys sw
+                WHERE sw.effectiveDate < GETDATE())
+            SELECT maxrecords.EffectiveDate,
+                   maxrecords.stateCode,
+                   maxrecords.locationCode,
+                   maxrecords.rownum
             INTO #tmp_effe_date
-            FROM #tmp_keys sw
-            GROUP BY sw.stateCode,sw.locationCode;
+            FROM maxrecords
+            UNION
+            SELECT minrecords.EffectiveDate,
+                   minrecords.stateCode,
+                   minrecords.locationCode,
+                   minrecords.rownum
+            FROM minrecords
+            WHERE minrecords.rownum = 1;
+
 
             SELECT t1.stateMinimumWageId,
                    t1.stateCode,
@@ -79,7 +109,7 @@ BEGIN
                 JOIN #tmp_effe_date ed
                     ON t1.stateCode = ed.stateCode
                        AND t1.effectiveDate = ed.EffectiveDate
-					   AND ed.locationCode = t1.locationCode
+                       AND ed.locationCode = t1.locationCode
             ORDER BY t1.stateCode;
         END;
 
