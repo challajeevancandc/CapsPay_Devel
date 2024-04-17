@@ -45,6 +45,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 			accrual =  vacationAccrualService.fetchVacationAccrual(clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
 		}
 		return accrual;
 	}
@@ -57,6 +58,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 			response = vacationAccrualService.getDateOfJoining(clientId, eorEmployeeId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
 		}
 		return response;
 	}
@@ -68,6 +70,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 			response = vacationAccrualService.saveVacationAccrualEmployee(vacationAccrualEmployee);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
 		}
 		return response;
 	}

@@ -437,27 +437,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         listeners : {
                             specialkey : 'onEnterKeyPressed'
                         }
-                    }, {
-                        xtype : 'button',
-                        iconCls : 'magnifier-icon',
-                        cls : 'searchButton',
-                        tooltip : 'Find Employee',
-                        margin : '-23 0 0 221',
-                        listeners : {
-                            click : 'onFindEorEmployeeBtnClick'
-                        }
                     }]
                 }]
             },{
                 xtype: 'form',
                 margin : '0 0 0 0',
                 //region: 'center',
-               // reference: 'positivePayAutomationGrid',
+                reference: 'vacationEmpSearchForm',
                 items : [{
                     xtype : 'customnumberfield',
                     hidden : true,
                     name : 'eorEmployeeId',
-                    reference : 'eorEmployeeId'
+                    reference : 'eorEmployeeId',
+                    //fieldCls : 'displayfield-crew'
                 },{
                     xtype : 'textfield',
                     fieldLabel : 'Last Name',
@@ -466,6 +458,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     margin : '0 0 0 74',
                     flex : 2,
                     reference : 'txtLastName',
+                   // fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;'
                 },{
                     xtype : 'textfield',
@@ -476,6 +469,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     margin : '0 0 0 73',
                     flex : 2,
                     reference : 'txtFirstName',
+                  //  fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;'
                 },{
                     xtype : 'textfield',
@@ -487,6 +481,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     flex : 2,
                     reference : 'txtEmployeeType',
                     width: 200,
+                    fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;'
                 },{
                     xtype : 'datefield',
@@ -510,7 +505,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         reference: 'btnAddToEmployee',
                         handler : 'onAddToEmployeeBtnClick'
                     }]
-                }]
+                }
+                //,{
+                   // xtype : 'displayfield',
+                    //fieldLabel : 'blank',
+                    //width : '30%',
+                    //labelWidth : 140,
+                    //maxWidth : 250,
+                  //  hidden : true,
+                    //cls : 'displayfieldCls',
+                    //reference : 'hiddendisplay',
+                    //labelStyle : 'visibility:hidden;'
+                //}
+                ]
 
             }]
         }],

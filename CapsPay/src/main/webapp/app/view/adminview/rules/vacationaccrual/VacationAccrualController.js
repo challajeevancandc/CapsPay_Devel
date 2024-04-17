@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		}
 		me.lookupReference('baseHourPerYear').setValue(2080);
 		me.fetchVacationAccrual(clientCmb.getValue());
+		me.lookupReference('btnAddToEmployee').setDisabled(true);
 	},
 	onSaveBtnClick : function() {
 		const me = this;
@@ -180,25 +181,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const me = this;
 		const maxAccHours=me.lookupReference('Band1Form').getValues().band1MaxAccrualHours;
 		newValue=me.lookupReference('Band1Form').getValues().band1AccrualHours/2080;
-		//me.lookupReference('Band1Form').getForm().setValue('band1AccrualRate',newValue.toFixed(6));
+		me.lookupReference('Band1Form').items.items[5].setValue(newValue.toFixed(6));
 	},
 	onBand2AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
 		const maxAccHours=me.lookupReference('Band2Form').getValues().band2MaxAccrualHours;
 		newValue=newValue/2080;
-		//me.lookupReference('Band2Form').down('numberfield[name=band2AccrualRate]').setValue(newValue.toFixed(6));
+		me.lookupReference('Band2Form').items.items[5].setValue(newValue.toFixed(6));
 	},
 	onBand3AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
 		const maxAccHours=me.lookupReference('Band3Form').getValues().band3MaxAccrualHours;
 		newValue=newValue/2080;
-		//me.lookupReference('Band3Form').down('numberfield[name=band3AccrualRate]').setValue(newValue.toFixed(6));
+		me.lookupReference('Band3Form').items.items[5].setValue(newValue.toFixed(6));
 	},
 	onBand4AccrualHoursChange : function(combo, newValue, oldValue) {
 		const me = this;
 		const maxAccHours=me.lookupReference('Band4Form').getValues().band4MaxAccrualHours;
 		newValue=newValue/2080;
-		//me.lookupReference('Band4Form').down('numberfield[name=band4AccrualRate]').setValue(newValue.toFixed(6));
+		me.lookupReference('Band4Form').items.items[5].setValue(newValue.toFixed(6));
 	},
 	onEnterKeyPressed : function(field, e) {
 		var me = this;
@@ -270,6 +271,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 						}
+						if(eorEmployeeSearchStore.getCount()>1) {
+							//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
+							me.lookupReference('btnAddToEmployee').setDisabled(false);
+						}
 					}
 				}
 			});
@@ -290,6 +295,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		accrualModel.clientDateOfJoining=me.lookupReference('txtDateOfJoining').getValue();
 		accrualModel.isDeleted=0;
 		accrualModel.updatedBy=Helper.getLoginUserId();
+		if(accrualModel.clientDateOfJoining==null || accrualModel.clientDateOfJoining=='' || accrualModel.clientDateOfJoining==undefined){
+			Helper.showMessage('Error', 'Please enter date of joining', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
 		me.submitEmployeeDetails(accrualModel);
 		Helper.showProgressWin('Updating, please wait...', 'Updating...');
 	},
@@ -364,5 +373,5 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 				}
 			}
 		});
-	}
+	},
 });
