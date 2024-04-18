@@ -522,6 +522,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setPayRate(calcRate);
 				}
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
+					if(!timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
+						String message = "";
+						message = "Paid Gross does not match with Total Gross";
+						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+						message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+						TimecardMessage timecardMessage = new TimecardMessage();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage(message);
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setIsDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());
+						timecardMessage.setProcessType("HTG");
+
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
+					}
+				}
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
 
@@ -953,7 +973,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardMessage.setProcessType("HTG");
 					
 					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-					
+
 				}
 			}
 			/*expiry date warning*/
