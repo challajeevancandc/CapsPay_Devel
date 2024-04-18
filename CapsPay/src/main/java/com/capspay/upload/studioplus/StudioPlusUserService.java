@@ -6,6 +6,7 @@ import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_R
 import java.util.Map;
 
 import org.apache.http.HttpEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,9 +65,14 @@ public class StudioPlusUserService {
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
 				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				//Call create organization API
-				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
-						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
-				
+			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"),
+					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+			HttpEntity entity = null;
+			if(response.getStatusLine().getStatusCode() == 200) {
+				entity = response.getEntity();
+			} else {
+				commonDao.saveAPILog(methodName, "callPostAPI", "Status code received other than 200 from Studio+ "+response.getStatusLine().getStatusCode()+ " reason due to "+response.getStatusLine().getReasonPhrase() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			}
 				if(entity != null) {
 					ObjectMapper objectMapper = CommonUtil.mapper;
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -109,8 +115,14 @@ public class StudioPlusUserService {
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			logger.info("RemoveUserRequest:"+varString);
 			//Call remove user API
-			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
+			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"),
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+			HttpEntity entity = null;
+			if(response.getStatusLine().getStatusCode() == 200) {
+				entity = response.getEntity();
+			} else {
+				commonDao.saveAPILog(methodName, "callPostAPI", "Status code received other than 200 from Studio+ "+response.getStatusLine().getStatusCode()+ " reason due to "+response.getStatusLine().getReasonPhrase() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			}
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

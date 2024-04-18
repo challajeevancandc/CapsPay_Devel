@@ -42,7 +42,7 @@ public class GraphQLUtil {
 	
 	public static final Logger logger = LoggerFactory.getLogger(GraphQLUtil.class);
 	
-	public static HttpEntity callPostAPI(String schema, String variables, String token, String url) throws Exception {
+	public static CloseableHttpResponse callPostAPI(String schema, String variables, String token, String url) throws Exception {
 		CloseableHttpClient client = HttpClients.createDefault();
 		HttpPost httpPost = new HttpPost(url);
 		List<NameValuePair> postParameters =new  ArrayList<NameValuePair>();
@@ -55,11 +55,12 @@ public class GraphQLUtil {
 		CloseableHttpResponse response = client.execute(httpPost);
 		//String responseq =  EntityUtils.toString();
 		logger.info("status - "+response.getStatusLine().getStatusCode()); 
-		if(response.getStatusLine().getStatusCode() == 200) {
-			return response.getEntity();
-		} else {
-			return null;
-		}
+//		if(response.getStatusLine().getStatusCode() == 200) {
+//			return response.getEntity();
+//		} else {
+//			return null;
+//		}
+		return response;
 	}
 	
 	
