@@ -4090,15 +4090,17 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setException(e.getMessage());
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-        if (responses.get(0).get("isSuccess").equals(1)) {
-            try {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("batchId", timecardCreationDto.getBatchId());
-                input.put("action", "Add");
-
-                payrollInputDao.payrollModificationsNotifier(input);
-            } catch (Exception e) {
-                //write log here
+        for(Map<String, Object> response: responses) {
+            if (response.get("isSuccess").equals(1)) {
+                try {
+                    Map<String, Object> input = new HashMap<String, Object>();
+                    input.put("timecardHeaderIds", response.get("timecardHeaderId"));
+                    input.put("action", "Add");
+                    payrollInputDao.payrollModificationsNotifier(input);
+                    //Capspayone api calling with action
+                } catch (Exception e) {
+                    //write log here
+                }
             }
         }
         return responses;
@@ -4138,16 +4140,18 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
 
-        if (responses.get(0).get("isSuccess").equals(1)) {
-            try {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("batchId", timecardCreationDto.getBatchId());
-                input.put("action", "Update");
+        for(Map<String, Object> response: responses) {
+            if (response.get("isSuccess").equals(1)) {
+                try {
+                    Map<String, Object> input = new HashMap<String, Object>();
+                    input.put("timecardHeaderIds", response.get("timecardHeaderId"));
+                    input.put("action", "Update");
 
-                payrollInputDao.payrollModificationsNotifier(input);
-                //Capspayone api calling with action
-            } catch (Exception e) {
-                //write log here
+                    payrollInputDao.payrollModificationsNotifier(input);
+                    //Capspayone api calling with action
+                } catch (Exception e) {
+                    //write log here
+                }
             }
         }
         return responses;

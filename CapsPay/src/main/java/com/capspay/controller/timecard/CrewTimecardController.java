@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -72,7 +73,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
-	
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
+
+
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
@@ -147,6 +152,15 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					return crewTimecardHeaderDto;
 				}
 			}
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("timecardHeaderIds", crewTimecardHeaderDto.getTimecardHeaderId());
+				input.put("action", isFirstCompute ? "Save" : "Update");
+				payrollInputDao.payrollModificationsNotifier(input);
+			}catch (Exception e){
+
+			}
+
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
 			// Updating Employee Gross Value Rounding Gross

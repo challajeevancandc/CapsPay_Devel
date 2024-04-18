@@ -158,13 +158,17 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 				if (payrolModifyDetails.containsKey("batchId") && !"".equals(payrolModifyDetails.get("batchId") + "")) {
 					entityId = (Long) payrolModifyDetails.get("batchId");
 					payrolModifySouceDetails = this.getEntityUpdates(entityId, "Batch");
-					payrolModifySouceDetails.put("entity", "Batch");
+					if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
+						payrolModifySouceDetails.put("entity", "Batch");
+					}
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Batch", "Batch SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("Project_location_id") && !"".equals(payrolModifyDetails.get("Project_location_id") + "")) {
 					entityId = Long.valueOf((Integer) payrolModifyDetails.get("Project_location_id"));
 					payrolModifySouceDetails = this.getEntityUpdates(entityId, "ProjectLocation");
-					payrolModifySouceDetails.put("entity", "ProjectLocation");
-					payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+					if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
+						payrolModifySouceDetails.put("entity", "ProjectLocation");
+						payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+					}
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ProjectLocation", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("project_id") && !"".equals(payrolModifyDetails.get("project_id") + "")) {
 					entityId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
@@ -180,7 +184,9 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 				} else if (payrolModifyDetails.containsKey("timecardHeaderId") && !"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
 					entityId = (Long) payrolModifyDetails.get("timecardHeaderId");
 					payrolModifySouceDetails = this.getEntityUpdates(entityId, "Timecard");
-					payrolModifySouceDetails.put("entity", "Timecard");
+					if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
+						payrolModifySouceDetails.put("entity", "Timecard");
+					}
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Timecard", "Time Card SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("employee_id") && !"".equals(payrolModifyDetails.get("employee_id") + "")) {
 					if (payrolModifyDetails.containsKey("batchId_emp") && !"".equals(payrolModifyDetails.get("batchId_emp") + "")) {
