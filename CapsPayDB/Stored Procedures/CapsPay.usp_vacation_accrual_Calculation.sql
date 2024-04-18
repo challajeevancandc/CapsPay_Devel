@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_vacation_Accrual_Calculation
+CREATE PROCEDURE CapsPay.usp_vacation_Accrual_Calculation 
 @P_Invoice_Group_Id BIGINT,-- = 1047890
  @P_Updated_By INT
  AS 
@@ -177,5 +177,4 @@ FROM
             ON cal.Client_Id            = vacemp.Client_Id
                AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id;
 
--
 	END 
