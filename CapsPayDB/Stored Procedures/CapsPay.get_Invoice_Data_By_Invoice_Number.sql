@@ -1,3 +1,4 @@
+
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
@@ -34,19 +35,19 @@ BEGIN
         status VARCHAR(15) null,
         ddEffectiveDate DATETIME null,
         processState INT null,
-        bankNo VARCHAR(10) null,
+        bankNo VARCHAR(20) null,
         fromCheckNum BIGINT null,
         toCheckNum BIGINT null,
-        invoiceRptName VARCHAR(300) null,
-        batchEntryRptName VARCHAR(300) null,
-        clientBatchEntryRptName VARCHAR(300) null,
+        invoiceRptName VARCHAR(500) null,
+        batchEntryRptName VARCHAR(500) null,
+        clientBatchEntryRptName VARCHAR(500) null,
         Office_Id TINYINT null,
         Client_Id INT null,
         invoiceTotal DECIMAL(18, 2),
         isInvoiceTotalMismatch BIT null,
         IsNetCalcError BIT null,
         errors TINYINT NULL,
-		userId VARCHAR(20),
+		userId VARCHAR(30),
 		payDate DATE,
 		warnings TINYINT NULL
 		 
