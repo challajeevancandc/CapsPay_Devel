@@ -21,7 +21,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE TRIGGER [CapsPay].[Vacation_Accrual_Histroy]
+ALTER TRIGGER [CapsPay].[Vacation_Accrual_History]
 ON CapsPay.Vacation_Accrual_Employee
 AFTER UPDATE
 AS
@@ -51,7 +51,7 @@ AS
                             dd.Current_Hours,
                             dd.Current_Accrued,
                             dd.Current_Taken,
-							Previous_Balance,
+							dd.Previous_Balance,
                             dd.Is_Eligible,
                             dd.Is_Deleted,
                             dd.Updated_By,
