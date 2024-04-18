@@ -954,6 +954,13 @@
 		WHERE cl.Client_Id=#{client_id}
 	</select>
 
+	<select id="getEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT proj.Tenant_ID AS tenantId
+		FROM CapsPay.Pa_Batch pb
+				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
+	</select>
+
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
