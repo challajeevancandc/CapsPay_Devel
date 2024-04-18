@@ -3022,7 +3022,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-005")) {
 					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SOLVENCY_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
 				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-063")) {
-					//ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SUPPORT_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SUPPORT_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
 				}
 				break;
 			case "10":
