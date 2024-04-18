@@ -405,7 +405,9 @@ public class ProjectDaoImpl implements ProjectDao {
 		Map<String, Object> projectDetails = new HashMap<String, Object>();
 		projectDetails = sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
 		if (projectDetails != null){
-			projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
+			if("true".equalsIgnoreCase(projectDetails.get("isActive").toString())){
+				projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
+			}
 		}
 		return projectDetails;
 	}
