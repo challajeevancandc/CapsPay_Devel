@@ -142,20 +142,6 @@ FROM
         #vaccdetails vs
             ON vs.Client_Id            = wh.Client_Id
                AND  vs.Eor_Employee_Id = wh.Eor_Employee_Id;
-SELECT
-    *
-FROM
-    #workedHours;
-SELECT
-    *
-FROM
-    #band;
-
-SELECT
-    *
-FROM
-    #vaccdetails;
-
 
 UPDATE
         vacemp
@@ -191,8 +177,5 @@ FROM
             ON cal.Client_Id            = vacemp.Client_Id
                AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id;
 
---SELECT
---    *
---FROM
---    CapsPay.Vacation_Accrual_Employee;
+-
 	END 

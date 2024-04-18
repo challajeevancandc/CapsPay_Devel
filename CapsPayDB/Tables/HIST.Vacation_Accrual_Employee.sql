@@ -9,6 +9,7 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
             DEFAULT ((0.00)),
         Current_Accrued              DECIMAL(18, 6) NOT NULL,
         Current_Taken                DECIMAL(18, 6) NOT NULL,
+		Previous_Balance             DECIMAL(18, 6) NOT NULL,
         Is_Eligible                  BIT            NOT NULL
             DEFAULT ((0)),
         Is_Deleted                   BIT            NOT NULL
