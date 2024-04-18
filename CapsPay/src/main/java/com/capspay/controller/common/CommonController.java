@@ -246,7 +246,6 @@ public class CommonController extends ErrorHandlingController {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
 				expiryTime= externalAppProperties.getExpiryDateTime();
-				commonDao.saveAPILog("fmsAuthentication",jobType ,"resultToken from DB - "+resultToken, null);
 			}
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
