@@ -39,5 +39,5 @@ public interface HourTimecardService {
 
 	void updateTimeCardPaidGrosses(List<TimecardHeaderDto> timecardHeaderDto) throws Exception;
 
-	HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross) throws Exception;
+	HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross, Integer updateCount) throws Exception;
 }

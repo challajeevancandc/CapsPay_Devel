@@ -2612,16 +2612,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var isShowErrored = me.lookupReference('cbErrors').getValue();
 		var isShowNotes = me.lookupReference('cbNotes').getValue();
 		var timecardListStore = me.getStore('timecardList');
-		if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
-			for (var i = 0; i < timecardListStore.data.items.length; i++) {
-				if (timecardListStore.data.items[i].data.isBatchDefault == 1) {
-					me.lookupReference('paidGrossEditable').show();
-				} else {
-					me.lookupReference('paidGrossEditable').hide();
-				}
-				break;
-			}
-		}
 		timecardListStore.clearFilter();
 		// load timecards list
 		if (headerBatchId > 0) {
@@ -2674,6 +2664,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					} else {
 						totalGross = Ext.util.Format.number((timecardDetail.batchTotalGross == null ? 0 : timecardDetail.batchTotalGross), '0,000.00') + "     ";
+					}
+					if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
+						var checkIfBatchDefault = 0;
+						for (var i = 0; i < timecardListStore.data.items.length; i++) {
+							if (timecardListStore.data.items[i].data.isBatchDefault == 1) {
+								checkIfBatchDefault = checkIfBatchDefault + 1;
+							}
+						}
+						if (checkIfBatchDefault > 0) {
+							me.lookupReference('paidGrossEditable').show();
+						} else {
+							me.lookupReference('paidGrossEditable').hide();
+						}
 					}
 					var dueDate = Ext.util.Format.date(new Date(timecardDetail.dueDate), 'm/d/Y');
 					if (dueDate == "01/01/1900") {
@@ -4298,6 +4301,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeader.timecardHeaderId = modifiedTimeCardHeaders[i].data.timecardHeaderId;
 			timecardHeader.paidGross = modifiedTimeCardHeaders[i].data.paidGross;
 			timecardHeader.batchId = modifiedTimeCardHeaders[i].data.batchId;
+			timecardHeader.updateCount = modifiedTimeCardHeaders[i].data.updateCount;
 			timecardHeaderList.push(timecardHeader);
 		}
 		if (timecardHeaderList.length > 0) {

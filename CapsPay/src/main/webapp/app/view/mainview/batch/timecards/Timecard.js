@@ -35,6 +35,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
+				if (record.get('isBatchDefault') == 1 && record.get('paidGross') !== record.get('totalGross')) {
+					return 'bw-grid-adjustment-cp';
+				}
 				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
 					if (record.get('isChecksPrinted') === 1) {
 						return 'bw-grid-adjustment-cp';

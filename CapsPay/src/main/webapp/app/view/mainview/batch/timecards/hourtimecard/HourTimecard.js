@@ -217,6 +217,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
 					reference : 'paidGrossField'
+				},
+				{
+					xtype : 'displayfield',
+					fieldLabel : '',
+					width : 100,
+					name : 'isBatchDefault',
+					labelClsExtra : 'timecardCls',
+					hidden : true,
+					reference : 'isBatchDefaultField'
 				}]
 			},{
 				xtype : 'combo',
