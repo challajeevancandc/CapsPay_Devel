@@ -223,6 +223,13 @@ FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Cl_Client cl
 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Cl_Client_Coordinators coo ON coo.Client_Id = cl.Client_Id AND coo.Is_Deleted=0
 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sys_Security_User usr ON usr.Security_User_Id = coo.Coordinator_User_Id AND usr.Is_Deleted=0
 WHERE cl.Is_Deleted=0
+AND usr.Email NOT IN ( 'rcampos@capspayroll.com', 'Justin.Rosenberg@capspayroll.com',
+                                 'Iryna.Tereshchuk@capspayroll.com', 'DPerera@capspayroll.com',
+                                 'srinivas.marumoju@castandcrew.com', 'nikitha.menga@castandcrew.com',
+                                 'geetha.brundavanam@castandcrew.com', 'harish.gudi@castandcrew.com',
+                                 'vaishnavi.goski@castandcrew.com', 'dpamulapati@capspayroll.com',
+                                 'siraj.pattan@castandcrew.com'
+                               );
 
 UPDATE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Cl_Client SET Client_Org_Id=NULL,Parent_Client_Org_Id=NULL
 UPDATE Caps_Pay_Payroll_Dev_Redesign.CapsPay.Cl_Project SET Project_Org_Id=NULL

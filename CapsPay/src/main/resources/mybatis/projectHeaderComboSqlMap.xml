@@ -80,7 +80,7 @@
 		                AND proj.Proj_Name LIKE #{projectName}
 		                AND (#{projectId} = 0 OR proj.project_id = #{projectId})
 		                AND proj.is_active = 1
-						AND proj.Source != 'CapsPayOne'
+						AND COALESCE(proj.Source, '') != 'CapsPayOne'
 		ORDER           BY
 		  proj.proj_name,
 		  proj.Project_Id

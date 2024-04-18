@@ -1,5 +1,5 @@
-USE AdminDB
-GO	
+USE AdminDB;
+GO
 CREATE PROCEDURE [dbo].[usp_update_mailids_stage]
 AS
 SET NOCOUNT ON;
@@ -232,7 +232,14 @@ BEGIN
         JOIN Caps_Pay_Payroll_Stage.CapsPay.Sys_Security_User usr
             ON usr.Security_User_Id = coo.Coordinator_User_Id
                AND usr.Is_Deleted = 0
-    WHERE cl.Is_Deleted = 0;
+    WHERE cl.Is_Deleted = 0
+          AND usr.Email NOT IN ( 'rcampos@capspayroll.com', 'Justin.Rosenberg@capspayroll.com',
+                                 'Iryna.Tereshchuk@capspayroll.com', 'DPerera@capspayroll.com',
+                                 'srinivas.marumoju@castandcrew.com', 'nikitha.menga@castandcrew.com',
+                                 'geetha.brundavanam@castandcrew.com', 'harish.gudi@castandcrew.com',
+                                 'vaishnavi.goski@castandcrew.com', 'dpamulapati@capspayroll.com',
+                                 'siraj.pattan@castandcrew.com'
+                               );
 
     UPDATE Caps_Pay_Payroll_Stage.CapsPay.Cl_Client
     SET Client_Org_Id = NULL,
