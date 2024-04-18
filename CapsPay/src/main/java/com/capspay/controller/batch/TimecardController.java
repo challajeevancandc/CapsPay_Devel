@@ -400,6 +400,12 @@ public class TimecardController extends ErrorHandlingController {
 									} else {
 										resultCrewTimecardDto = crewTimecardService
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
+										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+											Map<String, Object> input = new HashMap<String, Object>();
+											input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+											input.put("action", "Update");
+											payrollInputDao.payrollModificationsNotifier(input);
+										}
 									}
 								}
 							} else {
@@ -411,6 +417,12 @@ public class TimecardController extends ErrorHandlingController {
 								} else {
 									resultCrewTimecardDto = crewTimecardService
 											.saveOrUpdateCrewTimecard(crewTimecardDto);
+									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+										Map<String, Object> input = new HashMap<String, Object>();
+										input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+										input.put("action", "Update");
+										payrollInputDao.payrollModificationsNotifier(input);
+									}
 								}
 							}
 
@@ -911,8 +923,10 @@ public class TimecardController extends ErrorHandlingController {
 			if (response.equals("Success")) {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",batchId);
+				input.put("employee_id",newEorEmployeeId);
+				input.put("userId",updateUser);
 				input.put("action","Update");
+				input.put("batchId_emp", batchId);
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception patRollException) {
 					logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
