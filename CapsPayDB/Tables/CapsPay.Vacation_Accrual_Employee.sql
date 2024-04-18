@@ -21,7 +21,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-ALTER TRIGGER [CapsPay].[Vacation_Accrual_History]
+CREATE TRIGGER [CapsPay].[Vacation_Accrual_History]
 ON CapsPay.Vacation_Accrual_Employee
 AFTER UPDATE
 AS
