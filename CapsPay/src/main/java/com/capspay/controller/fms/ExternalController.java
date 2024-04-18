@@ -2403,6 +2403,7 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
                 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                 batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+                this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+batchId);
             } catch (Exception e) {
                 // TODO: handle exception
                 String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage();
@@ -4780,6 +4781,9 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "I9 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
+                        if(CommonUtil.nullCheck(source).equals("IPCP")){
+                            this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
+                        }
                         if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
                             String msg = "DOB invalid or not provided in Batch:" + capspayTrackingId;
                             this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
@@ -4873,6 +4877,9 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                        }
+                        if(CommonUtil.nullCheck(source).equals("IPCP")){
+                            this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
                         }
                     } else {
                         //tc review log when isSkipped 1
