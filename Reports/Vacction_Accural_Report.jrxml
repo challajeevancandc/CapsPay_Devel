@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="employee_accruals" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pClientSickPoolIds_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pClient_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoiceDate_from" class="java.util.Date">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoiceDate_to" class="java.util.Date">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pShowSSN" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[EXEC capspay.rp_vacation_accrual_data $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor}]]>
+	</queryString>
+	<field name="clientId" class="java.lang.Integer"/>
+	<field name="eorEmployeeId" class="java.lang.Integer"/>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="clientDateOfJoining" class="java.lang.String"/>
+	<field name="currentHours" class="java.math.BigDecimal"/>
+	<field name="currentVacctionAvailableBalance" class="java.math.BigDecimal"/>
+	<field name="currentTaken" class="java.math.BigDecimal"/>
+	<field name="previousBalance" class="java.math.BigDecimal"/>
+	<field name="lastName" class="java.lang.String"/>
+	<field name="firstName" class="java.lang.String"/>
+	<field name="clientName" class="java.lang.String"/>
+	<field name="customerNumber" class="java.lang.String"/>
+	<field name="isEligible" class="java.lang.String"/>
+	<field name="currentAccrued" class="java.math.BigDecimal"/>
+	<group name="client" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{customerNumber}]]></groupExpression>
+		<groupHeader>
+			<band height="25">
+				<textField>
+					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="572" height="14"/>
+					<textElement textAlignment="Center">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{clientName}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="cb957a7a-f0f4-4dfc-b6ce-dd593deb835a" x="0" y="24" width="572" height="1"/>
+					<graphicElement>
+						<pen lineWidth="1.0" lineColor="#000000"/>
+					</graphicElement>
+				</line>
+			</band>
+			<band height="29">
+				<staticText>
+					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="0" y="0" width="47" height="28"/>
+					<textElement markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[SSN]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="c5692b78-0771-4ca6-87e4-8a5da7d70f16" x="47" y="0" width="80" height="28"/>
+					<textElement markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Last Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="127" y="0" width="80" height="28"/>
+					<textElement markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[First Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b2a6c0a2-8724-411c-828c-ffe6761ac32a" x="207" y="0" width="67" height="28"/>
+					<textElement textAlignment="Center" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Date Of Joining]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="513d9653-c431-47be-b058-288348419f73" stretchType="RelativeToBandHeight" x="274" y="0" width="56" height="28" isRemoveLineWhenBlank="true"/>
+					<textElement textAlignment="Center" verticalAlignment="Top" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Current Year Vacation
+ Hours]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="ea0d040e-9498-4ede-83b6-4d630af6e291" x="330" y="0" width="46" height="28"/>
+					<textElement textAlignment="Center" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Current Year Vaction Accrued ]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="572" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="77446e01-bf02-40bb-beb9-9a9b4dc190e2" x="434" y="0" width="42" height="28"/>
+					<textElement textAlignment="Center" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Previous Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="f17e5042-5444-4332-b6a9-b0a6200ba6ff" x="376" y="0" width="58" height="28"/>
+					<textElement textAlignment="Center" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Current Year Total Vacation Taken]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="528ec855-d9bf-4efe-bdb9-665242812bb9" x="534" y="0" width="36" height="28" isPrintWhenDetailOverflows="true"/>
+					<textElement textAlignment="Left" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Is Eligible]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="752434e3-53f2-428a-bcda-188199abb030" x="476" y="0" width="58" height="28"/>
+					<textElement textAlignment="Center" markup="none">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Current Vacction Available]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="2">
+				<line>
+					<reportElement uuid="16d611f2-82fd-495a-9c19-f60f9ebd60f5" x="0" y="0" width="572" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="10" splitType="Stretch"/>
+	</pageHeader>
+	<detail>
+		<band height="11" splitType="Stretch">
+			<textField>
+				<reportElement uuid="3e30e00a-5ea4-4306-831c-275b960df562" x="0" y="0" width="47" height="10"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="23423b51-0316-40b6-bfdd-179b4a985c80" x="47" y="0" width="80" height="10"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lastName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="127" y="0" width="80" height="10"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{firstName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="05f10a62-5089-489e-9248-68f245ba25a5" x="207" y="0" width="67" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{clientDateOfJoining}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="274" y="0" width="56" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentHours}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="84b18ffb-3e07-4224-8e22-9ba54261302e" x="376" y="0" width="58" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentTaken}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="ac8e5dc5-254f-483e-806d-12cc17e9bdf5" x="330" y="0" width="46" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentAccrued}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="caa3b713-0e6f-4d9a-9eb2-39619dbc6eb1" x="434" y="0" width="42" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{previousBalance}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5918385e-71f3-4b75-b3e8-f12e169da4dd" x="534" y="0" width="36" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{isEligible}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="feb68704-7646-4f12-b8ad-5f7e74ead755" x="476" y="0" width="58" height="10"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentVacctionAvailableBalance}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="12" splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>
