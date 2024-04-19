@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -48,17 +49,17 @@ public interface CrewTimecardDao {
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 
 	List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId);
-	
+
 	void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId);
-	
+
 	List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId, Integer userId);
-	
+
 	void updatePayrollInputProcessed(Long payrollInputId, Integer status);
-	
+
 	String getPayrollInput(Long payrollInputId);
 
 	void updatePayrollInputErrored(Long payrollInputId, Integer status);
-	
+
 	void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId);
 
 	List<ModifiedTimecardTrackingKeysDto> getTimecardTrackingKeys (Long timecardHeaderId, String changeType);
@@ -88,6 +89,7 @@ public interface CrewTimecardDao {
 
 	List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 
+	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
 
 	
 }

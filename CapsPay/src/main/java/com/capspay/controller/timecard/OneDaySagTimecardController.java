@@ -139,7 +139,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 							}
 							if(0==coiEmailSentOn){
 								commonDao.saveAPILog(methodName, "Computing OneDaySag", "Sending COI expire email will sent on TCHeaderId" +oneDaySagHeaderDto.getTimecardHeaderId(),updatedUser);
-								String emailStatus=crewTimecardService.sendCOIErrorEmail(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getBatchId(),amCustomerNumb);
+								String emailStatus=crewTimecardService.sendCOIErrorEmail(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getBatchId(),amCustomerNumb, oneDaySagHeaderDto.getTimecardHeaderId());
 								if(emailStatus.contains("successfully")) {
 									crewTimecardDao.updateCOIExpireMailSentOn(oneDaySagHeaderDto.getTimecardHeaderId());
 									commonDao.saveAPILog(methodName, "Computing OneDaySag", "mail sent and TCHeader table updated fro TCHeaderId" +oneDaySagHeaderDto.getTimecardHeaderId(),updatedUser);

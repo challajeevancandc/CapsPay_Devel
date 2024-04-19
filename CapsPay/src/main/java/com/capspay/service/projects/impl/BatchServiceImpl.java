@@ -279,6 +279,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							okToUpdate = false;
 							return batchDto;
 						}
+						if ((batchDto.getIsEtcBatch() == 1 && batchDto.getBatchDescription().toUpperCase().contains("UNCLAIMED")) ||
+								("CapsPayOne".equalsIgnoreCase(batchDto.getSource()) && "Unclaimed".equalsIgnoreCase(batchDto.getBatchStatus()))) {
+							batchDto.setUpdateCount(-2);
+							batchDto.setMessage("Cannot delete unclaimed batch");
+							batchDto.setDeleted(0);
+							batch.setDeleted(0);
+							okToUpdate = false;
+							return batchDto;
+						}
 					}
 					
 					if (okToUpdate) {

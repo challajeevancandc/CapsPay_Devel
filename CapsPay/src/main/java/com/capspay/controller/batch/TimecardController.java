@@ -400,6 +400,12 @@ public class TimecardController extends ErrorHandlingController {
 									} else {
 										resultCrewTimecardDto = crewTimecardService
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
+										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+											Map<String, Object> input = new HashMap<String, Object>();
+											input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+											input.put("action", "Update");
+											payrollInputDao.payrollModificationsNotifier(input);
+										}
 									}
 								}
 							} else {
@@ -411,6 +417,12 @@ public class TimecardController extends ErrorHandlingController {
 								} else {
 									resultCrewTimecardDto = crewTimecardService
 											.saveOrUpdateCrewTimecard(crewTimecardDto);
+									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+										Map<String, Object> input = new HashMap<String, Object>();
+										input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+										input.put("action", "Update");
+										payrollInputDao.payrollModificationsNotifier(input);
+									}
 								}
 							}
 
@@ -459,7 +471,7 @@ public class TimecardController extends ErrorHandlingController {
 									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 									if(0==coiEmailSentOn){
 										commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
+										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb, crewTimecardDto.getTimecardHeaderId());
 										if(emailStatus.contains("successfully")) {
 											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
@@ -911,8 +923,10 @@ public class TimecardController extends ErrorHandlingController {
 			if (response.equals("Success")) {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",batchId);
+				input.put("employee_id",newEorEmployeeId);
+				input.put("userId",updateUser);
 				input.put("action","Update");
+				input.put("batchId_emp", batchId);
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch(Exception patRollException) {
 					logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
@@ -1117,5 +1131,10 @@ public class TimecardController extends ErrorHandlingController {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
+	}
+
+	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
+		timecardService.isFileUploaded(batchId);
 	}
 }

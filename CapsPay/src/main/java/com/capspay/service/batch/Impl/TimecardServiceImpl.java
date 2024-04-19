@@ -1533,4 +1533,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		return results.get() == null ? "" : results.get();
 	}
+	@Override
+	public void isFileUploaded(Long batchId) throws Exception {
+		Integer isExists = timecardDao.isFileUploaded(batchId);
+		if(("1".equals(CommonUtil.nullCheck(isExists+"")))){
+			throw new Exception("File is already uploaded for this batch");
+		}
+	}
 }

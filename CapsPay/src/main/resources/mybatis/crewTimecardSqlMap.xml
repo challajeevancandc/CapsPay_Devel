@@ -590,5 +590,8 @@
 	<select id="validateTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProcessTimecardDto">
 		EXEC CapsPay.usp_process_payroll_Validation_timecards #{payrollInputId}, #{batchId}, #{updateUser};
 	</select>
-	
+
+	<select id="getDetailsForClientCOIExpired" parameterType="java.util.Map" resultType="com.capspay.dto.common.ClientCOIDetailsDto">
+		EXEC CapsPay.usp_get_client_coi_expire_emails #{timeCardHeaderId}, #{batchId}, #{coiNumber};
+	</select>
 </mapper>

@@ -869,7 +869,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardDto.setCoiExpireWarningMsg(coiWarningMsg);
 					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing HourTimecard", "Sending COI expire email will sent on TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
-						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId(),amCustomerNumb);
+						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId(),amCustomerNumb, hourTimecardDto.getTimecardHeaderId());
 						if(emailStatus.contains("successfully")) {
 							crewTimecardDao.updateCOIExpireMailSentOn(hourTimecardDto.getTimecardHeaderId());
 							commonDao.saveAPILog(methodName, "Computing HourTimecard", "mail sent and TCHeader table updated fro TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);

@@ -931,6 +931,13 @@
 		WHERE cl.Client_Id=#{client_id}
 	</select>
 
+	<select id="getEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT proj.Tenant_ID AS tenantId
+		FROM CapsPay.Pa_Batch pb
+				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
+	</select>
+
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
@@ -958,4 +965,10 @@
 		  AND pb.Is_Deleted = 0
 	</select>
 	
+	<select id="isFileUploaded" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+		SELECT 1 as isExist WHERE EXISTS (SELECT 1
+		FROM CapsPay.File_Input WITH (NOLOCK)  WHERE Is_Deleted=0 AND Is_Reviewed=0 AND Batch_Id=#{batchId}
+		AND File_Type='TIMECARD_REVIEW')
+	</select>
+
 </mapper>

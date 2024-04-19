@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	closable : false, 
 	width : 800,
 	height : 500,
-	title : 'Directly upload to CAPS by selecting one or more PDF files <br>Do not forget to notify your coordinator via email upon uploading the documents. You do not need to upload them via our secure portal.<br>Click "Cancel" if you prefer to use the secure portal later. ',
+	title : 'Directly upload to CAPS by selecting one or more PDF files <br>Your coordinator will be automatically notified. You do not need to upload them via our secure portal.<br>Click "Cancel" if you prefer to use the secure portal later. ',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',

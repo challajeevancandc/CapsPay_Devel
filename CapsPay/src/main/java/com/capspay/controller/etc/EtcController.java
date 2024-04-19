@@ -546,7 +546,12 @@ public class EtcController extends ErrorHandlingController {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-			
+			if(crewTimecardHeaderDto.getMessageList().isEmpty()) {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("timecardHeaderIds", crewTimecardHeaderDto.getTimecardHeaderId());
+				input.put("action", "Update");
+				payrollInputDao.payrollModificationsNotifier(input);
+			}
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 				Integer result = -1;
