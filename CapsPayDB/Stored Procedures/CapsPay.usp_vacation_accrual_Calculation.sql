@@ -129,6 +129,7 @@ DROP TABLE IF EXISTS #calcnumbers;
 SELECT
         wh.Eor_Employee_Id,
         wh.Client_Id,
+		wh.Pay_Sheet_Id,
         wh.workedHours,
         vs.band,
         vs.AccrualRate,
@@ -145,7 +146,7 @@ FROM
 
 UPDATE
         vacemp
-SET
+SET      vacemp.Last_Paysheet_Id=cal.Pay_Sheet_Id,
         vacemp.Current_Hours = vacemp.Current_Hours + ISNULL(cal.workedHours, 0),
         vacemp.Current_Accrued = CASE
                                      WHEN (vacemp.Current_Accrued + ISNULL(cal.accruedbalance, 0) + vacemp.Previous_Balance) > cal.MaxAccrualHours
@@ -169,7 +170,10 @@ SET
                                      ELSE
         (vacemp.Current_Accrued + ISNULL(accruedbalance, 0))
                                  END,
-        vacemp.Current_Taken = cal.vacctaken
+        vacemp.Current_Taken = cal.vacctaken,
+		vacemp.Updated_By=@P_Updated_By,
+		vacemp.Updated_On=GETDATE()
+
 FROM
         CapsPay.Vacation_Accrual_Employee vacemp
     JOIN

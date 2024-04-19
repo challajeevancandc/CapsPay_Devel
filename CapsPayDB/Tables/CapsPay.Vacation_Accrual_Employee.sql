@@ -5,14 +5,25 @@ CREATE TABLE CapsPay.Vacation_Accrual_Employee
         Client_Id                    INT            NOT NULL,
         Last_Paysheet_Id             BIGINT         NOT NULL,
         Client_Date_Of_Joining       DATE           NOT NULL,
-        Current_Hours                DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Current_Hours DEFAULT ((0.00)),
-        Current_Accrued              DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Current_Accrued DEFAULT ((0.00)),
-        Current_Taken                DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Current_Taken DEFAULT ((0.00)),		
-        Previous_Balance             DECIMAL (18, 6) NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Previous_Balance DEFAULT ((0.00)),
-        Is_Eligible                  BIT            NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Eligible DEFAULT ((0.00)),
-        Is_Deleted                   BIT            NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Deleted DEFAULT ((0)),
+        Worked_Hours                 DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Worked_Hours
+                DEFAULT ((0.00)),
+        Vacation_Accrued             DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Vacation_Accrued
+                DEFAULT ((0.00)),
+        Vacation_Taken               DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Vacation_Taken
+                DEFAULT ((0.00)),
+        Is_Eligible                  BIT            NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Is_Eligible
+                DEFAULT ((0.00)),
+        Is_Deleted                   BIT            NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Is_Deleted
+                DEFAULT ((0)),
         Updated_By                   INT            NOT NULL,
-        Updated_On                   DATETIME       NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Updated_On DEFAULT ((GETDATE()))
+        Updated_On                   DATETIME       NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Updated_On
+                DEFAULT ((GETDATE()))
     );
 
 SET ANSI_NULLS ON;
@@ -33,10 +44,9 @@ AS
                 Client_Id,
                 Last_Paysheet_Id,
                 Client_Date_Of_Joining,
-                Current_Hours,
-                Current_Accrued,
-                Current_Taken,
-				Previous_Balance,
+                Worked_Hours,
+                Vacation_Accrued,
+                Vacation_Taken,
                 Is_Eligible,
                 Is_Deleted,
                 Updated_By,
@@ -48,10 +58,9 @@ AS
                             dd.Client_Id,
                             dd.Last_Paysheet_Id,
                             dd.Client_Date_Of_Joining,
-                            dd.Current_Hours,
-                            dd.Current_Accrued,
-                            dd.Current_Taken,
-							dd.Previous_Balance,
+                            dd.Worked_Hours,
+                            dd.Vacation_Accrued,
+                            dd.Vacation_Taken,
                             dd.Is_Eligible,
                             dd.Is_Deleted,
                             dd.Updated_By,
@@ -67,10 +76,9 @@ AS
                                 OR  ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
                                 OR  ISNULL(id.Last_Paysheet_Id, 0) != ISNULL(dd.Last_Paysheet_Id, 0)
                                 OR  ISNULL(id.Client_Date_Of_Joining, '') != ISNULL(dd.Client_Date_Of_Joining, '')
-                                OR  ISNULL(id.Current_Hours, 0) != ISNULL(dd.Current_Hours, 0)
-                                OR  ISNULL(id.Current_Accrued, 0) != ISNULL(dd.Current_Accrued, 0)
-                                OR  ISNULL(id.Current_Taken, 0) != ISNULL(dd.Current_Taken, 0)
-                                OR  ISNULL(id.Previous_Balance, 0) != ISNULL(dd.Previous_Balance, 0)
+                                OR  ISNULL(id.Worked_Hours, 0) != ISNULL(dd.Worked_Hours, 0)
+                                OR  ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
+                                OR  ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
                                 OR  ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
                                 OR  ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                                 OR  ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
