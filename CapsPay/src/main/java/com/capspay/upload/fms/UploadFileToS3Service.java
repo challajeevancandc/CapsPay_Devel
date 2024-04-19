@@ -87,6 +87,7 @@ public class UploadFileToS3Service {
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
+			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token: "+headers.get("Authorization")+" and sourceAppName: "+appName);
 			HttpResponse httpResponse = HttpClientUtil.getAPI(url, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token: "+headers.get("Authorization")+" and sourceAppName: "+appName);
