@@ -10,129 +10,150 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    DROP TABLE IF EXISTS #tmp_results;
-    CREATE TABLE #tmp_results
+
+    --DECLARE @count INT;  
+    --  DECLARE @i INT = 1;
+    --  DECLARE @j INT = 1;
+    DECLARE @projectlistlocationdetails NVARCHAR(MAX) = N'';
+    DECLARE @projectlist NVARCHAR(MAX) = N'';
+
+
+    DROP TABLE IF EXISTS #projectId;
+    CREATE TABLE #projectId
     (
-        projectId INT,
-        projectlocationName VARCHAR(45),
-        [union] VARCHAR(255),
-        occupation VARCHAR(255),
-        hireLocationName VARCHAR(50),
-        rateUnits VARCHAR(3),
+        id INT IDENTITY(1, 1),
+        projectId BIGINT,
+        projectName VARCHAR(45)
     );
 
-    INSERT INTO #tmp_results
+    INSERT INTO #projectId
     (
         projectId,
-        projectlocationName,
-        [union],
-        occupation,
-        hireLocationName,
-        rateUnits
+        projectName
     )
     SELECT DISTINCT
-           proj.Project_Id AS projectId,
-           loc.Loc_Name AS projectlocationName,
-           un.Description AS [union],
-           sch_occ.Description AS occupation,
-           hire_loc.Hire_Location_Name AS hireLocationName,
-           sr.Rate_Units AS rateUnits
-    FROM CapsPay.Cl_Project proj
-        INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Id = proj.Project_Id
-               AND proj_loc.Is_Deleted = 0
-        INNER JOIN CapsPay.Su_Location loc
-            ON loc.Location_Id = proj_loc.Location_Id
-               AND loc.Is_Deleted = 0
-        INNER JOIN CapsPay.Cl_Project_Contract proj_con
-            ON proj_con.Project_Id = proj.Project_Id
-               AND proj_con.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Contract cont
-            ON cont.Contract_Id = proj_con.Contract_Id
-               AND cont.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Union_Contract un_cont
-            ON proj_con.Contract_Id = un_cont.Contract_Id
-               AND un_cont.Is_Deleted = 0
-        INNER JOIN CapsPay.Ax_Union_Local un
-            ON un.Union_Local_Id = un_cont.Union_Local_Id
-               AND un.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Schedule sched
-            ON sched.Union_Contract_Id = un_cont.Union_Contract_Id
-               AND sched.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Schedule_Occupation sch_occ
-            ON sch_occ.Schedule_Id = sched.Schedule_Id
-               AND sch_occ.Is_Deleted = 0
-               AND sch_occ.Is_Active = 1
-        INNER JOIN CapsPay.Hg_Scale_Rate sr
-            ON sr.Schedule_Occupation_Id = sch_occ.Schedule_Occupation_Id
-               AND sr.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Contract_Hire_Location con_hire
-            ON con_hire.Contract_Id = cont.Contract_Id
-               AND con_hire.Is_Deleted = 0
-        INNER JOIN CapsPay.Su_Hire_Location hire_loc
-            ON hire_loc.Hire_Location_Id = con_hire.Hire_Location_Id
-               AND hire_loc.Is_Deleted = 0
-    WHERE proj.Project_Id = @P_Project_Id
-          AND proj.Is_Deleted = 0
-    UNION ALL
-    SELECT DISTINCT
-           proj.Project_Id AS projectId,
-           loc.Loc_Name AS projectlocationName,
-           un.Description AS [union],
-           sch_occ.Description AS occupation,
-           hire_loc.Hire_Location_Name AS hireLocationName,
-           sr.Rate_Units AS rateUnits
-    FROM CapsPay.Cl_Client cl
-        JOIN CapsPay.Cl_Project proj
-            ON proj.Client_Id = cl.Client_Id
-               AND proj.Is_Deleted = 0
-        INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Id = proj.Project_Id
-               AND proj_loc.Is_Deleted = 0
-        INNER JOIN CapsPay.Su_Location loc
-            ON loc.Location_Id = proj_loc.Location_Id
-               AND loc.Is_Deleted = 0
-        INNER JOIN CapsPay.Cl_Client_Contract cl_con
-            ON cl_con.Client_Id = cl.Client_Id
-               AND cl_con.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Contract cont
-            ON cont.Contract_Id = cl_con.Contract_Id
-               AND cont.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Union_Contract un_cont
-            ON cl_con.Contract_Id = un_cont.Contract_Id
-               AND un_cont.Is_Deleted = 0
-        INNER JOIN CapsPay.Ax_Union_Local un
-            ON un.Union_Local_Id = un_cont.Union_Local_Id
-               AND un.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Schedule sched
-            ON sched.Union_Contract_Id = un_cont.Union_Contract_Id
-               AND sched.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Schedule_Occupation sch_occ
-            ON sch_occ.Schedule_Id = sched.Schedule_Id
-               AND sch_occ.Is_Deleted = 0
-               AND sch_occ.Is_Active = 1
-        INNER JOIN CapsPay.Hg_Scale_Rate sr
-            ON sr.Schedule_Occupation_Id = sch_occ.Schedule_Occupation_Id
-               AND sr.Is_Deleted = 0
-        INNER JOIN CapsPay.Hg_Contract_Hire_Location con_hire
-            ON con_hire.Contract_Id = cont.Contract_Id
-               AND con_hire.Is_Deleted = 0
-        INNER JOIN CapsPay.Su_Hire_Location hire_loc
-            ON hire_loc.Hire_Location_Id = con_hire.Hire_Location_Id
-               AND hire_loc.Is_Deleted = 0
-    WHERE proj.Project_Id = @P_Project_Id
-          AND cl.Is_Deleted = 0;
+           Project_Id,
+           Proj_Name
+    FROM CapsPay.Cl_Project
+    WHERE Is_Deleted = 0
+          AND Project_Id = @P_Project_Id;
 
-    -- Return results
-    SELECT DISTINCT
-           projectId,
-           projectlocationName,
-           [union],
-           occupation,
-           hireLocationName,
-           rateUnits
-    FROM #tmp_results;
+    DROP TABLE IF EXISTS #projectlocationName;
+    CREATE TABLE #projectlocationName
+    (
+        projectLocationId INT,
+        locationCode VARCHAR(15),
+        locationName VARCHAR(45),
+        locationId SMALLINT,
+        projectId INT,
+        address1 VARCHAR(50),
+        city VARCHAR(50),
+        state VARCHAR(15),
+        country VARCHAR(25),
+        zip VARCHAR(10),
+        geocode VARCHAR(40),
+        municipalitycode VARCHAR(10),
+        schoolDistrictCode VARCHAR(10),
+        transitDistrictCode VARCHAR(10),
+        deleted BIT,
+        updateCount INT,
+        userId VARCHAR(20),
+        updateDatetime DATETIME,
+        batchUse BIGINT
+    );
 
-    -- Drop temporary table
-    DROP TABLE IF EXISTS #tmp_results;
+    BEGIN
+        INSERT INTO #projectlocationName
+        (
+            projectLocationId,
+            locationCode,
+            locationName,
+            locationId,
+            projectId,
+            address1,
+            city,
+            state,
+            country,
+            zip,
+            geocode,
+            municipalitycode,
+            schoolDistrictCode,
+            transitDistrictCode,
+            deleted,
+            updateCount,
+            userId,
+            updateDatetime,
+            batchUse
+        )
+        EXEC CapsPay.usp_get_project_location_list @P_Project_Location_Id = NULL, -- int
+                                                   @P_Project_Id = @P_Project_Id, -- int
+                                                   @P_Is_External_User = NULL;    -- bit
+    END;
+    --   SELECT @count = COUNT(*)
+    --   FROM #projectId;
+    --SELECT @count
+
+    --WHILE (@i <= @count)
+    BEGIN
+        SET @projectlistlocationdetails =
+        (
+            SELECT DISTINCT
+                   proj.projectId,
+                   proj.projectName,
+                   (
+                       SELECT DISTINCT
+                              proj_name.projectLocationId,
+                              proj_name.locationCode,
+                              proj_name.locationName,
+                              proj_name.locationId,
+                              proj_name.address1,
+                              proj_name.city,
+                              proj_name.state,
+                              proj_name.country,
+                              proj_name.zip,
+                              proj_name.geocode,
+                              proj_name.municipalitycode,
+                              proj_name.schoolDistrictCode,
+                              proj_name.transitDistrictCode,
+                              proj_name.deleted,
+                              proj_name.updateCount,
+                              proj_name.userId,
+                              proj_name.updateDatetime,
+                              proj_name.batchUse
+                       FROM #projectlocationName proj_name
+                       WHERE proj_name.projectId = proj.projectId
+                       FOR JSON AUTO, WITHOUT_ARRAY_WRAPPER
+                   ) AS projectlocation
+            FROM #projectId proj
+                JOIN #projectlocationName proj_name
+                    ON proj_name.projectId = proj.projectId
+            --WHERE proj.id = @i
+            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+        );
+    END;
+    SELECT @projectlistlocationdetails
+        = CONCAT(
+                    '"projectdetails" : ',
+                    --REPLACE(
+                    REPLACE(
+                               REPLACE(
+                                          REPLACE(
+                                                     REPLACE(REPLACE(@projectlistlocationdetails, '\', ''), '"{"', '{"'),
+                                                     '"}"',
+                                                     '"}'
+                                                 ),
+                                          '}"},"',
+                                          '}},"'
+                                      ),
+                               '}"}',
+                               '}}'
+                           )
+                );
+
+    SELECT @projectlist = CONCAT(@projectlist, @projectlistlocationdetails);
+    SET @projectlistlocationdetails = N'';
+    --SET @i = @i + 1;
+    SELECT CONCAT('{"listofallunionsandoccprojectwise": [{', @projectlist, '}], }');
 END;
+
+
