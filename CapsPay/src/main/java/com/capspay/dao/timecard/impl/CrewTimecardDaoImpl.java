@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -338,6 +339,14 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		response = sessionTemplate.selectList("crewTimecardSqlMap.validateTimecardDetails", params);
 		return response;
 	}
-	
-
+	@Override
+	public ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId){
+		ClientCOIDetailsDto response = new ClientCOIDetailsDto();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timeCardHeaderId", timeCardHeaderId);
+		params.put("batchId", batchId);
+		params.put("clientId", clientId);
+		response = sessionTemplate.selectOne("crewTimecardSqlMap.getDetailsForClientCOIExpired", params);
+		return response;
+	}
 }
