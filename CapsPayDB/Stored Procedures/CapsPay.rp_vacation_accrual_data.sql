@@ -1,8 +1,6 @@
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data]
@@ -49,32 +47,34 @@ AS
         EXEC sp_executesql
             @Sql;
         SELECT
-                ee.Eor_Employee_Id                                                                                           AS eorEmployeeId,
-                cl.Client_Id                                                                                                 AS clientId,
-                cl.Client_Name                                                                                               AS clientName,
-                cl.Am_Customer_Num                                                                                           AS customerNumber,
+                ee.Eor_Employee_Id                                         AS eorEmployeeId,
+                cl.Client_Id                                               AS clientId,
+                cl.Client_Name                                             AS clientName,
+                cl.Am_Customer_Num                                         AS customerNumber,
                 CASE
                     WHEN ISNULL(@P_Show_SSN, 0) = 0
                         THEN
                         'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(em.SSN, 4))
                     ELSE
                         em.SSN
-                END                                                                                                          AS ssn,
-                em.Last_Name                                                                                                 AS lastName,
-                em.First_Name                                                                                                AS firstName,
-                vacemp.Client_Date_Of_Joining                                                                                AS clientDateOfJoining,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Hours, 2))                                                      AS currentHours,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Accrued, 2))                                                    AS currentAccrued,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Taken, 2))                                                      AS currentTaken,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Previous_Balance, 2))                                                   AS previousBalance,
-                CONVERT(DECIMAL(18, 2), ROUND((vacemp.Current_Accrued + vacemp.Previous_Balance) - vacemp.Current_Taken, 2)) AS currentVacctionAvailableBalance,
+                END                                                        AS ssn,
+                em.Last_Name                                               AS lastName,
+                em.First_Name                                              AS firstName,
+                vacemp.Client_Date_Of_Joining                              AS clientDateOfJoining,
+                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
+                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
+                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
+                CONVERT(
+                           DECIMAL(18, 2),
+                           ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
+                       )                                                   AS TotalVacctionAvailable,
                 CASE
                     WHEN DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE()) < 90
                         THEN
                         'N'
                     ELSE
                         'Y'
-                END                                                                                                          AS isEligible
+                END                                                        AS isEligible
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
             JOIN
@@ -118,6 +118,9 @@ AS
                     )
                 AND vacemp.Updated_On      > @P_Invoice_Date_From
                 AND vacemp.Updated_On      <= @P_Invoice_Date_To;
+
+        DROP TABLE IF EXISTS #tmp_client_id;
+        DROP TABLE IF EXISTS #tmp_client_sick_time_pool_id;
 
 
     END;
