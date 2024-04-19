@@ -126,6 +126,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		const accrualModel = Ext.create('CapsPay.model.rules.VacationAccrual');
 		me.setformData(accrualModel);
 		accrualModel.isDeleted=1;
+		me.lookupReference('isActive').setValue(false);
 		me.submitFormDetails(accrualModel);
 	},
 	setformData: function(accrualModel) {
