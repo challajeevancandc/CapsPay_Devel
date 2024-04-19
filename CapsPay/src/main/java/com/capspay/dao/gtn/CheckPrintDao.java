@@ -62,4 +62,6 @@ public interface CheckPrintDao {
 	Integer isBankMappingValid(Long invoiceGroupId);
 	
 	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId);
+
+	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
 }

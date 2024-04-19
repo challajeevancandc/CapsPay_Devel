@@ -394,6 +394,14 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
 			throw new Exception(job.getErrorMessage());
 		}
+		try{
+			logger.info("VacationAccrualCalculation started");
+			checkPrintDao.vacationAccrualCalculation(job.getInvoiceGroupId(), job.getUserId());
+		}catch (Exception e){
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "printCheckJob", "In VacationAccrualCalculation"+e.getMessage(),String.valueOf(job.getUserId()));
+		}
+		logger.info("VacationAccrualCalculation completed");
 		//if not auto check print.
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 //		logger.info("printCheckJob - Completed"+"-"+job.getInvoiceGroupId());
