@@ -51,13 +51,14 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 	@Transactional
 	public VacationAccrualEmployee saveVacationAccrualEmployee(VacationAccrualEmployee vacationAccrualEmployee){
 		logger.info("VacationAccrualServiceImpl -> saveVacationAccrualEmployee");
-		vacationAccrualEmployee.setCurrentHours(vacationAccrualEmployee.getCurrentHours()==null?0.00:vacationAccrualEmployee.getCurrentHours());
-		vacationAccrualEmployee.setCurrentAccrued(vacationAccrualEmployee.getCurrentAccrued()==null?0.00:vacationAccrualEmployee.getCurrentAccrued());
-		vacationAccrualEmployee.setCurrentTaken(vacationAccrualEmployee.getCurrentTaken()==null?0.00:vacationAccrualEmployee.getCurrentTaken());
+		vacationAccrualEmployee.setWorkedHours(vacationAccrualEmployee.getWorkedHours()==null?0.00:vacationAccrualEmployee.getWorkedHours());
+		vacationAccrualEmployee.setVacationAccrued(vacationAccrualEmployee.getVacationAccrued()==null?0.00:vacationAccrualEmployee.getVacationAccrued());
+		vacationAccrualEmployee.setVacationTaken(vacationAccrualEmployee.getVacationTaken()==null?0.00:vacationAccrualEmployee.getVacationTaken());
 		vacationAccrualEmployee.setLastPaysheetId(vacationAccrualEmployee.getLastPaysheetId()==null? BigDecimal.ZERO:vacationAccrualEmployee.getLastPaysheetId());
 		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
 		vacationAccrualEmployee.setIsDeleted(vacationAccrualEmployee.getIsDeleted()==null?0:vacationAccrualEmployee.getIsDeleted());
 		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
+		vacationAccrualEmployee.setUpdatedOn(new Date());
 		return vacationAccrualDao.saveVacationAccrualEmployee(vacationAccrualEmployee);
 	}
 }
