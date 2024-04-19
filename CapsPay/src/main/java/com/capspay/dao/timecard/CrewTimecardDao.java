@@ -89,8 +89,6 @@ public interface CrewTimecardDao {
 
 	List<ProcessTimecardDto> validateTimecardDetails(Long payrollInputId, Long batchId, Integer updateUser) throws Exception;
 
-	void saveHtgLog(TcHtgLog tcHtgLog);
-
 	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
 
 	

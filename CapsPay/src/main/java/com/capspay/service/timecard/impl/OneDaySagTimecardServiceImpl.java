@@ -199,7 +199,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto,Map<String,TcHtgLog> logs) throws Exception {
+	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser = oneDaySagHeaderDto.getUpdateUser()+"";
@@ -1564,7 +1564,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
 
 
-		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto,logs);
+		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		if (oneDaySagHeaderDto.getMessageList() == null || oneDaySagHeaderDto.getMessageList().isEmpty()) {

@@ -15,11 +15,11 @@ public class ClientCOIDetailsDto {
     private String productLine;
     private String clientOrgId;
     private Date createdOn;
-    private Date lastCrewInvoiceDate;
+    private String lastCrewInvoiceDate;
     private Integer batchId;
     private String batchType;
     private String batchDescription;
-    private Date workStartDate;
+    private String workStartDate;
     private String glExpirationDates;
     private String autoExpirationDates;
     private String umbrellaExpirationDates;
