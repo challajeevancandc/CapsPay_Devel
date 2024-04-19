@@ -187,7 +187,6 @@ public class ClientDaoImpl implements ClientDao {
 		if(clientOrgId!=null && CommonUtil.nullCheck(client.getClientParentId()).equals(CommonUtil.nullCheck(client.getClientId()))){
 			client.setParentClientOrgId(clientOrgId);
 			client.setUpdateDatetime(new Date());
-			client.setUpdateUser(client.getUpdateUser());
 			client.setUpdateCount(client.getUpdateCount() + 1);
 			entityManager.merge(client);
 		}
