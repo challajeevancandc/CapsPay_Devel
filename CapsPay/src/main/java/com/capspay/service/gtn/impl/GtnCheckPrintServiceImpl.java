@@ -765,7 +765,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			fillParameters.put("pIsGTN", true);
 
 			Context context = new InitialContext();
-			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
 			connection = dataSource.getConnection();
 
 			fillFile = new File(fileServerTmpPath, outputFilename + ".jprint");
@@ -788,15 +788,15 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			
 			
 			/*below code to generate check file into mount path for troubleshooting checks print issues(code not meant for prod)*/
-			/*String fileServerMountPath = environment.getProperty("MOUNT_PATH");
+			String fileServerMountPath = environment.getProperty("MOUNT_PATH")+"printedChecks/";
 			File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 			
-			//Insert PDF To ochk Path
+			//Insert PDF To ochk Pat/
 			
 			File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
 			JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
-			*/
+
 						/*  ******************************************************************************************************************* */
 						
 		} catch (Exception e) {
