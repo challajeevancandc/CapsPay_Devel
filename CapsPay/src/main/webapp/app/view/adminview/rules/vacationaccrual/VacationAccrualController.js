@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('baseHourPerYear').setValue(2080);
 		me.fetchVacationAccrual(clientCmb.getValue());
 		me.lookupReference('btnAddToEmployee').setDisabled(true);
+		me.lookupReference('btnClear').setDisabled(true);
 	},
 	onSaveBtnClick : function() {
 		const me = this;
@@ -275,6 +276,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						if(eorEmployeeSearchStore.getCount()>1) {
 							//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
 							me.lookupReference('btnAddToEmployee').setDisabled(false);
+							me.lookupReference('btnClear').setDisabled(false);
 						}
 					}
 				}
@@ -353,10 +355,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						if (record != undefined) {
 						   me.lookupReference('txtDateOfJoining').setValue(me.convert(record.clientDateOfJoining));
 							me.lookupReference('btnAddToEmployee').setDisabled(true);
+							me.lookupReference('btnClear').setDisabled(true);
 							Ext.MessageBox.hide();
 						}
 					}else {
 						me.lookupReference('btnAddToEmployee').setDisabled(false);
+						me.lookupReference('btnClear').setDisabled(false);
 						me.lookupReference('txtDateOfJoining').setValue('');
 						Ext.MessageBox.hide();
 					}
@@ -375,4 +379,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			}
 		});
 	},
+	onEmployeeClearBtnClick : function() {
+		const me = this;
+		me.lookupReference('eorEmployeeId').setValue('');
+		me.lookupReference('txtDateOfJoining').setValue('');
+		me.lookupReference('txtSSN').setValue('');
+		me.lookupReference('txtLastName').setValue('');
+		me.lookupReference('txtFirstName').setValue('');
+		me.lookupReference('txtEmployeeType').setValue('');
+		me.lookupReference('btnAddToEmployee').setDisabled(true);
+	}
 });

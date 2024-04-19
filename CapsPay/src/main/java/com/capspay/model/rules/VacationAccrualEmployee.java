@@ -36,14 +36,14 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Client_Date_Of_Joining")
 	private Date clientDateOfJoining;
 
-	@Column(name = "Current_Hours")
-	private Double currentHours;
+	@Column(name = "Worked_Hours")
+	private Double workedHours;
 
-	@Column(name = "Current_Accrued")
-	private Double currentAccrued;
+	@Column(name = "Vacation_Accrued")
+	private Double vacationAccrued;
 
-	@Column(name = "Current_Taken")
-	private Double currentTaken;
+	@Column(name = "Vacation_Taken")
+	private Double vacationTaken;
 
 	@Column(name = "Is_Eligible")
 	private Integer isEligible;
@@ -54,5 +54,7 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updatedBy;
 
+	@Column(name = "Updated_On")
+	private Date updatedOn;
 
 }

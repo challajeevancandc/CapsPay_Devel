@@ -351,5 +351,9 @@
 		WHERE ps.Invoice_Group_Id = #{invoiceGroupId}
 		  AND ps.Is_Deleted = 0;
 	</select>
+
+	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
+		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};
+	</update>
 	
 </mapper>

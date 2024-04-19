@@ -62,8 +62,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         labelWidth : 70,
                         fieldLabel : 'Wait Period',
                         reference : 'waitPeriod',
+                        flex : 1,
+                        allowDecimals : false,
+                        allowExponential: false,
+                        value : 0,
+                        minValue : 0, // prevents negative numbers
                         allowNegative: false,
-                        flex : 1
                     },{
                         xtype : 'displayfield',
                         hideTrigger : true,
@@ -166,16 +170,26 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                             },{
                                 width : 76,
                                 xtype : 'numberfield',
-                                hideTrigger : true,
                                 name : 'band1Duration',
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
+                                allowNegative: false,
                                 margin : '0 0 0 -50',
-                                allowNegative: false
+                                allowDecimals : false,
+                                allowExponential: false,
+                                // Remove spinner buttons, and arrow key and mouse wheel listeners
+                                hideTrigger : true,
+                                keyNavEnabled : false
                             },  {
                                 margin : '0 0 0 10',
                                 width : 75,
                                 xtype : 'numberfield',
                                 hideTrigger : true,
                                 name : 'band1AccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 allowNegative: false,
                                 listeners : {
                                     change : 'onBand1AccrualHoursChange'
@@ -185,8 +199,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 75,
                                 xtype : 'numberfield',
                                 name : 'band1MaxAccrualHours',
-                                hideTrigger : true,
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 allowNegative: false,
+                                hideTrigger : true,
                                 referene : 'band1MaxAccrualHours'
                             },{
                                 margin : '0 0 0 10',
@@ -195,8 +213,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 name : 'band1AccrualRate',
                                 hideTrigger : true,
                                 allowNegative: false,
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 referene : 'band1AccrualRate',
-                               // disabled: true,
                                 decimalPrecision : 6,
                                 defaultValue : 0.000000
                             } ]
@@ -224,6 +245,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 75,
                                 xtype : 'numberfield',
                                 name : 'band2Duration',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 allowNegative: false,
                                 hideTrigger : true,
                                 margin : '0 0 0 -50'
@@ -232,6 +257,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 76,
                                 xtype : 'numberfield',
                                 name : 'band2AccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 allowNegative: false,
                                 hideTrigger : true,
                                 listeners: {
@@ -242,6 +271,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 75,
                                 xtype : 'numberfield',
                                 name : 'band2MaxAccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 referene : 'band2MaxAccrualHours',
                                 hideTrigger : true,
                                 allowNegative: false
@@ -253,9 +286,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     name : 'band2AccrualRate',
                                     hideTrigger : true,
                                     referene : 'band2AccrualRate',
-                                    //disabled: true,
+                                    allowDecimals : false,
+                                    allowExponential: false,
+                                    value : 0,
+                                    minValue : 0, // prevents negative numbers
+                                    allowNegative: false,
                                     decimalPrecision : 6,
-                                    allowNegative: false
                                 } ]
                         },
                         {
@@ -283,14 +319,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 name : 'band3Duration',
                                 hideTrigger : true,
                                 margin : '0 0 0 -50',
-                                allowNegative: false
+                                allowNegative: false,
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                             },  {
                                 margin : '0 0 0 10',
                                 width : 76,
                                 xtype : 'numberfield',
                                 name : 'band3AccrualHours',
-                                hideTrigger : true,
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 allowNegative: false,
+                                hideTrigger : true,
                                 listeners: {
                                     change: 'onBand3AccrualHoursChange'
                                 }
@@ -299,9 +343,13 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 75,
                                 xtype : 'numberfield',
                                 name : 'band3MaxAccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
+                                allowNegative: false,
                                 referene : 'band3MaxAccrualHours',
                                 hideTrigger : true,
-                                allowNegative: false
                             },
                                 {
                                     margin : '0 0 0 10',
@@ -309,8 +357,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     xtype : 'displayfield',
                                     name : 'band3AccrualRate',
                                     hideTrigger : true,
+                                    allowDecimals : false,
+                                    allowExponential: false,
+                                    value : 0,
+                                    minValue : 0, // prevents negative numbers
                                     referene : 'band3AccrualRate',
-                                   // disabled: true,
                                     decimalPrecision : 6,
                                     allowNegative: false
                                 } ]
@@ -340,12 +391,21 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 name : 'band4Duration',
                                 hideTrigger : true,
                                 margin : '0 0 0 -50',
-                                allowNegative: false
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
+                                allowNegative: false,
+
                             },  {
                                 margin : '0 0 0 10',
                                 width : 76,
                                 xtype : 'numberfield',
                                 name : 'band4AccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
                                 hideTrigger : true,
                                 allowNegative: false,
                                 listeners: {
@@ -356,9 +416,13 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width : 75,
                                 xtype : 'numberfield',
                                 name : 'band4MaxAccrualHours',
+                                allowDecimals : false,
+                                allowExponential: false,
+                                value : 0,
+                                minValue : 0, // prevents negative numbers
+                                allowNegative: false,
                                 referene : 'band4MaxAccrualHours',
                                 hideTrigger : true,
-                                allowNegative: false
                             },
                                 {
                                     margin : '0 0 0 10',
@@ -442,14 +506,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             },{
                 xtype: 'form',
                 margin : '0 0 0 0',
-                //region: 'center',
                 reference: 'vacationEmpSearchForm',
                 items : [{
                     xtype : 'customnumberfield',
                     hidden : true,
                     name : 'eorEmployeeId',
                     reference : 'eorEmployeeId',
-                    //fieldCls : 'displayfield-crew'
                 },{
                     xtype : 'customtextfield',
                     fieldLabel : 'Last Name',
@@ -459,6 +521,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     flex : 2,
                     reference : 'txtLastName',
                     fieldCls : 'displayfield-crew',
+                    readOnly : true,
                     style : 'padding-top : 10px;',
                     maxLength : 45,
                     width : 275
@@ -471,6 +534,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     margin : '0 0 0 69',
                     flex : 2,
                     reference : 'txtFirstName',
+                    readOnly : true,
                     fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;',
                     maxLength : 45,
@@ -480,15 +544,16 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     selectOnFocus : true,
                     labelSeparator : '',
                     fieldLabel : 'Employee Type',
+                    readOnly : true,
                     margin : '0 0 0 68',
                     labelWidth : 100,
                     flex : 2,
-                    allowBlank : false,
+                    //allowBlank : false,
                     reference : 'txtEmployeeType',
                     fieldCls : 'displayfield-crew',
                     style : 'padding-top : 10px;',
                     maxLength : 45,
-                    width : 275,
+                    width : 275
                 },{
                     xtype : 'datefield',
                     labelSeparator : '',
@@ -500,16 +565,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     reference : 'txtDateOfJoining',
                     format : Helper.getDefaultDateFormat(),
                     maxValue : new Date(),
-                    style : 'padding-top : 10px;',
+                    style : 'padding-top : 10px;'
                 },{
                     columnWidth : 0.5,
                     xtype : 'container',
                     items : [{
                         xtype : 'button',
                         text : 'Add to Employee',
-                        margin : '8 0 0 69',
+                        margin : '11 0 0 69',
                         reference: 'btnAddToEmployee',
                         handler : 'onAddToEmployeeBtnClick'
+                    },{
+                        xtype : 'button',
+                        text : 'Clear',
+                        margin : '11 0 0 11',
+                        reference: 'btnClear',
+                        handler : 'onEmployeeClearBtnClick'
                     }]
                 }
                 //,{
