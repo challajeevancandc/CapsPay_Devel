@@ -2723,9 +2723,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 		try {
 			String toAddress = environment.getProperty("COI_EXPIRE_EMAIL");
-
-			String ccAddress= environment.getProperty("COI_EXPIRE_EMAIL"); //MAIN COORDINATOR (based on the office)
-
+			String ccAddress = crewTimecardDao.getMainCoordinator(batchId);//MAIN COORDINATOR (based on the office)
 			String subject = "";
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");
