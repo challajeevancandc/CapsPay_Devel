@@ -232,4 +232,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 			throw e;
 		}
 	}
+
+	@Override
+	public void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy) {
+		logger.info("CheckPrintDaoImpl -> vacationAccrualCalculation");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updatedBy", updateBy);
+		sessionTemplate.update("checkPrintSqlMap.vacationAccrualCalculation", params);
+	}
 }
