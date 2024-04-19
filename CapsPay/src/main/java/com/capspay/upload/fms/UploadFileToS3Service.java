@@ -83,12 +83,13 @@ public class UploadFileToS3Service {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
 		try {
+			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API url: "+url+" and isInvoice? :"+isInvoice);
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
 			HttpResponse httpResponse = HttpClientUtil.getAPI(url, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
-
+			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token: "+headers.get("Authorization")+" and sourceAppName: "+appName);
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
