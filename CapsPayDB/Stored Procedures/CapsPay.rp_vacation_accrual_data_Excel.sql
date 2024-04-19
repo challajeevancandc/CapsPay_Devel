@@ -13,8 +13,8 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
     @P_Ssn_From                  VARCHAR(50),   -- SSN
     @P_Ssn_To                    VARCHAR(50),   -- SSN,
     @P_Show_SSN                  BIT,
-	   @P_Rpt_Fmt VARCHAR(10) ,-- Report Format                                                             
-    @P_User_Id INT ,-- USER ID 	
+    @P_Rpt_Fmt                   VARCHAR(10),   -- Report Format                                                             
+    @P_User_Id                   INT,           -- USER ID 	
     @P_Eor_Id                    SMALLINT       -- peor
 AS
     BEGIN
@@ -56,21 +56,20 @@ AS
         DROP TABLE IF EXISTS #tresult;
         CREATE TABLE #tresult
             (
-                id                              INT IDENTITY,
-                eorEmployeeId                   VARCHAR(100),
-                clientId                        VARCHAR(100),
-                clientName                      VARCHAR(100),
-                customerNumber                  VARCHAR(100),
-                ssn                             VARCHAR(100),
-                lastName                        VARCHAR(100),
-                firstName                       VARCHAR(100),
-                clientDateOfJoining             VARCHAR(100),
-                currentHours                    VARCHAR(100),
-                currentAccrued                  VARCHAR(100),
-                currentTaken                    VARCHAR(100),
-                previousBalance                 VARCHAR(100),
-                currentVacctionAvailableBalance VARCHAR(100),
-                isEligible                      VARCHAR(100)
+                id                     INT IDENTITY,
+                eorEmployeeId          VARCHAR(100),
+                clientId               VARCHAR(100),
+                clientName             VARCHAR(100),
+                customerNumber         VARCHAR(100),
+                ssn                    VARCHAR(100),
+                lastName               VARCHAR(100),
+                firstName              VARCHAR(100),
+                clientDateOfJoining    VARCHAR(100),
+                workedHours            VARCHAR(100),
+                vacationAccrued        VARCHAR(100),
+                vacationTaken          VARCHAR(100),
+                TotalVacctionAvailable VARCHAR(100),
+                isEligible             VARCHAR(100)
             );
 
         INSERT INTO #tresult
@@ -83,11 +82,10 @@ AS
                         'lastName',
                         'firstName',
                         'clientDateOfJoining',
-                        'currentHours',
-                        'currentAccrued',
-                        'currentTaken',
-                        'previousBalance',
-                        'currentVacctionAvailableBalance',
+                        'workedHours',
+                        'vacationAccrued',
+                        'vacationTaken',
+                        'TotalVacctionAvailable',
                         'isEligible';
 
 
@@ -101,11 +99,10 @@ AS
                 lastName,
                 firstName,
                 clientDateOfJoining,
-                currentHours,
-                currentAccrued,
-                currentTaken,
-                previousBalance,
-                currentVacctionAvailableBalance,
+                workedHours,
+                vacationAccrued,
+                vacationTaken,
+                TotalVacctionAvailable,
                 isEligible
             )
                     SELECT
@@ -123,14 +120,13 @@ AS
                             em.Last_Name                                               AS lastName,
                             em.First_Name                                              AS firstName,
                             vacemp.Client_Date_Of_Joining                              AS clientDateOfJoining,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Hours, 2))    AS currentHours,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Accrued, 2))  AS currentAccrued,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Current_Taken, 2))    AS currentTaken,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Previous_Balance, 2)) AS previousBalance,
+                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
+                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
+                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
                             CONVERT(
                                        DECIMAL(18, 2),
-                                       ROUND((vacemp.Current_Accrued + vacemp.Previous_Balance) - vacemp.Current_Taken, 2)
-                                   )                                                   AS currentVacctionAvailableBalance,
+                                       ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
+                                   )                                                   AS TotalVacctionAvailable,
                             CASE
                                 WHEN DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE()) < 90
                                     THEN
@@ -187,10 +183,9 @@ AS
             CONCAT(
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter,
-                      clientDateOfJoining, @Field_Delimiter, currentHours, @Field_Delimiter, currentAccrued,
-                      @Field_Delimiter, currentTaken, @Field_Delimiter, previousBalance, @Field_Delimiter,
-                      currentVacctionAvailableBalance, @Field_Delimiter, isEligible, @Field_Delimiter,
-					   REPLACE(clientname, ',', ' ')
+                      clientDateOfJoining, @Field_Delimiter, workedHours, @Field_Delimiter, vacationAccrued,
+                      @Field_Delimiter, vacationTaken, @Field_Delimiter, TotalVacctionAvailable, @Field_Delimiter,
+                      isEligible, @Field_Delimiter, REPLACE(clientName, ',', ' ')
                   )
         FROM
             #tresult
