@@ -100,7 +100,7 @@ public class CreateOrgServiceV2 {
 		 
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
-			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
+			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, null);
 			  clientDao.updateParentClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId);
 		   // addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
 			  fileDataVO.setClientParentOrgId(clientParentOrgId);
@@ -199,13 +199,17 @@ public class CreateOrgServiceV2 {
 			}
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
-			if(CommonUtil.nullCheck(id)==0) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId created Successfully for externalId "+externalId+" by FMS :"+createOrgResponse.getId());
-			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId updated Successfully for externalId "+externalId+" by FMS :"+createOrgResponse.getId());
+			if(responseVO!=null && responseVO.getResult()!=null) {
+				CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
+				fmsOrganizationId = createOrgResponse.getId();
+			}else{
+				throw new Exception("Create or update organization API response is null from FMS");
 			}
-			fmsOrganizationId = createOrgResponse.getId();
+			if(CommonUtil.nullCheck(id)==0) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId created Successfully for externalId "+externalId+" by FMS :"+fmsOrganizationId);
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "OrgId updated Successfully for externalId "+externalId+" by FMS :"+fmsOrganizationId);
+			}
 			return fmsOrganizationId;
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
