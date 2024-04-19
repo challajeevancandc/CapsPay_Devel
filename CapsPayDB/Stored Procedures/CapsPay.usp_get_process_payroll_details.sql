@@ -90,7 +90,8 @@ BEGIN
                tcd.Work_Status AS workStatus,
                tcd.G_Work_Zone AS workZone,
                tch.Is_Cfwt_Exempt AS isCfwtExempt,
-               tcd.G_Travel_Hours AS travelHours
+               tcd.G_Travel_Hours AS travelHours,
+               tch.Is_Calc_Error AS isCalcError
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id

@@ -1371,6 +1371,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Integer expenseOutputId = 2;
 		String batchStatus;
 		Long batch;
+		Integer isCalcError;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		AtomicReference<String> results = new AtomicReference<>();
@@ -1378,11 +1379,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		try {
 			tcDetails = timecardDao.getTimecardDetailsByBatchId(batchId, timecardHeaderId, tcOutputId);
+			if(tcDetails.isEmpty()){
+				throw new Exception("No Tc details avaliable");
+			}
 			List<Object> distTcHeaderIds = tcDetails.stream().map(o -> o.get("timecardHeaderId")).distinct().collect(Collectors.toList());
 			List<PayrollInputCrewTimecardDto> timecards = new ArrayList<>();
 			List<Map<String, Object>> finalTcDetails = tcDetails;
 			batch =	 Long.parseLong(finalTcDetails.get(0).get("batchId").toString());
 			batchStatus =  finalTcDetails.get(0).get("batchStatus").toString();
+			isCalcError = (Boolean) finalTcDetails.get(0).get("isCalcError") ? 1 :0;
 			distTcHeaderIds.stream().forEach(tcHeaderId -> {
 				List<Map<String, Object>> headerWise = new ArrayList<Map<String, Object>>();
 				headerWise = finalTcDetails.stream().filter(o -> o.get("timecardHeaderId").equals(tcHeaderId)).collect(Collectors.toList());
@@ -1514,6 +1519,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecards.add(timecard);
 				result.put("batchId", batch);
 				result.put("batchStatus", batchStatus);
+				result.put("isCalcError", isCalcError);
 				result.put("timecards", timecards);
 
 				try {
