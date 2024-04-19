@@ -35,6 +35,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 maxWidth: 110,
                 fieldLabel: 'Start Date',
                 reference: 'startDate',
+                listeners: {
+                    select: 'onStartDateChange'
+                }
             }, {
                 xtype: 'datefield',
                 maxWidth: 110,
@@ -46,6 +49,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }]
         }, {
             margin: '0 10 0 100',
+            maxWidth : 150,
             items: [{
                 xtype: 'checkbox',
                 align: 'left',
@@ -60,6 +64,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 fieldLabel: 'Combine to one line',
                 reference: 'isCombinedToOneLine',
                 handler: 'onCombineToOneLine'
+            }]
+        },{
+            xtype : 'container',
+            layout : 'hbox',
+            maxWidth: 400,
+            margin: '5 0 0 320',
+            items: [{
+                xtype : 'displayfield',
+                fieldLabel : 'Last updated By',
+                labelWidth : 120
+            }, {
+                xtype : 'displayfield',
+                name : 'userId'
+            }, {
+                xtype : 'displayfield',
+                labelSeparator : '',
+                margin : '0 0 0 10',
+                labelWidth : 15,
+                fieldLabel : ' @ '
+            }, {
+                xtype : 'displayfield',
+                margin : '0 0 0 10',
+                name : 'updateDatetime'
             }]
         }],
         dockedItems: [{
@@ -113,6 +140,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow'
+            },{
+                text: 'Remove Row',
+                xtype: 'button',
+                reference: 'removeRow',
+                handler: 'onRemoveRow'
             }]
         }]
     }, {
@@ -844,6 +876,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 }]
             }]
         }],
+        listeners : {
+            itemclick : 'onBatchDefaultsGridRecordSelect',
+        },
         store:{
             fields: ['workStartDate', 'workEndDate', 'workLocation', 'payUnits1', 'payUnits2', 'payUnits3', 'payUnits4', 'payUnits5', 'payUnits6', 'payUnits7', 'payUnits8', 'payUnits9', 'payUnits10', 'payTypeDescription1', 'payTypeDescription2', 'payTypeDescription3', 'payTypeDescription4', 'payTypeDescription5', 'payTypeDescription6', 'payTypeDescription7', 'payTypeDescription8', 'payTypeDescription9', 'payTypeDescription10', 'amt1', 'amt2', 'amt3', 'amt4', 'amt5', 'amt6', 'amt7', 'amt8', 'amt9', 'amt10']
         }
