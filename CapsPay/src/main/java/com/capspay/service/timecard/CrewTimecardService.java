@@ -56,7 +56,7 @@ public interface CrewTimecardService {
 
 	String saveModifiedTkValues(String timecardTrackingKeys);
 
-	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
+	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber, Long timeCardHeaderId);
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 

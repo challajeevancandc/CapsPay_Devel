@@ -23,6 +23,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.dto.common.*;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.service.security.UserService;
@@ -51,13 +52,6 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
-import com.capspay.dto.common.KeyValuePairDto;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
-import com.capspay.dto.common.ProcessTimecardDto;
-import com.capspay.dto.common.TcPayrollInputDto;
-import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -681,6 +675,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+
 		try {
 			Map<String,String> result = new HashMap<String,String>();
 			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
@@ -695,13 +690,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-						String emailStatus = this.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
+						String emailStatus = this.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb, crewTimecardDto.getTimecardHeaderId());
 						if(emailStatus.contains("successfully")) {
 							crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 							commonDao.saveAPILog(methodName, "Computing CrewTimecard", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 						}
 					}
-					
+
 					List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 					TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 					timecardMessage.setBatchId(crewTimecardDto.getBatchId());
@@ -714,7 +709,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardMessage.setProcessType("HTG");
 					timecardMessageList.add(timecardMessage);
 					timecardService.insertHtgMessages(timecardMessageList);
-					
+
 				}
 			}
 		}catch (Exception e) {
@@ -2472,7 +2467,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Entering into saveOrUpdateTimecardHeader : "+crewTimecardDto.getTimecardHeaderId(),null);
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-		
+
 		crewTimecardDto.setOccupationId(timecardHeader.getOccupationId());
 		
 		for (CrewTimecardDayDto timecardDayDto : crewTimecardDto.getTimecardDayList()) {
@@ -2721,14 +2716,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public String sendCOIErrorEmail(Integer clientId, Long batchId, String amCustomerNumber) {
+	public String sendCOIErrorEmail(Integer clientId, Long batchId, String amCustomerNumber, Long timecardHeaderId) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "COI Warning Email", "Sending Mails STARTS",null);
 		String emailStatus = "";
 			
 		try {
 			String toAddress = environment.getProperty("COI_EXPIRE_EMAIL");
-			String ccAddress=crewTimecardDao.getMainCoordinator(batchId); //MAIN COORDINATOR (based on the office)
+
+			String ccAddress= environment.getProperty("COI_EXPIRE_EMAIL"); //MAIN COORDINATOR (based on the office)
+
 			String subject = "";
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");
@@ -2739,13 +2736,39 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				environmentName = serverEnvironment + " - ";
 			}
 			subject = environmentName+"COI EXPIRED for "+amCustomerNumber+" and batch "+batchId;
-
-			message.append("Please see the subj line.");
-			
-			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
-			emailStatus = " Email sent successfully";
-			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" & Sending Mails ENDS",null);
-			return emailStatus;
+			ClientCOIDetailsDto coiDet = crewTimecardDao.getDetailsForClientCOIExpired(timecardHeaderId, batchId, clientId);
+			if (coiDet != null) {
+				message.append("<b>Client Name	:</b>").append(coiDet.getClientName() + "</br></br>");
+				message.append("<b>Project Name : </b>").append(coiDet.getProjectName() + "</br></br>");
+				message.append("<b>Product Line : </b>").append(coiDet.getProductLine() + "</br></br>");
+				message.append("<b>Org Type : </b>").append(coiDet.getClientOrgId() + "</br></br>");
+				SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+				String createdDateOn = formatter.format(coiDet.getCreatedOn());
+				message.append("<b>Created On : </b>").append(createdDateOn + "</br></br>");
+				String lastCrewInvoiceDate = formatter.format(coiDet.getLastCrewInvoiceDate());
+				message.append("<b>Last Crew Batch Invoice  Date : </b>").append(lastCrewInvoiceDate + "</br></br>");
+				message.append("<b>Batch Number : </b>").append(coiDet.getBatchId() + "</br></br>");
+				message.append("<b>Batch Type : </b>").append(coiDet.getBatchType() + "</br></br>");
+				message.append("<b>Batch Description : </b>").append(coiDet.getBatchDescription() + "</br></br>");
+				String workSateDate = formatter.format(coiDet.getWorkStartDate());
+				message.append("<b>Work Dates (Batch Level) : </b>").append(workSateDate + "</br></br>");
+				message.append("<b>COI Dates : </b></br>").append("GL:" + coiDet.getGlExpirationDates() + "</br>");
+				message.append("AUTO: " + coiDet.getGlExpirationDates() + "</br>");
+				message.append("UMBRELLA: " + coiDet.getAutoExpirationDates() + "</br>");
+				message.append("WC: " + coiDet.getWCompExpirationDates() + " </br>");
+				message.append("</br><b>Client Billing Contact : </b>").append(coiDet.getClientBillingContact() != null ? coiDet.getClientBillingContact() : " " + "</br>");
+				message.append("</br> " + coiDet.getClientBillingContactEmail() != null ? coiDet.getClientBillingContactEmail() : " " + "</br></br>");
+				message.append("</br><b>Client Protocols - Client Contact(s) : </b>").append(coiDet.getClientProtocols() != null ? coiDet.getClientProtocols() : " " + "</br></br>");
+				message.append("</br></br>" + coiDet.getOfficeName() + ":</br></br>");
+				emailService.sendEmailInHTMLFormat(toAddress, ccAddress, subject, message.toString());
+				emailStatus = " Email sent successfully";
+				commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus + " & Sending Mails ENDS", null);
+				return emailStatus;
+			} else {
+				emailStatus = " Failed sending Email";
+				commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus + " & Sending Mails ENDS", null);
+				return emailStatus;
+			}
 		} catch(Exception e){
 			emailStatus =" Failed sending Email";
 			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" for given reason:- "+e.getMessage(),null);
