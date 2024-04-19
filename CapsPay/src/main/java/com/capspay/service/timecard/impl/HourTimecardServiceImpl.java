@@ -516,14 +516,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (hourTimecardDto.getHourTimecardGrossList().get(i).getDeleted() != 1)
 						grossMultiplierScales = grossMultiplierScales.add(hourTimecardDto.getHourTimecardGrossList().get(i).getScale()).setScale(4, RoundingMode.HALF_UP);
 				}
-				if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
-					BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
-					timecardHeader.setHourlyPayRate(calcRate);
-					timecardHeader.setPayRate(calcRate);
+				if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+					if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
+						BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
+						timecardHeader.setHourlyPayRate(calcRate);
+						timecardHeader.setPayRate(calcRate);
+					}
 				}
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
-					if(!timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
+					if(timecardHeader.getPaidGross().compareTo(timecardHeader.getTotalGross()) != 0) {
 						String message = "";
 						message = "Paid Gross does not match with Total Gross";
 						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
@@ -916,14 +918,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
-							if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0&& timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
-								if (timecardGross.getDeleted() != 1) {
-									BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
-									timecardGross.setHourlyPayRate(calcRate);
-									timecardGross.setPayRate(calcRate);
-									timecardGross.setCalcPayRate(calcRate);
-									BigDecimal payAmount = calcRate.multiply(timecardGrossDto.getScale().multiply(new BigDecimal(8))).setScale(4, RoundingMode.HALF_UP);
-									timecardGross.setGross(payAmount);
+							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
+									if (timecardGross.getDeleted() != 1) {
+										BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
+										timecardGross.setHourlyPayRate(calcRate);
+										timecardGross.setPayRate(calcRate);
+										timecardGross.setCalcPayRate(calcRate);
+										BigDecimal payAmount = calcRate.multiply(timecardGrossDto.getScale().multiply(new BigDecimal(8))).setScale(4, RoundingMode.HALF_UP);
+										timecardGross.setGross(payAmount);
+									}
 								}
 							}
 							saveOrUpdateTimecardGross(timecardGross);
@@ -1430,4 +1434,5 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossList);
 		return hourTimecardDto;
 	}
+
 }

@@ -1148,14 +1148,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.commit();
 				me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
 				me.renderColor();
-				var paidGross = me.lookupReference('paidGrossField').getValue();
-				if (paidGross != null && parseFloat(paidGross) > 0) {
-					var payAmount = hourcardGross.data.payAmount;
-					var totalAmount = parseFloat(paidGross) + parseFloat(payAmount);
-					if (paidGross == totalAmount) {
-						//me.calcGrossforLine()
-					}
-				}
 			}
 		}
 		me.enableDisableButtons(0);
@@ -1278,7 +1270,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		// set totals
-		me.setTotals(hourcardGrossStore, false);
+		me.setTotals(hourcardGrossStore, true);
+
 		me.modifiedRecords.push(hourcardGross);
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
 		me.lookupReference('workStartDateField').focus();
@@ -1308,7 +1301,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		});
 		// code to show total
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
-		me.lookupReference('totalGrossAmount').setValue(total);
+		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
 			me.calcGrossforLine(false);
@@ -1646,6 +1639,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		delete hourTimecardDto['id'];
 		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
+		hourTimecardDto.isPaidGrossFlow = 0;
 		delete hourTimecardDto.createdOn;
 		delete hourTimecardDto.createdId;
 		// reseting the modified records on save
@@ -1653,9 +1647,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
+		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 	},
-	saveHourTimecard : function(formValues, url) {
+	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
 		var me = this;
 		// write code here to save hour card
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -3539,7 +3533,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var grossMultiplierScales = 0;
 		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
 			var record = hourcardGrossStoreItems[i].data;
-			grossMultiplierScales = grossMultiplierScales + record.scale;
+			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale);
 		}
 		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(4);
 		return calcRate;

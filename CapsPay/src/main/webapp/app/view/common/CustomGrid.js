@@ -282,7 +282,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						}
 					},
 					afteredit: function(editor, ctx, rec, index) {
-						// me.lookupReference('savePaidGrossBtn').setDisabled(false);
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
 						var modifiedRecords = timecardview.getStore().getModifiedRecords();
 						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];

@@ -180,6 +180,8 @@ public class HourTimecardDto implements Serializable {
 	private BigDecimal paidGross;
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
+	private Integer isPaidGrossFlow;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1315,5 +1317,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setPaidGross(BigDecimal paidGross) {
 		this.paidGross = paidGross;
+	}
+
+	public Integer getIsPaidGrossFlow() {
+		return isPaidGrossFlow;
+	}
+
+	public void setIsPaidGrossFlow(Integer isPaidGrossFlow) {
+		this.isPaidGrossFlow = isPaidGrossFlow;
 	}
 }

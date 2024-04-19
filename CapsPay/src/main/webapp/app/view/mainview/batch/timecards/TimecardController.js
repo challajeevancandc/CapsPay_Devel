@@ -4302,7 +4302,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeader.paidGross = modifiedTimeCardHeaders[i].data.paidGross;
 			timecardHeader.batchId = modifiedTimeCardHeaders[i].data.batchId;
 			timecardHeader.updateCount = modifiedTimeCardHeaders[i].data.updateCount;
-			timecardHeaderList.push(timecardHeader);
+			timecardHeader.isPaidGrossFlow = true;
+			if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
+				timecardHeaderList.push(timecardHeader);
 		}
 		if (timecardHeaderList.length > 0) {
 			me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeaderList);
