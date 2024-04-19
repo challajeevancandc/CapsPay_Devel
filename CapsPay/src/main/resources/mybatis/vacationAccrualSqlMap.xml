@@ -40,9 +40,9 @@
 			   emp.Client_Id as clientId,
 			   emp.Eor_Employee_Id as eorEmployeeId,
 			   FORMAT(emp.Client_Date_Of_Joining, 'yyyy-MM-dd') as clientDateOfJoining,
-			   emp.Current_Hours as currentHours,
-			   emp.Current_Accrued as currentAccrued,
-			   emp.Current_Taken as currentTaken,
+			   emp.Worked_Hours as workedHours,
+			   emp.Vacation_Accrued as vacationAccrued,
+			   emp.Vacation_Taken as vacationTaken,
 			   emp.Is_Eligible as isEligible
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
 		where emp.Eor_Employee_Id =#{eorEmployeeId}
