@@ -5,7 +5,6 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sns.model.PublishResult;
-import com.businessobjects.report.web.json.JSONObject;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.common.PayrollModificationsNotifier;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,12 +39,8 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             logger.info("callNotifierApi - Started");
             String apiUrl = environment.getProperty("PMN_API_URL");
             String apiKey = environment.getProperty("PMN_API_KEY");
-            // Build requestBody
-            JSONObject jsonBody = new JSONObject();
-            jsonBody.put("PayrollId", payrolModifyDetails.get("payrollId"));
-            jsonBody.put("ExternalReferenceId", payrolModifyDetails.get("externalReferenceId"));
-            jsonBody.put("PayrollUserId", payrolModifyDetails.get("payrollUserId"));
-            String requestBody = jsonBody.toString();
+             // Build requestBody
+            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\", \"PayrollUserId\":\"" + payrolModifyDetails.get("payrollUserId") + "\"}";
 
             // Build apiUrlWithParams
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
