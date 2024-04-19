@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Aa_Eor]
 [Updated_By] [int] NULL,
 [Legal_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Is_Copy_Check_File_In_Export_Path] [bit] NULL CONSTRAINT [DF_Aa_Eor_Is_Copy_Check_File_In_Export_Path] DEFAULT ((0))
  CONSTRAINT [PK_Aa_Eor] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Id] ASC
