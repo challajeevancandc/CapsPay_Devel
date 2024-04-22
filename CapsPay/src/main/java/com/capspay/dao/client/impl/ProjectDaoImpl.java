@@ -29,6 +29,8 @@ import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * DB layer for cl_project(Projects) table
@@ -172,6 +174,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		return inUse;
 	}
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateProjectOrgDetails(Integer projectId, Integer projectOrgId) {
 		logger.info("ClientDaoImpl -> updateProjectOrgDetails");
 		Map<String, Object> param = new HashMap<String, Object>();
