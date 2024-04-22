@@ -30,4 +30,5 @@ public class BatchGrossDefaultHeaderDto {
     private BigDecimal scale;
     private String payType;
     private Long timeCardHeaderId;
+    private String userId;
 }

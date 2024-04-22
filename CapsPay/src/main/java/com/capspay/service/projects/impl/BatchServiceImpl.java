@@ -799,7 +799,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public void saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+	public List<BatchGrossDefaultsDto> saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
 		Batch batch = new Batch();
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -834,7 +834,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
 		}
-
+		return batchGrossDefaultsDto;
 	}
 
 }

@@ -76,7 +76,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 labelWidth : 120
             }, {
                 xtype : 'displayfield',
-                name : 'userId'
+                name : 'lastUpdatedBy',
+                reference: 'lastUpdatedBy'
             }, {
                 xtype : 'displayfield',
                 labelSeparator : '',
@@ -86,7 +87,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }, {
                 xtype : 'displayfield',
                 margin : '0 0 0 10',
-                name : 'updateDatetime'
+                name : 'updateDatetime',
+                reference: 'updateDatetime'
             }]
         }],
         dockedItems: [{
