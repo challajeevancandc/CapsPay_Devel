@@ -43,10 +43,7 @@ AS
 		  WITH FilteredPaySheets
 AS (SELECT DISTINCT
            ps.Pay_Sheet_Id,
-           pp.Check_Number,
-           pb.Batch_Type,
-           pb.Batch_Id,
-		   pb.invoice_id
+           pp.Check_Number
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Ps_Payment pp
             ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -61,12 +58,6 @@ AS (SELECT DISTINCT
                    ps.Check_Number = @P_Check_Num
                    OR @P_Check_Num IS NULL
                )
-        INNER JOIN CapsPay.Tc_Timecard_Header tch
-            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-               AND tch.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND
           (
@@ -107,15 +98,22 @@ AS (SELECT DISTINCT
                   AND @P_Check_Status = pp.Payment_Status
               )
           ))
-	SELECT cte.Pay_Sheet_Id,
-	       cte.Check_Number,
-	       cte.Batch_Type,
-	       cte.Batch_Id,
+	SELECT DISTINCT
+          cte.Pay_Sheet_Id,
+	        cte.Check_Number,
+			    pb.Batch_Type,
+           pb.Batch_Id,
 	       inv.invoice_num AS invoice_id
 	INTO #tmp_pay_sheets
 	FROM FilteredPaySheets cte
+	 INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = cte.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+			     INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
 	    LEFT JOIN CapsPay.Pr_Invoice inv
-	        ON inv.Invoice_Id = cte.Invoice_Id
+	        ON inv.Invoice_Id = pb.Invoice_Id
 	           AND inv.Is_Deleted = 0;
 
           CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
