@@ -77,6 +77,18 @@ public class UploadFileToS3Service {
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		Boolean isInvoice=fileDataVO.isStudioPlusRequest();
+		/*
+		 * as part of the ticket #18213, we found token difference 
+		 * therfore overriding the current token with available token in DB to avoid
+		 * ambiguity with the current token
+		 */
+		commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from method parameter: "+token);
+		AuthResponse authresponse=commonController.fmsAuthentication(jobType);
+		commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from authresponse: "+authresponse.getAccessToken());
+		if(!token.equalsIgnoreCase(authresponse.getAccessToken())) {
+			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token does not match with available token in DB ");		
+			token=authresponse.getAccessToken();
+		}
 		if(isInvoice !=null && isInvoice) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
 		}else {
