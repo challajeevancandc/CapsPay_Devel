@@ -33,7 +33,13 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 	@Override
 	public VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual) {
 		logger.info("VacationAccrualDaoImpl -> updateInvoiceBalance");
-		return entityManager.merge(vacationAccrual);
+		VacationAccrual accrual=fetchVacationAccrual(vacationAccrual.getClientId());
+		if(accrual!=null){
+			vacationAccrual.setVacationAccrualId(accrual.getVacationAccrualId());
+			return entityManager.merge(vacationAccrual);
+		}else{
+			return entityManager.merge(vacationAccrual);
+		}
 	}
 
 	@Override

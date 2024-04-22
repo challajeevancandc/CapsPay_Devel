@@ -8,10 +8,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	initViewModel : function(viewModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
-		if (deleteBtn) {
-			deleteBtn.setDisabled(false);
-		}
+		// var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
+		// if (deleteBtn) {
+		// 	deleteBtn.setDisabled(false);
+		// }
 		me.lookupReference('baseHourPerYear').setValue(2080);
 		me.fetchVacationAccrual(clientCmb.getValue());
 		me.lookupReference('btnAddToEmployee').setDisabled(true);
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			return;
 		}
 		 me.submitFormDetails(accrualModel);
-		Helper.showProgressWin('Updating, please wait...', 'Updating...');
+		Helper.showProgressWin('Updating, please wait...', '');
 	},
 
 	submitFormDetails : function( formValues) {
@@ -94,6 +94,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							me.lookupReference('Band2Form').loadRecord(accrualModel1);
 							me.lookupReference('Band3Form').loadRecord(accrualModel1);
 							me.lookupReference('Band4Form').loadRecord(accrualModel1);
+							var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+							if (deleteBtn) {
+								deleteBtn.setDisabled(false);
+							}
 							if (record != undefined) {
 								Ext.MessageBox.hide();
 							}
@@ -105,6 +109,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							me.lookupReference('Band2Form').loadRecord(accrualModel);
 							me.lookupReference('Band3Form').loadRecord(accrualModel);
 							me.lookupReference('Band4Form').loadRecord(accrualModel);
+							me.lookupReference('updateUser').setValue('');
+							me.lookupReference('updateDatetime').setValue('');
 						Ext.MessageBox.hide();
 					}
 
@@ -129,6 +135,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		accrualModel.isDeleted=1;
 		me.lookupReference('isActive').setValue(false);
 		me.submitFormDetails(accrualModel);
+		Helper.showProgressWin('Updating, please wait...', '');
 	},
 	setformData: function(accrualModel) {
 		const me = this;
@@ -303,7 +310,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			return;
 		}
 		me.submitEmployeeDetails(accrualModel);
-		Helper.showProgressWin('Updating, please wait...', 'Updating...');
+		Helper.showProgressWin('Updating, please wait...', '');
 	},
 	submitEmployeeDetails : function(formValues) {
 		var me = this;
@@ -387,6 +394,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('txtLastName').setValue('');
 		me.lookupReference('txtFirstName').setValue('');
 		me.lookupReference('txtEmployeeType').setValue('');
-		me.lookupReference('btnAddToEmployee').setDisabled(true);
+		//me.lookupReference('btnAddToEmployee').setDisabled(true);
 	}
 });
