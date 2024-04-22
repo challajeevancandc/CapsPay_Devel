@@ -108,8 +108,8 @@ public class CreateOrgServiceV2 {
 			
 			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
 			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, null);
-			  clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), fileDataVO.getClientParentId(), clientParentOrgId);
-		   // addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
+			//clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), fileDataVO.getClientParentId(), clientParentOrgId);
+           // addUserInOrganization(clientParentOrgId, userId, token, paramId, jobType);//Duplicate usercheck not required ?
 			  fileDataVO.setClientParentOrgId(clientParentOrgId);
 			  if(CommonUtil.nullCheck(fileDataVO.getClientParentOrgId())==0) {
 			   commonDao.saveScheduleJobLog(paramId, jobType, "Org for clientParent "+fileDataVO.getClientParentId()+" org created successfully "+clientParentOrgId);
@@ -310,7 +310,7 @@ public class CreateOrgServiceV2 {
 				if(isClient) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Updating Client Details in CapsPay for externalId"+externalId+" with orgid:"+vo.getId()+" and parent client orgid:"+clientDetails.get(0).getParentClientOrgId());
 					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
-					clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
+				//	clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
 
 				} else {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Updating Project Details in CapsPay for externalId"+externalId+" with orgid: "+vo.getId());

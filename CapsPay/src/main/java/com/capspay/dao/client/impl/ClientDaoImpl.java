@@ -182,7 +182,7 @@ public class ClientDaoImpl implements ClientDao {
 		entityManager.merge(client);
 	}
 
-	@Override
+	/*@Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateParentClientOrgDetails(Integer clientId,Integer clientParentId, Integer clientOrgId) {
 		Client client = commonDao.getEntityById(Client.class, clientId);
@@ -193,7 +193,7 @@ public class ClientDaoImpl implements ClientDao {
 			entityManager.merge(client);
 		}
 
-	}
+	}*/
 	
 	@Override
 	public List<ClientHeaderComboDto> getClientDetailByClientId(final Integer clientId) {

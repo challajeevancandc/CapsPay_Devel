@@ -240,11 +240,6 @@ public class CommonController extends ErrorHandlingController {
 			if("".equals(CommonUtil.nullCheck(redisToken))) {
 			ExternalAppProperties externalAppProperties =commonDao.getAuthToken(appName,appId);			
 			Date date = new Date();
-			if(requestedBy=="chkStub" || requestedBy=="PCHK") {
-				Thread.sleep(120000);			
-				externalAppProperties =commonDao.getAuthToken(appName,appId);
-				commonDao.saveAPILog(methodName,requestedBy ,"wait completed", null);
-			}
 			if(externalAppProperties != null) {
 				resultToken=externalAppProperties.getPropertyValue();
 				propertyId= externalAppProperties.getExternalAppPropertyId();
@@ -254,7 +249,15 @@ public class CommonController extends ErrorHandlingController {
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
-				commonDao.saveAPILog(methodName,requestedBy ,"Regenerating Token", null);
+				if(jobType=="chkStub" || jobType=="PCHK") {
+					Thread.sleep(120000);
+					externalAppProperties =commonDao.getAuthToken(appName,appId);
+					commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
+					authResponse.setAccessToken(externalAppProperties.getPropertyValue());
+					return authResponse;
+				}
+				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
+
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
 				headers.put("Content-Type", "application/json");
