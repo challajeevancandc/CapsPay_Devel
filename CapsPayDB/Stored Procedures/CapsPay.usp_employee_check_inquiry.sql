@@ -40,10 +40,11 @@ AS
 
           SET @V_Pay_Period_Q = concat(@P_Tax_Year, format(@P_Quarter, '00'));
 
-		  WITH FilteredPaySheets
-AS (SELECT DISTINCT
+		  DROP TABLE IF EXISTS #FilteredPaySheets
+		SELECT DISTINCT
            ps.Pay_Sheet_Id,
            pp.Check_Number
+		   INTO #FilteredPaySheets
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Ps_Payment pp
             ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -97,7 +98,7 @@ AS (SELECT DISTINCT
                   @P_Check_Status = 'V'
                   AND @P_Check_Status = pp.Payment_Status
               )
-          ))
+          )
 	SELECT DISTINCT
           cte.Pay_Sheet_Id,
 	        cte.Check_Number,
@@ -105,7 +106,7 @@ AS (SELECT DISTINCT
            pb.Batch_Id,
 	       inv.invoice_num AS invoice_id
 	INTO #tmp_pay_sheets
-	FROM FilteredPaySheets cte
+	FROM #FilteredPaySheets cte
 	 INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = cte.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
@@ -456,6 +457,9 @@ AS (SELECT DISTINCT
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
+		  DROP TABLE IF EXISTS #FilteredPaySheets
+		  DROP TABLE IF EXISTS  #tmp_pay_sheets
+
   END;
 
 GO 
