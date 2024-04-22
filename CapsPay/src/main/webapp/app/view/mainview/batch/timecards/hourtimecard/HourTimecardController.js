@@ -1414,11 +1414,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			// Remove the hourcard gross
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			for (var i = 0; i < hourcardGrossSelection.length; i++) {
-				var isFringe = me.fringeRecord(hourcardGrossSelection[i].data);
-				if(isFringe==true){
-					Helper.showMessage('Error', 'Fringe record cannot be deleted!', null, Ext.MessageBox.ERROR);
-					return;
-				}
 				var hourcardGross = hourcardGrossSelection[i];
 				var recordIndex = hourcardGrossStore.indexOf(hourcardGross);
 				if (hourcardGross.get('timecardGrossId') > 0) {
@@ -2638,6 +2633,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.lookupReference('viewDeductionButton').enable();
 						me.lookupReference('viewFringeButton').enable();
+						count <=1 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
+						count <=1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
 					}
 					if (hourcardGrossRecord.get('isContractActive') == 0 && !me.isOpen()) {
 						me.lookupReference('contractCombo').hide();
@@ -2659,10 +2656,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					} else {
 						me.lookupReference('copyEntriesButton').disable();
 					}
-				} else {
+				} /*else {
 					me.lookupReference('updateButton').disable();
 					me.lookupReference('deleteButton').disable();
-				}
+				}*/
 			}
 		}
 	},
@@ -3273,7 +3270,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
 		selectedRecord.length >0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
-		selectedRecord.length >0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
+		selectedRecord.length <1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
 		if (selectedRecord.length == 1 && selectedRecord[0].data.workStartDate == selectedRecord[0].data.workEndDate) {
 			me.lookupReference('copyEntriesButton').enable();
 		} else if (selectedRecord.length > 1) {
