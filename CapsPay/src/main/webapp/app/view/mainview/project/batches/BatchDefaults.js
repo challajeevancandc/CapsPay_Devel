@@ -170,6 +170,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             text: 'Work Start Date',
             minWidth: 115,
             height: 70,
+            menuDisabled: true,
             sorters : [{
                 property : 'workStartDate',
                 direction : 'asc'
@@ -183,6 +184,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             text: 'Work End Date',
             minWidth: 115,
             dataIndex: 'workEndDate',
+            menuDisabled: true,
             editor: {
                 xtype: 'datefield',
                 format: 'D m/d/Y'
@@ -193,6 +195,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             reference: 'workLocationCombo',
             align: 'center',
             emptyText: 'Select Location',
+            menuDisabled: true,
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',

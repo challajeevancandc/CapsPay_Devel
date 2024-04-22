@@ -1815,17 +1815,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onCombineToOneLine: function () {
 		var me = this;
 		var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
-		me.lookupReference('Duplicate').setDisabled(!isCombined);
-		me.lookupReference('CopyDown').setDisabled(isCombined);
-		me.lookupReference('batchDefualtsFGrid').getStore().removeAll();
 		if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-			me.loadBatchDefaultGrid();
+			me.dateValidations();
 		}
 	},
 	onExcludeWeekends: function () {
 		var me = this;
 		if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-			me.loadBatchDefaultGrid();
+			me.dateValidations();
 		}
 	},
 	onBatchDefaultsAfterRender: function () {
@@ -1855,6 +1852,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 	dateValidations: function (startDate, endDate) {
 		var me = this;
+		var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
 		if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
 			var startDate = me.lookupReference('startDate');
 			var maxDate = new Date();
@@ -1869,7 +1867,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('endDate').focus();
 				return;
 			}else{ // doubtful on 18 months range
-				me.onEndDateChange();
+				if(gridData.length>0 && gridData.items[0].data.workStartDate =="") {
+					me.loadBatchDefaultGrid();
+				}else{
+					Ext.Msg.show({
+						title: 'Warning',
+						message: 'Do you want to clear the existing data?',
+						buttons: Ext.Msg.YESNO,
+						icon: Ext.Msg.QUESTION,
+						fn: function (btn) {
+							if (btn === 'yes') {
+								me.lookupReference('batchDefualtsFGrid').getStore().removeAll();
+								me.loadBatchDefaultGrid();
+							}
+						}
+					});
+				}
 			}
 		}
 	},
@@ -1908,7 +1921,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onClear : function (){
 		var me = this;
 		var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
-		me.lookupReference('startDate').setValue(null);
+	//	me.lookupReference('startDate').setValue(null);
 		me.lookupReference('endDate').setValue(null);
 		me.lookupReference('isCombinedToOneLine').setValue(false);
 		me.lookupReference('isExcludeWeekends').setValue(false);
