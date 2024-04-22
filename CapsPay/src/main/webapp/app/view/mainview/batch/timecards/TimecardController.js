@@ -1037,11 +1037,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },    
 	onApproveBatchBtnClick : function(btn) {
 	   var me = this;
-	   var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.paidGross <= 0 && selectedRecord.isBatchDefault == 1) {
-			Helper.showMessage('Error', 'Batch can not be approved because the PaidGross is not Added.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
-			return;
-		}
+	   /* var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+		 if (selectedRecord.paidGross <= 0 && selectedRecord.isBatchDefault == 1) {
+		 	Helper.showMessage('Error', 'Batch can not be approved because the PaidGross is not Added.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+		 	return;
+		} */
 	   var monthsdiff = me.monthDiff();
 		   if(monthsdiff > 3){			
 			  Ext.Msg.show({
