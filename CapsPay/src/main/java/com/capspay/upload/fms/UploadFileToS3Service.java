@@ -43,6 +43,7 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.quartz.schedule.vo.AuthResponse;
 
 @Service
 @Transactional
