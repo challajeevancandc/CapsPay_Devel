@@ -141,4 +141,6 @@ public interface GtnService {
 	
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
 
+	Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception;
+
 }

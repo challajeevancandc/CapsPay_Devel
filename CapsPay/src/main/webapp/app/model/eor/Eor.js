@@ -90,5 +90,8 @@ Ext.define('CapsPay.model.eor.Eor', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	},{
+		name : 'isCopyCheckFileInExportPath',
+		type : 'int'
 	}]
 });

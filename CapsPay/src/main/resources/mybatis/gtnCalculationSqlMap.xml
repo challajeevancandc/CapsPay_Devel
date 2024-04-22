@@ -914,5 +914,12 @@
 	
 	<select id="getTaxOverrideAmountList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TaxOverrideAmountDto">
 		EXEC CapsPay.usp_get_tax_override_details_by_invoice_group_id #{invoiceGroupId};
-	</select>	
+	</select>
+
+	<select id="isCopyCheckFileInExportPath" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT ISNULL(Is_Copy_Check_File_In_Export_Path, 0)
+		FROM CapsPay.Aa_Eor
+		WHERE Eor_Id = #{eorId}
+		AND Is_Deleted = 0
+	</select>
 </mapper>
