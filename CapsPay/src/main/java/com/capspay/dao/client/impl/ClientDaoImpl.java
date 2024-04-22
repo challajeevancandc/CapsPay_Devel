@@ -181,7 +181,7 @@ public class ClientDaoImpl implements ClientDao {
 		sessionTemplate.update("clientSqlMap.updateClientOrgDetails",param);
 	}
 
-	@Override
+/*	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId) {
 		logger.info("ClientDaoImpl -> updateClientOrgDetails");
@@ -189,7 +189,7 @@ public class ClientDaoImpl implements ClientDao {
 		param.put("clientId", clientId);
 		param.put("clientOrgId", clientOrgId);
 		sessionTemplate.update("clientSqlMap.updateParentClientOrgDetails",param);
-	}
+	}*/
 	
 	@Override
 	public List<ClientHeaderComboDto> getClientDetailByClientId(final Integer clientId) {
