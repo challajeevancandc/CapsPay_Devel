@@ -24,15 +24,15 @@ AS
              MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_units, 0))) AS col150_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col150_gross, 0))) AS col150_gross,
-             MAX(isnull(col150x_hdr, '1X')) AS col_hdr151,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0))) AS col151_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0))) AS col151_gross,
-			 IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,MAX(col50x_hdr),MAX(col65x_hdr)) AS col_hdr50,
-             IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0)))) AS col50_units,
-             IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) ) AS col50_gross,
-			       --MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
-          --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
-          --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
+             IIF(tcgRollup.G_fixed_hdr='1.5X',tcgRollup.col150x_hdr,col151x_hdr) AS col_hdr151,
+             SUM(IIF(tcgRollup.G_fixed_hdr='1.5X',IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0)),col100X_units)) AS col151_units,
+             IIF(tcgRollup.G_fixed_hdr='1.5X',IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0)),col100X_gross) AS col151_gross,
+			 IIF(tcgRollup.G_fixed_hdr='1.65X',col165x_hdr,IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,col50x_hdr,col65x_hdr)) AS col_hdr50,
+             SUM(IIF(tcgRollup.G_fixed_hdr='1.65X',col165_units,IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0)),IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))))) AS col50_units,
+             SUM(IIF(tcgRollup.G_fixed_hdr='1.65X',col165_gross,IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0)),IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))))) AS col50_gross,
+			       MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
              MAX(col1_hdr) AS col_hdr1,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_units, 0))) AS col1_units,
              SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col1_gross, 0))) AS col1_gross,
@@ -65,26 +65,26 @@ AS
 				END) 
 			 ELSE   
 				SUM(CASE
-				   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
-					isnull(actual_unpaid_travel_hours, 0)
+				   WHEN ISNULL(actual_unpaid_travel_hours, 0) > 0 THEN
+					ISNULL(actual_unpaid_travel_hours, 0)
 				   ELSE
 					ISNULL(coltr_units, 0)
 				 END)  
 		     END AS colTR_units,
              MAX(CASE
-                   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+                   WHEN ISNULL(actual_unpaid_travel_hours, 0) > 0 THEN
                      'unpaid'
                    ELSE
                      ''
                  END) AS colTR_unpaid_label,
-             SUM(isnull(coltr_gross, 0)) AS colTR_gross,
-             MAX(isnull(colnp_hdr, 'OTHER')) AS col_hdrNP,
-             SUM(isnull(colnp_units, 0)) AS colNP_units,
-             SUM(isnull(colnp_gross, 0)) AS colNP_gross,
+             SUM(ISNULL(coltr_gross, 0)) AS colTR_gross,
+             MAX(ISNULL(colnp_hdr, 'OTHER')) AS col_hdrNP,
+             SUM(ISNULL(colnp_units, 0)) AS colNP_units,
+             SUM(ISNULL(colnp_gross, 0)) AS colNP_gross,
              MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj,
 			 tcgRollup.Is_Pay_Premium_Ot
       FROM   (
-	  SELECT idtimecard_header,idtimecard_day,
+	     SELECT idtimecard_header,idtimecard_day,
                      g_date,
                      g_mult,
                      g_work_zone,
@@ -107,10 +107,18 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_fixed_hdr)
                      END AS col150X_hdr,
+					 CASE
+                       WHEN colnumber = 152 THEN
+                         (g_fixed_hdr)
+                     END AS col151X_hdr,
 					          CASE
                        WHEN colnumber = 50 THEN
                          (g_fixed_hdr)
                      END AS col50X_hdr,
+					 CASE
+                       WHEN colnumber = 165 THEN
+                         (g_fixed_hdr)
+                     END AS col165X_hdr,
 					          CASE
                        WHEN colnumber = 65 THEN
                          (g_fixed_hdr)
@@ -163,6 +171,14 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_mult_units)
                      END AS col50_units,
+					CASE
+					 WHEN colnumber = 152 THEN
+                         (g_mult_units)
+                     END AS col100x_units,
+					 CASE
+                       WHEN colnumber = 165 THEN
+                         (g_mult_units)
+                     END AS col165_units,
 					          CASE
                        WHEN colnumber = 65 THEN
                          (g_mult_units)
@@ -215,6 +231,14 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_gross)
                      END AS col50_gross,
+					       CASE
+                       WHEN colnumber = 152 THEN
+                         (g_gross)
+                     END AS col100X_gross,
+					 CASE
+                       WHEN colnumber = 165 THEN
+                         (g_gross)
+                     END AS col165_gross,
 					          CASE	
 					              WHEN colnumber = 65 THEN
                          (g_gross)
@@ -255,8 +279,7 @@ AS
                      sag_stunt_adj,
                      g_gross,
 					 tcgSum.Is_Pay_Premium_Ot
-              FROM   (
-			  SELECT tcg.idtimecard_header,idtimecard_day,
+              FROM   ( SELECT tcg.idtimecard_header,idtimecard_day,
                              tcg.g_date,
                              tcg.g_work_zone,
                              tcg.occ_desc,
@@ -291,8 +314,7 @@ AS
                                  colnumber
                              END AS colNumber,
 							 tcg.Is_Pay_Premium_Ot
-                      FROM   (
-					  SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idtimecard_day,
+                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idtimecard_day,
  
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
@@ -325,9 +347,12 @@ AS
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              '1.5G'
-                                           --WHEN (tcg.g_mult = 150
-                                           --      AND pay_type_code = 'OREG') THEN
-                                           --  '1.5X'
+                                           WHEN (tcg.g_mult = 150
+                                                 AND pay_type_code = 'OREG') THEN
+                                             '1.5X'
+											 WHEN (tcg.g_mult = 165
+                                                 AND pay_type_code = 'OREG') THEN
+                                             '1.65X'
 											                    WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
                                          '0.5X'
@@ -359,13 +384,13 @@ AS
                                                  WHEN tcg.g_mult = 600 THEN
                                                    '6X'
                                                  ELSE
-                                                   concat(RTRIM(CAST(CAST(tcg.g_mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
+                                                   CONCAT(RTRIM(CAST(CAST(tcg.g_mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
                                                END) AS CHAR(6)) AS g_mult_hdr,
                                          SUM(g_hours) AS g_hours,
                                          SUM(g_gross) AS g_gross,
-                                         SUM(isnull(g_mp1units, 0)) AS MP1Units,
-                                         SUM(isnull(g_mp2units, 0)) AS MP2Units,
-                                         SUM((isnull(g_mp1units, 0) + isnull(g_mp2units, 0))) AS MPUnits,
+                                         SUM(ISNULL(g_mp1units, 0)) AS MP1Units,
+                                         SUM(ISNULL(g_mp2units, 0)) AS MP2Units,
+                                         SUM((ISNULL(g_mp1units, 0) + ISNULL(g_mp2units, 0))) AS MPUnits,
                                          CASE
                                            WHEN pay_type_code IN('MP', 'MA', 'MBUY') THEN
                                              900
@@ -384,12 +409,15 @@ AS
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              150
-                                           --WHEN (tcg.g_mult = 150
-                                           --      AND pay_type_code = 'OREG') THEN
-                                           --  151
-										                      WHEN (tcg.g_mult = 100
+                                           WHEN (tcg.g_mult = 150
                                                  AND pay_type_code = 'OREG') THEN
                                              151
+											 WHEN (tcg.g_mult = 165
+                                                 AND pay_type_code = 'OREG') THEN
+                                             165
+										                      WHEN (tcg.g_mult = 100
+                                                 AND pay_type_code = 'OREG') THEN
+                                             152
 										                      WHEN (tcg.g_mult = 50 
                                                  AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
                                              50
@@ -409,6 +437,7 @@ AS
                                          END AS colNumber,
                                          MAX(tcd.g_stunt_adjustment) AS sag_stunt_adj,
 										 tch.Is_Pay_Premium_Ot
+										 
                               FROM       Capspay.Tc_Timecard_Header tch
                               LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                         AND tcd.is_deleted = 0
@@ -483,16 +512,22 @@ AS
                                pay_type_code,
                                tcg.g_mult,
                                cont.contract_name,
-							   tch.Is_Pay_Premium_Ot
-							   ) tcg
-							   ) tcgSum
+							   tch.Is_Pay_Premium_Ot) tcg) tcgSum
 							   ) tcgRollup
       GROUP  BY
         idtimecard_header,
         g_date,
         g_work_zone,
         g_grid_index,
-		tcgRollup.Is_Pay_Premium_Ot
+		tcgRollup.Is_Pay_Premium_Ot,
+		tcgRollup.g_fixed_hdr,
+		tcgRollup.col150X_hdr,
+		tcgRollup.col151X_hdr,
+		tcgRollup.col100X_units,
+		tcgRollup.col100X_gross,
+		IIF(tcgRollup.G_fixed_hdr='1.5X',IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0)),col100X_gross),
+		tcgRollup.idtimecard_day,
+		IIF(tcgRollup.G_fixed_hdr='1.65X',col165x_hdr,IIF(tcgRollup.Is_Pay_Premium_Ot=0 ,col50x_hdr,col65x_hdr))
   END;
  
 GO

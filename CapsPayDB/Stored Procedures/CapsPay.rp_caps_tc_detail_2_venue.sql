@@ -25,12 +25,12 @@ AS
              MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col150_units, 0))) AS col150_units,
              SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col150_gross, 0))) AS col150_gross,
-             MAX(ISNULL(col150x_hdr, '1.X')) AS col_hdr151,
-             SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col151_units, 0))) AS col151_units,
-             SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col151_gross, 0))) AS col151_gross,
-			     IIF(tcgRollup.Is_Pay_Premium_Ot=0,  MAX(col50x_hdr),MAX(col65x_hdr)) AS col_hdr50,
-             IIF(tcgRollup.Is_Pay_Premium_Ot=0,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0)))) AS col50_units,
-             IIF(tcgRollup.Is_Pay_Premium_Ot=0,SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0))),SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0)))) AS col50_gross,
+             IIF(g_fixed_hdr='1.5x',col151x_hdr,col150x_hdr) AS col_hdr151,
+             SUM(IIF(g_fixed_hdr='1.5x',col151x_units,IIF(idtimecard_day IS NULL, NULL, ISNULL(col151_units, 0)))) AS col151_units,
+             SUM(IIF(g_fixed_hdr='1.5x',col151x_gross,IIF(idtimecard_day IS NULL, NULL, ISNULL(col151_gross, 0)))) AS col151_gross,
+			 IIF(g_fixed_hdr='1.65x',col165X_hdr,IIF(tcgRollup.Is_Pay_Premium_Ot=0,  col50x_hdr,col65x_hdr)) AS col_hdr50,
+             SUM(IIF(g_fixed_hdr='1.65x',col165X_units,IIF(tcgRollup.Is_Pay_Premium_Ot=0,IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_units, 0)),IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))))) AS col50_units,
+             SUM(IIF(g_fixed_hdr='1.65x',col165X_gross,IIF(tcgRollup.Is_Pay_Premium_Ot=0,IIF(idTimecard_day IS NULL,NULL,ISNULL(col50_gross, 0)),IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))))) AS col50_gross,
 			       --MAX(isnull(col65x_hdr, '0.65X')) AS col_hdr65,
           --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_units, 0))) AS col65_units,
           --   SUM(IIF(idTimecard_day IS NULL,NULL,ISNULL(col65_gross, 0))) AS col65_gross,
@@ -105,9 +105,17 @@ AS
                          (g_fixed_hdr)
                      END AS col150G_hdr,
                      CASE
-                       WHEN colnumber = 151 THEN
+                       WHEN colnumber = 152 THEN
                          (g_fixed_hdr)
                      END AS col150X_hdr,
+					 CASE
+                       WHEN colnumber = 151 THEN
+                         (g_fixed_hdr)
+                     END AS col151X_hdr,
+					 CASE
+                       WHEN colnumber = 165 THEN
+                         (g_fixed_hdr)
+                     END AS col165X_hdr,
 					           CASE
                        WHEN colnumber = 50 THEN
                          (g_fixed_hdr)
@@ -157,9 +165,17 @@ AS
                          (g_mult_units)
                      END AS col150_units,
                      CASE
-                       WHEN colnumber = 151 THEN
+                       WHEN colnumber = 152 THEN
                          (g_mult_units)
                      END AS col151_units,
+					 CASE
+                       WHEN colnumber = 151 THEN
+                         (g_mult_units)
+                     END AS col151X_units,
+					 CASE
+                       WHEN colnumber = 165 THEN
+                         (g_mult_units)
+                     END AS col165X_units,
 					           CASE
                        WHEN colnumber = 50 THEN
                          (g_mult_units)
@@ -209,9 +225,17 @@ AS
                          (g_gross)
                      END AS col150_gross,
                      CASE
-                       WHEN colnumber = 151 THEN
+                       WHEN colnumber = 152 THEN
                          (g_gross)
                      END AS col151_gross,
+					 CASE
+                       WHEN colnumber = 151 THEN
+                         (g_gross)
+                     END AS col151X_gross,
+					  CASE
+                       WHEN colnumber = 165 THEN
+                         (g_gross)
+                     END AS col165X_gross,
 				           	 CASE
                        WHEN colnumber = 50 THEN
                          (g_gross)
@@ -328,6 +352,12 @@ AS
 											                     WHEN (tcg.g_mult = 50
                                              AND pay_type_code = 'OREG') THEN
                                          '0.5X'
+										 WHEN (tcg.g_mult = 150
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1.5X'
+										 WHEN (tcg.g_mult = 165
+                                             AND pay_type_code = 'OREG') THEN
+                                         '1.65X'
 										                        WHEN (tcg.g_mult = 65
                                              AND pay_type_code = 'OREG' ) THEN
                                          '0.65X'
@@ -383,7 +413,13 @@ AS
                                              150
 											                     WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG') THEN
+                                             152
+											  WHEN (tcg.g_mult = 150
+                                                 AND pay_type_code = 'OREG') THEN
                                              151
+											  WHEN (tcg.g_mult = 165
+                                                 AND pay_type_code = 'OREG') THEN
+                                             165
 										                      WHEN (tcg.g_mult = 50
                                                  AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
                                              50
@@ -421,10 +457,10 @@ AS
                                                  DATEADD(Dd, (grid_row - 1), start_of_week) AS Day_Date
                                           FROM   Capspay.Tc_Timecard_Header tch,
                                                  Capspay.Tc_Timecard_Day_Row grid
-                                          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                                          WHERE  tch.timecard_header_id =@P_Timecard_Header_Id
                                                  AND tch.is_deleted = 0) days ON days.timecard_header_id = tch.timecard_header_id
                                                                                  AND day_date = g_date
-                              WHERE      days.timecard_header_id = @P_Timecard_Header_Id
+                              WHERE      days.timecard_header_id =@P_Timecard_Header_Id
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
                                          AND ISNULL(tch.timecard_type_id, '') <> 5
@@ -486,7 +522,9 @@ AS
         g_date,
         g_work_zone,
         g_grid_index,
-		tcgRollup.Is_Pay_Premium_Ot
+		tcgRollup.Is_Pay_Premium_Ot,
+		IIF(g_fixed_hdr='1.5x',col151x_hdr,col150x_hdr),
+		IIF(g_fixed_hdr='1.65x',col165X_hdr,IIF(tcgRollup.Is_Pay_Premium_Ot=0,  col50x_hdr,col65x_hdr))
   END;
 
 GO 
