@@ -778,7 +778,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());peor
 
-			if ("".equalsIgnoreCase(CommonUtil.nullCheck(checkPrintParams.get("peor")))
+			if (!EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(checkPrintParams.get("peor")))
 					&& gtnService.isCopyCheckFileInExportPath(Integer.valueOf(checkPrintParams.get("peor"))) != 0) {
 				String fileServerMountPath = environment.getProperty("MOUNT_PATH") + "printedChecks/";
 				File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
