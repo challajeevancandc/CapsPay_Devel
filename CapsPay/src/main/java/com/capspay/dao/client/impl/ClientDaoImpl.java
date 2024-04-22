@@ -184,9 +184,9 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void updateParentClientOrgDetails(Integer clientId, Integer clientOrgId) {
+	public void updateParentClientOrgDetails(Integer clientId,Integer clientParentId, Integer clientOrgId) {
 		Client client = commonDao.getEntityById(Client.class, clientId);
-		if(clientOrgId!=null && CommonUtil.nullCheck(client.getClientParentId()).equals(CommonUtil.nullCheck(client.getClientId()))){
+		if(clientOrgId!=null && CommonUtil.nullCheck(client.getClientParentId()).equals(CommonUtil.nullCheck(clientParentId))){
 			client.setParentClientOrgId(clientOrgId);
 			client.setUpdateDatetime(new Date());
 			client.setUpdateCount(client.getUpdateCount() + 1);
