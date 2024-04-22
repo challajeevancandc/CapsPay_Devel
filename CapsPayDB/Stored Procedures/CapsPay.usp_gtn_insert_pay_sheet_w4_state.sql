@@ -56,6 +56,6 @@ AS
         FROM    CapsPay.Ps_Pay_Sheet ps
                 JOIN CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State w4ps ON w4ps.Pay_sheet_id = ps.Pay_Sheet_Id
                                                               AND w4ps.Is_Deleted = 0
-        WHERE   ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+        WHERE   ps.Is_Deleted =0  AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
 
     END;
