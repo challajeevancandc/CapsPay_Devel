@@ -249,14 +249,14 @@ public class CommonController extends ErrorHandlingController {
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
-				if(jobType=="chkStub" || jobType=="PCHK") {
+				if(requestedBy=="chkStub" || requestedBy=="PCHK") {
 					Thread.sleep(120000);
 					externalAppProperties =commonDao.getAuthToken(appName,appId);
-					commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
+					commonDao.saveAPILog("fmsAuthentication",requestedBy ,"wait completed", null);
 					authResponse.setAccessToken(externalAppProperties.getPropertyValue());
 					return authResponse;
 				}
-				commonDao.saveAPILog("fmsAuthentication",jobType ,"Regenerating Token", null);
+				commonDao.saveAPILog("fmsAuthentication",requestedBy ,"Regenerating Token", null);
 
 				StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
 				input.setContentType("application/json");
