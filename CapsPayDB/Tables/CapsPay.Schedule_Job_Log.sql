@@ -13,3 +13,6 @@ GO
 ALTER TABLE [CapsPay].[Schedule_Job_Log] ADD CONSTRAINT [PK_Schedule_Job_Log] PRIMARY KEY CLUSTERED ([Schedule_Job_Log_Id]) ON [PRIMARY]
 
 GO
+
+CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Creation_Time] ON [CapsPay].[Schedule_Job_Log] (Creation_Time) INCLUDE (Schedule_Job_Log_Id)
+GO
