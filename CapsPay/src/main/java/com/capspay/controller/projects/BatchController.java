@@ -387,7 +387,11 @@ public class BatchController extends ErrorHandlingController {
 		fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 		fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 		fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
-		fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
+		fileDataVO.setDefaultOrganizationId(String.valueOf(fileDataVO.getProjectOrganizationId()));
+		fileDataVO.setClientParentId(uploadBatchFMSDto.getParentClientId());
+		fileDataVO.setClientParentOrgId(uploadBatchFMSDto.getParentClientOrgId());
+		fileDataVO.setClientParentName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getParentClientName()));
+		fileDataVO.setAmcustomerNumber(uploadBatchFMSDto.getCustomerNum());
 		fileDataVO=createOrgServiceV2.createOrg(fileDataVO,null);
 		return fileDataVO;
 
