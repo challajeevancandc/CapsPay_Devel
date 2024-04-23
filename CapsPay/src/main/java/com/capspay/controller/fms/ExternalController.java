@@ -6156,6 +6156,11 @@ public class ExternalController extends ErrorHandlingController {
                         childClients.add(o);
                     } else {
                         parentClient.putAll(o);
+                        if (o.get("clientParentId") == null) {
+                            parentClient.put("clientParentId", null);
+                        } else {
+                            parentClient.put("clientParentId", o.get("clientParentId"));
+                        }
                     }
                 });
                 parentClient.put("childClients", childClients);
