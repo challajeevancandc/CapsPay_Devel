@@ -8,6 +8,8 @@ import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.model.client.Client;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,13 +35,19 @@ import com.capspay.service.client.ClientService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
-
+import com.capspay.controller.common.CommonController;
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.utils.CommonUtil;
 /**
- * Client Controller handles all CRUD operations for the client screen. 
+ * Client Controller handles all CRUD operations for the client screen.
  * It loads all client information for the client combo
- * 
+ *
  * @author svangara
- * 
+ *
  */
 @RestController
 public class ClientController extends ErrorHandlingController {
@@ -48,17 +56,29 @@ public class ClientController extends ErrorHandlingController {
 
 	@Autowired
 	private ClientService clientService;
-	
+
 	@Autowired
 	Environment environment;
 	@Autowired
 	PayrollInputDao payrollInputDao;
 
+	@Autowired(required = true)
+	CreateOrgServiceV2 createOrgServiceV2;
+
+	@Autowired(required = true)
+	CommonController commonController;
+
+	@Autowired(required = true)
+	CommonDao commonDao;
+
+	@Autowired(required = true)
+	ClientDao clientDao;
+
 	/**
 	 * To get the Clients combo list for Clients page (admin's client section)
 	 */
 
-	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientHeaderComboList");
@@ -66,11 +86,11 @@ public class ClientController extends ErrorHandlingController {
 		clientName = unescapeHtml(clientName);
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
-	
-	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET,headers = "Accept=application/json")
+
+	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getClientsLists(@RequestParam @Nullable Integer clientId, @RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
-				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
+	ResponseList<List<ClientDto>> getClientsLists(@RequestParam @Nullable Integer clientId, @RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize,
+												  @RequestParam String sortColumn, @RequestParam String sortOrder, String filter) {
 		logger.info("ClientController -> getClientsLists");
 		try {
 			sortOrder = escapeHtml(sortOrder);
@@ -78,59 +98,60 @@ public class ClientController extends ErrorHandlingController {
 			filter = escapeHtml(filter);
 			filter = unescapeHtml(filter);
 			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, clientId, page, startIndex, pageSize, sortColumn, sortOrder, filter);
-			Integer totalRecords = this.clientService.getTotalClients(eorId,clientId, filter);
+			Integer totalRecords = this.clientService.getTotalClients(eorId, clientId, filter);
 			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
 			return response;
 		} catch (Exception e) {
 			return new ResponseList<List<ClientDto>>(null, 0, false);
 		}
 	}
-	
+
 	// For adding/Updating/Deleting(means just update deleted column) Clients data
-	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST,headers = "Accept=application/json")
+	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto)  throws Exception {
+	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto) throws Exception {
+
 		logger.info("clientController -> saveOrUpdateClients");
 		clientDto = encodeClass(ClientDto.class, clientDto);
 		ClientDto studioClientDto = null;
 		int updateCount;
-		String action="";
-		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1 && clientDto.getClientId()==8289){
+		String action = "";
+		if (clientDto.getDeleted() != null && clientDto.getDeleted() == 1 && clientDto.getClientId() == 8289) {
 			throw new Exception("All external app service accounts are linked to this client, so this client deletion is not allowed");
 		}
-		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1) {
+		if (clientDto.getDeleted() != null && clientDto.getDeleted() == 1) {
 			boolean status = clientService.checkClientHasChilds(clientDto);
-			if(status) {
+			if (status) {
 				throw new Exception("You can not delete this client, because it is having child clients");
 			}
 		}
-		if(clientDto.getPayPeriodStartDate() == null || clientDto.getPayPeriodStartDate().isEmpty()) {
+		if (clientDto.getPayPeriodStartDate() == null || clientDto.getPayPeriodStartDate().isEmpty()) {
 			clientDto.setPayPeriodStartDate(null);
 		}
-		if(clientDto.getOriginalSetupDate() == null || clientDto.getOriginalSetupDate().isEmpty()) {
+		if (clientDto.getOriginalSetupDate() == null || clientDto.getOriginalSetupDate().isEmpty()) {
 			clientDto.setOriginalSetupDate(null);
 		}
 		Integer isNewClient = 0;
-		if(clientDto.getClientId() == null) {
+		if (clientDto.getClientId() == null) {
 			isNewClient = 1;
-			action="Add";
-		}else{
-			action="Update";
+			action = "Add";
+		} else {
+			action = "Update";
 		}
 
-		if(environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-			if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
+		if (environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+			if (!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
 				try {
 					//studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
 					//clientDto.setUpdateCount(studioClientDto.getUpdateCount());
 					//clientDto=clientService.addUserProvisionToFolders(clientDto);
-				}catch (Exception e) {
-					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-						"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
+				} catch (Exception e) {
+					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() :
+							"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client " + clientDto.getClientName();
 					throw new Exception(msg);
 				}
 			}
-		}else {
+		} else {
 			logger.debug("Studio Plus Properties are not configured");
 		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
@@ -141,7 +162,7 @@ public class ClientController extends ErrorHandlingController {
 			clientDto.setUpdateCount(updateCount);
 		}*/
 		if (clientDto.getDeleted() == 1) {
-			action="Delete";
+			action = "Delete";
 		}
 		if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
 			try {
@@ -153,23 +174,21 @@ public class ClientController extends ErrorHandlingController {
 
 			}
 		}
-
 		return clientDto;
 	}
 
-	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId,HttpServletRequest request) throws Exception {
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId, final Integer userId, HttpServletRequest request) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
 		List<ClientHeaderComboDto> response = new ArrayList<ClientHeaderComboDto>();
-		if(userId == null)
-			{
-				return response;
-			}
-		return clientService.getCurrentClientDetailByClientId(clientId,userId);
+		if (userId == null) {
+			return response;
+		}
+		return clientService.getCurrentClientDetailByClientId(clientId, userId);
 	}
 
-	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
 		logger.info("ClientController -> getClientItemSelectorList");
@@ -181,8 +200,8 @@ public class ClientController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	@RequestMapping(value = "/clientsController/getClientParentList", method = RequestMethod.GET,headers = "Accept=application/json")
+
+	@RequestMapping(value = "/clientsController/getClientParentList", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientComboDto> getClientParentList(Integer eorId) throws Exception {
 		logger.info("ClientController -> getClientParentList");
@@ -194,8 +213,8 @@ public class ClientController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	@RequestMapping(value = "/clientController/clientClientTkComboList", method = RequestMethod.GET,headers = "Accept=application/json")
+
+	@RequestMapping(value = "/clientController/clientClientTkComboList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientTkComboList");
@@ -203,7 +222,7 @@ public class ClientController extends ErrorHandlingController {
 		clientName = unescapeHtml(clientName);
 		return this.clientService.getClientTkComboList(eorId, clientId, clientName);
 	}
-	
+
 	@RequestMapping(value = "/clientController/getProdCoNumbers", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientProdCoHierarchyDto> getProdCoNumbers(Integer clientId, Long ccProdCo) throws Exception {
@@ -214,9 +233,32 @@ public class ClientController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	public void setClientService(ClientService clientService) {
 		this.clientService = clientService;
 	}
-		
+
+	@RequestMapping(value = "/clientController/createOrUpdateClientFMSOrg", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public void createOrUpdateClientFMSOrg(@RequestParam Integer clientId) throws Exception {
+		//client create/update org
+		String  jobType= "client", paramId = clientId.toString();
+		AuthResponse authResp = commonController.fmsAuthentication(jobType);
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO = clientDao.getClientFMSOrgDetailsByClientId(clientId);
+		fileDataVO.setJobType(jobType);
+		fileDataVO.setIsClientRequest(true);
+		if(authResp==null){
+			throw new Exception("no auth response found for client "+clientId);
+		}
+		if(fileDataVO==null){
+			throw new Exception("no data found for client "+clientId);
+		}
+		try {
+			createOrgServiceV2.createOrg(fileDataVO, authResp);
+		} catch (Exception e) {
+			logger.error("error in creating Org for client " + paramId + " errorMessage " + e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "error in creating Org for client " + paramId + " errorMessage " + e.getMessage());
+		}
+	}
 }

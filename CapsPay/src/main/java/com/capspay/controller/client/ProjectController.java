@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -29,6 +30,13 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 
+import com.capspay.controller.common.CommonController;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.model.client.Client;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.utils.CommonUtil;
 /**
  * Projects - projects Controller
  * 
@@ -58,7 +66,19 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@Autowired
 	EmailService emailService;
-	
+
+	@Autowired
+	CommonController commonController;
+
+	@Autowired
+	CommonDao commonDao;
+
+	@Autowired
+	ProjectDao projectDao;
+
+	@Autowired(required=true)
+	CreateOrgServiceV2 createOrgServiceV2;
+
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -176,5 +196,29 @@ public class ProjectController extends ErrorHandlingController {
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
 	}
-
+	@RequestMapping(value = "/projectController/createOrUpdateProjectFMSOrg", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void createOrUpdateProjectFMSOrg(@RequestParam Integer projectId) throws Exception {
+		String jobType="createOrUpdateProjectOrg",paramId=projectId+"";
+		AuthResponse authResp=commonController.fmsAuthentication(jobType);
+		FileDataVO fileDataVO = null;
+		fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
+		fileDataVO.setJobType(jobType);
+		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
+			fileDataVO.setIsProjectRequest(true);
+		}
+		if(authResp==null){
+			throw new Exception("no auth response found for project "+projectId);
+		}
+		if(fileDataVO==null) {
+			throw new Exception("error in getting project details for project "+paramId);
+		}
+		//project create/update org
+		try{
+			createOrgServiceV2.createOrg(fileDataVO, authResp);
+		} catch(Exception e) {
+			logger.error("error in creating Org for project " + paramId + " errorMessage " + e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage());
+		}
+	}
 }

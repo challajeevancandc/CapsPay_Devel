@@ -326,7 +326,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
-		}
+			}
 	},
 
 	onDeleteBtnClick : function(btn) {
@@ -412,6 +412,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 								Ext.MessageBox.hide();
 							}
 						}
+						me.createOrUpdateClientFMSOrgDetails(record.clientId);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -419,7 +420,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
 				}
-			},
+					},
+
 			failure : function(response) {
 				if (response.responseText) {
 					//Ext.Msg.alert('Error', response.responseText);
@@ -473,7 +475,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 
 		return true;
 	},
-	
+
 	onAutoSendInvoiceCheck : function() {
 		var me = this;
 		me.currentForm = me.lookupReference('clientsForm');
@@ -487,6 +489,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				me.lookupReference('autoInvoiceReportGroupId').setValue(selectedRecord.reportGroupId);
 			}
 		}
-		
+	},
+
+	createOrUpdateClientFMSOrgDetails: function(clientId){
+		var paramsObject = {
+			clientId: clientId
+		};
+		Ext.Ajax.request({
+			url: 'clientController/createOrUpdateClientFMSOrg',
+			//timeout: 6000000, // 120 seconds
+			method: 'POST',
+			params: paramsObject,
+			async: false,
+			headers: {
+				"Accept": "application/json"
+			}
+		});
 	}
 });

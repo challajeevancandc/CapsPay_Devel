@@ -14,6 +14,7 @@ import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectDao {
@@ -114,4 +115,6 @@ public interface ProjectDao {
 	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 
 	public Integer isAllowProjectCreationOnExtPortal(Integer clientId);
+
+	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
 }

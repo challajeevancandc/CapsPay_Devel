@@ -81,7 +81,13 @@ public class FileDataVO {
 	private Integer officeId;
 	private String amcustomerNumber;
 	private String batchList;
-	
+
+	private String jobType;
+
+	private boolean isClientRequest=false;
+
+	private boolean isProjectRequest=false;
+
 	public String getFileName() {
 		return fileName;
 	}
@@ -495,5 +501,29 @@ public class FileDataVO {
 	}
 	public void setBatchList(String batchList) {
 		this.batchList = batchList;
+	}
+
+	public String getJobType() {
+		return jobType;
+	}
+
+	public void setJobType(String jobType) {
+		this.jobType = jobType;
+	}
+
+	public boolean getIsClientRequest() {
+		return isClientRequest;
+	}
+
+	public void setIsClientRequest(boolean isClientRequest) {
+		this.isClientRequest = isClientRequest;
+	}
+
+	public boolean getIsProjectRequest() {
+		return isProjectRequest;
+	}
+
+	public void setIsProjectRequest(boolean isProjectRequest) {
+		this.isProjectRequest = isProjectRequest;
 	}
 }

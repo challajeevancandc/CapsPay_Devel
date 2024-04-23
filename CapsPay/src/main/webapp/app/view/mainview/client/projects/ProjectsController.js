@@ -296,7 +296,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
-		}
+			}
 	},
 	checkChangeProjectLocation : function(selectedRecord) {
 		var me = this;
@@ -367,7 +367,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		Ext.Ajax.request({
-			url : currentForm.url,	
+			url : currentForm.url,
 			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
@@ -422,17 +422,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									headerController.getTrackingKeyDetail(record.clientId, record.projectId, record.trackingKeySetId);
 								}
 								me.clearFields();
-							} else {
+								} else {
 								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
 						}
+						me.createOrUpdateProjectFMSOrgDetails(record.projectId);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -1028,7 +1028,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('cmbZip3').setReadOnly(false);
 		me.lookupReference('cmbLocationId4').setReadOnly(false);
 		me.lookupReference('cmbZip4').setReadOnly(false);
-		
+
 		me.lookupReference('isOnboardedToIPCP').disable();
 		me.lookupReference('isAssessmentType').disable();
 		if(!Helper.isInternalUser()){
@@ -1080,7 +1080,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.prevContractType = {
 					contractTypeId : selectedRecord.get('contractTypeId')
 				};
-			}			
+			}
 			if (selectedRecord.get('isPL1InUse') == 1) {
 				me.lookupReference('cmbLocationId1').setReadOnly(true);
 				me.lookupReference('cmbZip1').setReadOnly(true);
@@ -1149,9 +1149,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
 			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
-					onBoardToStudioPlus.disable();	
+					onBoardToStudioPlus.disable();
 				}else{
-					onBoardToStudioPlus.enable();	
+					onBoardToStudioPlus.enable();
 				}
 				if(selectedRecord.data.isWhiteListedInIPCP == 1 || selectedRecord.data.isOnboardedToStudioPlus == 0){
 					onBoardToIPCP.disable();
@@ -1181,7 +1181,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				if(selectedRecord.data.ipcpAssessmentType != ""){
 					assessmentType.disable();
 				}
-								
+
 			}else if(isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation != 1){
 				if(selectedRecord.data.isWhiteListedInIPCP == 1 ){
 					onBoardToIPCP.disable();
@@ -1190,10 +1190,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					assessmentType.disable();
 				}
 			}
-			
+
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(this.currentForm);	
+			me.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
 
@@ -1212,7 +1212,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		// add code here on enter button
 		headerController.closeProjectTabs();
 		Helper.setProjectId(0);
-		headerController.refreshProjectList();		
+		headerController.refreshProjectList();
 	},
 
 	onTurnOffPMLogonBtnClick : function() {
@@ -1262,7 +1262,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		});
 
 	},
-	
+
 	onboardToStudioPlusChange : function(checkbox, newValue, oldValue, eOpts){
 		var me = this;
 		var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus').getValue()? 1 : 0;
@@ -1286,7 +1286,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					}else{
 						assessmentType.disable();
 					}
-					
+
 				}
 			}else{
 				onBoardToIPCP.disable();
@@ -1294,21 +1294,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}else{
 			if(onBoardToStudioPlus == 1 ){
-				
-					if(onBoardToIPCP.getValue() == 1 && !(assessmentType.getValue() == "" || assessmentType.getValue() == undefined) 
+
+					if(onBoardToIPCP.getValue() == 1 && !(assessmentType.getValue() == "" || assessmentType.getValue() == undefined)
 						&& !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 						onBoardToIPCP.disable();
-						assessmentType.disable();	
+						assessmentType.disable();
 					}else{
 						onBoardToIPCP.enable();
 						assessmentType.enable();
 					}
-			
-			}else {	
+
+			}else {
 				onBoardToIPCP.disable();
-				assessmentType.disable();	
+				assessmentType.disable();
 			}
-		}		
+		}
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
 		var me = this;
@@ -1322,6 +1322,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}else{
 			assessmentType.disable();
-		} 
+		}
+	},
+	createOrUpdateProjectFMSOrgDetails: function(projectId) {
+		var paramsObject = {
+			projectId: projectId
+		};
+		Ext.Ajax.request({
+			url: 'projectController/createOrUpdateProjectFMSOrg',
+			//timeout: 6000000, // 120 seconds
+			method: 'POST',
+			params: paramsObject,
+			async: false,
+			headers: {
+				"Accept": "application/json"
+			}
+		});
 	}
 });
