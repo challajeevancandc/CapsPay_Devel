@@ -137,6 +137,7 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
 							fileDetailsVo.setCheckNumber(checkstubFmsDto.getCheckNumber().toString());
+
 							//this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
 							fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
 							fileDetailsVo.setClientId(checkstubFmsDto.getClientId().intValue());
@@ -147,7 +148,9 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setClientParentName(checkstubFmsDto.getParentClientName());
 							fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
 							fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
-							
+
+							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo, authResponse);
+
 							Map<String, Object> map = null;
 							/*if(environmentName != null &&
 									environmentName.equalsIgnoreCase("TEST")) {
@@ -224,9 +227,8 @@ public class AutomateCheckStubService {
 
 	
 
-	private void createCheckStubOrg(CheckstubFmsDto checkstubFmsDto, FileDataVO fileDetailsVo) throws Exception {
-		fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
-		
+	private void createCheckStubOrg(CheckstubFmsDto checkstubFmsDto, FileDataVO fileDetailsVo, AuthResponse authResponse) throws Exception {
+		    fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
 			fileDetailsVo.setClientId(checkstubFmsDto.getClientId().intValue());
 			fileDetailsVo.setClientName(checkstubFmsDto.getClientName());
 			fileDetailsVo.setClientOrganizationId(checkstubFmsDto.getClientOrgId());
@@ -235,7 +237,7 @@ public class AutomateCheckStubService {
 			fileDetailsVo.setClientParentName(checkstubFmsDto.getParentClientName());
 			fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
 			fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
-			fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,null);
+			fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 		
 		
 	}
