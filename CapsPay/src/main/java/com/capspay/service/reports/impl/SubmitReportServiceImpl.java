@@ -2419,7 +2419,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
-		
+		commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "preInvoiceAudit.getUserId(): "+preInvoiceAudit.getUserId()+" and preInvoiceAudit.getUpdateUser() :"+preInvoiceAudit.getUpdateUser(), preInvoiceAudit.getUserId());
 		preInvoiceAudit.setIsFinalized(isFinalize);
 		this.updateInvoiceReportName(preInvoiceAudit);
 		if (!isAutomated) {

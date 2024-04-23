@@ -177,6 +177,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			preInvoiceAuditDto.setInvoiceRpName(null);
 			preInvoiceAuditDto.setClientBatchEntryRpName(null);
 			preInvoiceAuditDto.setBatchEntryRpName(null);
+			preInvoiceAuditDto.setUpdateUser(updateUser);
 			submitReportService.updateInvoiceReportName(preInvoiceAuditDto);
 			return preInvoiceAuditDto;
 		} catch (Exception e) {
