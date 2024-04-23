@@ -447,6 +447,7 @@ public class TimecardController extends ErrorHandlingController {
 										});
 									}
 								}
+								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 							}
 
 							if (resultCrewTimecardDto.getMessageList() != null
