@@ -5585,12 +5585,13 @@ public class ExternalController extends ErrorHandlingController {
                 if (last4Ofssn.length() < 4) {
                     throw CommonUtil.invalidParams;
                 }
+                last4Ofssn = last4Ofssn.trim();
             } else {
-                throw CommonUtil.invalidParams;
+                last4Ofssn = null;
             }
 
-            Map<String, Object> clientEmployeeResult = clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId, eorEmployeeId, last4Ofssn.trim());
-            if (clientEmployeeResult.isEmpty()) {
+            Map<String, Object> clientEmployeeResult = clientEmployeeDao.getClientEmployeeByEorEmployeeId(clientId, eorEmployeeId, last4Ofssn);
+            if (CommonUtil.isNullOrEmpty(clientEmployeeResult)) {
                 throw new Exception("No client Employee for this combination");
             }
             response.put("isSuccess", 1);
