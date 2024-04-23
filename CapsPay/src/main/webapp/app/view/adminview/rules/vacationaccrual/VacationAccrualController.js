@@ -281,7 +281,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 						}
 						if(eorEmployeeSearchStore.getCount()>1) {
-							//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
+							me.fetchEmployeeDetails(parseInt(me.lookupReference('eorEmployeeId').getValue()));
 							me.lookupReference('btnAddToEmployee').setDisabled(false);
 							me.lookupReference('btnClear').setDisabled(false);
 						}
@@ -362,7 +362,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						if (record != undefined) {
 						   me.lookupReference('txtDateOfJoining').setValue(me.convert(record.clientDateOfJoining));
 							me.lookupReference('btnAddToEmployee').setDisabled(true);
-							me.lookupReference('btnClear').setDisabled(true);
+							//me.lookupReference('btnClear').setDisabled(true);
 							Ext.MessageBox.hide();
 						}
 					}else {
