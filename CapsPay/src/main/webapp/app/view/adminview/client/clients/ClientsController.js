@@ -498,7 +498,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			//timeout: 6000000, // 120 seconds
 			method: 'POST',
 			params: paramsObject,
-			async: false,
+			async: true,
 			headers: {
 				"Accept": "application/json"
 			}
