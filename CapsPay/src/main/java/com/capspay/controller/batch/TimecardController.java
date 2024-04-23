@@ -617,6 +617,7 @@ public class TimecardController extends ErrorHandlingController {
 										payrollInputDao.payrollModificationsNotifier(input);
 									}
 								}
+								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 							}
 							
 							if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
