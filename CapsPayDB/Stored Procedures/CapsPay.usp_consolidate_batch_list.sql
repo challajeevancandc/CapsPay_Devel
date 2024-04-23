@@ -46,9 +46,8 @@ AS
            clientbillingpoolid INT,
            billingpoolname     VARCHAR(100),
            updatecount         INT,
-           wagebaseperclient   BIT
            wagebaseperclient   BIT,
-           projectType         VARCHAR(30)
+		   projectType         VARCHAR(30)
 		    
         )
 
@@ -71,7 +70,6 @@ AS
                  Cl.client_billing_pool_id AS Clientbillingpoolid,
                  Billpool.pool_name AS Billingpoolname,
                  Pb.update_count AS Updatecount,
-                 Cl.is_wage_base_per_client AS Wagebaseperclient
                  Cl.is_wage_base_per_client AS Wagebaseperclient,
 				 hgcon.Contract_Type AS projectType
       FROM       Capspay.Pa_Batch pb
