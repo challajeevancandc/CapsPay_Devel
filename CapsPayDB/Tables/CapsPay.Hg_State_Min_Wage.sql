@@ -5,14 +5,14 @@ CREATE TABLE [CapsPay].[Hg_State_Min_Wage]
 [Location_Id] [smallint] NULL,
 [Effective_Date] [date] NULL,
 [Min_Wage] [decimal] (9, 2) NULL,
-[Is_Deleted] [bit] NULL,
+[Is_Deleted] [bit] NOT NULL CONSTRAINT DF_Hg_State_Min_Wage_Is_Deleted DEFAULT((0)),
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Daily_Min_Wage_Exempt] [decimal] (9, 2) NULL,
-[Weekly_Min_Wage_Exempt] [decimal] (9, 2) NULL
+[Daily_Min_Wage_Exempt] [decimal] (9, 2) NOT NULL CONSTRAINT DF_Hg_State_Min_Wage_Daily_Min_Wage_Exempt DEFAULT((0.00)),
+[Weekly_Min_Wage_Exempt] [decimal] (9, 2) NOT NULL CONSTRAINT DF_Hg_State_Min_Wage_Weekly_Min_Wage_Exempt DEFAULT((0.00))
 CONSTRAINT [PK_Hg_State_Min_Wage] PRIMARY KEY CLUSTERED
 (
 	[State_Min_Wage_Id] ASC
