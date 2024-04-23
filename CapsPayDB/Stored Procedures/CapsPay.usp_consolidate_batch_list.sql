@@ -46,9 +46,9 @@ AS
            clientbillingpoolid INT,
            billingpoolname     VARCHAR(100),
            updatecount         INT,
+           wagebaseperclient   BIT
            wagebaseperclient   BIT,
-           reportGroupId       INT,
-		   projectType         VARCHAR(30)
+           projectType         VARCHAR(30)
 		    
         )
 
@@ -71,8 +71,8 @@ AS
                  Cl.client_billing_pool_id AS Clientbillingpoolid,
                  Billpool.pool_name AS Billingpoolname,
                  Pb.update_count AS Updatecount,
+                 Cl.is_wage_base_per_client AS Wagebaseperclient
                  Cl.is_wage_base_per_client AS Wagebaseperclient,
-                 pb.Report_Group_Id AS reportGroupId,				 
 				 hgcon.Contract_Type AS projectType
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
@@ -147,7 +147,6 @@ AS
              0 AS Updatecount,
              0 AS Wagebaseperclient,
              COUNT(*) AS offsetRecordCount,
-             0 AS reportGroupId,
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_result
 
