@@ -809,9 +809,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
 		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
+		Integer isbatchHasDefaults = batchDao.isbatchHasDefaults(batchGrossDefaultsDto.get(0).getBatchId());
+
 		for(int i=0;i<batchGrossDefaultsDto.size();i++){
-			if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getBatchGrossDefaultId()) !=0){
-				batchGrossDefaults = getEntityById(BatchGrossDefaults.class, batchGrossDefaultsDto.get(i).getBatchGrossDefaultId());
 				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
 				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
 				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
@@ -821,20 +821,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
 				batchGrossDefaults.setIsDeleted(0);
 				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
-			}else{
-				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
-				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
-				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
-				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
-				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
-				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
-				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
-				batchGrossDefaults.setIsDeleted(0);
-				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
-			}
-			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+            if (isbatchHasDefaults == 1) {
+                batchGrossDefaults.setUpdatedOn(new Date());
+				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
+            } else {
+                batchGrossDefaults.setUpdatedOn(null);
+            }
+            batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
 		}
 		return batchGrossDefaultsDto;
+	}
+
+	@Override
+	public void deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		for(int i=0;i<batchGrossDefaultsDto.size();i++){
+			batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getWorkStartDate().toString(), batchGrossDefaultsDto.get(i).getWorkEndDate().toString());
+		}
 	}
 
 }

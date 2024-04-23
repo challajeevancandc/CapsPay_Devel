@@ -528,4 +528,19 @@ public class BatchDaoImpl implements BatchDao {
 		batchGrossDefaults =  entityManager.merge(batchGrossDefaults);
 		entityManager.flush();
 	}
+
+	@Override
+	public Integer isbatchHasDefaults(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.isbatchHasDefaults", batchId);
+	}
+
+	@Override
+	public void deleteBatchGrossDefaults(String workStartDate, String workEndDate) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("workStartDate", workStartDate);
+		params.put("workEndDate", workEndDate);
+		sessionTemplate.delete("batchSqlMap.deleteBatchGrossDefaults", params);
+	}
+
+
 }

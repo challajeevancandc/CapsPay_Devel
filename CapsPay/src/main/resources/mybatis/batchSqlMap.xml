@@ -505,4 +505,23 @@
 	<select id="getBatchGrossDefaultList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchGrossDefaultHeaderDto">
 		EXEC CapsPay.usp_get_batch_defaults_list #{batchId}
 	</select>
+
+	<select id="isbatchHasDefaults" parameterType="java.lang.Long" resultType= "java.lang.Integer" >
+		SELECT
+			CASE
+				WHEN EXISTS (
+					SELECT 1
+					FROM capspay.pa_batch_gross_defaults
+					WHERE batch_id = #{batchId}
+				) THEN 1
+				ELSE 0
+				END AS result;
+	</select>
+
+	<update id="deleteBatchDefaults" parameterType="java.util.Map">
+		update capspay.pa_batch_gross_defaults
+		set is_deleted = 1
+		where Work_Start_Date = #{workStartDate}
+		and Work_End_Date = #{workEndDate}
+</update>
 </mapper>

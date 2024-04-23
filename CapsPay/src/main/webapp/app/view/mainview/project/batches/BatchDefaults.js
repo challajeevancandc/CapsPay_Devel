@@ -3,7 +3,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     xtype : 'project-batchDefaults',
     title : 'Batch Defaults',
     requires : ['Ext.window.Window', 'CapsPay.view.mainview.project.batches.BatchesModel', 'CapsPay.view.mainview.project.batches.BatchesController','Ext.grid.plugin.CellEditing','CapsPay.model.project.BatchGrossDefaults'],
-    controller : 'project-batches-viewctrl',
+    controller : 'project-batchdefaults-viewctrl',
     viewModel : {
         type : 'project-batches-viewmodel'
     },

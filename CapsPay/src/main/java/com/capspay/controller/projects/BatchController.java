@@ -402,4 +402,10 @@ public class BatchController extends ErrorHandlingController {
 		return batchDefaultsDto;
 	}
 
+	@RequestMapping(value = "/batchController/deleteBatchGrossDefaults", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	void deleteBatchGrossDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
+	}
+
 }

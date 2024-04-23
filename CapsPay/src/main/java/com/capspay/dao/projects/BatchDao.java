@@ -115,4 +115,6 @@ public interface BatchDao {
 	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
 
 	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
+	Integer isbatchHasDefaults(Long batchId);
+	void deleteBatchGrossDefaults(String workStartDate, String workEndDate);
 }

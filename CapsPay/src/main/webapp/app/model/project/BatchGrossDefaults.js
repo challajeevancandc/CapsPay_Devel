@@ -90,6 +90,12 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
     },{
         name:  'payTypeDescription10',
         type: 'string',
+    },{
+        name : 'updateDatetime',
+        type : 'date',
+        convert : function(v, record) {
+            return Ext.util.Format.date(new Date(record.data.updateDatetime), 'Y-m-d H:i:s');
+        }
     }]
 
 })

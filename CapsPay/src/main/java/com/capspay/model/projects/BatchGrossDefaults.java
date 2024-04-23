@@ -48,4 +48,7 @@ public class BatchGrossDefaults {
     @Column(name = "Updated_By")
     private Integer updateUser;
 
+    @Column(name = "Updated_On")
+    private Date updatedOn;
+
 }
