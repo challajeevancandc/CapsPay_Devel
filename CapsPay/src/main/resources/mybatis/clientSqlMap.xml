@@ -290,7 +290,7 @@
 		AND is_deleted = 0;
 	 </update>
 
-	<update id="updateParentClientOrgDetails" parameterType="java.util.Map">
+<!--	<update id="updateParentClientOrgDetails" parameterType="java.util.Map">
 	 UPDATE  capspay.cl_client
 	 SET     parent_client_org_id=#{clientOrgId},
 		     update_count = update_count + 1,
@@ -298,7 +298,7 @@
 	 WHERE   Client_Parent_Id = #{clientId}
 	 AND 	#{clientOrgId} IS NOT NULL
 	 AND is_deleted = 0;
-	</update>
+	</update>-->
 	
 	
 	<select id="getProjectsForClient" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
