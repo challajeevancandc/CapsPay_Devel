@@ -64,6 +64,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "projectService")
@@ -313,7 +314,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getDeleted() != 1) {
 				Integer isExternalUser = userService.isExternalUser(projectDto.getUpdateUser(), null, null);
 				Integer isAllowProjectCreationOnExtPortal = projectDao.isAllowProjectCreationOnExtPortal(projectDto.getClientId());
-				if (isExternalUser == 1 && isAllowProjectCreationOnExtPortal != 1) {
+				if (isExternalUser == 1 && isAllowProjectCreationOnExtPortal != 1 && !CapsPayOneSource.equalsIgnoreCase(CommonUtil.nullCheck(projectDto.getSource()))) {
 					throw new Exception("Cannot create project - project creation is not allowed under this client on the external portal.");
 				}
 			}
