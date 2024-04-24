@@ -6,6 +6,7 @@ import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.*;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -219,4 +220,16 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		tokenDetails= entityManager.merge(tokenDetails);
 	}
 
+	@Override
+	public List<FileDataVO> getClientFMSOrgDetails(){
+		List<FileDataVO> fileDataVO = null;
+		fileDataVO = sessionTemplate.selectList("clientSqlMap.getClientFMSOrgDetails");
+		return fileDataVO;
+	}
+	@Override
+	public List<FileDataVO> getProjectFMSOrgDetails(){
+		List<FileDataVO> fileDataVO = null;
+		fileDataVO = sessionTemplate.selectList("projectSqlMap.getProjectFMSOrgDetails");
+		return fileDataVO;
+	}
 }

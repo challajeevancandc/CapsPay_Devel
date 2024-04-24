@@ -41,6 +41,8 @@ public class ScheduleErrorLog implements Serializable {
 		
 	//Auto positive pay
 	public static final String AUTO_POSITIVE_PAY_JOB = "Automate_Positive_Pay";
+
+	public static final String CREATE_OR_UPDATE_CLIENT_PROJECT_FMS_ORG = "Create_Or_Update_ClientAndProject_FMSOrg";
 	/**
 	 * 
 	 */
@@ -113,4 +115,4 @@ public class ScheduleErrorLog implements Serializable {
 	public void setScheduleJobId(Integer scheduleJobId) {
 		this.scheduleJobId = scheduleJobId;
 	}
-}
+	}

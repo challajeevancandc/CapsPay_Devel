@@ -423,4 +423,7 @@
 		WHERE cl.is_deleted = 0
 		  AND cl.client_id = #{clientId};
 	</select>
+	<select id="getClientFMSOrgDetails"  resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+	EXEC CapsPay.usp_get_fms_client_org_details
+	</select>
 </mapper>

@@ -398,5 +398,8 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		WHERE proj.Project_Id = #{projectId}
 		  AND proj.Is_Deleted = 0;
 	</select>
+	<select id="getProjectFMSOrgDetails"  resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+		EXEC CapsPay.usp_get_fms_project_org_details
+	</select>
 </mapper>
 

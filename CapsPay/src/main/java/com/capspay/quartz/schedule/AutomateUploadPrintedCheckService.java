@@ -114,7 +114,7 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setToken(token);
 			
 			//Create Org structure on FMS for project
-			fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+			//fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 			
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, StringEscapeUtils.escapeHtml("printedCheckUpload"),StringEscapeUtils.escapeHtml("PCHK"),params);

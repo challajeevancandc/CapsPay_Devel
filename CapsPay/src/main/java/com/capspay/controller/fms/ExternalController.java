@@ -9,6 +9,7 @@ import com.amazonaws.services.s3.model.lifecycle.LifecycleFilter;
 import com.amazonaws.services.s3.model.lifecycle.LifecyclePrefixPredicate;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
+import com.capspay.controller.client.ProjectController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
@@ -285,6 +286,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     CommonController commonController;
+
+    @Autowired
+    ProjectController projectContoller;
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -2114,7 +2118,7 @@ public class ExternalController extends ErrorHandlingController {
             @Override
             public void run() {
                 try {
-                   createOrUpdateProjectFMSCPOrg(cpProjectId);
+                    projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
                 } catch (Exception e) {
                   //  throw new RuntimeException(e);
                 }
@@ -6754,8 +6758,8 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping (value = "/externalController/sendtoNotifierApiTest", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object>  sendtoNotifierApiTest(@RequestBody Map<String, Object> payrolModifyDetails)throws Exception {
-        Map<String, Object>  apiResponse = new LinkedHashMap<>();
-        String response ="";
+        Map<String, Object> apiResponse = new LinkedHashMap<>();
+        String response = "";
         try {
             logger.info("callNotifierApi - Started");
             String apiUrl = environment.getProperty("PMN_API_URL");
@@ -6765,10 +6769,10 @@ public class ExternalController extends ErrorHandlingController {
 
             // Build apiUrlWithParams
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
-                    "&Action="+ payrolModifyDetails.get("action") +
+                    "&Action=" + payrolModifyDetails.get("action") +
                     "&TenantId=" + payrolModifyDetails.get("tenantId");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "requestBody ="+requestBody , "");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "apiUrlWithParams ="+apiUrlWithParams , "");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "requestBody =" + requestBody, "");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "apiUrlWithParams =" + apiUrlWithParams, "");
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -6779,44 +6783,21 @@ public class ExternalController extends ErrorHandlingController {
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrlWithParams, org.springframework.http.HttpMethod.POST, requestEntity, String.class).getBody();
             logger.info("callNotifierApi - response : " + response);
-            apiResponse.put("isSuccess",1);
+            apiResponse.put("isSuccess", 1);
             apiResponse.put("Message", "Notification sent successfully");
-            commonDao.saveAPILog("sendtoNotifierApi ","PayrollModificationsNotifierImplTest", "response ="+response , "");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "response =" + response, "");
             //save API LOg
             ObjectMapper objectMapper = new ObjectMapper();
             String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
-            commonDao.saveAPILog("sendtoNotifierApi","PayrollModificationsNotifierImplTest", "Request : "+requestDetails+", Response :"+ response , "");
+            commonDao.saveAPILog("sendtoNotifierApi", "PayrollModificationsNotifierImplTest", "Request : " + requestDetails + ", Response :" + response, "");
 
         } catch (Exception e) {
             e.printStackTrace();
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImplTest", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-            apiResponse.put("isSuccess",0);
+            apiResponse.put("isSuccess", 0);
             apiResponse.put("Message", e.getMessage());
         }
         return apiResponse;
-    }
- public void createOrUpdateProjectFMSCPOrg(@RequestParam Integer projectId) throws Exception {
-        String jobType="cp1Project",paramId=projectId+"";
-        AuthResponse authResp=commonController.fmsAuthentication(jobType);
-        FileDataVO fileDataVO = null;
-        fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
-        fileDataVO.setJobType(jobType);
-        if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
-            fileDataVO.setIsProjectRequest(true);
-        }
-        if(authResp==null){
-            throw new Exception("no auth response found for project "+projectId);
-        }
-        if(fileDataVO==null) {
-            throw new Exception("error in getting project details for project "+paramId);
-        }
-        //project create/update org
-        try{
-            createOrgServiceV2.createOrg(fileDataVO, authResp);
-        } catch(Exception e) {
-            logger.error("error in creating Org for project " + paramId + " errorMessage " + e.getMessage());
-            commonDao.saveAPILog(jobType,paramId, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
-        }
     }
 }

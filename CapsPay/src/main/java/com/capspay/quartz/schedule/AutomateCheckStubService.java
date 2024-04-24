@@ -137,7 +137,7 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
 							fileDetailsVo.setCheckNumber(checkstubFmsDto.getCheckNumber().toString());
-							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
+							//this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
 							Map<String, Object> map = null;
 							/*if(environmentName != null &&
 									environmentName.equalsIgnoreCase("TEST")) {

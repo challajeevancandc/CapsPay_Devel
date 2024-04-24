@@ -233,7 +233,22 @@
         <property name="jobDetail" ref="printedChecksUploadService" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *"   /> 
     </bean>
-    
+
+    <bean name="createOrUpdateClientAndProjectFMSOrg"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateClientAndProjectFMSOrg" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateCreateOrUpdateClientAndProjectFMSOrgService" value-ref="automateCreateOrUpdateClientAndProjectFMSOrgService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+
+    <bean id="cronTriggercreateOrUpdateClientAndProjectFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="createOrUpdateClientAndProjectFMSOrg" />
+        <property name="cronExpression" value="0 0/30 * 1/1 * ? *"   />
+    </bean>
+
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -250,6 +265,7 @@
                  <ref bean="AutoSendEmailToCODClient"/> 
                  <!-- <ref bean="invoiceUploadReportsJobDetails" /> -->
                  <ref bean="printedChecksUploadService"/>
+                <ref bean="createOrUpdateClientAndProjectFMSOrg"/>
                  
             </list>
         </property>
@@ -272,6 +288,7 @@
 				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
 				<!-- <ref bean="cronTriggerInvoiceUploadReports" /> -->
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
+                <ref bean="cronTriggercreateOrUpdateClientAndProjectFMSOrg"/>
             </list>
         </property>
         <property name="quartzProperties">
