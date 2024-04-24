@@ -129,7 +129,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("timecardHeaderIds", crewTimecardHeaderDto.getTimecardHeaderId());
+				input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
 				input.put("action", isFirstCompute ? "Save" : "Update");
 				payrollInputDao.payrollModificationsNotifier(input);
 			}catch (Exception e){

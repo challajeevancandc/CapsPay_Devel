@@ -3921,7 +3921,7 @@ public class ExternalController extends ErrorHandlingController {
             if (response.get("isSuccess").equals(1)) {
                 try {
                     Map<String, Object> input = new HashMap<String, Object>();
-                    input.put("timecardHeaderIds", response.get("timecardHeaderId"));
+                    input.put("timecardHeaderId", response.get("timecardHeaderId"));
                     input.put("action", "Add");
                     payrollInputDao.payrollModificationsNotifier(input);
                     //Capspayone api calling with action
@@ -3971,7 +3971,7 @@ public class ExternalController extends ErrorHandlingController {
             if (response.get("isSuccess").equals(1)) {
                 try {
                     Map<String, Object> input = new HashMap<String, Object>();
-                    input.put("timecardHeaderIds", response.get("timecardHeaderId"));
+                    input.put("timecardHeaderId", response.get("timecardHeaderId"));
                     input.put("action", "Update");
 
                     payrollInputDao.payrollModificationsNotifier(input);
@@ -4075,11 +4075,12 @@ public class ExternalController extends ErrorHandlingController {
         }
         if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
             try {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("timecardHeaderIds", timecardHeaderIds);
-                input.put("action", "Update");
-
-                payrollInputDao.payrollModificationsNotifier(input);
+                for(Long timecardHeader: timecardHeaderIds) {
+                    Map<String, Object> input = new HashMap<String, Object>();
+                    input.put("timecardHeaderId", timecardHeader);
+                    input.put("action", "Update");
+                    payrollInputDao.payrollModificationsNotifier(input);
+                }
             } catch (Exception e) {
                 //write log here
             }

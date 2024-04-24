@@ -292,7 +292,7 @@ public class TimecardController extends ErrorHandlingController {
 			if(!"".equals(responce)) {
 			try {
 				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("timecardHeaderIds",timecardHeaderIds);
+				input.put("timecardHeaderId",timecardHeaderIds);
 				input.put("action","Update");
 				
 				payrollInputDao.payrollModificationsNotifier(input);
@@ -402,7 +402,7 @@ public class TimecardController extends ErrorHandlingController {
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
 										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
 											Map<String, Object> input = new HashMap<String, Object>();
-											input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+											input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
 											input.put("action", "Update");
 											payrollInputDao.payrollModificationsNotifier(input);
 										}
@@ -419,7 +419,7 @@ public class TimecardController extends ErrorHandlingController {
 											.saveOrUpdateCrewTimecard(crewTimecardDto);
 									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
 										Map<String, Object> input = new HashMap<String, Object>();
-										input.put("timecardHeaderIds", resultCrewTimecardDto.getTimecardHeaderId());
+										input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
 										input.put("action", "Update");
 										payrollInputDao.payrollModificationsNotifier(input);
 									}
