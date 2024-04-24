@@ -1,5 +1,7 @@
 package com.capspay.dto.timecard;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -17,6 +19,36 @@ public class BatchFileUploadDto {
 	private List<String> fileList;
 	private Integer updateUser;
 	private Integer isEnabledForAutomation;
+
+   private MultipartFile file;
+   private Integer createdBy;
+   private String fileName;
+
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public MultipartFile getFile() {
+		return file;
+	}
+
+	public void setFile(MultipartFile file) {
+		this.file = file;
+	}
+
+	public String getFileName() {
+		return fileName;
+	}
+
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+
+
 	
 	public BatchFileUploadDto() {}
 	
