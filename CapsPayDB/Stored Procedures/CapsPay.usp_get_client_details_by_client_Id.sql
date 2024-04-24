@@ -13,7 +13,8 @@ BEGIN
         cl.client_name AS clientName,
         cl.Am_Customer_Num AS clientNumber,
         cl.Is_Deleted AS isDeleted,
-        clt.client_type AS clientType
+        clt.client_type AS clientType,
+        cl.Client_Parent_Id AS clientParentId
     FROM CapsPay.Cl_Client cl
         JOIN CapsPay.Cl_Client_Type clt
         ON clt.Client_Type_Id = cl.Client_Type_Id
