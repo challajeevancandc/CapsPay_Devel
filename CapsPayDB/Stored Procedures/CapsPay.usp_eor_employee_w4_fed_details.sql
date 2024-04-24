@@ -21,7 +21,7 @@ AS
                          FROM   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND NOT EXISTS (SELECT 1
                                                 FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
@@ -35,7 +35,7 @@ AS
                          FROM   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 0
                                 AND iemp_w4_fed.is_latest = 1
@@ -46,7 +46,7 @@ AS
                          FROM   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 1
                                 AND iemp_w4_fed.is_latest = 1
@@ -57,7 +57,7 @@ AS
                          FROM   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND NOT EXISTS (SELECT 1
                                                 FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
@@ -94,7 +94,7 @@ AS
                                 AND (@P_Batch_Id IS NULL
                                       OR pb.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND NOT EXISTS (SELECT 1
                                                 FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
@@ -126,7 +126,7 @@ AS
                                 AND (@P_Batch_Id IS NULL
                                       OR pb.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 0
                                 AND iemp_w4_fed.is_latest = 1
@@ -155,7 +155,7 @@ AS
                                 AND (@P_Batch_Id IS NULL
                                       OR pb.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 1
                                 AND iemp_w4_fed.is_latest = 1
@@ -217,7 +217,7 @@ AS
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND NOT EXISTS (SELECT 1
                                                 FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
@@ -244,7 +244,7 @@ AS
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 0
                                 AND iemp_w4_fed.is_latest = 1
@@ -268,7 +268,7 @@ AS
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 1
                                 AND iemp_w4_fed.is_latest = 1
@@ -292,7 +292,7 @@ AS
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
-                                AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
+                                AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND NOT EXISTS (SELECT 1
                                                 FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
