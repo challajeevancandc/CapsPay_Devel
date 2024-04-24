@@ -27,7 +27,8 @@ BEGIN
         projectOrgId INT,
         clientOrgId INT,
         parentClientOrgId INT,
-		isSentToAccounting BIT 
+		isSentToAccounting BIT,
+		updateUser INT
     );
     SET @sql
         = N'INSERT INTO #tmp_ig_list_all  
@@ -46,7 +47,8 @@ BEGIN
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
       IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id,
-	  ig.Is_Sent_To_Accounting as isSentToAccounting
+	  ig.Is_Sent_To_Accounting as isSentToAccounting,
+	  ig.updated_by updateUser
         FROM CapsPay.Pr_Invoice_Group Ig   
        JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -80,7 +82,8 @@ BEGIN
       proj.Project_Org_Id as projectOrgId,  
       cl.Client_Org_Id,  
       IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id,
-	  ig.Is_Sent_To_Accounting as isSentToAccounting	  
+	  ig.Is_Sent_To_Accounting as isSentToAccounting,
+	  ig.updated_by updateUser
         FROM CapsPay.Pr_Invoice_Group Ig  
     JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -159,6 +162,7 @@ BEGIN
            ig.projectOrgId,
            ig.clientOrgId,
            ig.parentClientOrgId,
-		   ig.isSentToAccounting
+		   ig.isSentToAccounting,
+		   ig.updateUser
     FROM #tmp_ig_list_all ig;
 END;
