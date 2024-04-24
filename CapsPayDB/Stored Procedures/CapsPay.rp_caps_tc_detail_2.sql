@@ -112,6 +112,7 @@ AS
                        WHEN colnumber = 50 THEN
                          (g_fixed_hdr)
                      END AS col50X_hdr,
+					 CASE
                        WHEN colnumber = 65 THEN
                          (g_fixed_hdr)
                      END AS col65X_hdr,

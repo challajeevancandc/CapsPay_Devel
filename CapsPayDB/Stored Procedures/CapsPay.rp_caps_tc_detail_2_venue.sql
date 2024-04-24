@@ -29,8 +29,8 @@ AS
              SUM(IIF(col150x_hdr='1.5x',IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_units, 0)),IIF(tcgRollup.Is_Pay_Premium_Ot=1,col65_units,col50_units))) AS col151_units,
              SUM(IIF(col150x_hdr='1.5x',IIF(idTimecard_day IS NULL,NULL,ISNULL(col151_gross, 0)),IIF(tcgRollup.Is_Pay_Premium_Ot=1,col65_gross,col50_gross))) AS col151_gross,
 			 MAX(col151x_hdr) AS col_hdr50,
-             SUM(IIF(idTimecard_day IS NULL,NULL,col100_units)) AS col50_units,
-             SUM(IIF(idTimecard_day IS NULL,NULL,col100_gross)) AS col50_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,col151X_units)) AS col50_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,col151X_gross)) AS col50_gross,
              MAX(ISNULL(col200_hdr, '2X')) AS col_hdr200,
              SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col200_units, 0))) AS col200_units,
              SUM(IIF(idtimecard_day IS NULL, NULL, ISNULL(col200_gross, 0))) AS col200_gross,
@@ -406,14 +406,14 @@ AS
                                              65
                                            WHEN tcg.g_mult = 200 THEN
                                              200
-                                           WHEN tcg.g_mult > 200 THEN
+                                           WHEN tcg.g_mult >= 165 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
                                               FROM   CapsPay.tc_timecard_gross tcg2
                                               WHERE  tcg2.timecard_header_id = tch.timecard_header_id
                                                      AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
-                                                     AND tcg2.g_mult > 200)
+                                                     AND tcg2.g_mult >= 165)
                                            ELSE
                                              903
                                          END AS colNumber,
