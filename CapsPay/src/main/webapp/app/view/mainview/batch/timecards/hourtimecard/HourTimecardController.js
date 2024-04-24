@@ -2580,14 +2580,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
-		me.lookupReference('deleteButton').disable();
 		var count = me.lookupReference('hourcardGrid').getSelection().length;
-		if(count > 0){
-			me.lookupReference('deleteButton').disable();
-		}
-		if((me.batchStatus != '') && me.batchStatus.length > 0 && ((me.batchStatus == 'Open' || me.batchStatus == 'Submitted' || me.batchStatus.toLowerCase() == 'inreview' || me.batchStatus.toLowerCase() == 'completed-ing'||helper.getBatchType() == 'Reissue-Checks'))) {
-			count > 0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
-		}
 		var selectedHourtimecardRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection();
 		for(var i=0;i<selectedHourtimecardRecord.length;i++){
 			var selectedRecord = selectedHourtimecardRecord[i];
@@ -2661,10 +2654,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					} else {
 						me.lookupReference('copyEntriesButton').disable();
 					}
-				} /*else {
-					me.lookupReference('updateButton').disable();
-					me.lookupReference('deleteButton').disable();
-				}*/
+				}
 			}else{
 				me.lookupReference('updateButton').disable();
 				me.lookupReference('deleteButton').disable();
@@ -3279,8 +3269,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
 		if((me.batchStatus != '') && me.batchStatus.length > 0 && ((me.batchStatus == 'Open' || me.batchStatus == 'Submitted' || me.batchStatus.toLowerCase() == 'inreview' || me.batchStatus.toLowerCase() == 'completed-ing'||helper.getBatchType() == 'Reissue-Checks'))) {
-			selectedRecord.length >0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
-			selectedRecord.length <1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
+			selectedRecord.length  >0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
+			selectedRecord.length  <1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
+			selectedRecord.length  <0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
 		}
 		if (selectedRecord.length == 1 && selectedRecord[0].data.workStartDate == selectedRecord[0].data.workEndDate) {
 			me.lookupReference('copyEntriesButton').enable();
