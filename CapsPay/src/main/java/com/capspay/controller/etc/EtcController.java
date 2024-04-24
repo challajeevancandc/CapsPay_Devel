@@ -578,7 +578,7 @@ public class EtcController extends ErrorHandlingController {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 			if(crewTimecardHeaderDto.getMessageList().isEmpty()) {
 				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("timecardHeaderIds", crewTimecardHeaderDto.getTimecardHeaderId());
+				input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
 				input.put("action", "Update");
 				payrollInputDao.payrollModificationsNotifier(input);
 			}
