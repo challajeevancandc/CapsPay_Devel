@@ -34,7 +34,7 @@ BEGIN
         WHERE clemp.Is_Deleted = 0
               AND clemp.Client_Id = @P_Client_Id
               AND clemp.Eor_Employee_Id = @P_Eor_Employee_Id
-              AND RIGHT(clemp.Ssn, 4) = RIGHT(@P_last4SSN,4);
+              AND (RIGHT(clemp.Ssn, 4) = RIGHT(@P_last4SSN,4) OR @P_last4SSN IS NULL);
     END TRY
     BEGIN CATCH
         THROW;
