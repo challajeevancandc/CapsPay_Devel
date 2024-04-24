@@ -106,7 +106,10 @@ AS
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
 					   AND ps.Check_Number IS NOT NULL
+					   AND proj.project_org_id IS NOT NULL
+					   AND cl.client_org_id IS NOT NULL
                        AND ps.check_number = '+@P_Check_Number;
+					   
 
 				--PRINT @sql;
 				EXEC sp_executesql @sql;
@@ -168,6 +171,8 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   and ps.FMS_Upload_Initiated_On is null
 					   AND ISNULL(pp.payment_status,'''')!=''V''
+					   AND proj.project_org_id IS NOT NULL,
+					   AND cl.client_org_id IS NOT NULL
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
 					   --PRINT @sql;
@@ -228,6 +233,8 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   and ps.FMS_Upload_Initiated_On is null
 					   AND ISNULL(pp.payment_status,'''')!=''V''
+					   AND proj.project_org_id IS NOT NULL,
+					   AND cl.client_org_id IS NOT NULL
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
 					   PRINT @sql;

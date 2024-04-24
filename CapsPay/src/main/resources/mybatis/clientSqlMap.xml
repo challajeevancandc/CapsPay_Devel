@@ -414,7 +414,8 @@
 			   cl.Client_Parent_Id clientParentId,
 			   cl.Client_Org_Id clientOrganizationId,
 			   cl.Parent_Client_Org_Id clientParentOrgId,
-			   IIF(ISNULL(pcl.Client_Name,'')='',NULL,CONCAT(pcl.client_name,  ' - ', pcl.Am_Customer_Num)) clientParentName
+			   IIF(ISNULL(pcl.Client_Name,'')='',NULL,CONCAT(pcl.client_name,  ' - ', pcl.Am_Customer_Num)) clientParentName,
+			   cl.Updated_By createdBy
 		FROM capspay.cl_client cl WITH (NOLOCK)
     LEFT JOIN capspay.cl_client pcl WITH (NOLOCK)
 		ON cl.Client_Parent_Id = pcl.client_Id

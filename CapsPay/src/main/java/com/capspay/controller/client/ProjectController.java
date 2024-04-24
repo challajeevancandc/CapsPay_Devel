@@ -199,7 +199,7 @@ public class ProjectController extends ErrorHandlingController {
 	@RequestMapping(value = "/projectController/createOrUpdateProjectFMSOrg", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	void createOrUpdateProjectFMSOrg(@RequestParam Integer projectId) throws Exception {
-		String jobType="createOrUpdateProjectOrg",paramId=projectId+"";
+		String jobType="project",paramId=projectId+"";
 		AuthResponse authResp=commonController.fmsAuthentication(jobType);
 		FileDataVO fileDataVO = null;
 		fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
@@ -218,7 +218,7 @@ public class ProjectController extends ErrorHandlingController {
 			createOrgServiceV2.createOrg(fileDataVO, authResp);
 		} catch(Exception e) {
 			logger.error("error in creating Org for project " + paramId + " errorMessage " + e.getMessage());
-			commonDao.saveScheduleJobLog(paramId, jobType, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage());
+			commonDao.saveAPILog(jobType,paramId, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
 		}
 	}
 }

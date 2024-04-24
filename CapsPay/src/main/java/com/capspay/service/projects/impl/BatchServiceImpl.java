@@ -905,6 +905,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
+			fileDataVO.setIsClientRequest(true);
+			fileDataVO.setIsProjectRequest(true);
+			fileDataVO.setCreatedBy(batchFileUploadDto.getUpdateUser());
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());

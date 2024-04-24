@@ -242,7 +242,7 @@ public class ClientController extends ErrorHandlingController {
 	@ResponseBody
 	public void createOrUpdateClientFMSOrg(@RequestParam Integer clientId) throws Exception {
 		//client create/update org
-		String  jobType= "client", paramId = clientId.toString();
+		String  jobType= "client", paramId = clientId.toString(),methodName= new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse authResp = commonController.fmsAuthentication(jobType);
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO = clientDao.getClientFMSOrgDetailsByClientId(clientId);
@@ -258,7 +258,7 @@ public class ClientController extends ErrorHandlingController {
 			createOrgServiceV2.createOrg(fileDataVO, authResp);
 		} catch (Exception e) {
 			logger.error("error in creating Org for client " + paramId + " errorMessage " + e.getMessage());
-			commonDao.saveScheduleJobLog(paramId, jobType, "error in creating Org for client " + paramId + " errorMessage " + e.getMessage());
+			commonDao.saveAPILog(jobType,paramId, "error in creating Org for client " + paramId + " errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
 		}
 	}
 }
