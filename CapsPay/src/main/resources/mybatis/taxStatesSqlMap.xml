@@ -14,7 +14,9 @@
        			pr.Is_Nondiscretionary AS isNondiscretionary,
        			pr.Is_Affects_MP_Rule AS isAffectsMpRule,
        			pr.Is_Affects_OT_Rule AS isAffectsOtRule,
-       			usr.User_Id AS userId
+				pr.updated_by AS updateUser,
+       			usr.User_Id AS userId,
+				pr.updated_on AS updateDatetime
 		FROM CapsPay.Pr_Tax_States pr WITH (NOLOCK)
 		LEFT JOIN CapsPay.Sys_Security_User usr ON pr.Updated_By=usr.Security_User_Id
 		WHERE pr.Is_Deleted = 0
