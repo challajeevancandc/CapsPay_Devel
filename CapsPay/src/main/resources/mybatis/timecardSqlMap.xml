@@ -419,7 +419,7 @@
      
      <update id="changeLocationForTimecardGross" parameterType = "java.util.Map">
      
-		UPDATE  CapsPay.vw_tc_timecard_gross
+		UPDATE  CapsPay.tc_timecard_gross
 		SET     location_id = #{targetLocationId},
 				project_location_id = #{targetProjectLocationId},
 				work_state = #{targetWorkState},
