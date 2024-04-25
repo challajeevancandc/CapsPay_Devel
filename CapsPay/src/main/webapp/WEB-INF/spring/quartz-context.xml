@@ -250,7 +250,7 @@
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateClientAndProjectMissingFMSOrg" />
         <property name="jobDataMap">
             <map>
-                <entry key="automateCreateOrUpdateClientAndProjectMissingFMSOrgService" value-ref="automateCreateOrUpdateClientAndProjectMissingFMSOrgService" />
+                <entry key="automateCreateOrUpdateClientAndProjectMissingFMSOrg" value-ref="automateCreateOrUpdateClientAndProjectMissingFMSOrg" />
             </map>
         </property>
         <property name="durability" value="true" />
