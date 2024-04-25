@@ -215,7 +215,7 @@
     </select>
     
     <update id="deleteExistTimecardExpenses" parameterType="java.util.Map">
-    	UPDATE  CapsPay.vw_Tc_Expense
+    	UPDATE  CapsPay.Tc_Expense
 		SET     Is_Deleted = 1,
 		        Update_Count = Update_Count + 1,
 		        Updated_On = GETDATE(),
