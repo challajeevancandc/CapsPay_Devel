@@ -2631,8 +2631,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.lookupReference('viewDeductionButton').enable();
 						me.lookupReference('viewFringeButton').enable();
-						count <=1 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
-						count <=1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
+						if(count<=1) {
+							me.lookupReference('updateButton').enable();
+							me.lookupReference('saveAsNewButton').enable();
+						}else{
+							me.lookupReference('updateButton').disable();
+							me.lookupReference('saveAsNewButton').disable();
+						}
 					}
 					if (hourcardGrossRecord.get('isContractActive') == 0 && !me.isOpen()) {
 						me.lookupReference('contractCombo').hide();
