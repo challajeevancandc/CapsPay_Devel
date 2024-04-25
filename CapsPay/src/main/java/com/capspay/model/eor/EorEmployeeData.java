@@ -118,17 +118,6 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Last_Payroll_Input_Id")
 	private Long lastPayrollInputId;
 
-	@Column(name = "Is_Non_Binary")
-	private Integer isNonBinary;
-
-	public Integer getIsNonBinary() {
-		return isNonBinary;
-	}
-
-	public void setIsNonBinary(Integer isNonBinary) {
-		this.isNonBinary = isNonBinary;
-	}
-
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
