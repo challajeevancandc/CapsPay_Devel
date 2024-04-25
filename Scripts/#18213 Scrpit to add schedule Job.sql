@@ -22,14 +22,13 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'Create_Or_Update_ClientAndProject_MissingFMSOrg',  -- Schedule_Job - varchar(200)
+                'Create_Or_Update_FMS_Org',  -- Schedule_Job - varchar(200)
                 GETDATE(),                                          -- Created_On - datetime
                 10347,                                              -- Created_By - int
                 NULL,                                               -- Updated_On - datetime
                 NULL,                                               -- Updated_By - int
                 0                                                   -- Is_Deleted - bit
             );
-
 
 
         INSERT INTO CapsPay.Schedule_Interval_Mapping
