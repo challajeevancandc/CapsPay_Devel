@@ -46,7 +46,7 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             jsonBody.put("PayrollId", payrolModifyDetails.get("payrollId"));
             if (externalRefIdStr != null) {
                 try {
-                    jsonBody.put("ExternalReferenceId", Integer.parseInt(externalRefIdStr));
+                    jsonBody.put("ExternalReferenceId", Long.parseLong(externalRefIdStr));
                 } catch (NumberFormatException e) {
                     logger.error("Exception in sendtoNotifierApi : " + e.getMessage());
                 }
