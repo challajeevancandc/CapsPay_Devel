@@ -42,6 +42,8 @@ BEGIN
               AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
               AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
+			  AND ISNULL(tcg.Pay_Type_Code, '') != 'OREG'
+              AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
         GROUP BY ISNULL(sch.Occ_Code, ''),
                  tcg.Timecard_Header_Id,
                  tcg.Work_Start_Date
