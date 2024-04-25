@@ -34,8 +34,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Last_Payroll_Input_Id] [bigint] NULL,
-[Is_Non_Binary] [BIT] NULL CONSTRAINT [DF_Eo_Eor_Employee_Is_Non_Binary] DEFAULT ((0))
+[Last_Payroll_Input_Id] [bigint] NULL
  CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Id] ASC
@@ -87,3 +86,5 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_E
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp] FOREIGN KEY ([Eor_Loan_Out_Corp_Id]) REFERENCES [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Eor_Loan_Out_Corp_Id])
 GO
+
+

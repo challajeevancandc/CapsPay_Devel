@@ -53,7 +53,7 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
-				<text><![CDATA[SSN]]></text>
+				<text><![CDATA[SSN/FEIN]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="b7a85ef4-86ce-466b-9d91-138e4e678346" x="115" y="34" width="87" height="12"/>

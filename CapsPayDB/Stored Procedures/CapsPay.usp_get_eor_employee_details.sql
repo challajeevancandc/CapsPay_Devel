@@ -162,7 +162,7 @@ BEGIN
 		   corp.State AS corpState,
 		   corp.Country AS corpCountry,
 		   corp.Zip AS corpZip,
-		   ISNULL(Emp.Is_Non_Binary,0) AS isNonBinary
+		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id

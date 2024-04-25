@@ -80,6 +80,7 @@ BEGIN
             Source_Id BIGINT,
             Process_Type VARCHAR(500),
             SSN VARCHAR(12),
+			fedid VARCHAR(12),
             last_NAME VARCHAR(50),
             First_Name VARCHAR(50)
         );
@@ -88,12 +89,14 @@ BEGIN
             Source_Id,
             Process_Type,
             SSN,
+			fedid,
             last_NAME,
             First_Name
         )
         SELECT fl.Source_Id,
-               SUBSTRING(fl.Process_Type, 1, PATINDEX('% | SSN : %', fl.Process_Type)) AS Process_Type,
-               CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)) AS SSN,
+               IIF(fl.Process_Type LIKE '%SSN%',SUBSTRING(fl.Process_Type, 1, PATINDEX('% | SSN : %', fl.Process_Type)),SUBSTRING(fl.Process_Type, 1, PATINDEX('% | FedId : %', fl.Process_Type))) AS Process_Type,
+               IIF(fl.Process_Type LIKE '%SSN%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)),'') AS SSN,
+			   IIF(fl.Process_Type LIKE '%FedId%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%FedId : %', fl.Process_Type) + 8, 4)),'') AS fedid,
                SUBSTRING(
                             fl.Process_Type,
                             (PATINDEX('%LastName : %', fl.Process_Type) + 11),
@@ -122,7 +125,15 @@ BEGIN
 
         SELECT Source_Id AS Batch_id,
                Process_Type AS step,
-               SSN,
+			   CASE WHEN SSN =''
+			   THEN
+               fedid
+			   WHEN fedid =''
+			   THEN SSN
+			   ELSE
+               CONCAT(ssn ,' / ',fedid)
+			   END
+			   AS SSN,
                last_NAME,
                First_Name
         FROM #tmp_fileUploadDDLog
