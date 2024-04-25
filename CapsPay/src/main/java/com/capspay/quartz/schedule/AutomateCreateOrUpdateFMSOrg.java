@@ -34,8 +34,8 @@ public class AutomateCreateOrUpdateFMSOrg {
 
     public void createOrUpdateMissingFMSOrg() {
         {
-            String scheduleJob = "";//ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_MISSING_FMS_ORG;
-            String methodName = "";//new Throwable().getStackTrace()[0].getMethodName();
+            String scheduleJob = ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_MISSING_FMS_ORG;
+            String methodName = new Throwable().getStackTrace()[0].getMethodName();
             try {
                 int isCheckIntervalEnabled = 0;
                 String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
