@@ -627,7 +627,7 @@
      </update>
      
      <update id="deleteTimecardGross" parameterType="java.util.Map">
-     	UPDATE CapsPay.vw_tc_timecard_gross
+     	UPDATE CapsPay.tc_timecard_gross
 		SET    is_deleted = 1,
 		       updated_by = #{userId},
 		       updated_on = GETDATE()
@@ -649,12 +649,12 @@
     
     
     <update id="deleteOverridenExpenseOtherPayByTimecardHeaderId" parameterType="java.lang.Long">
-    	UPDATE CapsPay.vw_Tc_Expense
+    	UPDATE CapsPay.Tc_Expense
     	SET    is_deleted = 91
     	WHERE  timecard_header_id = #{timecardHeaderId}
     		   AND is_deleted = 0;
     		  
-    	UPDATE CapsPay.vw_Tc_Other_Pay
+    	UPDATE CapsPay.Tc_Other_Pay
     	SET    is_deleted = 91
     	WHERE  timecard_header_id = #{timecardHeaderId}
     		   AND is_deleted = 0;

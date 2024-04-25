@@ -145,7 +145,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 	
 	<update id="deleteTimecardExpenseById" parameterType="java.lang.Long">
-		UPDATE  CapsPay.vw_Tc_Expense
+		UPDATE  CapsPay.Tc_Expense
 		SET     te.deleted = 1
 		WHERE   timecard_expense_id = #{timecardExpenseId};
 	</update>

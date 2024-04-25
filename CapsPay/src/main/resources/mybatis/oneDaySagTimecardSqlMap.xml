@@ -176,7 +176,7 @@
     </select>
     <update id="deletePreviousOtherPay" parameterType="java.util.Map">
     
-		UPDATE  CapsPay.vw_Tc_Other_Pay
+		UPDATE  CapsPay.Tc_Other_Pay
 		SET     Is_Deleted = 1,
 				Updated_By = #{updateUser}
 		WHERE   Timecard_Header_Id = #{timecardHeaderId} ; 
