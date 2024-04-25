@@ -92,8 +92,8 @@ AS
                                     OR
                                         (
                                             ig.FR_First_Followed_Up_On IS NOT NULL
-                                            AND DATEDIFF(HOUR, ig.FR_First_Followed_Up_On, GETDATE()) >= ig.FR_Followed_Up_Count
-                                                                                                         * cpro.FR_Follow_Up_Hours
+                                            AND DATEDIFF(HOUR, ig.FR_First_Followed_Up_On, GETDATE()) >= CONVERT( INT ,ig.FR_Followed_Up_Count)
+                                                                                                         * CONVERT( INT ,cpro.FR_Follow_Up_Hours)
                                         )
                                 );
         --AND cpro.Client_Protocol_Id=(SELECT MAX(iclpro.Client_Protocol_Id)
