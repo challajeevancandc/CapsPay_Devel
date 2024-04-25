@@ -3484,9 +3484,9 @@ AS
 		   CONVERT(CHAR(4), 'C948'), 
 		   CONVERT(CHAR(1), paytype_r), CASE
            WHEN gross_r = 0 THEN
-             CONVERT(CHAR(11), '')
+             CONVERT(CHAR(15), '')
            ELSE
-             CONVERT(CHAR(11), gross_r)
+             CONVERT(CHAR(15), gross_r)
            END, 
 		   CONVERT(CHAR(11), ''), 
 		   CONVERT(CHAR(8), ''), 
