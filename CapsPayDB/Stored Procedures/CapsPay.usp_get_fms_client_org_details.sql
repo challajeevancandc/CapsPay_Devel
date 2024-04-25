@@ -3,9 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_fms_client_org_details
+CREATE PROCEDURE CapsPay.usp_get_fms_missing_client_org_details
 AS
 BEGIN
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET NOCOUNT ON;
 SELECT DISTINCT cl.Client_Id clientId,
 
        CONCAT(cl.Client_Name, ' - ', cl.Am_Customer_Num) clientName,

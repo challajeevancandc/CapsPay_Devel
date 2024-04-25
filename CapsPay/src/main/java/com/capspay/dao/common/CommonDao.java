@@ -44,7 +44,7 @@ public interface CommonDao {
 
 	void updateAuthToken(ExternalAppProperties tokenDetails);
 
-	List<FileDataVO> getClientFMSOrgDetails();
+	List<FileDataVO> getClientMissingFMSOrgDetails();
 
-	List<FileDataVO> getProjectFMSOrgDetails();
+	List<FileDataVO> getProjectMissingFMSOrgDetails();
 }
