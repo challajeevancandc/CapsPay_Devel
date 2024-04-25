@@ -1705,7 +1705,7 @@ public class ExternalController extends ErrorHandlingController {
 	                                        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(null, onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getEmployeeTypeId(), eorId, onBoardingDDDataDto3.getFedId());
 	                                        if (checkSsn == null || checkSsn.size() == 0) {
 	                                            corpSSN = 1;
-	                                            batchDao.saveFileReviewLog(fileInputId, "DD Validation : No CORP employee found |" + " LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
+	                                            batchDao.saveFileReviewLog(fileInputId, "DD Validation : No CORP employee found | FedId : " +onBoardingDDDataDto3.getFedId() + "| LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getBatchId(), FileStatusEnum.Batch.getStatus(), onBoardingDDDataDto3.getUpdateUser());
 	                                        }else {
 	                                            onBoardingDDDataDto3.setSsn(checkSsn.get(0));
 	                                            onBoardingDDDataDto3.setIsDDSkipped(0);
