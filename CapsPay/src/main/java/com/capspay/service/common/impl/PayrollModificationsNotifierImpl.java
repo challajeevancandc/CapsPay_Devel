@@ -40,10 +40,17 @@ public class PayrollModificationsNotifierImpl implements PayrollModificationsNot
             logger.info("callNotifierApi - Started");
             String apiUrl = environment.getProperty("PMN_API_URL");
             String apiKey = environment.getProperty("PMN_API_KEY");
+            String externalRefIdStr = payrolModifyDetails.get("externalReferenceId") != null ? payrolModifyDetails.get("externalReferenceId").toString() : null;
             // Build requestBody
             JSONObject jsonBody = new JSONObject();
             jsonBody.put("PayrollId", payrolModifyDetails.get("payrollId"));
-            jsonBody.put("ExternalReferenceId", payrolModifyDetails.get("externalReferenceId"));
+            if (externalRefIdStr != null) {
+                try {
+                    jsonBody.put("ExternalReferenceId", Integer.parseInt(externalRefIdStr));
+                } catch (NumberFormatException e) {
+                    logger.error("Exception in sendtoNotifierApi : " + e.getMessage());
+                }
+            }
             jsonBody.put("PayrollUserId", payrolModifyDetails.get("payrollUserId"));
             String requestBody = jsonBody.toString();
 
