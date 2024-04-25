@@ -15,9 +15,9 @@ import java.util.Calendar;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-@Component("automateCreateOrUpdateClientAndProjectFMSOrg")
+@Component("automateCreateOrUpdateClientAndProjectMissingFMSOrg")
 public class AutomateCreateOrUpdateClientAndProjectMissingFMSOrg {
-    private static final Logger logger = LoggerFactory.getLogger(AutomateUploadPrintedCheckService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AutomateCreateOrUpdateClientAndProjectMissingFMSOrg.class);
     @Autowired
     CreateOrgServiceV2 createOrgServiceV2;
 
@@ -32,12 +32,12 @@ public class AutomateCreateOrUpdateClientAndProjectMissingFMSOrg {
 
 
     public void createOrUpdateClientAndProjectMissingFMSOrg() {
-        int isCheckIntervalEnabled = 0;
-        String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
         String scheduleJob = ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_MISSING_FMS_ORG;
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         try {
-            AuthResponse ar = commonController.fmsAuthentication(scheduleJob);
+        int isCheckIntervalEnabled = 0;
+        String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+           AuthResponse ar = commonController.fmsAuthentication(scheduleJob);
             isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
             if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Job not triggered for the interval- " + interval, "");
