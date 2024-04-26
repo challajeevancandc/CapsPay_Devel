@@ -1,20 +1,18 @@
-SET Quoted_identifier ON
-
+SET QUOTED_IDENTIFIER ON
 GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
+GO
 
-Go
-
-CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @P_Invoice_Group_Id VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @P_Invoice_Group_Id VARCHAR(MAX),
                                                           @P_User_Id          INT,
-                                                          @P_Rows_Updated     INT Output
+                                                          @P_Rows_Updated     INT OUTPUT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
 
       CREATE TABLE #tmp_invoice_group_id
         (
@@ -137,6 +135,102 @@ AS
 
 		  --SET @V_inv_total =@@ROWCOUNT
          
+<<<<<<< HEAD
+=======
+	
+	--SELECT
+
+	DECLARE @recordexist TINYINT = 0;
+
+SELECT
+        @recordexist = 1
+FROM
+        CapsPay.Vacation_Accrual_Employee vacemp
+    JOIN
+        CapsPay.Ps_Pay_Sheet              ps
+            ON ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+               AND  ps.Is_Deleted = 0
+WHERE
+        vacemp.Is_Deleted       = 0
+        AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+
+IF (@recordexist = 1)
+    BEGIN
+
+        UPDATE
+                vacemp
+        SET
+                vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
+                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accured,
+                vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
+                vacemp.Updated_By = @P_User_Id,
+                vacemp.Updated_On = GETDATE()
+        FROM
+                CapsPay.Vacation_Accrual_Employee vacemp
+            JOIN
+                CapsPay.Ps_Pay_Sheet              ps
+                    ON ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+                       AND  ps.Is_Deleted = 0
+        WHERE
+                vacemp.Is_Deleted       = 0
+                AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+
+    END;
+
+ELSE
+    BEGIN
+        DROP TABLE IF EXISTS #maxVacation_Accrual_Employee;
+        SELECT
+                vacemp.Vacation_Accrual_Employee_Id,
+                ps.Pay_Sheet_Id,
+                MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
+        INTO    #maxVacation_Accrual_Employee
+        FROM
+                CapsPay.Ps_Pay_Sheet           ps
+            JOIN
+                HIST.Vacation_Accrual_Employee vacemp
+                    ON vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
+                       AND  vacemp.Is_Deleted  = 0
+        WHERE
+                ps.Invoice_Group_Id = @P_Invoice_Group_Id
+        GROUP BY
+                vacemp.Vacation_Accrual_Employee_Id,
+                ps.Pay_Sheet_Id;
+
+        DROP TABLE IF EXISTS #histVacation_Accrual_Employee;
+        SELECT
+                vacemp.Vacation_Accrual_Employee_Id,
+                vacemp.Paysheet_Hours,
+                vacemp.Paysheet_Accured,
+                vacemp.Paysheet_Taken
+        INTO    #histVacation_Accrual_Employee
+        FROM
+                #maxVacation_Accrual_Employee  ps
+            JOIN
+                HIST.Vacation_Accrual_Employee vacemp
+                    ON vacemp.Last_Paysheet_Id                  = ps.Pay_Sheet_Id
+                       AND  vacemp.Record_Inserted_Date         = ps.Record_Inserted_Date
+                       AND  vacemp.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
+                       AND  vacemp.Is_Deleted                   = 0;
+
+
+        UPDATE
+                vacemp
+        SET
+                vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
+                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accured,
+                vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
+                vacemp.Updated_By = @P_User_Id,
+                vacemp.Updated_On = GETDATE()
+        FROM
+                CapsPay.Vacation_Accrual_Employee vacemp
+            JOIN
+                #histVacation_Accrual_Employee    histemp
+                    ON histemp.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
+                       AND  vacemp.Is_Deleted               = 0;
+
+    END;
+>>>>>>> 70c3f729c5 (#18225 SP,table,script and jasper changes as per requirement)
 
           -- Delete Garnishment Credits as IG has been unfinalized
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit

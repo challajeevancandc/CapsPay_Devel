@@ -48,8 +48,8 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'Vacction_Accural_Excel',                 -- Report_Code - varchar(50)
-                'Vacction Accural Report Excel',          -- Report_Name - varchar(100)
+                'Vacction_Accural_Excel',           -- Report_Code - varchar(50)
+                'Vacction Accural Report Excel',    -- Report_Name - varchar(100)
                 DEFAULT,                            -- Is_Usercol - bit
                 DEFAULT,                            -- Is_Kodak_Report - bit
                 NULL,                               -- Export_Dir - varchar(100)
@@ -64,11 +64,11 @@ IF NOT EXISTS
                 GETDATE(),                          -- Updated_On - datetime
                 10347,                              -- Updated_By - int
                 0,                                  -- Is_Crystal - bit
-                NULL,   -- File_Name - varchar(100)
+                NULL,                               -- File_Name - varchar(100)
                 0,                                  -- Output_File_Name_Style - smallint
                 0,                                  -- Is_Database_Connection - bit
                 'CSV',                              -- Report_Formats - varchar(45)
-                'rp_vacation_accrual_data_Excel'                                -- Sproc - varchar(45)
+                'rp_vacation_accrual_data_Excel'    -- Sproc - varchar(45)
             );
 
         SET @P_Report =
@@ -98,23 +98,28 @@ IF NOT EXISTS
                 Updated_By
             )
                     SELECT
-                        @P_Report,
-                        Param_Id,
-                        Display_Order,
-                        Param_Code,
-                        Param_Prompt,
-                        Source_Sql,
-                        Default_Sql,
-                        Is_Required,
-                        Is_Ignore_If_Empty,
-                        0         AS Is_Deleted,
-                        0         AS Update_Count,
-                        GETDATE() AS Updated_On,
-                        10347     AS Updated_By
+                            @P_Report,
+                            rppar.Param_Id,
+                            rppar.Display_Order,
+                            rppar.Param_Code,
+                            rppar.Param_Prompt,
+                            rppar.Source_Sql,
+                            rppar.Default_Sql,
+                            rppar.Is_Required,
+                            rppar.Is_Ignore_If_Empty,
+                            0         AS Is_Deleted,
+                            0         AS Update_Count,
+                            GETDATE() AS Updated_On,
+                            10347     AS Updated_By
                     FROM
-                        CapsPay.Rp_Report_Param par
+                            CapsPay.Rp_Report_Param rppar
+                        JOIN
+                            CapsPay.Rp_Param        parm
+                                ON parm.Param_Id        = rppar.Param_Id
+                                   AND  parm.Is_Deleted = 0
                     WHERE
-                        par.Report_Id = @P_Old_Report_id;
+                            parm.Param_Name     != 'pClientSickPoolIds'
+                            AND rppar.Report_Id = @P_Old_Report_id;
 
 
     END;
@@ -125,4 +130,3 @@ ELSE
             'Already Exists';
     END;
 
-	

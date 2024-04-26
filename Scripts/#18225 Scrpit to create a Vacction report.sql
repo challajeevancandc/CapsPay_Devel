@@ -98,23 +98,29 @@ IF NOT EXISTS
                 Updated_By
             )
                     SELECT
-                        @P_Report,
-                        Param_Id,
-                        Display_Order,
-                        Param_Code,
-                        Param_Prompt,
-                        Source_Sql,
-                        Default_Sql,
-                        Is_Required,
-                        Is_Ignore_If_Empty,
-                        0         AS Is_Deleted,
-                        0         AS Update_Count,
-                        GETDATE() AS Updated_On,
-                        10347     AS Updated_By
+                            @P_Report,
+                            rppar.Param_Id,
+                            rppar.Display_Order,
+                            rppar.Param_Code,
+                            rppar.Param_Prompt,
+                            rppar.Source_Sql,
+                            rppar.Default_Sql,
+                            rppar.Is_Required,
+                            rppar.Is_Ignore_If_Empty,
+                            0         AS Is_Deleted,
+                            0         AS Update_Count,
+                            GETDATE() AS Updated_On,
+                            10347     AS Updated_By
                     FROM
-                        CapsPay.Rp_Report_Param par
+                            CapsPay.Rp_Report_Param rppar
+                        JOIN
+                            CapsPay.Rp_Param        parm
+                                ON parm.Param_Id        = rppar.Param_Id
+                                   AND  parm.Is_Deleted = 0
                     WHERE
-                        par.Report_Id = @P_Old_Report_id;
+                            parm.Param_Name     != 'pClientSickPoolIds'
+                            AND rppar.Report_Id = @P_Old_Report_id;
+
 
 
     END;
