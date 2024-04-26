@@ -262,8 +262,8 @@
                  <ref bean="AutoTimeCardCreationJobDetails"/>
                  <ref bean="AutoSendInvoicePacketEmail"/>
                  <ref bean="ReviewFilesUploadJobDetails"/>
-                 <ref bean="AutoSendEmailToCODClient"/> -->
-                 <!-- <ref bean="invoiceUploadReportsJobDetails" />
+                 <ref bean="AutoSendEmailToCODClient"/>
+                 <!-- <ref bean="invoiceUploadReportsJobDetails"/>-->
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
                  
