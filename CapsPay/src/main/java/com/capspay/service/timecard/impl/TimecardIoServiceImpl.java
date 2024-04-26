@@ -10,6 +10,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
@@ -79,6 +80,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Autowired
 	HtgService htgService;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardIoServiceImpl.class);
 
@@ -951,6 +955,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		clientEmployee.setSource(ApplicationConstants.CREW);
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("client_employee_id", clientEmployee.getClientEmployeeId());
+				input.put("userId", clientEmployee.getUpdateUser());
+				input.put("action", "Add");
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception payRollException) {
+				logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+			}
 
 		// Create Project employee and occupation
 
@@ -984,9 +997,17 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployee.setUpdateDatetime(new Date());
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-		
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId());
+				input.put("userId", projectEmployee.getUpdateUser());
+				input.put("action", "Add");
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception payRollException) {
+				logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+			}
+
 		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
-		
 		ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 		BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
 		detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
@@ -1097,7 +1118,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			projectEmployee.setUpdateDatetime(new Date());
 			projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 			crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-
+			try {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId());
+				input.put("userId", projectEmployee.getUpdateUser());
+				input.put("action", "Update");
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception payRollException) {
+				logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+			}
 			BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
 			detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
 			detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());

@@ -2,11 +2,10 @@
 package com.capspay.service.projects.impl;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -69,6 +68,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	HourTimecardController hourTimecardController;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -305,6 +307,15 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (clientEmployeeDto.getClientEmployeeId() > 0) {
 									employeeId = clientEmployeeDto.getClientEmployeeId();
 									projectEmployee.setClientEmployeeId(employeeId);
+									try {
+										Map<String, Object> input = new HashMap<String, Object>();
+										input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId());
+										input.put("userId", clientEmployeeDto.getUpdateUser());
+										input.put("action", "Add");
+										payrollInputDao.payrollModificationsNotifier(input);
+									} catch (Exception payRollException) {
+										logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+									}
 								}
 							} else {
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());

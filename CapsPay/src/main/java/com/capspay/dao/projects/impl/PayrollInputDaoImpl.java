@@ -196,7 +196,23 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 					payrolModifySouceDetails.put("entity", "Employee");
 					payrolModifySouceDetails.put("payrollId", payrolModifyDetails.get("employee_id"));
 					payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
-					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
+					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Employee", "Employee SouceDetails = " + payrolModifySouceDetails, "");
+				} else if (payrolModifyDetails.containsKey("proj_employee_id") && !"".equals(payrolModifyDetails.get("proj_employee_id") + "")) {
+					entityId = (Long) payrolModifyDetails.get("proj_employee_id");
+					payrolModifySouceDetails = this.getEntityUpdates(entityId, "ProjectEmployee");
+					if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
+						payrolModifySouceDetails.put("entity", "Employee");
+						payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+					}
+					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ProjectEmployee", "ProjectEmployee SouceDetails = " + payrolModifySouceDetails, "");
+				} else if (payrolModifyDetails.containsKey("client_employee_id") && !"".equals(payrolModifyDetails.get("client_employee_id") + "")) {
+					entityId = (Long) payrolModifyDetails.get("client_employee_id");
+					payrolModifySouceDetails = this.getEntityUpdates(entityId, "ClientEmployee");
+					if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
+						payrolModifySouceDetails.put("entity", "Employee");
+						payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+					}
+					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ClientEmployee", "ClientEmployee SouceDetails = " + payrolModifySouceDetails, "");
 				}
 				commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications", " Size = " + payrolModifySouceDetails.size(), "");
 
@@ -207,10 +223,10 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Sent to API", " After notifier Call ", "");
 				}
 			}
-			} catch(Exception e){
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollNotifications Exception", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollNotifications Exception", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+		}
 
 	}
 
