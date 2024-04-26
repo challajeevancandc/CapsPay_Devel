@@ -470,7 +470,8 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
                           tcg.is_worked_hours AS isWorkedHours,
 						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount,
 						 fee.hfAmount,
-						 SUM(CASE WHEN  tcg.Work_State='AL'  THEN @overTimewage ELSE 0 END) AS overTimeWage
+						 SUM(CASE WHEN  tcg.Work_State='AL'  THEN @overTimewage ELSE 0 END) AS overTimeWage,
+						 0.00 AS overTimeWageHours
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
