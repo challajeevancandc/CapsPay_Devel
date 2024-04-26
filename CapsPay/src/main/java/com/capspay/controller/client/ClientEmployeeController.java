@@ -59,7 +59,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 		try {
 			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId());
+			input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
 			input.put("userId", clientEmployeeDto.getUpdateUser());
 			input.put("action", "Add");
 			payrollInputDao.payrollModificationsNotifier(input);

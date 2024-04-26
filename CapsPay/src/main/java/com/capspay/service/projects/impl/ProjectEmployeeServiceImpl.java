@@ -309,7 +309,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									projectEmployee.setClientEmployeeId(employeeId);
 									try {
 										Map<String, Object> input = new HashMap<String, Object>();
-										input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId());
+										input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
 										input.put("userId", clientEmployeeDto.getUpdateUser());
 										input.put("action", "Add");
 										payrollInputDao.payrollModificationsNotifier(input);

@@ -616,7 +616,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
 				try {
 					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("client_employee_id", newClientEmployee.getClientEmployeeId());
+					input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());
 					input.put("userId", newClientEmployee.getUpdateUser());
 					input.put("action", "Add");
 					payrollInputDao.payrollModificationsNotifier(input);
@@ -671,7 +671,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
 		try {
 			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("proj_employee_id", newProjectEmployee.getProjectEmployeeId());
+			input.put("proj_employee_id", newProjectEmployee.getProjectEmployeeId().longValue());
 			input.put("userId", newProjectEmployee.getUpdateUser());
 			input.put("action", "Add");
 			payrollInputDao.payrollModificationsNotifier(input);
