@@ -938,6 +938,24 @@
 		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 
+	<select id="getProjectEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT DISTINCT clemp.Eor_Employee_Id  AS payrollId, proj.Tenant_Id as tenantId
+		FROM CapsPay.Em_Project_Employee projemp
+				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = projemp.Project_Id AND proj.Is_Deleted=0
+				 JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
+		WHERE projemp.Is_Deleted=0 AND proj.Tenant_Id IS NOT NULL AND proj.Source='capspayone'
+		  AND clemp.Eor_Employee_Id IS NOT NULL
+		  AND projemp.Project_Employee_Id=#{batchId}
+	</select>
+
+	<select id="getClientEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+		SELECT DISTINCT clemp.Eor_Employee_Id AS payrollId, proj.Tenant_Id as tenantId
+		FROM CapsPay.Em_Employee clemp
+				 JOIN CapsPay.Cl_Project proj ON proj.Client_Id = clemp.Client_Id AND proj.Is_Deleted=0
+		WHERE clemp.Is_Deleted=0 AND clemp.Employee_Id=#{batchId} AND proj.Source='capspayone'
+		  AND clemp.Eor_Employee_Id IS NOT NULL AND proj.Tenant_Id IS NOT NULL
+	</select>
+
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>

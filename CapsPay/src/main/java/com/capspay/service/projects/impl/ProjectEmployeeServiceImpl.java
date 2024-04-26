@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
@@ -66,6 +67,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	private ExpenseDao expenseDao;
+	
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -302,6 +306,15 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (clientEmployeeDto.getClientEmployeeId() > 0) {
 									employeeId = clientEmployeeDto.getClientEmployeeId();
 									projectEmployee.setClientEmployeeId(employeeId);
+									try {
+										Map<String, Object> input = new HashMap<String, Object>();
+										input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId());
+										input.put("userId", clientEmployeeDto.getUpdateUser());
+										input.put("action", "Add");
+										payrollInputDao.payrollModificationsNotifier(input);
+									} catch (Exception payRollException) {
+										logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+									}
 								}
 							} else {
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());

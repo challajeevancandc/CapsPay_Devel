@@ -1,8 +1,11 @@
 package com.capspay.controller.client;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +29,9 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	@Autowired
 	private ClientEmployeeService clientEmployeeService;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	Integer totalNumberOfRecords = 0;
 	
@@ -50,7 +56,17 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	ClientEmployeeDto saveOrUpdateClientEmployee(@RequestBody ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeController -> saveOrUpdateClientEmployee");
 		clientEmployeeDto = encodeClass(ClientEmployeeDto.class, clientEmployeeDto);
-		return this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
+		clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
+		try {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId());
+			input.put("userId", clientEmployeeDto.getUpdateUser());
+			input.put("action", "Add");
+			payrollInputDao.payrollModificationsNotifier(input);
+		} catch (Exception payRollException) {
+			logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+		}
+		return clientEmployeeDto;
 	}
 
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")

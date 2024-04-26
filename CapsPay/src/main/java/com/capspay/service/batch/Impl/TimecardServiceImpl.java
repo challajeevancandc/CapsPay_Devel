@@ -589,6 +589,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setClientEmployeeId(null);
 				newClientEmployee.setSource(ApplicationConstants.MATCH);
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
+				try {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("client_employee_id", newClientEmployee.getClientEmployeeId());
+					input.put("userId", newClientEmployee.getUpdateUser());
+					input.put("action", "Add");
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception payRollException) {
+					logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+				}
 				newClientEmployeeId = newClientEmployee.getClientEmployeeId();
 				// create only Project Employee and all occupations
 				newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
@@ -635,7 +644,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		newProjectEmployee.setSource("MATCH");
 		newProjectEmployee = projectEmployeeDao.saveOrUpdateProjectEmployee(newProjectEmployee);
 		newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
-		
+		try {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("proj_employee_id", newProjectEmployee.getProjectEmployeeId());
+			input.put("userId", newProjectEmployee.getUpdateUser());
+			input.put("action", "Add");
+			payrollInputDao.payrollModificationsNotifier(input);
+		} catch (Exception payRollException) {
+			logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
+		}
 		// Create all occupations
 		for (ProjectEmployeeOccupationDto projectEmployeeOccupationDto : projectEmployeeOccupationList) {
 			ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
