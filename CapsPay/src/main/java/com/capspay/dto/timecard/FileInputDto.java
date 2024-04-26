@@ -6,6 +6,8 @@ public class FileInputDto {
 	private String fileRefId;
 	private String uploadFileName;
 	private String url;
+
+	private Integer batchId;
 	
 	public FileInputDto() {}
 	
@@ -36,6 +38,14 @@ public class FileInputDto {
 
 	public void setUrl(String url) {
 		this.url = url;
+	}
+
+	public Integer getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Integer batchId) {
+		this.batchId = batchId;
 	}
 	
 	
