@@ -928,7 +928,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("client_employee_id", clientEmployee.getClientEmployeeId());
+				input.put("client_employee_id", clientEmployee.getClientEmployeeId().longValue());
 				input.put("userId", clientEmployee.getUpdateUser());
 				input.put("action", "Add");
 				payrollInputDao.payrollModificationsNotifier(input);
@@ -970,7 +970,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId());
+				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployee.getUpdateUser());
 				input.put("action", "Add");
 				payrollInputDao.payrollModificationsNotifier(input);
@@ -1074,7 +1074,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId());
+				input.put("proj_employee_id", projectEmployee.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployee.getUpdateUser());
 				input.put("action", "Update");
 				payrollInputDao.payrollModificationsNotifier(input);

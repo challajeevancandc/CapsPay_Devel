@@ -111,7 +111,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
 			try {
 					Map<String,Object> input =new HashMap<String,Object>();
-					input.put("proj_employee_id",projectEmployeeDto.getProjectEmployeeId());
+					input.put("proj_employee_id",projectEmployeeDto.getProjectEmployeeId().longValue());
 					input.put("userId",projectEmployeeDto.getUpdateUser());
 					input.put("action","Add");
 					payrollInputDao.payrollModificationsNotifier(input);
