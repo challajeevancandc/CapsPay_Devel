@@ -14,6 +14,15 @@ CREATE TABLE CapsPay.Vacation_Accrual_Employee
         Vacation_Taken               DECIMAL(18, 6) NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Vacation_Taken
                 DEFAULT ((0.00)),
+        Paysheet_Hours               DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Hours
+                DEFAULT ((0.00)),
+        Paysheet_Accured              DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Accured
+                DEFAULT ((0.00)),
+        Paysheet_Taken                DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Taken
+                DEFAULT ((0.00)),
         Is_Eligible                  BIT            NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Is_Eligible
                 DEFAULT ((0.00)),
@@ -47,6 +56,9 @@ AS
                 Worked_Hours,
                 Vacation_Accrued,
                 Vacation_Taken,
+                paysheet_Hours,
+                paysheet_Accured,
+                paysheet_Taken,
                 Is_Eligible,
                 Is_Deleted,
                 Updated_By,
@@ -61,6 +73,9 @@ AS
                             dd.Worked_Hours,
                             dd.Vacation_Accrued,
                             dd.Vacation_Taken,
+                            dd.paysheet_Hours,
+                            dd.paysheet_Accured,
+                            dd.paysheet_Taken,
                             dd.Is_Eligible,
                             dd.Is_Deleted,
                             dd.Updated_By,
@@ -79,10 +94,13 @@ AS
                                 OR  ISNULL(id.Worked_Hours, 0) != ISNULL(dd.Worked_Hours, 0)
                                 OR  ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
                                 OR  ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
+                                OR  ISNULL(id.paysheet_Hours, 0) != ISNULL(dd.paysheet_Hours, 0)
+                                OR  ISNULL(id.paysheet_Accured, 0) != ISNULL(dd.paysheet_Accured, 0)
+                                OR  ISNULL(id.paysheet_Taken, 0) != ISNULL(dd.paysheet_Taken, 0)
                                 OR  ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
                                 OR  ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                                 OR  ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-                                OR  ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, 0)
+                                OR  ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
                             );
     END;
 

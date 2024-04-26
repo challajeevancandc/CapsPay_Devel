@@ -1,15 +1,23 @@
-CREATE PROCEDURE CapsPay.usp_vacation_Accrual_Calculation 
-@P_Invoice_Group_Id BIGINT,-- = 1047890
+SET QUOTED_IDENTIFIER ON;
+GO
+
+SET ANSI_NULLS ON;
+GO
+
+CREATE PROCEDURE CapsPay.usp_vacation_Accrual_Calculation
+    @P_Invoice_Group_Id BIGINT, -- = 1047890
     @P_Updated_By       INT
 AS
     BEGIN
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         DROP TABLE IF EXISTS #workedHours;
         SELECT
                 ps.Eor_Employee_Id,
                 ig.Client_Id,
                 ps.Pay_Sheet_Id,
                 SUM(   CASE
-                           WHEN tcg.Pay_Type = '201'
+                           WHEN tcg.Pay_Type = '383'
                                THEN
                                tcg.G_Hours
                            ELSE
@@ -17,7 +25,7 @@ AS
                        END
                    )                                      AS vacctaken,
                 SUM(   CASE
-                           WHEN tcg.Pay_Type != '201'
+                           WHEN tcg.Pay_Type != '383'
                                THEN
                                tcg.G_Hours
                            ELSE
@@ -162,7 +170,10 @@ AS
                                               ELSE
                 (vacemp.Vacation_Accrued + ISNULL(accruedbalance, 0))
                                           END,
-                vacemp.Vacation_Taken = cal.vacctaken,
+                vacemp.Vacation_Taken = vacemp.Vacation_Taken + cal.vacctaken,
+                vacemp.Paysheet_Hours = cal.workedHours,
+                vacemp.Paysheet_Taken = cal.vacctaken,
+                vacemp.Paysheet_Accured = ISNULL(cal.accruedbalance, 0),
                 vacemp.Updated_By = @P_Updated_By,
                 vacemp.Updated_On = GETDATE()
         FROM
@@ -172,4 +183,6 @@ AS
                     ON cal.Client_Id            = vacemp.Client_Id
                        AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id;
 
-	END 
+    END;
+
+

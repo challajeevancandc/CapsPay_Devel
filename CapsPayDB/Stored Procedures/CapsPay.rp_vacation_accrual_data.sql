@@ -4,7 +4,6 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data]
-    @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX),
     @P_Client_Ids                VARCHAR(MAX),  -- Customer or Client Number
     @P_Invoice_Date_From         DATE,          -- invoice date
     @P_Invoice_Date_To           DATE,          -- invoice date    
@@ -35,17 +34,7 @@ AS
         EXEC sp_executesql
             @Sql;
 
-        CREATE TABLE #tmp_client_sick_time_pool_id
-            (
-                client_sick_time_pool_id INT
-            );
-
-        SET @Sql
-            = N'INSERT INTO #tmp_client_sick_time_pool_id Select '
-              + REPLACE(@P_Client_Sick_Time_Pool_Ids, ',', ' UNION ALL Select ');
-
-        EXEC sp_executesql
-            @Sql;
+      
         SELECT
                 ee.Eor_Employee_Id                                         AS eorEmployeeId,
                 cl.Client_Id                                               AS clientId,
@@ -60,6 +49,7 @@ AS
                 END                                                        AS ssn,
                 em.Last_Name                                               AS lastName,
                 em.First_Name                                              AS firstName,
+                emptype.Employee_Type                                      AS employeeType,
                 vacemp.Client_Date_Of_Joining                              AS clientDateOfJoining,
                 CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
                 CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
@@ -86,6 +76,10 @@ AS
                     ON ee.Eor_Employee_Id        = vacemp.Eor_Employee_Id
                        AND  ee.Is_Deleted        = 0
             JOIN
+                CapsPay.Aa_Employee_Type          emptype
+                    ON emptype.Employee_Type_Id  = ee.Employee_Type_Id
+                       AND  emptype.Is_Deleted   = 0
+            JOIN
                 CapsPay.Eo_Eor_Employee_Master    em
                     ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
                        AND  em.Is_Deleted        = 0
@@ -96,7 +90,7 @@ AS
                     (
                         (
                             @P_Client_Ids IS NULL
-                            AND @P_Client_Sick_Time_Pool_Ids IS NULL
+                            
                         )
                         OR  (cl.Client_Id IN
                                  (
@@ -115,9 +109,9 @@ AS
                                 em.SSN     >= @P_Ssn_From
                                 AND em.SSN <= @P_Ssn_To
                             )
-                    )
-                AND vacemp.Updated_On      > @P_Invoice_Date_From
-                AND vacemp.Updated_On      <= @P_Invoice_Date_To;
+                    );
+        --AND vacemp.Updated_On      > @P_Invoice_Date_From
+        --AND vacemp.Updated_On      <= @P_Invoice_Date_To;
 
         DROP TABLE IF EXISTS #tmp_client_id;
         DROP TABLE IF EXISTS #tmp_client_sick_time_pool_id;

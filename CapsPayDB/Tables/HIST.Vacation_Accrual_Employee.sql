@@ -9,6 +9,9 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
             DEFAULT ((0.00)),
         Vacation_Accrued             DECIMAL(18, 6) NOT NULL,
         Vacation_Taken               DECIMAL(18, 6) NOT NULL,
+        Paysheet_Hours               DECIMAL(18, 2) NOT NULL,
+        Paysheet_Accured             DECIMAL(18, 2) NOT NULL,
+        Paysheet_Taken               DECIMAL(18, 2) NOT NULL,
         Is_Eligible                  BIT            NOT NULL
             DEFAULT ((0)),
         Is_Deleted                   BIT            NOT NULL,
@@ -19,3 +22,6 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
             CONSTRAINT DF_Vacation_Accrual_Employee_Record_Inserted_Date
                 DEFAULT ((GETDATE()))
     );
+
+
+
