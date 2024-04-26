@@ -1391,11 +1391,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			BigDecimal multiplierValue = new BigDecimal(multiplier).divide(timecardGross.getMultiplier(), 4, RoundingMode.HALF_UP).setScale(4, RoundingMode.HALF_UP);
 			if (multiplier.equals("50")) {
 				timeG.setMultiplier(new BigDecimal(multiplier));
-				timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).round(m));
+				// timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())));
+				timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(0.5))));
 				timeG.setHours(timecardGross.getHours());
 			} else {
 				timeG.setMultiplier(new BigDecimal(multiplier));
-				timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).round(m));
+				timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(1))));
 				timeG.setHours(timecardGross.getHours());
 			}
 			timeG = timecardDao.saveOrUpdateTimecardGross(timeG);
@@ -1410,11 +1411,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				BigDecimal multiplierValue = new BigDecimal(multiplier).divide(timecardGross.getMultiplier(), 4, RoundingMode.HALF_UP).setScale(4, RoundingMode.HALF_UP);
 				if (multiplier.equals("65")) {
 					timeG.setMultiplier(new BigDecimal(multiplier));
-					timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).round(m));
+					timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(0.65))));
 					timeG.setHours(timecardGross.getHours());
 				} else {
 					timeG.setMultiplier(new BigDecimal(multiplier));
-					timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())).round(m));
+					timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(1))));
 					timeG.setHours(timecardGross.getHours());
 				}
 				timeG = timecardDao.saveOrUpdateTimecardGross(timeG);
