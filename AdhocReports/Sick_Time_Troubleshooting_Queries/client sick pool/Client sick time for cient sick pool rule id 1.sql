@@ -5,22 +5,280 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
 DECLARE @enddate DATE='04/26/2024'
-DECLARE @ruleid INT=1
+DECLARE @ruleid INT=8
 DECLARE @eoremployeeid INT
 DECLARE @clientsicktimepoolid INT =7
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
-SELECT *
-INTO #Sick_Time_Accrual_Rule_H
-FROM HIST.Sick_Time_Accrual_Rule
-WHERE Rule_Id=@ruleid AND Valid_To='2024-01-01 16:14:13.2233771'
+
+CREATE TABLE dbo.#Sick_Time_Accrual_Rule_H
+(
+[Rule_Id] [INT] NOT NULL ,
+[Rule_Name] [VARCHAR] (100),
+[State] [VARCHAR] (20) ,
+[City] [VARCHAR] (50) ,
+[Effective_Date] [DATE] NULL,
+[Employee_Min_Work_Hours] [INT] NULL ,
+[Employee_Min_Work_Days] [INT] NULL ,
+[Employee_Min_Weekly_Work_Hours] [INT] NULL ,
+[Min_Employees_Count] [INT] NULL,
+[Max_Employee_Count] [INT] NULL,
+[Accrual_Min_Hours] [INT] NULL,
+[Accrual_Rate] [DECIMAL] (6, 4) NULL,
+[Max_Accrual_Per_Year] [INT] NULL,
+[Is_Balance_Carry_Over] [BIT] NULL ,
+[Is_Payout] [BIT] NULL ,
+[Is_Carry_On_Rehire] [bit] NULL ,
+[Wait_Period_Days] [int] NULL ,
+[Rule_Order] [int] NULL ,
+[Is_Active] [bit] NULL ,
+[Is_Deleted] [bit] NULL ,
+[is_show_on_check_stub] [bit] NOT NULL ,
+[Balance_Carry_Over_Cap] [int] NOT NULL ,
+[Available_Balance_Cap] [int] NOT NULL ,
+[Updated_On] [datetime] NOT NULL ,
+[Updated_By] [int] NULL ,
+[Update_Count] [int] NOT NULL ,
+[Rehired_Days] [int] NULL ,
+[Is_Show_Last_Pay_Period_Balance] [bit] NULL ,
+[Is_Display_YTD_Sick_Time_Used] [BIT] NULL 
+) 
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_C
-SELECT *
-INTO #Sick_Time_Accrual_Rule_C
+
+CREATE TABLE dbo.#Sick_Time_Accrual_Rule_C
+(
+[Rule_Id] [INT] NOT NULL ,
+[Rule_Name] [VARCHAR] (100),
+[State] [VARCHAR] (20) ,
+[City] [VARCHAR] (50) ,
+[Effective_Date] [DATE] NULL,
+[Employee_Min_Work_Hours] [INT] NULL ,
+[Employee_Min_Work_Days] [INT] NULL ,
+[Employee_Min_Weekly_Work_Hours] [INT] NULL ,
+[Min_Employees_Count] [INT] NULL,
+[Max_Employee_Count] [INT] NULL,
+[Accrual_Min_Hours] [INT] NULL,
+[Accrual_Rate] [DECIMAL] (6, 4) NULL,
+[Max_Accrual_Per_Year] [INT] NULL,
+[Is_Balance_Carry_Over] [BIT] NULL ,
+[Is_Payout] [BIT] NULL ,
+[Is_Carry_On_Rehire] [bit] NULL ,
+[Wait_Period_Days] [int] NULL ,
+[Rule_Order] [int] NULL ,
+[Is_Active] [bit] NULL ,
+[Is_Deleted] [bit] NULL ,
+[is_show_on_check_stub] [bit] NOT NULL ,
+[Balance_Carry_Over_Cap] [int] NOT NULL ,
+[Available_Balance_Cap] [int] NOT NULL ,
+[Updated_On] [datetime] NOT NULL ,
+[Updated_By] [int] NULL ,
+[Update_Count] [int] NOT NULL ,
+[Rehired_Days] [int] NULL ,
+[Is_Show_Last_Pay_Period_Balance] [bit] NULL ,
+[Is_Display_YTD_Sick_Time_Used] [BIT] NULL 
+) 
+
+INSERT INTO #Sick_Time_Accrual_Rule_H
+( Rule_Id,
+    Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
+)
+SELECT Rule_Id,
+    Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
+FROM HIST.Sick_Time_Accrual_Rule
+WHERE Rule_Id=@ruleid 
+AND CASE WHEN Rule_Id=1 THEN '2024-01-01 16:14:13.2233771'
+		 WHEN Rule_Id=2 THEN '2024-01-01 16:13:21.3602989'
+		 WHEN Rule_Id=3 THEN '2024-01-01 16:13:40.7509191'
+		 WHEN Rule_Id=5 THEN '2023-09-26 22:14:14.3259755'
+		 WHEN Rule_Id=8 THEN '2024-01-01 16:13:04.7661919'
+		 WHEN Rule_Id=9 THEN '2023-09-27 16:24:01.0960173'
+		 WHEN Rule_Id=14 THEN '2024-01-01 16:14:27.6043899'
+		 WHEN Rule_Id=15 THEN '2024-01-01 16:12:36.4668509'
+		 WHEN Rule_Id=16 THEN '2024-01-01 16:12:50.8185376'
+	ELSE NULL
+	END = Valid_To
+
+INSERT INTO #Sick_Time_Accrual_Rule_H
+( Rule_Id,
+    Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
+)
+SELECT     Rule_Id,
+Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
 FROM CapsPay.Sick_Time_Accrual_Rule
 WHERE Rule_Id=@ruleid AND Is_Deleted=0
+AND NOT EXISTS(SELECT 1 FROM #Sick_Time_Accrual_Rule_H)
 
+INSERT INTO #Sick_Time_Accrual_Rule_C
+(
+    Rule_Id,Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
+)
+SELECT     Rule_Id,
+Rule_Name,
+    State,
+    City,
+    Effective_Date,
+    Employee_Min_Work_Hours,
+    Employee_Min_Work_Days,
+    Employee_Min_Weekly_Work_Hours,
+    Min_Employees_Count,
+    Max_Employee_Count,
+    Accrual_Min_Hours,
+    Accrual_Rate,
+    Max_Accrual_Per_Year,
+    Is_Balance_Carry_Over,
+    Is_Payout,
+    Is_Carry_On_Rehire,
+    Wait_Period_Days,
+    Rule_Order,
+    Is_Active,
+    Is_Deleted,
+    is_show_on_check_stub,
+    Balance_Carry_Over_Cap,
+    Available_Balance_Cap,
+    Updated_On,
+    Updated_By,
+    Update_Count,
+    Rehired_Days,
+    Is_Show_Last_Pay_Period_Balance,
+    Is_Display_YTD_Sick_Time_Used
+FROM CapsPay.Sick_Time_Accrual_Rule
+WHERE Rule_Id=@ruleid AND Is_Deleted=0
 
 DROP TABLE IF EXISTS #test_sick_data;
 SELECT DISTINCT
@@ -30,6 +288,7 @@ FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
 AND cl.Is_Deleted=0 AND sp.is_deleted=0 AND cl.Client_Sick_Time_Pool_Id IS NOT NULL
 WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%' 
+AND sp.rule_id!=47
 AND( @clientsicktimepoolid IS NULL OR sp.Client_Sick_Time_Pool_Id=@clientsicktimepoolid)
 AND sp.rule_id=@ruleid AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
 
@@ -130,16 +389,14 @@ SELECT
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
 INTO #tempsickhourdetails_H
 FROM #test_sick_data t
+JOIN CapsPay.Cl_Client cl ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id AND cl.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
            AND ig.Is_Deleted = 0
-		   JOIN CapsPay.Cl_Client cl
-		   ON cl.Client_Id = ig.Client_Id
-		   AND cl.Is_Deleted=0
-		   AND t.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id
+		   AND ig.Client_Id=cl.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -272,16 +529,14 @@ SELECT
        CONVERT(BIT, 0) AS isDeleted,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
 FROM #test_sick_data t
+JOIN CapsPay.Cl_Client cl ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id AND cl.Is_Deleted=0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
            AND ps.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ig.Is_Deleted = 0 
-		      JOIN CapsPay.Cl_Client cl
-		   ON cl.Client_Id = ig.Client_Id
-		   AND cl.Is_Deleted=0
-		   AND t.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id
+           AND ig.Is_Deleted = 0
+		   AND ig.Client_Id=cl.Client_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -307,6 +562,15 @@ WHERE   ig.Is_Sent_To_Accounting = 1
       )
       AND ISNULL(sr.City, '') = ''
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On<@holdReleaseOn)
+
+CREATE NONCLUSTERED INDEX IX_tempsickhourdetails_H_Rehire ON #tempsickhourdetails_H(Rehire)
+INCLUDE ([Eor_Employee_Id],[Client_Sick_Time_Pool_Id],[Rule_Id],[rehireDate])
+
+
+CREATE NONCLUSTERED INDEX  IX_tempsickhourdetails_H_IsDeleted ON #tempsickhourdetails_H
+([isDeleted])
+INCLUDE ([Eor_Employee_Id],[Client_Sick_Time_Pool_Id],[Rule_Id],[Work_Start_Date],[Work_End_Date],[totalWorkedHours],[totalAccruedHours],[totalSickTakenHours],[totalPrevWorkedHours],[totalPrevAccruedHours],[totalPrevSickTakenHours],[workedhours],[isCurrentYear])
+
 
 UPDATE t
 SET t.rehireDate = Work_Start_Date,
