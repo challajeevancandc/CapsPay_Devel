@@ -140,7 +140,7 @@ SELECT Rule_Id,
     Is_Show_Last_Pay_Period_Balance,
     Is_Display_YTD_Sick_Time_Used
 FROM HIST.Sick_Time_Accrual_Rule
-WHERE Rule_Id=@ruleid 
+WHERE (@ruleid IS NULL OR Rule_Id=@ruleid )
 AND CASE WHEN Rule_Id=1 THEN '2024-01-01 16:14:13.2233771'
 		 WHEN Rule_Id=2 THEN '2024-01-01 16:13:21.3602989'
 		 WHEN Rule_Id=3 THEN '2024-01-01 16:13:40.7509191'
@@ -214,7 +214,7 @@ Rule_Name,
     Is_Show_Last_Pay_Period_Balance,
     Is_Display_YTD_Sick_Time_Used
 FROM CapsPay.Sick_Time_Accrual_Rule
-WHERE Rule_Id=@ruleid AND Is_Deleted=0
+WHERE (@ruleid IS NULL OR Rule_Id=@ruleid) AND Is_Deleted=0
 AND NOT EXISTS(SELECT 1 FROM #Sick_Time_Accrual_Rule_H)
 
 INSERT INTO #Sick_Time_Accrual_Rule_C
@@ -278,7 +278,7 @@ Rule_Name,
     Is_Show_Last_Pay_Period_Balance,
     Is_Display_YTD_Sick_Time_Used
 FROM CapsPay.Sick_Time_Accrual_Rule
-WHERE Rule_Id=@ruleid AND Is_Deleted=0
+WHERE (@ruleid IS NULL OR Rule_Id=@ruleid) AND Is_Deleted=0
 
 DROP TABLE IF EXISTS #test_sick_data;
 SELECT DISTINCT
@@ -290,7 +290,7 @@ AND cl.Is_Deleted=0 AND sp.is_deleted=0 AND cl.Client_Sick_Time_Pool_Id IS NOT N
 WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%' 
 AND sp.rule_id!=47
 AND( @clientsicktimepoolid IS NULL OR sp.Client_Sick_Time_Pool_Id=@clientsicktimepoolid)
-AND sp.rule_id=@ruleid AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
+AND (@ruleid IS NULL OR sp.rule_id=@ruleid) AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails_H;
