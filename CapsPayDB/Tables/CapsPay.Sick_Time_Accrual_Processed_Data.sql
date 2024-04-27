@@ -47,7 +47,7 @@ CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_Data_is_deleted_Last_R
 GO
 CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_Data_Is_Eligible] ON [CapsPay].[Sick_Time_Accrual_Processed_Data] ([Is_Eligible]) INCLUDE ([Client_Id], [Employee_Accrual_Id], [Eor_Employee_Id], [rule_id]) WITH (FILLFACTOR=70) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_Data_rule_id] ON [CapsPay].[Sick_Time_Accrual_Processed_Data] ([rule_id]) INCLUDE ([Client_Id], [Employee_Accrual_Id], [Eor_Employee_Id], [is_deleted], [Last_Run_Date], [prev_year_sick_time_available], [Total_Sick_Time_Availble], [Total_Sick_Time_Taken], [Total_Worked_Hours]) WITH (FILLFACTOR=70) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_Data_rule_id] ON [CapsPay].[Sick_Time_Accrual_Processed_Data] ([rule_id]) INCLUDE ([Client_Id], [Employee_Accrual_Id], [Eor_Employee_Id], [is_deleted], [Last_Run_Date], [prev_year_sick_time_available], [Total_Sick_Time_Availble], [Total_Sick_Time_Taken], [Total_Worked_Hours], [Work_State], [City]) WITH (FILLFACTOR=70) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Processed_Data_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
