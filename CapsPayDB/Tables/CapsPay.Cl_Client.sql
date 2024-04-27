@@ -121,7 +121,7 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Is_Deleted] ON [CapsPay].[Cl_C
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Allow_Client_Use] ON [CapsPay].[Cl_Client] ([Is_Allow_Client_Use]) INCLUDE ([Client_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Client_Parent_Id], [Eor_Id], [Report_Group_Id], [Time_Card_Sow]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Client_Parent_Id], [Eor_Id], [Report_Group_Id], [Time_Card_Sow],[Client_Sick_Time_Pool_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_CC_ProdCo] ON [CapsPay].[Cl_Client] ([Is_Deleted], [CC_ProdCo]) ON [PRIMARY]
 GO
@@ -138,6 +138,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Client] ([Eor_Id],[Is_Active],[Is_Deleted]) INCLUDE ([ACH_Debit_Consolidate_To_One_Transaction],[ACH_Debit_Special_Requirements],[Am_Customer_Num],[Client_Name],[Client_Type_Id],[Disk_Format_Id],[Ignore_Premium_Ot],[Is_Allow_Special_Character_TK_Values],[Is_Enabled_For_Automation],[Is_Sick_Time_Accrual],[Is_Studio_Plus_Folder_Created],[Project_Category_Id],[Report_Group_Id],[Tracking_Key_Set_Id],[User_Id_Prefix]) WITH ( PAD_INDEX = OFF ,FILLFACTOR = 70   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = ON , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Eor_Id], [Is_Deleted]) INCLUDE ([Am_Customer_Num], [Check_Stub_Detail], [Client_Billing_Pool_Id], [Client_Coordinator_Email], [Is_Use_Nondiscretionary_Paycodes], [User_Id_Prefix],[Wc_Group_Id], [Wcomp_Type_Code], [Start_Of_Work_Period], [Time_Card_Sow], [Tracking_Key_Set_Id], [Update_Count], [Updated_By], [Updated_On], [Max_Invoice_Amt],[Producers_Week_Sow], [Product_Line_Id], [Project_Special_Rule_Id], [Report_Group_Id], [Start_Of_Producers_Week], [Is_Send_Check_To_Client], [Is_Sick_Time_Accrual], [Is_Unlock_Comm_Occ_Pay_Rates],[Is_Use_Costcode_Mapping], [Is_Wage_Base_Per_Client], [Is_Waive_Mp], [Is_Force_No_Fringe_Calc], [Is_Force_Sui_On_Res], [Is_Force_Wc_On_Res], [Is_Hide_Gross_From_Project_User], [Is_No_Bill_Futa_Cr],[Is_No_Billing_Cutoffs], [Is_Active], [Is_Allow_Client_Use], [Is_Allow_Employee_Punches], [Is_Auto_Timecard_Refresh], [Is_Calc_Taxes], [Is_Egnyte], [External_Client_Id], [External_Client_Id_Len], [Fein_Number],[Has_Outstanding_Balance], [Home_Venue], [Ignore_Premium_Ot], [Cost_Group_Id], [Created_On], [Credit_Limit], [Credit_Terms], [Department_Id], [Disk_Format_Id], [Client_Name], [Client_Parent_Id],[Client_Prod_Id], [Client_R10_Id], [Client_Type_Id])   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 70   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = ON , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON ) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Deleted_Client_Sick_Time_Pool_Id ON [CapsPay].[Cl_Client] ([Is_Deleted],[Client_Sick_Time_Pool_Id])INCLUDE ([Am_Customer_Num]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool] FOREIGN KEY ([Client_Billing_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Pool] ([Client_Billing_Pool_Id])
 GO
