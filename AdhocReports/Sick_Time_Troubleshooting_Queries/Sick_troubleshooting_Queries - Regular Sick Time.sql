@@ -332,7 +332,19 @@ WHERE sp.rule_id NOT IN(32,33,34, 47)
       (
           @eoremployeeid IS NULL
           OR sp.Eor_Employee_Id = @eoremployeeid
-      );
+      )
+	  AND NOT EXISTS(SELECT 1
+	  FROM CapsPay.Client_Sick_Time_Accrual_Rule csr
+	  WHERE csr.Sick_Time_Rule_Id=sr.Rule_Id
+	  AND csr.Client_Id=sp.Client_Id
+	  AND csr.Is_Deleted=0 AND csr.Is_Active=1)
+	  AND NOT EXISTS(SELECT 1
+	  FROM CapsPay.Client_Employee_Sick_Time_Accrual cser
+	  WHERE cser.Sick_Time_Rule_Id=sr.Rule_Id
+	  AND cser.Eor_Employee_Id=sp.Eor_Employee_Id
+	  AND cser.Client_Id=sp.Client_Id
+	  AND cser.Is_Deleted=0
+	  AND cser.Is_Apply_Sick_Time=1);
 
 DROP TABLE IF EXISTS #test_sick_data_ps;
 SELECT DISTINCT
@@ -1835,6 +1847,79 @@ WHERE (
               )
           )
       );
+	  /*
+SELECT sr.Rule_Id,sr.Rule_Name,COUNT(*) AS c
+FROM #tempsickhours_C t
+    JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
+        ON sp.Client_Id = t.Client_Id
+           AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+           AND sp.rule_id = t.Rule_Id
+           AND sp.is_deleted = 0
+    JOIN #test_sick_data ts
+        ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
+    JOIN #Sick_Time_Accrual_Rule_C sr
+        ON sr.Rule_Id = sp.rule_id
+           AND sr.Is_Deleted = 0
+           AND sr.Is_Active = 1
+    JOIN #maxpaidyear_C mp
+        ON mp.Client_Id = t.Client_Id
+           AND mp.Eor_Employee_Id = t.Eor_Employee_Id
+           AND mp.Rule_Id = t.Rule_Id
+           AND mp.paidYear = t.paidYear
+    JOIN CapsPay.Cl_Client cl
+        ON cl.Client_Id = t.Client_Id
+           AND cl.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee ee
+        ON ee.Eor_Employee_Id = t.Eor_Employee_Id
+           AND ee.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master em
+        ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+           AND em.Is_Deleted = 0
+WHERE (
+          (
+              sp.Total_Worked_Hours != t.totalWorkedHours
+              AND
+              (
+                  (sp.Total_Worked_Hours - t.totalWorkedHours) > 0.1
+                  OR (t.totalWorkedHours - sp.Total_Worked_Hours) > 0.1
+              )
+          )
+          OR
+          (
+              sp.Total_Sick_Time_Availble != t.totalAccruedHours
+              AND
+              (
+                  (sp.Total_Sick_Time_Availble - t.totalAccruedHours) > 0.1
+                  OR (t.totalAccruedHours - sp.Total_Sick_Time_Availble) > 0.1
+              )
+          )
+          OR
+          (
+              sp.Total_Sick_Time_Taken != t.totalSickTakenHours
+              AND
+              (
+                  (sp.Total_Sick_Time_Taken - t.totalSickTakenHours) > 0.1
+                  OR (t.totalSickTakenHours - sp.Total_Sick_Time_Taken) > 0.1
+              )
+          )
+          OR
+          (
+              t.PYC != sp.prev_year_sick_time_available
+              AND
+              (
+                  (sp.prev_year_sick_time_available - t.PYC) > 0.1
+                  OR (t.PYC - sp.prev_year_sick_time_available) > 0.1
+              )
+              AND
+              (
+                  sr.Is_Carry_On_Rehire = 0
+                  OR sr.Rehired_Days < DATEDIFF(DAY, t.lastWorkedDate, @enddate)
+              )
+          )
+      )
+	  GROUP BY sr.Rule_Id,sr.Rule_Name
+	  ORDER BY c DESC
+	  */
 
 --SELECT *
 --FROM #tempsickhours_H
