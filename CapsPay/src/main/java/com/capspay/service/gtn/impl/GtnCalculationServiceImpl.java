@@ -417,7 +417,7 @@ import com.capspay.dao.common.CommonDao;
 					if("CA".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getW4Source())) {
 					commonDao.saveAPILog(methodName," if CA state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");		
 	                      gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
-				    	 }else if(!("CA".equalsIgnoreCase(gtnStateW4Dto.getState()))){
+				    	 }else if(!("CA".equalsIgnoreCase(gtnStateW4Dto.getState()))&&!("NY".equalsIgnoreCase(gtnStateW4Dto.getState()))){
 				    commonDao.saveAPILog(methodName," else if CA state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");		 
 				    	  gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
 				    	    }
