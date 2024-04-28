@@ -1,22 +1,5 @@
 package com.capspay.quartz.schedule;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
-
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
@@ -30,6 +13,7 @@ import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
 import com.capspay.utils.BatchStatus;
@@ -37,6 +21,20 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.fileupload.disk.DiskFileItem;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.commons.CommonsMultipartFile;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Component("reviewFilesUploadService")
 public class ReviewFilesUploadService {
@@ -75,6 +73,8 @@ public class ReviewFilesUploadService {
 	Integer uploadCount = 0;
 	
 	Integer failCount = 0;
+	 @Autowired
+	private BatchService batchService;
 
 	void sendErrorEmail(String subject, String message) {
 		final String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -167,6 +167,25 @@ public class ReviewFilesUploadService {
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
 				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
+				try {
+					List<String> fileList = batchFileUploadDto.getFileList();
+					for (String file : fileList) {
+						commonDao.saveAPILog(methodName, step, "File uploaded to Studio+ for Batch " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
+						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
+						final String fileName = resultFile.getName();
+						DiskFileItem fileItem = new DiskFileItem("file", "text/plain", true, fileName, 100000000, resultFile.getParentFile());
+						fileItem.getOutputStream();
+						fileItem.write(resultFile);
+						batchFileUploadDto.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
+						batchFileUploadDto.setFileName(fileName);
+						batchFileUploadDto.setCreatedBy(updateUser);
+						batchService.uploadFilesToFMSTemplate(batchFileUploadDto);
+					}
+				} catch (final Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to Studio+ for Batch " + batchFileUploadDto.getBatchId() + "Reason -" + e.getMessage(), updateUser + "");
+				}
+
 			}			
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;

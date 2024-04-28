@@ -107,7 +107,6 @@
         <property name="jobDataMap">
             <map>
                 <entry key="reviewFilesUploadService" value-ref="reviewFilesUploadService" />
-                <entry key="automationFMSFilesUploadService" value-ref="automationFMSFilesUploadService" />
             </map>
         </property>
         <property name="durability" value="true" />
