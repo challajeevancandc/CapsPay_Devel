@@ -136,6 +136,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 				me.parentViewController.lookupReference('txtEmployeeType').setValue(selectedRecord.get('employeeType'));
 				me.parentViewController.lookupReference('eorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+				me.parentViewController.fetchEmployeeDetails(selectedRecord.get('eorEmployeeId'));
 				//me.parentViewController.lookupReference('btnAddToEmployeeList').setDisabled(false);
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
