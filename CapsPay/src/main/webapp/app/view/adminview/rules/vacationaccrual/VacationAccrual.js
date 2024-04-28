@@ -444,7 +444,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     hideTrigger : true,
                                     referene : 'band4AccrualRate',
                                     allowNegative: false,
-                                    decimalPrecision : 6
+                                    decimalPrecision : 6,
+                                    allowDecimals : false,
+                                    allowExponential: false,
+                                    value : 0,
+                                    minValue : 0
                                 }]
                         },
                         {
@@ -575,7 +579,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     reference : 'txtDateOfJoining',
                     format : Helper.getDefaultDateFormat(),
                     maxValue : new Date(),
-                    style : 'padding-top : 10px;'
+                    style : 'padding-top : 10px;',
                 },{
                     columnWidth : 0.5,
                     xtype : 'container',

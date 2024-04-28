@@ -8,10 +8,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	initViewModel : function(viewModel) {
 		const me = this;
 		const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		// var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.currentForm)[0];
-		// if (deleteBtn) {
-		// 	deleteBtn.setDisabled(false);
-		// }
 		me.lookupReference('baseHourPerYear').setValue(2080);
 		me.fetchVacationAccrual(clientCmb.getValue());
 		me.lookupReference('btnAddToEmployee').setDisabled(true);
@@ -219,9 +215,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 	onFindEorEmployeeBtnClick : function() {
 		var me = this;
 		var eorId = Helper.getEorId();
-		// me.lookupReference('txtEorEmployeeId').setValue();
-		// me.lookupReference('txtLastName').setValue();
-		// me.lookupReference('txtFirstName').setValue();
 		var ssnField = me.lookupReference('txtSSN');
 		var ssn = ssnField.getValue();
 		ssn = ssn.replace(/-/g, "");
@@ -261,6 +254,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						eorEmployeeSearchWindow.destroy();
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+						me.lookupReference('txtLastName').setValue('');
+						me.lookupReference('txtFirstName').setValue('');
+						me.lookupReference('txtEmployeeType').setValue('');
+						me.lookupReference('eorEmployeeId').setValue('');
+						me.lookupReference('txtDateOfJoining').setValue('');
 					} else if (eorEmployeeSearchStore.getCount() == 1) {
 						if (selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
@@ -279,11 +277,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						if (selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
-						}
-						if(eorEmployeeSearchStore.getCount()>1) {
-							me.fetchEmployeeDetails(parseInt(me.lookupReference('eorEmployeeId').getValue()));
-							me.lookupReference('btnAddToEmployee').setDisabled(false);
-							me.lookupReference('btnClear').setDisabled(false);
 						}
 					}
 				}
@@ -326,7 +319,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						const record = Ext.decode(response.responseText);
 						if (record != undefined) {
 							me.fetchEmployeeDetails(record.eorEmployeeId);
-							//Ext.MessageBox.hide();
 						}
 					}
 				} catch (ex) {
@@ -361,14 +353,16 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 						const record = Ext.decode(response.responseText);
 						if (record != undefined) {
 						   me.lookupReference('txtDateOfJoining').setValue(me.convert(record.clientDateOfJoining));
+							me.lookupReference('txtDateOfJoining').setReadOnly(true);
 							me.lookupReference('btnAddToEmployee').setDisabled(true);
-							//me.lookupReference('btnClear').setDisabled(true);
+							me.lookupReference('btnClear').setDisabled(false);
 							Ext.MessageBox.hide();
 						}
 					}else {
 						me.lookupReference('btnAddToEmployee').setDisabled(false);
 						me.lookupReference('btnClear').setDisabled(false);
 						me.lookupReference('txtDateOfJoining').setValue('');
+						me.lookupReference('txtDateOfJoining').setReadOnly(false);
 						Ext.MessageBox.hide();
 					}
 
@@ -394,6 +388,5 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 		me.lookupReference('txtLastName').setValue('');
 		me.lookupReference('txtFirstName').setValue('');
 		me.lookupReference('txtEmployeeType').setValue('');
-		//me.lookupReference('btnAddToEmployee').setDisabled(true);
 	}
 });
