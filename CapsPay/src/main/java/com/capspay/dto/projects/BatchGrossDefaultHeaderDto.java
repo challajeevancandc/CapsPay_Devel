@@ -31,4 +31,5 @@ public class BatchGrossDefaultHeaderDto {
     private String payType;
     private Long timeCardHeaderId;
     private String userId;
+    private Date updatedOn;
 }

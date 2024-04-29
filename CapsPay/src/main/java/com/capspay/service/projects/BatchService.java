@@ -59,7 +59,7 @@ public interface BatchService {
 	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception;
 
 	List<BatchGrossDefaultsDto>  saveOrUpdateBatchDefaultDetail (List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
-	void deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
+	List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
 
 	JSONObject uploadFilesToFMSTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
 

@@ -2,6 +2,7 @@ package com.capspay.service.projects.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.text.DateFormat;
@@ -842,8 +843,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
 				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
 				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
-				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getGrossAmount());
-				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getGrossUnits());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getUnits());
 				batchGrossDefaults.setIsDeleted(0);
 				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
             if (isbatchHasDefaults == 1) {
@@ -858,11 +859,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public void deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+	public List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
-		for(int i=0;i<batchGrossDefaultsDto.size();i++){
-			batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getWorkStartDate().toString(), batchGrossDefaultsDto.get(i).getWorkEndDate().toString());
-		}
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
+				batchDao.deleteBatchGrossDefaults(formatter.format(batchGrossDefaultsDto.get(i).getWorkStartDate()),formatter.format(batchGrossDefaultsDto.get(i).getWorkEndDate()), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()));//recordsToBeDeleted.get(i).get(0).toString(), recordsToBeDeleted.get(i).get(1).toString());
+				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
+					break;
+				}
+			}
+		return batchGrossDefaultsDto;
 	}
 
 	@Override

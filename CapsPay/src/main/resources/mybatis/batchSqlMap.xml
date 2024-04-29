@@ -517,9 +517,21 @@
 	</select>
 
 	<update id="deleteBatchDefaults" parameterType="java.util.Map">
+		if isnull(#{isDeleteAll},0)=1
+
+		begin
+		update capspay.pa_batch_gross_defaults
+		set is_deleted = 1
+		where batch_Id = #{batchId}
+		end
+
+		else
+
+		begin
 		update capspay.pa_batch_gross_defaults
 		set is_deleted = 1
 		where Work_Start_Date = #{workStartDate}
-		and Work_End_Date = #{workEndDate}
-</update>
+		  and Work_End_Date = #{workEndDate}
+		end
+	</update>
 </mapper>

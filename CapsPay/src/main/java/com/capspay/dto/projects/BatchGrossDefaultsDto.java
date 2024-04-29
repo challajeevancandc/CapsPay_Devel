@@ -15,20 +15,21 @@ public class BatchGrossDefaultsDto {
     private Long batchId;
     private Date workStartDate;
     private Date workEndDate;
-    private Integer projectLocationId;
-    private Integer paymentTypeId;
-    private BigDecimal grossUnits;
-    private BigDecimal grossAmount;
-    private Integer isDeleted;
-    private Date validFrom;
-    private Date validTo;
-    private Integer updatedBy;
     private Date batchWorkStartDate;
     private Date batchWorkEndDate;
     private Integer isExludeWeekend;
     private Integer isCombinedToOneLine;
+    private Integer projectLocationId;
+    private Integer paymentTypeId;
+    private Integer payType;
+    private String payDescription;
+    private BigDecimal Units;
+    private BigDecimal Amount;
+    private Integer isDeleted;
+    private Date validFrom;
+    private Date validTo;
+    private Integer updatedBy;
     private Date updatedOn;
-    private Integer paymentType;
-    private String payTypeDescription;
+    private Integer isDeleteAll;
 
 }
