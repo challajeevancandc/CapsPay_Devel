@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         align : 'stretch',
         pack : 'start'
     },
+    autoShow : true,
     width: 1167,
     height: 500,
     layout: 'border',
@@ -73,11 +74,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             items: [{
                 xtype : 'displayfield',
                 fieldLabel : 'Last updated By',
-                labelWidth : 120
+                labelWidth : 100
             }, {
                 xtype : 'displayfield',
                 name : 'lastUpdatedBy',
                 reference: 'lastUpdatedBy'
+
             }, {
                 xtype : 'displayfield',
                 labelSeparator : '',
@@ -126,7 +128,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 color: 'blue',
                 reference: 'Duplicate',
                 handler: 'onDuplicate'
-
             }, {
                 text: 'Add Pay Type',
                 xtype: 'button',

@@ -850,11 +850,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
             if (isbatchHasDefaults == 1) {
                 batchGrossDefaults.setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
+				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());
+
             } else {
                 batchGrossDefaults.setUpdatedOn(null);
+				batchGrossDefaultsDto.get(i).setUpdatedUserName(null);
             }
             batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
 		}
+
 		return batchGrossDefaultsDto;
 	}
 

@@ -23,12 +23,13 @@ public class BatchGrossDefaultsDto {
     private Integer paymentTypeId;
     private Integer payType;
     private String payDescription;
-    private BigDecimal Units;
-    private BigDecimal Amount;
+    private BigDecimal units;
+    private BigDecimal amount;
     private Integer isDeleted;
     private Date validFrom;
     private Date validTo;
     private Integer updatedBy;
+    private String updatedUserName;
     private Date updatedOn;
     private Integer isDeleteAll;
 
