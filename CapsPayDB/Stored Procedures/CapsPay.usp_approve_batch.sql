@@ -464,6 +464,53 @@ AS
                              CONCAT(',', mstr.ssn)
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
       WHERE  sick.ssn IS NOT NULL;
+	  
+	  INSERT INTO @V_Error_Msg
+      
+	  SELECT
+        DISTINCT 
+		 concat('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacction accural policy') AS Error_msg,
+		1
+FROM
+        CapsPay.Tc_Timecard_Header tch
+    JOIN
+        CapsPay.Pa_Batch           pb
+            ON pb.Batch_Id          = tch.Batch_Id
+               AND  pb.Is_Deleted   = 0
+    JOIN
+        CapsPay.Cl_Project         proj
+            ON proj.Project_Id      = pb.Project_Id
+               AND  proj.Is_Deleted = 0
+   JOIN CapsPay.Eo_Eor_Employee emp
+   ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+   AND emp.Is_Deleted=0
+   JOIN CapsPay.Eo_Eor_Employee_Master empm
+   ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+   AND empm.Is_Deleted=0
+WHERE pb.Batch_Id=@P_Batch_Id
+AND 
+        NOT EXISTS
+    (
+        SELECT
+            1
+        FROM
+            CapsPay.Vacation_Accrual_Employee vacemp
+        WHERE
+            vacemp.Eor_Employee_Id = tch.Eor_Employee_Id
+            AND vacemp.Client_Id   = proj.Client_Id
+            AND vacemp.Is_Deleted  = 0
+    )
+        AND EXISTS
+    (
+        SELECT
+            1
+        FROM
+            CapsPay.Vacation_Accrual vacacc
+        WHERE
+            proj.Client_Id        = vacacc.Client_Id
+            AND vacacc.Is_Deleted = 0
+            AND vacacc.Is_Active  = 1
+    );
 
 	  INSERT INTO @V_Error_Msg
       SELECT DISTINCT

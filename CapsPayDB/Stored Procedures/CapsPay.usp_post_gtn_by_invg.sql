@@ -793,6 +793,65 @@ AS
                                                        ELSE
                                                          @@ROWCOUNT
                                                      END;
+                      INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+					SELECT DISTINCT NULL AS Invoice_id,
+                           NULL AS Invoice_sheet_id,
+                           'GTN' AS Message_type,
+                           CONCAT('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacction accural policy') AS [Message],
+                           0 AS Deleted,
+                           GETDATE() AS Created_on,
+                           @P_User_Id AS Created_by,
+                           @P_Invoice_Group_Id,
+                           'W' AS Severity
+FROM
+        CapsPay.Ps_Pay_Sheet ps
+    JOIN
+        CapsPay.Pr_Invoice_Group           ing
+            ON ps.Invoice_Group_Id          = ing.Invoice_Group_Id
+               AND  ing.Is_Deleted   = 0
+    JOIN
+        CapsPay.Cl_Client         cl
+            ON cl.Client_Id      = ing.Client_Id
+               AND  cl.Is_Deleted = 0
+   JOIN CapsPay.Eo_Eor_Employee emp
+   ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+   AND emp.Is_Deleted=0
+   JOIN CapsPay.Eo_Eor_Employee_Master empm
+   ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+   AND empm.Is_Deleted=0
+WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id
+AND 
+        NOT EXISTS
+    (
+        SELECT
+            1
+        FROM
+            CapsPay.Vacation_Accrual_Employee vacemp
+        WHERE
+            vacemp.Eor_Employee_Id = ps.Eor_Employee_Id
+            AND vacemp.Client_Id   = cl.Client_Id
+            AND vacemp.Is_Deleted  = 0
+    )
+        AND EXISTS
+    (
+        SELECT
+            1
+        FROM
+            CapsPay.Vacation_Accrual vacacc
+        WHERE
+            cl.Client_Id        = vacacc.Client_Id
+            AND vacacc.Is_Deleted = 0
+            AND vacacc.Is_Active  = 1
+    );
 
                 -- Check for bad net amounts
                 INSERT INTO Capspay.Pr_Invoice_Messages
