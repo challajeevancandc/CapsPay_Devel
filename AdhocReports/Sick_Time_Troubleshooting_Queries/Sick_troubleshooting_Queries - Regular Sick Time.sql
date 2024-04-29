@@ -4,7 +4,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE = '01/01/2024';
-DECLARE @enddate DATE = '04/26/2024';
+DECLARE @enddate DATE = '04/29/2024';
 DECLARE @ruleid INT ;
 DECLARE @eoremployeeid INT;
 
@@ -228,15 +228,16 @@ SELECT Rule_Id,
        Rehired_Days,
        Is_Show_Last_Pay_Period_Balance,
        Is_Display_YTD_Sick_Time_Used
-FROM CapsPay.Sick_Time_Accrual_Rule
+FROM CapsPay.Sick_Time_Accrual_Rule sr 
 WHERE (
           @ruleid IS NULL
-          OR Rule_Id = @ruleid
+          OR sr.Rule_Id = @ruleid
       )
-      AND Is_Deleted = 0
+      AND sr.Is_Deleted = 0
       AND NOT EXISTS
 (
-    SELECT 1 FROM #Sick_Time_Accrual_Rule_H
+    SELECT 1 FROM #Sick_Time_Accrual_Rule_H srh
+	WHERE sr.Rule_Id=srh.Rule_Id
 );
 
 INSERT INTO #Sick_Time_Accrual_Rule_C
@@ -1843,7 +1844,7 @@ WHERE (
               AND
               (
                   sr.Is_Carry_On_Rehire = 0
-                  OR sr.Rehired_Days < DATEDIFF(DAY, t.lastWorkedDate, @enddate)
+                  OR sr.Rehired_Days > DATEDIFF(DAY, t.lastWorkedDate, @enddate)
               )
           )
       );
