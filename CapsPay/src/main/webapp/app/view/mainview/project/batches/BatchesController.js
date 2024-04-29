@@ -1514,7 +1514,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onBatchesDefaultBtnClick: function (btn) {
 		var me = this;
 		var batchDefaultWindow = Ext.create('CapsPay.view.mainview.project.batches.BatchDefaults');
-		batchDefaultWindow.show();
 	}
 
 });
