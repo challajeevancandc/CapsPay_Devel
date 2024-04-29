@@ -516,6 +516,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 550
 						},
 						reference : 'cmbRule3PaymentDaily',
+						listeners : {
+							change : 'onPenalityPaymentSelect3'
+						},
 						name : 'rule3PaymentDaily'
 					}]
 				},
