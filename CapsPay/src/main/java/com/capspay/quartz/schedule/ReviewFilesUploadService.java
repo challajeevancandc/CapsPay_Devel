@@ -21,16 +21,12 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.fileupload.disk.DiskFileItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -167,7 +163,7 @@ public class ReviewFilesUploadService {
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
 				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
-				try {
+				/*try {
 					if (environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 						List<String> fileList = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
 						commonDao.saveAPILog(methodName, step, "Files for Batch " + batchFileUploadDto.getBatchId() + "|" + fileList.size() +"|"+fileList, updateUser + "");
@@ -188,7 +184,7 @@ public class ReviewFilesUploadService {
 				} catch (final Exception e) {
 					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to Studio+ for Batch " + batchFileUploadDto.getBatchId() + "Reason -" + e.getMessage(), updateUser + "");
-				}
+				}*/
 
 			}			
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
