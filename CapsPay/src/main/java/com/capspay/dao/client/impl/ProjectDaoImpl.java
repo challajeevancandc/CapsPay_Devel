@@ -179,7 +179,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		Project project= commonDao.getEntityById(Project.class, projectId);
 		project.setProjectOrgId(projectOrgId);
 		project.setUpdateDatetime(new Date());
-		project.setUpdateCount(project.getUpdateCount()+1);
+		//	project.setUpdateCount(project.getUpdateCount()+1);
 		entityManager.merge(project);
 	}
 	@Override
