@@ -6,8 +6,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @holdReleaseOn DATE='01/01/2024'
 DECLARE @enddate DATE='04/29/2024'
 DECLARE @ruleid INT
-DECLARE @eoremployeeid INT
-DECLARE @clientsicktimepoolid INT=7 
+DECLARE @eoremployeeid INT--=1861949
+DECLARE @clientsicktimepoolid INT=6
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 
@@ -1573,7 +1573,7 @@ WHERE (
 		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
           OR (t.PYC!=sp.prev_year_sick_time_available
 		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
-		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
+		  AND (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days>DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
 
       );
 
