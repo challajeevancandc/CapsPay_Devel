@@ -158,11 +158,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
                         selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
                         if (me.lookupReference('amt'.concat(j)).getValue()) {
-                            selectedData.Amount = modifiedRecords[i].get('payUnits'.concat(j))
-                            selectedData.Units = 0;
+                            selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
+                            selectedData.units = 0;
                         } else {
-                            selectedData.Amount = 0;
-                            selectedData.Units = modifiedRecords[i].get('payUnits'.concat(j))
+                            selectedData.amount = 0;
+                            selectedData.units = modifiedRecords[i].get('payUnits'.concat(j))
                         }
                         selectedData.updatedBy = Helper.getLoginUserId();
 
