@@ -169,18 +169,22 @@ public class ReviewFilesUploadService {
 				}
 				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
 				try {
-					List<String> fileList = batchFileUploadDto.getFileList();
-					for (String file : fileList) {
-						commonDao.saveAPILog(methodName, step, "File uploaded to Studio+ for Batch " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
-						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
-						final String fileName = resultFile.getName();
-						DiskFileItem fileItem = new DiskFileItem("file", "text/plain", true, fileName, 100000000, resultFile.getParentFile());
-						fileItem.getOutputStream();
-						fileItem.write(resultFile);
-						batchFileUploadDto.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
-						batchFileUploadDto.setFileName(fileName);
-						batchFileUploadDto.setCreatedBy(updateUser);
-						batchService.uploadFilesToFMSTemplate(batchFileUploadDto);
+					if (environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+						List<String> fileList = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
+						commonDao.saveAPILog(methodName, step, "Files for Batch " + batchFileUploadDto.getBatchId() + "|" + fileList.size() +"|"+fileList, updateUser + "");
+						for (String file : fileList) {
+							commonDao.saveAPILog(methodName, step, "File uploaded to Studio+ for Batch " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
+							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
+							final String fileName = resultFile.getName();
+							DiskFileItem fileItem = new DiskFileItem("file", "text/plain", true, fileName, 100000000, resultFile.getParentFile());
+							fileItem.getOutputStream();
+							fileItem.write(resultFile);
+							batchFileUploadDto.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
+							batchFileUploadDto.setFileName(fileName);
+							batchFileUploadDto.setCreatedBy(updateUser);
+							commonDao.saveAPILog(methodName, step, "Entered into uploadFilesToFMSTemplate" + batchFileUploadDto.getBatchId() + "|" + batchFileUploadDto.getFile() +" | "+batchFileUploadDto.getFileName()+" | "+batchFileUploadDto.getCreatedBy(), updateUser + "");
+							batchService.uploadFilesToFMSTemplate(batchFileUploadDto);
+						}
 					}
 				} catch (final Exception e) {
 					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
