@@ -4,10 +4,10 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='04/26/2024'
+DECLARE @enddate DATE='04/29/2024'
 DECLARE @ruleid INT
 DECLARE @eoremployeeid INT
-DECLARE @clientsicktimepoolid INT =7
+DECLARE @clientsicktimepoolid INT=7 
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 
@@ -34,13 +34,13 @@ CREATE TABLE dbo.#Sick_Time_Accrual_Rule_H
 [Is_Active] [BIT] NULL ,
 [Is_Deleted] [BIT] NULL ,
 [is_show_on_check_stub] [BIT] NOT NULL ,
-[Balance_Carry_Over_Cap] [int] NOT NULL ,
-[Available_Balance_Cap] [int] NOT NULL ,
-[Updated_On] [datetime] NOT NULL ,
-[Updated_By] [int] NULL ,
-[Update_Count] [int] NOT NULL ,
-[Rehired_Days] [int] NULL ,
-[Is_Show_Last_Pay_Period_Balance] [bit] NULL ,
+[Balance_Carry_Over_Cap] [INT] NOT NULL ,
+[Available_Balance_Cap] [INT] NOT NULL ,
+[Updated_On] [DATETIME] NOT NULL ,
+[Updated_By] [INT] NULL ,
+[Update_Count] [INT] NOT NULL ,
+[Rehired_Days] [INT] NULL ,
+[Is_Show_Last_Pay_Period_Balance] [BIT] NULL ,
 [Is_Display_YTD_Sick_Time_Used] [BIT] NULL 
 ) 
 
@@ -63,19 +63,19 @@ CREATE TABLE dbo.#Sick_Time_Accrual_Rule_C
 [Max_Accrual_Per_Year] [INT] NULL,
 [Is_Balance_Carry_Over] [BIT] NULL ,
 [Is_Payout] [BIT] NULL ,
-[Is_Carry_On_Rehire] [bit] NULL ,
-[Wait_Period_Days] [int] NULL ,
-[Rule_Order] [int] NULL ,
-[Is_Active] [bit] NULL ,
-[Is_Deleted] [bit] NULL ,
-[is_show_on_check_stub] [bit] NOT NULL ,
-[Balance_Carry_Over_Cap] [int] NOT NULL ,
-[Available_Balance_Cap] [int] NOT NULL ,
-[Updated_On] [datetime] NOT NULL ,
-[Updated_By] [int] NULL ,
-[Update_Count] [int] NOT NULL ,
-[Rehired_Days] [int] NULL ,
-[Is_Show_Last_Pay_Period_Balance] [bit] NULL ,
+[Is_Carry_On_Rehire] [BIT] NULL ,
+[Wait_Period_Days] [INT] NULL ,
+[Rule_Order] [INT] NULL ,
+[Is_Active] [BIT] NULL ,
+[Is_Deleted] [BIT] NULL ,
+[is_show_on_check_stub] [BIT] NOT NULL ,
+[Balance_Carry_Over_Cap] [INT] NOT NULL ,
+[Available_Balance_Cap] [INT] NOT NULL ,
+[Updated_On] [DATETIME] NOT NULL ,
+[Updated_By] [INT] NULL ,
+[Update_Count] [INT] NOT NULL ,
+[Rehired_Days] [INT] NULL ,
+[Is_Show_Last_Pay_Period_Balance] [BIT] NULL ,
 [Is_Display_YTD_Sick_Time_Used] [BIT] NULL 
 ) 
 
@@ -141,7 +141,8 @@ SELECT Rule_Id,
     Is_Display_YTD_Sick_Time_Used
 FROM HIST.Sick_Time_Accrual_Rule
 WHERE (@ruleid IS NULL OR Rule_Id=@ruleid )
-AND CASE WHEN Rule_Id=1 THEN '2024-01-01 16:14:13.2233771'
+AND
+CASE WHEN Rule_Id=1 THEN '2024-01-01 16:14:13.2233771'
 		 WHEN Rule_Id=2 THEN '2024-01-01 16:13:21.3602989'
 		 WHEN Rule_Id=3 THEN '2024-01-01 16:13:40.7509191'
 		 WHEN Rule_Id=5 THEN '2023-09-26 22:14:14.3259755'
@@ -213,9 +214,14 @@ Rule_Name,
     Rehired_Days,
     Is_Show_Last_Pay_Period_Balance,
     Is_Display_YTD_Sick_Time_Used
-FROM CapsPay.Sick_Time_Accrual_Rule
-WHERE (@ruleid IS NULL OR Rule_Id=@ruleid) AND Is_Deleted=0
-AND NOT EXISTS(SELECT 1 FROM #Sick_Time_Accrual_Rule_H)
+FROM CapsPay.Sick_Time_Accrual_Rule sr
+WHERE
+(@ruleid IS NULL OR sr.Rule_Id=@ruleid)
+AND
+Is_Deleted=0
+AND NOT EXISTS(SELECT 1 FROM #Sick_Time_Accrual_Rule_H srh
+WHERE srh.Rule_Id=sr.Rule_Id
+)
 
 INSERT INTO #Sick_Time_Accrual_Rule_C
 (
@@ -539,6 +545,7 @@ SELECT
        CONVERT(DATE, NULL) AS rehireDate,
        CONVERT(BIT, 0) AS isDeleted,
        IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
+
 FROM #test_sick_data_ig t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
@@ -1482,8 +1489,10 @@ GROUP BY Client_Sick_Time_Pool_Id,
          Eor_Employee_Id,
          Rule_Id;
 
-SELECT cl.Client_Name,
-       cl.Am_Customer_Num,
+SELECT 
+DISTINCT
+--cl.Client_Name,
+--       cl.Am_Customer_Num,
 	   sr.Rule_Name,
 	   em.First_Name,
        em.Last_Name,
@@ -1497,12 +1506,12 @@ SELECT cl.Client_Name,
        sp.Eor_Employee_Id,
        sp.rule_id,
        t.totalWorkedHours,
-       sp.Total_Worked_Hours,
        t.totalAccruedHours,
-       sp.Total_Sick_Time_Availble,
        t.totalSickTakenHours,
-       sp.Total_Sick_Time_Taken,
        t.PYC,
+       sp.Total_Worked_Hours,
+       sp.Total_Sick_Time_Availble,
+       sp.Total_Sick_Time_Taken,
        sp.prev_year_sick_time_available,
        sr.Max_Accrual_Per_Year,
        sr.Balance_Carry_Over_Cap,
