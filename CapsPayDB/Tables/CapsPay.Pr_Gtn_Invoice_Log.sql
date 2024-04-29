@@ -13,3 +13,5 @@ ALTER TABLE [CapsPay].[Pr_Gtn_Invoice_Log] ADD CONSTRAINT [PK__Pr_Gtn_I__9C99DA2
 GO
 CREATE NONCLUSTERED INDEX ix_Pr_Gtn_Invoice_Log_Invoice_Group_Id ON CapsPay.Pr_Gtn_Invoice_Log ( Invoice_Group_Id ASC )   INCLUDE ( Process_Start_Time , Process_Type)  ON [PRIMARY] 
 GO
+CREATE NONCLUSTERED INDEX ix_Pr_Gtn_Invoice_Log_Process_Start_Time ON CapsPay.Pr_Gtn_Invoice_Log ([Process_Start_Time]) ON [PRIMARY] 
+GO
