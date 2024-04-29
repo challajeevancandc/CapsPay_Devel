@@ -179,7 +179,7 @@ public class ClientDaoImpl implements ClientDao {
 		client.setClientOrgId(clientOrgId);
 		client.setParentClientOrgId(parentClientOrgId);
 		client.setUpdateDatetime(new Date());
-		client.setUpdateCount(client.getUpdateCount() + 1);
+		//client.setUpdateCount(client.getUpdateCount() + 1);
 		entityManager.merge(client);
 	}
 
