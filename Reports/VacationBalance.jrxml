@@ -24,7 +24,7 @@
 			<staticText>
 				<reportElement uuid="c97d6312-5640-4be8-8537-746fe9c61392" x="0" y="0" width="156" height="9"/>
 				<textElement textAlignment="Center">
-					<font fontName="Times New Roman" size="7" isBold="true" isUnderline="true"/>
+					<font fontName="Arial" size="7" isBold="true" isUnderline="true"/>
 				</textElement>
 				<text><![CDATA[Vacation Balance]]></text>
 			</staticText>
@@ -33,44 +33,44 @@
 	<detail>
 		<band height="9">
 			<staticText>
-				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="0" y="0" width="32" height="9"/>
+				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="0" y="0" width="40" height="9"/>
 				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Accrued : ]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="32" y="0" width="20" height="9"/>
+				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="40" y="0" width="20" height="9"/>
 				<textElement>
-					<font size="7"/>
+					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{vacationAccrued}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="bddc2220-9249-46a1-8c26-ef464a8f673a" x="52" y="0" width="32" height="9"/>
+				<reportElement uuid="bddc2220-9249-46a1-8c26-ef464a8f673a" x="61" y="0" width="32" height="9"/>
 				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Taken : ]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="84340a60-f856-487b-989c-e811f6d0ece8" x="84" y="0" width="20" height="9"/>
+				<reportElement uuid="84340a60-f856-487b-989c-e811f6d0ece8" x="93" y="0" width="20" height="9"/>
 				<textElement>
-					<font size="7"/>
+					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{vacationTaken}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="ad15ee8b-365e-47a0-8629-64d2455dc4c3" x="136" y="0" width="20" height="9"/>
+				<reportElement uuid="ad15ee8b-365e-47a0-8629-64d2455dc4c3" x="154" y="0" width="20" height="9"/>
 				<textElement>
-					<font size="7"/>
+					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{TotalVacctionAvailable}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="6bb6fb95-6619-4ec9-9900-d4ef1bf2d456" x="104" y="0" width="32" height="9"/>
+				<reportElement uuid="6bb6fb95-6619-4ec9-9900-d4ef1bf2d456" x="113" y="0" width="40" height="9"/>
 				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Available : ]]></text>
 			</staticText>
