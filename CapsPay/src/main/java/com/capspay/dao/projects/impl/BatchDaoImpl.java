@@ -11,6 +11,7 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
@@ -555,6 +556,11 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchId", batchId);
 		params.put("isDeleteAll", isDeleteAll);
 		sessionTemplate.delete("batchSqlMap.deleteBatchDefaults", params);
+	}
+
+	@Override
+	public List<FileInput> getFileInputData(Long batchId) {
+		return sessionTemplate.selectList("batchSqlMap.getFileInputData", batchId);
 	}
 
 
