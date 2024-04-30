@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Vacation_balance" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="5fb5d609-0182-4a3f-87bd-dcf9fd12248c">
 	<property name="ireport.zoom" value="4.594972986357222"/>
-	<property name="ireport.x" value="45"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<queryString>
@@ -20,59 +20,30 @@
 		<band splitType="Stretch"/>
 	</background>
 	<columnHeader>
-		<band height="9">
-			<staticText>
-				<reportElement uuid="c97d6312-5640-4be8-8537-746fe9c61392" x="0" y="0" width="156" height="9"/>
-				<textElement textAlignment="Center">
-					<font fontName="Arial" size="7" isBold="true" isUnderline="true"/>
-				</textElement>
-				<text><![CDATA[Vacation Balance]]></text>
-			</staticText>
-		</band>
+		<band height="9"/>
 	</columnHeader>
 	<detail>
 		<band height="9">
 			<staticText>
-				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="0" y="0" width="40" height="9"/>
-				<textElement textAlignment="Right">
+				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="32" y="0" width="91" height="9"/>
+				<textElement textAlignment="Left">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Accrued : ]]></text>
+				<text><![CDATA[(Accrued/Taken/Available):]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="41" y="0" width="20" height="9"/>
+				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="122" y="0" width="255" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{vacationAccrued}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{vacationAccrued}+"/"+$F{vacationTaken}+"/"+$F{TotalVacctionAvailable}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="bddc2220-9249-46a1-8c26-ef464a8f673a" x="62" y="0" width="32" height="9"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7" isBold="true"/>
+				<reportElement uuid="c97d6312-5640-4be8-8537-746fe9c61392" x="0" y="0" width="32" height="9"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="7" isBold="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[Taken : ]]></text>
-			</staticText>
-			<textField>
-				<reportElement uuid="84340a60-f856-487b-989c-e811f6d0ece8" x="95" y="0" width="20" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{vacationTaken}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="ad15ee8b-365e-47a0-8629-64d2455dc4c3" x="157" y="0" width="20" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{TotalVacctionAvailable}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement uuid="6bb6fb95-6619-4ec9-9900-d4ef1bf2d456" x="116" y="0" width="40" height="9"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Available : ]]></text>
+				<text><![CDATA[Vacation]]></text>
 			</staticText>
 		</band>
 	</detail>
