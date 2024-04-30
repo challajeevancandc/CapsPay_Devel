@@ -168,6 +168,7 @@ public class ClientController extends ErrorHandlingController {
 			try {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("client_id", clientDto.getClientId());
+				input.put("userId", clientDto.getUpdateUser());
 				input.put("action", action);
 				payrollInputDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {

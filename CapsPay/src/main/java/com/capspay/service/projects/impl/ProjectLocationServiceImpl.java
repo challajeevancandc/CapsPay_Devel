@@ -2,8 +2,6 @@ package com.capspay.service.projects.impl;
 
 import java.util.*;
 
-import com.amazonaws.services.guardduty.model.AwsApiCallAction;
-import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,9 +46,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	Environment environment;
-
-	@Autowired
-	PayrollInputDao payrollInputDao;
 
 
 	@Override
@@ -166,7 +161,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
 		Integer duplicate = 0;
-		int save =0;
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 
@@ -255,24 +249,11 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setUpdateCount(0);
 				} else {
 					projectLocation.setUpdateCount(CommonUtil.nullCheck(projectLocationDto.getUpdateCount()) + 1);
-					save =1;
 				}
 				projectLocation.setUpdateDatetime(new Date());
 
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 
-				if (projectLocation.getProjectLocationId() != null && projectLocation.getProjectLocationId() > 0) {
-					try {
-						Map<String, Object> input = new HashMap<String, Object>();
-						input.put("Project_location_id", projectLocation.getProjectLocationId());
-						input.put("action", save==1? projectLocation.getDeleted()==1 ? "Delete":"Update":"Add");
-						input.put("userId", projectLocation.getUpdateUser());
-                        payrollInputDao.payrollModificationsNotifier(input);
-
-					} catch (Exception e) {
-
-					}
-				}
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
 				//location name Mapping
 				if(CommonUtil.nullCheck(projectLocationDto.getProjectId())!=0) {

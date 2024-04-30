@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
 import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletResponse;
@@ -223,16 +224,18 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 			if (response.equals("Success")) {
-				try {
-					Map<String,Object> input =new HashMap<String,Object>();
-					input.put("employee_id",newEorEmployeeId);
-					input.put("userId",updateUser);
-					input.put("action","Update");
-					input.put("batchId_emp", batchId);
-					payrollInputDao.payrollModificationsNotifier(input);
-				}catch(Exception patRollException) {
-					logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
-				}
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("employee_id", newEorEmployeeId);
+				input.put("userId", updateUser);
+				input.put("action", "Update");
+				input.put("batchId_emp", batchId);
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			return response;
 		} catch (Exception e){

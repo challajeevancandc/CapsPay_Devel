@@ -922,50 +922,50 @@
 	</select>
 	<select id="getBatchUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT pb.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pb.Batch_Id AS payrollId,pb.Batch_Status AS batchStatus, pb.Updated_by  as payrollUserId
-		FROM CapsPay.Pa_Batch pb
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 
 	<select id="getTimecardUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT pb.Project_Id AS projectId ,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,tch.Timecard_Header_Id AS payrollId,pb.Batch_Status AS batchStatus, tch.Tc_Automation_Tracking_Id as externalReferenceId, tch.Updated_By as payrollUserId
-		FROM CapsPay.Tc_Timecard_Header tch
-				 JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+				 JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		WHERE tch.Timecard_Header_Id=#{tcHeaderId} AND proj.source='capspayone'  AND proj.Tenant_ID IS NOT NULL
 	</select>
 
 	<select id="getProjectLocationUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT pl.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pl.Project_location_id AS payrollId, proj.Tenant_ID AS externalReferenceId
-		FROM CapsPay.Cl_Project_Location pl
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pl.Project_Id AND proj.Is_Deleted=0
+		FROM CapsPay.Cl_Project_Location pl WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pl.Project_Id AND proj.Is_Deleted=0
 		WHERE pl.Project_location_id=#{prLocationId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 
-	<select id="getProjectUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+	<!--<select id="getProjectUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT proj.Project_Id AS payrollId,proj.proj_name AS projectName, proj.Tenant_ID AS externalReferenceId
-		FROM CapsPay.Cl_Project proj
-		WHERE proj.Project_Id=#{project_id} AND proj.Tenant_ID IS NOT NULL
-	</select>
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+		WHERE proj.Project_Id=#{project_id}
+	</select>-->
 
-	<select id="getClientUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+	<!--<select id="getClientUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT cl.Client_Id AS payrollId,cl.Client_Name AS clientName, cl.Updated_By as payrollUserId
-		FROM CapsPay.Cl_Client cl
+		FROM CapsPay.Cl_Client cl WITH (NOLOCK)
 		WHERE cl.Client_Id=#{client_id}
-	</select>
+	</select>-->
 
 	<select id="getEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT proj.Tenant_ID AS tenantId
-		FROM CapsPay.Pa_Batch pb
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
 	</select>
 
 	<select id="getProjectEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT DISTINCT clemp.Eor_Employee_Id  AS payrollId, proj.Tenant_Id as tenantId
-		FROM CapsPay.Em_Project_Employee projemp
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = projemp.Project_Id AND proj.Is_Deleted=0
-				 JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
+		FROM CapsPay.Em_Project_Employee projemp WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = projemp.Project_Id AND proj.Is_Deleted=0
+				 JOIN CapsPay.Em_Employee clemp WITH (NOLOCK) ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
 		WHERE projemp.Is_Deleted=0 AND proj.Tenant_Id IS NOT NULL AND proj.Source='capspayone'
 		  AND clemp.Eor_Employee_Id IS NOT NULL
 		  AND projemp.Project_Employee_Id=#{batchId}
@@ -973,8 +973,8 @@
 
 	<select id="getClientEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
 		SELECT DISTINCT clemp.Eor_Employee_Id AS payrollId, proj.Tenant_Id as tenantId
-		FROM CapsPay.Em_Employee clemp
-				 JOIN CapsPay.Cl_Project proj ON proj.Client_Id = clemp.Client_Id AND proj.Is_Deleted=0
+		FROM CapsPay.Em_Employee clemp WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Client_Id = clemp.Client_Id AND proj.Is_Deleted=0
 		WHERE clemp.Is_Deleted=0 AND clemp.Employee_Id=#{batchId} AND proj.Source='capspayone'
 		  AND clemp.Eor_Employee_Id IS NOT NULL AND proj.Tenant_Id IS NOT NULL
 	</select>
