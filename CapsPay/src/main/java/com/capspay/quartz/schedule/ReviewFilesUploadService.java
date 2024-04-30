@@ -147,12 +147,14 @@ public class ReviewFilesUploadService {
 				}catch (final Exception e) {
 					long batchId=batchFileUploadDto.getBatchId();
 					batchLst=batchDao.getStudioFileInputIds(batchId);
-					commonDao.saveAPILog(methodName, step,"batch list for "+batchId + "size - "+batchLst.size()+"|"+batchLst.get(0), updateUser+"");
-					for(int fileInputId : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed to Studio+ for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
-						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
-								FileStatusEnum.Batch.getStatus(), updateUser);
-						failCount += 1;
+					if(batchLst!=null && batchLst.size()>0)	{
+						commonDao.saveAPILog(methodName, step, "batch list for " + batchId + "size - " + batchLst.size() + "|" + batchLst.get(0), updateUser + "");
+						for ( int fileInputId : batchLst ) {
+							commonDao.saveAPILog(methodName, step, "File uploaded failed to Studio+ for Batch " + batchId + "Reason -" + e.getMessage(), updateUser + "");
+							batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
+									FileStatusEnum.Batch.getStatus(), updateUser);
+							failCount += 1;
+						}
 					}
 					//timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
