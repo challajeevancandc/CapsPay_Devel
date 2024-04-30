@@ -143,7 +143,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "") { // need to add projectlocatioid tooo
                 for (var j = 1; j < 11; j++) {
                     var selectedData = {};
-                    if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != undefined && modifiedRecords[i].get('payUnits'.concat(j)) != 0.00) {
+                    if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != undefined && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "" && modifiedRecords[i].get('payUnits'.concat(j)) != 0.00) {
                        if(modifiedRecords[i].get('batchGrossDefaultId') != 0){
                        }
                         selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
@@ -429,6 +429,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         for(var i=0;i<5;i++){
             batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
+        me.lookupReference('removeRow').disable();
     },
     onEnterClick : function (field, e) {
         var me = this;

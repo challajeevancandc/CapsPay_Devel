@@ -505,15 +505,29 @@
 	</select>
 
 	<select id="isbatchHasDefaults" parameterType="java.lang.Long" resultType= "java.lang.Integer" >
-		SELECT
-			CASE
-				WHEN EXISTS (
-					SELECT 1
-					FROM capspay.pa_batch_gross_defaults
-					WHERE batch_id = #{batchId}
-				) THEN 1
-				ELSE 0
-				END AS result;
+		DECLARE @Result INT,
+		@batch_id INT =#{batchId}
+		IF EXISTS (
+		SELECT 1
+		FROM capspay.pa_batch_gross_defaults
+		WHERE batch_id = @batch_id
+		AND Is_Deleted=0
+		)
+		BEGIN
+		UPDATE capspay.pa_batch_gross_defaults
+		SET Is_Deleted = 1
+		WHERE batch_id = @batch_id
+		  AND Is_Deleted=0;
+		SET @Result = 1;
+		SELECT @Result
+				   RETURN
+		END
+		ELSE
+		BEGIN
+    SET @Result = 0;
+		SELECT @Result
+				   RETURN
+		END
 	</select>
 
 	<update id="deleteBatchDefaults" parameterType="java.util.Map">
@@ -534,4 +548,27 @@
 		  and Work_End_Date = #{workEndDate}
 		end
 	</update>
+
+	<select id="getFileInputData" parameterType="java.lang.Long" resultType="com.capspay.model.batch.FileInput">
+		select File_Input_Id              as fileInputId,
+			   Batch_Id                   as batchId,
+			   Upload_File_Name           as uploadFileName,
+			   File_Reference_Id          as fileReferenceId,
+			   Is_Reviewed                as isReviewed,
+			   File_Type                  as fileType,
+			   Created_On                 as createdOn,
+			   Created_by                 as createdBy,
+			   Updated_On                 as updatedOn,
+			   Updated_By                 as updatedBy,
+			   Is_Deleted                 as isDeleted,
+			   File_Input_Received        as fileInputReceived,
+			   Is_File_Upload_In_Progress as isFileUploadInProgress,
+			   Is_Received_Empty_Input    as isReceivedEmptyInput
+		from CapsPay.File_Input input
+		where
+			input.File_Type='Payroll_Backup'
+		  and input.Is_Deleted=0
+		  and input.File_Reference_Id is null
+		  and input.Batch_Id=#{batchId}
+	</select>
 </mapper>

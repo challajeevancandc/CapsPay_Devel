@@ -25,11 +25,13 @@ BEGIN
                     pt.Scale AS paySacle,
                     pt.Description AS payDescription,
                     pbd.Units AS units,
-                    pbd.Amount AS Amount,
+                    pbd.Amount AS amount,
                     pbd.Is_Deleted AS isDeleted,
                     pbd.Updated_By AS updatedBy,
-					pt.Scale,
-					pt.Pay_Type AS payType
+					pt.Scale AS scale,
+					pt.Pay_Type AS payType,
+					usr.User_Id AS updatedUserName,
+					pbd.Updated_On AS updatedOn
           FROM      CapsPay.Pa_Batch pb
          INNER JOIN CapsPay.Pa_Batch_Gross_Defaults pbd
             ON pbd.Batch_Id        = pb.Batch_Id
@@ -37,8 +39,12 @@ BEGIN
          INNER JOIN CapsPay.Pr_Pay_Type pt
             ON pbd.Payment_Type_Id = pt.Pay_Type_Id
            AND pt.Is_Deleted       = 0
+		JOIN CapsPay.Sys_Security_User usr 
+			ON usr.Security_User_Id = pbd.Updated_By 
+			AND usr.Is_Deleted=0
          WHERE      pb.Batch_Id = @P_Batch_Id
            AND      pb.Is_Deleted    = 0
+		   and pbd.is_deleted = 0
 		   order by pt.Description;
 END;
 

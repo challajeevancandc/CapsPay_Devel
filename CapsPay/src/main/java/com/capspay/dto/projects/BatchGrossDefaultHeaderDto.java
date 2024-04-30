@@ -32,4 +32,5 @@ public class BatchGrossDefaultHeaderDto {
     private Long timeCardHeaderId;
     private String userId;
     private Date updatedOn;
+    private String updatedUserName;
 }
