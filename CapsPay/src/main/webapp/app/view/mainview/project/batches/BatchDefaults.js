@@ -69,7 +69,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         },{
             xtype : 'container',
             layout : 'hbox',
-            maxWidth: 400,
+            maxWidth: 500,
+            width: 500,
             margin: '5 0 0 320',
             items: [{
                 xtype : 'displayfield',

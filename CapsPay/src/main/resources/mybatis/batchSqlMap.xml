@@ -505,15 +505,29 @@
 	</select>
 
 	<select id="isbatchHasDefaults" parameterType="java.lang.Long" resultType= "java.lang.Integer" >
-		SELECT
-			CASE
-				WHEN EXISTS (
-					SELECT 1
-					FROM capspay.pa_batch_gross_defaults
-					WHERE batch_id = #{batchId}
-				) THEN 1
-				ELSE 0
-				END AS result;
+		DECLARE @Result INT,
+		@batch_id INT =#{batchId}
+		IF EXISTS (
+		SELECT 1
+		FROM capspay.pa_batch_gross_defaults
+		WHERE batch_id = @batch_id
+		AND Is_Deleted=0
+		)
+		BEGIN
+		UPDATE capspay.pa_batch_gross_defaults
+		SET Is_Deleted = 1
+		WHERE batch_id = @batch_id
+		  AND Is_Deleted=0;
+		SET @Result = 1;
+		SELECT @Result
+				   RETURN
+		END
+		ELSE
+		BEGIN
+    SET @Result = 0;
+		SELECT @Result
+				   RETURN
+		END
 	</select>
 
 	<update id="deleteBatchDefaults" parameterType="java.util.Map">
