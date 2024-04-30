@@ -95,6 +95,7 @@ import java.util.*;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.concurrent.CompletableFuture;
 
 
 import static com.capspay.utils.ApplicationConstants.*;
@@ -1999,6 +2000,21 @@ public class ExternalController extends ErrorHandlingController {
             }
             // Saving project
             projectDto = projectService.saveOrUpdateProject(projectDto);
+            Integer projectId = projectDto.getProjectId();
+            if (projectId != null && projectId > 0) {
+                Map<String, Object> input = new HashMap<String, Object>();
+                input.put("project_id", projectId);
+                input.put("action", isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+                input.put("userId", projectDto.getUpdateUser());
+                input.put("externalReferenceId", projectDto.getTenantId());
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        payrollInputDao.payrollModificationsNotifier(input);
+                    } catch (Exception e) {
+                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                    }
+                });
+            }
 
             if (projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
                 throw new Exception(projectDto.getMessage());
@@ -3082,6 +3098,7 @@ public class ExternalController extends ErrorHandlingController {
                 ProjectLocationResponse responseVo = new ProjectLocationResponse();
                 Integer projectLocationId = 0;
                 Integer updateCount = 0;
+                Boolean update = false;
                 try {
                     ProjectLocationDto pld = new ProjectLocationDto();
                     pld.setIsFMSRequest(1);
@@ -3106,6 +3123,7 @@ public class ExternalController extends ErrorHandlingController {
                             updateCount = Integer.parseInt(String.valueOf(result.get("updateCount")));
                             pld.setProjectLocationId(projectLocationId);
                             pld.setUpdateCount(updateCount);
+                            update = true;
                         }
                     }
                     Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
@@ -3143,6 +3161,20 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
                     pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
+                    projectLocationId = pld.getProjectLocationId();
+                    if (projectLocationId != null && projectLocationId > 0) {
+                        Map<String, Object> input = new HashMap<String, Object>();
+                        input.put("Project_location_id", projectLocationId);
+                        input.put("action", update ? pld.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+                        input.put("userId", pld.getUpdateUser());
+                        CompletableFuture.runAsync(() -> {
+                            try {
+                                payrollInputDao.payrollModificationsNotifier(input);
+                            } catch (Exception e) {
+                                logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+                            }
+                        });
+                    }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
                     if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {

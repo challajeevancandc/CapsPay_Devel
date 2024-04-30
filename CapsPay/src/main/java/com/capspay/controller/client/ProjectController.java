@@ -1,8 +1,12 @@
 package com.capspay.controller.client;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import javax.annotation.Nullable;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -53,6 +57,9 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@Autowired
 	EmailService emailService;
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -148,6 +155,21 @@ public class ProjectController extends ErrorHandlingController {
 				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			Integer projectId = projectDto.getProjectId();
+			if (projectId != null && projectId > 0) {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("project_id", projectId);
+				input.put("action", isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+				input.put("userId", projectDto.getUpdateUser());
+				input.put("externalReferenceId", projectDto.getTenantId());
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
+			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
 			}

@@ -172,14 +172,18 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ProjectLocation", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("project_id") && !"".equals(payrolModifyDetails.get("project_id") + "")) {
 					entityId = Long.valueOf((Integer) payrolModifyDetails.get("project_id"));
-					payrolModifySouceDetails = this.getEntityUpdates(entityId, "Project");
+					//payrolModifySouceDetails = this.getEntityUpdates(entityId, "Project");
 					payrolModifySouceDetails.put("entity", "Project");
+					payrolModifySouceDetails.put("payrollId", entityId);
 					payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
+					payrolModifySouceDetails.put("externalReferenceId", payrolModifyDetails.get("externalReferenceId"));
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Project", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("client_id") && !"".equals(payrolModifyDetails.get("client_id") + "")) {
 					entityId = Long.valueOf((Integer) payrolModifyDetails.get("client_id"));
-					payrolModifySouceDetails = this.getEntityUpdates(entityId, "Client");
+					//payrolModifySouceDetails = this.getEntityUpdates(entityId, "Client");
 					payrolModifySouceDetails.put("entity", "Client");
+					payrolModifySouceDetails.put("payrollId", entityId);
+					payrolModifySouceDetails.put("payrollUserId", payrolModifyDetails.get("userId"));
 					commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Client", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
 				} else if (payrolModifyDetails.containsKey("timecardHeaderId") && !"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
 					entityId = (Long) payrolModifyDetails.get("timecardHeaderId");

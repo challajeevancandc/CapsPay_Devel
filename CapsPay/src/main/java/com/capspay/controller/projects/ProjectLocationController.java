@@ -1,8 +1,12 @@
 package com.capspay.controller.projects;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
+import com.capspay.dao.projects.PayrollInputDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +29,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 	@Autowired
 	private ProjectLocationService projectLocationService;
 
+	@Autowired
+	PayrollInputDao payrollInputDao;
+
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -39,7 +46,25 @@ public class ProjectLocationController extends ErrorHandlingController {
 	ProjectLocationDto saveOrUpdateProjectLocation(@RequestBody ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationController -> saveOrUpdateProjectLocation");
 		projectLocationDto = encodeClass(ProjectLocationDto.class, projectLocationDto);
+		Boolean update = false;
+		if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0){
+			update = true;
+		}
 		projectLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+		Long projectLocationId = Long.valueOf(projectLocationDto.getProjectLocationId());
+		if (projectLocationId != null && projectLocationId > 0) {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("Project_location_id", projectLocationId);
+			input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+			input.put("userId", projectLocationDto.getUpdateUser());
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				}
+			});
+		}
 		return projectLocationDto;
 	}
 	

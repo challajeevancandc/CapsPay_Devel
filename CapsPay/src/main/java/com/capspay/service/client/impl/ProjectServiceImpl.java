@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import java.util.concurrent.CompletableFuture;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.model.projects.PayrollInput;
 import org.apache.commons.lang.StringUtils;
@@ -340,18 +341,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateDatetime(new Date());
 					
 					project = this.projectDao.saveOrUpdateProject(project);
-					if (project.getProjectId() != null && project.getProjectId() > 0) {
-						try {
-							Map<String, Object> input = new HashMap<String, Object>();
-							input.put("project_id", project.getProjectId());
-							input.put("action", "Add");
-							input.put("userId", project.getUpdateUser());
-							payrollInputDao.payrollModificationsNotifier(input);
 
-						} catch (Exception e) {
-
-						}
-					}
 					if (projectDto.getIsExternalUser().equals(1)) {
 						if ((project.getProjectId() != null) && project.getProjectId() > 0 && project.getContactEmail() != null && !project.getContactEmail().isEmpty()) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
@@ -432,18 +422,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
-						if (project.getProjectId() != null && project.getProjectId() > 0) {
-							try {
-								Map<String, Object> input = new HashMap<String, Object>();
-								input.put("project_id", project.getProjectId());
-								input.put("action", project.getDeleted()==1 ? "Delete" : "Update");
-								input.put("userId", project.getUpdateUser());
-								payrollInputDao.payrollModificationsNotifier(input);
 
-							} catch (Exception e) {
-
-							}
-						}
 						BeanUtils.copyProperties(project, projectDto);
 						if (projectDto.getDeleted() == 1) {
 							userService.deleteProjectUser(projectDto.getProjectId(),projectDto.getUpdateUser());
@@ -454,7 +433,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			if (project.getDeleted() != 1) {
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-				
+				Boolean update = false;
 				// Project Location 1
 				if (projectDto.getLocationId1() != null && projectDto.getIsLatestProjectLocation1() == 1) {
 					if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
@@ -463,6 +442,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId1());
 						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount1());
+						update = true;
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
@@ -479,13 +459,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception("Project Location 1 ERROR");
 					} else {
 						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-						
+
 						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 							projectDto.setMessage("Project Location 1 ERROR");
 							return projectDto;
 						} else {
 							projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
+							//ProjectLocation 1 Notification
+							Map<String, Object> input = new HashMap<String, Object>();
+							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
+							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+							input.put("userId", projectLocationDto.getUpdateUser());
+							CompletableFuture.runAsync(() -> {
+								try {
+									payrollInputDao.payrollModificationsNotifier(input);
+								} catch (Exception e) {
+									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+								}
+							});
 						}
 					}
 				}
@@ -498,6 +490,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId2());
 						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount2());
+						update = true;
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
@@ -513,7 +506,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 2 ERROR");
 					} else {
-						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+						projectLocationDto  = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 	
 						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 							projectDto.setMessage("Project Location 2 ERROR");
@@ -521,6 +514,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						} else {
 							projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
+							//ProjectLocation 2 Notification
+							Map<String, Object> input = new HashMap<String, Object>();
+							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
+							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+							input.put("userId", projectLocationDto.getUpdateUser());
+							CompletableFuture.runAsync(() -> {
+								try {
+									payrollInputDao.payrollModificationsNotifier(input);
+								} catch (Exception e) {
+									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+								}
+							});
 						}
 					}
 				}
@@ -533,6 +538,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId3());
 						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount3());
+						update = true;
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
@@ -548,14 +554,26 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 3 ERROR");
 					} else {
-						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-	
+						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+
 						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 							projectDto.setMessage("Project Location 3 ERROR");
 							return projectDto;
 						} else {
 							projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
+							//ProjectLocation 3 Notification
+							Map<String, Object> input = new HashMap<String, Object>();
+							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
+							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+							input.put("userId", projectLocationDto.getUpdateUser());
+							CompletableFuture.runAsync(() -> {
+								try {
+									payrollInputDao.payrollModificationsNotifier(input);
+								} catch (Exception e) {
+									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+								}
+							});
 						}
 					}
 				}
@@ -568,6 +586,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId4());
 						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount4());
+						update = true;
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
@@ -583,7 +602,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 4 ERROR");
 					} else {
-						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 	
 						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 							projectDto.setMessage("Project Location 4 ERROR");
@@ -591,6 +610,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						} else {
 							projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
+							//ProjectLocation 4 Notification
+							Map<String, Object> input = new HashMap<String, Object>();
+							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
+							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+							input.put("userId", projectLocationDto.getUpdateUser());
+							CompletableFuture.runAsync(() -> {
+								try {
+									payrollInputDao.payrollModificationsNotifier(input);
+								} catch (Exception e) {
+									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+								}
+							});
 						}
 					}
 				}
