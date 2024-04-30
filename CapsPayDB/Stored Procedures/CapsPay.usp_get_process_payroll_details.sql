@@ -50,7 +50,7 @@ BEGIN
                emp_type.Employee_Type_Id AS employeeTypeId,
                sched_occ.Description AS occDesc,
                sched_occ.Occ_Code AS occCode,
-               pb.Notes AS notes,
+               stxt.Comment AS notes,
                tch.Rate_Units AS rateUnit,
                tcg.Union_Local_Id AS unionLocalId,
                tcg.Union_Id AS unionId,
@@ -139,6 +139,8 @@ BEGIN
             LEFT JOIN CapsPay.Su_Hire_Location hire_loc
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
                    AND hire_loc.Is_Deleted = 0
+            LEFT JOIN CapsPay.su_text stxt ON stxt.parent_key = tch.Timecard_Header_Id
+            AND stxt.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
               AND (pb.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
@@ -175,3 +177,4 @@ BEGIN
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
+
