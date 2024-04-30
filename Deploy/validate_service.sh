@@ -10,3 +10,4 @@ else
 	exit 0
 fi 
 
+rm -rf /opt/codedeploy-agent/deployment-root/*
