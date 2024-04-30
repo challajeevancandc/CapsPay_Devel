@@ -309,7 +309,7 @@ WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
 
 DROP TABLE IF EXISTS #test_sick_data_ig
 SELECT DISTINCT
-       t.*,ig.Hold_Release_On
+       t.*,ISNULL(ig.Hold_Release_On,ig.Pay_Date) AS Hold_Release_On
 INTO #test_sick_data_ig
 FROM #test_sick_data_ps t
 JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = t.Invoice_Group_Id
@@ -1577,12 +1577,25 @@ WHERE (
 
       );
 
+	  --1643006
+--	  SELECT * FROM #tempsickhourdetails_H WHERE Rule_Id=1 
 --SELECT *
---FROM #tempsickhours_H
+--FROM #tempsickhours_H ORDER BY Rule_Id,paidYear
 --SELECT *
---FROM #tempsickhours_C
+--FROM #tempsickhours_C ORDER BY Rule_Id,paidYear
 
-----SELECT *
+-- SELECT SUM(totalPrevWorkedHours) FROM #tempsickhourdetails_H WHERE Rule_Id=1 AND YEAR(Work_Start_Date)=2023
+
+--SELECT *FROM #rehiredate_H
+
+--SELECT *  FROM CapsPay.Sick_Time_Accrual_Rule WHERE Rule_Id=8
+
+--SELECT *  FROM HIST.Sick_Time_Accrual_Rule WHERE Rule_Id=8
+--SELECT *  FROM CapsPay.Sick_Time_Accrual_Rule WHERE Rule_Id=1
+
+--SELECT *  FROM HIST.Sick_Time_Accrual_Rule WHERE Rule_Id=1
+
+------SELECT *
 ----FROM #tempsickhourdetails_C
 
 --SELECT *
