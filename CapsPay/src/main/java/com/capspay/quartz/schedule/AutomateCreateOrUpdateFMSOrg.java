@@ -46,7 +46,7 @@ public class AutomateCreateOrUpdateFMSOrg {
                     //logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
                 }
                 if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
-                    commonDao.saveAPILog("", scheduleJob, "Job triggered for the interval- " + interval, "");
+                    commonDao.saveAPILog(methodName, scheduleJob, "Job triggered for the interval- " + interval, "");
                     List<FileDataVO> clientFileDataVOS = commonDao.getClientMissingFMSOrgDetails();
                     for (FileDataVO fileDataVO : clientFileDataVOS) {
                         try {

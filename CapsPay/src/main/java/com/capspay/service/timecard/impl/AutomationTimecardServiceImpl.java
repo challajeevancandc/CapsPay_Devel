@@ -626,7 +626,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		ObjectMapper objectMapper=CommonUtil.mapper;
 		try {
 			if(retryCount>0) {
-				
 				if(auth == null || auth.getAccessToken() == null) {
 					try {
 						auth = timecardService.authenticate("sendBatchTimecardsToIpcp");
@@ -652,6 +651,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 						responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);
 						commonDao.saveAPILog(methodName, "BatchRF","Response result for batch "+batchId+" is : "+responseDetails.getResult(), null);
+						return responseDetails;
 					}		
 				}else {
 					commonDao.saveAPILog(methodName,"BatchRF","Response for BatchId : | "+batchId+" | "+response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase(), null);
@@ -662,7 +662,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				 * ConnectionFailureException("retry send bach to IPCP -"+ (4-retryCount)); }
 				 */
 			}
-			
 		}catch (ConnectionFailureException e) {
 			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));
 			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+cnt, updateUser);
@@ -677,7 +676,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				commonDao.saveAPILog(methodName,"BatchRF","Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "
 						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ " | "+batchId, null);
 				throw e;
-			}	
+			}
+			// Calling the same method again while retrying
 			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser, payrollInputId);
 			
 		}catch (Exception ex) {
@@ -685,7 +685,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage() + " | "+batchId, null);
 			throw ex;
 		}
-		
 		return responseDetails;
 	}
 	
