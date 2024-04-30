@@ -362,7 +362,7 @@ FROM #test_sick_data sp
 DROP TABLE IF EXISTS #test_sick_data_ig;
 SELECT DISTINCT
        t.*,
-       ig.Hold_Release_On
+       ISNULL(ig.Hold_Release_On,ig.Pay_Date) AS Hold_Release_On
 INTO #test_sick_data_ig
 FROM #test_sick_data_ps t
     JOIN CapsPay.Pr_Invoice_Group ig
