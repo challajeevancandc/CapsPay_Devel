@@ -38,6 +38,7 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
+import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREVAIL;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -4006,6 +4007,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else if (rulePaymentDaily.length() > 4 && rulePaymentDaily.substring(0, 3).equals("NEG")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(4, rulePaymentDaily.length() - 1)).divide(NUMBER_100, 4, RoundingMode.HALF_UP);
 				getRatesForRestViolations(tch, htgDetails, tcd, i, false);
+			} else if (rulePaymentDaily.length() > 3 && rulePaymentDaily.substring(0, 2).equals("SC")) {
+				multiplier = new BigDecimal(rulePaymentDaily.substring(3, rulePaymentDaily.length() - 1)).divide(NUMBER_100, 4, RoundingMode.HALF_UP);
+                rate = tcd.getScaleRate();
 			} else {
 
 				// TODO - Invalid Rest Violation Rule, contact System Support -
@@ -4040,6 +4044,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = rvRule.getWeeklyflat4();
 			}
 
+		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREVAIL)) {
+			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
+				multiplier = new BigDecimal(rulePaymentDaily.substring(8, rulePaymentDaily.length() - 1));
+				rate = tch.getNegotiationRate();
+			}
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
 			// Get Last Rate/Multiplier from Previous Day
 			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
