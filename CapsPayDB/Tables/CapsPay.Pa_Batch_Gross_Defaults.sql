@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Defaults]
   [Is_Deleted] BIT NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Is_Deleted] DEFAULT ((0)),
   [Updated_By] INT NOT NULL,
   [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-  [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+  [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+  [Updated_On] [DATETIME] NULL
    CONSTRAINT [PK_Pa_Batch_Gross_Defaults] PRIMARY KEY CLUSTERED 
 (
 	[Batch_Gross_Defaults_Id] ASC
