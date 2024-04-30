@@ -1,3 +1,16 @@
+
+
+
+
+
+
+SELECT * FROM CapsPay.Sys_Security_User WHERE Email LIKE '%jeevan%'
+
+
+
+SELECT * FROM CapsPay.Schedule_Intervals WHERE Schedule_Interval LIKE '%00'
+
+
 IF NOT EXISTS
     (
         SELECT
@@ -5,7 +18,7 @@ IF NOT EXISTS
         FROM
             CapsPay.Schedule_Jobs
         WHERE
-            Schedule_Job   = 'Create_Or_Update_ClientAndProject_MissingFMSOrg'
+            Schedule_Job   = 'Create_Or_Update_FMS_Org'
             AND Is_Deleted = 0
     )
     BEGIN
@@ -62,11 +75,13 @@ IF NOT EXISTS
                             CapsPay.Schedule_Days      sd
                                 ON 1 = 1
                     WHERE
-                            sj.Schedule_Job = 'Create_Or_Update_ClientAndProject_MissingFMSOrg'
-                            AND si.Schedule_Interval LIKE '%30';
+                            sj.Schedule_Job = 'Create_Or_Update_FMS_Org'
+                            AND si.Schedule_Interval LIKE '%00';
     END;
 ELSE
     BEGIN
         SELECT
             'Already EXists';
     END;
+
+
