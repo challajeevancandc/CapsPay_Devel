@@ -47,4 +47,23 @@ public class FileInput implements Serializable{
 	@Column(name = "Is_Received_Empty_Input")
 	private Integer  isReceivedEmptyInput;
 
+	@Override
+	public String toString() {
+		return "FileInput{" +
+				"fileInputId=" + fileInputId +
+				", batchId=" + batchId +
+				", uploadFileName='" + uploadFileName + '\'' +
+				", fileReferenceId='" + fileReferenceId + '\'' +
+				", isReviewed=" + isReviewed +
+				", fileType='" + fileType + '\'' +
+				", createdOn=" + createdOn +
+				", createdBy=" + createdBy +
+				", updatedOn=" + updatedOn +
+				", updatedBy=" + updatedBy +
+				", isDeleted=" + isDeleted +
+				", fileInputReceived='" + fileInputReceived + '\'' +
+				", isFileUploadInProgress=" + isFileUploadInProgress +
+				", isReceivedEmptyInput=" + isReceivedEmptyInput +
+				'}';
+	}
 }
