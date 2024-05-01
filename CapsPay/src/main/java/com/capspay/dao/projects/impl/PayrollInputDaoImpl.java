@@ -150,7 +150,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public void payrollModificationsNotifier(Map<String, Object> payrolModifyDetails) throws JsonProcessingException {
-		try {
+		/*try {
 			if (environment.getProperty("PMN_API_URL") != null && !environment.getProperty("PMN_API_URL").isEmpty()) {
 				Long entityId = null;
 				Map<String, Object> payrolModifySouceDetails = new HashMap<String, Object>();
@@ -230,7 +230,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollNotifications Exception", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
-		}
+		}*/
 
 	}
 
