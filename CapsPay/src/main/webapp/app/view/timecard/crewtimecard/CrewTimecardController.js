@@ -5178,9 +5178,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			}
 		//	var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').getSelectedRecord().get('isForcePremOtBased10');
-			var ignorePremiumOt = me.lookupReference('jobTitleCombo').getSelectedRecord().get('ignorePremiumOt');
+			var ignorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
+			var isIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
 			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
-			if(payPremiumOTCheckBox.getValue() && ignorePremiumOt == 1){
+			if(payPremiumOTCheckBox.getValue() && (ignorePremiumOt == 1 || isIgnorePremium == 1)){
 				Helper.showMessage('Error', "This client does not allow premium OT if not required by contract.", null, Ext.MessageBox.ERROR);
 				return;
 			}
