@@ -632,7 +632,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT      #tmpkeys.pay_sheet_id,,
+        SELECT      #tmpkeys.pay_sheet_id,
                     'DED' AS tx_type,
                     garn_type.Garnishment_Type,
                     100000 AS sort_order,
@@ -658,7 +658,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            keys.pay_sheet_id,,
+        SELECT            keys.pay_sheet_id,
                           'DED',
                           garn_type.Garnishment_Type,
                           100000 AS sort_order,
@@ -714,7 +714,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT      #tmpkeys.pay_sheet_id,,
+        SELECT      #tmpkeys.pay_sheet_id,
                     'DED' AS tx_type,
                     COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                     400000 AS sort_order,
@@ -739,7 +739,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            keys.pay_sheet_id,,
+        SELECT            keys.pay_sheet_id,
                           'DED',
                           COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                           100000 AS sort_order,
