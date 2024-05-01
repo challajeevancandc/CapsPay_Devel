@@ -48,6 +48,7 @@ public class AutomateCreateOrUpdateFMSOrg {
                 if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
                     commonDao.saveAPILog(methodName, scheduleJob, "Job triggered for the interval- " + interval, "");
                     List<FileDataVO> clientFileDataVOS = commonDao.getClientMissingFMSOrgDetails();
+                    commonDao.saveAPILog(methodName, scheduleJob, "createOrUpdateClientFMSOrg Size: "+clientFileDataVOS.size()+" at interval :"+interval , "");
                     for (FileDataVO fileDataVO : clientFileDataVOS) {
                         try {
                             fileDataVO.setIsClientRequest(true);
@@ -59,7 +60,8 @@ public class AutomateCreateOrUpdateFMSOrg {
                         }
                     }
                     List<FileDataVO> projectFileDataVOS = commonDao.getProjectMissingFMSOrgDetails();
-                    for (FileDataVO fileDataVO : clientFileDataVOS) {
+                    commonDao.saveAPILog(methodName, scheduleJob, "createOrUpdateProjectFMSOrg Size : "+ projectFileDataVOS.size()+" at interval :"+interval, "");
+                    for (FileDataVO fileDataVO : projectFileDataVOS) {
                         try {
                             fileDataVO.setIsProjectRequest(true);
                             fileDataVO.setJobType("scheduleProject");
