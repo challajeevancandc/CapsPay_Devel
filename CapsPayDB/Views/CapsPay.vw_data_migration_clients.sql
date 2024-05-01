@@ -1,5 +1,6 @@
---SELECT * FROM CapsPay.vw_data_migration_clients 
---SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id like '%'
+--SELECT * FROM CapsPay.vw_data_migration_clients where Client_Id = 14009
+--SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id = 'COPP01'
+--select Client_Id, Client_Name, Am_Customer_Num, Is_Deleted, Parent_Client_Org_Id, Client_Parent_Id, Is_Active from capspay.Cl_Client where Am_Customer_Num IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
 --SELECT org_company_id, count(*) FROM [CapsPay].[vw_data_migration_clients] 
 --group by org_company_id
 --having count(*) > 1
@@ -21,16 +22,30 @@ B.City as city,
 NULL as county_code,
 B.State as [state],
 B.Zip as zip_code,
-ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as attention,
+NULL as attention,  --ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') 
+--CASE
+--	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
+--	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
+--	ELSE ''
+--END 
+NULL as phone_number,
+--CASE 
+--	WHEN LEN(ISNULL(B.Fax, '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(B.Fax, ''),1,3),') ', SUBSTRING(ISNULL(B.Fax, ''),4,3),'-', SUBSTRING(ISNULL(B.Fax, ''),7,4)) 
+--	WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
+--	ELSE ''
+--END 
+NULL as fax_number,
+ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as ar_contact,
 CASE
 	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
 	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
 	ELSE ''
-END as phone_number,
-B.Fax as fax_number,
-NULL as ar_contact,
-NULL as ar_phone_number,
-NULL as ar_fax_number,
+END as ar_phone_number,
+CASE 
+	WHEN LEN(ISNULL(B.Fax, '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(B.Fax, ''),1,3),') ', SUBSTRING(ISNULL(B.Fax, ''),4,3),'-', SUBSTRING(ISNULL(B.Fax, ''),7,4)) 
+	WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
+	ELSE ''
+END as ar_fax_number,
 NULL as production_type,
 IIF(LEN(ISNULL(C.Fein_Number, '')) > 2, CONCAT(LEFT(C.Fein_Number, 2), '-', RIGHT(C.Fein_Number, 7)), C.Fein_Number) as federal_tax_id,
 NULL as cl_employer_id,
@@ -46,7 +61,7 @@ NULL as edit_reports_txt,
 NULL as billing_office,
 NULL as billing_company,
 NULL as print_location,
-NULL as print_std_rpts,
+'N' as print_std_rpts,
 NULL as require_days,
 CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
 	WHEN C.Credit_Terms = 'COD CK' THEN 'C.O.D'
@@ -85,13 +100,13 @@ CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
 END as payment_terms,
 'A' as client_status,
 NULL as client_prod_num,
-NULL as dead_beat,
+'N' as dead_beat,
 NULL as collapse_project,
-NULL as combine_checks,
+'N' as combine_checks,
 NULL as labor_relations,
 NULL as account_mask,
 NULL as last_project_num,
-NULL as accrue_vacation,
+'N' as accrue_vacation,
 NULL as accrue_holiday,
 NULL as accrue_vh_nonaff,
 NULL as use_rec_rate,
@@ -113,7 +128,7 @@ NULL as old_cust_number,
 NULL as new_cust_number,
 NULL as coord_add_proj,
 NULL as use_res_state,
-NULL as business_type,
+'U' as business_type,
 NULL as tax_schedule,
 NULL as pen_schedule,
 NULL as wci_schedule,
@@ -154,23 +169,23 @@ NULL as pre_approved_dt,
 NULL as next_master_inv,
 NULL as check_num_digits,
 NULL as show_budget_code,
-NULL as interface_corps,
-NULL as stuff_checks,
+'N' as interface_corps,
+'N' as stuff_checks,
 NULL as fox_backlot,
-NULL as collapse_episode,
+'N' as collapse_episode,
 NULL as no_clps_ep_basis,
 NULL as box_rental_basis,
 NULL as supervisor_basis,
 NULL as supervisor_ovtyp,
 NULL as print_hours,
-NULL as direct_deposit,
+'N' as direct_deposit,
 NULL as dd_delivery_meth,
-NULL as self_insured,
-NULL as print_prdco_name,
+'N' as self_insured,
+'Y' as print_prdco_name,
 NULL as sat_week_ending,
-NULL as copy_episode_id,
+'S' as copy_episode_id,
 NULL as prnt_episode_num,
-NULL as charge_flat_rate,
+'N' as charge_flat_rate,
 NULL as interface_accrue,
 NULL as gets_use_notice,
 NULL as email_address,
@@ -217,13 +232,13 @@ NULL as uk_ao_ref,
 NULL as uk_sautr,
 NULL as uk_co_tax_ref,
 NULL as payroll_ceased,
-NULL as free_of_tax_pymt,
-NULL as others_paid_exps,
-NULL as non_uk_citizens,
-NULL as paid_others,
-NULL as p11d_due,
-NULL as service_comp,
-NULL as dept_table_id,
+'N' as free_of_tax_pymt,
+'N' as others_paid_exps,
+'N' as non_uk_citizens,
+'N' as paid_others,
+'N' as p11d_due,
+'N' as service_comp,
+'NONE' as dept_table_id,
 NULL as garn_start_date,
 NULL as garnish_pay_freq,
 NULL as req_vcom_coding,
@@ -346,8 +361,8 @@ NULL as rt_number_8,
 NULL as rt_chk_digit,
 NULL as acct_number,
 NULL as ach_email_to,
-NULL as ehtbc_registered,
-NULL as orgtype_id,
+'N' as ehtbc_registered,
+'CAPS' as orgtype_id,
 'CAPS' as created_by,
 GETDATE() as created_ts,
 NULL as updated_by,
@@ -365,7 +380,7 @@ WHERE 1=1
 AND C.Is_Deleted = 0
 AND C.Is_Active = 1
 AND P.Product_Line IN ('ff','tv','ott')	-- FTVS clients only
-AND C.Am_Customer_Num <> 'TEST01'
+AND C.Am_Customer_Num NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
 
 
 GO
