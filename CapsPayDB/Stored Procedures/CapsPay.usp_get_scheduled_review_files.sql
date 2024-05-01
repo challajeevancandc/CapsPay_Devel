@@ -52,7 +52,8 @@ FROM #tmpbatches tp
                b.Batch_Id AS batchId,
                b.Work_Start_Date AS workStartDate,
                fi.File_Input_Id AS fileInputId,
-			   cl.Is_Enabled_For_Automation AS isEnabledForAutomation
+			   cl.Is_Enabled_For_Automation AS isEnabledForAutomation,
+			   fi.Upload_File_Name AS fileName
         INTO #tmpfilerecords
         FROM CapsPay.Cl_Client cl
             INNER JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
