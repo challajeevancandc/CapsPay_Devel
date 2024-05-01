@@ -1987,7 +1987,7 @@ public class HtgServiceImpl implements HtgService
 					if (isApplyMp) {
 						// Calculate meal penalty
 						occuredMealPenalities = mealDetailIndex==0 ? tcd.getMeal1Units() : tcd.getMeal2Units();
-						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP,crewTimeCardHtgDetails);
 						totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 						/*if(mealDetailIndex==0){
 							totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
@@ -2098,7 +2098,7 @@ public class HtgServiceImpl implements HtgService
 					tch.getMessageList().add(new MessageDto(0, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
 				} else {
 					occuredMealPenalities = tcd.getMeal1Units();
-					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP,crewTimeCardHtgDetails);
 					totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 				}
 			} 
@@ -2166,7 +2166,7 @@ public class HtgServiceImpl implements HtgService
 				if (!tch.getTimecardType().equals("1DSAG")) {
 				    isSecondHalfMP = 1;
 				}
-				mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
+				mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP,crewTimeCardHtgDetails);
 				totalWeeklyMPs = tch.getTotalWeeklyMPs();
 				/*if(mealDetailIndex==0){
 					totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
@@ -2181,7 +2181,7 @@ public class HtgServiceImpl implements HtgService
 	
 	// Calculates Meal penalties based on rule setup 
 	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, 
-			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP) {
+			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
 		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail=null;
 		List<HtgMpRuleDetail> dailyRuleDetails = mpRule.getMealDetailList().stream()
@@ -2389,6 +2389,13 @@ public class HtgServiceImpl implements HtgService
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
 					// Get multiplier at this time
 					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
+					if(crewTimeCardHtgDetails.getOtPremiumMultiplierList()!=null && !crewTimeCardHtgDetails.getOtPremiumMultiplierList().isEmpty()) {
+						for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : crewTimeCardHtgDetails.getOtPremiumMultiplierList()) {
+							if (currentMultiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
+								currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+							}
+						}
+					}
 					if (intervalCode.startsWith("PR")) {
 						if (intervalCode.endsWith(STR_X)) {
 							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
