@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.052632472922828"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="89"/>
+	<property name="ireport.y" value="41"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -791,13 +791,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{work_states}]]></textFieldExpression>
 				</textField>
-				<textField isStretchWithOverflow="true">
-					<reportElement uuid="b1f9f545-7e85-4fb3-805c-c09efbde3f31" stretchType="RelativeToBandHeight" x="50" y="0" width="287" height="12"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{work_days}]]></textFieldExpression>
-				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="896646bd-ceab-4a39-89f3-fa59484b573c" stretchType="RelativeToTallestObject" x="519" y="0" width="105" height="12"/>
 					<box leftPadding="2"/>
@@ -806,13 +799,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{filing_status}]]></textFieldExpression>
 				</textField>
-				<staticText>
-					<reportElement uuid="3fcdf1b1-3860-4e88-9cdb-706096397a08" x="3" y="0" width="45" height="12"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<text><![CDATA[Work Dates:]]></text>
-				</staticText>
 				<staticText>
 					<reportElement uuid="30bd3518-0642-4792-b6a8-ad2e72018554" x="630" y="0" width="50" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
