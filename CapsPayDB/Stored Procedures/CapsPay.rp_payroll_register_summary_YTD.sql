@@ -9,7 +9,7 @@ CREATE PROCEDURE [CapsPay].[rp_payroll_register_summary_YTD]
         @P_Project_Id             VARCHAR(MAX),
         @P_Client_Prod_Job_Num_Id INT,
         @P_Invoice_Group_Id_From  BIGINT,
-        @P_Invoice_Group_Id_To    BIGINT ,
+        @P_Invoice_Group_Id_To    BIGINT,
         @P_Invoice_Num_From       BIGINT,
         @P_Invoice_Num_To         BIGINT,
         @P_Batch_From             BIGINT,
@@ -219,6 +219,7 @@ BEGIN
                    --Gross
                    SELECT            tcg.Work_State,
                                      tch.Timecard_Header_Id,
+									 tch.Pay_Sheet_Id,
                                      tcg.Pay_Type_Id,
                                      COALESCE(tcg.Tk1_Val, tcd.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
                                      COALESCE(tcg.Tk2_Val, tcd.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
@@ -247,6 +248,7 @@ BEGIN
                    --Hour card expenses with no timecard day
                    SELECT            tcg.Work_State,
                                      tch.Timecard_Header_Id,
+									 tch.Pay_Sheet_Id,
                                      tcg.Pay_Type_Id,
                                      COALESCE(tcg.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
                                      COALESCE(tcg.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
@@ -272,6 +274,7 @@ BEGIN
                    UNION ALL
                    SELECT            loc.Loc_State AS work_state,
                                      tch.Timecard_Header_Id,
+									 tch.Pay_Sheet_Id,
                                      tce.Pay_Type_Id,
                                      COALESCE(tce.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
                                      COALESCE(tce.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
@@ -303,6 +306,7 @@ BEGIN
                    UNION ALL
                    SELECT            loc.Loc_State AS work_state,
                                      tch.Timecard_Header_Id,
+									 tch.Pay_Sheet_Id,
                                      tco.Pay_Type_Id,
                                      COALESCE(tco.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
                                      COALESCE(tco.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
@@ -447,7 +451,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            #tmpkeys.pay_sheet_id,
                           'DED',
                           CASE
                                WHEN ISNULL((emp_tax.State), '') != '' THEN CONCAT(taxType.Description, ' - ', emp_tax.State)
@@ -470,7 +474,7 @@ BEGIN
          INNER JOIN       CapsPay.Pr_Tax_Type taxType
             ON emp_tax.Tax_Type_Id        = taxType.Tax_Type_Id
            AND taxType.Is_Deleted         = 0
-         GROUP BY CASE
+         GROUP BY #tmpkeys.pay_sheet_id, CASE
                        WHEN ISNULL((emp_tax.State), '') != '' THEN CONCAT(taxType.Description, ' - ', emp_tax.State)
                        ELSE taxType.Description END,
                   taxType.Sort_Order,
@@ -485,7 +489,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            keys.Pay_Sheet_Id,
                           'DED',
                           CASE
                                WHEN ISNULL((tax.State), '') != '' THEN CONCAT(taxType.Description, ' - ', tax.State)
@@ -528,7 +532,7 @@ BEGIN
                          
 						 OR (ps.Pay_Sheet_Id                   = sheet.Pay_Sheet_Id)
                         AND   ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
-			       GROUP BY CASE
+			       GROUP BY  keys.Pay_Sheet_Id, CASE
                        WHEN ISNULL((tax.State), '') != '' THEN CONCAT(taxType.Description, ' - ', tax.State)
                        ELSE taxType.Description END,
                   taxType.Sort_Order,
@@ -544,7 +548,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            #tmpkeys.pay_sheet_id,
                           'DED',
                           ded_type.Description,
                           10000,
@@ -564,7 +568,7 @@ BEGIN
            AND ded.Is_Not_Taken        = 0
          INNER JOIN       CapsPay.Pr_Deduction_Type ded_type
             ON ded.Deduction_Type_Id   = ded_type.Deduction_Type_Id
-         GROUP BY ded_type.Description,
+         GROUP BY #tmpkeys.pay_sheet_id, ded_type.Description,
                   tcha.Is_Negative_Adjustment
          ORDER BY ded_type.Description;
 
@@ -575,7 +579,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            keys.pay_sheet_id,
                           'DED',
                           dedType.Description,
                           10000,
@@ -615,7 +619,7 @@ BEGIN
                             AND   ps.Pay_Date                    >= sheet.Pay_Date)
                          OR   (ps.Pay_Sheet_Id                   = sheet.Pay_Sheet_Id)
                         AND   ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
-         GROUP BY dedType.Description,
+         GROUP BY keys.pay_sheet_id, dedType.Description,
                   tcadj.Is_Negative_Adjustment
          ORDER BY dedType.Description;
 		
@@ -628,7 +632,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT      0,
+        SELECT      #tmpkeys.pay_sheet_id,,
                     'DED' AS tx_type,
                     garn_type.Garnishment_Type,
                     100000 AS sort_order,
@@ -644,7 +648,7 @@ BEGIN
           LEFT JOIN CapsPay.Pr_Garnishment_Type garn_type
             ON garn_type.Garnishment_Type_Id    = eo_garn.Garnishment_Type_Id
            AND garn_type.Is_Deleted             = 0
-         GROUP BY garn_type.Garnishment_Type
+         GROUP BY #tmpkeys.pay_sheet_id, garn_type.Garnishment_Type
          ORDER BY garn_type.Garnishment_Type;
 
         INSERT INTO #tmptx (pay_sheet_id,
@@ -654,7 +658,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            keys.pay_sheet_id,,
                           'DED',
                           garn_type.Garnishment_Type,
                           100000 AS sort_order,
@@ -697,7 +701,7 @@ BEGIN
                             AND   ps.Pay_Date                    >= sheet.Pay_Date)
                          OR   (ps.Pay_Sheet_Id                   = sheet.Pay_Sheet_Id)
                         AND   ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
-         GROUP BY garn_type.Garnishment_Type,
+         GROUP BY keys.pay_sheet_id, garn_type.Garnishment_Type,
                   tcadj.Is_Negative_Adjustment
          ORDER BY garn_type.Garnishment_Type;
 
@@ -710,7 +714,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT      0,
+        SELECT      #tmpkeys.pay_sheet_id,,
                     'DED' AS tx_type,
                     COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                     400000 AS sort_order,
@@ -725,7 +729,7 @@ BEGIN
             ON trust.Eor_Employee_Minor_Trust_Fund_Id = eo_trust.Eor_Employee_Minor_Trust_Fund_Id
           LEFT JOIN CapsPay.Pr_Vendor vendor
             ON eo_trust.Pr_Vendor_Id                  = vendor.Pr_Vendor_Id
-         GROUP BY vendor.Vendor_Name
+         GROUP BY #tmpkeys.pay_sheet_id, vendor.Vendor_Name
          ORDER BY vendor.Vendor_Name;
 
         INSERT INTO #tmptx (pay_sheet_id,
@@ -735,7 +739,7 @@ BEGIN
                             Current_deduction_amount,
                             Ytd_deduction_amount,
                             is_negative_adjustment)
-        SELECT            0,
+        SELECT            keys.pay_sheet_id,,
                           'DED',
                           COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                           100000 AS sort_order,
@@ -779,7 +783,7 @@ BEGIN
                             AND   ps.Pay_Date                    >= sheet.Pay_Date)
                          OR   (ps.Pay_Sheet_Id                   = sheet.Pay_Sheet_Id)
                         AND   ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
-         GROUP BY vendor.Vendor_Name,
+         GROUP BY keys.pay_sheet_id, vendor.Vendor_Name,
                   tcadj.Is_Negative_Adjustment
          ORDER BY vendor.Vendor_Name;
 
@@ -804,10 +808,10 @@ BEGIN
                                pay_nontaxable_units,
                                hour_taxable_units,
                                hour_nontaxable_units)
-        SELECT pay_sheet_id,
+        SELECT #tmptx.pay_sheet_id,
                tx_type,
                tx_item,
-               SUM(pay_units) AS pay_units,
+               SUM(#tmptx.pay_units) AS pay_units,
                SUM(hour_units) AS hour_units,
                sort_order,
                SUM(Current_deduction_amount) AS Current_deduction_amount,
@@ -818,8 +822,10 @@ BEGIN
                SUM(pay_nontaxable_units) AS pay_nontaxable_units,
                SUM(hour_taxable_units) AS hour_taxable_units,
                SUM(hour_nontaxable_units) AS hour_nontaxable_units
-          FROM #tmptx
-         GROUP BY pay_sheet_id,
+         FROM #tmptx
+		  JOIN (select DISTINCT Pay_Sheet_Id FROM #tmp_gross_lines ) tcg ON tcg.Pay_Sheet_Id = #tmptx.pay_sheet_id 
+		  --WHERE tx_item='California SDI - CA'
+         GROUP BY #tmptx.pay_sheet_id,
                   tx_type,
                   tx_order,
                   tx_item,
