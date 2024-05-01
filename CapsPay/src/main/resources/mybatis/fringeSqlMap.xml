@@ -116,7 +116,7 @@
      </select>
      
      <select id="deleteTimecardGrossFringeByPrimaryHeaderKey" parameterType="java.lang.Long">
-		UPDATE CapsPay.tc_timecard_gross
+		UPDATE CapsPay.vw_tc_timecard_gross
 		SET    is_deleted = 1,
 		       is_from_calc = 0
 		WHERE  timecard_header_id = #{timecardHeaderId}
