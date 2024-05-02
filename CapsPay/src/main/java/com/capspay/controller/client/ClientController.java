@@ -3,6 +3,7 @@ package com.capspay.controller.client;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
@@ -165,15 +166,17 @@ public class ClientController extends ErrorHandlingController {
 			action = "Delete";
 		}
 		if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
-			try {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("client_id", clientDto.getClientId());
-				input.put("userId", clientDto.getUpdateUser());
-				input.put("action", action);
-				payrollInputDao.payrollModificationsNotifier(input);
-			} catch (Exception e) {
-
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("client_id", clientDto.getClientId());
+			input.put("userId", clientDto.getUpdateUser());
+			input.put("action", action);
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 		}
 		return clientDto;
 	}

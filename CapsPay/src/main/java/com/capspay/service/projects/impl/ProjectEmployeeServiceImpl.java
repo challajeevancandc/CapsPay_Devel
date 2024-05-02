@@ -3,6 +3,7 @@ package com.capspay.service.projects.impl;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.projects.PayrollInputDao;
@@ -307,15 +308,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (clientEmployeeDto.getClientEmployeeId() > 0) {
 									employeeId = clientEmployeeDto.getClientEmployeeId();
 									projectEmployee.setClientEmployeeId(employeeId);
-									try {
-										Map<String, Object> input = new HashMap<String, Object>();
-										input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
-										input.put("userId", clientEmployeeDto.getUpdateUser());
-										input.put("action", "Add");
-										payrollInputDao.payrollModificationsNotifier(input);
-									} catch (Exception payRollException) {
-										logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
-									}
+									Map<String, Object> input = new HashMap<String, Object>();
+									input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
+									input.put("userId", clientEmployeeDto.getUpdateUser());
+									input.put("action", "Add");
+									CompletableFuture.runAsync(() -> {
+										try {
+											payrollInputDao.payrollModificationsNotifier(input);
+										} catch (Exception e) {
+											logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+										}
+									});
 								}
 							} else {
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());

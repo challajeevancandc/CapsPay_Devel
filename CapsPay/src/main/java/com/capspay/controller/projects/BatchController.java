@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -164,15 +165,16 @@ public class BatchController extends ErrorHandlingController {
 				return batchDto;
 			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",batchDto.getBatchId());
-				input.put("action",action);
-
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception e) {
-			//write log here	
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("batchId", batchDto.getBatchId());
+			input.put("action", action);
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 			return batchDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
