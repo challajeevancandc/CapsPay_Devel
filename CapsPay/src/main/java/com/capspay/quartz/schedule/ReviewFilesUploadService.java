@@ -123,6 +123,7 @@ public class ReviewFilesUploadService {
 			final ObjectMapper objectMapper = CommonUtil.mapper;
 			Long payrollInputId;
 			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();
+			Map<Long, Integer> fmsBatchMap=new HashMap<Long, Integer>();
 			List<Integer> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	int retryCount=3;
 
@@ -287,25 +288,28 @@ public class ReviewFilesUploadService {
 					commonDao.saveAPILog(methodName, step, "File Input Data for Batch " + fileInput.getBatchId() + "|" + fileInput.getUploadFileName(), updateUser + "");
 					commonDao.saveFileInputData(fileInput);
 				}
-				for(BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+				for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 					//Retrieve File Input Data
-					List<FileInput> fileInputList = batchDao.getFileInputData(batchFileUploadDto.getBatchId());
-					for (FileInput data : fileInputList) {
-						String file = data.getUploadFileName();
-						commonDao.saveAPILog(methodName, step, "File Input Data " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
-						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
-						final String fileName = resultFile.getName();
-						DiskFileItem fileItem = new DiskFileItem("fileList", "application/pdf", false, fileName, 100000000, resultFile.getParentFile());
-						fileItem.getOutputStream();
-						fileItem.write(resultFile);
-						BatchFileUploadDto batchFileUploadDto1 = new BatchFileUploadDto();
-						batchFileUploadDto1.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
-						batchFileUploadDto1.setFileName(fileName);
-						batchFileUploadDto1.setCreatedBy(updateUser);
-						batchFileUploadDto1.setBatchId(data.getBatchId());
-						commonDao.saveAPILog(methodName, step, "Entered into uploadFilesToFMSTemplate" + batchFileUploadDto1.getBatchId() + "|" + batchFileUploadDto1.getFile() + " | " + batchFileUploadDto1.getFileName() + " | " + batchFileUploadDto1.getCreatedBy(), updateUser + "");
-						//upload to FMS
-						batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto1);
+					if (!fmsBatchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
+						List<FileInput> fileInputList = batchDao.getFileInputData(batchFileUploadDto.getBatchId());
+						for (FileInput data : fileInputList) {
+							String file = data.getUploadFileName();
+							commonDao.saveAPILog(methodName, step, "File Input Data " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
+							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
+							final String fileName = resultFile.getName();
+							DiskFileItem fileItem = new DiskFileItem("fileList", "application/pdf", false, fileName, 100000000, resultFile.getParentFile());
+							fileItem.getOutputStream();
+							fileItem.write(resultFile);
+							BatchFileUploadDto batchFileUploadDto1 = new BatchFileUploadDto();
+							batchFileUploadDto1.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
+							batchFileUploadDto1.setFileName(fileName);
+							batchFileUploadDto1.setCreatedBy(updateUser);
+							batchFileUploadDto1.setBatchId(data.getBatchId());
+							commonDao.saveAPILog(methodName, step, "Entered into uploadFilesToFMSTemplate" + batchFileUploadDto1.getBatchId() + "|" + batchFileUploadDto1.getFile() + " | " + batchFileUploadDto1.getFileName() + " | " + batchFileUploadDto1.getCreatedBy(), updateUser + "");
+							//upload to FMS
+							batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto1);
+							fmsBatchMap.put(batchFileUploadDto.getBatchId(), 1);
+						}
 					}
 				}
 			} catch (final Exception e) {
