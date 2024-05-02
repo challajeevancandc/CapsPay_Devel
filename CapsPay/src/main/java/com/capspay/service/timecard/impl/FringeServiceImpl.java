@@ -657,10 +657,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0) {
 				fringe.setScheduleOccupationId(null);
 			}
-	        
-	        fringeDao.updateTimecardFringeData(fringe);
 
-	        
+	        if(fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")){
+				if(fringeDetails.getIsPaytypeTaxable() == 1){
+					fringeDao.updateTimecardFringeData(fringe);
+				}
+	        }else {
+				fringeDao.updateTimecardFringeData(fringe);
+			}
+
 	        isFringeWritten = true;
 	    	
 	        if (result) {
