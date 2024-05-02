@@ -5251,11 +5251,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var ignorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
 			var isIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
 			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
-			if(payPremiumOTCheckBox.getValue() && (ignorePremiumOt == 1 || isIgnorePremium == 1)){
+			if(payPremiumOTCheckBox.getValue() && ignorePremiumOt == 1){
 				Helper.showMessage('Error', "This client does not allow premium OT if not required by contract.", null, Ext.MessageBox.ERROR);
 				return;
 			}
-
+			if(payPremiumOTCheckBox.getValue() && isIgnorePremium == 1){
+				Helper.showMessage('Error', "This project does not allow premium OT.", null, Ext.MessageBox.ERROR);
+				return;
+			}
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {
