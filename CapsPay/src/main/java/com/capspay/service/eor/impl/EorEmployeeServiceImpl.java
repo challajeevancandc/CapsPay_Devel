@@ -1727,7 +1727,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId+" "+eorEmployeeDataDto.getProjectId());
 				}
 				eorEmployeeDataDto.setEorId(eorId);
-			}	
+			}
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()).startsWith("9")){
+				throw new Exception("Employee cannot be saved with SSN starts with 9");
+			}
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				throw new Exception(ApplicationConstants.EorId_validation);
 			}
@@ -2254,16 +2257,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					|| CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == 0) {
 				throw CommonUtil.invalidParams;
 			} else {
-				if ((eorEmployeeDataDto.getSsn().length() != 9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-						|| eorEmployeeDataDto.getSsn().equals("123-45-6789") || eorEmployeeDataDto.getSsn().equals("123456789")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "Invalid SSN";
-				} else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 000/666 at 1-3 position";
-				} else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 00 at 4-5 position";
-				} else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")) {
-					errMsg += errMsg.length() > 0 ? " | " : "" + "SSN should not contain 0000 at 6-9 position";
-				}
+				errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()));
 			}
 			if (!emptyString.equals(errMsg.trim())) {
 				throw new Exception(errMsg);
@@ -3018,9 +3012,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus'" : "Invalid 'employeeStatus'" ;
 			}else {
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getSsn()) && !StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())){
-					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
-						errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-					}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+					if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 						errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
 					}else if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 							&& !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP"))){
@@ -3662,9 +3654,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus'" : "Invalid 'employeeStatus'" ;
 			}else {
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getSsn()) && !StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())){
-					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
-						errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-					}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+					if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 						errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
 					}else if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 							&& !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP"))){
@@ -3816,9 +3806,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus'" : "Invalid 'employeeStatus'" ;
 			}else {
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getSsn()) && !StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())){
-					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
-						errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-					}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+					if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 						errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
 					}else if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 							&& !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP"))){

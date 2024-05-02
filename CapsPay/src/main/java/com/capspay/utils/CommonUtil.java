@@ -342,6 +342,8 @@ public class CommonUtil {
 				errorSSNText += errorSSNText.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
 			}else if (ssn.substring(5, 9).equals("0000")){
 				errorSSNText += errorSSNText.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
+			}else if(ssn.startsWith("9")){
+				errorSSNText += errorSSNText.length()>0 ? " | 'Employee cannot be saved with SSN starts with 9" : "Employee cannot be saved with SSN starts with 9" ;
 			}
 		}
 		return errorSSNText;
