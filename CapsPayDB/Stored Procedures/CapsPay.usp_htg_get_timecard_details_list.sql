@@ -8,9 +8,8 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id   BIGINT,
                                                                @P_Batch_Id BIGINT
-WITH RECOMPILE
-AS       
-  BEGIN
+AS   
+   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -25,6 +24,148 @@ AS
 			FROM CapsPay.Tc_Timecard_Gross 
 			WHERE Timecard_Header_Id =@P_Tch_Id AND Is_Deleted =0
 
+			DROP TABLE IF EXISTS #tmp_tch
+			CREATE TABLE #tmp_tch
+			(rate_units VARCHAR(3),
+       pay_rate DECIMAL(16,6),
+       hourly_pay_rate DECIMAL(16,6),
+			 Occupation_Id INT,
+			 Timecard_Header_Id BIGINT,
+			 Batch_Id BIGINT,
+			 Project_Employee_Id INT,
+			 Last_Name VARCHAR(200),
+			 First_Name VARCHAR(200),
+			 Eor_Employee_Id INT,
+			 ssn VARCHAR(20))
+
+			IF(ISNULL(@P_Tch_Id,0)!=0)
+			BEGIN
+			INSERT INTO #tmp_tch
+			(
+			    rate_units,
+			    pay_rate,
+			    hourly_pay_rate,
+			    Occupation_Id,
+			    Timecard_Header_Id,
+			    Batch_Id,
+				Project_Employee_Id,
+				Last_Name,
+				First_Name,
+				Eor_Employee_Id,
+				ssn
+			)
+			SELECT rate_units,
+			    pay_rate,
+			    hourly_pay_rate,
+			    Occupation_Id,
+			    Timecard_Header_Id,
+			    Batch_Id,
+				Project_Employee_Id,
+				Last_Name,
+				First_Name,
+				Eor_Employee_Id,
+				ssn
+			FROM CapsPay.Tc_Timecard_Header tch
+			WHERE tch.Timecard_Header_Id=@P_Tch_Id
+			END
+			ELSE
+      BEGIN
+			INSERT INTO #tmp_tch
+			(
+			    rate_units,
+			    pay_rate,
+			    hourly_pay_rate,
+			    Occupation_Id,
+			    Timecard_Header_Id,
+			    Batch_Id,
+				Project_Employee_Id,
+				Last_Name,
+				First_Name,
+				Eor_Employee_Id,
+				ssn
+			)
+			SELECT rate_units,
+			    pay_rate,
+			    hourly_pay_rate,
+			    Occupation_Id,
+			    Timecard_Header_Id,
+			    Batch_Id,
+				Project_Employee_Id,
+				Last_Name,
+				First_Name,
+				Eor_Employee_Id,
+				ssn
+			FROM CapsPay.Tc_Timecard_Header tch
+			WHERE tch.Batch_Id=@P_Batch_Id
+            AND tch.Is_Deleted=0
+			END;
+
+			DROP TABLE IF EXISTS #employeeinfo;
+			SELECT projemp.Project_Employee_Id,
+			       emp.eor_loan_out_corp_id,
+			       emp.employee_type_id,
+			       emp.Agent_Id,
+				   projemp.Agent_Id AS projAgentId,
+			       emp.Is_Pay_To_Agent,
+				   projemp.Is_Pay_To_Agent AS projIsPayToAgent,
+			       COALESCE(empm.last_name,clemp.last_name,tch.last_name) AS lastName,
+             COALESCE(empm.First_name,clemp.first_name,tch.first_name) AS firstName,
+					   COALESCE(tch.Eor_Employee_Id,clemp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
+					   ISNULL(clemp.ssn,tch.ssn) AS ssn,
+             projemp.is_overtime_exempt,
+             projemp.is_restrict_to_8_per_day,
+             projemp.is_allow_pay_below_scale,
+             projemp.is_on_producer_week,
+             projemp.employee_id,
+             Projemp.schedule_id,
+             projemp.update_count,
+             projemp.contract_id,
+             projemp.hire_location_id,
+             projemp.wcomp_type_code,
+             ISNULL(projemp.Is_Draft,0) AS isPEDraft,
+             ISNULL(clemp.Is_Draft,0) AS isCEDraft
+				   INTO #employeeinfo
+			FROM #tmp_tch tch
+			JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+			JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+
+			DROP TABLE IF EXISTS #tmp_occ
+			SELECT occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
+                          occ.distant_pay_rate AS distantPayRate,
+                          occ.distant_hourly_pay_rate AS distantHourlyPayRate,
+                          occ.distant_guarantee_days AS distantGuaranteeDays,
+                          occ.distant_guarantee_hours AS distantGuaranteeHours,
+                          occ.distant_hourly_ot_rate AS distantHourlyOtRate,
+						              occ.update_count AS occUpdateCount,
+                          occ.tk1_default ,
+                          occ.tk2_default ,
+                          occ.tk3_default ,
+                          occ.tk4_default ,
+                          occ.tk5_default ,
+                          occ.tk6_default ,
+                          occ.tk7_default ,
+                          occ.tk8_default ,
+                          occ.tk9_default ,
+                          occ.tk10_default,
+						              COALESCE(Tch.rate_units, occ.rate_units) AS rateUnit,
+                          COALESCE(Tch.pay_rate, occ.pay_rate) AS payRate,
+                          COALESCE(Tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
+						              occ.ot_premium_based_on,
+						              occ.guarantee_hours,
+						              occ.hourly_ot_rate,
+						              occ.min_call_hrs,
+						              occ.guarantee_days,
+						              COALESCE(occ.prod_fee, 0.00) AS prodFee,
+                          COALESCE(occ.prod_fee_cap, 0.00) AS prodFeeCap,
+                          COALESCE(occ.distant_prod_fee, 0.00) AS distantProdFee,
+                          COALESCE(occ.distant_prod_fee_cap, 0.00) AS distantProdFeeCap,
+                          COALESCE(occ.prod_fee_units, '') AS prodFeeUnits,
+						              occ.Occupation_Id
+						              INTO #tmp_occ
+			                   FROM #tmp_tch tch
+			            JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted=0
 			IF NOT EXISTS (SELECT 1 FROM CapsPay.Tc_Timecard_Header
 			WHERE  Timecard_Header_Id =@P_Tch_Id AND Is_Deleted =0 AND Tc_Automation_Tracking_Id IS NOT NULL)
 
@@ -46,9 +187,9 @@ AS
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
                           COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
-                          COALESCE(mas.last_name,cl_emp.last_name,tch.last_name) AS lastName,
-                          COALESCE(mas.First_name,cl_emp.first_name,tch.first_name) AS firstName,
-                          ISNULL(cl_emp.ssn,tch.ssn) AS ssn,
+                          emp.lastname, 
+                          emp.firstname,
+                          emp.ssn,
                           emp_type.employee_type AS employeeTypeName,
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
                           COALESCE(emp_addr.zip, '')
@@ -69,14 +210,14 @@ AS
                           ISNULL(CONVERT(VARCHAR, scale_rate.hourly_scale_rate), 0) AS hourlyScaleRate,
                           COALESCE(un_cont.union_contract_id, 0) AS contractUnionId,
                           proj_emp.schedule_id AS scheduleId,
-                          occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
-                          occ.distant_pay_rate AS distantPayRate,
-                          occ.distant_hourly_pay_rate AS distantHourlyPayRate,
-                          occ.distant_guarantee_days AS distantGuaranteeDays,
-                          occ.distant_guarantee_hours AS distantGuaranteeHours,
-                          occ.distant_hourly_ot_rate AS distantHourlyOtRate,
+                          occ.contractUnionScheduleOccupationId,
+                          occ.distantPayRate,
+                          occ.distantHourlyPayRate,
+                          occ.distantGuaranteeDays,
+                          occ.distantGuaranteeHours,
+                          occ.distantHourlyOtRate,
                           proj_emp.update_count AS projectEmployeeUpdateCount,
-                          occ.update_count AS occUpdateCount,
+                          occ.occUpdateCount,
                           proj.proj_name AS projectName,
                           cont_type.contract_type AS contractType,
                           COALESCE(proj_cat.project_category, '') AS projectCategory,
@@ -191,9 +332,9 @@ AS
                               COALESCE(Tch.project_location_id, pb.project_location_id, -1)
                           END AS projectLocationId,
 						  --COALESCE(Tch.project_location_id, pb.project_location_id, -1) AS projectLocationId,
-                          COALESCE(Tch.rate_units, occ.rate_units) AS rateUnit,
-                          COALESCE(Tch.pay_rate, occ.pay_rate) AS payRate,
-                          COALESCE(Tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
+                          occ.rateUnit,
+                          occ.payRate,
+                          occ.hourlyPayRate,
                           CASE
                             WHEN pb.is_ignore_premium_ot = 1 THEN
                               0
@@ -212,7 +353,7 @@ AS
                               occ.ot_premium_based_on
                             WHEN Cl_type.client_type = 'COMMERCIAL'
                                  AND occ.guarantee_hours > 0
-                                 AND COALESCE(Tch.rate_units, occ.rate_units) != 'W' THEN
+                                 AND occ.rateUnit != 'W' THEN
                               occ.guarantee_hours
                             ELSE
                               COALESCE(Tch.ot_premium_based_on, occ.ot_premium_based_on)
@@ -252,11 +393,11 @@ AS
                           COALESCE(Tch.pay_freq, '') AS taxFrequency,
                           COALESCE(Tch.voucher_number, '') AS voucherNumber,
                           COALESCE(Tch.is_deductions_calced, 0) AS isDeductionCalculated,
-                          COALESCE(occ.prod_fee, 0.00) AS prodFee,
-                          COALESCE(occ.prod_fee_cap, 0.00) AS prodFeeCap,
-                          COALESCE(occ.distant_prod_fee, 0.00) AS distantProdFee,
-                          COALESCE(occ.distant_prod_fee_cap, 0.00) AS distantProdFeeCap,
-                          COALESCE(occ.prod_fee_units, '') AS prodFeeUnits,
+                          occ.prodFee,
+                          occ.prodFeeCap,
+                          occ.distantProdFee,
+                          occ.distantProdFeeCap,
+                          occ.prodFeeUnits,
                           COALESCE(Tch.is_deleted, 0) AS deleted,
                           COALESCE(Tch.update_count, 0) AS updateCount,
                           COALESCE(Tch.updated_on, 0) AS updateDatetime,
@@ -282,7 +423,7 @@ AS
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
-                          COALESCE(tch.Eor_Employee_Id,cl_emp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
+                          emp.eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
@@ -315,14 +456,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
+					INNER JOIN #tmp_tch ON #tmp_tch.Batch_Id = pb.Batch_Id
 		      LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                        AND cl_emp.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Em_Occupation occ ON tch.occupation_id = occ.occupation_id
-                                                       AND occ.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
+          LEFT OUTER JOIN #tmp_occ occ ON tch.occupation_id = occ.occupation_id
+          LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON occ.contractUnionScheduleOccupationId = sched_occ.schedule_occupation_id
                                                                       AND sched_occ.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                               AND scale_rate.is_deleted = 0
@@ -376,9 +515,7 @@ AS
                 ON tch_txt.Parent_Key = tch.Timecard_Header_Id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ISNULL(cl_emp.eor_employee_id,tch.Eor_Employee_Id)
-                                                         AND emp.is_deleted = 0
-		  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master mas ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND mas.Is_Deleted = 0
+          LEFT OUTER JOIN #employeeinfo emp ON emp.Project_Employee_Id = tch.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
@@ -407,7 +544,7 @@ AS
                                                           AND tch_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eorEmployeeId
                                                                                       AND emp_addr.addr_type = 'P'
                                                                                       AND emp_addr.is_latest = 1
                                                                                       AND emp_addr.is_deleted = 0
@@ -440,7 +577,7 @@ AS
 																 END
   ELSE
   BEGIN
-SELECT          DISTINCT
+ SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
                           tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
                           ISNULL(tch.is_flagged, 0) AS isFlagged,
@@ -456,9 +593,9 @@ SELECT          DISTINCT
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
                           COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
-                          COALESCE(emp_m.last_name,cl_emp.last_name,tch.last_name) AS lastName,
-                          COALESCE(emp_m.First_name,cl_emp.first_name,tch.first_name) AS firstName,
-                          ISNULL(cl_emp.ssn,tch.ssn) AS ssn,
+                          proj_emp.lastName,
+                          proj_emp.firstName,
+                          proj_emp.ssn,
                           emp_type.employee_type AS employeeTypeName,
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
                           COALESCE(emp_addr.zip, '')
@@ -692,13 +829,13 @@ SELECT          DISTINCT
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
-                          COALESCE(tch.Eor_Employee_Id,cl_emp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
+                          proj_emp.eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
-						 ISNULL(proj_emp.Is_Draft,0) AS isPEDraft,
-						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft,
+						 proj_emp.isPEDraft,
+						  proj_emp.isCEDraft,
 						   COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
 					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
@@ -725,11 +862,9 @@ SELECT          DISTINCT
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
-		      LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
-          LEFT JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-                                                                  AND proj_emp.is_deleted = 0
-          LEFT JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                        AND cl_emp.is_deleted = 0
+			INNER JOIN #tmp_tch ON #tmp_tch.Batch_Id = pb.Batch_Id
+		   LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
+          LEFT JOIN     #employeeinfo proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
           LEFT OUTER JOIN Capspay.Em_Occupation occ ON tch.occupation_id = occ.occupation_id
                                                        AND occ.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
@@ -771,10 +906,7 @@ SELECT          DISTINCT
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ISNULL(cl_emp.eor_employee_id,tch.Eor_Employee_Id)
-                                                         AND emp.is_deleted = 0
-		  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted = 0  
-          LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON proj_emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
                                                                         AND tcha.is_deleted = 0
@@ -800,20 +932,20 @@ SELECT          DISTINCT
                                                                   AND tch_tk.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Contract tch_cont ON tch.contract_id = tch_cont.contract_id
                                                           AND tch_cont.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+          LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON proj_emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = proj_emp.eoremployeeid
                                                                                       AND emp_addr.addr_type = 'P'
                                                                                       AND emp_addr.is_latest = 1
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
-          LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id
+          LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.projAgentId
 		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
-		   AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
-		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id
+		   AND ISNULL(proj_emp.projIsPayToAgent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = proj_emp.Agent_Id
 		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
-		    AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
+		    AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0
                                 OR tch.batch_id = @P_Batch_Id)
@@ -831,7 +963,7 @@ SELECT          DISTINCT
                                                                                 AND COALESCE(#tmp_wsd.Work_Start_Date,Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                                 ORDER           BY
                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                 iscale_rate.effective_date DESC)))	
+                                                                 iscale_rate.effective_date DESC)))
 																 END
       END TRY
 

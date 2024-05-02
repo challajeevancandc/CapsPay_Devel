@@ -3506,7 +3506,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 			} else {
 				me.lookupReference('newTimecardBtn').hide();
-				me.lookupReference('cloneTimecardBtn').hide();
+				//me.lookupReference('cloneTimecardBtn').hide();
 				me.lookupReference('tbPointZeroBtn').hide();
 			}
 

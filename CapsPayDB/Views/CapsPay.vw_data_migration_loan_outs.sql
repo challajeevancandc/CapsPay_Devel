@@ -91,8 +91,8 @@ WITH CTE AS (
 		AND A.Is_Deleted = 0
 		AND A.Is_Active = 1
 		AND prod.Product_Line in ('ff','tv','ott')	-- FTVS
-		AND cli.Am_Customer_Num <> 'TEST01'
-		AND proj.Proj_Name not like '%test%'
+		AND cli.Am_Customer_Num NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
+		AND proj.Proj_Name not like '%TEST%'
 		AND cli.Is_Active = 1
 		AND proj.Is_Active = 1
 		AND ps.Pay_Year >= 2023
