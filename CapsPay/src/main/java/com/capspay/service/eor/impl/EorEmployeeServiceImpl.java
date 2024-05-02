@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -1121,15 +1122,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 			if (eorEmployeeData.getEorEmployeeId() != null && eorEmployeeData.getEorEmployeeId() > 0) {
-				try {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("employee_id", eorEmployeeData.getEorEmployeeId());
-					input.put("action", action.equals("") ? "Update" : action);
-					input.put("userId", eorEmployeeDataDto.getUpdateUser());
-					payrollInputDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-
-				}
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("employee_id", eorEmployeeData.getEorEmployeeId());
+				input.put("action", action.equals("") ? "Update" : action);
+				input.put("userId", eorEmployeeDataDto.getUpdateUser());
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			return eorEmployeeDataDto;
 
@@ -1168,15 +1171,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
 			this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeId, updateUser);
 			eorEmployeeResultDto.setDeleted(deleted);
-			try {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("employee_id", eorEmployeeId);
-				input.put("action", "Delete");
-				input.put("userId", updateUser);
-				payrollInputDao.payrollModificationsNotifier(input);
-			} catch (Exception e) {
-
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("employee_id", eorEmployeeId);
+			input.put("action", "Delete");
+			input.put("userId", updateUser);
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -2205,15 +2210,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 			}
 			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
-				try {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
-					input.put("action", action.equals("") ? "Update" : action);
-					input.put("userId", eorEmployeeDataDto.getUpdateUser());
-					payrollInputDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-
-				}
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
+				input.put("action", action.equals("") ? "Update" : action);
+				input.put("userId", eorEmployeeDataDto.getUpdateUser());
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			
 			return eorEmployeeDataDto;
@@ -4073,15 +4080,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 			}*/
 			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
-				try {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
-					input.put("action", action.equals("") ? "Update" : action);
-					input.put("userId", eorEmployeeDataDto.getUpdateUser());
-					payrollInputDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-
-				}
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
+				input.put("action", action.equals("") ? "Update" : action);
+				input.put("userId", eorEmployeeDataDto.getUpdateUser());
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			return eorEmployeeDataDto;
 

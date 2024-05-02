@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -550,7 +551,13 @@ public class EtcController extends ErrorHandlingController {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
 				input.put("action", "Update");
-				payrollInputDao.payrollModificationsNotifier(input);
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {

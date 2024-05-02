@@ -13,6 +13,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -431,14 +432,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("timecardHeaderId",timecardHeaderIds);
-				input.put("action","Delete");
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception patRollException) {
-				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("timecardHeaderId", timecardHeaderIds);
+			input.put("action", "Delete");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 		} else {
 			timecardDto.setErrorMessage("Cannot be deleted");
 		}
@@ -589,15 +592,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setClientEmployeeId(null);
 				newClientEmployee.setSource(ApplicationConstants.MATCH);
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
-				try {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());
-					input.put("userId", newClientEmployee.getUpdateUser());
-					input.put("action", "Add");
-					payrollInputDao.payrollModificationsNotifier(input);
-				} catch (Exception payRollException) {
-					logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
-				}
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());
+				input.put("userId", newClientEmployee.getUpdateUser());
+				input.put("action", "Add");
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 				newClientEmployeeId = newClientEmployee.getClientEmployeeId();
 				// create only Project Employee and all occupations
 				newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
@@ -644,15 +649,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		newProjectEmployee.setSource("MATCH");
 		newProjectEmployee = projectEmployeeDao.saveOrUpdateProjectEmployee(newProjectEmployee);
 		newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
-		try {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("proj_employee_id", newProjectEmployee.getProjectEmployeeId().longValue());
-			input.put("userId", newProjectEmployee.getUpdateUser());
-			input.put("action", "Add");
-			payrollInputDao.payrollModificationsNotifier(input);
-		} catch (Exception payRollException) {
-			logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
-		}
+		Map<String, Object> input = new HashMap<String, Object>();
+		input.put("proj_employee_id", newProjectEmployee.getProjectEmployeeId().longValue());
+		input.put("userId", newProjectEmployee.getUpdateUser());
+		input.put("action", "Add");
+		CompletableFuture.runAsync(() -> {
+			try {
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			}
+		});
 		// Create all occupations
 		for (ProjectEmployeeOccupationDto projectEmployeeOccupationDto : projectEmployeeOccupationList) {
 			ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();

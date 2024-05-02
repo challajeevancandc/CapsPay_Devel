@@ -145,14 +145,16 @@ public class TimecardController extends ErrorHandlingController {
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
 		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
-			try {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("batchId", batchId);
-				input.put("action", "Update");
-				payrollInputDao.payrollModificationsNotifier(input);
-			} catch (Exception patRollException) {
-				logger.error("PayrollNotifications Exception in Class : " + patRollException.getStackTrace()[1].getClassName() + " and Method : " + patRollException.getStackTrace()[1].getMethodName() + " : " + patRollException.getMessage());
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("batchId", batchId);
+			input.put("action", "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 		}
 		return errorList;
 	}
@@ -291,15 +293,16 @@ public class TimecardController extends ErrorHandlingController {
 			
 			responce = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
 			if(!"".equals(responce)) {
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("timecardHeaderId",timecardHeaderIds);
-				input.put("action","Update");
-				
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception patRollException) {
-				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+				input.put("timecardHeaderId", timecardHeaderIds);
+				input.put("action", "Update");
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollInputDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
 			}
 			return responce;
 		} catch (Exception e) {
@@ -405,7 +408,13 @@ public class TimecardController extends ErrorHandlingController {
 											Map<String, Object> input = new HashMap<String, Object>();
 											input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
 											input.put("action", "Update");
-											payrollInputDao.payrollModificationsNotifier(input);
+											CompletableFuture.runAsync(() -> {
+												try {
+													payrollInputDao.payrollModificationsNotifier(input);
+												} catch (Exception e) {
+													logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+												}
+											});
 										}
 									}
 								}
@@ -422,7 +431,13 @@ public class TimecardController extends ErrorHandlingController {
 										Map<String, Object> input = new HashMap<String, Object>();
 										input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
 										input.put("action", "Update");
-										payrollInputDao.payrollModificationsNotifier(input);
+										CompletableFuture.runAsync(() -> {
+											try {
+												payrollInputDao.payrollModificationsNotifier(input);
+											} catch (Exception e) {
+												logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+											}
+										});
 									}
 								}
 							}
@@ -546,13 +561,17 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes,
 				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
-		try {
+		for (TimecardDto timecardDto : computeBatchDto.getResponseList().getData()) {
 			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("batchId", batchId);
+			input.put("timecardHeaderId", timecardDto.getTimecardHeaderId());
 			input.put("action", "Update");
-			payrollInputDao.payrollModificationsNotifier(input);
-		} catch (Exception patRollException) {
-			logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 		}
 		return computeBatchDto;
 	}
@@ -995,14 +1014,16 @@ public class TimecardController extends ErrorHandlingController {
 			batchIdList.add(batchId);
 			timecardDto = new TimecardDto();
 			timecardDto = timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
-			try {
-				Map<String,Object> input =new HashMap<String,Object>();
-				input.put("batchId",batchId);
-				input.put("action","Update");
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch(Exception patRollException) {
-				logger.error("PayrollNotifications Exception in Class : "+patRollException.getStackTrace()[1].getClassName()+" and Method : "+patRollException.getStackTrace()[1].getMethodName()+" : "+patRollException.getMessage());
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("batchId", batchId);
+			input.put("action", "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 			return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

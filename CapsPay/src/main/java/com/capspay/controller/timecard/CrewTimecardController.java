@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.projects.PayrollInputDao;
 import org.apache.commons.beanutils.BeanUtils;
@@ -127,14 +128,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					return crewTimecardHeaderDto;
 				}
 			}
-			try {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-				input.put("action", isFirstCompute ? "Save" : "Update");
-				payrollInputDao.payrollModificationsNotifier(input);
-			}catch (Exception e){
-
-			}
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
+			input.put("action", isFirstCompute ? "Save" : "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollInputDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			// Updating Employee Gross Value Rounding Gross

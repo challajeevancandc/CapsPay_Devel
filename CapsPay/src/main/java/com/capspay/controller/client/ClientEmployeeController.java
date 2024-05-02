@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.projects.PayrollInputDao;
 import org.slf4j.Logger;
@@ -57,15 +58,17 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		logger.info("ClientEmployeeController -> saveOrUpdateClientEmployee");
 		clientEmployeeDto = encodeClass(ClientEmployeeDto.class, clientEmployeeDto);
 		clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
-		try {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
-			input.put("userId", clientEmployeeDto.getUpdateUser());
-			input.put("action", "Add");
-			payrollInputDao.payrollModificationsNotifier(input);
-		} catch (Exception payRollException) {
-			logger.error("PayrollNotifications Exception in Class : " + payRollException.getStackTrace()[1].getClassName() + " and Method : " + payRollException.getStackTrace()[1].getMethodName() + " : " + payRollException.getMessage());
-		}
+		Map<String, Object> input = new HashMap<String, Object>();
+		input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
+		input.put("userId", clientEmployeeDto.getUpdateUser());
+		input.put("action", "Add");
+		CompletableFuture.runAsync(() -> {
+			try {
+				payrollInputDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			}
+		});
 		return clientEmployeeDto;
 	}
 
