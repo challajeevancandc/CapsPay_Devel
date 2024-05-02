@@ -4,7 +4,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_vacation_Accrual_Calculation
+CREATE PROCEDURE CapsPay.usp_vacation_accrual_alculation
     @P_Invoice_Group_Id BIGINT, -- = 1047890
     @P_Updated_By       INT
 AS
@@ -179,15 +179,21 @@ AS
                                                   THEN
                                                   cal.MaxAccrualHours
                                               ELSE
-                (vacemp.Vacation_Accrued + ISNULL(accruedbalance, 0))
+                (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
                                           END,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken + cal.vacctaken,
                 vacemp.Paysheet_Hours = cal.workedHours,
                 vacemp.Paysheet_Taken = cal.vacctaken,
-                vacemp.Paysheet_Accured = ISNULL(cal.accruedbalance, 0),
+                vacemp.Paysheet_Accrued = ISNULL(cal.accruedbalance, 0),
                 vacemp.Updated_By = @P_Updated_By,
                 vacemp.Updated_On = GETDATE(),
-                vacemp.Is_Eligible = cal.Is_Eligible
+                vacemp.Is_Eligible = CASE
+                                         WHEN DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE()) < 90
+                                             THEN
+                                             0
+                                         ELSE
+                                             1
+                                     END
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
             JOIN

@@ -5,8 +5,6 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data]
     @P_Client_Ids                VARCHAR(MAX),  -- Customer or Client Number
-    @P_Invoice_Date_From         DATE,          -- invoice date
-    @P_Invoice_Date_To           DATE,          -- invoice date    
     @P_Ssn_From                  VARCHAR(50),   -- SSN
     @P_Ssn_To                    VARCHAR(50),   -- SSN,
     @P_Show_SSN                  BIT,
@@ -17,12 +15,6 @@ AS
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
         DECLARE @Sql NVARCHAR(MAX);
-
-        IF @P_Invoice_Date_From IS NULL
-            SET @P_Invoice_Date_From = '2014-01-01';
-
-        IF @P_Invoice_Date_To IS NULL
-            SET @P_Invoice_Date_To = FORMAT(GETDATE(), 'yyyy-MM-dd');
 
         CREATE TABLE #tmp_client_id
             (
@@ -51,15 +43,15 @@ AS
                 em.First_Name                                              AS firstName,
                 emptype.Employee_Type                                      AS employeeType,
                 vacemp.Client_Date_Of_Joining                              AS clientDateOfJoining,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
-                CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
+                CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)     AS workedHours,
+                CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
+                CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                 CONVERT(
                            DECIMAL(18, 2),
-                           ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
+                           ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
                        )                                                   AS TotalVacctionAvailable,
                 CASE
-                    WHEN DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE()) < 90
+                    WHEN vacemp.Is_Eligible=0
                         THEN
                         'N'
                     ELSE
@@ -110,8 +102,6 @@ AS
                                 AND em.SSN <= @P_Ssn_To
                             )
                     );
-        --AND vacemp.Updated_On      > @P_Invoice_Date_From
-        --AND vacemp.Updated_On      <= @P_Invoice_Date_To;
 
         DROP TABLE IF EXISTS #tmp_client_id;
         DROP TABLE IF EXISTS #tmp_client_sick_time_pool_id;
