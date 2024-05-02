@@ -17,8 +17,8 @@ CREATE TABLE CapsPay.Vacation_Accrual_Employee
         Paysheet_Hours               DECIMAL(18, 6) NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Hours
                 DEFAULT ((0.00)),
-        Paysheet_Accured              DECIMAL(18, 6) NOT NULL
-            CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Accured
+        Paysheet_Accrued              DECIMAL(18, 6) NOT NULL
+            CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Accrued
                 DEFAULT ((0.00)),
         Paysheet_Taken                DECIMAL(18, 6) NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Paysheet_Taken

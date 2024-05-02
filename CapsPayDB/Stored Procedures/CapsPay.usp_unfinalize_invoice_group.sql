@@ -161,10 +161,10 @@ IF (@recordexist = 1)
                 vacemp
         SET    
                 vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accured,
+                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accrued,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
 				vacemp.Paysheet_Hours=0,
-				vacemp.Paysheet_Accured=0,
+				vacemp.Paysheet_Accrued=0,
 				vacemp.Paysheet_Taken=0,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE()
@@ -205,7 +205,7 @@ ELSE
                 vacemp.Vacation_Accrual_Employee_Id,
 				vacemp.Last_Paysheet_Id,
                 vacemp.Paysheet_Hours,
-                vacemp.Paysheet_Accured,
+                vacemp.Paysheet_Accrued,
                 vacemp.Paysheet_Taken
         INTO    #histVacation_Accrual_Employee
         FROM
@@ -222,13 +222,13 @@ ELSE
                 vacemp
         SET
                 vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accured,
+                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accrued,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE(),
 				vacemp.Last_Paysheet_Id=histemp.Last_Paysheet_Id,
 				vacemp.Paysheet_Hours=0,
-				vacemp.Paysheet_Accured=0,
+				vacemp.Paysheet_Accrued=0,
 				vacemp.Paysheet_Taken=0
 
         FROM

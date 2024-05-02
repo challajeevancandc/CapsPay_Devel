@@ -6,15 +6,12 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
-    @P_Client_Ids        VARCHAR(MAX),  -- Customer or Client Number
-    @P_Invoice_Date_From DATE,          -- invoice date
-    @P_Invoice_Date_To   DATE,          -- invoice date    
-    @P_Ssn_From          VARCHAR(50),   -- SSN
-    @P_Ssn_To            VARCHAR(50),   -- SSN,
-    @P_Show_SSN          BIT,
-    @P_Rpt_Fmt           VARCHAR(10),   -- Report Format                                                             
-    @P_User_Id           INT,           -- USER ID 	
-    @P_Eor_Id            SMALLINT       -- peor
+    @P_Client_Ids VARCHAR(MAX), -- Customer or Client Number     
+    @P_Ssn_From   VARCHAR(50),  -- SSN
+    @P_Ssn_To     VARCHAR(50),  -- SSN,
+    @P_Show_SSN   BIT,
+    @P_User_Id    INT,          -- USER ID 	
+    @P_Eor_Id     SMALLINT      -- peor
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -23,12 +20,7 @@ AS
         DECLARE @Sql NVARCHAR(MAX);
         DECLARE @Field_Delimiter VARCHAR(2) = ',';
 
-        IF @P_Invoice_Date_From IS NULL
-            SET @P_Invoice_Date_From = '2014-01-01';
-
-        IF @P_Invoice_Date_To IS NULL
-            SET @P_Invoice_Date_To = FORMAT(GETDATE(), 'yyyy-MM-dd');
-
+        DROP TABLE IF EXISTS #tmp_client_id;
         CREATE TABLE #tmp_client_id
             (
                 client_id INT
@@ -54,7 +46,7 @@ AS
                 lastName               VARCHAR(100),
                 firstName              VARCHAR(100),
                 employeeType           VARCHAR(100),
-                DateOfJoining    VARCHAR(100),
+                DateOfJoining          VARCHAR(100),
                 workedHours            VARCHAR(100),
                 vacationAccrued        VARCHAR(100),
                 vacationTaken          VARCHAR(100),
@@ -121,7 +113,7 @@ AS
                                        ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
                                    )                                                   AS TotalVacctionAvailable,
                             CASE
-                                WHEN DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE()) < 90
+                                WHEN vacemp.Is_Eligible = 0
                                     THEN
                                     'N'
                                 ELSE
@@ -169,8 +161,6 @@ AS
                                             AND em.SSN <= @P_Ssn_To
                                         )
                                 );
-        --AND vacemp.Updated_On      > @P_Invoice_Date_From
-        --AND vacemp.Updated_On      <= @P_Invoice_Date_To;
 
 
         SELECT
