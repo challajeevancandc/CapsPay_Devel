@@ -90,6 +90,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }, {
                 xtype : 'displayfield',
                 margin : '0 0 0 10',
+                maxWidth: 150,
                 name : 'updateDatetime',
                 reference: 'updateDatetime'
             }]
@@ -97,7 +98,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         dockedItems: [{
             xtype: 'toolbar',
             dock: 'bottom',
-            items: [ {
+            items: [{
                 text: 'Clear',
                 iconCls: 'trash-o-icon',
                 reference: 'clear',
@@ -143,7 +144,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 text: 'Add Row',
                 xtype: 'button',
                 reference: 'addRow',
-                handler: 'onAddRow'
+                handler: 'onAddRow',
+   
             },{
                 text: 'Remove Row',
                 xtype: 'button',
@@ -155,6 +157,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         region: 'center',
         xtype: 'grid',
         border: true,
+        sortableColumns: false,
         bind : {
             store : '{gridrecordlist}'
         },
@@ -164,7 +167,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             pluginId : 'cellediting'
         }],
         selModel : {
-            selType : 'checkboxmodel'
+            selType : 'checkboxmodel',
+            listeners: {
+                selectionchange: 'onBatchDefaultsCheckBoxSelect'
+            }
         },
         reference : 'batchDefualtsFGrid',
         enableCellEditing: true,
@@ -175,31 +181,30 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             minWidth: 115,
             height: 70,
             menuDisabled: true,
-            sorters : [{
-                property : 'workStartDate',
-                direction : 'asc'
-            }],
             dataIndex: 'workStartDate',
             editor: {
                 xtype: 'datefield',
-                format: 'D m/d/Y'
-            }
+                format : 'D m/d/y',
+            },
+            format : 'D m/d/y',
         }, {
             text: 'Work End Date',
             minWidth: 115,
             dataIndex: 'workEndDate',
             menuDisabled: true,
+           // renderer: 'dateRenderer',
             editor: {
                 xtype: 'datefield',
-                format: 'D m/d/Y'
-            }
+                format : 'D m/d/y',
+            },
+            format : 'D m/d/y',
         },{
             text: 'Work Location',
-            dataIndex: 'workLocation',
             reference: 'workLocationCombo',
             align: 'center',
             emptyText: 'Select Location',
             menuDisabled: true,
+            forceSelection : true,
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',
@@ -213,17 +218,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 valueField: 'projectLocationId',
                 displayField: 'locationCode',
                 queryMode: 'local',
-                tpl: Ext.create('Ext.XTemplate',
-                    '<tpl for=".">',
-                    '<div class="x-boundlist-item">',
-                    '{locationCode}',
-                    '</div>',
-                    '</tpl>'
-                )
+                listeners: {
+                    change: 'onWorkLocationComboChange'
+                }
             },
+            name : 'projectLocationId',
             width: 100
-        }
-            , {
+
+        },{
             text : 'Payment Type',
             columns : [ {
                 width: 160,

@@ -1045,6 +1045,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onClearBtnClick : function() {
 		var me = this;
 		me.resetFormData(true);
+		me.lookupReference('batchesDefaultBtn').disable();
 	},
 
 	onRefreshBtnClick : function(btn) {

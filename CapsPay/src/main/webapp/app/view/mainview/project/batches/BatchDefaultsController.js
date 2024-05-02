@@ -33,15 +33,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         }
     },
 
-    workLocationRenderer: function (value, metaData, record, rowIndex, colIndex, store, view) {
-        var me = this;
-        var workLocationList = me.getStore('workLocationList');
-        var workLocationIndex = workLocationList.findExact('workLocation', value);
-        if (workLocationIndex < 0) {
-            return "";
-        }
-        return workLocationList.getAt(workLocationIndex).get('workLocationDesc');
-    },
     onEnterPayTypeDetailByPayType: function (field, e) {
         var me = this;
         if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
@@ -131,14 +122,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var list = [];
         var batchWorkEndDate = "";
         var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
-        var batchWorkStartDate = Ext.Date.format(new Date(modifiedRecords[0].data.workStartDate), 'Y-m-d');
         var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-        for (var i = modifiedRecords.length; i > 0; i++) {
+        Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workStartDate', Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d'));
+        Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workEndDate', Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d'));
+
+        // me.lookupReference('batchDefualtsFGrid').columns[0].sort('ASC');
+        var batchWorkStartDate = Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d');
+        var batchWorkEndDate = Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d');
+     /*   for (var i = modifiedRecords.length; i > 0; i++) {
             if (modifiedRecords[i - 1].data.workStartDate != "" && modifiedRecords[i - 1].data.workStartDate != "") {
                 batchWorkEndDate = Ext.Date.format(new Date(modifiedRecords[i - 1].data.workEndDate), 'Y-m-d');
                 break;
             }
-        }
+        }*/
         for (var i = 0; i < modifiedRecords.length; i++) {
             if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "") { // need to add projectlocatioid tooo
                 for (var j = 1; j < 11; j++) {
@@ -269,16 +265,60 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
         var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
         var isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
-        gridData.removeAll();
+        var diff = Ext.Date.diff(startDate, endDate, 'd');
         if (isCombined) {
+            gridData.removeAll();
             me.addBatchRecord(workStartDate, endDate);
         } else {
-            var diff = Ext.Date.diff(startDate, endDate, 'd');
-            for (var i = 0; i <= diff; i++) {
-                if (!isExcludeWeekends || ![0, 6].includes(new Date(workStartDate).getDay())) {
-                    me.addBatchRecord(workStartDate, workStartDate);
+            if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
+                for(var i=0;i<gridData.length;i++){
+                    if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
+                        gridData.removeAt(i);
+                    }
                 }
-                workStartDate = Ext.Date.format(Ext.Date.add(workStartDate, Ext.Date.DAY, 1), 'D m/d/Y');
+                var batchdates = [];
+                for(var i=0;i<gridData.items.length;i++){
+                    batchdates.push(gridData.items[i].data.workStartDate);
+                }
+                var newDates =[];
+                for(var i=0;i<=diff;i++){
+                    newDates.push( workStartDate);
+                    workStartDate = Ext.Date.format(Ext.Date.add(workStartDate, Ext.Date.DAY, 1), 'D m/d/Y');
+                }
+                var dateToBeAdded = [];
+             //   newDates.filter(x => !batchdates.includes(x));
+                for(var i=0;i<newDates.length;i++){
+                    if(!batchdates.includes(newDates[i])){
+                        dateToBeAdded.push(newDates[i]);
+                    }
+                }
+                var datesToBeRemoved = [];
+                //batchdates.filter(x => !newDates.includes(x));
+                for(var i=0;i<batchdates.length;i++){
+                    if(!newDates.includes(batchdates[i])){
+                        datesToBeRemoved.push(batchdates[i]);
+                    }
+                }
+             //   var datesToBeKept = newDates.filter(x => batchdates.includes(x));
+                for(var i=0;i<datesToBeRemoved.length;i++){
+                    var index = batchdates.indexOf(datesToBeRemoved[i]);
+                    gridData.removeAt(index);
+                    Ext.Array.removeAt(batchdates, i);
+                }
+                for(var i=0;i<dateToBeAdded.length;i++){
+                    if (!isExcludeWeekends || ![0, 6].includes(new Date(dateToBeAdded[i]).getDay())) {
+                        me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
+                    }
+                }
+                me.sortGridByDate(me.lookupReference('batchDefualtsFGrid'));
+            }else {
+                gridData.removeAll();
+                for (var i = 0; i <= diff; i++) {
+                    if (!isExcludeWeekends || ![0, 6].includes(new Date(workStartDate).getDay())) {
+                        me.addBatchRecord(workStartDate, workStartDate);
+                    }
+                    workStartDate = Ext.Date.format(Ext.Date.add(workStartDate, Ext.Date.DAY, 1), 'D m/d/Y');
+                }
             }
         }
     },
@@ -292,23 +332,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         });
         gridStore.add(record);
     },
-    onEndDateChange: function () {
+    onEndDateChange: function (field, newValue, oldValue, eOpts) {
         var me = this;
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-            me.dateValidations();
+            me.dateValidations(field, newValue, oldValue);
         }
     },
-    onCombineToOneLine: function () {
+    onCombineToOneLine: function (field, newValue, oldValue, eOpts) {
         var me = this;
         var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-            me.dateValidations();
+            me.dateValidations(field, newValue, oldValue);
         }
     },
-    onExcludeWeekends: function () {
+    onExcludeWeekends: function (field, newValue, oldValue, eOpts) {
         var me = this;
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-            me.dateValidations();
+            me.dateValidations(field, newValue, oldValue);
         }
     },
     onBatchDefaultsAfterRender: function () {
@@ -316,6 +356,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
         me.lookupReference('startDate').setValue(selectedRecord.workStartDate);
+        me.lookupReference('endDate').setValue(selectedRecord.workEndDate);
         me.lookupReference('isExcludeWeekends').setValue(selectedRecord.isExludeWeekend);
         me.lookupReference('isCombinedToOneLine').setValue(selectedRecord.isCombinedToOneLine);
         selectedRecord.isCombinedToOneLine ? me.lookupReference('Duplicate').enable() : me.lookupReference('CopyDown').enable();
@@ -333,13 +374,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         locStore.load();
         me.lookupReference('endDate').focus();
     },
-    onStartDateChange: function () {
+    onStartDateChange: function (field,newValue,oldValue,eOpts){
         var me = this;
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-            me.dateValidations();
+            me.dateValidations(field, newValue, oldValue);
         }
     },
-    dateValidations: function (startDate, endDate) {
+    dateValidations: function (field,newValue,oldValue) {
         var me = this;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
@@ -355,14 +396,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         me.lookupReference('startDate').focus();
                         return;
                     }
-                });
+                },field,newValue,oldValue,true);
             }else if(me.lookupReference('endDate').getValue() < startDate.getValue()){
                 me.ErrorWindow('Error', 'End Date should be greater than Start Date','OK',function(btn){
                     if(btn == 'ok'){
                         me.lookupReference('endDate').focus();
                         return;
                     }
-                });
+                },field,newValue,oldValue,true);
             }else{ // doubtful on 18 months range
                 if(gridData.length>0 && gridData.items[0].data.workStartDate =="") {
                     me.loadBatchDefaultGrid();
@@ -371,7 +412,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         if(btn == 'ok'){
                             me.loadBatchDefaultGrid();
                         }
-                    });
+                    },field,newValue,oldValue,false);
                 }
             }
         }
@@ -411,6 +452,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onBatchDefaultsBeforeClose : function () {
         var me = this;
         me.lookupReference('batchDefualtsFGrid').getStore().removeAll();
+        me.lookupReference('startDate').setValue(null);
+        me.lookupReference('endDate').setValue(null);
+        me.lookupReference('isCombinedToOneLine').setValue(false);
+        me.lookupReference('isExcludeWeekends').setValue(false);
+        Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
     },
     onClear : function (){
         var me = this;
@@ -480,14 +526,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onRefresh: function () {
         var me = this;
+        me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.loadBatchDefaults(selectedRecord.batchId);
     },
     onAddRow: function () {
         var me = this;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        gridData.insert(gridData.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+        var grid = me.lookupReference('batchDefualtsFGrid');
+        var store = grid.getStore();
+        grid.getStore().sorters.clear();
+        var newRecord = Ext.create('CapsPay.model.project.BatchGrossDefaults');
+        store.add(newRecord);
     },
+
+
     onBatchDefaultsGridRecordSelect: function (view, record, item, index, e, eOpts) {
         var me = this;
         var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
@@ -544,8 +596,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             for(var i=0;i<data.length;i++){
                 if(batchDates[j] == data[i].workStartDate){
                     count++;
-                    batchDefaultStore.data.getAt(j).set('workStartDate',Ext.Date.format(new Date(data[i].workStartDate),'m/d/Y'))
-                    batchDefaultStore.data.getAt(j).set('workEndDate',Ext.Date.format(new Date(data[i].workEndDate),'m/d/Y'));
+                    batchDefaultStore.data.getAt(j).set('workStartDate',Ext.Date.format(new Date(data[i].workStartDate),'D m/d/Y'))
+                    batchDefaultStore.data.getAt(j).set('workEndDate',Ext.Date.format(new Date(data[i].workEndDate),'D m/d/Y'));
                     batchDefaultStore.data.getAt(j).set('projectLocationId',data[i].projectLocationId);
                     batchDefaultStore.data.getAt(j).set('batchGrossDefaultId',data[i].batchGrossDefaultsId);
                     batchDefaultStore.data.getAt(j).set('batchId',data[i].batchId);
@@ -569,7 +621,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         })
-
+        me.lookupReference('batchDefualtsFGrid').columns[0].sort('ASC');
     },
     onDelete: function () {
 
@@ -619,13 +671,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         me.lookupReference('CopyDown').setDisabled(!enable);
         me.lookupReference('delete').setDisabled(!enable);
     },
-    ErrorWindow: function (title, message,buttonText, callback) {
+    ErrorWindow: function (title, message,buttonText, callback,field,newValue,oldValue,hideCancel) {
         var errorWindow = Ext.create('Ext.window.Window', {
             title: title,
             width: 300,
             height: 120,
             modal: true,
-            closable: true,
+            closable: false,
             resizable: false,
             alwaysOnTop: true,
             items: [{
@@ -636,10 +688,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             buttons: [{
                 text: buttonText ? buttonText : 'OK',
                 handler: function () {
+                   if(hideCancel){
+                       field.setValue(oldValue);
+                   }
                     errorWindow.close();
                     if (callback) {
                         callback('ok');
                     }
+                }
+            },{
+                text: 'Cancel',
+                hidden: hideCancel ? true : false,
+                handler: function () {
+                    errorWindow.close();
+                    field.setValue(oldValue);
                 }
             }]
         });
@@ -657,5 +719,67 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 interval : 200
             }
         });
-    }
+    },
+    onWorkLocationComboChange: function(value, metaData, record, rowIndex, colIndex, store, view) {
+        var me =  this;
+        var store = this.getViewModel().getStore('projectLocationComboList');
+        var index = store.findExact('projectLocationId', value);
+        if(index < 0){
+            return '';
+        }
+        return store.getAt(index).get('locationCode');
+   /*     var location = store.findRecord('projectLocationId', newValue);
+        return location ? location.get('locationCode') : '';
+        me.lookupReference('batchDefualtsFGrid').getPlugin('cellediting').activeRecord.set('projectLocationId',location.get('locationCode'))
+*/
+    },
+    onCtrlZ: function (e) {
+        var me = this;
+        if (e.ctrlKey && e.keyCode == 90) {
+            var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
+            if (selectedRecord != undefined) {
+                var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+                var index = gridData.indexOf(selectedRecord.data);
+                gridData.removeAt(index);
+            }
+        }
+    },
+    onBatchDefaultsCheckBoxSelect: function (field, newValue, oldValue, eOpts) {
+        var me = this;
+        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
+        me.lookupReference('removeRow').enable();
+        if (selectedRecord.length == 1) {
+            var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
+            me.lookupReference('Duplicate').setDisabled(!isCombined);
+            me.lookupReference('CopyDown').setDisabled(isCombined);
+            me.lookupReference('delete').enable();
+
+        }else if(selectedRecord.length ==0){
+            me.lookupReference('removeRow').disable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').disable();
+        }else{
+            me.lookupReference('removeRow').enable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').enable();
+        }
+    },
+    dateRenderer: function (value, metaData, record, rowIndex, colIndex, store, view) {
+        return Ext.Date.format(new Date(value), 'D m/d/Y');
+    },
+    sortGridByDate: function(grid) {
+        var store = grid.getStore();
+
+        // Create a sorter for the date column
+        var sorter = {
+            property: 'dateColumn',
+            direction: 'ASC'
+        };
+
+        // Apply the sorter to the store
+        store.sort(sorter);
+    },
+
 });

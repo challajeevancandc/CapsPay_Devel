@@ -828,8 +828,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Batch batch = new Batch();
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
-		batch.setWorkStartDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkStartDate()));
-		batch.setWorkEndDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkEndDate()));
+		batch.setWorkStartDate(formatter.format(batchGrossDefaultsDto.get(0).getBatchWorkStartDate()));
+		batch.setWorkEndDate(formatter.format(batchGrossDefaultsDto.get(0).getBatchWorkEndDate()));
 		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
 		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);

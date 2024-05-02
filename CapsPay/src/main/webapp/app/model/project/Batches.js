@@ -65,6 +65,9 @@ Ext.define('CapsPay.model.project.Batches', {
 		name : 'workStartDate',
 		type : 'string'
 	}, {
+		name : 'workEndDate',
+		type : 'string'
+	}, {
 		name : 'isUseFrenchHours',
 		type : 'int'
 	}, {
