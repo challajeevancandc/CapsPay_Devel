@@ -3867,7 +3867,19 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             THROW;
         END CATCH;
 
-        
+		IF EXISTS (SELECT 1 FROM 
+		 CapsPay.Su_Text txt
+		 JOIN #timecard_details tc
+		 ON tc.timecardHeaderId = txt.Parent_Key AND txt.Is_Deleted =0)
+		 BEGIN
+				UPDATE txt
+			SET txt.Comment = tc.Comment
+			FROM CapsPay.su_text txt
+			 JOIN #timecard_details tc
+			ON tc.timecardHeaderId = txt.Parent_Key AND txt.Is_Deleted =0
+		 END
+		 ELSE
+		 BEGIN
 			INSERT INTO CapsPay.Su_Text
             (
                 Parent_Table,
@@ -3889,7 +3901,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    0,
                    ISNULL(tc.updateUser, @P_User_Id)
             FROM #timecard_details tc;
-
+			END
         BEGIN TRY
             BEGIN TRANSACTION worklistcheckbox;
             UPDATE CapsPay.Pa_Batch
