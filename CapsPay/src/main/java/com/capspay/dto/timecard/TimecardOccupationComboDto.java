@@ -45,6 +45,8 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	private Integer ignorePremiumOt;
 
+	private Integer isForcePremOtBased10;
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -195,5 +197,13 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	public void setIgnorePremiumOt(Integer ignorePremiumOt) {
 		this.ignorePremiumOt = ignorePremiumOt;
+	}
+
+	public Integer getIsForcePremOtBased10() {
+		return isForcePremOtBased10;
+	}
+
+	public void setIsForcePremOtBased10(Integer isForcePremOtBased10) {
+		this.isForcePremOtBased10 = isForcePremOtBased10;
 	}
 }
