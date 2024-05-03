@@ -10,6 +10,7 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
     @P_Ssn_From   VARCHAR(50),  -- SSN
     @P_Ssn_To     VARCHAR(50),  -- SSN,
     @P_Show_SSN   BIT,
+	 @P_Rpt_Fmt           VARCHAR(10), 
     @P_User_Id    INT,          -- USER ID 	
     @P_Eor_Id     SMALLINT      -- peor
 AS
