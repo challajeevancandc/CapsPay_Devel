@@ -270,50 +270,47 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.addBatchRecord(workStartDate, endDate);
         } else {
             if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
-                me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
-                    if(btn == 'ok'){
-                        for(var i=0;i<gridData.length;i++){
-                            if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
-                                gridData.removeAt(i);
-                            }
-                        }
-                        var batchdates = [];
-                        for(var i=0;i<gridData.items.length;i++){
-                            batchdates.push(gridData.items[i].data.workStartDate);
-                        }
-                        var newDates =[];
-                        for(var i=0;i<=diff;i++){
-                            newDates.push( workStartDate);
-                            workStartDate = Ext.Date.format(Ext.Date.add(workStartDate, Ext.Date.DAY, 1), 'D m/d/Y');
-                        }
-                        var dateToBeAdded = [];
-                        //   newDates.filter(x => !batchdates.includes(x));
-                        for(var i=0;i<newDates.length;i++){
-                            if(!batchdates.includes(newDates[i])){
-                                dateToBeAdded.push(newDates[i]);
-                            }
-                        }
-                        var datesToBeRemoved = [];
-                        //batchdates.filter(x => !newDates.includes(x));
-                        for(var i=0;i<batchdates.length;i++){
-                            if(!newDates.includes(batchdates[i])){
-                                datesToBeRemoved.push(batchdates[i]);
-                            }
-                        }
-                        //   var datesToBeKept = newDates.filter(x => batchdates.includes(x));
-                        for(var i=0;i<datesToBeRemoved.length;i++){
-                            var index = batchdates.indexOf(datesToBeRemoved[i]);
-                            gridData.removeAt(index);
-                            Ext.Array.removeAt(batchdates, i);
-                        }
-                        for(var i=0;i<dateToBeAdded.length;i++){
-                            if (!isExcludeWeekends || ![0, 6].includes(new Date(dateToBeAdded[i]).getDay())) {
-                                me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
-                            }
-                        }
+                for(var i=0;i<gridData.length;i++){
+                    if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
+                        gridData.removeAt(i);
                     }
-                },field,newValue,oldValue,false);
-
+                }
+                var batchdates = [];
+                for(var i=0;i<gridData.items.length;i++){
+                    batchdates.push(gridData.items[i].data.workStartDate);
+                }
+                var newDates =[];
+                for(var i=0;i<=diff;i++){
+                    newDates.push( workStartDate);
+                    workStartDate = Ext.Date.format(Ext.Date.add(workStartDate, Ext.Date.DAY, 1), 'D m/d/Y');
+                }
+                var dateToBeAdded = [];
+             //   newDates.filter(x => !batchdates.includes(x));
+                for(var i=0;i<newDates.length;i++){
+                    if(!batchdates.includes(newDates[i])){
+                        dateToBeAdded.push(newDates[i]);
+                    }
+                }
+                var datesToBeRemoved = [];
+                //batchdates.filter(x => !newDates.includes(x));
+                for(var i=0;i<batchdates.length;i++){
+                    if(!newDates.includes(batchdates[i])){
+                        datesToBeRemoved.push(batchdates[i]);
+                    }
+                }
+             //   var datesToBeKept = newDates.filter(x => batchdates.includes(x));
+                for(var i=0;i<datesToBeRemoved.length;i++){
+                    var index = batchdates.indexOf(datesToBeRemoved[i]);
+                    gridData.removeAt(index);
+                    Ext.Array.removeAt(batchdates, i);
+                }
+                for(var i=0;i<dateToBeAdded.length;i++){
+                    if (!isExcludeWeekends || ![0, 6].includes(new Date(dateToBeAdded[i]).getDay())) {
+                        me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
+                    }
+                }
+                gridData.sort(sortDates);
+                me.sortGridByDate(me.lookupReference('batchDefualtsFGrid'));
             }else {
                 gridData.removeAll();
                 for (var i = 0; i <= diff; i++) {
