@@ -5247,15 +5247,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}				
 			}
 			}
-		//	var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').getSelectedRecord().get('isForcePremOtBased10');
-			var ignorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
-			var isIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
+			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').selection.data.isForcePremOtBased10;
+			var isClientIgnorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
+			var isProjectIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
 			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
-			if(payPremiumOTCheckBox.getValue() && ignorePremiumOt == 1){
+			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isClientIgnorePremiumOt == 1){
 				Helper.showMessage('Error', "This client does not allow premium OT if not required by contract.", null, Ext.MessageBox.ERROR);
 				return;
 			}
-			if(payPremiumOTCheckBox.getValue() && isIgnorePremium == 1){
+			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isProjectIgnorePremium == 1){
 				Helper.showMessage('Error', "This project does not allow premium OT.", null, Ext.MessageBox.ERROR);
 				return;
 			}
