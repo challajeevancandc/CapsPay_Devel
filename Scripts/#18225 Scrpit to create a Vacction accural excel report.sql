@@ -118,7 +118,9 @@ IF NOT EXISTS
                                 ON parm.Param_Id        = rppar.Param_Id
                                    AND  parm.Is_Deleted = 0
                     WHERE
-                            parm.Param_Name     != 'pClientSickPoolIds'
+                            parm.Param_Name IN (
+                                                   'pClient', 'pSSN', 'pShowSSN'
+                                               )
                             AND rppar.Report_Id = @P_Old_Report_id;
 
 

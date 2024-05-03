@@ -10,7 +10,7 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
         Vacation_Accrued             DECIMAL(18, 6) NOT NULL,
         Vacation_Taken               DECIMAL(18, 6) NOT NULL,
         Paysheet_Hours               DECIMAL(18, 2) NOT NULL,
-        Paysheet_Accured             DECIMAL(18, 2) NOT NULL,
+        Paysheet_Accrued             DECIMAL(18, 2) NOT NULL,
         Paysheet_Taken               DECIMAL(18, 2) NOT NULL,
         Is_Eligible                  BIT            NOT NULL
             DEFAULT ((0)),
