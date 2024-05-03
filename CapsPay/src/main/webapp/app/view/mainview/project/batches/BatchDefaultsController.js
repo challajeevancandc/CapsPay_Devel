@@ -527,6 +527,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onRefresh: function () {
         var me = this;
         me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
+        for(var i=1;i<11;i++){
+            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+            me.lookupReference('amt'.concat(i)).setValue(null);
+        }
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.loadBatchDefaults(selectedRecord.batchId);
     },
