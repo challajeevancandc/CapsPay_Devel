@@ -1686,6 +1686,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public EorEmployeeDataDto saveEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveEorEmployeeData");
 		try {
+			String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {
 				
 				Map<String, Integer> mp=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
@@ -1716,14 +1717,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				eorEmployeeDataDto.setEorId(eorId);
 			}
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()).startsWith("9")){
-				throw new Exception("Employee cannot be saved with SSN starts with 9");
+			errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()));
+			if(!emptyString.equals(errMsg.trim())) {
+				throw new Exception(errMsg);
 			}
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				throw new Exception(ApplicationConstants.EorId_validation);
-			}
-			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-				throw new Exception("SSN cannot be empty");
 			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
 				throw new Exception("Last Name and First name cannot be empty");
