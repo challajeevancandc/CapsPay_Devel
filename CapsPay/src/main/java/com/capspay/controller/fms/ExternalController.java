@@ -4108,9 +4108,9 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
         if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
-            for (Long timecardHeader : timecardHeaderIds) {
+            for (int i = 0; i < timecardHeaderIds.size(); i++) {
                 Map<String, Object> input = new HashMap<String, Object>();
-                input.put("timecardHeaderId", timecardHeader);
+                input.put("timecardHeaderId", timecardHeaderIds.get(i));
                 input.put("action", "Update");
                 CompletableFuture.runAsync(() -> {
                     try {
