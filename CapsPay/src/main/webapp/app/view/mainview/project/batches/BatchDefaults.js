@@ -182,9 +182,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             height: 70,
             menuDisabled: true,
             dataIndex: 'workStartDate',
+ 			format: 'D m/d/y',
             editor: {
                 xtype: 'datefield',
                 format : 'D m/d/y',
+                listeners: {
+                    blur: function (field, event, eOpts) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelectionModel().getSelection()[0];
+                        if (record) {
+                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()),'D m/d/Y') );
+                        }
+                    }
+                }
             },
             format : 'D m/d/y',
         }, {
@@ -193,11 +204,21 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workEndDate',
             menuDisabled: true,
            // renderer: 'dateRenderer',
+            format: 'D m/d/y',
             editor: {
                 xtype: 'datefield',
-                format : 'D m/d/y',
-            },
-            format : 'D m/d/y',
+                format: 'D m/d/y',
+                listeners: {
+                    blur: function (field, event, eOpts) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelectionModel().getSelection()[0];
+                        if (record) {
+                            record.set('workEndDate', Ext.Date.format(new Date(field.getValue()),'D m/d/Y') );
+                        }
+                    }
+                }
+            }
         },{
             text: 'Work Location',
             reference: 'workLocationCombo',
@@ -234,6 +255,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits1',
                 dataIndex: 'payUnits1',
                 menuDisabled: true,
+                allowNegative: false,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,

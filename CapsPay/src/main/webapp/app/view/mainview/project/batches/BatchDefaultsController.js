@@ -398,13 +398,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 },field,newValue,oldValue,true);
             }else if(me.lookupReference('endDate').getValue() < startDate.getValue()){
-                me.ErrorWindow('Error', 'End Date should be greater than Start Date','OK',function(btn){
+                me.ErrorWindow('Error', 'End Date should be greater than  or equal to Start Date','OK',function(btn){
                     if(btn == 'ok'){
                         me.lookupReference('endDate').focus();
                         return;
                     }
                 },field,newValue,oldValue,true);
-            }else{ // doubtful on 18 months range
+            }else if(Ext.Date.diff(startDate.getValue(),me.lookupReference('endDate').getValue(),'d') > 540){ //18 months range
+                me.ErrorWindow('Error', 'Dengey','OK',function(btn){
+                    if(btn == 'ok'){
+                        me.lookupReference('endDate').focus();
+                        return;
+                    }
+                },field,newValue,oldValue,true);
+            }else{
                 if(gridData.length>0 && gridData.items[0].data.workStartDate =="") {
                     me.loadBatchDefaultGrid();
                 }else{
