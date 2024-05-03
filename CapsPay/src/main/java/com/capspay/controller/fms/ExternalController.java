@@ -4074,12 +4074,11 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid request parameters");
 
             }
-            User user = clientCoordinatorDao.getUserById(updateUser);
-            if (user == null || user.getDeleted() == 1 || user.getIsActive() == 0) {
-                throw new Exception(INVALID_USER);
-            }
             if (!SourceUtil.checkSource(source)) {
-                throw new Exception("Not valid source");
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 0) {
+                throw new Exception("Invalid User");
             }
 
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
@@ -4099,12 +4098,11 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             moveTimecardResponseDto.setIsSuccess(0);
             payrollInput.setException(e.getMessage());
-            moveTimecardResponseDto.setMessage(ApplicationConstants.INTERNAL_ERROR);
+            moveTimecardResponseDto.setMessage(e.getMessage().toLowerCase().contains("exception") ? INTERNAL_ERROR : e.getMessage());
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(moveTimecardResponseDto));
         }
-        if (payrollInput.getPayrollInputId() != null) {
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-        }
+        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
         if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
             try {
                 for(Long timecardHeader: timecardHeaderIds) {
@@ -4245,7 +4243,7 @@ public class ExternalController extends ErrorHandlingController {
                 updateUser = (Integer) deleteTimecards.get(DeleteTimecardsParams.updateUser.toString());
                 source = deleteTimecards.get(DeleteTimecardsParams.source.toString()).toString();
             } catch (Exception e) {
-                deleteTimecardResponse.setMessage("Invalid request parameters");
+                errorMessage = "Invalid request parameters";
             }
         }
         try {
@@ -4300,9 +4298,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
         }
-        if (payrollInput.getPayrollInputId() != null) {
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-        }
+        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         return deleteTimecardResponse;
     }
 
