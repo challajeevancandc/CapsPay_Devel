@@ -57,7 +57,7 @@ AS
                 Vacation_Accrued,
                 Vacation_Taken,
                 paysheet_Hours,
-                paysheet_Accured,
+                Paysheet_Accrued,
                 paysheet_Taken,
                 Is_Eligible,
                 Is_Deleted,
@@ -74,7 +74,7 @@ AS
                             dd.Vacation_Accrued,
                             dd.Vacation_Taken,
                             dd.paysheet_Hours,
-                            dd.paysheet_Accured,
+                            dd.Paysheet_Accrued,
                             dd.paysheet_Taken,
                             dd.Is_Eligible,
                             dd.Is_Deleted,
@@ -95,7 +95,7 @@ AS
                                 OR  ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
                                 OR  ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
                                 OR  ISNULL(id.paysheet_Hours, 0) != ISNULL(dd.paysheet_Hours, 0)
-                                OR  ISNULL(id.paysheet_Accured, 0) != ISNULL(dd.paysheet_Accured, 0)
+                                OR  ISNULL(id.Paysheet_Accrued, 0) != ISNULL(dd.Paysheet_Accrued, 0)
                                 OR  ISNULL(id.paysheet_Taken, 0) != ISNULL(dd.paysheet_Taken, 0)
                                 OR  ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
                                 OR  ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
