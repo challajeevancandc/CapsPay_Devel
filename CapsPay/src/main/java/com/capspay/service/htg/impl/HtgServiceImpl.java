@@ -1734,7 +1734,6 @@ public class HtgServiceImpl implements HtgService
 		int mealNumber = 0;
 		int isSecondHalfMP = 0;
 		int isWeekChanged=tch.getIsWeekChanged();
-		int  occuredMealPenalities=0;
 		totalWeeklyMPs=tch.getTotalWeeklyMPs();
 		
 		int startOfWeekIndex=0;
