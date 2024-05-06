@@ -405,7 +405,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 },field,newValue,oldValue,true);
             }else if(Ext.Date.diff(startDate.getValue(),me.lookupReference('endDate').getValue(),'d') > 540){ //18 months range
-                me.ErrorWindow('Error', 'Dengey','OK',function(btn){
+                me.ErrorWindow('Error', 'Difference between start date and end date can not be more than 18 months','OK',function(btn){
                     if(btn == 'ok'){
                         me.lookupReference('endDate').focus();
                         return;
@@ -597,6 +597,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
         var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
         batchDefaultStore.removeAll();
+        batchDefaultStore.sorters.clear();
         var batchDates = data.map(function (item) {
             return item.workStartDate;
         });
@@ -604,7 +605,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         batchDates.forEach(function (batchDate, j) {
             var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
             record.commit();
-            batchDefaultStore.insert(j, record);
+            batchDefaultStore.add(record);
             var count = 0;
             for(var i=0;i<data.length;i++){
                 if(batchDates[j] == data[i].workStartDate){
@@ -634,7 +635,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         })
-        me.lookupReference('batchDefualtsFGrid').columns[0].sort('ASC');
+      //  me.lookupReference('batchDefualtsFGrid').columns[0].sort('ASC');
     },
     onDelete: function () {
 
