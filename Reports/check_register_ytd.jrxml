@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.052632472922828"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="655"/>
 	<property name="ireport.y" value="41"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -1186,7 +1186,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{CTsubTotal5}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{CTsubTotal7}]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="16">
