@@ -127,6 +127,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				bind : {
 					store : '{fringeTypeList}'
 				},
+				listeners: {
+					change: 'onFringeTypeChange'
+				},
 				reference : 'fringeTypeCombo',
 				name : 'fringeTypeId'
 			}, {
