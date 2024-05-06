@@ -1741,7 +1741,7 @@ public class HtgServiceImpl implements HtgService
 		}else{
 			if(tch.getTimecardDayList().get(0).getGridConsecutiveDay()>1 && tch.getTimecardDayList().indexOf(tcd)==0) {
 				tch.getProjectEmployeeId();
-				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
+				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getProjectEmployeeId());
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			}else {
 				totalWeeklyMPs=tch.getTotalWeeklyMPs();
