@@ -1728,7 +1728,7 @@ public class HtgServiceImpl implements HtgService
 		int mealDetailIndex = 0;
 		int mealNumber = 0;
 		int isSecondHalfMP = 0;
-		int isWeekChanged=tch.getIsWeekChanged();
+		int isWeekChanged=0;
 		int  occuredMealPenalities=0;
         totalWeeklyMPs=tch.getTotalWeeklyMPs();
 		
@@ -1747,9 +1747,8 @@ public class HtgServiceImpl implements HtgService
 			totalWeeklyMPs=0;
 			tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			isWeekChanged=1;
-			tch.setIsWeekChanged(isWeekChanged);
 		}else{
-			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1  && isWeekChanged==0) {
+			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1 ) {
 				tch.getProjectEmployeeId();
 				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
