@@ -1,15 +1,20 @@
 package com.capspay.upload.studioplus;
 
-import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
-
-import java.io.File;
-import java.net.URLEncoder;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
+import com.capspay.service.client.ClientService;
+import com.capspay.upload.studioplus.vo.*;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.FileUploadDestinationEnum;
+import com.capspay.utils.UploadTypeEnum;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -21,30 +26,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import com.capspay.dao.client.ProjectDao;
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
-import com.capspay.dto.timecard.BatchFileUploadDto;
-import com.capspay.quartz.schedule.vo.FileDataVO;
-import com.capspay.quartz.schedule.vo.ProjectInfoVO;
-import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
-import com.capspay.service.client.ClientService;
-import com.capspay.service.common.CommonService;
-import com.capspay.upload.studioplus.vo.CreateOrgResponse;
-import com.capspay.upload.studioplus.vo.Error;
-import com.capspay.upload.studioplus.vo.FileUploadFinishInput;
-import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
-import com.capspay.upload.studioplus.vo.FileUploadInput;
-import com.capspay.upload.studioplus.vo.FileUploadReadyDto;
-import com.capspay.upload.studioplus.vo.Input;
-import com.capspay.upload.studioplus.vo.Request;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.FileUploadDestinationEnum;
-import com.capspay.utils.UploadTypeEnum;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
+import java.io.File;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
 @Service("StudioPlusOrganizationService")
 public class StudioPlusOrganizationService {
@@ -179,8 +169,10 @@ public class StudioPlusOrganizationService {
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			//Call file Upload API
+			commonDao.saveAPILog("uploadFileToStudioPlus", "Params Before GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString+" Authorization "+"Basic "+token , CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"),
 					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
+			commonDao.saveAPILog("uploadFileToStudioPlus", "Params After GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString+" Authorization "+"Basic "+URLEncoder.encode(token) , CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			HttpEntity entity = null;
 			if(response.getStatusLine().getStatusCode() == 200) {
 				entity = response.getEntity();
