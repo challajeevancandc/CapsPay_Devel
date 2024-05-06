@@ -273,9 +273,5 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		stateMinCallhours = sessionTemplate.selectOne("htgCalculationSqlMap.getStateminCallhours", params);
 		return CommonUtil.nullCheck(stateMinCallhours);
 	}
-	
-	@Override
-	public Integer getWeeklyMpsforTC(Integer projectEmpId) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", projectEmpId);
-	}
+
 }
