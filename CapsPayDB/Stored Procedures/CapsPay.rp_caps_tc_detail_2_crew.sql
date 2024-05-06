@@ -326,16 +326,16 @@ AS
                                                  AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              '1.5G'
 									                          WHEN (tcg.g_mult = 50
-                                             AND pay_type_code = 'OREG') THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                          '0.5X'
 									                         WHEN (tcg.g_mult = 65
-                                             AND pay_type_code = 'OREG' ) THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG') ) THEN
                                          '0.65X'
 									                          WHEN (tcg.g_mult = 100
-                                             AND pay_type_code = 'OREG') THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                          '1X'
 										                  WHEN (tcg.g_mult = 150
-                                             AND pay_type_code = 'OREG') THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                          '1.5X'
                                            WHEN tcg.g_mult = 200 THEN
                                              '2X'
@@ -385,16 +385,16 @@ AS
                                                  AND pay_type_code != 'OREG') THEN
                                              150
                                            WHEN (tcg.g_mult = 150
-                                                 AND pay_type_code = 'OREG') THEN
+                                                 AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                              151
 											 WHEN (tcg.g_mult = 100
-                                                 AND pay_type_code = 'OREG') THEN
+                                                 AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                              152
 										                        WHEN (tcg.g_mult = 50
-                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                                 AND (pay_type_code IN ('OREG', 'REG+', 'HOL')  OR pay_type_code = 'REG')) THEN
                                              50
 									                    	    WHEN (tcg.g_mult = 65
-                                                 AND pay_type_code IN ('OREG', 'REG+', 'HOL')) THEN
+                                                 AND (pay_type_code IN ('OREG', 'REG+', 'HOL')  OR pay_type_code = 'REG')) THEN
                                              65
                                            WHEN tcg.g_mult = 200 THEN
                                              200
@@ -455,13 +455,13 @@ AS
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                          '1.5G'
 									                     WHEN (tcg.g_mult = 50
-                                             AND pay_type_code = 'OREG') THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                          '0.5X'
 									                      WHEN (tcg.g_mult = 65
-                                            AND pay_type_code = 'OREG' ) THEN
+                                            AND (pay_type_code = 'OREG' OR pay_type_code = 'REG') ) THEN
                                          '0.65X'
 									                    	WHEN (tcg.g_mult = 100
-                                             AND pay_type_code = 'OREG') THEN
+                                             AND (pay_type_code = 'OREG' OR pay_type_code = 'REG')) THEN
                                          '1X'
                                        WHEN tcg.g_mult = 200 THEN
                                          '2X'
