@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
-
+			selectedRecord.get('is401k') == 1 ? me.lookupReference('erMatchMaxPercentField').enable() : me.lookupReference('erMatchMaxPercentField').disable();
 			// Load effective dated rows combo store
 			var fringeRuleLineEfectiveDateComboStore = me.getStore('fringeLineEfectiveDateComboList');
 			fringeRuleLineEfectiveDateComboStore.getProxy().setExtraParams({
