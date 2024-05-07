@@ -2142,17 +2142,20 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
        
 		cpProjectId=projectDto.getProjectId();
-        Executors.newSingleThreadExecutor().execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
-                } catch (Exception e) {
-                  //  throw new RuntimeException(e);
+        if(projectDto.getIsUpdateFMSOrg()) {
+            projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
+            Executors.newSingleThreadExecutor().execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
+                    } catch (Exception e) {
+                        //  throw new RuntimeException(e);
+                    }
                 }
-            }
-        });
-        return responseListVo;
+            });
+        }
+         return responseListVo;
     }
 
 

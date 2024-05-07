@@ -198,6 +198,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
 			Integer clientParentId = client.getClientParentId();
+			if(client.getClientId()==null
+					|| !clientDto.getClientName().equalsIgnoreCase(client.getClientName())
+					|| !clientDto.getAmCustomerNum().equalsIgnoreCase(client.getAmCustomerNum())
+					|| clientParentId != clientDto.getClientParentId()){
+				clientDto.setIsUpdateFMSOrg(true);
+			}
 			BeanUtils.copyProperties(clientDto, client);
 
 			//Save/Update

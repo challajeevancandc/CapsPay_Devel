@@ -109,6 +109,7 @@ public class ClientDto implements Serializable {
 	Integer clientR10Id;
 	Double maxInvoiceAmt;
 	private Integer isAllowProjectCreationOnExtPortal;
+	private boolean isUpdateFMSOrg;
 
 	public Integer getClientId() {
 		return clientId;
@@ -901,5 +902,13 @@ public class ClientDto implements Serializable {
 
 	public void setIsAllowProjectCreationOnExtPortal(Integer isAllowProjectCreationOnExtPortal) {
 		this.isAllowProjectCreationOnExtPortal = isAllowProjectCreationOnExtPortal;
+	}
+
+	public boolean getIsUpdateFMSOrg() {
+		return isUpdateFMSOrg;
+	}
+
+	public void setIsUpdateFMSOrg(boolean isUpdateFMSOrg) {
+		this.isUpdateFMSOrg = isUpdateFMSOrg;
 	}
 }
