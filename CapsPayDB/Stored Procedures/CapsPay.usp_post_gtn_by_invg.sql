@@ -192,6 +192,7 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
+								  tcg.is_worked_hours,
                                   tcg.is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -223,6 +224,7 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
+								  tcg.is_worked_hours,
                                   tcg.is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -254,6 +256,7 @@ AS
                                   tce.pay_type_id,
                                   tce.is_taxable,
                                   tce.is_compable AS is_compable,
+								  tce.is_worked_hours AS is_worked_hours,
                                   tce.is_feesable AS is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -283,6 +286,7 @@ AS
                                    tco.pay_type_id,
                                    is_taxable AS is_taxable,
                                    is_compable AS is_compable,
+								   is_worked_hours AS is_worked_hours,
                                    is_feesable AS is_feesable,
 								   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -349,6 +353,7 @@ AS
                   ON #tmp_employee_sui_state(eor_employee_id)
                   INCLUDE(Sui_state);
 
+			DROP TABLE IF EXISTS #tmp_employee_gross
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1
@@ -359,7 +364,9 @@ AS
                            END AS Work_state,
                            Tch.timecard_header_id,
                            SUM(Tcg.pay_amount) AS Gross_amount,
-						   tcg.isExcludeFromWCompValidation
+						   tcg.isExcludeFromWCompValidation,
+						   tcg.Is_Compable,
+						   tcg.is_worked_hours
                 INTO       #tmp_employee_gross
                 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
@@ -401,6 +408,8 @@ AS
                   Ps.eor_employee_id,
                   Tch.timecard_header_id,
 				  tcg.isExcludeFromWCompValidation,
+				   tcg.Is_Compable,
+				 tcg.is_worked_hours,
                   CASE
                     WHEN Ig.eor_id = 1
                          AND Loc.country = 'US' THEN
@@ -411,6 +420,7 @@ AS
                 HAVING
                   SUM(Tcg.pay_amount) > 1;
 
+			DROP TABLE IF EXISTS #tmp_employee_wc_billed
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1 THEN
@@ -472,7 +482,11 @@ AS
                 WHERE      Emp.is_deleted = 0
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
-						   AND t1.isExcludeFromWCompValidation = 0;
+						   AND t1.isExcludeFromWCompValidation = 0
+						   AND t1.Is_Compable=1
+						   AND t1.is_worked_hours=0
+						   AND	t1.Work_state != 'WA'
+
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
