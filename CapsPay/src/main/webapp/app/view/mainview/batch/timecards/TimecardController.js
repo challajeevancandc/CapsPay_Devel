@@ -4294,21 +4294,15 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	onSavePaidGrossBtnClick: function(btn) {
 		var me = this;
 		var modifiedTimeCardHeaders = [];
-		modifiedTimeCardHeaders = me.lookupReference('timecardGrid').getStore().getModifiedRecords();
-		var timecardHeaderList = [];
-		for(var i = 0; i < modifiedTimeCardHeaders.length; i++) {
+		var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
 			var timecardHeader = {};
-			timecardHeader.timecardHeaderId = modifiedTimeCardHeaders[i].data.timecardHeaderId;
-			timecardHeader.paidGross = modifiedTimeCardHeaders[i].data.paidGross;
-			timecardHeader.batchId = modifiedTimeCardHeaders[i].data.batchId;
-			timecardHeader.updateCount = modifiedTimeCardHeaders[i].data.updateCount;
+			timecardHeader.timecardHeaderId = selectedRecord.timecardHeaderId;
+			timecardHeader.paidGross = selectedRecord.paidGross;
+			timecardHeader.batchId = selectedRecord.batchId;
+			timecardHeader.updateCount = selectedRecord.updateCount;
 			timecardHeader.isPaidGrossFlow = true;
 			if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
-				timecardHeaderList.push(timecardHeader);
-		}
-		if (timecardHeaderList.length > 0) {
-			me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeaderList);
-		}
+				me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
 	},
 
 	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
