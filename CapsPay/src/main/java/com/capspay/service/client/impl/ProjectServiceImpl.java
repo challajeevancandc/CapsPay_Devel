@@ -2,6 +2,7 @@ package com.capspay.service.client.impl;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.setup.ContractDao;
@@ -123,7 +124,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	LookupService lookupService;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -506,7 +507,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 								}
@@ -554,7 +555,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 								}
@@ -602,7 +603,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 								}
@@ -650,7 +651,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 								}

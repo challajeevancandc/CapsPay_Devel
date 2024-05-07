@@ -871,6 +871,14 @@
 				},
 				"taxIDSearchString": {
 					"type": "string"
+				},
+				"subjectWageImpact": {
+					"type": "string",
+					"enum": [
+						"EmployeePretax",
+						"EmployerTaxable",
+						"EmployeePretaxEmployerTaxable"
+					]
 				}
 			},
 			"required": [

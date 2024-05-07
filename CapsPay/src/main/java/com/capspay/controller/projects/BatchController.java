@@ -5,7 +5,7 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -69,7 +69,7 @@ public class BatchController extends ErrorHandlingController {
 	CreateOrgServiceV2 createOrgServiceV2;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@Autowired
 	EmailService emailService;
@@ -170,7 +170,7 @@ public class BatchController extends ErrorHandlingController {
 			input.put("action", action);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}

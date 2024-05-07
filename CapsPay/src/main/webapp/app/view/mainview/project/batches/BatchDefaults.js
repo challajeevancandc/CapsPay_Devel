@@ -69,9 +69,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         },{
             xtype : 'container',
             layout : 'hbox',
-            maxWidth: 500,
-            width: 500,
-            margin: '5 0 0 320',
+            maxWidth: 700,
+            width: 700,
+            height: 20,
+            margin: '5 0 0 200',
             items: [{
                 xtype : 'displayfield',
                 fieldLabel : 'Last updated By',
@@ -86,11 +87,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 labelSeparator : '',
                 margin : '0 0 0 10',
                 labelWidth : 15,
-                fieldLabel : ' @ '
+                fieldLabel : ' @'
             }, {
                 xtype : 'displayfield',
                 margin : '0 0 0 10',
-                maxWidth: 150,
+                maxWidth: 300,
                 name : 'updateDatetime',
                 reference: 'updateDatetime'
             }]
@@ -183,27 +184,57 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             menuDisabled: true,
             dataIndex: 'workStartDate',
  			format: 'D m/d/y',
+            value: null,
+
             editor: {
                 xtype: 'datefield',
-                format : 'D m/d/y',
+                format: 'D m/d/y',
+                onTab: function (e, t) {
+                    var target = e.getTarget(),
+                        view = this.grid.getView(),
+                        navigationModel = view.getNavigationModel(),
+                        position = navigationModel.getPosition(),
+                        rowIdx = position.rowIdx,
+                        colIdx = position.columnIdx,
+                        colCount = view.getGridColumns().length,
+                        newCell, newCellEl;
+                    if (target === t) {
+                        newCell = view.getCellInclusive({
+                            row: rowIdx,
+                            column: colIdx + 1
+                        });
+                        newCellEl = Ext.fly(newCell);
+                        if (newCellEl) {
+                            newCellEl.focus();
+                        }
+                    }
+                },
                 listeners: {
                     blur: function (field, event, eOpts) {
                         var grid = field.up('grid');
                         var store = grid.getStore();
                         var record = grid.getSelectionModel().getSelection()[0];
                         if (record) {
-                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()),'D m/d/Y') );
+                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                        }
+                    },
+                    change: function (field, newValue, oldValue, eOpts) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelectionModel().getSelection()[0];
+                        if (record) {
+                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
                         }
                     }
-                }
-            },
-            format : 'D m/d/y',
+                },
+                format: 'D m/d/y',
+            }
         }, {
             text: 'Work End Date',
             minWidth: 115,
             dataIndex: 'workEndDate',
             menuDisabled: true,
-           // renderer: 'dateRenderer',
+            value: null,
             format: 'D m/d/y',
             editor: {
                 xtype: 'datefield',
@@ -215,6 +246,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         var record = grid.getSelectionModel().getSelection()[0];
                         if (record) {
                             record.set('workEndDate', Ext.Date.format(new Date(field.getValue()),'D m/d/Y') );
+                        }
+                    },
+                    change: function (field, newValue, oldValue, eOpts) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelectionModel().getSelection()[0];
+                        if (record) {
+                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
                         }
                     }
                 }
@@ -245,7 +284,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             },
             name : 'projectLocationId',
             width: 100
-
         },{
             text : 'Payment Type',
             columns : [ {
@@ -255,7 +293,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits1',
                 dataIndex: 'payUnits1',
                 menuDisabled: true,
-                allowNegative: false,
+                minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
@@ -263,6 +301,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     allowBlank: true,
                     allowNegative: false,
                     defaultValue : 0.00,
+                    minValue : 0,
                     maxValue : 99999999.99,
                     maxLength : 10,
                 },
@@ -322,11 +361,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits2',
                 dataIndex: 'payUnits2',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -387,11 +428,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits3',
                 dataIndex: 'payUnits3',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -450,6 +493,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits4',
+				minValue : 0,
                 dataIndex: 'payUnits4',
                 menuDisabled: true,
                 editor: {
@@ -457,6 +501,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -517,11 +562,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits5',
                 dataIndex: 'payUnits5',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -583,11 +630,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits6',
                 dataIndex: 'payUnits6',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -649,11 +698,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits7',
                 dataIndex: 'payUnits7',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -715,11 +766,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits8',
                 dataIndex: 'payUnits8',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -781,11 +834,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits9',
                 dataIndex: 'payUnits9',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -847,11 +902,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits10',
                 dataIndex: 'payUnits10',
                 menuDisabled: true,
+				minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
+					minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,

@@ -288,13 +288,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
              //   newDates.filter(x => !batchdates.includes(x));
                 for(var i=0;i<newDates.length;i++){
                     if(!batchdates.includes(newDates[i])){
-                        dateToBeAdded.push(newDates[i]);
+                        if(!isExcludeWeekends  || ![0, 6].includes(new Date(newDates[i]).getDay())){
+                            dateToBeAdded.push(newDates[i]);
+                        }
                     }
                 }
                 var datesToBeRemoved = [];
                 //batchdates.filter(x => !newDates.includes(x));
                 for(var i=0;i<batchdates.length;i++){
-                    if(!newDates.includes(batchdates[i])){
+                    if(!newDates.includes(batchdates[i]) ){
+                        datesToBeRemoved.push(batchdates[i]);
+                    }else if(isExcludeWeekends && [0, 6].includes(new Date(batchdates[i]).getDay())){
                         datesToBeRemoved.push(batchdates[i]);
                     }
                 }
@@ -305,12 +309,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     Ext.Array.removeAt(batchdates, i);
                 }
                 for(var i=0;i<dateToBeAdded.length;i++){
-                    if (!isExcludeWeekends || ![0, 6].includes(new Date(dateToBeAdded[i]).getDay())) {
                         me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
-                    }
                 }
-                gridData.sort(sortDates);
-                me.sortGridByDate(me.lookupReference('batchDefualtsFGrid'));
             }else {
                 gridData.removeAll();
                 for (var i = 0; i <= diff; i++) {
@@ -711,7 +711,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                text: 'Cancel',
+                text: 'No',
                 hidden: hideCancel ? true : false,
                 handler: function () {
                     errorWindow.close();
@@ -779,12 +779,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.lookupReference('Duplicate').disable();
             me.lookupReference('delete').enable();
         }
-    },
-    dateRenderer: function (value, metaData, record, rowIndex, colIndex, store, view) {
-        return Ext.Date.format(new Date(value), 'D m/d/Y');
-    },
-    sortDates: function (a, b) {
-        return new Date(a) - new Date(b);
     }
 
 });

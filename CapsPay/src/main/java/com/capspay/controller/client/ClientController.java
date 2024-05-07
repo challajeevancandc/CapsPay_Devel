@@ -8,7 +8,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.model.client.Client;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.apache.commons.lang.StringUtils;
@@ -39,7 +39,6 @@ import com.capspay.utils.ResponseList;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.utils.CommonUtil;
@@ -61,7 +60,7 @@ public class ClientController extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Autowired(required = true)
 	CreateOrgServiceV2 createOrgServiceV2;
@@ -172,7 +171,7 @@ public class ClientController extends ErrorHandlingController {
 			input.put("action", action);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}

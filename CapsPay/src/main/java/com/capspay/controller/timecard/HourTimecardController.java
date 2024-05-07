@@ -356,13 +356,11 @@ public class HourTimecardController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void updateTimeCardPaidGrosses(@RequestBody List<TimecardHeaderDto> timecardHeaderDto) throws Exception {
-		for (TimecardHeaderDto timecardHeaderObj : timecardHeaderDto) {
-			if (timecardHeaderObj.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
-				HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderObj.getBatchId(), timecardHeaderObj.getTimecardHeaderId(), timecardHeaderObj.getPaidGross(), timecardHeaderObj.getUpdateCount());
-				hourTimecardDto.setIsPaidGrossFlow(1);
-				saveOrUpdateHourTimecard(hourTimecardDto);
-			}
-		}
+	public void updateTimeCardPaidGrosses(@RequestBody TimecardHeaderDto timecardHeaderDto) throws Exception {
+        if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
+            HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto.getBatchId(), timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getPaidGross(), timecardHeaderDto.getUpdateCount());
+            hourTimecardDto.setIsPaidGrossFlow(1);
+            saveOrUpdateHourTimecard(hourTimecardDto);
+        }
 	}
 }

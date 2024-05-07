@@ -22,7 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
@@ -135,7 +135,7 @@ public class TimecardController extends ErrorHandlingController {
 	CrewTimecardDao crewTimecardDao;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Autowired
 	ClientCoordinatorDao coordinatorDao;
@@ -231,7 +231,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("batchId_emp", batchId);
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -300,7 +300,7 @@ public class TimecardController extends ErrorHandlingController {
 			input.put("action", "Update");
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -476,7 +476,7 @@ public class TimecardController extends ErrorHandlingController {
 				input.put("action", "Update");
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -607,7 +607,7 @@ public class TimecardController extends ErrorHandlingController {
 											input.put("action", "Update");
 											CompletableFuture.runAsync(() -> {
 												try {
-													payrollInputDao.payrollModificationsNotifier(input);
+													payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 												} catch (Exception e) {
 													logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 												}
@@ -629,7 +629,7 @@ public class TimecardController extends ErrorHandlingController {
 										input.put("action", "Update");
 										CompletableFuture.runAsync(() -> {
 											try {
-												payrollInputDao.payrollModificationsNotifier(input);
+												payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 											} catch (Exception e) {
 												logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 											}
@@ -795,7 +795,7 @@ public class TimecardController extends ErrorHandlingController {
 			input.put("action", "Update");
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -846,7 +846,7 @@ public class TimecardController extends ErrorHandlingController {
 			input.put("action", "Update");
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}

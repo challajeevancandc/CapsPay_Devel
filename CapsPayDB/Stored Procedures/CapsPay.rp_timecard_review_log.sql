@@ -94,13 +94,13 @@ BEGIN
             First_Name
         )
         SELECT fl.Source_Id,
-               IIF(fl.Process_Type LIKE '%SSN%',SUBSTRING(fl.Process_Type, 1, PATINDEX('% | SSN : %', fl.Process_Type)),SUBSTRING(fl.Process_Type, 1, PATINDEX('% | FedId : %', fl.Process_Type))) AS Process_Type,
+               IIF(fl.Process_Type LIKE '%SSN%',SUBSTRING(fl.Process_Type, 1, PATINDEX('%| SSN : %', fl.Process_Type)),SUBSTRING(fl.Process_Type, 1, PATINDEX('%| FedId : %', fl.Process_Type))) AS Process_Type,
                IIF(fl.Process_Type LIKE '%SSN%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)),'') AS SSN,
 			   IIF(fl.Process_Type LIKE '%FedId%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%FedId : %', fl.Process_Type) + 8, 4)),'') AS fedid,
                SUBSTRING(
                             fl.Process_Type,
                             (PATINDEX('%LastName : %', fl.Process_Type) + 11),
-                            (PATINDEX('% | FirstName%', fl.Process_Type)
+                            (PATINDEX('%| FirstName%', fl.Process_Type)
                              - (PATINDEX('%LastName : %', fl.Process_Type) + 11)
                             )
                         ) AS last_NAME,
@@ -161,12 +161,12 @@ BEGIN
         )
         SELECT DISTINCT
                fl.Source_Id,
-               SUBSTRING(fl.Process_Type, 1, PATINDEX('% | SSN : %', fl.Process_Type)) AS Process_Type,
+               SUBSTRING(fl.Process_Type, 1, PATINDEX('%| SSN : %', fl.Process_Type)) AS Process_Type,
                CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)) AS SSN,
                SUBSTRING(
                             fl.Process_Type,
                             (PATINDEX('%LastName : %', fl.Process_Type) + 11),
-                            (PATINDEX('% | FirstName%', fl.Process_Type)
+                            (PATINDEX('%| FirstName%', fl.Process_Type)
                              - (PATINDEX('%LastName : %', fl.Process_Type) + 11)
                             )
                         ) AS last_NAME,

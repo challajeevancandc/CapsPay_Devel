@@ -265,6 +265,15 @@ enum ste_ws {
 
 };
 
+/*
+* Subject Wage Impact options for custom benefit types
+*/
+enum ste_subject_wage_impact {
+	ste_SUBJECT_WAGE_IMPACT_Employee_Pretax = 0,				/**< Employee custom benefit contributions are treated as pretax and employer custom benefit contributions are not taxable.  */
+	ste_SUBJECT_WAGE_IMPACT_Employer_Taxable = 1,				/**< Employee custom benefit contributions are not treated as pretax and employer custom benefit contributions are taxable.  */
+	ste_SUBJECT_WAGE_IMPACT_Employee_Pretax_Employer_Taxable = 2			/**< Employee custom benefit contributions are treated as pretax and employer custom benefit contributions are taxable.  */
+};
+
 #define FED_LOCATION_CODE "00-000-0000"		/**< Federal pseudo location code */
 
 enum suta_surcharge {
@@ -731,6 +740,7 @@ STE_API(uint16_t) STE_STDCALL ste_get_prorate_key(const ste_handle *ste, uint16_
 STE_API(uint16_t) STE_STDCALL ste_set_custom_wage_type(const ste_handle *ste, const char *wageTypeReferenceCode, const char *uniqueTaxIDSearchString, uint16_t desiredWageType, uint16_t *wageType);
 STE_API(uint16_t) STE_STDCALL ste_set_custom_supplemental_wage_type(const ste_handle *ste, const char *wageTypeReferenceCode, const char *uniqueTaxIDSearchString, uint16_t desiredWageType, uint16_t *wageType);
 STE_API(uint16_t) STE_STDCALL ste_set_custom_benefit_type(const ste_handle *ste, const char *benefitReferenceCode, const char *uniqueTaxIDSearchString, uint16_t desiredBenefitType, uint16_t *benefitType);
+STE_API(uint16_t) STE_STDCALL ste_set_custom_benefit_type_ext(const ste_handle *ste, const char *benefitReferenceCode, const char *uniqueTaxIDSearchString, uint16_t desiredBenefitType, int32_t subjectWageImpact, uint16_t *benefitType);
 STE_API(uint16_t) STE_STDCALL ste_get_custom_wage_type_list(const ste_handle *ste, const char *wageTypeReferenceCode, uint16_t wageType, char *uniqueTaxID );
 STE_API(uint16_t) STE_STDCALL ste_get_custom_supplemental_wage_type_list(const ste_handle *ste, const char *wageTypeReferenceCode, uint16_t wageType, char *uniqueTaxID );
 STE_API(uint16_t) STE_STDCALL ste_get_custom_benefit_type_list(const ste_handle *ste, const char *benefitReferenceCode, uint16_t benefitType, char *uniqueTaxID );

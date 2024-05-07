@@ -1035,6 +1035,15 @@
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
+			<xsd:element name="subjectWageImpact" minOccurs="0">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="EmployeePretax"/>
+						<xsd:enumeration value="EmployerTaxable"/>
+						<xsd:enumeration value="EmployeePretaxEmployerTaxable"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:complexType name="imputedIncomeType">

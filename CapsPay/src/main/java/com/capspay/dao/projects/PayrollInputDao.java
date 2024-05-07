@@ -27,6 +27,5 @@ public interface PayrollInputDao {
 	
 	Integer updateStatusForFile(Integer fileInputId, Integer updateUser);
 
-	public void payrollModificationsNotifier(Map<String, Object> payrolModifyResp)throws JsonProcessingException;
 }
 

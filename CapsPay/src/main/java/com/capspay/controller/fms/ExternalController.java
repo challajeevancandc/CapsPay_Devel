@@ -19,6 +19,7 @@ import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
@@ -290,6 +291,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ProjectController projectContoller;
+
+    @Autowired
+    PayrollModificationsNotifierDao payrollModificationsNotifierDao;
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -1846,7 +1850,7 @@ public class ExternalController extends ErrorHandlingController {
                         input.put("action", "Update");
                         CompletableFuture.runAsync(() -> {
                             try {
-                                payrollInputDao.payrollModificationsNotifier(input);
+                                payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                             } catch (Exception e) {
                                 logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                             }
@@ -2072,7 +2076,7 @@ public class ExternalController extends ErrorHandlingController {
                 input.put("externalReferenceId", projectDto.getTenantId());
                 CompletableFuture.runAsync(() -> {
                     try {
-                        payrollInputDao.payrollModificationsNotifier(input);
+                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                     } catch (Exception e) {
                         logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                     }
@@ -3280,7 +3284,7 @@ public class ExternalController extends ErrorHandlingController {
                         input.put("userId", pld.getUpdateUser());
                         CompletableFuture.runAsync(() -> {
                             try {
-                                payrollInputDao.payrollModificationsNotifier(input);
+                                payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                             } catch (Exception e) {
                                 logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
                             }
@@ -3572,7 +3576,7 @@ public class ExternalController extends ErrorHandlingController {
             input.put("action", step.equals("CreateBatch") ? "Add" : "Update");
             CompletableFuture.runAsync(() -> {
                 try {
-                    payrollInputDao.payrollModificationsNotifier(input);
+                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                 } catch (Exception e) {
                     logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }
@@ -4174,7 +4178,7 @@ public class ExternalController extends ErrorHandlingController {
                 input.put("action", "Add");
                 CompletableFuture.runAsync(() -> {
                     try {
-                        payrollInputDao.payrollModificationsNotifier(input);
+                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                     } catch (Exception e) {
                         logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                     }
@@ -4225,7 +4229,7 @@ public class ExternalController extends ErrorHandlingController {
                 input.put("action", "Update");
                 CompletableFuture.runAsync(() -> {
                     try {
-                        payrollInputDao.payrollModificationsNotifier(input);
+                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                     } catch (Exception e) {
                         logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                     }
@@ -4329,7 +4333,7 @@ public class ExternalController extends ErrorHandlingController {
                 input.put("action", "Update");
                 CompletableFuture.runAsync(() -> {
                     try {
-                        payrollInputDao.payrollModificationsNotifier(input);
+                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                     } catch (Exception e) {
                         logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                     }
@@ -5747,7 +5751,7 @@ public class ExternalController extends ErrorHandlingController {
             input.put("action", "Update");
             CompletableFuture.runAsync(() -> {
                 try {
-                    payrollInputDao.payrollModificationsNotifier(input);
+                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                 } catch (Exception e) {
                     logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }
@@ -5860,7 +5864,7 @@ public class ExternalController extends ErrorHandlingController {
             input.put("action", "Update");
             CompletableFuture.runAsync(() -> {
                 try {
-                    payrollInputDao.payrollModificationsNotifier(input);
+                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
                 } catch (Exception e) {
                     logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }

@@ -143,6 +143,10 @@ const
 	ste_STATE_YesRounding				= 1;
 	ste_STATE_DefaultRounding			= 2;
 
+	ste_SUBJECT_WAGE_IMPACT_Employee_Pretax = 0;
+	ste_SUBJECT_WAGE_IMPACT_Employer_Taxable = 1;
+	ste_SUBJECT_WAGE_IMPACT_Employee_Pretax_Employer_Taxable = 2;
+
 	ste_ROUNDING_No 					= 0;
 	ste_ROUNDING_Yes 					= 1;
 	ste_ROUNDING_Default 				= 2;
@@ -539,6 +543,7 @@ function ste_get_prorate_key(ste : Pointer; out key:cuint16): cuint16;{$IFDEF US
 function ste_set_custom_wage_type(ste: Pointer;  wageTypeReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredWageType: cuint16; out wageType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_custom_supplemental_wage_type(ste: Pointer;  wageTypeReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredWageType: cuint16; out wageType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_custom_benefit_type(ste: Pointer;  benefitReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredBenefitType: cuint16; out benefitType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_set_custom_benefit_type_ext(ste: Pointer;  benefitReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredBenefitType: cuint16; roundResult:cint16; out benefitType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_wage_type_list(ste: Pointer; wageTypeReferenceCode: PAnsiChar; wageType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_supplemental_wage_type_list(ste: Pointer; wageTypeReferenceCode: PAnsiChar; wageType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_benefit_type_list(ste: Pointer; benefitReferenceCode: PAnsiChar; benefitType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};

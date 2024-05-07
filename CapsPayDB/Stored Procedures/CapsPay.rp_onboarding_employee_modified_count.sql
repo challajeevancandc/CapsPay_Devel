@@ -54,7 +54,8 @@ BEGIN
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
 		DDSSN VARCHAR(20),
 		ddpagetype VARCHAR(10),
-        ddpdfPageNumber VARCHAR(15)
+        ddpdfPageNumber VARCHAR(15),
+		PayrollInputId BIGINT,
     );
 
     INSERT INTO #payroll_list
@@ -571,20 +572,24 @@ BEGIN
 			  DECLARE @m INT = 1;
     WHILE (@m <= @count3)
     BEGIN
-        DECLARE @json3 VARCHAR(MAX) =
-                (
-                    SELECT Payroll_Input FROM #payroll_list WHERE Id = @m
-                );
+
+	 DECLARE @json3 VARCHAR(MAX) ;
+		DECLARE @PayrollInputIdDD BIGINT;
+                
+         SELECT @json3=Payroll_Input, @PayrollInputIdDD=Payroll_Input_Id 
+		 FROM #payroll_list WHERE Id = @m
 
         INSERT INTO #pdfPageNumberForDD
         (	
 			DDSSN,
 			ddpagetype,
-            ddpdfPageNumber
+            ddpdfPageNumber,
+			PayrollInputId
         )
         SELECT  DDSSN,
 		'DD' AS ddpagetype,
-		ddpdfPageNumber
+		ddpdfPageNumber,
+		@PayrollInputIddd
         FROM
 
             OPENJSON(@json3, '$.ddFormDto')
@@ -615,7 +620,8 @@ BEGIN
 			UPDATE emplist
 			SET emplist.isUpdate=1 
 			FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 --AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			AND emp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list )
 			WHERE EXISTS (
 			  SELECT 1 FROM  hist.Eo_Eor_Employee hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
@@ -623,8 +629,10 @@ BEGIN
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
 			 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
-			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 AND paym.Last_Payroll_Input_Id = emplist.PayrollInputId
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 --AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			AND emp.Last_Payroll_Input_Id in (SELECT PayrollInputId FROM #emp_list )
+			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 --AND paym.Last_Payroll_Input_Id = emplist.PayrollInputId
+			AND paym.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list )
 			WHERE  EXISTS (
 			  SELECT 1 FROM  hist.Eo_Eor_Employee_Payment hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0)
@@ -673,10 +681,11 @@ BEGIN
                        'N'
 					   END END  AS updatedEmployee, 
                pdf.ddpdfPageNumber AS pdfPageNumber
-        FROM #emp_list emp
+       FROM #emp_list emp
             JOIN #pdfPageNumberForDD pdf
 				ON emp.ssn=pdf.ddssn
 					AND  emp.fileType=pdf.ddpagetype
+					AND pdf.PayrollInputId = emp.PayrollInputId
         WHERE emp.fileType = 'DD'  
 		ORDER BY ddpdfPageNumber,
 		emp.lastName,
@@ -776,11 +785,13 @@ BEGIN
 		 
 
         SELECT @totalcount = COUNT(DISTINCT ssn)
-        FROM #emp_list;
+        FROM #emp_list
+		WHERE fileType='DD';
 
         SELECT @DDskipped = COUNT(DISTINCT ssn)
          FROM #emp_list
-        WHERE isSkipped = 1 OR isUpdate=0;
+        WHERE isSkipped = 1 OR isUpdate=0
+		AND fileType='DD';
 
 
         SELECT @DDreviewRequired = COUNT(DISTINCT ssn)
