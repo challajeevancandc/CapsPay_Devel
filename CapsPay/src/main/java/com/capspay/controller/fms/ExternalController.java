@@ -2147,7 +2147,6 @@ public class ExternalController extends ErrorHandlingController {
        
 		cpProjectId=projectDto.getProjectId();
         if(projectDto.getIsUpdateFMSOrg()) {
-            projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
             Executors.newSingleThreadExecutor().execute(new Runnable() {
                 @Override
                 public void run() {
