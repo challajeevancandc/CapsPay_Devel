@@ -4,7 +4,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_vacation_accrual_alculation
+CREATE PROCEDURE CapsPay.usp_vacation_accrual_calculation
     @P_Invoice_Group_Id BIGINT, -- = 1047890
     @P_Updated_By       INT
 AS
