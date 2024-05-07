@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -169,7 +169,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	CommonController commonController;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -437,7 +437,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			input.put("action", "Delete");
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -598,7 +598,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				input.put("action", "Add");
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -655,7 +655,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		input.put("action", "Add");
 		CompletableFuture.runAsync(() -> {
 			try {
-				payrollInputDao.payrollModificationsNotifier(input);
+				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {
 				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			}

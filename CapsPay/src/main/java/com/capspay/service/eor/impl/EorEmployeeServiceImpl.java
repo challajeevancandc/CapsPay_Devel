@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.service.security.UserService;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -123,7 +123,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	UserService userService;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
@@ -1128,7 +1128,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				input.put("userId", eorEmployeeDataDto.getUpdateUser());
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -1177,7 +1177,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			input.put("userId", updateUser);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -2216,7 +2216,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				input.put("userId", eorEmployeeDataDto.getUpdateUser());
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -4086,7 +4086,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				input.put("userId", eorEmployeeDataDto.getUpdateUser());
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}

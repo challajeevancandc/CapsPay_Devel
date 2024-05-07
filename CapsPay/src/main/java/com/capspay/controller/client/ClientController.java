@@ -8,7 +8,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,7 +53,7 @@ public class ClientController extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	/**
 	 * To get the Clients combo list for Clients page (admin's client section)
@@ -151,7 +151,7 @@ public class ClientController extends ErrorHandlingController {
 			input.put("action", action);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}

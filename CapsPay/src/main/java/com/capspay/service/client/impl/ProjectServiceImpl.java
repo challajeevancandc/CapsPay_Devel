@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.client.ClientDao;
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -129,7 +129,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	LookupService lookupService;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@Autowired
 	CommonDao commonDao;
@@ -485,7 +485,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 								}
@@ -533,7 +533,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 								}
@@ -581,7 +581,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 								}
@@ -629,7 +629,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							input.put("userId", projectLocationDto.getUpdateUser());
 							CompletableFuture.runAsync(() -> {
 								try {
-									payrollInputDao.payrollModificationsNotifier(input);
+									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 								} catch (Exception e) {
 									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 								}
@@ -1705,7 +1705,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			input.put("externalReferenceId", tenantId);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -1729,7 +1729,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						input.put("action", action);
 						input.put("userId", projectDto.getUpdateUser());
 						try {
-							payrollInputDao.payrollModificationsNotifier(input);
+							payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 						} catch (Exception e) {
 							logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 						}

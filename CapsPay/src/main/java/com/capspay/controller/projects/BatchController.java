@@ -13,7 +13,7 @@ import java.util.Date;
 import javax.servlet.http.HttpServletResponse;
 import java.util.concurrent.CompletableFuture;
 
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
@@ -91,7 +91,7 @@ public class BatchController extends ErrorHandlingController {
 	ProjectDao projectDao;
 	
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
     
     @Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
@@ -195,7 +195,7 @@ public class BatchController extends ErrorHandlingController {
 			input.put("action", action);
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}

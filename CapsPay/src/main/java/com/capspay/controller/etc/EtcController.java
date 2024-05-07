@@ -21,6 +21,7 @@ import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
@@ -131,6 +132,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	PayrollInputDao payrollInputDao;
+
+	@Autowired
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
@@ -553,7 +557,7 @@ public class EtcController extends ErrorHandlingController {
 				input.put("action", "Update");
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
@@ -72,7 +72,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	private ExpenseDao expenseDao;
 	
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -315,7 +315,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									input.put("action", "Add");
 									CompletableFuture.runAsync(() -> {
 										try {
-											payrollInputDao.payrollModificationsNotifier(input);
+											payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 										} catch (Exception e) {
 											logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 										}
