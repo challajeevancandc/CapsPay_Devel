@@ -18,38 +18,38 @@ local ipairs = ipairs
 
 local logging = {
 
--- Meta information
-_COPYRIGHT = "Copyright (C) 2004-2013 Kepler Project",
-_DESCRIPTION = "A simple API to use logging features in Lua",
-_VERSION = "LuaLogging 1.3.0",
+	-- Meta information
+	_COPYRIGHT = "Copyright (C) 2004-2013 Kepler Project",
+	_DESCRIPTION = "A simple API to use logging features in Lua",
+	_VERSION = "LuaLogging 1.3.0",
 
--- The DEBUG Level designates fine-grained instring.formational events that are most
--- useful to debug an application
-DEBUG = "DEBUG",
+	-- The DEBUG Level designates fine-grained instring.formational events that are most
+	-- useful to debug an application
+	DEBUG = "DEBUG",
 
--- The INFO level designates instring.formational messages that highlight the
--- progress of the application at coarse-grained level
-INFO = "INFO",
+	-- The INFO level designates instring.formational messages that highlight the
+	-- progress of the application at coarse-grained level
+	INFO = "INFO",
 
--- The WARN level designates potentially harmful situations
-WARN = "WARN",
+	-- The WARN level designates potentially harmful situations
+	WARN = "WARN",
 
--- The ERROR level designates error events that might still allow the
--- application to continue running
-ERROR = "ERROR",
+	-- The ERROR level designates error events that might still allow the
+	-- application to continue running
+	ERROR = "ERROR",
 
--- The FATAL level designates very severe error events that will presumably
--- lead the application to abort
-FATAL = "FATAL",
+	-- The FATAL level designates very severe error events that will presumably
+	-- lead the application to abort
+	FATAL = "FATAL",
 
--- The OFF level turns off logging
-OFF = "OFF"
+	-- The OFF level turns off logging
+	OFF = "OFF"
 }
 
-local LEVEL = {"DEBUG", "INFO", "WARN", "ERROR", "FATAL", "OFF"}
+local LEVEL = { "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "OFF" }
 local MAX_LEVELS = #LEVEL
 -- make level names to order
-for i=1,MAX_LEVELS do
+for i = 1, MAX_LEVELS do
 	LEVEL[LEVEL[i]] = i
 end
 
@@ -78,7 +78,7 @@ end
 
 -- create the proxy functions for each log level.
 local LEVEL_FUNCS = {}
-for i=1,MAX_LEVELS do
+for i = 1, MAX_LEVELS do
 	local level = LEVEL[i]
 	LEVEL_FUNCS[i] = function(self, ...)
 		-- no level checking needed here, this function will only be called if it's level is active.
@@ -98,56 +98,55 @@ local function assert(exp, ...)
 end
 
 local function vardump(value, depth, key, options)
-  options = options or {}
-  local linePrefix = ""
-  local spaces = ""
-  local rtnStr = ""
+	options = options or {}
+	local linePrefix = ""
+	local spaces = ""
+	local rtnStr = ""
 
-  -- add a line prefix if necessary...
-  if key ~= nil then
-    linePrefix = "["..key.."] = " 
-  end
-  
-  -- depending on the table depth, add spaces to 
-  -- the front of each line for readability
-  if depth == nil then
-    depth = 0
-  else
-    depth = depth + 1
-    for i = 1, depth do
-      spaces = spaces .. " "
-    end
-  end
-  
-  if type(value) == 'table' then
-    tableDescription = '(table) '
-    if options.metatable ~= nil then
-      tableDescription = '(- metatable) '   
-    end
+	-- add a line prefix if necessary...
+	if key ~= nil then
+		linePrefix = "[" .. key .. "] = "
+	end
 
-    rtnStr = rtnStr .. spaces .. linePrefix .. tableDescription .. "\n"
-    
-    -- deal with the current table's metatable...
-    mTable = getmetatable(value)
-    if mTable ~= nil then
-      rtnStr = rtnStr .. vardump(mTable, depth + 1, nil, {metatable = true})
-    end
-    
-    -- now print out the table...
-    for tableKey, tableValue in pairs(value) do
-      rtnStr = rtnStr .. vardump(tableValue, depth, tableKey)
-    end
-    
-  elseif type(value) == 'function'
-      or type(value) == 'thread'
-      or type(value) == 'userdata'
-      or type(value) == 'nil' 
-  then
-    rtnStr = rtnStr .. spaces .. linePrefix .. tostring(value) .. "\n"
-  else
-    rtnStr = rtnStr .. spaces .. linePrefix .. "(" .. type(value) .. ") " .. tostring(value) .. "\n"
-  end
-  return rtnStr
+	-- depending on the table depth, add spaces to
+	-- the front of each line for readability
+	if depth == nil then
+		depth = 0
+	else
+		depth = depth + 1
+		for i = 1, depth do
+			spaces = spaces .. " "
+		end
+	end
+
+	if type(value) == 'table' then
+		tableDescription = '(table) '
+		if options.metatable ~= nil then
+			tableDescription = '(- metatable) '
+		end
+
+		rtnStr = rtnStr .. spaces .. linePrefix .. tableDescription .. "\n"
+
+		-- deal with the current table's metatable...
+		mTable = getmetatable(value)
+		if mTable ~= nil then
+			rtnStr = rtnStr .. vardump(mTable, depth + 1, nil, { metatable = true })
+		end
+
+		-- now print out the table...
+		for tableKey, tableValue in pairs(value) do
+			rtnStr = rtnStr .. vardump(tableValue, depth, tableKey)
+		end
+	elseif type(value) == 'function'
+		or type(value) == 'thread'
+		or type(value) == 'userdata'
+		or type(value) == 'nil'
+	then
+		rtnStr = rtnStr .. spaces .. linePrefix .. tostring(value) .. "\n"
+	else
+		rtnStr = rtnStr .. spaces .. linePrefix .. "(" .. type(value) .. ") " .. tostring(value) .. "\n"
+	end
+	return rtnStr
 end
 
 -------------------------------------------------------------------------------
@@ -156,7 +155,7 @@ end
 --	log-level to the log stream.
 -- @return Table representing the new logger object.
 -------------------------------------------------------------------------------
-function logging.new(append,finalize)
+function logging.new(append, finalize)
 	if type(append) ~= "function" then
 		return nil, "Appender must be a function."
 	end
@@ -169,9 +168,9 @@ function logging.new(append,finalize)
 	logger.active = false
 	logger.append = append
 	logger.suspendValue = false
-  logger.finalize = finalize
+	logger.finalize = finalize
 
-	logger.setLevel = function (self, level)
+	logger.setLevel = function(self, level)
 		local order = LEVEL[level]
 		assert(order, "undefined level `%s'", _tostring(level))
 		self.level_order = order
@@ -181,7 +180,7 @@ function logging.new(append,finalize)
 		self.level = level
 		self.active = (level ~= logging.OFF) and true or false
 		-- enable/disable levels
-		for i=1,MAX_LEVELS do
+		for i = 1, MAX_LEVELS do
 			local name = LEVEL[i]:lower()
 			if i >= order then
 				self[name] = LEVEL_FUNCS[i]
@@ -191,12 +190,12 @@ function logging.new(append,finalize)
 		end
 	end
 
-	logger.getLevel = function (self)
+	logger.getLevel = function(self)
 		return self.level
 	end
 
 	-- generic log function.
-	logger.log = function (self, level, ...)
+	logger.log = function(self, level, ...)
 		local order = LEVEL[level]
 		assert(order, "undefined level `%s'", _tostring(level))
 		if order < self.level_order then
@@ -205,44 +204,48 @@ function logging.new(append,finalize)
 		return LOG_MSG(self, level, ...)
 	end
 
-	logger.fdebug = function (self, fnc)
-		local str = debug.getinfo(2,"n").name
+	logger.fdebug = function(self, fnc)
+		if self.level ~= logging.DEBUG then return end
+
+		local str = debug.getinfo(2, "n").name
 		if fnc == nil then fnc = "fdebug" end
 		if str == nil then str = fnc .. ": " else str = str .. "(): " end
 		local a = 1
-	  local separator = ""
-	  local entry = ""
+		local separator = ""
+		local entry = ""
 		while true do
-			local n, v = debug.getlocal(2,a)
+			local n, v = debug.getlocal(2, a)
 			if not n then break end
-			entry =  n .. " = " .. logging.tostring(v)
-		    str = str..separator..entry
-		    separator = ", "
+			entry = n .. " = " .. logging.tostring(v)
+			str = str .. separator .. entry
+			separator = ", "
 			a = a + 1
 		end
-		if a==1 then str = str .. "none" end
+		if a == 1 then str = str .. "none" end
 		logger:log(logging.DEBUG, str)
 	end
-	
+
 	logger.dumpvars = function(self, ...)
+		if self.level ~= logging.DEBUG then return end
+
 		local numArgs = select('#', ...)
 		if numArgs ~= 0 then
 			local str = "dumpvars: "
-		    local separator = ""
-	    	local entry = ""
+			local separator = ""
+			local entry = ""
 			for i = 1, numArgs do
 				local v = select(i, ...)
 				entry = logging.tostring(v)
-			    str = str..separator..entry
-		    	separator = ", "
+				str = str .. separator .. entry
+				separator = ", "
 			end
 			logger:log(logging.DEBUG, str)
 		end
 	end
 
-	-- To suspend the logging 
-	logger.suspend = function (self, flag)
-		if flag==true then
+	-- To suspend the logging
+	logger.suspend = function(self, flag)
+		if flag == true then
 			self.suspendValue = self.active
 			self.active = false
 			return self.suspendValue
@@ -259,7 +262,6 @@ function logging.new(append,finalize)
 	return logger
 end
 
-
 -------------------------------------------------------------------------------
 -- Prepares the log message
 -------------------------------------------------------------------------------
@@ -273,12 +275,12 @@ function logging.prepareLogMsg(pattern, dt, level, message)
 end
 
 local function table_to_string(tbl)
-    local result = "{"
-    for k, v in pairs(tbl) do
-        -- Check the key type (ignore any numerical keys - assume its an array)
-        if type(k) == "string" then
-            result = result.."[" .. string.format("%q", k) .. "]".."="
-        end
+	local result = "{"
+	for k, v in pairs(tbl) do
+		-- Check the key type (ignore any numerical keys - assume its an array)
+		if type(k) == "string" then
+			result = result .. "[" .. string.format("%q", k) .. "]" .. "="
+		end
 
 		-- There are eight basic types in Lua: nil, boolean, number, string, function, userdata, thread, and table
 		-- v cannot be nil
@@ -293,13 +295,13 @@ local function table_to_string(tbl)
 		else -- function, userdata, or thread
 			result = result .. _tostring(v)
 		end
-		result = result..","
-    end
-    -- Remove leading commas from the result
-    if result ~= "{" then
-        result = result:sub(1, result:len()-1)
-    end
-    return result.."}"
+		result = result .. ","
+	end
+	-- Remove leading commas from the result
+	if result ~= "{" then
+		result = result:sub(1, result:len() - 1)
+	end
+	return result .. "}"
 end
 
 -------------------------------------------------------------------------------
@@ -317,16 +319,10 @@ local function tostring(value)
 			str = _tostring(value)
 		end
 	else
-    	str = table_to_string(value)
+		str = table_to_string(value)
 	end
 	return str
 end
 logging.tostring = tostring
 
---[[
-if _VERSION ~= 'Lua 5.2' then
-	-- still create 'logging' global for Lua versions < 5.2
-	_G.logging = logging
-end
-]]--
 return logging
