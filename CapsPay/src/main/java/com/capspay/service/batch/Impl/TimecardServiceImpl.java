@@ -1490,8 +1490,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					String unPaidTravelHoursFrom = detail.get("unPaidTravelHoursFrom") == null  ? null : detail.get("unPaidTravelHoursFrom").toString();
 					String unPaidTravelHoursTo = detail.get("unPaidTravelHoursTo") == null ? null : detail.get("unPaidTravelHoursTo").toString();
 					String guaranteeHours = detail.get("guaranteeHours") == null ? null : detail.get("guaranteeHours").toString();
-					String negotiationRate1 = detail.get("negotiationRate") == null ? null : detail.get("negotiationRate").toString();
+					String negotiationRate1 = detail.get("dayNegotiationRate") == null ? null : detail.get("dayNegotiationRate").toString();
 					String travelHours = detail.get("travelHours") == null ? null : detail.get("travelHours").toString();
+					String ndbIn = detail.get("ndbIn") == null ? null : detail.get("ndbIn").toString();
+					String ndbOut = detail.get("ndbOut") == null ? null : detail.get("ndbOut").toString();
 
 					timecardDetails.setTimecardDayId(detail.get("timecardDayId") == null ? null : Long.parseLong(detail.get("timecardDayId").toString()));
 					timecardDetails.setTimecardHeaderId(detail.get("timecardHeaderId") == null ? null : Long.parseLong(detail.get("timecardHeaderId").toString()));
@@ -1525,6 +1527,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setIsApplyGracePeriod2(detail.get("isApplyGracePeriod2") == null ? 0 : Boolean.valueOf(detail.get("isApplyGracePeriod2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsWalkingMeal1(detail.get("isWalkingMeal1") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal1").toString()) == true ? 1 : 0);
 					timecardDetails.setTravelHours(travelHours == null || travelHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(travelHours));
+					timecardDetails.setNdbIn(ndbIn == null || ndbIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbIn));
+					timecardDetails.setNdbOut(ndbOut == null || ndbOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbOut));
+					timecardDetails.setIsWalkingMeal2(detail.get("isWalkingMeal2") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal2").toString()) == true ? 1 : 0);
 
 					occDay.setOccDesc(detail.get("occDesc") == null ? null : detail.get("occDesc").toString());
 					occDay.setOccCode(detail.get("occCode") == null ? null : detail.get("occCode").toString());
