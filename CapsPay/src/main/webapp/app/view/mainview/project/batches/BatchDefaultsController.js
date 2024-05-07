@@ -309,8 +309,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
                     }
                 }
-                gridData.sort(sortDates);
-                me.sortGridByDate(me.lookupReference('batchDefualtsFGrid'));
             }else {
                 gridData.removeAll();
                 for (var i = 0; i <= diff; i++) {
@@ -711,7 +709,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                text: 'Cancel',
+                text: 'No',
                 hidden: hideCancel ? true : false,
                 handler: function () {
                     errorWindow.close();
@@ -779,12 +777,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.lookupReference('Duplicate').disable();
             me.lookupReference('delete').enable();
         }
-    },
-    dateRenderer: function (value, metaData, record, rowIndex, colIndex, store, view) {
-        return Ext.Date.format(new Date(value), 'D m/d/Y');
-    },
-    sortDates: function (a, b) {
-        return new Date(a) - new Date(b);
     }
 
 });
