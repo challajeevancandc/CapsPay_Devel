@@ -346,7 +346,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				width : '30%',
 				maxWidth : 130,
 				margin : '0 0 0 10',
-				decimalPrecision : 4,
+				maxValue : 99999.999999,
+				decimalPrecision : 6,
 				name : 'erMatchMaxPercent',
 				reference : 'erMatchMaxPercentField'
 			}]
