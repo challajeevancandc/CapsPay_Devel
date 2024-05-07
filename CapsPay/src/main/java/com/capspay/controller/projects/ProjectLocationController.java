@@ -51,7 +51,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 			update = true;
 		}
 		projectLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-		Long projectLocationId = Long.valueOf(projectLocationDto.getProjectLocationId());
+		Integer projectLocationId = projectLocationDto.getProjectLocationId();
 		if (projectLocationId != null && projectLocationId > 0) {
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("Project_location_id", projectLocationId);
