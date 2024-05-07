@@ -470,7 +470,7 @@ AS
       
 	  SELECT
         DISTINCT 
-		 concat('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacction accural policy') AS Error_msg,
+		 concat('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accural policy') AS Error_msg,
 		1
 FROM
         CapsPay.Tc_Timecard_Header tch
@@ -511,7 +511,18 @@ AND
             proj.Client_Id        = vacacc.Client_Id
             AND vacacc.Is_Deleted = 0
             AND vacacc.Is_Active  = 1
-    );
+    ); 
+	
+	IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0
+				 )
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
 
 	  INSERT INTO @V_Error_Msg
       SELECT DISTINCT
