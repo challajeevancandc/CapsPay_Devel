@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.controller.timecard.HourTimecardController;
-import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -71,7 +71,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	HourTimecardController hourTimecardController;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -314,7 +314,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									input.put("action", "Add");
 									CompletableFuture.runAsync(() -> {
 										try {
-											payrollInputDao.payrollModificationsNotifier(input);
+											payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 										} catch (Exception e) {
 											logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 										}

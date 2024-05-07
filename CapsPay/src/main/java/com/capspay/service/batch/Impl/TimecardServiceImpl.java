@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dto.combo.*;
@@ -170,7 +171,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	CommonController commonController;
 
 	@Autowired
-	PayrollInputDao payrollInputDao;
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Autowired
 	ContractUnionDao contractUnionDao;
@@ -462,7 +463,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			input.put("action", "Delete");
 			CompletableFuture.runAsync(() -> {
 				try {
-					payrollInputDao.payrollModificationsNotifier(input);
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
@@ -623,7 +624,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				input.put("action", "Add");
 				CompletableFuture.runAsync(() -> {
 					try {
-						payrollInputDao.payrollModificationsNotifier(input);
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
@@ -680,7 +681,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		input.put("action", "Add");
 		CompletableFuture.runAsync(() -> {
 			try {
-				payrollInputDao.payrollModificationsNotifier(input);
+				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
 			} catch (Exception e) {
 				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			}
