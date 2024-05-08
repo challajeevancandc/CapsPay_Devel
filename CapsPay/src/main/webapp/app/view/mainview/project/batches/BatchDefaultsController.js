@@ -267,14 +267,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var diff = Ext.Date.diff(startDate, endDate, 'd');
         if (isCombined) {
             gridData.removeAll();
-            me.addBatchRecord(workStartDate, endDate);
+            me.addBatchRecord(workStartDate, Ext.Date.format(endDate,'D m/d/Y'));
         } else {
             if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
-                for(var i=0;i<gridData.length;i++){
+              /*  for(var i=0;i<gridData.length;i++){
                     if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
                         gridData.removeAt(i);
                     }
-                }
+                }*/
                 var batchdates = [];
                 for(var i=0;i<gridData.items.length;i++){
                     batchdates.push(gridData.items[i].data.workStartDate);
@@ -618,7 +618,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     batchDefaultStore.data.getAt(j).set('paymentTypeId',data[i].paymentTypeId);
                     if(me.lookupReference('payTypeDescription'.concat(count)).getValue() != undefined ){
                         if(me.lookupReference('payTypeDescription'.concat(count)).getValue() == data[i].payDescription){
-                            batchDefaultStore.data.getAt(j).set('payUnits'.concat(count),data[i].units);
+                            batchDefaultStore.data.getAt(j).set('payUnits'.concat(count),data[i].units != 0 ? data[i].units : data[i].amount);
                         }else{
                             count--;
                         }
@@ -630,7 +630,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         me.lookupReference('payTypeIdTxtField'.concat(count)).setValue(data[i].paymentTypeId);
                         me.lookupReference('payTypeDescription'.concat(count)).setValue(data[i].payDescription);
                         me.lookupReference('amt'.concat(count)).setValue(data[i].amount == 0 ? false : true);
-                        batchDefaultStore.data.getAt(j).set('payUnits'.concat(count), data[i].units);
+                        batchDefaultStore.data.getAt(j).set('payUnits'.concat(count), data[i].units != 0 ? data[i].units : data[i].amount);
                     }
                 }
             }

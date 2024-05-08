@@ -183,82 +183,81 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             height: 70,
             menuDisabled: true,
             dataIndex: 'workStartDate',
- 			format: 'D m/d/y',
-            value: null,
-
-            editor: {
-                xtype: 'datefield',
-                format: 'D m/d/y',
-                onTab: function (e, t) {
-                    var target = e.getTarget(),
-                        view = this.grid.getView(),
-                        navigationModel = view.getNavigationModel(),
-                        position = navigationModel.getPosition(),
-                        rowIdx = position.rowIdx,
-                        colIdx = position.columnIdx,
-                        colCount = view.getGridColumns().length,
-                        newCell, newCellEl;
-                    if (target === t) {
-                        newCell = view.getCellInclusive({
-                            row: rowIdx,
-                            column: colIdx + 1
-                        });
-                        newCellEl = Ext.fly(newCell);
-                        if (newCellEl) {
-                            newCellEl.focus();
+            allowBlank : false,
+            format: 'D m/d/y',
+                editor: {
+                    xtype: 'datefield',
+                    format: 'D m/d/y',
+                    allowBlank: false,
+                    listeners: {
+                        change: function (field, newValue, oldValue) {
+                            var grid = field.up('grid');
+                            var store = grid.getStore();
+                            var record = grid.getSelection()[0];
+                            if (record) {
+                                var date = newValue != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                                record.set(field.name, date);
+                            }
+                        },
+                        select: function (field, newValue, oldValue) {
+                            var grid = field.up('grid');
+                            var store = grid.getStore();
+                            var record = grid.getSelection()[0];
+                            if (record) {
+                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                                record.set(field.name, date);
+                            }
+                        },
+                        blur: function (field) {
+                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') )
                         }
                     }
-                },
-                listeners: {
-                    blur: function (field, event, eOpts) {
-                        var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelectionModel().getSelection()[0];
-                        if (record) {
-                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
-                        }
-                    },
-                    change: function (field, newValue, oldValue, eOpts) {
-                        var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelectionModel().getSelection()[0];
-                        if (record) {
-                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
-                        }
-                    }
-                },
-                format: 'D m/d/y',
-            }
+                }
         }, {
             text: 'Work End Date',
             minWidth: 115,
-            dataIndex: 'workEndDate',
+            height: 70,
             menuDisabled: true,
-            value: null,
+            dataIndex: 'workEndDate',
             format: 'D m/d/y',
+            defaultValue: null,
+            allowBlank : false,
             editor: {
                 xtype: 'datefield',
+                defaultValue: null,
                 format: 'D m/d/y',
-                listeners: {
-                    blur: function (field, event, eOpts) {
-                        var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelectionModel().getSelection()[0];
-                        if (record) {
-                            record.set('workEndDate', Ext.Date.format(new Date(field.getValue()),'D m/d/Y') );
-                        }
-                    },
-                    change: function (field, newValue, oldValue, eOpts) {
-                        var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelectionModel().getSelection()[0];
-                        if (record) {
-                            record.set('workStartDate', Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                allowBlank : false,
+                editor: {
+                    xtype: 'datefield',
+                    format: 'D m/d/y',
+                    allowBlank: false,
+                    listeners: {
+                        change: function (field, newValue, oldValue) {
+                            var grid = field.up('grid');
+                            var store = grid.getStore();
+                            var record = grid.getSelection()[0];
+                            if (record) {
+                                var date = newValue != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                                record.set(field.name, date);
+                            }
+                        },
+                        select: function (field, newValue, oldValue) {
+                            var grid = field.up('grid');
+                            var store = grid.getStore();
+                            var record = grid.getSelection()[0];
+                            if (record) {
+                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                                record.set(field.name, date);
+                            }
+                        },
+                        blur: function (field) {
+                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') )
                         }
                     }
                 }
             }
-        },{
+        }
+            ,{
             text: 'Work Location',
             reference: 'workLocationCombo',
             align: 'center',
