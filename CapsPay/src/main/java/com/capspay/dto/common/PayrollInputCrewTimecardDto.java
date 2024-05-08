@@ -229,6 +229,8 @@ public class PayrollInputCrewTimecardDto {
         private Integer isHalfDay = 0;
         private BigDecimal timeIn = BigDecimal.ZERO;
         private Integer isNdb = 0;
+        private BigDecimal ndbOut = BigDecimal.ZERO;
+        private BigDecimal ndbIn = BigDecimal.ZERO;
         private BigDecimal meal1TimeOut = BigDecimal.ZERO;
         private BigDecimal meal1TimeIn = BigDecimal.ZERO;
         private BigDecimal meal2TimeOut = BigDecimal.ZERO;
@@ -258,6 +260,7 @@ public class PayrollInputCrewTimecardDto {
         private int isApplyGracePeriod2 = 0; //Meal 2 Grace
         private int isApplyWrapPeriod = 0; //Wrap Grace
         private int isWalkingMeal1 = 0; // Walking
+        private int isWalkingMeal2 = 0;
 
         public TimecardDetailsDto() {
         }
@@ -309,6 +312,22 @@ public class PayrollInputCrewTimecardDto {
 
         public void setIsNdb(Integer isNdb) {
             this.isNdb = isNdb;
+        }
+
+        public BigDecimal getNdbOut() {
+            return ndbOut;
+        }
+
+        public void setNdbOut(BigDecimal ndbOut) {
+            this.ndbOut = ndbOut;
+        }
+
+        public BigDecimal getNdbIn() {
+            return ndbIn;
+        }
+
+        public void setNdbIn(BigDecimal ndbIn) {
+            this.ndbIn = ndbIn;
         }
 
         public BigDecimal getMeal1TimeOut() {
@@ -559,6 +578,13 @@ public class PayrollInputCrewTimecardDto {
 			this.lineItemId = lineItemId;
 		}
 
+        public int getIsWalkingMeal2() {
+            return isWalkingMeal2;
+        }
+
+        public void setIsWalkingMeal2(int isWalkingMeal2) {
+            this.isWalkingMeal2 = isWalkingMeal2;
+        }
     }
 
 
