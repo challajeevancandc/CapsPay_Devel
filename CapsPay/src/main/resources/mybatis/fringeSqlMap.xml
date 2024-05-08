@@ -518,4 +518,8 @@
 		        AND tch.Is_Deleted = 0;	
 	
 	</select>
+
+	<select id="calculateFringesFor401k" parameterType="java.util.Map" resultType="java.lang.Integer">
+		EXEC capspay.usp_get_401k_setup_employee_fringe #{timecardHeaderId}, #{eorEmployeeId};
+	</select>
 </mapper>

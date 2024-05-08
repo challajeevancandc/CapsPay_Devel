@@ -60,4 +60,6 @@ public interface FringeDao {
 	
 	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId);
 
+	Integer calculateFringesFor401k(Integer eorEmployeeId, Long timecardHeaderId);
+
 }

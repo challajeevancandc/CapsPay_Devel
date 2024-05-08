@@ -19,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -170,6 +171,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+	@Autowired
+	FringeDao fringeDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -621,7 +624,20 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 			}
 			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, timecardHeaderId, updateUser);
-			
+			// #18350 - TEAM:Recalculate fringes in Match functionality
+			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
+			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
+				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+				if (newEorEmployeeId != null && newEorEmployeeId > 0){
+					BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
+					BigDecimal calcRate = crewTimecardDao.getCalcRate(newEorEmployeeId);
+					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
+						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+					}
+				}
+				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true, totalDeductionAmount);
+				timecardIoService.updatePayCodes(timecardHeaderId, batchId);
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
