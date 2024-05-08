@@ -1,14 +1,11 @@
 package com.capspay.model.rules;
 
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 import javax.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -34,7 +31,7 @@ public class VacationAccrualEmployee implements Serializable {
 	private BigDecimal lastPaysheetId;
 
 	@Column(name = "Client_Date_Of_Joining")
-	private Date clientDateOfJoining;
+	private String clientDateOfJoining;
 
 	@Column(name = "Worked_Hours")
 	private Double workedHours;

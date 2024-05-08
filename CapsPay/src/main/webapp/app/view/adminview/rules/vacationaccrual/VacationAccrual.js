@@ -570,7 +570,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     width : 275
                 },{
                     xtype : 'datefield',
-                    labelSeparator : '',
                     fieldLabel : 'Date of joining',
                     labelWidth : 100,
                     margin : '0 0 0 68',
@@ -578,8 +577,9 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     width : 210,
                     reference : 'txtDateOfJoining',
                     format : Helper.getDefaultDateFormat(),
-                    maxValue : new Date(),
                     style : 'padding-top : 10px;',
+                    allowBlank : false,
+                    maxValue : new Date()
                 },{
                     columnWidth : 0.5,
                     xtype : 'container',
