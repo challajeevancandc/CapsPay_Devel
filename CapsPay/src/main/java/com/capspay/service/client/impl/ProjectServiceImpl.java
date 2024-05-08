@@ -705,24 +705,28 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto createFolderOnStusioPlus(ProjectDto projectDto, ProjectInfoVO projectInfo, int isNewProject) throws Exception {
-		logger.info("ProjectServiceImpl -> createFolderOnStusioPlus");
+		//logger.info("ProjectServiceImpl -> createFolderOnStusioPlus");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(projectDto.getClientId());
 		fileDataVO.setProjectId(projectDto.getProjectId());
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		String errorMsg = "";
-		
+
 		if((projectInfo.getIsStudioPlusClientFolderCreated()!=null || projectInfo.getIsEnabledForAutomation() != null) && 
 				(projectInfo.getIsStudioPlusClientFolderCreated()>0 || projectInfo.getIsEnabledForAutomation() > 0)) {
 			if((isNewProject==1 && projectDto.getIsOnboardedToStudioPlus()==1)  || 
 					(projectDto.getIsOnboardedToStudioPlus()==1 && projectInfo.getIsStudioPlusFolderCreated()==0)) {
 				
-				logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
+				//logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 				if(createOrgResponse.getErrors() == null) {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
-					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");	
+					//logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId()+": project Onboarded to Studio+ Successfully","");
+
 				}else {
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": Error contacting Studio+ for folder creation","");
 					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
 					logger.error(errorMsg);
 					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
@@ -735,6 +739,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
 			}	
 		}else {
+			commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": Client not onboarded on Studio+ ","");
 			throw new Exception("Client not onboarded on Studio+");
 		}
 		
@@ -765,19 +770,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	public ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception {
-		logger.info("ProjectServiceImpl -> addUserProvisionToFolders ");
+		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
+		//logger.info("ProjectServiceImpl -> addUserProvisionToFolders ");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(projectDto.getClientId());
 		fileDataVO.setProjectId(projectDto.getProjectId());
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDataVO.getClientId());
 		List<StudioPlusClientCoordinatorDto> existUserPermisionList = projectDao.getStudioPlusProjectUserPermisionList(projectDto.getClientId(), projectDto.getProjectId());
-		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
-		
+
 		userPermisionList = coordinatorList.stream().filter(e -> !existUserPermisionList.contains(e))
 				.collect(Collectors.toList());
 		if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
-			logger.info("userPermisionList and existUserPermisionList is empty");
+			//logger.info("userPermisionList and existUserPermisionList is empty");
+			commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":userPermisionList and existUserPermisionList is empty","");
 			userPermisionList = coordinatorList;
 		}
 		StringBuilder message = new StringBuilder();
@@ -787,7 +794,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.info("Add User Provision to the folder in Studio+");
+				//logger.info("Add User Provision to the folder in Studio+");
 				addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 				if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 					message.setLength(0);
@@ -795,11 +802,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							: "Error while adding coordinators to folders of the client "+projectDto.getClientName()+" for below reason\n");
 					for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
 						message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-						logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
+					//	logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
 					}
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Error while adding coordinators to the folders for client "+projectDto.getClientName(),"");
 					throw new Exception("Error while adding coordinators to the folders for client "+projectDto.getClientName());
 				}else {
 					clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Added User Provision to the folder in Studio+ successfully","");
 				}
 				coordinator.setIsAdd(1);
 				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
@@ -812,7 +821,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.info("Add User Provision to the folder in Studio+");
+				//logger.info("Add User Provision to the folder in Studio+");
 				removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 				if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 					message.setLength(0);
@@ -820,11 +829,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							: "Error while removing coordinators from folders of the client "+projectDto.getClientName()+" for below reason \n");
 					for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
 						message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-						logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+					//	logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
 					}
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Error while removing coordinators to the folders for client "+projectDto.getClientName(),"");
 					throw new Exception("Error while removing coordinators from the folders for client "+projectDto.getClientName());
 				}else {
 					clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Removed User Provision to the folder in Studio+ successfully","");
 				}
 				coordinator.setIsRemove(1);
 				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
@@ -838,9 +849,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception{
-		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus for project id : "+projectDto.getProjectId());
-		
-		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+		//logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus for project id : "+projectDto.getProjectId());
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": onboardProjectToStudioPlus starts","");
+				if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			if(projectInfo != null){
 				int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
@@ -848,10 +860,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) == 1) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					try {
 						if(projectDto.getDeleted() == 0) {
+							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" :createFolderOnStusioPlus starts","");
 							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
 						}
 						if((projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) ||
 								(projectDto.getIsOnboardedToStudioPlus() == 0 && isProjectOnboardedBefore == 1)) {
+							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": addUserProvisionToFolders starts","");
 							projectDto=addUserProvisionToFolders(projectDto);
 						}	
 					}catch (Exception e) {
@@ -863,10 +877,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						}else {
 							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
 						}
+						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": " +msg,"");
 						throw new Exception(msg);
 					}
 				} else {
 					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
+						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" : Client is neither Onboarded to Studio+ nor Enabled for Automation ","");
 								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
