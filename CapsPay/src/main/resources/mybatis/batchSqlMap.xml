@@ -582,5 +582,6 @@
 				AND tch.Is_Deleted = 0
 		WHERE pb.Batch_Id = #{batchId}
 		  AND pb.Is_Deleted = 0
+		  AND pb.Source = 'CapsPayOne'
 	</select>
 </mapper>
