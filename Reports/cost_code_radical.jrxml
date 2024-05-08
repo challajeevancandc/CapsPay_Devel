@@ -2,8 +2,8 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Cost Code Report" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="784a2638-3291-4942-8ef0-965c5edc8f04">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.4793388429752317"/>
-	<property name="ireport.x" value="107"/>
+	<property name="ireport.zoom" value="1.693421790161349"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -94,7 +94,7 @@
 	</parameter>
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[exec capspay.rp_cost_code $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0, $P{pIsGtnProcess}]]>
+		<![CDATA[exec capspay.rp_cost_code $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0, $P{pIsGtnProcess},0]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="batch_number" class="java.lang.String"/>
@@ -1672,7 +1672,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{project_name}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{project_name} != null ? $F{project_name} : ""]]></textFieldExpression>
 			</textField>
 			<image scaleImage="RetainShape">
 				<reportElement uuid="c6caa8da-3138-4eff-bf02-0f760d5d01d3" x="2" y="-10" width="80" height="46">

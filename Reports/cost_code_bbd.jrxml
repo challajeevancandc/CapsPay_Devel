@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Cost Code Report" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="df402139-2a0a-45d2-89b3-811bfd36b96a">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.253944402704753"/>
+	<property name="ireport.zoom" value="1.3995221406292122"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -1695,7 +1695,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.isEmpty() ? ($F{project_name} != null ? $F{project_name} : "") : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{project_name} != null ? $F{project_name} : ""]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="3dfb2675-7c96-4d19-b865-9cdbc4ecc5fb" x="3" y="0" width="83" height="36">
