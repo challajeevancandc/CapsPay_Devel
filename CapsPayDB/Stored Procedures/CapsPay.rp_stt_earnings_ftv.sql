@@ -176,8 +176,7 @@ AS
                                        tcg.updated_by,
                                        tcg.is_hide_rate,
                                        tcg.is_override_sick_time_hours,
-                                       tcg.sick_time_hours,
-									   tcg.Is_Meal_Penalty
+                                       tcg.sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -348,8 +347,7 @@ AS
                                        tcg.updated_by,
                                        tcg.is_hide_rate,
                                        tcg.is_override_sick_time_hours,
-                                       tcg.sick_time_hours,
-									   tcg.Is_Meal_Penalty
+                                       tcg.sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -518,8 +516,7 @@ AS
                                        tce.updated_by,
                                        0 AS is_hide_rate,
                                        0 AS is_override_sick_time_hours,
-                                       0 AS sick_time_hours,
-									   0 AS  Is_Meal_Penalty
+                                       0 AS sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -688,8 +685,7 @@ AS
                                         tco.updated_by,
                                         0 AS is_hide_rate,
                                         0 AS is_override_sick_time_hours,
-                                        0 AS sick_time_hours,
-									    0 AS Is_Meal_Penalty
+                                        0 AS sick_time_hours
                         FROM            Capspay.Tc_Timecard_Header tch
                         INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                                AND pb.is_deleted = 0
@@ -863,8 +859,7 @@ AS
                                        tcg.updated_by,
                                        tcg.is_hide_rate,
                                        tcg.is_override_sick_time_hours,
-                                       tcg.sick_time_hours,
-									   tcg.Is_Meal_Penalty
+                                       tcg.sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -1012,8 +1007,7 @@ AS
                                        tcg.updated_by,
                                        tcg.is_hide_rate,
                                        tcg.is_override_sick_time_hours,
-                                       tcg.sick_time_hours,
-									   tcg.Is_Meal_Penalty
+                                       tcg.sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -1159,8 +1153,7 @@ AS
                                        tce.updated_by,
                                        0 AS is_hide_rate,
                                        0 AS is_override_sick_time_hours,
-                                       0 AS sick_time_hours,
-									   0 AS Is_Meal_Penalty
+                                       0 AS sick_time_hours
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
@@ -1307,8 +1300,7 @@ AS
                                         tco.updated_by,
                                         0 AS is_hide_rate,
                                         0 AS is_override_sick_time_hours,
-                                        0 AS sick_time_hours,
-										0 AS Is_Meal_Penalty
+                                        0 AS sick_time_hours
                         FROM            Capspay.Tc_Timecard_Header tch
                         INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                                AND pb.is_deleted = 0
