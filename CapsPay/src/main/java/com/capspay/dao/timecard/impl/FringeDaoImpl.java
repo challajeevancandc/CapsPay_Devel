@@ -272,4 +272,14 @@ public class FringeDaoImpl implements FringeDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public Integer calculateFringesFor401k(Integer eorEmployeeId, Long timecardHeaderId) {
+		Integer result = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		result = sessionTemplate.selectOne("fringeSqlMap.calculateFringesFor401k", params);
+		return result;
+	}
+
 }

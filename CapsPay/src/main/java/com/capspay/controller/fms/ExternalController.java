@@ -6851,4 +6851,82 @@ public class ExternalController extends ErrorHandlingController {
         }
         return apiResponse;
     }
+
+    @RequestMapping(value = "/externalController/deleteBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> deleteBatch(@RequestBody Map<String, Object> deleteBatch) throws Exception {
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+
+        Map<String, Object> deleteBatchResponse = new LinkedHashMap<>();
+        Long batchId = null;
+        String source = null;
+        Integer updateUser = null;
+
+        try {
+            String errorMessage = null;
+            DeleteBatchParams[] valEnums = DeleteBatchParams.values();
+            validateInputParams(deleteBatch, valEnums);
+
+            try {
+                batchId = ((Integer) deleteBatch.get(DeleteTimecardsParams.batchId.toString())).longValue();
+                updateUser = (Integer) deleteBatch.get(DeleteTimecardsParams.updateUser.toString());
+                source = deleteBatch.get(DeleteTimecardsParams.source.toString()).toString();
+            } catch (Exception e) {
+                errorMessage = "Invalid request parameters";
+            }
+
+            payrollInput.setPayrollInput(mapper.writeValueAsString(deleteBatch));
+            payrollInput.setPayrollInputSource(source);
+            payrollInput.setPayrollInputType("DeleteBatch");
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+            if (errorMessage != null) {
+                throw new Exception(errorMessage);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) != 1) {
+                throw new Exception("Invalid User");
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            String response = batchService.deleteBatch(batchId, updateUser);
+            if (!response.equalsIgnoreCase("Success")) {
+                throw new Exception(response);
+            }
+
+            deleteBatchResponse.put("isSuccess", 1);
+            deleteBatchResponse.put("message", "Batch Deleted Successfully");
+
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteBatchResponse));
+
+        } catch (Exception e) {
+            deleteBatchResponse.put("isSuccess", 0);
+            deleteBatchResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInput.setException(e.getMessage());
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteBatchResponse));
+
+        }
+        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        if ((Integer) deleteBatchResponse.get("isSuccess") == 1) {
+            Map<String, Object> input = new HashMap<String, Object>();
+            input.put("batchId", batchId);
+            input.put("action", "Delete");
+            CompletableFuture.runAsync(() -> {
+                try {
+                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+                } catch (Exception e) {
+                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                }
+            });
+        }
+        return deleteBatchResponse;
+    }
 }

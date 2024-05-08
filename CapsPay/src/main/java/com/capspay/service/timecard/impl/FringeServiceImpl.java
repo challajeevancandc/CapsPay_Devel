@@ -137,7 +137,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRED)
 	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog, BigDecimal totalDeductionAmount) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored

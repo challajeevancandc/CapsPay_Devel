@@ -62,4 +62,5 @@ public interface BatchService {
 
 	JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
 
+	String deleteBatch(Long batchId, Integer updateUser) throws Exception;
 }

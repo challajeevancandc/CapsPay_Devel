@@ -39,7 +39,8 @@ BEGIN
 		isUpdate BIT,
 		batchId BIGINT,
 		PayrollInputId BIGINT,
-		Eor_id  TINYINT
+		Eor_id  TINYINT,
+		employeeTypeId SMALLINT
     );
     DROP TABLE IF EXISTS #pdfPageNumber;
     CREATE TABLE #pdfPageNumber
@@ -110,7 +111,8 @@ BEGIN
 			isUpdate,
 			batchId,
 			PayrollInputId,
-			Eor_id
+			Eor_id,
+			employeeTypeId
         )
         SELECT ssn,
                employeeStatus,
@@ -124,7 +126,8 @@ BEGIN
 			   0 AS  isUpdate,
 			   batchId,
 			   @PayrollInputId,
-			   eor_id
+			   eor_id,
+			   employeeTypeId
         FROM
             OPENJSON(@json, '$.w4FormDto')
             WITH
@@ -138,7 +141,8 @@ BEGIN
                 eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
                 isSkipped INT '$.isSkipped',
-				batchId BIGINT '$.batchId'
+				batchId BIGINT '$.batchId',
+				employeeTypeId SMALLINT '$.employeeTypeId'
             )
         UNION ALL
         SELECT ssn,
@@ -153,7 +157,8 @@ BEGIN
 			   0 AS  isUpdate,
 			   batchId,
 			   @PayrollInputId,
-			   Eor_id
+			   Eor_id,
+			   employeeTypeId
         FROM
             OPENJSON(@json, '$.i9FormDto')
             WITH
@@ -167,7 +172,8 @@ BEGIN
                 eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
                 isSkipped INT '$.isSkipped',
-				batchId BIGINT '$.batchId'
+				batchId BIGINT '$.batchId',
+				employeeTypeId SMALLINT '$.employeeTypeId'
             )
         UNION ALL
         SELECT ssn,
@@ -182,7 +188,8 @@ BEGIN
 			   0 AS  isUpdate,
 				batchId,
 			   @PayrollInputId,
-			   Eor_id
+			   Eor_id,
+			   employeeTypeId
         FROM
             OPENJSON(@json, '$.ddFormDto')
             WITH
@@ -196,7 +203,8 @@ BEGIN
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isDDReviewRequired',
                 isSkipped INT '$.isDDSkipped',
-				batchId BIGINT '$.batchId'
+				batchId BIGINT '$.batchId',
+				employeeTypeId SMALLINT '$.employeeTypeId'
             )
 		UNION ALL
         SELECT ssn,
@@ -211,7 +219,8 @@ BEGIN
 			   0 AS  isUpdate,
 				batchId,
 			   @PayrollInputId,
-			   Eor_id
+			   Eor_id,
+			   employeeTypeId
         FROM
             OPENJSON(@json, '$.w9FormDto')
             WITH
@@ -225,7 +234,8 @@ BEGIN
                 --eorEmployeeId INT '$.eorEmployeeId',
                 isReviewRequired INT '$.isReviewRequired',
                 isSkipped INT '$.isSkipped',
-				batchId BIGINT '$.batchId'
+				batchId BIGINT '$.batchId',
+				employeeTypeId SMALLINT '$.employeeTypeId'
             );	
 
         SET @j = @j + 1;
@@ -615,6 +625,7 @@ BEGIN
 			 FROM #emp_list t
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Employee_Type_Id=t.employeeTypeId
 			  AND emp.Is_Deleted=0;
 
 			UPDATE emplist
@@ -744,6 +755,7 @@ BEGIN
 			 FROM #emp_list t
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Employee_Type_Id=t.employeeTypeId
 			  AND emp.Is_Deleted=0;
 			 
 			 UPDATE emplist

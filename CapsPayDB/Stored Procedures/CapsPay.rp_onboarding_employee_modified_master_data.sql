@@ -16,7 +16,8 @@ BEGIN
 			   pb.Batch_Id,
                NULL AS Eor_Employee_id,
                cpinp.Payroll_Input_Id,
-			   jsonarray.ddSSN AS ssn
+			   jsonarray.ddSSN AS ssn,
+			   jsonarray.ddemployeeTypeId
 			   INTO #tmp_DD
         FROM CapsPay.Pa_Batch pb
             JOIN CapsPay.Payroll_Input pinp
@@ -28,7 +29,8 @@ BEGIN
             OPENJSON(cpinp.Payroll_Input)
             WITH
             (
-                ddSSN VARCHAR(10) '$.ddFormDto.ssn'
+                ddSSN VARCHAR(10) '$.ddFormDto.ssn',
+				ddemployeeTypeId SMALLINT '$.ddFormDto.employeeTypeId'
             ) AS jsonarray
         WHERE pb.Is_Deleted = 0
 			  AND cpinp.Payroll_Input_Type ='DD_BY_FORM'
@@ -37,13 +39,14 @@ BEGIN
 			 
              UPDATE t 
 			 SET t.Eor_employee_id=emp.Eor_Employee_Id
-			 FROM #tmp_DD t
+		 FROM #tmp_DD t
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm 
 					ON empm.SSN = t.SSN 
 						AND empm.Is_Deleted=0
 			 JOIN CapsPay.Eo_Eor_Employee emp 
 					ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0
+			  AND emp.Employee_Type_Id=t.ddemployeeTypeId
 
 			  DROP TABLE IF EXISTS #effectivedate_DDfrom
 
