@@ -106,7 +106,7 @@ CASE WHEN P.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
 	WHEN P.Credit_Terms = 'PREPY DRDN' THEN 'Pre-Payment'
 	ELSE C.payment_terms  -- default to client's term?
 END as payment_terms,
-NULL as attention,
+COALESCE(P.Contact_Name, C.attention) as attention,  --default to client attention if contact is not in project
 C.ar_contact,
 C.ar_phone_number,
 C.ar_fax_number,

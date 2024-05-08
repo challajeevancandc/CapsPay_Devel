@@ -22,19 +22,17 @@ B.City as city,
 NULL as county_code,
 B.State as [state],
 B.Zip as zip_code,
-NULL as attention,  --ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') 
---CASE
---	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
---	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
---	ELSE ''
---END 
-NULL as phone_number,
---CASE 
---	WHEN LEN(ISNULL(B.Fax, '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(B.Fax, ''),1,3),') ', SUBSTRING(ISNULL(B.Fax, ''),4,3),'-', SUBSTRING(ISNULL(B.Fax, ''),7,4)) 
---	WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
---	ELSE ''
---END 
-NULL as fax_number,
+ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as attention,  
+CASE
+	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
+	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
+	ELSE ''
+END as phone_number,
+CASE 
+	WHEN LEN(ISNULL(B.Fax, '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(B.Fax, ''),1,3),') ', SUBSTRING(ISNULL(B.Fax, ''),4,3),'-', SUBSTRING(ISNULL(B.Fax, ''),7,4)) 
+	WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
+	ELSE ''
+END as fax_number,
 ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as ar_contact,
 CASE
 	WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
