@@ -28,10 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Repository
 public class BatchDaoImpl implements BatchDao {
@@ -43,6 +40,9 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplateExtRead;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
@@ -563,5 +563,8 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectList("batchSqlMap.getFileInputData", batchId);
 	}
 
-
+	@Override
+	public Map<String, Object> deleteBatchValidation(Long batchId) throws Exception {
+		return sessionTemplateExtRead.selectOne("batchSqlMap.deleteBatchValidation", batchId);
+	}
 }
