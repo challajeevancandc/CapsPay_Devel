@@ -81,7 +81,9 @@ AS
                         1
                     ELSE
                         4
-                END AS band
+                END AS band,
+				vacacc.Wait_Period,
+				vacemp.Client_Date_Of_Joining
         INTO    #band
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
@@ -124,7 +126,9 @@ AS
                                                    THEN
                                                    vaccacc.Band4_Max_Accrual_Hours
                                            END
-                       ) AS MaxAccrualHours
+                       ) AS MaxAccrualHours,
+					   vaccacc.Wait_Period,
+					   b.Client_Date_Of_Joining
         INTO    #vaccdetails
         FROM
                 #band                    b
@@ -143,7 +147,14 @@ AS
                 vs.AccrualRate,
                 vs.MaxAccrualHours,
                 CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
-                CONVERT(DECIMAL(18, 6), wh.vacctaken)                                                            AS vacctaken
+                CONVERT(DECIMAL(18, 6), wh.vacctaken)                                                            AS vacctaken,
+				CASE
+                     WHEN DATEDIFF(DAY, vs.Client_Date_Of_Joining, GETDATE()) < vs.Wait_Period
+                        THEN
+                           0
+                       ELSE
+                           1
+                   END AS Is_Eligible 
         INTO    #calcnumbers
         FROM
                 #workedHours wh
@@ -175,7 +186,8 @@ AS
                 vacemp.Paysheet_Taken = cal.vacctaken,
                 vacemp.Paysheet_Accured = ISNULL(cal.accruedbalance, 0),
                 vacemp.Updated_By = @P_Updated_By,
-                vacemp.Updated_On = GETDATE()
+                vacemp.Updated_On = GETDATE(),
+                vacemp.Is_Eligible = cal.Is_Eligible
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
             JOIN
