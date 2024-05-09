@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         pack : 'start'
                     },
                     items : [{
-                        xtype : 'numberfield',
+                        xtype : 'customnumberfield',
                         name : 'waitPeriod',
                         hideTrigger : true,
                         margin : '0 0 0 10',
@@ -65,10 +65,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         flex : 1,
                         allowDecimals : false,
                         allowExponential: false,
-                        value : 0,
+                        value : '0',
                         minValue : 0,
                         allowNegative: false,
-                        maxValue : 9999
+                        maxValue : 9999,
+                        decimalPrecision : 0
                     },{
                         xtype : 'displayfield',
                         hideTrigger : true,
