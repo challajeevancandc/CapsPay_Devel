@@ -352,6 +352,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 					if(response.responseText){
 						const record = Ext.decode(response.responseText);
 						if (record != undefined) {
+							me.lookupReference('txtDateOfJoining').setValue(record.clientDateOfJoining);
 							me.lookupReference('txtDateOfJoining').setReadOnly(true);
 							me.lookupReference('btnAddToEmployee').setDisabled(true);
 							me.lookupReference('btnClear').setDisabled(false);
