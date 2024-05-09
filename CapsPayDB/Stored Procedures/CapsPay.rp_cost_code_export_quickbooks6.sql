@@ -1,3 +1,4 @@
+
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -431,7 +432,8 @@ AS
         check_date,
         invoice_number,
         pay_type,
-        project_name;
+        project_name,
+		social_security;
 
       INSERT INTO #texport
                   (record_order,
