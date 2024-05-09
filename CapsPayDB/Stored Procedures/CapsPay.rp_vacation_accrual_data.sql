@@ -59,6 +59,9 @@ AS
                 END                                                        AS isEligible
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
+			JOIN CapsPay.Vacation_Accrual vac 
+					ON vac.Client_Id = vacemp.Client_Id
+					    AND vac.Is_Deleted=0 AND vac.Is_Active=1
             JOIN
                 CapsPay.Cl_Client                 cl
                     ON cl.Client_Id              = vacemp.Client_Id
