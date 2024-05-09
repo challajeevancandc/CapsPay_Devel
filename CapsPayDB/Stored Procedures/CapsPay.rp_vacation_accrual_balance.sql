@@ -36,12 +36,15 @@ AS
                 CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)) AS totalVacationAvailable
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
+				JOIN CapsPay.Vacation_Accrual vac 
+						ON vac.Client_Id = vacemp.Client_Id
+						AND vac.Is_Deleted=0 AND vac.Is_Active=1
             JOIN
                 #recordreq                        ee
                     ON ee.Eor_Employee_Id = vacemp.Eor_Employee_Id
                        AND  ee.Client_Id  = vacemp.Client_Id
         WHERE
-                vacemp.Is_Deleted = 0;
+                vacemp.Is_Deleted = 0 AND vacemp.Is_Eligible=1;
     END;
 
 GO
