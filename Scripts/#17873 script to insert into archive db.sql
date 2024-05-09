@@ -1,249 +1,233 @@
+
+SET NOCOUNT ON;
+DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
+
+DROP TABLE IF EXISTS #invoicegroups;
+SELECT 
+       s.Invoice_Group_Id
+INTO #invoicegroups
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
+WHERE s.Pay_Date < @archivedate;
+
+DROP TABLE IF EXISTS #invoice;
+SELECT s.Invoice_Id
+INTO #invoice
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice s
+    JOIN #invoicegroups t
+        ON s.Invoice_Group_Id = t.Invoice_Group_Id;
+
+DROP TABLE IF EXISTS #batch;
+SELECT s.Batch_Id
+INTO #batch
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch s
+    JOIN #invoice t
+        ON s.Invoice_Id = t.Invoice_Id;
+
+
+DROP TABLE IF EXISTS #aa_bank_check_num_audit;
+SELECT Bank_Check_Num_Audit_Id
+INTO #aa_bank_check_num_audit
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit s
+    JOIN #invoicegroups t
+        ON t.Invoice_Group_Id = s.Invoice_Group_Id;
+
+DROP TABLE IF EXISTS #paysheet;
+SELECT ps.Pay_Sheet_Id,
+       ps.Eor_Employee_Id,
+       ps.Check_Number
+INTO #paysheet
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
+    JOIN #invoicegroups ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
+
+DROP TABLE IF EXISTS #eoremployee_paysheet_w4_state;
+SELECT s.Eor_Employee_W4_State_Id
+INTO #eoremployee_paysheet_w4_state
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State s
+    JOIN #paysheet ps
+        ON ps.Pay_Sheet_Id = s.Pay_sheet_id
+           AND ps.Eor_Employee_Id = s.Eor_Employee_Id;
+
+DROP TABLE IF EXISTS #fileinput;
+SELECT fi.File_Input_Id
+INTO #fileinput
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.File_Input fi
+    JOIN #batch
+        ON #batch.Batch_Id = fi.Batch_Id;
+
+DROP TABLE IF EXISTS #invoicegrouptotal;
+SELECT igt.Invoice_Group_Totals_Id
+INTO #invoicegrouptotal
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Invoice_Group_Totals igt
+    JOIN #invoicegroups ig
+        ON ig.Invoice_Group_Id = igt.Invoice_Group_Id;
+
+DROP TABLE IF EXISTS #batchamtran;
+SELECT pba.Batch_Am_Tran_Id
+INTO #batchamtran
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Am_Tran pba
+    JOIN #batch
+        ON #batch.Batch_Id = pba.Batch_Id;
+
+DROP TABLE IF EXISTS #batchbilling;
+SELECT pbb.Batch_Billing_Id
+INTO #batchbilling
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing pbb
+    JOIN #batch
+        ON #batch.Batch_Id = pbb.Batch_Id;
+
+DROP TABLE IF EXISTS #batchdeductions;
+SELECT ded.Batch_Deduction_Id
+INTO #batchdeductions
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
+    JOIN #batch
+        ON #batch.Batch_Id = ded.Batch_Id;
+
+DROP TABLE IF EXISTS #batchdefaults;
+SELECT de.Batch_Defaults_Id
+INTO #batchdefaults
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults de
+    JOIN #batch
+        ON #batch.Batch_Id = de.Batch_Id;
+
+DROP TABLE IF EXISTS #batchexpensecostcodemapping;
+SELECT s.Batch_Expense_Costcode_Mapping_Id
+INTO #batchexpensecostcodemapping
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping s
+    JOIN #batch
+        ON #batch.Batch_Id = s.Batch_Id;
+
+DROP TABLE IF EXISTS #batchfee;
+SELECT pbfee.Batch_Fee_Id
+INTO #batchfee
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee pbfee
+    JOIN #batch
+        ON #batch.Batch_Id = pbfee.Batch_Id;
+
+DROP TABLE IF EXISTS #batchgrosscostcodemapping;
+SELECT s.Batch_Gross_Costcode_Mapping_Id
+INTO #batchgrosscostcodemapping
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping s
+    JOIN #batch
+        ON #batch.Batch_Id = s.Batch_Id;
+
+DROP TABLE IF EXISTS #batchothercostcodemapping;
+SELECT s.Batch_Other_Pay_Costcode_Mapping_Id
+INTO #batchothercostcodemapping
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping s
+    JOIN #batch
+        ON #batch.Batch_Id = s.Batch_Id;
+
+DROP TABLE IF EXISTS #invoicepayment;
+SELECT pay.Invoice_Payment_Id
+INTO #invoicepayment
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Payment pay
+    JOIN #invoice inv
+        ON inv.Invoice_Id = pay.Invoice_Id;
+
+DROP TABLE IF EXISTS #invoicesheet;
+SELECT sheet.Invoice_Sheet_Id
+INTO #invoicesheet
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet sheet
+    JOIN #invoice inv
+        ON inv.Invoice_Id = sheet.Invoice_Id;
+
+DROP TABLE IF EXISTS #psdeduction;
+SELECT ded.Ps_Deduction_Id
+INTO #psdeduction
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction ded
+    JOIN #paysheet
+        ON #paysheet.Pay_Sheet_Id = ded.Pay_Sheet_Id;
+DROP TABLE IF EXISTS #Tc_Timecard_Header;
+SELECT s.Timecard_Header_Id
+INTO #Tc_Timecard_Header
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s
+    JOIN #batch t
+        ON s.Batch_Id = t.Batch_Id
+--WHERE  NOT EXISTS (SELECT h.Timecard_Header_Id FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header i
+--JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header h ON h.Timecard_Header_Adjusted_From_Id = i.Timecard_Header_Id) 
+;
+
+DROP TABLE IF EXISTS #Tc_Timecard_day;
+SELECT s.Timecard_Day_Id
+INTO #Tc_Timecard_day
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day s
+    JOIN #Tc_Timecard_Header t
+        ON t.Timecard_Header_Id = s.Timecard_Header_Id;
+
+
+DROP TABLE IF EXISTS #Tc_Timecard_Gross;
+SELECT s.Timecard_Gross_Id
+INTO #Tc_Timecard_Gross
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
+    JOIN #Tc_Timecard_Header t
+        ON t.Timecard_Header_Id = s.Timecard_Header_Id
+    JOIN #Tc_Timecard_day tcd
+        ON tcd.Timecard_Day_Id = s.Timecard_Day_Id;
+
+DROP TABLE IF EXISTS #Tc_Fringe;
+SELECT s.Tc_Fringe_Id
+INTO #Tc_Fringe
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe s
+    JOIN #Tc_Timecard_Header t
+        ON t.Timecard_Header_Id = s.Timecard_Header_Id
+    JOIN #Tc_Timecard_day tcd
+        ON tcd.Timecard_Day_Id = s.Timecard_Day_Id;
+
+DROP TABLE IF EXISTS #Ps_Eor_Tax;
+SELECT s.Ps_Eor_Tax_Id,
+       s.Timecard_Header_Void_Id
+INTO #Ps_Eor_Tax
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s
+    JOIN #Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
+--AND tch.Timecard_Header_Id = s.Timecard_Header_Void_Id
+
+DROP TABLE IF EXISTS #ViInterfaceBatch;
+SELECT s.Interface_Batch_Id
+INTO #ViInterfaceBatch
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch s
+    JOIN #batch
+        ON #batch.Batch_Id = s.Batch_Id;
+
+DROP TABLE IF EXISTS #pspayment;
+SELECT pay.Ps_Payment_Id,
+       pay.Payment_Status_Id,
+       pay.Ps_Payment_Void_From_Id
+INTO #pspayment
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+    JOIN #paysheet ps
+        ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
+WHERE EXISTS
+(
+    SELECT h.Pay_Sheet_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment i
+        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment h
+            ON h.Pay_Sheet_Id = i.Ps_Payment_Void_From_Id
+);
+--AND ps.Pay_Sheet_Id = pay.Ps_Payment_Void_From_Id
+--JOIN #Tc_Timecard_Header tch
+--    ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id;
+
+
+
+DROP TABLE IF EXISTS #PsPaymentStatus;
+SELECT s.Payment_Status_Id
+INTO #PsPaymentStatus
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment_Status s
+    JOIN #pspayment
+        ON #pspayment.Payment_Status_Id = s.Payment_Status_Id;
+
+DROP TABLE IF EXISTS #psstoppaymentdetails;
+SELECT t.Stop_Payment_Detail_Id
+INTO #psstoppaymentdetails
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail t
+    JOIN #pspayment s
+        ON s.Ps_Payment_Id = t.Ps_Payment_Id;
+
 BEGIN
     BEGIN TRY
         BEGIN TRANSACTION BULK_INSERT_DATA;
-        DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
-
-        DROP TABLE IF EXISTS #invoicegroups;
-        SELECT TOP 5
-               s.Invoice_Group_Id
-        INTO #invoicegroups
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
-        WHERE s.Pay_Date < @archivedate
-              AND s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #invoice;
-        SELECT s.Invoice_Id
-        INTO #invoice
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice s
-            JOIN #invoicegroups t
-                ON s.Invoice_Group_Id = t.Invoice_Group_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batch;
-        SELECT s.Batch_Id
-        INTO #batch
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch s
-            JOIN #invoice t
-                ON s.Invoice_Id = t.Invoice_Id
-        WHERE s.Is_Deleted = 0;
-
-
-        DROP TABLE IF EXISTS #aa_bank_check_num_audit;
-        SELECT Bank_Check_Num_Audit_Id
-        INTO #aa_bank_check_num_audit
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit s
-            JOIN #invoicegroups t
-                ON t.Invoice_Group_Id = s.Invoice_Group_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #paysheet;
-        SELECT ps.Pay_Sheet_Id,
-               ps.Eor_Employee_Id,
-               ps.Check_Number
-        INTO #paysheet
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
-            JOIN #invoicegroups ig
-                ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-        WHERE ps.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #eoremployee_paysheet_w4_state;
-        SELECT s.Eor_Employee_W4_State_Id
-        INTO #eoremployee_paysheet_w4_state
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State s
-            JOIN #paysheet ps
-                ON ps.Pay_Sheet_Id = s.Pay_sheet_id
-                   AND ps.Eor_Employee_Id = s.Eor_Employee_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #fileinput;
-        SELECT fi.File_Input_Id
-        INTO #fileinput
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.File_Input fi
-            JOIN #batch
-                ON #batch.Batch_Id = fi.Batch_Id
-        WHERE fi.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #invoicegrouptotal;
-        SELECT igt.Invoice_Group_Totals_Id
-        INTO #invoicegrouptotal
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Invoice_Group_Totals igt
-            JOIN #invoicegroups ig
-                ON ig.Invoice_Group_Id = igt.Invoice_Group_Id
-        WHERE igt.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchamtran;
-        SELECT pba.Batch_Am_Tran_Id
-        INTO #batchamtran
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Am_Tran pba
-            JOIN #batch
-                ON #batch.Batch_Id = pba.Batch_Id;
-
-        DROP TABLE IF EXISTS #batchbilling;
-        SELECT pbb.Batch_Billing_Id
-        INTO #batchbilling
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing pbb
-            JOIN #batch
-                ON #batch.Batch_Id = pbb.Batch_Id
-        WHERE pbb.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchdeductions;
-        SELECT ded.Batch_Deduction_Id
-        INTO #batchdeductions
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
-            JOIN #batch
-                ON #batch.Batch_Id = ded.Batch_Id
-        WHERE ded.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchdefaults;
-        SELECT de.Batch_Defaults_Id
-        INTO #batchdefaults
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults de
-            JOIN #batch
-                ON #batch.Batch_Id = de.Batch_Id
-        WHERE de.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchexpensecostcodemapping;
-        SELECT s.Batch_Expense_Costcode_Mapping_Id
-        INTO #batchexpensecostcodemapping
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping s
-            JOIN #batch
-                ON #batch.Batch_Id = s.Batch_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchfee;
-        SELECT pbfee.Batch_Fee_Id
-        INTO #batchfee
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee pbfee
-            JOIN #batch
-                ON #batch.Batch_Id = pbfee.Batch_Id
-        WHERE pbfee.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchgrosscostcodemapping;
-        SELECT s.Batch_Gross_Costcode_Mapping_Id
-        INTO #batchgrosscostcodemapping
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping s
-            JOIN #batch
-                ON #batch.Batch_Id = s.Batch_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #batchothercostcodemapping;
-        SELECT s.Batch_Other_Pay_Costcode_Mapping_Id
-        INTO #batchothercostcodemapping
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping s
-            JOIN #batch
-                ON #batch.Batch_Id = s.Batch_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #invoicepayment;
-        SELECT pay.Invoice_Payment_Id
-        INTO #invoicepayment
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Payment pay
-            JOIN #invoice inv
-                ON inv.Invoice_Id = pay.Invoice_Id
-        WHERE pay.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #invoicesheet;
-        SELECT sheet.Invoice_Sheet_Id
-        INTO #invoicesheet
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet sheet
-            JOIN #invoice inv
-                ON inv.Invoice_Id = sheet.Invoice_Id
-        WHERE sheet.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #psdeduction;
-        SELECT ded.Ps_Deduction_Id
-        INTO #psdeduction
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction ded
-            JOIN #paysheet
-                ON #paysheet.Pay_Sheet_Id = ded.Pay_Sheet_Id
-        WHERE ded.Is_Deleted = 0;
-
-
-
-
-
-        DROP TABLE IF EXISTS #Tc_Timecard_Header;
-        SELECT s.Timecard_Header_Id
-        INTO #Tc_Timecard_Header
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s
-            JOIN #batch t
-                ON s.Batch_Id = t.Batch_Id
-                   --WHERE  NOT EXISTS (SELECT h.Timecard_Header_Id FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header i
-                   --JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header h ON h.Timecard_Header_Adjusted_From_Id = i.Timecard_Header_Id) 
-                   AND s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #Tc_Timecard_day;
-        SELECT s.Timecard_Day_Id
-        INTO #Tc_Timecard_day
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day s
-            JOIN #Tc_Timecard_Header t
-                ON t.Timecard_Header_Id = s.Timecard_Header_Id
-        WHERE s.Is_Deleted = 0;
-
-
-        DROP TABLE IF EXISTS #Tc_Timecard_Gross;
-        SELECT s.Timecard_Gross_Id
-        INTO #Tc_Timecard_Gross
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
-            JOIN #Tc_Timecard_Header t
-                ON t.Timecard_Header_Id = s.Timecard_Header_Id
-            JOIN #Tc_Timecard_day tcd
-                ON tcd.Timecard_Day_Id = s.Timecard_Day_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #Tc_Fringe;
-        SELECT s.Tc_Fringe_Id
-        INTO #Tc_Fringe
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe s
-            JOIN #Tc_Timecard_Header t
-                ON t.Timecard_Header_Id = s.Timecard_Header_Id
-            JOIN #Tc_Timecard_day tcd
-                ON tcd.Timecard_Day_Id = s.Timecard_Day_Id
-        WHERE s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #Ps_Eor_Tax;
-        SELECT s.Ps_Eor_Tax_Id,
-               s.Timecard_Header_Void_Id
-        INTO #Ps_Eor_Tax
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s
-            JOIN #Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
-        --AND tch.Timecard_Header_Id = s.Timecard_Header_Void_Id
-
-        DROP TABLE IF EXISTS #ViInterfaceBatch;
-        SELECT s.Interface_Batch_Id
-        INTO #ViInterfaceBatch
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch s
-            JOIN #batch
-                ON #batch.Batch_Id = s.Batch_Id
-                   AND s.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #pspayment;
-        SELECT pay.Ps_Payment_Id,
-               pay.Payment_Status_Id
-        INTO #pspayment
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-            JOIN #paysheet ps
-                ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
-                   AND ps.Check_Number = pay.Check_Number
-            JOIN #Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id
-        WHERE pay.Is_Deleted = 0;
-
-        DROP TABLE IF EXISTS #PsPaymentStatus;
-        SELECT s.Payment_Status_Id
-        INTO #PsPaymentStatus
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment_Status s
-            JOIN #pspayment
-                ON #pspayment.Payment_Status_Id = s.Payment_Status_Id;
-
-        DROP TABLE IF EXISTS #psstoppaymentdetails;
-        SELECT t.Stop_Payment_Detail_Id
-        INTO #psstoppaymentdetails
-        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail t
-            JOIN #pspayment s
-                ON s.Ps_Payment_Id = t.Ps_Payment_Id
-        WHERE t.Is_Deleted = 0;
 
         -----------------INSERTING DATA INTO ARCHIVE ----------------
 
@@ -271,8 +255,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #aa_bank_check_num_audit aa
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit aud
-                ON aud.Bank_Check_Num_Audit_Id = aa.Bank_Check_Num_Audit_Id
-                   AND aud.Is_Deleted = 0;
+                ON aud.Bank_Check_Num_Audit_Id = aa.Bank_Check_Num_Audit_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Aa_Bank_Check_Num_Audit OFF;
 
 
@@ -304,8 +287,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #eoremployee_paysheet_w4_state t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State s
-                ON t.Eor_Employee_W4_State_Id = s.Eor_Employee_W4_State_Id
-        WHERE s.Is_Deleted = 0;
+                ON t.Eor_Employee_W4_State_Id = s.Eor_Employee_W4_State_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.File_Input ON;
@@ -344,8 +326,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #fileinput fi
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.File_Input fip
-                ON fip.File_Input_Id = fi.File_Input_Id
-                   AND fip.Is_Deleted = 0;
+                ON fip.File_Input_Id = fi.File_Input_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.File_Input OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Invoice_Group_Totals ON;
@@ -378,8 +359,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #invoicegrouptotal igt
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Invoice_Group_Totals t
-                ON t.Invoice_Group_Totals_Id = igt.Invoice_Group_Totals_Id
-                   AND t.Is_Deleted = 0;
+                ON t.Invoice_Group_Totals_Id = igt.Invoice_Group_Totals_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Invoice_Group_Totals OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch ON;
@@ -578,8 +558,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batch b
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch pb
-                ON pb.Batch_Id = b.Batch_Id
-                   AND pb.Is_Deleted = 0;
+                ON pb.Batch_Id = b.Batch_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Am_Tran ON;
@@ -653,8 +632,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchbilling b
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing s
-                ON s.Batch_Billing_Id = b.Batch_Billing_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Billing_Id = b.Batch_Billing_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Billing OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Deduction ON;
@@ -717,8 +695,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchdeductions d
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction s
-                ON s.Batch_Deduction_Id = d.Batch_Deduction_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Deduction_Id = d.Batch_Deduction_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Deduction OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Defaults ON;
@@ -787,8 +764,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchdefaults d
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults s
-                ON s.Batch_Defaults_Id = d.Batch_Defaults_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Defaults_Id = d.Batch_Defaults_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Defaults OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Expense_Costcode_Mapping ON;
@@ -855,8 +831,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchexpensecostcodemapping t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping s
-                ON s.Batch_Expense_Costcode_Mapping_Id = t.Batch_Expense_Costcode_Mapping_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Expense_Costcode_Mapping_Id = t.Batch_Expense_Costcode_Mapping_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Expense_Costcode_Mapping OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Fee ON;
@@ -927,8 +902,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchfee t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee fee
-                ON fee.Batch_Fee_Id = t.Batch_Fee_Id
-                   AND fee.Is_Deleted = 0;
+                ON fee.Batch_Fee_Id = t.Batch_Fee_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Fee OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Gross_Costcode_Mapping ON;
@@ -993,8 +967,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchgrosscostcodemapping t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping s
-                ON s.Batch_Gross_Costcode_Mapping_Id = t.Batch_Gross_Costcode_Mapping_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Gross_Costcode_Mapping_Id = t.Batch_Gross_Costcode_Mapping_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Gross_Costcode_Mapping OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ON;
@@ -1063,8 +1036,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #batchothercostcodemapping t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping s
-                ON s.Batch_Other_Pay_Costcode_Mapping_Id = t.Batch_Other_Pay_Costcode_Mapping_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Batch_Other_Pay_Costcode_Mapping_Id = t.Batch_Other_Pay_Costcode_Mapping_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Group ON;
@@ -1276,8 +1248,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #invoice t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice s
-                ON s.Invoice_Id = t.Invoice_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Invoice_Id = t.Invoice_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Payment ON;
@@ -1338,8 +1309,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #invoicepayment t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Payment s
-                ON s.Invoice_Payment_Id = t.Invoice_Payment_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Invoice_Payment_Id = t.Invoice_Payment_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Payment OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Sheet ON;
@@ -1376,8 +1346,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #invoicesheet t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet s
-                ON s.Invoice_Sheet_Id = t.Invoice_Sheet_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Invoice_Sheet_Id = t.Invoice_Sheet_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Sheet OFF;
 
 
@@ -1421,8 +1390,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #psdeduction t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction s
-                ON s.Ps_Deduction_Id = t.Ps_Deduction_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Ps_Deduction_Id = t.Ps_Deduction_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Deduction OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Pay_Sheet ON;
@@ -1529,8 +1497,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #paysheet t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet s
-                ON s.Pay_Sheet_Id = t.Pay_Sheet_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Pay_Sheet_Id = t.Pay_Sheet_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Pay_Sheet OFF;
 
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Payment_Status ON;
@@ -1632,7 +1599,6 @@ BEGIN
         FROM #pspayment t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment s
                 ON s.Ps_Payment_Id = t.Ps_Payment_Id
-                   AND s.Is_Deleted = 0
             JOIN #PsPaymentStatus paystatus
                 ON paystatus.Payment_Status_Id = s.Payment_Status_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Payment OFF;
@@ -1676,8 +1642,7 @@ BEGIN
                GETDATE() AS Archived_On
         FROM #psstoppaymentdetails t
             JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail s
-                ON s.Stop_Payment_Detail_Id = t.Stop_Payment_Detail_Id
-                   AND s.Is_Deleted = 0;
+                ON s.Stop_Payment_Detail_Id = t.Stop_Payment_Detail_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Stop_Payment_Detail OFF;
 
         ---Work_List_History
