@@ -413,11 +413,15 @@ import com.symmetry.ste.FederalFilingStatus;
 						gtnData.getStateNonResCertificate().put(gtnStateW4Dto.getStateNum(), true);
 					}
 				// gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+					if("NY".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getW4Source())) {
+						commonDao.saveAPILog(methodName," if NY state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");
+						gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+						}
 					if("CA".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getW4Source())) {
 					commonDao.saveAPILog(methodName," if CA state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");		
 	                      gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
 				    	 }else if(!("CA".equalsIgnoreCase(gtnStateW4Dto.getState()))&&!("NY".equalsIgnoreCase(gtnStateW4Dto.getState()))){
-				    commonDao.saveAPILog(methodName," else if CA state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");		 
+				    commonDao.saveAPILog(methodName," else if CA or NY state exempt"," Parmname  ,"+gtnStateW4Dto.getInternalParmName()+" Parmvalue ,"+gtnStateW4Dto.getParmValue()+" Invoice Group Id "+gtnData.getInvoiceGroupId()+"",gtnData.getUpdateUser()+"");		 
 				    	  gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
 				    	    }
 				} else if ("LOCALEX".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
