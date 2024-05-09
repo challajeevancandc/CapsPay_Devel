@@ -1017,6 +1017,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
 					hourcardGross.set('occupationDescription', me.lookupReference('jobTitleCombo').getSelectedRecord().get('description'));
 					hourcardGross.set('occupationCode', me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode'));
+					hourcardGross.set('isExemptIndicator', me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator'));
 				}
 				if (me.lookupReference('clientProdJobNumberCombo').getSelectedRecord() != null) {
 					hourcardGross.set('productionJobNumberDescription', me.lookupReference('clientProdJobNumberCombo').getSelectedRecord().get('productionJobNumberDescription'));

@@ -171,6 +171,8 @@ public class HourTimecardDto implements Serializable {
 	private BigDecimal roundedGross = BigDecimal.ZERO;
 	private Integer mp1Units;
 	private Integer mp2Units;
+
+	private int isMinWageError = 0;
 	
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1325,5 +1327,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsPaidGrossFlow(Integer isPaidGrossFlow) {
 		this.isPaidGrossFlow = isPaidGrossFlow;
+	}
+
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
 	}
 }
