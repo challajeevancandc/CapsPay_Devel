@@ -7,6 +7,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     viewModel : {
         type : 'project-batches-viewmodel'
     },
+    region : 'center',
     layout : {
         type : 'border',
         align : 'stretch',
@@ -34,6 +35,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             items: [{
                 xtype: 'datefield',
                 maxWidth: 110,
+                allowBlank: false,
                 fieldLabel: 'Start Date',
                 reference: 'startDate',
                 listeners: {
@@ -42,6 +44,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             }, {
                 xtype: 'datefield',
                 maxWidth: 110,
+                allowBlank: false,
                 fieldLabel: 'End Date',
                 reference: 'endDate',
                 listeners: {
@@ -195,7 +198,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                             var store = grid.getStore();
                             var record = grid.getSelection()[0];
                             if (record) {
-                                var date = newValue != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
                                 record.set(field.name, date);
                             }
                         },
@@ -208,8 +211,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                                 record.set(field.name, date);
                             }
                         },
-                        blur: function (field) {
-                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') )
+                        blur: function (field, newValue, oldValue) {
+                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') );
                         }
                     }
                 }
@@ -219,45 +222,37 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             height: 70,
             menuDisabled: true,
             dataIndex: 'workEndDate',
-            format: 'D m/d/y',
-            defaultValue: null,
             allowBlank : false,
+            format: 'D m/d/y',
             editor: {
                 xtype: 'datefield',
-                defaultValue: null,
                 format: 'D m/d/y',
-                allowBlank : false,
-                editor: {
-                    xtype: 'datefield',
-                    format: 'D m/d/y',
-                    allowBlank: false,
-                    listeners: {
-                        change: function (field, newValue, oldValue) {
-                            var grid = field.up('grid');
-                            var store = grid.getStore();
-                            var record = grid.getSelection()[0];
-                            if (record) {
-                                var date = newValue != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                                record.set(field.name, date);
-                            }
-                        },
-                        select: function (field, newValue, oldValue) {
-                            var grid = field.up('grid');
-                            var store = grid.getStore();
-                            var record = grid.getSelection()[0];
-                            if (record) {
-                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                                record.set(field.name, date);
-                            }
-                        },
-                        blur: function (field) {
-                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') )
+                allowBlank: false,
+                listeners: {
+                    change: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelection()[0];
+                        if (record) {
+                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                            record.set(field.name, date);
                         }
+                    },
+                    select: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+                        var store = grid.getStore();
+                        var record = grid.getSelection()[0];
+                        if (record) {
+                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                            record.set(field.name, date);
+                        }
+                    },
+                    blur: function (field, newValue, oldValue) {
+                        field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') );
                     }
                 }
             }
-        }
-            ,{
+        },{
             text: 'Work Location',
             reference: 'workLocationCombo',
             align: 'center',
@@ -972,6 +967,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     }],
     listeners: {
         afterrender: 'onBatchDefaultsAfterRender',
-        beforeClose: 'onBatchDefaultsBeforeClose'
+        beforeClose: 'onBatchDefaultsBeforeClose',
+        specialkey: 'onBatchDefaultsSpecialKey'
     }
 })
