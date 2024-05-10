@@ -52,4 +52,6 @@ public interface BatchService {
 	public String getBatchStatusByBatchId(Long batchId);
 
 	public String updateBatchValidation(Long batchId);
+
+	String deleteBatch(Long batchId, Integer updateUser) throws Exception;
 }

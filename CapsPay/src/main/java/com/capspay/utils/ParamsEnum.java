@@ -63,4 +63,8 @@ public enum ParamsEnum {
 	public enum getContractExpenseScaleRate{
 		contractId, expenseDefinitionId, source, updateUser, projectId;
 	}
+
+	public enum DeleteBatchParams {
+		batchId, updateUser, source;
+	}
 }

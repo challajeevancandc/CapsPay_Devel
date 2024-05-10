@@ -500,5 +500,16 @@
 		WHERE pb.Batch_Id=#{batch_Id}
 		  AND pb.Is_Deleted = 0
 	</select>
-	
+
+	<select id="deleteBatchValidation" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT TOP 1
+			pb.Batch_Status AS batchStatus,
+			tch.Timecard_Header_Id AS timecardHeaderId
+		FROM CapsPay.Pa_Batch pb WITH(NOLOCK)
+		LEFT OUTER JOIN CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
+			ON tch.Batch_Id = pb.Batch_Id
+				AND tch.Is_Deleted = 0
+		WHERE pb.Batch_Id = #{batchId}
+		  AND pb.Is_Deleted = 0
+	</select>
 </mapper>

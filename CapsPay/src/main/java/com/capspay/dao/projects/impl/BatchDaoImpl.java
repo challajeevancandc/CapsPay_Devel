@@ -1,13 +1,5 @@
 package com.capspay.dao.projects.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +22,9 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import java.util.*;
 
 @Repository
 public class BatchDaoImpl implements BatchDao {
@@ -41,6 +36,9 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplateExtRead;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
@@ -514,5 +512,10 @@ public class BatchDaoImpl implements BatchDao {
 		List<Map<String, Object>> details = new ArrayList<>();
 		details = sessionTemplate.selectList("batchSqlMap.updateBatchValidation", batchId);
 		return details;
+	}
+
+	@Override
+	public Map<String, Object> deleteBatchValidation(Long batchId) throws Exception {
+		return sessionTemplateExtRead.selectOne("batchSqlMap.deleteBatchValidation", batchId);
 	}
 }

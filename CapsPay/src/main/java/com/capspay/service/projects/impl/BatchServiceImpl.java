@@ -749,4 +749,30 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		return "";
 	}
+
+	@Override
+	public String deleteBatch(Long batchId, Integer updateUser) throws Exception {
+		Map<String,Object> updateBatchValidation  = new HashMap<>();
+		updateBatchValidation = batchDao.deleteBatchValidation(batchId);
+
+		if (updateBatchValidation == null){
+			return  "Invalid batch";
+		}
+
+		String batchStaus = updateBatchValidation.get("batchStatus").toString();
+		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
+
+		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus) || CommonUtil.nullCheck(timecardHeaderId)!=0){
+			return "Batch is in use.";
+		}
+		Batch batch = getEntityById(Batch.class, batchId);
+		batch.setDeleted(1);
+		batch.setUpdateCount(batch.getUpdateCount()+1);
+		batch.setUpdateUser(updateUser);
+		batch.setUpdateDatetime(new Date());
+
+		batchDao.saveOrUpdateBatch(batch);
+		return "Success";
+	}
+
 }

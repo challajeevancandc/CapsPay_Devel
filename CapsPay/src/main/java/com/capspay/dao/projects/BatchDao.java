@@ -112,4 +112,6 @@ public interface BatchDao {
 	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
+
+	Map<String, Object> deleteBatchValidation(Long batchId) throws Exception;
 }
