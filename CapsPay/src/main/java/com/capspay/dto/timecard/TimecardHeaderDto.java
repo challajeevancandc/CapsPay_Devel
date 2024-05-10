@@ -104,6 +104,8 @@ public class TimecardHeaderDto implements Serializable {
 	private BigDecimal roundedGross = BigDecimal.ZERO;
 	private BigDecimal paidGross = BigDecimal.ZERO;
 
+	private Integer eorId;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -815,5 +817,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setPaidGross(BigDecimal paidGross) {
 		this.paidGross = paidGross;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
 	}
 }

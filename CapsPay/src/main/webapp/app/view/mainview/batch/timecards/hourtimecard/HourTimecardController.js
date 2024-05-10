@@ -1663,6 +1663,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					while(me.copyEntrieRecords.length > 0) {
 						me.copyEntrieRecords.pop();
 					}
+					var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.'
+						+ '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
 					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
@@ -1694,6 +1696,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if (me.isForeignTitle != null) {
 								errorList.push(me.isForeignTitle);
 								me.isForeignTitle = null;
+							}
+							if (me.IsMinWageError != null) {
+								errorList.push(minWageMessage);
+								me.IsMinWageError = null;
 							}
 							me.showErrors(errorList, false);
 						} else {

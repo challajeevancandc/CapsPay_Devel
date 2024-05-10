@@ -1312,15 +1312,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 //		}
 //	}
 
-	public HourTimecardDto getUpdatedTimecardGross(Long batchId, Long timecardHeaderId, BigDecimal paidGross, Integer updateCount) throws Exception {
-		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId);
-		checkConcurrencyControl(updateCount, timecardHeader.getUpdateCount());
+	public HourTimecardDto getUpdatedTimecardGross(TimecardHeaderDto timecardHeaderDto) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		checkConcurrencyControl(timecardHeaderDto.getUpdateCount(), timecardHeader.getUpdateCount());
 
 		Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
 		List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
-		hourTimecardDao.deleteExistingGrosses(timecardHeaderId);
-		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(batchId);
+		hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
+		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
 		List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
 		for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
 			if (contractUnionComboDto.getUnionLocalId().equals(timecardHeader.getUnionLocalId())) {
@@ -1330,10 +1330,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(timecardHeader.getProjectEmployeeId());
-		List<TimecardDto> timcardList = timecardService.getTimecardsList(batchId, null, null, null, null, 0, null, null, 0, 200, "");
+		List<TimecardDto> timcardList = timecardService.getTimecardsList(timecardHeaderDto.getBatchId(), null, null, null, null, 0, null, null, 0, 200, "");
 		TimecardDto timeCardObj = new TimecardDto();
 		for (TimecardDto timecardDto : timcardList) {
-			if (timecardDto.getTimecardHeaderId().equals(timecardHeaderId)) {
+			if (timecardDto.getTimecardHeaderId().equals(timecardHeaderDto.getTimecardHeaderId())) {
 				timeCardObj = timecardDto;
 				break;
 			}
@@ -1347,8 +1347,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		hourTimecardDto.setContractId(contract.getContractId());
 		hourTimecardDto.setContractName(contract.getContractName());
 		hourTimecardDto.setProjectId(projectEmployee.getProjectId());
-		hourTimecardDto.setTotalGross(paidGross);
-		hourTimecardDto.setPaidGross(paidGross);
+		hourTimecardDto.setTotalGross(timecardHeaderDto.getPaidGross());
+		hourTimecardDto.setPaidGross(timecardHeaderDto.getPaidGross());
+		hourTimecardDto.setEorId(timecardHeaderDto.getEorId());
 		if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
 			for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
 				HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
@@ -1457,90 +1458,78 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		if(hourTimecardDto.getHourTimecardGrossList().size() == 1) {
 			HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
-			List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
-			BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
-			BigDecimal minimumStateRate = BigDecimal.ZERO;
-
-			Integer locationId = 0;
-			String payType = "";
-			BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
-			BigDecimal DailyMinWageExempt = BigDecimal.ZERO;
-			BigDecimal dailyPayRate = hourTimecardGrossDto.getHourlyPayRate();
-			for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
-				weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
-				DailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
-				if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
-					minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
-				} else {
-					minimumStateRate = htgStateMinimumWage.getMinimumWage();
-					if (htgStateMinimumWage.getLocationId() > 0) {
-						locationId = htgStateMinimumWage.getLocationId();
-						break;
+			if ("NON".equals(hourTimecardGrossDto.getUnionId())) {
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
+				String startDateStr = hourTimecardGrossDto.getWorkStartDate();
+				String endDateStr = hourTimecardGrossDto.getWorkEndDate();
+				BigDecimal dailyPayRate = hourTimecardGrossDto.getHourlyPayRate();
+				// Parse the date strings into LocalDate objects
+				LocalDate date1 = LocalDate.parse(startDateStr, formatter);
+				LocalDate date2 = LocalDate.parse(endDateStr, formatter);
+				if (minimumWages != null && !minimumWages.isEmpty()) {
+					if (!date1.isEqual(date2)) {
+						// When timecard has only one line but multiple work days (date range)
+						checkIfDateIsAfter(totalHourlyPayRate, hourTimecardDto, hourTimecardGrossDto, minimumWages);
+					} else if (date1.isEqual(date2)) {
+						// When timecard has only one line and one work day
+						checkIfDateIsForSameDate(hourTimecardGrossDto.getHourlyPayRate(), hourTimecardDto, hourTimecardGrossDto, dailyPayRate, minimumWages);
 					}
-				}
-			}
-			String startDateStr = hourTimecardGrossDto.getWorkStartDate();
-			String endDateStr = hourTimecardGrossDto.getWorkEndDate();
-
-			// Parse the date strings into LocalDate objects
-			LocalDate date1 = LocalDate.parse(startDateStr, formatter);
-			LocalDate date2 = LocalDate.parse(endDateStr, formatter);
-			if (minimumWages != null && !minimumWages.isEmpty()) {
-				if (date1.isAfter(date2)) {
-					// When timecard has only one line but multiple work days (date range)
-					checkIfDateIsAfter(totalHourlyPayRate, weeklyMinWageExempt, hourTimecardDto, hourTimecardGrossDto, minimumStateRate, locationId);
-				} else if (date1.isEqual(date2)) {
-					// When timecard has only one line and one work day
-					checkIfDateIsForSameDate(hourTimecardGrossDto.getHourlyPayRate(), DailyMinWageExempt, hourTimecardDto, hourTimecardGrossDto, minimumStateRate, locationId, dailyPayRate);
 				}
 			}
 
 		} else if(hourTimecardDto.getHourTimecardGrossList().size() > 1) {
 			String firstWorkStartDate = hourTimecardDto.getHourTimecardGrossList().get(0).getWorkStartDate();
 			LocalDate firstWorkdate = LocalDate.parse(firstWorkStartDate, formatter);
-			for(HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
-				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
-				BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
-				BigDecimal minimumStateRate = BigDecimal.ZERO;
+			for (HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
+				if ("NON".equals(hourTimecardGrossDto.getUnionId())) {
+					List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
+					String startDateStr = hourTimecardGrossDto.getWorkStartDate();
+					String endDateStr = hourTimecardGrossDto.getWorkEndDate();
 
-				Integer locationId = 0;
-				String payType = "";
-				BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
-				BigDecimal DailyMinWageExempt = BigDecimal.ZERO;
-				BigDecimal dailyPayRate = hourTimecardGrossDto.getHourlyPayRate();
-				for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
-					weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
-					DailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
-					if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
-						minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
+					// Parse the date strings into LocalDate objects
+					LocalDate date1 = LocalDate.parse(startDateStr, formatter);
+					LocalDate date2 = LocalDate.parse(endDateStr, formatter);
+					if (firstWorkdate.isEqual(date1) && date1.isEqual(date2)) {
+						// When timecard has more than one line, but they are all for the same day
+						checkIfDateIsForSameDate(hourTimecardGrossDto.getHourlyPayRate(), hourTimecardDto, hourTimecardGrossDto, totalHourlyPayRate, minimumWages);
 					} else {
-						minimumStateRate = htgStateMinimumWage.getMinimumWage();
-						if (htgStateMinimumWage.getLocationId() > 0) {
-							locationId = htgStateMinimumWage.getLocationId();
-							break;
-						}
+						// When timecard has more than one line, then compare the total wage against weekly minimum wage only
+						checkIfDateIsAfter(totalHourlyPayRate, hourTimecardDto, hourTimecardGrossDto, minimumWages);
 					}
-				}
-				String startDateStr = hourTimecardGrossDto.getWorkStartDate();
-				String endDateStr = hourTimecardGrossDto.getWorkEndDate();
-
-				// Parse the date strings into LocalDate objects
-				LocalDate date1 = LocalDate.parse(startDateStr, formatter);
-				LocalDate date2 = LocalDate.parse(endDateStr, formatter);
-				if(firstWorkdate.isEqual(date1) && date1.isEqual(date2)) {
-					// When timecard has more than one line, but they are all for the same day
-					checkIfDateIsForSameDate(hourTimecardGrossDto.getHourlyPayRate(), DailyMinWageExempt , hourTimecardDto, hourTimecardGrossDto,minimumStateRate, locationId, totalHourlyPayRate);
-				} else {
-					// When timecard has more than one line, then compare the total wage against weekly minimum wage only
-					checkIfDateIsAfter(totalHourlyPayRate, weeklyMinWageExempt, hourTimecardDto, hourTimecardGrossDto,minimumStateRate, locationId);
 				}
 			}
 		}
-
 	}
 
-	private void checkIfDateIsForSameDate(BigDecimal hourlyPayRate, BigDecimal DailyMinWageExempt, HourTimecardDto hourTimecardDto, HourTimecardGrossDto hourTimecardGrossDto, BigDecimal minimumStateRate, Integer locationId, BigDecimal totalHourlyPayRate) {
-		if (hourTimecardDto.getEorId() == 1) {
+	private void checkIfDateIsForSameDate(BigDecimal hourlyPayRate, HourTimecardDto hourTimecardDto, HourTimecardGrossDto hourTimecardGrossDto, BigDecimal totalHourlyPayRate, List<HtgStateMinimumWage> minimumWages) {
+		BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
+		BigDecimal minimumStateRate = BigDecimal.ZERO;
+		BigDecimal minimumFederalDailyRate = BigDecimal.ZERO;
+		BigDecimal minimumFederalWeeklyRate = BigDecimal.ZERO;
+		Integer locationId = 0;
+		String payType = "";
+		BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
+		BigDecimal DailyMinWageExempt = BigDecimal.ZERO;
+		for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+			weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
+			DailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
+			if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
+				minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
+				minimumFederalDailyRate = htgStateMinimumWage.getDailyMinWageExempt();
+				minimumFederalWeeklyRate = htgStateMinimumWage.getWeeklyMinWageExempt();
+			} else {
+				minimumStateRate = htgStateMinimumWage.getMinimumWage();
+				if (htgStateMinimumWage.getLocationId() > 0) {
+					locationId = htgStateMinimumWage.getLocationId();
+					break;
+				}
+			}
+		}
+		if (((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (hourlyPayRate.compareTo(minimumFederalHourlyRate) < 0)) || (DailyMinWageExempt.compareTo(minimumFederalDailyRate) < 0) && (totalHourlyPayRate.compareTo(minimumFederalDailyRate) < 0)) {
+			hourTimecardGrossDto.setIsRateLessThanExemptWage(1);
+			hourTimecardDto.setIsMinWageError(1);
+			hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalDailyRate));
+		} else if (hourTimecardDto.getEorId() == 1) {
 			// for Caps we need to check for daily and weekly wages only when they are exempt
 			if (hourlyPayRate.compareTo(minimumStateRate) < 0 || (totalHourlyPayRate.compareTo(DailyMinWageExempt) < 0 && hourTimecardGrossDto.getIsExemptIndicator() == 1)) {
 				hourTimecardDto.setIsMinWageError(1);
@@ -1562,8 +1551,36 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	private void checkIfDateIsAfter(BigDecimal dailyPayRate, BigDecimal weeklyMinWageExempt, HourTimecardDto hourTimecardDto, HourTimecardGrossDto hourTimecardGrossDto, BigDecimal minimumStateRate, Integer locationId) {
-		if(hourTimecardDto.getEorId() == 1) {
+	private void checkIfDateIsAfter(BigDecimal totalHourlyPayRate, HourTimecardDto hourTimecardDto, HourTimecardGrossDto hourTimecardGrossDto, List<HtgStateMinimumWage> minimumWages) {
+		BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
+		BigDecimal minimumStateRate = BigDecimal.ZERO;
+		BigDecimal minimumFederalDailyRate = BigDecimal.ZERO;
+		BigDecimal minimumFederalWeeklyRate = BigDecimal.ZERO;
+		Integer locationId = 0;
+		String payType = "";
+		BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
+		BigDecimal DailyMinWageExempt = BigDecimal.ZERO;
+		BigDecimal dailyPayRate = hourTimecardGrossDto.getHourlyPayRate();
+		for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+			weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
+			DailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
+			if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
+				minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
+				minimumFederalDailyRate = htgStateMinimumWage.getDailyMinWageExempt();
+				minimumFederalWeeklyRate = htgStateMinimumWage.getWeeklyMinWageExempt();
+			} else {
+				minimumStateRate = htgStateMinimumWage.getMinimumWage();
+				if (htgStateMinimumWage.getLocationId() > 0) {
+					locationId = htgStateMinimumWage.getLocationId();
+					break;
+				}
+			}
+		}
+		if ((weeklyMinWageExempt.compareTo(minimumFederalWeeklyRate) < 0) && (totalHourlyPayRate.compareTo(minimumFederalWeeklyRate) < 0)) {
+			hourTimecardGrossDto.setIsRateLessThanExemptWage(1);
+			hourTimecardDto.setIsMinWageError(1);
+			hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Federal Minimum Exempt Threshold of " + minimumFederalWeeklyRate));
+		} else if(hourTimecardDto.getEorId() == 1) {
 			// for Caps we need to check for daily and weekly wages only when they are exempt
 			if (dailyPayRate.compareTo(weeklyMinWageExempt) < 0 && hourTimecardGrossDto.getIsExemptIndicator() == 1) {
 				hourTimecardDto.setIsMinWageError(1);

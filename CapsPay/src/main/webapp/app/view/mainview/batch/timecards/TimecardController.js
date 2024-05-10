@@ -4301,6 +4301,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeader.batchId = selectedRecord.batchId;
 			timecardHeader.updateCount = selectedRecord.updateCount;
 			timecardHeader.isPaidGrossFlow = true;
+			timecardHeader.eorId = Helper.getEorId();
 			if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
 				me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
 	},

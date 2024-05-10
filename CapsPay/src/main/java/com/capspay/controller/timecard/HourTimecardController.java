@@ -358,7 +358,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
 	public void updateTimeCardPaidGrosses(@RequestBody TimecardHeaderDto timecardHeaderDto) throws Exception {
         if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
-            HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto.getBatchId(), timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getPaidGross(), timecardHeaderDto.getUpdateCount());
+            HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
             hourTimecardDto.setIsPaidGrossFlow(1);
             saveOrUpdateHourTimecard(hourTimecardDto);
         }
