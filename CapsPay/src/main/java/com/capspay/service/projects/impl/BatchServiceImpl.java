@@ -243,7 +243,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				    DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 				    String payDate = df.format(todaysDate);
 					batch.setPayDate(payDate);
-					batch.setSource("CapsPay");
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batch.getSource()))) {
+						batch.setSource("CapsPay");
+					}
 					batch.setUpdateCount(0);
 					batch.setDeleted(0);
 					batch.setUpdateDatetime(new Date());
@@ -294,11 +296,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
 							batch.setBatchStatus("Open");
 						}
-						
-						if (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0) {
+
+						if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batch.getSource())) && (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0)) {
 							batch.setSource("CapsPay");
 						}
-						
 						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
@@ -460,6 +461,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
 		batchDao.saveFileReviewLog(fileInputId, processType, sourceId, source, updateUser);
 	}
+
 	@Override
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId) {
 		batchDao.updateFileRefIdByFileInputId(fileInputId , fileRefId);

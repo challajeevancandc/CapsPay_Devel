@@ -6343,7 +6343,7 @@ public class ExternalController extends ErrorHandlingController {
             input.put("action", "Delete");
             CompletableFuture.runAsync(() -> {
                 try {
-                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+                    payrollInputDao.payrollModificationsNotifier(input);
                 } catch (Exception e) {
                     logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }
