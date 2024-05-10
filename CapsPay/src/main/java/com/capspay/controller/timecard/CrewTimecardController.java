@@ -166,7 +166,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 						BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardHeaderDto.getTimecardHeaderId());
 						BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getEorEmployeeId());
 						if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-							totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+							totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
 						}
 					}
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true, totalDeductionAmount);
@@ -236,7 +236,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					BigDecimal totGross = crewTimecardDao.getTotalGross(Long.valueOf(timecardHeaderId));
 					BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
 					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
-						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
 					}
 				}
 				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals, totalDeductionAmount) >= 0 ? true : false);
