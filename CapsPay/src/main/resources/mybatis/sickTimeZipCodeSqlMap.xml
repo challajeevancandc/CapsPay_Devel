@@ -20,22 +20,11 @@
 		LEFT JOIN CapsPay.Sys_Security_User AS u ON u.security_user_id = szc.updated_by
 		WHERE      szc.sick_rule_id = #{sickTimeAccrualRuleId}
 		           AND szc.is_deleted = 0
-		           AND sar.is_deleted = 0 
+		           AND sar.is_deleted = 0
+		           AND sar.is_active = 1
 	</select>
 	
-	<select id="getZipCodesListByRule" parameterType ="java.lang.Integer" resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
-		SELECT szc.Sick_Time_City_Zip_Code_Mapping_Id AS sickTimeZipCodeId,
-		       szc.zip_from AS zipCodeFrom,
-		       szc.zip_to AS zipCodeTo,
-		       szc.sick_rule_id AS sickTimeAccrualRuleId,
-		       szc.is_deleted AS deleted,
-		       szc.update_count AS updateCount,
-		       szc.updated_on AS updateDatetime,
-		       szc.updated_by AS updateUser
-		FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
-		WHERE  szc.sick_rule_id = #{sickTimeAccrualRuleId}
-		       AND szc.is_deleted = 0 
-	</select>
+
 
 	<select id="getZipCodesListByFromTo" parameterType ="java.util.Map" resultType="java.lang.String">
 		SELECT DISTINCT  a.ruleName
@@ -44,21 +33,24 @@
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
 			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
-			               AND szc.is_deleted = 0 and sr.is_Active = 1
+			               AND szc.is_deleted = 0
+			               AND sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeFrom}
 			               AND szc.zip_to &lt;= #{zipCodeTo}
-			               AND szc.is_deleted = 0 and sr.is_Active = 1
+			               AND szc.is_deleted = 0
+			               AND sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
-			               AND szc.is_deleted = 0 and sr.is_Active = 1) AS a
+			               AND szc.is_deleted = 0
+			               AND sr.is_Active = 1) AS a
 	</select>
 	
 	<select id="getZipCodesListByFromToWithId" parameterType ="java.util.Map" resultType="java.lang.String">
@@ -69,7 +61,7 @@
 			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
 			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
 			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
-					  and sr.is_Active = 1
+					       AND sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
@@ -77,14 +69,15 @@
 			        WHERE  szc.zip_from &gt;= #{zipCodeFrom}
 			               AND szc.zip_to &lt;= #{zipCodeTo}
 			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
-					  and sr.is_Active = 1
+					       AND sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
-			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}   and sr.is_Active = 1) AS a
+			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
+					       AND sr.is_Active = 1) AS a
 	</select>
 	
 	<select id="getZipCodeUsageStatus" parameterType ="java.util.Map" resultType="java.lang.Integer">
