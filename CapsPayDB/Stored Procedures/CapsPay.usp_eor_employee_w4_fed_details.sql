@@ -3,9 +3,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_eor_employee_w4_fed_details] (@P_Invoice_Group_Id BIGINT,
-                                                          @P_Batch_Id         BIGINT,
-                                                          @P_Eor_Employee_Id  BIGINT,
-                                                          @P_Pay_Date         DATE)
+                                                              @P_Batch_Id         BIGINT,
+                                                              @P_Eor_Employee_Id  BIGINT,
+                                                              @P_Pay_Date         DATE)
 WITH RECOMPILE
 AS
   BEGIN
@@ -73,12 +73,9 @@ AS
           IF (@P_Invoice_Group_Id IS NOT NULL
                OR @P_Batch_Id IS NOT NULL)
             BEGIN ;
-                WITH eor_employee_w4_fed_ig
-                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
-					     JOIN (
-						SELECT   iemp_w4_fed.eor_employee_id,
-                                 MAX(iemp_w4_fed.effective_date) AS effective_date
+
+			WITH batchDetails AS (SELECT  distinct  tch.eor_employee_id,pb.batch_id,ig.invoice_group_id
+                               
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -86,13 +83,26 @@ AS
                                                        AND pb.is_deleted = 0
                          JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                   AND tch.is_deleted = 0
+						 WHERE ig.is_deleted=0 AND  (@P_Eor_Employee_Id IS NULL
+                                  OR tch.eor_employee_id = @P_Eor_Employee_Id)
+                                AND (@P_Invoice_Group_Id IS NULL
+                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                AND (@P_Batch_Id IS NULL
+                                      OR pb.batch_id = @P_Batch_Id)),																  
+                 eor_employee_w4_fed_ig
+                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN ( 
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM  batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (@P_Eor_Employee_Id IS NULL
                                   OR iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id)
                                 AND (@P_Invoice_Group_Id IS NULL
-                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                      OR tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND (@P_Batch_Id IS NULL
-                                      OR pb.batch_id = @P_Batch_Id)
+                                      OR tch.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
@@ -111,20 +121,14 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (@P_Eor_Employee_Id IS NULL
                                   OR iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id)
                                 AND (@P_Invoice_Group_Id IS NULL
-                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                      OR tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND (@P_Batch_Id IS NULL
-                                      OR pb.batch_id = @P_Batch_Id)
+                                      OR tch.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
@@ -140,20 +144,14 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (@P_Eor_Employee_Id IS NULL
                                   OR iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id)
                                 AND (@P_Invoice_Group_Id IS NULL
-                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                      OR tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND (@P_Batch_Id IS NULL
-                                      OR pb.batch_id = @P_Batch_Id)
+                                      OR tch.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
@@ -169,20 +167,14 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
                          WHERE  (@P_Eor_Employee_Id IS NULL
                                   OR iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id)
                                 AND (@P_Invoice_Group_Id IS NULL
-                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                      OR tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND (@P_Batch_Id IS NULL
-                                      OR pb.batch_id = @P_Batch_Id)
+                                      OR tch.batch_id = @P_Batch_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
@@ -201,12 +193,8 @@ AS
 		  IF (@P_Invoice_Group_Id IS NOT NULL
                AND @P_Batch_Id IS NULL AND @P_Eor_Employee_Id IS NULL)
             BEGIN ;
-                WITH eor_employee_w4_fed_ig
-                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
-					     JOIN (
-						SELECT   iemp_w4_fed.eor_employee_id,
-                                 MAX(iemp_w4_fed.effective_date) AS effective_date
+						WITH batchDetails AS (SELECT  distinct  tch.eor_employee_id,pb.batch_id,ig.invoice_group_id
+                               
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -214,8 +202,21 @@ AS
                                                        AND pb.is_deleted = 0
                          JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                   AND tch.is_deleted = 0
+						 WHERE ig.is_deleted=0 AND  (@P_Eor_Employee_Id IS NULL
+                                  OR tch.eor_employee_id = @P_Eor_Employee_Id)
+                                AND (@P_Invoice_Group_Id IS NULL
+                                      OR ig.invoice_group_id = @P_Invoice_Group_Id)
+                                AND (@P_Batch_Id IS NULL
+                                      OR pb.batch_id = @P_Batch_Id)),	
+                 eor_employee_w4_fed_ig
+                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN (
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
-                         WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
+                         WHERE  (tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
@@ -234,15 +235,9 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
-                         WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
+                         WHERE  (tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) < 2020
@@ -258,15 +253,9 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
-                         WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
+                         WHERE  (tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
@@ -282,15 +271,9 @@ AS
 					 
 						SELECT   iemp_w4_fed.eor_employee_id,
                                  MAX(iemp_w4_fed.effective_date) AS effective_date
-                         FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                  AND tch.is_deleted = 0
+                         FROM   batchDetails tch
                          JOIN   CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed ON iemp_w4_fed.eor_employee_id = tch.eor_employee_id
-                         WHERE  (ig.invoice_group_id = @P_Invoice_Group_Id)
+                         WHERE  (tch.invoice_group_id = @P_Invoice_Group_Id)
                                 AND iemp_w4_fed.is_deleted = 0
                                 AND DATEADD(DAY, DATEDIFF(DAY, 0, iemp_w4_fed.effective_date ), 0) <= @P_Pay_Date
                                 AND YEAR(@P_Pay_Date) >= 2020
