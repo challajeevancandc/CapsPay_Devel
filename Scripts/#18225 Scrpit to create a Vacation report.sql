@@ -5,7 +5,7 @@ IF NOT EXISTS
         FROM
             CapsPay.Rp_Report
         WHERE
-            Report_Name    = 'Vacction Accural Report Excel'
+            Report_Name    = 'Vacation Accural Report'
             AND Is_Deleted = 0
     )
     BEGIN
@@ -17,7 +17,7 @@ IF NOT EXISTS
                         FROM
                             CapsPay.Rp_Report
                         WHERE
-                            Report_Code    = 'SICK_TIME_ACCRUAL_EXCEL'
+                            Report_Code    = 'SICK_TIME_ACCRUAL'
                             AND Is_Deleted = 0
                     );
 
@@ -48,8 +48,8 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'Vacction_Accural_Excel',           -- Report_Code - varchar(50)
-                'Vacction Accural Report Excel',    -- Report_Name - varchar(100)
+                'Vacation_Accural',                 -- Report_Code - varchar(50)
+                'Vacation Accural Report',          -- Report_Name - varchar(100)
                 DEFAULT,                            -- Is_Usercol - bit
                 DEFAULT,                            -- Is_Kodak_Report - bit
                 NULL,                               -- Export_Dir - varchar(100)
@@ -64,11 +64,11 @@ IF NOT EXISTS
                 GETDATE(),                          -- Updated_On - datetime
                 10347,                              -- Updated_By - int
                 0,                                  -- Is_Crystal - bit
-                NULL,                               -- File_Name - varchar(100)
+                'Vacation_Accural_Report.jasper',   -- File_Name - varchar(100)
                 0,                                  -- Output_File_Name_Style - smallint
                 0,                                  -- Is_Database_Connection - bit
-                'CSV',                              -- Report_Formats - varchar(45)
-                'rp_vacation_accrual_data_Excel'    -- Sproc - varchar(45)
+                'PDF',                              -- Report_Formats - varchar(45)
+                NULL                                -- Sproc - varchar(45)
             );
 
         SET @P_Report =
@@ -78,7 +78,7 @@ IF NOT EXISTS
                 FROM
                     CapsPay.Rp_Report
                 WHERE
-                    Report_Name    = 'Vacction Accural Report Excel'
+                    Report_Name    = 'Vacation Accural Report'
                     AND Is_Deleted = 0
             );
         INSERT INTO CapsPay.Rp_Report_Param
@@ -131,4 +131,3 @@ ELSE
         SELECT
             'Already Exists';
     END;
-
