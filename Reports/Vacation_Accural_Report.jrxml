@@ -156,7 +156,7 @@ Joining]]></text>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="15" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Vacction Accural Report]]></text>
+				<text><![CDATA[Vacation Accural Report]]></text>
 			</staticText>
 		</band>
 	</pageHeader>
