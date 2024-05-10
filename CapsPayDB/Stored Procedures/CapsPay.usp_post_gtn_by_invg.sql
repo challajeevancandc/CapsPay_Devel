@@ -806,7 +806,7 @@ AS
 					SELECT DISTINCT NULL AS Invoice_id,
                            NULL AS Invoice_sheet_id,
                            'GTN' AS Message_type,
-                           CONCAT('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accural policy') AS [Message],
+                           CONCAT('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accrual policy') AS [Message],
                            0 AS Deleted,
                            GETDATE() AS Created_on,
                            @P_User_Id AS Created_by,
