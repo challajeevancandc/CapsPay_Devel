@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                             width : 75,
                             labelWidth: 100,
                             xtype : 'label',
-                            html : 'Max Accural Hours',
+                            html : 'Max Accrual Hours',
                             flex : 1
                         },
                             {
