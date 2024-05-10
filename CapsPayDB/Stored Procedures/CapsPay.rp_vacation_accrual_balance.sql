@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[rp_Vacation_balance] @P_Pay_Sheet_Id BIGINT
+CREATE PROCEDURE CapsPay.rp_vacation_accrual_balance @P_Pay_Sheet_Id BIGINT
 AS
     BEGIN
         SET NOCOUNT ON;
