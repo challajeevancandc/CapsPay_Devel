@@ -44,21 +44,21 @@
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
 			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
-			               AND szc.is_deleted = 0 
+			               AND szc.is_deleted = 0 and sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeFrom}
 			               AND szc.zip_to &lt;= #{zipCodeTo}
-			               AND szc.is_deleted = 0
+			               AND szc.is_deleted = 0 and sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
-			               AND szc.is_deleted = 0) AS a 
+			               AND szc.is_deleted = 0 and sr.is_Active = 1) AS a
 	</select>
 	
 	<select id="getZipCodesListByFromToWithId" parameterType ="java.util.Map" resultType="java.lang.String">
@@ -69,6 +69,7 @@
 			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
 			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
 			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
+					  and sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
@@ -76,13 +77,14 @@
 			        WHERE  szc.zip_from &gt;= #{zipCodeFrom}
 			               AND szc.zip_to &lt;= #{zipCodeTo}
 			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
+					  and sr.is_Active = 1
 			        UNION ALL
 			        SELECT sr.Rule_Name as ruleName
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON szc.sick_rule_id=sr.Rule_Id
 			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
-			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}) AS a 
+			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}   and sr.is_Active = 1) AS a
 	</select>
 	
 	<select id="getZipCodeUsageStatus" parameterType ="java.util.Map" resultType="java.lang.Integer">
