@@ -116,7 +116,7 @@ Joining]]></text>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Total Vacction Available]]></text>
+					<text><![CDATA[Total Vacation Available]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="141" y="0" width="80" height="24"/>
@@ -156,7 +156,7 @@ Joining]]></text>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="15" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Vacation Accural Report]]></text>
+				<text><![CDATA[Vacation Accrual Report]]></text>
 			</staticText>
 		</band>
 	</pageHeader>

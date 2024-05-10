@@ -51,7 +51,7 @@ AS
                 workedHours            VARCHAR(100),
                 vacationAccrued        VARCHAR(100),
                 vacationTaken          VARCHAR(100),
-                TotalVacctionAvailable VARCHAR(100),
+                TotalVacationAvailable VARCHAR(100),
                 isEligible             VARCHAR(100)
             );
 
@@ -69,7 +69,7 @@ AS
                         'workedHours',
                         'vacationAccrued',
                         'vacationTaken',
-                        'TotalVacctionAvailable',
+                        'TotalVacationAvailable',
                         'isEligible';
 
 
@@ -87,7 +87,7 @@ AS
                 workedHours,
                 vacationAccrued,
                 vacationTaken,
-                TotalVacctionAvailable,
+                TotalVacationAvailable,
                 isEligible
             )
                     SELECT
@@ -112,7 +112,7 @@ AS
                             CONVERT(
                                        DECIMAL(18, 2),
                                        ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
-                                   )                                                   AS TotalVacctionAvailable,
+                                   )                                                   AS TotalVacationAvailable,
                             CASE
                                 WHEN vacemp.Is_Eligible = 0
                                     THEN
@@ -172,7 +172,7 @@ AS
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter, employeeType,
                       @Field_Delimiter, DateOfJoining, @Field_Delimiter, workedHours, @Field_Delimiter,
-                      vacationAccrued, @Field_Delimiter, vacationTaken, @Field_Delimiter, TotalVacctionAvailable,
+                      vacationAccrued, @Field_Delimiter, vacationTaken, @Field_Delimiter, TotalVacationAvailable,
                       @Field_Delimiter, isEligible, @Field_Delimiter, REPLACE(clientName, ',', ' ')
                   )
         FROM
