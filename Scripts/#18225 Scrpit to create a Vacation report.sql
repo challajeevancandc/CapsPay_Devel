@@ -5,7 +5,7 @@ IF NOT EXISTS
         FROM
             CapsPay.Rp_Report
         WHERE
-            Report_Name    = 'Vacation Accural Report'
+            Report_Name    = 'Vacation Accrual Report'
             AND Is_Deleted = 0
     )
     BEGIN
@@ -48,8 +48,8 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'Vacation_Accural',                 -- Report_Code - varchar(50)
-                'Vacation Accural Report',          -- Report_Name - varchar(100)
+                'Vacation_Accrual',                 -- Report_Code - varchar(50)
+                'Vacation Accrual Report',          -- Report_Name - varchar(100)
                 DEFAULT,                            -- Is_Usercol - bit
                 DEFAULT,                            -- Is_Kodak_Report - bit
                 NULL,                               -- Export_Dir - varchar(100)
@@ -64,7 +64,7 @@ IF NOT EXISTS
                 GETDATE(),                          -- Updated_On - datetime
                 10347,                              -- Updated_By - int
                 0,                                  -- Is_Crystal - bit
-                'Vacation_Accural_Report.jasper',   -- File_Name - varchar(100)
+                'Vacation_Accrual_Report.jasper',   -- File_Name - varchar(100)
                 0,                                  -- Output_File_Name_Style - smallint
                 0,                                  -- Is_Database_Connection - bit
                 'PDF',                              -- Report_Formats - varchar(45)
@@ -78,7 +78,7 @@ IF NOT EXISTS
                 FROM
                     CapsPay.Rp_Report
                 WHERE
-                    Report_Name    = 'Vacation Accural Report'
+                    Report_Name    = 'Vacation Accrual Report'
                     AND Is_Deleted = 0
             );
         INSERT INTO CapsPay.Rp_Report_Param

@@ -5,7 +5,7 @@ IF NOT EXISTS
         FROM
             CapsPay.Rp_Report
         WHERE
-            Report_Name    = 'Vacation Accural Report Excel'
+            Report_Name    = 'Vacation Accrual Report Excel'
             AND Is_Deleted = 0
     )
     BEGIN
@@ -48,8 +48,8 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'Vacation_Accural_Excel',           -- Report_Code - varchar(50)
-                'Vacation Accural Report Excel',    -- Report_Name - varchar(100)
+                'Vacation_Accrual_Excel',           -- Report_Code - varchar(50)
+                'Vacation Accrual Report Excel',    -- Report_Name - varchar(100)
                 DEFAULT,                            -- Is_Usercol - bit
                 DEFAULT,                            -- Is_Kodak_Report - bit
                 NULL,                               -- Export_Dir - varchar(100)
@@ -78,7 +78,7 @@ IF NOT EXISTS
                 FROM
                     CapsPay.Rp_Report
                 WHERE
-                    Report_Name    = 'Vacation Accural Report Excel'
+                    Report_Name    = 'Vacation Accrual Report Excel'
                     AND Is_Deleted = 0
             );
         INSERT INTO CapsPay.Rp_Report_Param
