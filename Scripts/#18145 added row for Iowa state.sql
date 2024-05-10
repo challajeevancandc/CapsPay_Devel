@@ -26,7 +26,7 @@ VALUES ('IA', '19', 'Spouse', 'SPOUSE', '^(TRUE|FALSE)$', 2, 0, 'True or False',
 UPDATE CapsPay.Symmetry_Taxes_State_Parms
    SET regex = '^(O|H|M)$',
        regexdescription = 'O-other, H-head of household, or M-married',
-       listvalues = 'O=Other, H=Head Of Household, or M=Married',
+       listvalues = 'O=Other, H=Head Of Household,  M=Married',
        defaultvalue = 'O',
        helptext = 'O-other, H-head of household, or M-married'
  WHERE stateabbrev = 'IA'
