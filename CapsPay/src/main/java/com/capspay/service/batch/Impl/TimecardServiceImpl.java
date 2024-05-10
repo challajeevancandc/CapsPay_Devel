@@ -659,7 +659,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
 					BigDecimal calcRate = crewTimecardDao.getCalcRate(newEorEmployeeId);
 					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
-						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP));
+						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
 					}
 				}
 				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, totalDeductionAmount);
