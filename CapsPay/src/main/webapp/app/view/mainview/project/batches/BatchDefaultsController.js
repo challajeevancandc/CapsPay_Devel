@@ -59,6 +59,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                 break;
                             }
                         }
+                    }else{
+                        Helper.showMessage('Error', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.ERROR);
                     }
                 }
             });
@@ -385,6 +387,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         });
         locStore.load();
         me.lookupReference('endDate').focus();
+        var keyMap = new Ext.util.KeyMap({
+            target: window,
+            binding: [{
+                key: 40,
+                ctrl: true,
+                shift: false,
+                fn: function (keyCode, e) {
+                    me.onCopyDown();
+
+                }
+            },{
+                key: 40,
+                ctrl: true,
+                shift: true,
+                fn: function (keyCode, e) {
+                    me.onDuplicate();
+                }
+            },{
+                key: 'q',
+                ctrl: true,
+                shift: false,
+                fn: function (keyCode, e) {
+                    me.dateValidations();
+                }
+            }]
+        });
     },
     onStartDateChange: function (field,newValue,oldValue,eOpts){
         var me = this;
@@ -447,15 +475,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var me = this;
         if(me.lookupReference('isCombinedToOneLine').getValue()) {
             var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
-            var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-            var index = gridData.length;
-            gridData.insert(index, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-            gridData.getAt(index).set('workStartDate', selectedRecord.get('workStartDate') );
-            gridData.getAt(index).set('workEndDate', selectedRecord.get('workEndDate'));
-            gridData.getAt(index).set('workLocation', selectedRecord.get('workLocation'));
-            for(var i=1;i<11;i++) {
-                if (me.lookupReference('payTypeDescription'.concat(i)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(i)).getValue() != '') {
-                    gridData.getAt(index).set('payUnits'.concat(i), selectedRecord.get('payUnits'.concat(i)));
+            if (selectedRecord != undefined && me.lookupReference('batchDefualtsFGrid').getSelection().length == 1) {
+                var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+                var index = gridData.length;
+                gridData.insert(index, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+                gridData.getAt(index).set('workStartDate', selectedRecord.get('workStartDate'));
+                gridData.getAt(index).set('workEndDate', selectedRecord.get('workEndDate'));
+                gridData.getAt(index).set('workLocation', selectedRecord.get('workLocation'));
+                for (var i = 1; i < 11; i++) {
+                    if (me.lookupReference('payTypeDescription'.concat(i)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(i)).getValue() != '') {
+                        gridData.getAt(index).set('payUnits'.concat(i), selectedRecord.get('payUnits'.concat(i)));
+                    }
                 }
             }
         }
@@ -463,13 +493,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onCopyDown: function () {
         var me = this;
         var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        var index = gridData.indexOf(selectedRecord.data)+1;
-        for (var i = index;i < gridData.length; i++) {
-            gridData.getAt(i).set('workLocation', selectedRecord.data.workLocation);
-            for (var j = 1; j < 11; j++) {
-                if (me.lookupReference('payTypeDescription'.concat(j)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(j)).getValue() != '') {
-                    gridData.getAt(i).set('payUnits'.concat(j), selectedRecord.get('payUnits'.concat(j)));
+        if(selectedRecord != undefined  &&  me.lookupReference('batchDefualtsFGrid').getSelection().length ==1 ) {
+            var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+            var index = gridData.indexOf(selectedRecord.data) + 1;
+            for (var i = index; i < gridData.length; i++) {
+                gridData.getAt(i).set('workLocation', selectedRecord.data.workLocation);
+                for (var j = 1; j < 11; j++) {
+                    if (me.lookupReference('payTypeDescription'.concat(j)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(j)).getValue() != '') {
+                        gridData.getAt(i).set('payUnits'.concat(j), selectedRecord.get('payUnits'.concat(j)));
+                    }
                 }
             }
         }

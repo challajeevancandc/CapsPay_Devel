@@ -127,13 +127,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 text: 'Copy Down',
                 xtype: 'button',
                 reference: 'CopyDown',
-                handler: 'onCopyDown'
+                handler: 'onCopyDown',
             }, {
                 text: 'Duplicate',
                 xtype: 'button',
                 color: 'blue',
                 reference: 'Duplicate',
-                handler: 'onDuplicate'
+                handler: 'onDuplicate',
+                glyph: 'xf0c5@FontAwesome'
             }, {
                 text: 'Add Pay Type',
                 xtype: 'button',
@@ -188,8 +189,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workStartDate',
             allowBlank : false,
             format: 'D m/d/y',
+            
                 editor: {
                     xtype: 'datefield',
+                    showToday : false,
                     format: 'D m/d/y',
                     allowBlank: false,
                     listeners: {
@@ -212,7 +215,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                             }
                         },
                         blur: function (field, newValue, oldValue) {
-                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') );
+                            if(field.getValue() != null ){
+                                field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                            }
+                        },
+                        specialkey: function (field, e) {
+                            if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+                                var grid = field.up('grid');
+                                var store = grid.getStore();
+                                var record = grid.getSelection()[0];
+                                if (record) {
+                                    var date = field.getValue() != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : null;
+                                    record.set(field.name, date);
+                                }
+                            }
                         }
                     }
                 }
@@ -227,6 +243,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             editor: {
                 xtype: 'datefield',
                 format: 'D m/d/y',
+                showToday : false,
                 allowBlank: false,
                 listeners: {
                     change: function (field, newValue, oldValue) {
@@ -234,8 +251,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         var store = grid.getStore();
                         var record = grid.getSelection()[0];
                         if (record) {
-                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                            record.set(field.name, date);
+                            if(newValue != null ){
+                                record.set(field.name, Ext.Date.format(new Date(newValue), 'D m/d/Y'));
+                            }
+                            // var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                            // record.set(field.name, date);
                         }
                     },
                     select: function (field, newValue, oldValue) {
@@ -248,7 +268,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         }
                     },
                     blur: function (field, newValue, oldValue) {
-                        field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') );
+                        if(field.getValue() != null ){
+                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                        }
                     }
                 }
             }
@@ -280,7 +302,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             width: 100
         },{
             text : 'Payment Type',
-            columns : [ {
+            columns : [{
                 width: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -293,9 +315,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
-                    allowNegative: false,
-                    defaultValue : 0.00,
                     minValue : 0,
+                    allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
                 },
@@ -967,7 +988,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     }],
     listeners: {
         afterrender: 'onBatchDefaultsAfterRender',
-        beforeClose: 'onBatchDefaultsBeforeClose',
-        specialkey: 'onBatchDefaultsSpecialKey'
+        beforeClose: 'onBatchDefaultsBeforeClose'
     }
 })

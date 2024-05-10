@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
     },{
         name : 'payUnits1',
         defaultValue : 0.00,
-        type : 'auto',
+        type : 'float',
     },{
         name : 'payUnits2',
         defaultValue : 0.00,
@@ -39,27 +39,27 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
     },{
         name : 'payUnits5',
         defaultValue : 0.00,
-        type : 'auto',
+        type : 'float',
     },{
         name : 'payUnits6',
         defaultValue : 0.00,
-        type : 'auto',
+        type : 'float',
     },{
         name: 'payUnits7',
         defaultValue : 0.00,
-        type: 'auto',
+        type: 'float',
     },{
         name: 'payUnits8',
         defaultValue : 0.00,
-        type: 'auto',
+        type: 'float',
     },{
         name: 'payUnits9',
         defaultValue : 0.00,
-        type: 'auto',
+        type: 'float',
     },{
         name: 'payUnits10',
         defaultValue : 0.00,
-        type: 'auto',
+        type: 'float',
     },{
         name: 'payTypeDescription1',
         type: 'string',
