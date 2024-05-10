@@ -470,7 +470,7 @@ AS
       
 	  SELECT
         DISTINCT 
-		 concat('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accural policy') AS Error_msg,
+		 concat('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accrual policy') AS Error_msg,
 		1
 FROM
         CapsPay.Tc_Timecard_Header tch
