@@ -1,18 +1,11 @@
 package com.capspay.controller.rules;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import javax.servlet.http.HttpServletResponse;
-
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.rules.SickTimeZipCodesDto;
+import com.capspay.service.rules.SickTimeZipCodesService;
+import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.core.type.TypeReference;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -20,18 +13,17 @@ import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.rules.SickTimeZipCodesDto;
-import com.capspay.service.rules.SickTimeZipCodesService;
-import com.capspay.utils.ApplicationConstants;
-import com.fasterxml.jackson.core.type.TypeReference;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Sick Time Zip Codes Controller
@@ -46,6 +38,9 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 
 	@Autowired
 	SickTimeZipCodesService sickTimeZipCodesService;
+
+	@Autowired
+	private CommonDao commonDao;
 
 	/**
 	 * get all Sick Time Zip Codes list of Rules section(admin)
@@ -115,7 +110,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
-			System.out.println("Your excel file has been generated!");
+			commonDao.saveAPILog("downloadSample","Downloaded Sample Excel", "Your excel file has been generated!", null);
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());

@@ -1,22 +1,20 @@
 package com.capspay.dao.rules.impl;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
+import com.capspay.dao.rules.SickTimeZipCodesDao;
+import com.capspay.dto.rules.SickTimeZipCodesDto;
+import com.capspay.model.rules.SickTimeAccrualRules;
+import com.capspay.model.rules.SickTimeZipCodes;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import com.capspay.dao.rules.SickTimeZipCodesDao;
-import com.capspay.dto.rules.SickTimeZipCodesDto;
-import com.capspay.model.rules.SickTimeAccrualRules;
-import com.capspay.model.rules.SickTimeZipCodes;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * DB layer for sick_time_zip_codes(SickTimeZipCodes) table
@@ -48,17 +46,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 		}
 	}
 	
-	
-	@Override
-	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception {
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("sickTimeAccrualRuleId", sickRuleId);
-			return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByRule", parameterMap);
-		} catch (Exception e) {
-			throw e;
-		}
-	}
+
 
 	@Override
 	public SickTimeZipCodes saveOrUpdateSickTimeZipCodes(SickTimeZipCodes sickTimeZipCodes) throws Exception {
