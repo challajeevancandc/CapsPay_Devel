@@ -661,12 +661,35 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             List.push(obj);
         }
         var uniqueArray = [];
+        uniqueArray.push(List[0]);
+        for (var j = 0; j < List.length; j++) {
+            var item = List[j];
+            var found = false;
+            for (var i = 0; i < uniqueArray.length; i++) {
+                if (uniqueArray[i].workStartDate == item.workStartDate && uniqueArray[i].workEndDate == item.workEndDate) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                uniqueArray.push(item);
+            }
+        }
+
+     /*   for(var i=0;i<List.length;i++){
+            for(var j=0;j<uniqueArray.length;j++){
+                if(List[i].workStartDate != uniqueArray[j].workStartDate && List[i].workEndDate != uniqueArray[j].workEndDate){
+                    uniqueArray.push(List[i]);
+                    break;
+                }
+            }
+        }
         List.filter(function (item) {
             var i = uniqueArray.findIndex(x => x.workStartDate == item.workStartDate && x.workEndDate == item.workEndDate);
             if (i <= -1) {
                 uniqueArray.push(item);
             }
-        });
+        });*/
         payTypes = Ext.Array.unique(payTypes);
         payTypes.sort();
         payTypes.forEach(function (payType, i) {
@@ -859,5 +882,4 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             gridData.insert(gridData.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
     }
-
 });
