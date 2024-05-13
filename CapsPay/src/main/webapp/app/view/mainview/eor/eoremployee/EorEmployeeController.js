@@ -30,7 +30,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	deletedDirectDepositRecords : [],
 	isDDModified : false,
 	paperlessCheckStubs : null,
-	
+	selectedState : null,
+	spouseField : [],
+	filingStatusField : [],
+
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
 		var eorEmployeeId = me.lookupReference('eorEmployeeId');
@@ -5490,6 +5493,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	buildStateParamsUI : function(paramsList) {
 		var me = this;
 		var stateParamsFieldSet = me.lookupReference('fieldSetStateW4Param');
+		selectedState = Ext.ComponentQuery.query('#stateW4Combo')[0].getValue();
 		var hiddenfield = Ext.create('Ext.container.Container', {
 			items : [{
 				xtype : 'hiddenfield',
@@ -5504,34 +5508,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var fields = null;
 			switch (parameterType) {
 				case 'FILINGSTATUS':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'PERCENTSTATE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'SUPPLEMENTAL':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'WITHHOLDINGCODE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'RATETABLE':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'ADDITIONALVETERAN':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'ALLOWANCEBASEDONSPECIALDEDUCTION':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'PREDOMINANT_CITY':
-					fields = me.createCombo(paramsList[i], i);
-					break;
 				case 'PERSONALEXEMPTION':
-					fields = me.createCombo(paramsList[i], i);
-					break;
-				case 'PRINCIPALEMPLOYMENT':
-					fields = me.createCombo(paramsList[i], i);
+				case 'PRINCIPALEMPLOYMENT' :
+					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
+						filingStatusField = paramsList[i];
+						spouseField = paramsList[5];
+						fields = me.createCombo(paramsList[i], i);
+					}else{
+						fields = me.createCombo(paramsList[i], i);
+					}
 					break;
 
 				case 'BASICALLOWANCES':
@@ -5635,65 +5627,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createDateField(paramsList[i], i);
 					break;
 				case 'EXEMPT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;	
 				case 'LOWINCOMETAXRATES':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TEXARKANARESIDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'POLITICALSUBDIVISION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'NONRESCERTIFICATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'PERSONALBLINDNESS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'SPOUSEBLINDNESS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'HEADOFHOUSEHOLD':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'FULLTIMESTUDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'RESIDENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'MINIMUMRATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'OPTIONALMARRIED':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TWOEARNERPERCENT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case '2020_W4':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'TWO_JOBS':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'YOUTH_EXEMPTION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'NJ_2020_ORIGINAL_RATE':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'PA_RESIDENT_EXEMPTION':
-					fields = me.createRadioField(paramsList[i], i);
-					break;
 				case 'DISABLE_PRORATION':
+				case 'PRIMARY_EIT':
+				case 'SPOUSE':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
-				case 'PRIMARY_EIT':
-					fields = me.createRadioField(paramsList[i], i);
-					break;			
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
@@ -5792,7 +5747,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				queryMode : 'local',
 				store : me.populateStore(record),
 				name : 'paramValue',
-				itemId : 'combo' + i
+				itemId : 'combo' + i,
+				listeners : {
+                    change: function (cmb, record, eOpts){
+						var radioCheck = Ext.ComponentQuery.query('#exemptExpiryRadio');//radio.fieldLabel == "Spouse"
+						if(radioCheck != undefined && radioCheck.length > 0){
+							radioCheck.forEach(radioCheckFunction);
+							function radioCheckFunction(radio, index){
+								if(cmb.getValue() != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+									radio.setValue({paramValue : false});
+									radio.disable();
+								} else if(cmb.getValue() == "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+									var value = spouseField.data.paramValue == "true" ? true : false;
+									radio.enable();
+									radio.setValue({paramValue : value});
+								}
+                            }
+						}
+                    }
+                }
 			}, {
 				xtype : 'label',
 				width : 17,
@@ -6207,6 +6180,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}]
 			}]
 		});
+		if(selectedState == "IA"){
+			if(filingStatusField.data.paramValue != "M" && record.get('description') == "Spouse"){
+				Ext.ComponentQuery.query('#exemptExpiryRadio')[1].disable();
+			}
+		}
 		return cmb;
 	},
 	
