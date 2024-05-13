@@ -302,6 +302,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
 			Helper.showMessage('Error', 'Please enter date of joining', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
 		}
+		if(accrualModel.clientDateOfJoining >new Date()){
+			Helper.showMessage('Error', 'Date of joining can not be future date', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}
 		me.submitEmployeeDetails(accrualModel);
 		Helper.showProgressWin('Updating, please wait...', '');
 	},
