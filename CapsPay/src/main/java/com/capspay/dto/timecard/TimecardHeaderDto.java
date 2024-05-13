@@ -103,9 +103,9 @@ public class TimecardHeaderDto implements Serializable {
 	private String agentAddress;
 	private BigDecimal roundedGross = BigDecimal.ZERO;
 	private BigDecimal paidGross = BigDecimal.ZERO;
-
 	private Integer eorId;
 
+	private int isMinWageError = 0;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -825,5 +825,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
+	}
+
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
 	}
 }

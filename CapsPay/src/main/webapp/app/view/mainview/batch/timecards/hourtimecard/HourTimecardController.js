@@ -1681,14 +1681,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 						if (hourcardDetail.messageList != "" && hourcardDetail.messageList != null) {
-						Ext.MessageBox.hide();
-						isMsgBoxHidden = true;
-						for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
-							errorList.push(hourcardDetail.messageList[i].message);
-						}
-						}
-						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
-							errorList.push(hourcardDetail.message);
+							Ext.MessageBox.hide();
+							isMsgBoxHidden = true;
+							for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
+								errorList.push(hourcardDetail.messageList[i].message);
+							}
+
+							if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
+								errorList.push(hourcardDetail.message);
+							}
 							if (me.isForeignLocation != null) {
 								errorList.push(me.isForeignLocation);
 								me.isForeignLocation = null;
@@ -1697,9 +1698,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								errorList.push(me.isForeignTitle);
 								me.isForeignTitle = null;
 							}
-							if (me.IsMinWageError != null) {
+							if (hourcardDetail.isMinWageError != null && hourcardDetail.isMinWageError == 1) {
 								errorList.push(minWageMessage);
-								me.IsMinWageError = null;
+								hourcardDetail.isMinWageError = 0;
 							}
 							me.showErrors(errorList, false);
 						} else {
@@ -1712,6 +1713,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									if (me.isForeignTitle != null) {
 										errorList.push(me.isForeignTitle);
 										me.isForeignTitle = null;
+									}
+									if (me.isMinWageError != null) {
+										errorList.push(minWageMessage);
+										me.isMinWageError = null;
 									}
 								}
 							}
