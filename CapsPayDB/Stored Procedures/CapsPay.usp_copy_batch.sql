@@ -142,8 +142,8 @@ AS
 					                                              Is_Deleted,
 					                                              Updated_By)
 				SELECT            pbnew.Batch_Id,
-                                  pbnew.Work_Start_Date,
-                                  pbnew.Work_End_Date,
+                                  pbg.Work_Start_Date,
+                                  pbg.Work_End_Date,
                                   pbg.Project_Location_Id,
                                   pbg.Payment_Type_Id,
                                   pbg.Units,
