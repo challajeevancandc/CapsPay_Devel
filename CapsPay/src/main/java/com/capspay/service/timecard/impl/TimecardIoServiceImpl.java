@@ -751,12 +751,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-							if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0 || tcg.getMultiplier().compareTo(new BigDecimal(165)) == 0) {
-								if (CommonUtil.nullCheck(otRuleHeader.getSplitWeeklyOt()) == 1) {
-									TimecardGross tcgNew = tcg;
-									splitMultiplier(tcgNew);
-									tcg.setDeleted(1);
-									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							if(!"RESTV".equals(tcg.getPayTypeCode())) {
+								if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0 || tcg.getMultiplier().compareTo(new BigDecimal(165)) == 0) {
+									if (CommonUtil.nullCheck(otRuleHeader.getSplitWeeklyOt()) == 1) {
+										TimecardGross tcgNew = tcg;
+										splitMultiplier(tcgNew);
+										tcg.setDeleted(1);
+										tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+									} else {
+										tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+									}
 								} else {
 									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 								}
