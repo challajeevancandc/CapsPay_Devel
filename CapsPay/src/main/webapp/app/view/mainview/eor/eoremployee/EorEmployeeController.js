@@ -30,7 +30,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	deletedDirectDepositRecords : [],
 	isDDModified : false,
 	paperlessCheckStubs : null,
-	
+	selectedState : null,
+	spouseField : [],
+	filingStatusField : [],
+
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
 		var eorEmployeeId = me.lookupReference('eorEmployeeId');
@@ -5610,6 +5613,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	buildStateParamsUI : function(paramsList) {
 		var me = this;
 		var stateParamsFieldSet = me.lookupReference('fieldSetStateW4Param');
+		selectedState = Ext.ComponentQuery.query('#stateW4Combo')[0].getValue();
 		var hiddenfield = Ext.create('Ext.container.Container', {
 			items : [{
 				xtype : 'hiddenfield',
@@ -5634,7 +5638,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PREDOMINANT_CITY':
 				case 'PERSONALEXEMPTION':
 				case 'PRINCIPALEMPLOYMENT' :
-					fields = me.createCombo(paramsList[i], i);
+					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
+						filingStatusField = paramsList[i];
+						spouseField = paramsList[5];
+						fields = me.createCombo(paramsList[i], i);
+					}else{
+						fields = me.createCombo(paramsList[i], i);
+					}
 					break;
 				case 'BASICALLOWANCES':
 				case 'DEPENDENTEXEMPTIONS':
@@ -5699,6 +5709,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PA_RESIDENT_EXEMPTION':
 				case 'DISABLE_PRORATION':
 				case 'PRIMARY_EIT':
+				case 'SPOUSE':
 					fields = me.createRadioField(paramsList[i], i);
 					break;	
 				//Params for Detroit Income Tax
@@ -5794,7 +5805,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				queryMode : 'local',
 				store : me.populateStore(record),
 				name : 'paramValue',
-				itemId : 'combo' + i
+				itemId : 'combo' + i,
+				listeners : {
+                    change: function (cmb, record, eOpts){
+						var radioCheck = Ext.ComponentQuery.query('#exemptExpiryRadio');//radio.fieldLabel == "Spouse"
+						if(radioCheck != undefined && radioCheck.length > 0){
+							radioCheck.forEach(radioCheckFunction);
+							function radioCheckFunction(radio, index){
+								if(cmb.getValue() != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+									radio.setValue({paramValue : false});
+									radio.disable();
+								} else if(cmb.getValue() == "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+									var value = spouseField.data.paramValue == "true" ? true : false;
+									radio.enable();
+									radio.setValue({paramValue : value});
+								}
+                            }
+						}
+                    }
+                }
 			}, {
 				xtype : 'label',
 				width : 17,
@@ -6209,6 +6238,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}]
 			}]
 		});
+		if(selectedState == "IA"){
+			if(filingStatusField.data.paramValue != "M" && record.get('description') == "Spouse"){
+				Ext.ComponentQuery.query('#exemptExpiryRadio')[1].disable();
+			}
+		}
 		return cmb;
 	},
 	

@@ -739,7 +739,15 @@ public class TimecardController extends ErrorHandlingController {
 									isErrored = true;
 								}
 							} else {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog, BigDecimal.ZERO);
+                                BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+                                if (crewTimecardDto.getEorEmployeeId() != null && crewTimecardDto.getEorEmployeeId() > 0){
+                                    BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardDto.getTimecardHeaderId());
+                                    BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardDto.getEorEmployeeId());
+                                    if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
+                                        totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
+                                    }
+                                }
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
 								if (result < 0) {
 									isErrored = true;
 								}
