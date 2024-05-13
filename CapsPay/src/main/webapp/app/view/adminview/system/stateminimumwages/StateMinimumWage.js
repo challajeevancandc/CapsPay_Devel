@@ -64,21 +64,21 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'Min Wage',
+			text : 'Hourly Min Wage - Non-Exempt',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'minimumWage',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
 		},{
-			text : 'Daily Min Wage Exempt',
+			text : 'Daily Min Wage - Exempt',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'dailyMinWageExempt',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
 		},{
-			text : 'Weekly Min Wage Exempt',
+			text : 'Weekly Min Wage - Exempt',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'weeklyMinWageExempt',
 			minWidth : 100,
