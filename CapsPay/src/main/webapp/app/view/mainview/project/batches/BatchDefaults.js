@@ -189,7 +189,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workStartDate',
             allowBlank : false,
             format: 'D m/d/y',
-            
                 editor: {
                     xtype: 'datefield',
                     showToday : false,
@@ -217,17 +216,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         blur: function (field, newValue, oldValue) {
                             if(field.getValue() != null ){
                                 field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
-                            }
-                        },
-                        specialkey: function (field, e) {
-                            if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-                                var grid = field.up('grid');
-                                var store = grid.getStore();
-                                var record = grid.getSelection()[0];
-                                if (record) {
-                                    var date = field.getValue() != null ? Ext.Date.format(new Date(field.getValue()), 'D m/d/Y') : null;
-                                    record.set(field.name, date);
-                                }
                             }
                         }
                     }
