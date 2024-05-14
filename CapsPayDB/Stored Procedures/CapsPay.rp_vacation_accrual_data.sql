@@ -42,7 +42,7 @@ AS
                 em.Last_Name                                               AS lastName,
                 em.First_Name                                              AS firstName,
                 emptype.Employee_Type                                      AS employeeType,
-                vacemp.Client_Date_Of_Joining                              AS clientDateOfJoining,
+                vacemp.Hire_Date                                           AS hireDate,
                 CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)     AS workedHours,
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,

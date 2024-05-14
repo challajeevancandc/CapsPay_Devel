@@ -61,29 +61,29 @@ AS
                 vacemp.Eor_Employee_Id,
                 CASE
                     WHEN vacacc.Band4_Duration > 0
-                         AND vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
-                         AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
+                         AND vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                         AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
                         THEN
                         4
                     WHEN vacacc.Band3_Duration > 0
-                         AND vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
-                         AND vacacc.Band2_Duration < DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
+                         AND vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                         AND vacacc.Band2_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
                         THEN
                         3
                     WHEN vacacc.Band2_Duration > 0
-                         AND vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
-                         AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
+                         AND vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                         AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
                         THEN
                         2
                     WHEN vacacc.Band1_Duration > 0
-                         AND vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Client_Date_Of_Joining, GETDATE())
+                         AND vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
                         THEN
                         1
                     ELSE
                         4
                 END AS band,
 				vacacc.Wait_Period,
-				vacemp.Client_Date_Of_Joining
+				vacemp.Hire_Date
         INTO    #band
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
@@ -128,7 +128,7 @@ AS
                                            END
                        ) AS MaxAccrualHours,
 					   vaccacc.Wait_Period,
-					   b.Client_Date_Of_Joining
+					   b.Hire_Date
         INTO    #vaccdetails
         FROM
                 #band                    b
@@ -149,7 +149,7 @@ AS
                 CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
                 CONVERT(DECIMAL(18, 6), wh.vacctaken)                                                            AS vacctaken,
 				CASE
-                     WHEN DATEDIFF(DAY, vs.Client_Date_Of_Joining, GETDATE()) < vs.Wait_Period
+                     WHEN DATEDIFF(DAY, vs.Hire_Date, GETDATE()) < vs.Wait_Period
                         THEN
                            0
                        ELSE
