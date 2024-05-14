@@ -3885,7 +3885,7 @@ public class ExternalController extends ErrorHandlingController {
         StringBuilder msg = new StringBuilder();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
-        List<Long> timecardHeaderIds = null;
+        List<Long> timecardHeaderIds = new ArrayList<>();
         Long sourceBatchId = null;
         Long targetBatchId = null;
         String source = null;
@@ -3893,7 +3893,10 @@ public class ExternalController extends ErrorHandlingController {
 
         if (errorMessage == null) {
             try {
-                timecardHeaderIds = (List<Long>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString());
+                timecardHeaderIds = ((List<Integer>) moveTimecards.get(MoveTimecardsParams.timecardHeaderIds.toString()))
+                        .stream()
+                        .map(Integer::longValue)
+                        .collect(Collectors.toList());
                 sourceBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.sourceBatchId.toString())).longValue();
                 targetBatchId = ((Integer) moveTimecards.get(MoveTimecardsParams.targetBatchId.toString())).longValue();
                 updateUser = (Integer) moveTimecards.get(MoveTimecardsParams.updateUser.toString());
