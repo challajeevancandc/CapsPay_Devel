@@ -407,7 +407,8 @@ BEGIN
       EXEC sp_executesql
         @Sql
     
-      CREATE TABLE #tmp_union_local_id
+	      DROP  TABLE IF EXISTS #tmp_union_local_id
+	      CREATE TABLE #tmp_union_local_id
         (
            union_local_id INT
         );
@@ -417,7 +418,8 @@ BEGIN
       
       EXEC Sp_executesql
         @Sql;
-      
+
+      DROP  TABLE IF EXISTS #tmp_contract_id
       CREATE TABLE #tmp_contract_id
         (
            contract_id INT
@@ -459,7 +461,7 @@ BEGIN
                                inv.invoice_num,
                                tch.batch_id,
                                cl.client_id
-                    FROM       CapsPay.vw_tc_timecard_gross tcg
+				 FROM       CapsPay.vw_tc_timecard_gross tcg
                     JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                           AND tch.is_deleted = 0
                     JOIN       CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -599,17 +601,55 @@ BEGIN
         END
       ELSE IF (@P_Is_Gtn_Process = 0)
         BEGIN
+			DROP TABLE IF EXISTS #tmp_invoice_group;
+		CREATE TABLE #tmp_invoice_group
+		(
+		    pay_sheet_id INT,
+		    ssn VARCHAR(20),
+		    Invoice_Group_Id BIGINT,
+		    pay_date DATE
+		);
+		INSERT INTO #tmp_invoice_group
+		(
+		    pay_sheet_id,
+		    ssn,
+		    Invoice_Group_Id,
+		    pay_date
+		)
+		SELECT DISTINCT
+		       ps.Pay_Sheet_Id,
+		       ps.Ssn,
+		       ig.Invoice_Group_Id,
+		       ps.Pay_Date
+		FROM CapsPay.Pr_Invoice_Group ig
+		    INNER JOIN CapsPay.Ps_Pay_Sheet ps
+		        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+		           AND ps.Is_Deleted = 0
+		WHERE ig.Is_Deleted = 0
+		      AND
+		      (
+		          @P_Invoice_Group_From IS NULL
+		          OR
+		          (
+		              ig.Invoice_Group_Id >= @P_Invoice_Group_From
+		              AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+		          )
+		      ); 
+										
+
             --pay sheets for given parameters
             INSERT INTO #tmp_pay_sheets
+            (
+                pay_sheet_id
+            )
             SELECT DISTINCT
-                   pay_sheet_id
-            FROM   (SELECT     Ps.pay_sheet_id
+                   ps.Pay_Sheet_Id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
                     INNER JOIN Capspay.Pa_Batch pb ON Inv.invoice_id = Pb.invoice_id
                                                       AND Pb.is_deleted = 0
-                    INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
+                    LEFT JOIN #tmp_invoice_group ps ON Ps.invoice_group_id = Ig.invoice_group_id
                                                           AND Ig.is_deleted = 0
                     INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
                                                           AND Proj.is_deleted = 0
@@ -624,9 +664,9 @@ BEGIN
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
                     WHERE      Ig.eor_id = @P_Eor
-                               AND (@P_Invoice_Group_From IS NULL
-                                     OR (Ig.invoice_group_id >= @P_Invoice_Group_From
-                                         AND Ig.invoice_group_id <= @P_Invoice_Group_To))
+                               --AND (@P_Invoice_Group_From IS NULL
+                               --      OR (Ig.invoice_group_id >= @P_Invoice_Group_From
+                               --          AND Ig.invoice_group_id <= @P_Invoice_Group_To))
                                AND (@P_Invoice_From IS NULL
                                      OR (Inv.invoice_num >= @P_Invoice_From
                                          AND Inv.invoice_num <= @P_Invoice_To))
@@ -639,10 +679,10 @@ BEGIN
                                AND (@P_Office IS NULL
                                      OR (Ofc.office_id = @P_Office))
                                AND (@P_Client_Id IS NULL
-                                     OR (Cl.client_id IN (SELECT *
+                                     OR (Cl.client_id IN (SELECT client_id	
                                                           FROM   #tmp_client_id)))
                                AND (@P_Project_Id IS NULL
-                                     OR (Proj.project_id IN (SELECT *
+                                     OR (Proj.project_id IN (SELECT project_id
                                                              FROM   #tmp_project_id)))
                                AND (@P_Invoice_Date_From IS NULL
                                      OR (Ig.pay_date >= @P_Invoice_Date_From
@@ -651,7 +691,7 @@ BEGIN
                                      OR (Tcg.work_start_date >= @P_Work_Date_From
                                          AND Tcg.work_start_date <= @P_Work_Date_To))
                                AND (@P_Client_Prod_Job_Num_Id IS NULL
-                                     OR Cpjn.prod_job_num IN (SELECT *
+                                     OR Cpjn.prod_job_num IN (SELECT client_prod_job_num_id
                                                               FROM   #tmp_client_prod_job_num_id))
                                AND (@P_Check_Date_From IS NULL
                                      OR (Ps.pay_date >= @P_Check_Date_From
@@ -670,15 +710,20 @@ BEGIN
 							   AND (@P_Contract_Id IS NULL
 								    OR (tcg.Contract_Id IN (SELECT contract_id
                                 							FROM   #tmp_contract_id)))
+
                                 
-                    UNION ALL
-                    SELECT     Ps.pay_sheet_id
+               INSERT INTO #tmp_pay_sheets
+				(
+				    pay_sheet_id
+				)
+            SELECT DISTINCT
+                   ps.Pay_Sheet_Id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
                     INNER JOIN Capspay.Pa_Batch pb ON Inv.invoice_id = Pb.invoice_id
                                                       AND Pb.is_deleted = 0
-                    INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
+                    LEFT JOIN #tmp_invoice_group ps ON Ps.invoice_group_id = Ig.invoice_group_id
                                                           AND Ig.is_deleted = 0
                     INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
                                                           AND Proj.is_deleted = 0
@@ -693,9 +738,9 @@ BEGIN
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
                     WHERE      Ig.eor_id = @P_Eor
-                               AND (@P_Invoice_Group_From IS NULL
-                                     OR (Ig.invoice_group_id >= @P_Invoice_Group_From
-                                         AND Ig.invoice_group_id <= @P_Invoice_Group_To))
+                               --AND (@P_Invoice_Group_From IS NULL
+                               --      OR (Ig.invoice_group_id >= @P_Invoice_Group_From
+                               --          AND Ig.invoice_group_id <= @P_Invoice_Group_To))
                                AND (@P_Invoice_From IS NULL
                                      OR (Inv.invoice_num >= @P_Invoice_From
                                          AND Inv.invoice_num <= @P_Invoice_To))
@@ -708,10 +753,10 @@ BEGIN
                                AND (@P_Office IS NULL
                                      OR (Ofc.office_id = @P_Office))
                                AND (@P_Client_Id IS NULL
-                                     OR (Cl.client_id IN (SELECT *
+                                     OR (Cl.client_id IN (SELECT client_id	
                                                           FROM   #tmp_client_id)))
                                AND (@P_Project_Id IS NULL
-                                     OR (Proj.project_id IN (SELECT *
+                                     OR (Proj.project_id IN (SELECT project_id
                                                              FROM   #tmp_project_id)))
                                AND (@P_Invoice_Date_From IS NULL
                                      OR (Ig.pay_date >= @P_Invoice_Date_From
@@ -720,7 +765,7 @@ BEGIN
                                      OR (Tcg.expense_date >= @P_Work_Date_From
                                          AND Tcg.expense_date <= @P_Work_Date_To))
                                AND (@P_Client_Prod_Job_Num_Id IS NULL
-                                     OR Cpjn.prod_job_num IN (SELECT *
+                                     OR Cpjn.prod_job_num IN (SELECT client_prod_job_num_id
                                                               FROM   #tmp_client_prod_job_num_id))
                                AND (@P_Check_Date_From IS NULL
                                      OR (Ps.pay_date >= @P_Check_Date_From
@@ -739,14 +784,19 @@ BEGIN
 							   AND (@P_Contract_Id IS NULL
 								    OR (tch.Contract_Id IN (SELECT contract_id
                                 							FROM   #tmp_contract_id)))
-                    UNION ALL
-                    SELECT     Ps.pay_sheet_id
+
+				 INSERT INTO #tmp_pay_sheets
+				(
+				    pay_sheet_id
+				)
+            SELECT DISTINCT
+                   ps.Pay_Sheet_Id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
                     INNER JOIN Capspay.Pa_Batch pb ON Inv.invoice_id = Pb.invoice_id
                                                       AND Pb.is_deleted = 0
-                    INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
+                    LEFT JOIN  #tmp_invoice_group ps ON Ps.invoice_group_id = Ig.invoice_group_id
                                                           AND Ig.is_deleted = 0
                     INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
                                                           AND Proj.is_deleted = 0
@@ -761,9 +811,9 @@ BEGIN
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(tch.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
                     WHERE      Ig.eor_id = @P_Eor
-                               AND (@P_Invoice_Group_From IS NULL
-                                     OR (Ig.invoice_group_id >= @P_Invoice_Group_From
-                                         AND Ig.invoice_group_id <= @P_Invoice_Group_To))
+                               --AND (@P_Invoice_Group_From IS NULL
+                               --      OR (Ig.invoice_group_id >= @P_Invoice_Group_From
+                               --          AND Ig.invoice_group_id <= @P_Invoice_Group_To))
                                AND (@P_Invoice_From IS NULL
                                      OR (Inv.invoice_num >= @P_Invoice_From
                                          AND Inv.invoice_num <= @P_Invoice_To))
@@ -776,10 +826,10 @@ BEGIN
                                AND (@P_Office IS NULL
                                      OR (Ofc.office_id = @P_Office))
                                AND (@P_Client_Id IS NULL
-                                     OR (Cl.client_id IN (SELECT *
+                                     OR (Cl.client_id IN (SELECT client_id
                                                           FROM   #tmp_client_id)))
                                AND (@P_Project_Id IS NULL
-                                     OR (Proj.project_id IN (SELECT *
+                                     OR (Proj.project_id IN (SELECT project_id
                                                              FROM   #tmp_project_id)))
                                AND (@P_Invoice_Date_From IS NULL
                                      OR (Ig.pay_date >= @P_Invoice_Date_From
@@ -788,7 +838,7 @@ BEGIN
                                      OR (Tcg.other_pay_date >= @P_Work_Date_From
                                          AND Tcg.other_pay_date <= @P_Work_Date_To))
                                AND (@P_Client_Prod_Job_Num_Id IS NULL
-                                     OR Cpjn.prod_job_num IN (SELECT *
+                                     OR Cpjn.prod_job_num IN (SELECT client_prod_job_num_id
                                                               FROM   #tmp_client_prod_job_num_id))
                                AND (@P_Check_Date_From IS NULL
                                      OR (Ps.pay_date >= @P_Check_Date_From
@@ -806,7 +856,8 @@ BEGIN
 															FROM   #tmp_union_local_id)))
 							   AND (@P_Contract_Id IS NULL
 								    OR (tch.Contract_Id IN (SELECT contract_id
-                                							FROM   #tmp_contract_id)))) AS a
+                                							FROM   #tmp_contract_id)))
+
 
             --Gross
             INSERT INTO #tmp_gross_lines
