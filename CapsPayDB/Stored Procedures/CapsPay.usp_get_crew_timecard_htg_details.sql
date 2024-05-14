@@ -9,426 +9,329 @@ CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
 AS
 BEGIN
 
-			IF NOT EXISTS (SELECT 1 FROM CapsPay.Tc_Timecard_Header
-			WHERE  Timecard_Header_Id =@P_Timecard_Header_Id AND Batch_Id = @P_Batch_Id AND Is_Deleted =0)
-			RETURN;
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Tc_Timecard_Header
+        WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+              AND Batch_Id = @P_Batch_Id
+              AND Is_Deleted = 0
+    )
+        RETURN;
 
     IF @P_Output = 1
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
+        SELECT MAX(days.Timecard_Header_Id) AS timecardHeaderId,
+               Day_Date AS workStartDate,
                ISNULL(sch.Occ_Code, '') AS occCode,
-               'ST' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
+               CASE
+                   WHEN Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
+                       'MPs'
+                   WHEN Pay_Type_Code = 'RESTV' THEN
+                       'TURN-AROUND'
+                   WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
+                       'TRAVEL'
+                   WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
+                       'OTHER'
+                   WHEN
+                   (
+                       tcg.G_Mult = 100
+                       AND Pay_Type_Code = 'OREG'
+                       AND cont.Contract_Name IN ( '817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS',
+                                                   '817 LOW COMMERCIAL TEAMSTERS'
+                                                 )
+                   ) THEN
+                       'Other'
+                   WHEN tcg.G_Mult = 100
+                        AND Pay_Type_Code != 'OREG' THEN
+                       'ST'
+                   WHEN
+                   (
+                       tcg.G_Mult = 150
+                       AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                   ) THEN
+                       '1.5G'
+                   WHEN
+                   (
+                       tcg.G_Mult = 150
+                       AND Pay_Type_Code = 'OREG'
+                   ) THEN
+                       '1.5X'
+                   WHEN
+                   (
+                       tcg.G_Mult = 50
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '0.5X'
+                   WHEN
+                   (
+                       tcg.G_Mult = 65
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '0.65X'
+                   WHEN
+                   (
+                       tcg.G_Mult = 100
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '1X'
+                   WHEN Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
+                       'MPs '
+                   WHEN Pay_Type_Code = 'RESTV' THEN
+                       'TURN-AROUND '
+                   WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
+                       'TRAVEL '
+                   WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
+                       'OTHER '
+                   WHEN
+                   (
+                       tcg.G_Mult = 100
+                       AND Pay_Type_Code != 'OREG'
+                       AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                   ) THEN
+                       'ST'
+                   WHEN
+                   (
+                       tcg.G_Mult = 150
+                       AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                   ) THEN
+                       '1.5G'
+                   WHEN
+                   (
+                       tcg.G_Mult = 50
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '0.5X'
+                   WHEN
+                   (
+                       tcg.G_Mult = 65
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '0.65X'
+                   WHEN
+                   (
+                       tcg.G_Mult = 100
+                       AND
+                       (
+                           Pay_Type_Code = 'OREG'
+                           OR Pay_Type_Code = 'REG'
+                       )
+                   ) THEN
+                       '1X'
+                   WHEN tcg.G_Mult = 200 THEN
+                       '2X'
+                   WHEN tcg.G_Mult = 250 THEN
+                       '2.5X'
+                   WHEN tcg.G_Mult = 300 THEN
+                       '3X'
+                   WHEN tcg.G_Mult = 400 THEN
+                       '4X'
+                   WHEN tcg.G_Mult = 500 THEN
+                       '5X'
+                   WHEN tcg.G_Mult = 600 THEN
+                       '6X'
+                   ELSE
+                       CONCAT(RTRIM(CAST(CAST(tcg.G_Mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
+               END AS htgPayCode,
+               SUM(G_Hours) AS [hours],
+               SUM(G_Gross) AS gross
+        FROM CapsPay.Tc_Timecard_Header tch
+            LEFT JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                    AND tcd.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Project_Location cpl
+                ON cpl.Project_Location_Id = COALESCE(tcd.Project_Location_Id, tch.Project_Location_Id)
+                   AND cpl.Is_Deleted = 0
+            LEFT JOIN CapsPay.vw_Tc_Timecard_Gross tcg
+                ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+                   AND tcg.Is_Deleted = 0
+                   AND tcg.G_Mult != 0
             LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
                 ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
                    AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 100
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-			  AND ISNULL(tcg.Pay_Type_Code, '') != 'OREG'
-              AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '1.5G' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 150
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '1.5X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 150
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code = 'OREG'
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '2X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 200
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '2.5X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 250
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '3X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 300
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '4X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 400
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '5X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 500
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               '6X' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 600
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               'TURN-AROUND' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code = 'RESTV'
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               'TRAVEL' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code IN ( 'TRVD', 'TRVT' )
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               'OTHER' AS htgPayCode,
-               SUM(ISNULL(CONVERT(DECIMAL(9, 2),tcg.G_Hours), 0)) AS [hours],
-               SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0)) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Contract cont
                 ON cont.Contract_Id = ISNULL(tcg.Contract_Id, tch.Contract_Id)
                    AND cont.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.G_Mult = 100
-              AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code IN ( 'LD', 'NP', 'SOH', 'OREG' )
-              AND cont.Contract_Name IN ( '817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS',
-                                          '817 LOW COMMERCIAL TEAMSTERS'
-                                        )
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
+            RIGHT JOIN
+            (
+                SELECT tch.Timecard_Header_Id,
+                       DATEADD(Dd, (Grid_Row - 1), Start_Of_Week) AS Day_Date
+                FROM CapsPay.Tc_Timecard_Header tch,
+                     CapsPay.Tc_Timecard_Day_Row grid
+                WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND tch.Is_Deleted = 0
+            ) days
+                ON days.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND Day_Date = G_Date
+        WHERE days.Timecard_Header_Id = @P_Timecard_Header_Id
+              AND COALESCE(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
+              AND COALESCE(tcg.Pay_Type_Code, '') != 'PF'
               AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               'MP1' AS htgPayCode,
-               ISNULL(SUM(tcg.G_Mp1units), 0) AS Hours,
-               --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-               IIF(ISNULL(SUM(tcg.G_Mp1units), 0) = 0, 0, SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0))) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
-        UNION ALL
-        SELECT tcg.Timecard_Header_Id AS timecardHeaderId,
-               tcg.Work_Start_Date AS workStartDate,
-               ISNULL(sch.Occ_Code, '') AS occCode,
-               'MP2' AS htgPayCode,
-               ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-               --ISNULL(SUM(tcg.G_Mp2units), 0) AS Hours,
-               IIF(ISNULL(SUM(tcg.G_Mp2units), 0) = 0, 0, SUM(ISNULL(CONVERT(DECIMAL(20, 2),tcg.G_Gross), 0))) AS gross
-        FROM CapsPay.vw_Tc_Timecard_Gross tcg
-            INNER JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                   AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-            LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
-                   AND sch.Is_Deleted = 0
-        WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
-              AND tcg.Is_Deleted = 0
-              AND ISNULL(tcg.G_Mult, 0) != 0
-              AND Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' )
-              AND ISNULL(tcg.Pay_Type_Code, '')NOT LIKE 'FR-%'
-              AND ISNULL(tcg.Pay_Type_Code, '') != 'PF'
-              AND ISNULL(tch.Timecard_Type_Id, '') <> 5
-        GROUP BY ISNULL(sch.Occ_Code, ''),
-                 tcg.Timecard_Header_Id,
-                 tcg.Work_Start_Date
+              AND tcg.Timecard_Day_Id IS NOT NULL
+              AND tch.Is_Deleted = 0
+        GROUP BY tch.Timecard_Header_Id,
+                 Day_Date,
+                 CASE
+                     WHEN Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
+                         'MPs'
+                     WHEN Pay_Type_Code = 'RESTV' THEN
+                         'TURN-AROUND'
+                     WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
+                         'TRAVEL'
+                     WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
+                         'OTHER'
+                     WHEN
+                     (
+                         tcg.G_Mult = 100
+                         AND Pay_Type_Code = 'OREG'
+                         AND cont.Contract_Name IN ( '817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS',
+                                                     '817 LOW COMMERCIAL TEAMSTERS'
+                                                   )
+                     ) THEN
+                         'Other'
+                     WHEN tcg.G_Mult = 100
+                          AND Pay_Type_Code != 'OREG' THEN
+                         'ST'
+                     WHEN
+                     (
+                         tcg.G_Mult = 150
+                         AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                     ) THEN
+                         '1.5G'
+                     WHEN
+                     (
+                         tcg.G_Mult = 150
+                         AND Pay_Type_Code = 'OREG'
+                     ) THEN
+                         '1.5X'
+                     WHEN
+                     (
+                         tcg.G_Mult = 50
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '0.5X'
+                     WHEN
+                     (
+                         tcg.G_Mult = 65
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '0.65X'
+                     WHEN
+                     (
+                         tcg.G_Mult = 100
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '1X'
+                     WHEN Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
+                         'MPs '
+                     WHEN Pay_Type_Code = 'RESTV' THEN
+                         'TURN-AROUND '
+                     WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
+                         'TRAVEL '
+                     WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
+                         'OTHER '
+                     WHEN
+                     (
+                         tcg.G_Mult = 100
+                         AND Pay_Type_Code != 'OREG'
+                         AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                     ) THEN
+                         'ST'
+                     WHEN
+                     (
+                         tcg.G_Mult = 150
+                         AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' )
+                     ) THEN
+                         '1.5G'
+                     WHEN
+                     (
+                         tcg.G_Mult = 50
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '0.5X'
+                     WHEN
+                     (
+                         tcg.G_Mult = 65
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '0.65X'
+                     WHEN
+                     (
+                         tcg.G_Mult = 100
+                         AND
+                         (
+                             Pay_Type_Code = 'OREG'
+                             OR Pay_Type_Code = 'REG'
+                         )
+                     ) THEN
+                         '1X'
+                     WHEN tcg.G_Mult = 200 THEN
+                         '2X'
+                     WHEN tcg.G_Mult = 250 THEN
+                         '2.5X'
+                     WHEN tcg.G_Mult = 300 THEN
+                         '3X'
+                     WHEN tcg.G_Mult = 400 THEN
+                         '4X'
+                     WHEN tcg.G_Mult = 500 THEN
+                         '5X'
+                     WHEN tcg.G_Mult = 600 THEN
+                         '6X'
+                     ELSE
+                         CONCAT(RTRIM(CAST(CAST(tcg.G_Mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
+                 END,
+                 sch.Occ_Code
         ORDER BY timecardHeaderId,
                  workStartDate;
+
     END;
+
     IF @P_Output = 2
     BEGIN
-        SELECT 
-               tce.Expense_Date AS expenseDate,
+        SELECT tce.Expense_Date AS expenseDate,
                exp_def.Expense_Name AS expenseName,
                tce.Expense_Definition_Id AS expenseDefId,
                tce.Expense_Quantity AS expenseQuantity,
