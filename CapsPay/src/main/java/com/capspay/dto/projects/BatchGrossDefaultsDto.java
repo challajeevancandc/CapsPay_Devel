@@ -32,5 +32,6 @@ public class BatchGrossDefaultsDto {
     private String updatedUserName;
     private Date updatedOn;
     private Integer isDeleteAll;
+    private String locationName;
 
 }

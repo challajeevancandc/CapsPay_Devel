@@ -170,7 +170,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 		},
 
 		projectLocationList : {
-			model : 'CapsPay.model.project.ProjectLocations',
+			model : 'CapsPay.model.project.BatchGrossDefaults',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

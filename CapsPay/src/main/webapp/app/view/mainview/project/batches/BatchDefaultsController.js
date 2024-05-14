@@ -146,7 +146,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != undefined && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "" && modifiedRecords[i].get('payUnits'.concat(j)) != 0.00) {
                             selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
                             selectedData.batchId = batchId;
-                            selectedData.projectLocationId = 895164;
+                            selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
+                            selectedData.locationName = modifiedRecords[i].data.locationName;
                             selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1 : 0;
                             selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1 : 0;
                             selectedData.workStartDate = Ext.Date.format(new Date(modifiedRecords[i].data.workStartDate), 'Y-m-d');
@@ -457,7 +458,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }else{
                     me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
                         if(btn == 'ok'){
-                            if(field.name == isCombinedToOneLine && newValue != oldValue){
+                            if(field.fieldLabel == 'Combine to one line' && newValue != oldValue){
                                 me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
                             }
                             me.loadBatchDefaultGrid();
@@ -484,7 +485,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 gridData.insert(index, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
                 gridData.getAt(index).set('workStartDate', selectedRecord.get('workStartDate'));
                 gridData.getAt(index).set('workEndDate', selectedRecord.get('workEndDate'));
-                gridData.getAt(index).set('workLocation', selectedRecord.get('workLocation'));
+                gridData.getAt(index).set('projectLocationId', selectedRecord.get('projectLocationId'));
+                gridData.getAt(index).set('locationName', selectedRecord.get('locationName'));
                 for (var i = 1; i < 11; i++) {
                     if (me.lookupReference('payTypeDescription'.concat(i)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(i)).getValue() != '') {
                         gridData.getAt(index).set('payUnits'.concat(i), selectedRecord.get('payUnits'.concat(i)));
@@ -500,7 +502,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
             var index = gridData.indexOf(selectedRecord.data) + 1;
             for (var i = index; i < gridData.length; i++) {
-                gridData.getAt(i).set('workLocation', selectedRecord.data.workLocation);
                 for (var j = 1; j < 11; j++) {
                     if (me.lookupReference('payTypeDescription'.concat(j)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(j)).getValue() != '') {
                         gridData.getAt(i).set('payUnits'.concat(j), selectedRecord.get('payUnits'.concat(j)));
@@ -647,8 +648,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         me.lookupReference('isExcludeWeekends').setValue(data[0].isExcludeWeekends == 1 ? true : false);
         me.lookupReference('startDate').setValue(Ext.Date.format(new Date(data[0].batchWorkStartDate), 'm/d/Y'));
         me.lookupReference('endDate').setValue(Ext.Date.format(new Date(data[0].batchWorkEndDate), 'm/d/Y'));
-        data[0].updatedOn != undefined ? me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn), 'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
-        data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
+        data[0].updatedOn != null ? me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn), 'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
+        data[0].updatedUserName != null ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
         var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
         batchDefaultStore.removeAll();
         batchDefaultStore.sorters.clear();
@@ -679,20 +680,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             }
         }
 
-     /*   for(var i=0;i<List.length;i++){
-            for(var j=0;j<uniqueArray.length;j++){
-                if(List[i].workStartDate != uniqueArray[j].workStartDate && List[i].workEndDate != uniqueArray[j].workEndDate){
-                    uniqueArray.push(List[i]);
-                    break;
-                }
-            }
-        }
-        List.filter(function (item) {
-            var i = uniqueArray.findIndex(x => x.workStartDate == item.workStartDate && x.workEndDate == item.workEndDate);
-            if (i <= -1) {
-                uniqueArray.push(item);
-            }
-        });*/
         payTypes = Ext.Array.unique(payTypes);
         payTypes.sort();
         payTypes.forEach(function (payType, i) {
@@ -714,6 +701,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     batchDefaultStore.data.getAt(i).set('workStartDate', Ext.Date.format(new Date(data[j].workStartDate), 'D m/d/Y'))
                     batchDefaultStore.data.getAt(i).set('workEndDate', Ext.Date.format(new Date(data[j].workEndDate), 'D m/d/Y'));
                     batchDefaultStore.data.getAt(i).set('projectLocationId', data[j].projectLocationId);
+                    batchDefaultStore.data.getAt(i).set('locationName', data[j].locationName);
                     batchDefaultStore.data.getAt(i).set('batchId', data[j].batchId);
                     batchDefaultStore.data.getAt(i).set('paymentTypeId', data[j].paymentTypeId);
                     for (var k = 1; k < 11; k++) {
@@ -754,9 +742,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 data[0].updatedOn != undefined ?  me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn),'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
                 data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
                 var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-                for(var i=0;i<selectedRecord.length;i++){
-                    var index = gridData.indexOf(selectedRecord[i].data);
-                    gridData.removeAt(index);
+                if(data[0].isdeleteAll == 1 ){
+                    gridData.removeAll();
+                    for(var i=1;i<11;i++){
+                        me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+                        me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+                        me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+                        me.lookupReference('amt'.concat(i)).setValue(null);
+                    }
+                }else{
+                    for(var i=0;i<selectedRecord.length;i++){
+                        var index = gridData.indexOf(selectedRecord[i].data);
+                        gridData.removeAt(index);
+                    }
                 }
             }, failure: function (response) {
                 if (response.responseText) {

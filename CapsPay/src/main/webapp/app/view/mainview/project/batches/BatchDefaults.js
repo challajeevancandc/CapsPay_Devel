@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         pack : 'start'
     },
     autoShow : true,
-    width: 1167,
+    width: 1265,
     height: 500,
     layout: 'border',
     modal: true,
@@ -108,7 +108,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'clear',
                 handler: 'onClear'
             },{
-                text: 'Save',
+                text: 'Sa<u>V</u>e',
+                tooltip: 'Hold Ctrl and hit V to save after selecting the row',
                 iconCls: 'save-icon',
                 reference: 'batchdefaultsave',
                 handler: 'onBatchDefaultsSave'
@@ -124,17 +125,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 handler: 'onRefresh',
                 reference: 'refresh'
             }, {
-                text: 'Copy Down',
+                text: 'Cop<u>Y</u> Down',
+                tooltip: 'Hold Ctrl and hit Y to copy on after selecting the row',
                 xtype: 'button',
                 reference: 'CopyDown',
                 handler: 'onCopyDown',
             }, {
-                text: 'Duplicate',
+                text: 'Dupl<u>I</u>cate',
+                tooltip: 'Hold Ctrl and hit I to duplicate after selecting the row',
                 xtype: 'button',
                 color: 'blue',
                 reference: 'Duplicate',
-                handler: 'onDuplicate',
-                glyph: 'xf0c5@FontAwesome'
+                handler: 'onDuplicate'
             }, {
                 text: 'Add Pay Type',
                 xtype: 'button',
@@ -266,10 +268,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             text: 'Work Location',
             reference: 'workLocationCombo',
             align: 'center',
+            minWidth: 115,
             emptyText: 'Select Location',
             menuDisabled: true,
             forceSelection : true,
             queryMode: 'local',
+            name: 'workLocationCombo',
+            dataIndex: 'projectLocationId',
+            renderer: function (value, metaData, record) {
+                return record.get('locationName');
+            },
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',
@@ -284,21 +292,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 displayField: 'locationName',
                 queryMode: 'local',
                 listeners: {
-                    change: function (field, newValue, oldValue) {
+                   
+                    select: function (field, record) {
                         var grid = field.up('grid');
-
-                    },
-                    blur: function (field, newValue, oldValue) {
-                        var grid = field.up('grid');
-
-                    },
-                    select: function (field, newValue, oldValue) {
-                        var grid = field.up('grid');
-
+                        var selectedRecord = grid.getSelection()[0];
+                        if (selectedRecord) {
+                            selectedRecord.set('locationName', record.data.locationName);
+                            selectedRecord.set('projectLocationId', record.data.projectLocationId);
+                        }
                     }
                 }
             },
-            name : 'projectLocationId',
             width: 100
         },{
             text : 'Payment Type',
