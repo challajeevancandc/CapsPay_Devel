@@ -25,10 +25,10 @@ public class BatchGrossDefaults {
     private Long batchId;
 
     @Column(name = "Work_Start_Date")
-    private Date batchWorkStartDate;
+    private String batchWorkStartDate;
 
     @Column(name = "Work_End_Date ")
-    private Date batchWorkEndDate;
+    private String batchWorkEndDate;
 
     @Column(name = "Project_Location_Id")
     private Integer projectLocationId;

@@ -269,21 +269,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             emptyText: 'Select Location',
             menuDisabled: true,
             forceSelection : true,
+            queryMode: 'local',
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',
                 selectOnFocus: true,
                 bind: {
-                    store: '{projectLocationComboList}'
+                    store: '{projectLocationList}'
                 },
                 listConfig: {
                     minWidth: 300
                 },
                 valueField: 'projectLocationId',
-                displayField: 'locationCode',
+                displayField: 'locationName',
                 queryMode: 'local',
                 listeners: {
-                    change: 'onWorkLocationComboChange'
+                    change: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+
+                    },
+                    blur: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+
+                    },
+                    select: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+
+                    }
                 }
             },
             name : 'projectLocationId',

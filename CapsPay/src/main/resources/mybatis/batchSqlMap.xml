@@ -546,6 +546,7 @@
 		set is_deleted = 1
 		where Work_Start_Date = #{workStartDate}
 		  and Work_End_Date = #{workEndDate}
+		  and batch_Id = #{batchId}
 		end
 	</update>
 

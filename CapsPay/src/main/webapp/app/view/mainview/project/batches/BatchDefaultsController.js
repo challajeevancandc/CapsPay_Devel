@@ -144,8 +144,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     for (var j = 1; j < 11; j++) {
                         var selectedData = {};
                         if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != undefined && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "" && modifiedRecords[i].get('payUnits'.concat(j)) != 0.00) {
-                            if (modifiedRecords[i].get('batchGrossDefaultId') != 0) {
-                            }
                             selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
                             selectedData.batchId = batchId;
                             selectedData.projectLocationId = 895164;
@@ -380,12 +378,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         me.lookupReference('CopyDown').disable();
         me.lookupReference('delete').disable();
         me.loadBatchDefaults(selectedRecord.batchId);
-        var locStore = me.getStore('projectLocationComboList');
-        locStore.getProxy().setExtraParams({
-            'projectId' : 81606,
-            'isExternalUser' : 0
+        var projectStore = me.getStore('projectLocationList');
+        projectStore.getProxy().setExtraParams({
+            'projectId' : Helper._projectId,
+            'isExternalUser' : 0,
+            'isCopyLocations' : false,
+            'updateUserId' : Helper.getLoginUserId()
         });
-        locStore.load();
+        projectStore.load();
         me.lookupReference('endDate').focus();
         var keyMap = new Ext.util.KeyMap({
             target: window,
@@ -409,7 +409,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 ctrl: true,
                 shift: false,
                 fn: function (keyCode, e) {
-                    me.dateValidations();
+                    me.onBatchDefaultsSave();
                 }
             }]
         });
@@ -457,6 +457,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }else{
                     me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
                         if(btn == 'ok'){
+                            if(field.name == isCombinedToOneLine && newValue != oldValue){
+                                me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
+                            }
                             me.loadBatchDefaultGrid();
                         }
                     },field,newValue,oldValue,false);
@@ -723,7 +726,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         });
-
     },
     onDelete: function () {
 
@@ -828,19 +830,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 interval : 200
             }
         });
-    },
-    onWorkLocationComboChange: function(value, metaData, record, rowIndex, colIndex, store, view) {
-        var me =  this;
-        var store = this.getViewModel().getStore('projectLocationComboList');
-        var index = store.findExact('projectLocationId', value);
-        if(index < 0){
-            return '';
-        }
-        return store.getAt(index).get('locationCode');
-   /*     var location = store.findRecord('projectLocationId', newValue);
-        return location ? location.get('locationCode') : '';
-        me.lookupReference('batchDefualtsFGrid').getPlugin('cellediting').activeRecord.set('projectLocationId',location.get('locationCode'))
-*/
     },
     onCtrlZ: function (e) {
         var me = this;

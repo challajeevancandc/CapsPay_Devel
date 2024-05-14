@@ -13,10 +13,10 @@ import java.util.Date;
 public class BatchGrossDefaultsDto {
     private Integer batchGrossDefaultId;
     private Long batchId;
-    private Date workStartDate;
-    private Date workEndDate;
-    private Date batchWorkStartDate;
-    private Date batchWorkEndDate;
+    private String workStartDate;
+    private String workEndDate;
+    private String batchWorkStartDate;
+    private String batchWorkEndDate;
     private Integer isExludeWeekend;
     private Integer isCombinedToOneLine;
     private Integer projectLocationId;

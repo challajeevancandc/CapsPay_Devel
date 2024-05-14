@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-batches-viewmodel',
-	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.BatchGrossDefaults','CapsPay.model.project.ProjectLocationCombo'],
+	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.BatchGrossDefaults','CapsPay.model.project.ProjectLocationCombo','CapsPay.model.project.ProjectLocations'],
 	stores : {
 		batchesList : {
 			model : 'CapsPay.model.project.Batches',
@@ -162,6 +162,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'reportGroupController/getReportGroupComboWithDetailList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+
+		projectLocationList : {
+			model : 'CapsPay.model.project.ProjectLocations',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getProjectLocationList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
