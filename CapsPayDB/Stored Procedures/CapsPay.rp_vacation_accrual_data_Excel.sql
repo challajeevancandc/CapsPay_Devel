@@ -10,7 +10,7 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
     @P_Ssn_From   VARCHAR(50),  -- SSN
     @P_Ssn_To     VARCHAR(50),  -- SSN,
     @P_Show_SSN   BIT,
-	 @P_Rpt_Fmt           VARCHAR(10), 
+	@P_Rpt_Fmt    VARCHAR(10), 
     @P_User_Id    INT,          -- USER ID 	
     @P_Eor_Id     SMALLINT      -- peor
 AS
@@ -47,7 +47,7 @@ AS
                 lastName               VARCHAR(100),
                 firstName              VARCHAR(100),
                 employeeType           VARCHAR(100),
-                DateOfJoining          VARCHAR(100),
+                hireDate               VARCHAR(100),
                 workedHours            VARCHAR(100),
                 vacationAccrued        VARCHAR(100),
                 vacationTaken          VARCHAR(100),
@@ -65,7 +65,7 @@ AS
                         'lastName',
                         'firstName',
                         'employeeType',
-                        'DateOfJoining',
+                        'hireDate',
                         'workedHours',
                         'vacationAccrued',
                         'vacationTaken',
@@ -83,7 +83,7 @@ AS
                 lastName,
                 firstName,
                 employeeType,
-                DateOfJoining,
+                hireDate,
                 workedHours,
                 vacationAccrued,
                 vacationTaken,
@@ -105,7 +105,7 @@ AS
                             em.Last_Name                                               AS lastName,
                             em.First_Name                                              AS firstName,
                             emptype.Employee_Type                                      AS employeeType,
-                            vacemp.Client_Date_Of_Joining                              AS DateOfJoining,
+                            vacemp.Hire_Date                                           AS hireDate,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
@@ -171,7 +171,7 @@ AS
             CONCAT(
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter, employeeType,
-                      @Field_Delimiter, DateOfJoining, @Field_Delimiter, workedHours, @Field_Delimiter,
+                      @Field_Delimiter, hireDate, @Field_Delimiter, workedHours, @Field_Delimiter,
                       vacationAccrued, @Field_Delimiter, vacationTaken, @Field_Delimiter, TotalVacationAvailable,
                       @Field_Delimiter, isEligible, @Field_Delimiter, REPLACE(clientName, ',', ' ')
                   )

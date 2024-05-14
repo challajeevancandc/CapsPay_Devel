@@ -27,7 +27,7 @@
 	<field name="lastName" class="java.lang.String"/>
 	<field name="firstName" class="java.lang.String"/>
 	<field name="employeeType" class="java.lang.String"/>
-	<field name="clientDateOfJoining" class="java.lang.String"/>
+	<field name="hireDate" class="java.lang.String"/>
 	<field name="workedHours" class="java.math.BigDecimal"/>
 	<field name="vacationAccrued" class="java.math.BigDecimal"/>
 	<field name="vacationTaken" class="java.math.BigDecimal"/>
@@ -71,8 +71,7 @@
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Date Of
-Joining]]></text>
+					<text><![CDATA[Hire Date]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="513d9653-c431-47be-b058-288348419f73" stretchType="RelativeToBandHeight" x="316" y="0" width="56" height="24" isRemoveLineWhenBlank="true"/>
@@ -188,7 +187,7 @@ Joining]]></text>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{clientDateOfJoining}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hireDate}]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="316" y="0" width="56" height="10"/>

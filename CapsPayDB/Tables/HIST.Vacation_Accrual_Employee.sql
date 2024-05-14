@@ -4,7 +4,7 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
         Eor_Employee_Id              INT            NOT NULL,
         Client_Id                    INT            NOT NULL,
         Last_Paysheet_Id             BIGINT         NOT NULL,
-        Client_Date_Of_Joining       DATE           NOT NULL,
+        Hire_Date       DATE           NOT NULL,
         Worked_Hours                 DECIMAL(18, 6) NOT NULL
             DEFAULT ((0.00)),
         Vacation_Accrued             DECIMAL(18, 6) NOT NULL,

@@ -4,7 +4,7 @@ CREATE TABLE CapsPay.Vacation_Accrual_Employee
         Eor_Employee_Id              INT            NOT NULL,
         Client_Id                    INT            NOT NULL,
         Last_Paysheet_Id             BIGINT         NOT NULL,
-        Client_Date_Of_Joining       DATE           NOT NULL,
+        Hire_Date       DATE           NOT NULL,
         Worked_Hours                 DECIMAL(18, 6) NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Worked_Hours
                 DEFAULT ((0.00)),
@@ -52,7 +52,7 @@ AS
                 Eor_Employee_Id,
                 Client_Id,
                 Last_Paysheet_Id,
-                Client_Date_Of_Joining,
+                Hire_Date,
                 Worked_Hours,
                 Vacation_Accrued,
                 Vacation_Taken,
@@ -69,7 +69,7 @@ AS
                             dd.Eor_Employee_Id,
                             dd.Client_Id,
                             dd.Last_Paysheet_Id,
-                            dd.Client_Date_Of_Joining,
+                            dd.Hire_Date,
                             dd.Worked_Hours,
                             dd.Vacation_Accrued,
                             dd.Vacation_Taken,
@@ -90,7 +90,7 @@ AS
                                 ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
                                 OR  ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
                                 OR  ISNULL(id.Last_Paysheet_Id, 0) != ISNULL(dd.Last_Paysheet_Id, 0)
-                                OR  ISNULL(id.Client_Date_Of_Joining, '') != ISNULL(dd.Client_Date_Of_Joining, '')
+                                OR  ISNULL(id.Hire_Date, '') != ISNULL(dd.Hire_Date, '')
                                 OR  ISNULL(id.Worked_Hours, 0) != ISNULL(dd.Worked_Hours, 0)
                                 OR  ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
                                 OR  ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
