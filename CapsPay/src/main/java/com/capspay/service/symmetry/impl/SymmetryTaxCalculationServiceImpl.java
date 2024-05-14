@@ -2929,6 +2929,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			case "36":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NEW_YORK_REEMPLOYMENT_FUND, new Rate(0), false);	
 				break;
+			case "40":
+				if(localTaxCode.equals("-000-0000-ER_SUTA_SC-057")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.OKLAHOMA_TECHNOLOGY_FUND, new Rate(0), false);
+				}
+				break;
 			case "44":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.RHODE_ISLAND_JOB_DEVELOPMENT_FUND, new Rate(0), false);	
 				break;
