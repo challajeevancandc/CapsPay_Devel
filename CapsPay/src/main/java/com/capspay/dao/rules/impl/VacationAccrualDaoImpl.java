@@ -11,11 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Repository
@@ -64,7 +60,7 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 		logger.info("VacationAccrualDaoImpl -> saveVacationAccrualEmployee");
 		VacationAccrualEmployee emp=getDateOfJoining(vacationAccrualEmployee.getClientId(),vacationAccrualEmployee.getEorEmployeeId());
 		if(emp!=null){
-			emp.setClientDateOfJoining(vacationAccrualEmployee.getClientDateOfJoining());
+			emp.setHireDate(vacationAccrualEmployee.getHireDate());
 			return entityManager.merge(emp);
 		}else{
 			return entityManager.merge(vacationAccrualEmployee);

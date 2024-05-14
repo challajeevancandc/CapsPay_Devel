@@ -30,8 +30,8 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Last_Paysheet_Id")
 	private BigDecimal lastPaysheetId;
 
-	@Column(name = "Client_Date_Of_Joining")
-	private String clientDateOfJoining;
+	@Column(name = "Hire_Date")
+	private String hireDate;
 
 	@Column(name = "Worked_Hours")
 	private Double workedHours;

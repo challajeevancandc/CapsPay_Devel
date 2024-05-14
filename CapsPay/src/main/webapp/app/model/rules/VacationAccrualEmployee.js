@@ -13,7 +13,7 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmployee', {
         name: 'lastPaysheetId',
         type: 'float'
     },{
-        name: 'clientDateOfJoining',
+        name: 'hireDate',
         type: 'string'
     },{
        name: 'currentHours',
