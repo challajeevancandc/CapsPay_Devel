@@ -39,7 +39,7 @@
 		select emp.Vacation_Accrual_Employee_Id as vacationAccrualEmployeeId,
 			   emp.Client_Id as clientId,
 			   emp.Eor_Employee_Id as eorEmployeeId,
-			   FORMAT(emp.Client_Date_Of_Joining, 'yyyy-MM-dd') as clientDateOfJoining,
+			   FORMAT(emp.Hire_Date, 'yyyy-MM-dd') as hireDate,
 			   emp.Worked_Hours as workedHours,
 			   emp.Vacation_Accrued as vacationAccrued,
 			   emp.Vacation_Taken as vacationTaken,

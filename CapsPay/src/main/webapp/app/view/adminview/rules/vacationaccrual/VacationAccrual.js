@@ -1,612 +1,609 @@
-
-
 Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
-    extend : 'CapsPay.view.common.CustomForm',
-    xtype : 'rules-vacationaccrual',
-    title : 'Vacation Accrual',
-    requires : ['CapsPay.view.common.CustomForm','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
-    controller : 'rules-vacationaccrual-viewctrl',
-    viewModel : {
-        type : 'rules-vacationaccrual-viewmodel'
+    extend: 'CapsPay.view.common.CustomForm',
+    xtype: 'rules-vacationaccrual',
+    title: 'Vacation Accrual',
+    requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
+    controller: 'rules-vacationaccrual-viewctrl',
+    viewModel: {
+        type: 'rules-vacationaccrual-viewmodel'
     },
-    bodyPadding : '15 0 5 10',
-    reference : 'vacationAccrual',
-    isDeleteBtn : true,
-    autoScroll : true,
-    layout : {
-        type : 'anchor',
+    bodyPadding: '15 0 5 10',
+    reference: 'vacationAccrual',
+    isDeleteBtn: true,
+    autoScroll: true,
+    layout: {
+        type: 'anchor',
     },
-    items : [{
-        region : 'north',
-        xtype : 'form',
-        reference : 'northEmpSearchForm',
-        layout : 'column',
-        defaults : {
-            width : '100%'
+    items: [{
+        region: 'north',
+        xtype: 'form',
+        reference: 'northEmpSearchForm',
+        layout: 'column',
+        defaults: {
+            width: '100%'
         },
-        fieldDefaults : {
-            labelSeparator : ''
+        fieldDefaults: {
+            labelSeparator: ''
         },
-        bodyPadding : '15 0 5 10',
-        split : true,
-        items : [{
-            columnWidth : 1.0,
-            xtype : 'fieldcontainer',
-            layout : {
-                type : 'hbox',
-                pack : 'start'
+        bodyPadding: '15 0 5 10',
+        split: true,
+        items: [{
+            columnWidth: 1.0,
+            xtype: 'fieldcontainer',
+            layout: {
+                type: 'hbox',
+                pack: 'start'
             },
-            maxWidth : 500,
-            items : [{
-                columnWidth : 1.76,
-                xtype : 'container',
-                margin : '0 0 0 50',
-                maxWidth : 530,
-                layout : {
-                    type : 'vbox',
-                    align : 'stretch',
-                    pack : 'start'
+            maxWidth: 500,
+            items: [{
+                columnWidth: 1.76,
+                xtype: 'container',
+                margin: '0 0 0 50',
+                maxWidth: 530,
+                layout: {
+                    type: 'vbox',
+                    align: 'stretch',
+                    pack: 'start'
                 },
-                items : [{
-                    xtype : 'fieldcontainer',
-                    layout : {
-                        type : 'column',
-                        pack : 'start'
+                items: [{
+                    xtype: 'fieldcontainer',
+                    layout: {
+                        type: 'column',
+                        pack: 'start'
                     },
-                    items : [{
-                        xtype : 'customnumberfield',
-                        name : 'waitPeriod',
-                        hideTrigger : true,
-                        margin : '0 0 0 10',
-                        width : 127,
-                        labelWidth : 70,
-                        fieldLabel : 'Wait Period',
-                        reference : 'waitPeriod',
-                        flex : 1,
-                        allowDecimals : false,
+                    items: [{
+                        xtype: 'customnumberfield',
+                        name: 'waitPeriod',
+                        hideTrigger: true,
+                        margin: '0 0 0 10',
+                        width: 127,
+                        labelWidth: 70,
+                        fieldLabel: 'Wait Period',
+                        reference: 'waitPeriod',
+                        flex: 1,
+                        allowDecimals: false,
                         allowExponential: false,
-                        value : '0',
-                        minValue : 0,
+                        value: '0',
+                        minValue: 0,
                         allowNegative: false,
-                        maxValue : 9999,
-                        decimalPrecision : 0
-                    },{
-                        xtype : 'displayfield',
-                        hideTrigger : true,
-                        margin : '0 0 0 10',
-                        width : 190,
-                        labelWidth : 120,
-                        fieldLabel : 'Base Hour Per Year',
-                        flex : 1,
-                        defaultValue : 2080,
-                      //  disabled : true,
+                        maxValue: 9999,
+                        decimalPrecision: 0
+                    }, {
+                        xtype: 'displayfield',
+                        hideTrigger: true,
+                        margin: '0 0 0 10',
+                        width: 190,
+                        labelWidth: 120,
+                        fieldLabel: 'Base Hour Per Year',
+                        flex: 1,
+                        defaultValue: 2080,
                         name: 'baseHourPerYear',
                         reference: 'baseHourPerYear'
-                    },{
-                        xtype : 'checkbox',
-                        labelWidth : 60,
-                        width : '340',
-                        margin : '0 0 25 -38',
-                        labelAlign : 'right',
-                        fieldLabel : 'Active',
-                        checked : true,
-                        name : 'isActive',
-                        inputValue : 1,
-                        uncheckedValue : 0,
-                        reference : 'isActive'
+                    }, {
+                        xtype: 'checkbox',
+                        labelWidth: 60,
+                        width: '340',
+                        margin: '0 0 25 -38',
+                        labelAlign: 'right',
+                        fieldLabel: 'Active',
+                        checked: true,
+                        name: 'isActive',
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        reference: 'isActive'
                     }]
-                },{
-                    columnWidth : 1.76,
-                    xtype : 'container',
-                    margin : '0 0 0 -50',
-                    maxWidth : 530,
-                    layout : {
-                        type : 'vbox',
-                        align : 'stretch',
-                        pack : 'start'
+                }, {
+                    columnWidth: 1.76,
+                    xtype: 'container',
+                    margin: '0 0 0 -50',
+                    maxWidth: 530,
+                    layout: {
+                        type: 'vbox',
+                        align: 'stretch',
+                        pack: 'start'
                     },
-                    items : [{
-                        xtype : 'form',
-                        border : false,
-                        width : 700,
-                        layout : 'hbox',
-                        margin : '0 0 0 50',
-                        reference : 'vacationAccuralForm',
-                        defaults : {
-                            labelSeparator : ''
+                    items: [{
+                        xtype: 'form',
+                        border: false,
+                        width: 700,
+                        layout: 'hbox',
+                        margin: '0 0 0 50',
+                        reference: 'vacationAccuralForm',
+                        defaults: {
+                            labelSeparator: ''
                         },
-                        layout : {
-                            type : 'column',
-                            pack : 'start'
+                        layout: {
+                            type: 'column',
+                            pack: 'start'
                         },
-                        items : [{
-                            margin : '0 0 0 68',
-                            width : 50,
-                            labelWidth : 100,
-                            xtype : 'label',
-                            html : 'Duration in days',
-                            flex : 1
-                        }, {
-                            margin : '0 0 0 35',
-                            width : 75,
+                        items: [{
+                            margin: '0 0 0 68',
+                            width: 50,
                             labelWidth: 100,
-                            xtype : 'label',
-                            html : 'Accrual Hours',
-                            flex : 1
+                            xtype: 'label',
+                            html: 'Duration in days',
+                            flex: 1
                         }, {
-                            margin : '0 0 0 10',
-                            width : 75,
+                            margin: '0 0 0 35',
+                            width: 76,
                             labelWidth: 100,
-                            xtype : 'label',
-                            html : 'Max Accrual Hours',
-                            flex : 1
+                            xtype: 'label',
+                            html: 'Accrual Hours per year',
+                            flex: 1
+                        }, {
+                            margin: '0 0 0 10',
+                            width: 75,
+                            labelWidth: 100,
+                            xtype: 'label',
+                            html: 'Max Accrual Hours',
+                            flex: 1
                         },
                             {
-                                margin : '0 0 0 10',
-                                width : 75,
+                                margin: '0 0 0 10',
+                                width: 75,
                                 labelWidth: 100,
-                                xtype : 'label',
-                                html : 'Accrual Rate',
-                                flex : 1
+                                xtype: 'label',
+                                html: 'Accrual Rate',
+                                flex: 1
                             }]
                     },
                         {
-                            xtype : 'form',
-                            border : false,
-                            style : 'padding-top : 10px;',
-                            layout : 'hbox',
+                            xtype: 'form',
+                            border: false,
+                            style: 'padding-top : 10px;',
+                            layout: 'hbox',
                             margin: '0 0 0 50',
-                            reference : 'Band1Form',
-                            defaults : {
-                                labelSeparator : ''
+                            reference: 'Band1Form',
+                            defaults: {
+                                labelSeparator: ''
                             },
-                            items : [{
-                                xtype : 'displayfield',
-                                fieldLabel : 'Band 1',
-                                labelWidth : 100,
+                            items: [{
+                                xtype: 'displayfield',
+                                fieldLabel: 'Band 1',
+                                labelWidth: 100,
                                 margin: '0 0 0 10'
                             }, {
-                                xtype : 'customnumberfield',
-                                hidden : true,
-                                name : 'vacationAccrualId'
-                            },{
-                                width : 76,
-                                xtype : 'customnumberfield',
-                                name : 'band1Duration',
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                xtype: 'customnumberfield',
+                                hidden: true,
+                                name: 'vacationAccrualId'
+                            }, {
+                                width: 76,
+                                xtype: 'customnumberfield',
+                                name: 'band1Duration',
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                margin : '0 0 0 -50',
-                                allowDecimals : false,
+                                margin: '0 0 0 -50',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                hideTrigger : true,
-                                keyNavEnabled : false,
-                                maxValue : 9999,
-                                decimalPrecision : 0
-                            },  {
-                                margin : '0 0 0 10',
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                hideTrigger : true,
-                                name : 'band1AccrualHours',
-                                allowDecimals : false,
+                                hideTrigger: true,
+                                keyNavEnabled: false,
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                hideTrigger: true,
+                                name: 'band1AccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                maxValue : 9999,
-                                decimalPrecision : 0,
-                                listeners : {
-                                    change : 'onBand1AccrualHoursChange'
+                                maxValue: 9999,
+                                decimalPrecision: 0,
+                                listeners: {
+                                    change: 'onBand1AccrualHoursChange'
                                 }
                             }, {
-                                margin : '0 0 0 10',
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band1MaxAccrualHours',
-                                allowDecimals : false,
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band1MaxAccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                hideTrigger : true,
-                                referene : 'band1MaxAccrualHours',
-                                maxValue : 9999,
-                                decimalPrecision : 0
-                            },{
-                                margin : '0 0 0 10',
-                                width : 75,
-                                xtype : 'displayfield',
-                                name : 'band1AccrualRate',
-                                hideTrigger : true,
+                                hideTrigger: true,
+                                referene: 'band1MaxAccrualHours',
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'displayfield',
+                                name: 'band1AccrualRate',
+                                hideTrigger: true,
                                 allowNegative: false,
-                                allowDecimals : false,
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : 0,
-                                minValue : 0, // prevents negative numbers
-                                referene : 'band1AccrualRate',
-                                decimalPrecision : 6,
-                                defaultValue : 0.000000
-                            } ]
+                                value: 0,
+                                minValue: 0, // prevents negative numbers
+                                referene: 'band1AccrualRate',
+                                decimalPrecision: 6,
+                                defaultValue: 0.000000
+                            }]
                         },
                         {
-                            xtype : 'form',
-                            style : 'padding-top : 10px;',
-                            border : false,
-                            layout : 'hbox',
+                            xtype: 'form',
+                            style: 'padding-top : 10px;',
+                            border: false,
+                            layout: 'hbox',
                             margin: '0 0 0 50',
-                            reference : 'Band2Form',
-                            defaults : {
-                                labelSeparator : ''
+                            reference: 'Band2Form',
+                            defaults: {
+                                labelSeparator: ''
                             },
-                            items : [{
-                                xtype : 'displayfield',
-                                fieldLabel : 'Band 2 ',
-                                labelWidth : 100,
+                            items: [{
+                                xtype: 'displayfield',
+                                fieldLabel: 'Band 2 ',
+                                labelWidth: 100,
                                 margin: '0 0 0 10'
-                            },  {
-                                xtype : 'customnumberfield',
-                                hidden : true,
-                                name : 'vacationAccrualId'
-                            },{
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band2Duration',
-                                allowDecimals : false,
+                            }, {
+                                xtype: 'customnumberfield',
+                                hidden: true,
+                                name: 'vacationAccrualId'
+                            }, {
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band2Duration',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                hideTrigger : true,
-                                margin : '0 0 0 -50',
-                                maxValue : 9999,
-                                decimalPrecision : 0
-                            },  {
-                                margin : '0 0 0 10',
-                                width : 76,
-                                xtype : 'customnumberfield',
-                                name : 'band2AccrualHours',
-                                allowDecimals : false,
+                                hideTrigger: true,
+                                margin: '0 0 0 -50',
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 76,
+                                xtype: 'customnumberfield',
+                                name: 'band2AccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                hideTrigger : true,
-                                maxValue : 9999,
-                                decimalPrecision : 0,
+                                hideTrigger: true,
+                                maxValue: 9999,
+                                decimalPrecision: 0,
                                 listeners: {
                                     change: 'onBand2AccrualHoursChange'
                                 }
                             }, {
-                                margin : '0 0 0 9',
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band2MaxAccrualHours',
-                                allowDecimals : false,
+                                margin: '0 0 0 9',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band2MaxAccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
-                                referene : 'band2MaxAccrualHours',
-                                hideTrigger : true,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                referene: 'band2MaxAccrualHours',
+                                hideTrigger: true,
                                 allowNegative: false,
-                                maxValue : 9999,
-                                decimalPrecision : 0
+                                maxValue: 9999,
+                                decimalPrecision: 0
                             },
                                 {
-                                    margin : '0 0 0 10',
-                                    width : 75,
-                                    xtype : 'displayfield',
-                                    name : 'band2AccrualRate',
-                                    hideTrigger : true,
-                                    referene : 'band2AccrualRate',
-                                    allowDecimals : false,
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'displayfield',
+                                    name: 'band2AccrualRate',
+                                    hideTrigger: true,
+                                    referene: 'band2AccrualRate',
+                                    allowDecimals: false,
                                     allowExponential: false,
-                                    value : 0,
-                                    minValue : 0, // prevents negative numbers
+                                    value: 0,
+                                    minValue: 0, // prevents negative numbers
                                     allowNegative: false,
-                                    decimalPrecision : 6
-                                } ]
+                                    decimalPrecision: 6
+                                }]
                         },
                         {
-                            xtype : 'form',
-                            border : false,
-                            style : 'padding-top : 10px;',
-                            layout : 'hbox',
+                            xtype: 'form',
+                            border: false,
+                            style: 'padding-top : 10px;',
+                            layout: 'hbox',
                             margin: '0 0 0 50',
-                            reference : 'Band3Form',
-                            defaults : {
-                                labelSeparator : ''
+                            reference: 'Band3Form',
+                            defaults: {
+                                labelSeparator: ''
                             },
-                            items : [{
-                                xtype : 'displayfield',
-                                fieldLabel : 'Band 3 ',
-                                labelWidth : 100,
-                                margin : '0 0 0 10'
+                            items: [{
+                                xtype: 'displayfield',
+                                fieldLabel: 'Band 3 ',
+                                labelWidth: 100,
+                                margin: '0 0 0 10'
                             }, {
-                                xtype : 'customnumberfield',
-                                hidden : true,
-                                name : 'vacationAccrualId'
+                                xtype: 'customnumberfield',
+                                hidden: true,
+                                name: 'vacationAccrualId'
                             }, {
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band3Duration',
-                                hideTrigger : true,
-                                margin : '0 0 0 -50',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band3Duration',
+                                hideTrigger: true,
+                                margin: '0 0 0 -50',
                                 allowNegative: false,
-                                allowDecimals : false,
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0,
-                                maxValue : 9999,
-                                decimalPrecision : 0
-                            },  {
-                                margin : '0 0 0 10',
-                                width : 76,
-                                xtype : 'customnumberfield',
-                                name : 'band3AccrualHours',
-                                allowDecimals : false,
+                                value: '0',
+                                minValue: 0,
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 76,
+                                xtype: 'customnumberfield',
+                                name: 'band3AccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0,
-                                maxValue : 9999,
+                                value: '0',
+                                minValue: 0,
+                                maxValue: 9999,
                                 allowNegative: false,
-                                hideTrigger : true,
-                                decimalPrecision : 0,
+                                hideTrigger: true,
+                                decimalPrecision: 0,
                                 listeners: {
                                     change: 'onBand3AccrualHoursChange'
                                 }
                             }, {
-                                margin : '0 0 0 10',
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band3MaxAccrualHours',
-                                allowDecimals : false,
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band3MaxAccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0,
-                                maxValue : 9999,
+                                value: '0',
+                                minValue: 0,
+                                maxValue: 9999,
                                 allowNegative: false,
-                                referene : 'band3MaxAccrualHours',
-                                hideTrigger : true,
-                                decimalPrecision : 0
+                                referene: 'band3MaxAccrualHours',
+                                hideTrigger: true,
+                                decimalPrecision: 0
                             },
                                 {
-                                    margin : '0 0 0 10',
-                                    width : 75,
-                                    xtype : 'displayfield',
-                                    name : 'band3AccrualRate',
-                                    hideTrigger : true,
-                                    allowDecimals : false,
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'displayfield',
+                                    name: 'band3AccrualRate',
+                                    hideTrigger: true,
+                                    allowDecimals: false,
                                     allowExponential: false,
-                                    value : 0,
-                                    minValue : 0, // prevents negative numbers
-                                    referene : 'band3AccrualRate',
-                                    decimalPrecision : 6,
+                                    value: 0,
+                                    minValue: 0, // prevents negative numbers
+                                    referene: 'band3AccrualRate',
+                                    decimalPrecision: 6,
                                     allowNegative: false
-                                } ]
-                        },{
-                            xtype : 'form',
-                            border : false,
-                            style : 'padding-top : 10px;',
-                            layout : 'hbox',
-                            align : 'center',
+                                }]
+                        }, {
+                            xtype: 'form',
+                            border: false,
+                            style: 'padding-top : 10px;',
+                            layout: 'hbox',
+                            align: 'center',
                             margin: '0 0 0 50',
-                            reference : 'Band4Form',
-                            defaults : {
-                                labelSeparator : ''
+                            reference: 'Band4Form',
+                            defaults: {
+                                labelSeparator: ''
                             },
-                            items : [{
-                                xtype : 'displayfield',
-                                fieldLabel : 'Band 4 ',
-                                labelWidth : 100,
-                                margin : '0 0 0 10'
+                            items: [{
+                                xtype: 'displayfield',
+                                fieldLabel: 'Band 4 ',
+                                labelWidth: 100,
+                                margin: '0 0 0 10'
                             }, {
-                                xtype : 'customnumberfield',
-                                hidden : true,
-                                name : 'vacationAccrualId'
+                                xtype: 'customnumberfield',
+                                hidden: true,
+                                name: 'vacationAccrualId'
                             }, {
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band4Duration',
-                                hideTrigger : true,
-                                margin : '0 0 0 -50',
-                                allowDecimals : false,
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band4Duration',
+                                hideTrigger: true,
+                                margin: '0 0 0 -50',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                maxValue : 9999,
-                                decimalPrecision : 0
-                            },  {
-                                margin : '0 0 0 10',
-                                width : 76,
-                                xtype : 'customnumberfield',
-                                name : 'band4AccrualHours',
-                                allowDecimals : false,
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 76,
+                                xtype: 'customnumberfield',
+                                name: 'band4AccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
-                                hideTrigger : true,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                hideTrigger: true,
                                 allowNegative: false,
-                                maxValue : 9999,
-                                decimalPrecision : 0,
+                                maxValue: 9999,
+                                decimalPrecision: 0,
                                 listeners: {
                                     change: 'onBand4AccrualHoursChange'
                                 }
                             }, {
-                                margin : '0 0 0 10',
-                                width : 75,
-                                xtype : 'customnumberfield',
-                                name : 'band4MaxAccrualHours',
-                                allowDecimals : false,
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band4MaxAccrualHours',
+                                allowDecimals: false,
                                 allowExponential: false,
-                                value : '0',
-                                minValue : 0, // prevents negative numbers
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
                                 allowNegative: false,
-                                maxValue : 9999,
-                                referene : 'band4MaxAccrualHours',
-                                hideTrigger : true,
-                                decimalPrecision : 0
+                                maxValue: 9999,
+                                referene: 'band4MaxAccrualHours',
+                                hideTrigger: true,
+                                decimalPrecision: 0
                             },
                                 {
-                                    margin : '0 0 0 10',
-                                    width : 75,
-                                    xtype : 'displayfield',
-                                    name : 'band4AccrualRate',
-                                    hideTrigger : true,
-                                    referene : 'band4AccrualRate',
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'displayfield',
+                                    name: 'band4AccrualRate',
+                                    hideTrigger: true,
+                                    referene: 'band4AccrualRate',
                                     allowNegative: false,
-                                    decimalPrecision : 6,
-                                    allowDecimals : false,
+                                    decimalPrecision: 6,
+                                    allowDecimals: false,
                                     allowExponential: false,
-                                    value : 0,
-                                    minValue : 0
+                                    value: 0,
+                                    minValue: 0
                                 }]
                         },
                         {
-                            columnWidth : 1.76,
-                            xtype : 'container',
-                            margin : '5 0 0 10',
-                            maxWidth : 530,
-                            layout : {
-                                type : 'vbox',
-                                align : 'stretch',
-                                pack : 'start'
+                            columnWidth: 1.76,
+                            xtype: 'container',
+                            margin: '5 0 0 10',
+                            maxWidth: 530,
+                            layout: {
+                                type: 'vbox',
+                                align: 'stretch',
+                                pack: 'start'
                             },
-                            items : [{
-                                xtype : 'fieldcontainer',
-                                border : false,
-                                style : 'padding-top : 10px;',
-                                layout : {
-                                    type : 'column',
-                                    pack : 'start'
+                            items: [{
+                                xtype: 'fieldcontainer',
+                                border: false,
+                                style: 'padding-top : 10px;',
+                                layout: {
+                                    type: 'column',
+                                    pack: 'start'
                                 },
-                                items : [{
-                                    xtype : 'displayfield',
-                                    fieldLabel : 'Last updated By',
-                                    labelWidth : 100,
-                                    name : 'updateUser',
-                                    margin : '0 0 0 47',
-                                    flex : 1,
-                                    reference : 'updateUser'
+                                items: [{
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Last updated By',
+                                    labelWidth: 100,
+                                    name: 'updateUser',
+                                    margin: '0 0 0 47',
+                                    flex: 1,
+                                    reference: 'updateUser'
                                 }, {
-                                    xtype : 'displayfield',
-                                    fieldLabel : '@',
-                                    labelWidth : 20,
-                                    name : 'updateDatetime',
-                                    margin : '0 0 0 20',
-                                    flex : 1,
-                                    reference : 'updateDatetime'
+                                    xtype: 'displayfield',
+                                    fieldLabel: '@',
+                                    labelWidth: 20,
+                                    name: 'updateDatetime',
+                                    margin: '0 0 0 20',
+                                    flex: 1,
+                                    reference: 'updateDatetime'
                                 }]
                             }]
                         }]
                 }]
             }]
         }, {
-            columnWidth : 0.5,
-            xtype : 'container',
-            items : [{
-                xtype : 'container',
-                layout : 'column',
-                items : [{
-                    columnWidth : 0.8,
-                    xtype : 'container',
-                    defaults : {
-                        labelWidth : 120
+            columnWidth: 0.5,
+            xtype: 'container',
+            items: [{
+                xtype: 'container',
+                layout: 'column',
+                items: [{
+                    columnWidth: 0.8,
+                    xtype: 'container',
+                    defaults: {
+                        labelWidth: 120
                     },
-                    items : [{
-                        xtype : 'customtextfield',
-                        fieldLabel : 'SSN',
-                        width : 210,
-                        labelWidth : 100,
-                        allowBlank : false,
-                        name : 'ssn',
-                        reference : 'txtSSN',
-                        maskRe : /[+0-9]/,
-                        maskType : 'ssn',
-                        margin : '0 0 0 70',
-                        listeners : {
-                            specialkey : 'onEnterKeyPressed'
+                    items: [{
+                        xtype: 'customtextfield',
+                        fieldLabel: 'SSN',
+                        width: 210,
+                        labelWidth: 100,
+                        allowBlank: false,
+                        name: 'ssn',
+                        reference: 'txtSSN',
+                        maskRe: /[+0-9]/,
+                        maskType: 'ssn',
+                        margin: '0 0 0 70',
+                        listeners: {
+                            specialkey: 'onEnterKeyPressed'
                         }
                     }]
                 }]
-            },{
+            }, {
                 xtype: 'form',
-                margin : '0 0 0 0',
+                margin: '0 0 0 0',
                 reference: 'vacationEmpSearchForm',
-                items : [{
-                    xtype : 'customnumberfield',
-                    hidden : true,
-                    name : 'eorEmployeeId',
-                    reference : 'eorEmployeeId',
-                },{
-                    xtype : 'customtextfield',
-                    fieldLabel : 'Last Name',
-                    labelSeparator : '',
-                    labelWidth : 100,
-                    margin : '0 0 0 70',
-                    flex : 2,
-                    reference : 'txtLastName',
-                    fieldCls : 'displayfield-crew',
-                    readOnly : true,
-                    style : 'padding-top : 10px;',
-                    maxLength : 45,
-                    width : 275
-                },{
-                    xtype : 'customtextfield',
-                    selectOnFocus : true,
-                    fieldLabel : 'First Name',
-                    labelSeparator : '',
-                    labelWidth : 100,
-                    margin : '0 0 0 69',
-                    flex : 2,
-                    reference : 'txtFirstName',
-                    readOnly : true,
-                    fieldCls : 'displayfield-crew',
-                    style : 'padding-top : 10px;',
-                    maxLength : 45,
-                    width : 275
-                },{
-                    xtype : 'customtextfield',
-                    selectOnFocus : true,
-                    labelSeparator : '',
-                    fieldLabel : 'Employee Type',
-                    readOnly : true,
-                    margin : '0 0 0 68',
-                    labelWidth : 100,
-                    flex : 2,
-                    reference : 'txtEmployeeType',
-                    fieldCls : 'displayfield-crew',
-                    style : 'padding-top : 10px;',
-                    maxLength : 45,
-                    width : 275
-                },{
-                    xtype : 'datefield',
-                    fieldLabel : 'Date of joining',
-                    labelWidth : 100,
-                    margin : '0 0 0 68',
-                    flex : 2,
-                    width : 210,
-                    reference : 'txtDateOfJoining',
-                    format : Helper.getDefaultDateFormat(),
-                    style : 'padding-top : 10px;',
-                    allowBlank : false,
-                    maxValue : new Date()
-                },{
-                    columnWidth : 0.5,
-                    xtype : 'container',
-                    items : [{
-                        xtype : 'button',
-                        text : 'Add to Employee',
-                        margin : '11 0 0 69',
+                items: [{
+                    xtype: 'customnumberfield',
+                    hidden: true,
+                    name: 'eorEmployeeId',
+                    reference: 'eorEmployeeId',
+                }, {
+                    xtype: 'customtextfield',
+                    fieldLabel: 'Last Name',
+                    labelSeparator: '',
+                    labelWidth: 100,
+                    margin: '0 0 0 70',
+                    flex: 2,
+                    reference: 'txtLastName',
+                    fieldCls: 'displayfield-crew',
+                    readOnly: true,
+                    style: 'padding-top : 10px;',
+                    maxLength: 45,
+                    width: 275
+                }, {
+                    xtype: 'customtextfield',
+                    selectOnFocus: true,
+                    fieldLabel: 'First Name',
+                    labelSeparator: '',
+                    labelWidth: 100,
+                    margin: '0 0 0 69',
+                    flex: 2,
+                    reference: 'txtFirstName',
+                    readOnly: true,
+                    fieldCls: 'displayfield-crew',
+                    style: 'padding-top : 10px;',
+                    maxLength: 45,
+                    width: 275
+                }, {
+                    xtype: 'customtextfield',
+                    selectOnFocus: true,
+                    labelSeparator: '',
+                    fieldLabel: 'Employee Type',
+                    readOnly: true,
+                    margin: '0 0 0 68',
+                    labelWidth: 100,
+                    flex: 2,
+                    reference: 'txtEmployeeType',
+                    fieldCls: 'displayfield-crew',
+                    style: 'padding-top : 10px;',
+                    maxLength: 45,
+                    width: 275
+                }, {
+                    xtype: 'datefield',
+                    fieldLabel: 'Hire Date',
+                    labelWidth: 100,
+                    margin: '0 0 0 68',
+                    flex: 2,
+                    width: 210,
+                    reference: 'txtHireDate',
+                    format: Helper.getDefaultDateFormat(),
+                    style: 'padding-top : 10px;',
+                    allowBlank: false,
+                    maxValue: new Date()
+                }, {
+                    columnWidth: 0.5,
+                    xtype: 'container',
+                    items: [{
+                        xtype: 'button',
+                        text: 'Add to Employee',
+                        margin: '11 0 0 69',
                         reference: 'btnAddToEmployee',
-                        handler : 'onAddToEmployeeBtnClick'
-                    },{
-                        xtype : 'button',
-                        text : 'Clear',
-                        margin : '11 0 0 11',
+                        handler: 'onAddToEmployeeBtnClick'
+                    }, {
+                        xtype: 'button',
+                        text: 'Clear',
+                        margin: '11 0 0 11',
                         reference: 'btnClear',
-                        handler : 'onEmployeeClearBtnClick'
+                        handler: 'onEmployeeClearBtnClick'
                     }]
                 }
                 ]
