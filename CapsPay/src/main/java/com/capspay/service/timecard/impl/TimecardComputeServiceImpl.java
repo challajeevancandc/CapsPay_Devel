@@ -3799,8 +3799,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		int limit=0;
 		if(consecutiveDay==5) {
 			for(CrewTimecardDayDto dto : tch.getTimecardDayList()) {
-				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0 
-						&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
+				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0) {
 					if(dto.getGridConsecutiveDay()==1) {
 						limit=consecutiveDay;
 					}else {
