@@ -102,7 +102,10 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}
+	}, {
+			name: 'hourlyPayRate',
+			type: 'string'
+		}
 
 	]
 

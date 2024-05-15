@@ -206,6 +206,16 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 				"dayOfWeek" : "7",
 				"dayOfWeekDescription" : "Saturday"
 			}]
+		},
+		hourlyPayRateComboList : {
+			fields : ['hourlyPayRateCode', 'hourlyPayRateDescription'],
+			data : [{
+				"hourlyPayRateCode" : "GEMW",
+				"hourlyPayRateDescription" : "Greater than or Equal to Min.Wage*1.5"
+			}, {
+				"hourlyPayRateCode" : "LMW",
+				"hourlyPayRateDescription" : "Less than Min Wage*1.5"
+			}]
 		}
 	/* declaration end */
 	}
