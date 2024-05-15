@@ -309,44 +309,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
 
-		String workState = crewTimecardDto.getWorkState();
-		Integer workLocationId = crewTimecardDto.getLocationId();
-
-		List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, crewTimecardDto.getStartOfWeek(), workState);
-
-		BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
-		BigDecimal minimumStateRate = BigDecimal.ZERO;
-		BigDecimal dailyPayRate = BigDecimal.ZERO;
-		Integer locationId = 0;
-		String payType = "";
-
-
-		dailyPayRate = (crewTimecardDto.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? crewTimecardDto.getPayRate() : crewTimecardDto.getNegotiationRate();
-		payType = (crewTimecardDto.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
-
-		if (minimumWages != null && !minimumWages.isEmpty()) {
-			for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
-
-				if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
-					minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
-				} else {
-					minimumStateRate = htgStateMinimumWage.getMinimumWage();
-					if (htgStateMinimumWage.getLocationId() > 0) {
-						locationId = htgStateMinimumWage.getLocationId();
-						break;
-					}
-				}
-			}
-			if (dailyPayRate.compareTo(minimumStateRate) < 0) {
-				// crewTimecardDto.setIsRateLessThanStateMinWage(1);
-				crewTimecardDto.setIsMinWageError(1);
-				if (locationId > 0) {
-					crewTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
-				} else {
-					crewTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
-				}
-			}
-		}
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto,logs);
 		if (htgResultDetails != null) {
 			
