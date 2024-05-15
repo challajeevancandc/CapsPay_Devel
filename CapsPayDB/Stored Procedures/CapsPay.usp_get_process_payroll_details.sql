@@ -35,7 +35,7 @@ BEGIN
 				    ELSE
 					    ig.status
 			    END                 AS batchStatus,
-               tcd.G_Guarantee_Hours AS guaranteeHours,
+               tch.Guarantee_Hours AS guaranteeHours,
                tch.Guarantee_Days AS guaranteeDays,
                tch.Tc_Automation_Tracking_Id AS headerItemId,
                hire_loc.Hire_Location_Id AS hireLocationId,
@@ -56,7 +56,7 @@ BEGIN
                tcg.Union_Local_Id AS unionLocalId,
                tcg.Union_Id AS unionId,
                un.Description AS unionDescription,
-               tcd.G_Guarantee_Hours AS guaranteeHours,
+               tcd.G_Guarantee_Hours AS dayGuaranteeHours,
                tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
                tcd.G_Is_Apply_Grace_Period_2 AS isApplyGracePeriod2,
                tcd.G_Is_Apply_Wrap_Period AS isApplyWrapPeriod,
