@@ -16,7 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.zip.ZipOutputStream;
+import java.util.Arrays;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -468,23 +470,28 @@ public class TimecardController extends ErrorHandlingController {
 		String responce = "";
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-
 			responce = timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
-			if (!"".equals(responce)) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("timecardHeaderId", timecardHeaderIds);
-				input.put("action", "Update");
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+
+			if ("".equals(responce)) {
+				List<Long> timCardIdList = Arrays.stream(timecardHeaderIds.split(","))
+						.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
+						.collect(Collectors.toList());
+				for (Long timeCard : timCardIdList) {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("timecardHeaderId", timeCard);
+					input.put("action", "Update");
+					CompletableFuture.runAsync(() -> {
+						try {
+							payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+						} catch (Exception e) {
+							logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+						}
+					});
+				}
 			}
 			return responce;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 	}
