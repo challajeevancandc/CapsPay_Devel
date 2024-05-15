@@ -535,7 +535,9 @@
 
 		begin
 		update capspay.pa_batch_gross_defaults
-		set is_deleted = 1
+		set is_deleted = 1,
+		 updated_by = #{updatedBy},
+		 updated_on = GETDATE()
 		where batch_Id = #{batchId}
 		end
 
@@ -543,7 +545,9 @@
 
 		begin
 		update capspay.pa_batch_gross_defaults
-		set is_deleted = 1
+		set is_deleted = 1,
+		 updated_by = #{updatedBy},
+		 updated_on = GETDATE()
 		where Work_Start_Date = #{workStartDate}
 		  and Work_End_Date = #{workEndDate}
 		  and batch_Id = #{batchId}

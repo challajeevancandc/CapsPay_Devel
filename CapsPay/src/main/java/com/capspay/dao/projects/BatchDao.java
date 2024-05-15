@@ -120,7 +120,7 @@ public interface BatchDao {
 
 	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
 	Integer isbatchHasDefaults(Long batchId);
-	void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll);
+	void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll, Integer updatedBy);
 
 	List<FileInput> getFileInputData(Long batchId);
 

@@ -549,12 +549,13 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll) {
+	public void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll, Integer updatedBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("workStartDate", workStartDate);
 		params.put("workEndDate", workEndDate);
 		params.put("batchId", batchId);
 		params.put("isDeleteAll", isDeleteAll);
+		params.put("updatedBy", updatedBy);
 		sessionTemplate.delete("batchSqlMap.deleteBatchDefaults", params);
 	}
 

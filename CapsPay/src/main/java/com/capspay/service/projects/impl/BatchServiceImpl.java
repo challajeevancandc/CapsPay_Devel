@@ -866,7 +866,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
-				batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getWorkStartDate(),batchGrossDefaultsDto.get(i).getWorkEndDate(), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()));//recordsToBeDeleted.get(i).get(0).toString(), recordsToBeDeleted.get(i).get(1).toString());
+				batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getWorkStartDate(),batchGrossDefaultsDto.get(i).getWorkEndDate(), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()),batchGrossDefaultsDto.get(0).getUpdatedBy());
 				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
 					break;
 				}
