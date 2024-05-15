@@ -51,4 +51,6 @@ public class BatchGrossDefaults {
     @Column(name = "Updated_On")
     private Date updatedOn;
 
+    @Column(name = "is_Home_State")
+    private Integer isHomeState;
 }
