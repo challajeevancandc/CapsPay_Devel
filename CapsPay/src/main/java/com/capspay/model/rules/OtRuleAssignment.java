@@ -1,14 +1,8 @@
 package com.capspay.model.rules;
 
+import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
-
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
 
 /**
  * @author apuppala
@@ -93,6 +87,9 @@ public class OtRuleAssignment implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+
+	@Column(name = "Hourly_Pay_Rate")
+	private String hourlyPayRate;
 
 
 	public Integer getOtRuleAssignmentId() {
@@ -287,4 +284,11 @@ public class OtRuleAssignment implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(String hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
 }

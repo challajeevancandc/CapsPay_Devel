@@ -161,6 +161,12 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			flex : 1,
 			align : 'center',
 			dataIndex : 'otRuleName'
+		},{
+			text : 'Hourly Pay Rate',
+			width : 100,
+			flex : 1,
+			align : 'center',
+			dataIndex : 'hourlyPayRate'
 		}],
 		bind : {
 			store : '{otRuleAssignmentList}'

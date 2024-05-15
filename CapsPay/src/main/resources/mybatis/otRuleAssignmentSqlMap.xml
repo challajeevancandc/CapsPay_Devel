@@ -36,7 +36,8 @@
 					t3.rule_name AS otRuleName,
 					t1.effective_date AS effectiveDate,
 					ssu.user_id AS userId,
-					t1.updated_on AS updateDatetime
+					t1.updated_on AS updateDatetime,
+					t1.Hourly_Pay_Rate AS hourlyPayRate
 			FROM 	capspay.hg_ot_rule_assignment t1
 					LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
 					LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0

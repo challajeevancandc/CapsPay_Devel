@@ -260,6 +260,19 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 			store : '{dayOfWeekComboList}'
 		},
 		name : 'dayOfWeek'
+	},{
+		xtype : 'combo',
+		selectOnFocus : true,
+		queryMode : 'local',
+		displayField : 'hourlyPayRateDescription',
+		valueField : 'hourlyPayRateCode',
+		fieldLabel : 'Hourly Pay Rate',
+		anchor : '100%',
+		maxWidth : 495,
+		bind : {
+			store : '{hourlyPayRateComboList}'
+		},
+		name : 'hourlyPayRate'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,

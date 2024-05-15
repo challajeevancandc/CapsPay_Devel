@@ -47,6 +47,8 @@ public class OTRuleAssignmentDto implements Serializable {
 	private String occupationCode;
 	private String otRuleName;
 
+	private String hourlyPayRate;
+
 	public Integer getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
 	}
@@ -319,4 +321,11 @@ public class OTRuleAssignmentDto implements Serializable {
 		this.unionLocalId = unionLocalId;
 	}
 
+	public String getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(String hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
 }
