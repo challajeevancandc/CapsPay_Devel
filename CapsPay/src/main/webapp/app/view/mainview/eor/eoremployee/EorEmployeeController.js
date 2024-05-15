@@ -5709,7 +5709,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PA_RESIDENT_EXEMPTION':
 				case 'DISABLE_PRORATION':
 				case 'PRIMARY_EIT':
-				case 'SPOUSE':
+				case 'SPOUSEWORKS':
 					fields = me.createRadioField(paramsList[i], i);
 					break;	
 				//Params for Detroit Income Tax
@@ -5808,14 +5808,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				itemId : 'combo' + i,
 				listeners : {
                     change: function (cmb, record, eOpts){
-						var radioCheck = Ext.ComponentQuery.query('#exemptExpiryRadio');//radio.fieldLabel == "Spouse"
+						var radioCheck = Ext.ComponentQuery.query('#exemptExpiryRadio');
 						if(radioCheck != undefined && radioCheck.length > 0){
 							radioCheck.forEach(radioCheckFunction);
 							function radioCheckFunction(radio, index){
-								if(cmb.getValue() != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+								if(cmb.getValue() != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
 									radio.setValue({paramValue : false});
 									radio.disable();
-								} else if(cmb.getValue() == "M" && selectedState == "IA" && radio.fieldLabel == "Spouse"){
+								} else if(cmb.getValue() == "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
 									var value = spouseField.data.paramValue == "true" ? true : false;
 									radio.enable();
 									radio.setValue({paramValue : value});
@@ -6239,7 +6239,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}]
 		});
 		if(selectedState == "IA"){
-			if(filingStatusField.data.paramValue != "M" && record.get('description') == "Spouse"){
+			if(filingStatusField.data.paramValue != "M" && record.get('description') == "Spouse Works"){
 				Ext.ComponentQuery.query('#exemptExpiryRadio')[1].disable();
 			}
 		}
