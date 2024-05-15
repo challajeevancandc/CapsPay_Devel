@@ -35,4 +35,5 @@ public class BatchGrossDefaultHeaderDto {
     private String updatedUserName;
     private String locationName;
     private Integer isHomeState;
+    private Integer identifier;
 }

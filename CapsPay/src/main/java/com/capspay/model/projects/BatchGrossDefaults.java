@@ -53,4 +53,7 @@ public class BatchGrossDefaults {
 
     @Column(name = "is_Home_State")
     private Integer isHomeState;
+
+    @Column(name = "identifier")
+    private Integer identifier;
 }

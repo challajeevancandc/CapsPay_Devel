@@ -97,6 +97,9 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
         name: 'locationName',
         type: 'string',
     },{
+        name: 'identifier',
+        type: 'int'
+    },{
         name : 'updateDatetime',
         type : 'date',
         convert : function(v, record) {

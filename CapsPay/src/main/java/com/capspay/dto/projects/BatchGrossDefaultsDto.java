@@ -34,4 +34,5 @@ public class BatchGrossDefaultsDto {
     private Integer isDeleteAll;
     private String locationName;
     private Integer isHomeState;
+    private Integer identifier;
 }

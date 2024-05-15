@@ -272,6 +272,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             emptyText: 'Select Location',
             menuDisabled: true,
             forceSelection : true,
+            allowBlank: false,
             queryMode: 'local',
             name: 'workLocationCombo',
             dataIndex: 'projectLocationId',
@@ -281,6 +282,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',
+                allowBlank: false,
                 selectOnFocus: true,
                 bind: {
                     store: '{projectLocationList}'
