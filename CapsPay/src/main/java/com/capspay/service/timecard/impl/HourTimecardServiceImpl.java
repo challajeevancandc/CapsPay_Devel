@@ -24,6 +24,7 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.setup.ContractUnionSchedule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -1365,10 +1366,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setContractName(contractUnionComboListByContractId.get(0).getDescription());
 				// hourTimecardGrossDto.setContractType(contractUnionComboListByContractId.get(0).getContractType());
 				hourTimecardGrossDto.setContractUnionId(contractUnionComboListByContractId.get(0).getContractUnionId());
+				//ContractUnionSchedule
+				ContractUnionSchedule contractUnionSchedule = getEntityById(ContractUnionSchedule.class, projectEmployee.getContractUnionScheduleId());
 				hourTimecardGrossDto.setContractUnionScheduleId(projectEmployee.getContractUnionScheduleId());
 				hourTimecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationList.get(0).getContractUnionScheduleOccupationId());
 				hourTimecardGrossDto.setDay(0);
 				hourTimecardGrossDto.setDeleted(0);
+				hourTimecardGrossDto.setIsExemptIndicator(contractUnionSchedule.getIsExemptInd());
 				// hourTimecardGrossDto.setExpMask(timecardHeader.getExpMask());
 				hourTimecardGrossDto.setExpMaskCorp("");
 				hourTimecardGrossDto.setExpenseLocation("");
