@@ -108,17 +108,30 @@ public class AutomateInvoicePacketsService {
 			
 			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
+			commonDao.saveScheduleJobLog("", "invp", "token genration starts");
+			
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				commonDao.saveScheduleJobLog("", "invp", "Token is null - "+interval);
 				throw new AuthenticationException();
 			}
+			if(authResponse != null) {
+				commonDao.saveScheduleJobLog("", "invp", "token generation completed" + authResponse.getAccessToken().substring(0, 10));
+			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);			
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);		
+			if(preInvoiceAuditDtos==null){
+				commonDao.saveScheduleJobLog("", "invp", "upload invoice size is null");
+			}
+			else{
+				commonDao.saveScheduleJobLog("", "invp", "upload invoice size is "+preInvoiceAuditDtos.size());
+			}	
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
+					commonDao.saveScheduleJobLog("", "invp", ":INVP Started");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", preInvoiceAuditDto.getInvoiceGroupId()+":INVP Started");
 					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
 						if(duplicateInvoices.contains(preInvoiceAuditDto.getInvoiceGroupId().intValue())) {
 							continue;
