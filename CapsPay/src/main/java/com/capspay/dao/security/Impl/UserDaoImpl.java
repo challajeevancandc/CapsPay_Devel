@@ -197,12 +197,10 @@ public class UserDaoImpl implements UserDao {
 		params.put("projectId", projectId);
 		return sessionTemplate.selectList("userSqlMap.getExternalUserDetails", params);
 	}
-	
+
 	@Override
-	public List<User> getSysSecurityUserDetails(String firstName, String lastName,String email,Integer projectId) {
+	public List<User> getSysSecurityUserDetails(String email, Integer projectId) {
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("firstName", firstName);
-		params.put("lastName", lastName);
 		params.put("email", email);
 		params.put("projectId", projectId);
 		return sessionTemplate.selectList("userSqlMap.getSysSecurityUserDetails", params);

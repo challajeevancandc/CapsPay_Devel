@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
+import com.capspay.dto.common.ProjectLocationResponse;
+import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -30,4 +32,6 @@ public interface ProjectLocationService {
 	ProjectLocationDto saveOrUpdateProjectLocationApi(ProjectLocationDto projectLocationListDto) throws Exception;
 
 	String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception;
+
+	List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) throws Exception;
 }

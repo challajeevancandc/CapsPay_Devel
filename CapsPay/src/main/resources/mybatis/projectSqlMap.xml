@@ -212,7 +212,8 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		cl.Client_Id AS clientId,
 		cl.User_Id_Prefix AS userIdPrefix,
 		proj.Proj_Name AS projectName
-		FROM CapsPay.Cl_Project proj join CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
 		where proj.Is_Deleted=0 and proj.Project_Id=#{projectId}
 	</select>
 	

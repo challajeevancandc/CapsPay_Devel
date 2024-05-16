@@ -58,7 +58,7 @@ public interface UserDao {
 
 	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 
-	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
+	List<User> getSysSecurityUserDetails(String email, Integer projectId);
 
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
 
