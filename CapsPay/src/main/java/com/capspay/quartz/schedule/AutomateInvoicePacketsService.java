@@ -81,7 +81,6 @@ public class AutomateInvoicePacketsService {
 		//logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
-		int uploadVolume= 0;
 		try {
 			int isCheckIntervalEnabled = 0;
 			Integer limit=50;
@@ -117,9 +116,7 @@ public class AutomateInvoicePacketsService {
 			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);			
-				if (preInvoiceAuditDtos != null) {
-				uploadVolume = preInvoiceAuditDtos.size();
-				}
+
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
 					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
@@ -178,8 +175,7 @@ public class AutomateInvoicePacketsService {
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
 		}
-		commonDao.saveScheduleJobLog(""+"invp", "invp", "invoice upload complete with volume :"+uploadVolume);
-		return "upload complete with volume :"+uploadVolume;
+		return null;
 	}
 
 
