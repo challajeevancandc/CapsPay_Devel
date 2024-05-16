@@ -299,11 +299,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         accrualModel.isDeleted = 0;
         accrualModel.updatedBy = Helper.getLoginUserId();
         if (accrualModel.hireDate == null || accrualModel.hireDate === '' || accrualModel.hireDate === undefined) {
-            Helper.showMessage('Error', 'Please enter date of joining', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+            Helper.showMessage('Error', 'Please enter Hire Date', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
         if (accrualModel.hireDate > new Date()) {
-            Helper.showMessage('Error', 'Date of joining can not be future date', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+            Helper.showMessage('Error', 'Hire Date can not be future date', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+            return;
+        }
+        if(!me.lookupReference('vacationEmpSearchForm').isValid()){
+            Helper.showMessage('Warning', 'Invalid Hire Date. It must be in the format of Y-m-d.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
         me.submitEmployeeDetails(accrualModel);
@@ -337,6 +341,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                 if (response.responseText) {
                     Ext.Msg.alert('Error', response.responseText);
                 }
+                throw new Error(response.responseText);
             }
         });
     },
