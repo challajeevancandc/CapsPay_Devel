@@ -247,16 +247,16 @@ public class ClientController extends ErrorHandlingController {
 		//client create/update org
 		String  jobType= "client", paramId = clientId.toString(),methodName= new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse authResp = commonController.fmsAuthentication(jobType);
-		FileDataVO fileDataVO = new FileDataVO();
-		fileDataVO = clientDao.getClientFMSOrgDetailsByClientId(clientId);
-		fileDataVO.setJobType(jobType);
-		fileDataVO.setIsClientRequest(true);
 		if(authResp==null){
 			throw new Exception("no auth response found for client "+clientId);
 		}
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO = clientDao.getClientFMSOrgDetailsByClientId(clientId);
 		if(fileDataVO==null){
 			throw new Exception("no data found for client "+clientId);
 		}
+		fileDataVO.setJobType(jobType);
+		fileDataVO.setIsClientRequest(true);
 		try {
 			createOrgServiceV2.createOrg(fileDataVO, authResp);
 		} catch (Exception e) {
