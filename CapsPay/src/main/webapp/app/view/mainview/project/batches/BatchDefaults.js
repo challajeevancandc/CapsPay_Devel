@@ -191,6 +191,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workStartDate',
             allowBlank : false,
             format: 'D m/d/y',
+            reference: 'gridWorkStartDate',
                 editor: {
                     xtype: 'datefield',
                     showToday : false,
@@ -230,6 +231,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workEndDate',
             allowBlank : false,
             format: 'D m/d/y',
+            reference: 'gridWorkEndDate',
             editor: {
                 xtype: 'datefield',
                 format: 'D m/d/y',
@@ -241,11 +243,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         var store = grid.getStore();
                         var record = grid.getSelection()[0];
                         if (record) {
-                            if(newValue != null ){
-                                record.set(field.name, Ext.Date.format(new Date(newValue), 'D m/d/Y'));
-                            }
-                            // var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                            // record.set(field.name, date);
+                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                            record.set(field.name, date);
                         }
                     },
                     select: function (field, newValue, oldValue) {

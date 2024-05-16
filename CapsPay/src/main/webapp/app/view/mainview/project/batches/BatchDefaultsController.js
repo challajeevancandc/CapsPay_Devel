@@ -120,6 +120,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onBatchDefaultsSave: function () {
         var me = this;
+        var errorPayTyes = "";
+
       //  me.showProgressWindow('Saving, please wait...', 'Saving...');
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "") {
 
@@ -135,10 +137,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             var batchWorkEndDate = Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d');
 
             for (var i = 0; i < modifiedRecords.length; i++) {
+                var payTypes = [];
                 if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "" && modifiedRecords[i].data.projectLocationId != undefined && modifiedRecords[i].data.projectLocationId != "") { // need to add projectlocatioid tooo
-
+                    var maxDate = new Date();
+                    var minDate = new Date();
+                    minDate.setDate(minDate.getDate() - 180);
+                    maxDate.setDate(maxDate.getDate() + 180);
+                    if (minDate > new Date(modifiedRecords[i].data.workStartDate) ||  new Date(modifiedRecords[i].data.workStartDate) > maxDate) {
+                        errorMessage = "Start Date should be within 6 months range";
+                        break;
+                    } else if (!(new Date(modifiedRecords[i].data.workStartDate) < new Date(modifiedRecords[i].data.workEndDate) || modifiedRecords[i].data.workStartDate == modifiedRecords[i].data.workEndDate)) {
+                        errorMessage = "End Date should be greater than  or equal to Start Date";
+                        break;
+                    } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
+                        errorPayTyes = "Difference between start date and end date can not be more than 18 months";
+                        break;
+                    }else{
                     for (var j = 1; j < 11; j++) {
                         var selectedData = {};
+
                         if (me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != undefined && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "" && modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
                             selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
                             selectedData.batchId = batchId;
@@ -163,21 +180,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             selectedData.updatedBy = Helper.getLoginUserId();
                             selectedData.updatedUserName = Helper.getLoginData().userId;
                             selectedData.updatedOn = new Date();
-                            selectedData.identifier = i+1;
+                            selectedData.identifier = i + 1;
 
                             list.push(selectedData);
                         }
                     }
-                }else{
-                    me.ErrorWindow('Error', 'Please enter Start Date and End Date', 'OK', function (btn) {
-                        if (btn == 'ok') {
-                            me.lookupReference('startDate').focus();
-                            return;
-                        }
-                    }, null, null, null, true);
                 }
-            }
-            if (list.length > 0) {
+                }else{
+                    errorMessage = "Please enter Start Date and End Date";
+                }
+            }if(errorMessage != ""){
+                me.ErrorWindow('Error', errorMessage, 'OK', function (btn) {
+                    if (btn == 'ok') {
+                        me.lookupReference('startDate').focus();
+                        return;
+                    }
+                }, null, null, null, true);
+            } else if (list.length > 0) {
                 Ext.Ajax.request({
                     url: 'batchController/saveOrUpdateBatchDefaultDetail',
                     timeout: 360000,
@@ -817,7 +836,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             buttons: [{
                 text: buttonText ? buttonText : 'OK',
                 handler: function () {
-                   if(hideCancel){
+                   if(hideCancel && field != null && field != undefined) {
                        field.setValue(oldValue);
                    }
                     errorWindow.close();
