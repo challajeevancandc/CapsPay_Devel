@@ -1602,11 +1602,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
-			//Er Match Max Check
-			BigDecimal matchMaxValue = BigDecimal.ZERO;
-			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  totalDeductionAmount.multiply(fringeDetails.getErMatchMaxPercent());
-			}
+
 			// Weekly Hours calculation
 			if(CommonUtil.nullCheck(fringeDetails.getMaxUnitsPerWeek()).compareTo(BigDecimal.ZERO) > 0){
 				totMaxHours = this.calculatedMaxHours(maxHours, fringeDetails.getFringeLineId(), fringeDetails.getMaxUnitsPerWeek());
@@ -1618,7 +1614,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}else {
 				quantity = BigDecimal.ZERO;
 			}
-			BigDecimal frAmount = (quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)).compareTo(totalDeductionAmount) == 1 ? (matchMaxValue.compareTo(BigDecimal.ZERO) > 0 ? matchMaxValue : quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)) : quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
+
+			//Er Match Max Check
+			BigDecimal matchMaxValue = BigDecimal.ZERO;
+			BigDecimal frAmount = BigDecimal.ZERO;
+			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
+				matchMaxValue =  totalDeductionAmount.compareTo(fringeDetails.getErMatchMaxPercent()) == 1 ? fringeDetails.getErMatchMaxPercent() : totalDeductionAmount;
+				frAmount = quantity.multiply(matchMaxValue);
+			}else {
+				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
+			}
 			fringeDetails.setFringeQuantity(quantity);
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));

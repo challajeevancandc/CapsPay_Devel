@@ -342,10 +342,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			},
 			{
 				xtype : 'customnumberfield',
-				fieldLabel : 'ER Match Max Percent',
+				fieldLabel : 'ER Match Max Percent (e.g. enter 3.719% as 0.03719)',
 				width : '30%',
-				maxWidth : 130,
+				maxWidth : 287,
 				margin : '0 0 0 10',
+				cls : 'fringeamount',
 				maxValue : 99999.999999,
 				decimalPrecision : 6,
 				name : 'erMatchMaxPercent',
