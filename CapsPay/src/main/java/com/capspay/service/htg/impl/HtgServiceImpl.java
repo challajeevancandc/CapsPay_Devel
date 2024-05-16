@@ -2392,7 +2392,9 @@ public class HtgServiceImpl implements HtgService
 					if(crewTimeCardHtgDetails.getOtPremiumMultiplierList()!=null && !crewTimeCardHtgDetails.getOtPremiumMultiplierList().isEmpty()) {
 						for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : crewTimeCardHtgDetails.getOtPremiumMultiplierList()) {
 							if (currentMultiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
-								currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+								if(tch.getGuaranteeHours().compareTo(currentTime)==-1 || tch.getGuaranteeHours().compareTo(currentTime)==0) {
+									currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+								}
 							}
 						}
 					}
