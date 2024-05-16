@@ -116,9 +116,10 @@ public class AutomateInvoicePacketsService {
 			/*List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);*/
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos=invoiceDao.getInvoicePacketUploadDetails(limit);			
-
+				commonDao.saveScheduleJobLog(""+"invp", "invp", "invoice loop starts here");
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
+					commonDao.saveScheduleJobLog(""+"invp", "invp", "invoice loop count : "+iterationCount);
 					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
 						if(duplicateInvoices.contains(preInvoiceAuditDto.getInvoiceGroupId().intValue())) {
 							continue;
@@ -132,6 +133,8 @@ public class AutomateInvoicePacketsService {
 					}
 
 				} catch (Exception e) {
+					commonDao.saveScheduleJobLog(""+"invp", "invp", "exception block one :");
+					commonDao.saveScheduleJobLog(""+"invp", "invp", "exception in invoice loop :"+e.getMessage());
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Exception Occured for "+preInvoiceAuditDto.getInvoiceGroupId()+", Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
@@ -146,8 +149,9 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-
+			commonDao.saveScheduleJobLog(""+"invp", "invp", "errorMessagesList :"+errorMessagesList.length());
 			if (errorMessagesList.length() > 0) {
+				commonDao.saveScheduleJobLog("invp error list", "invp", "Exception Occured , Exception Message :"+errorMessagesList.toString());
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
@@ -160,6 +164,7 @@ public class AutomateInvoicePacketsService {
 			}
 
 		} catch (Exception e) {
+			commonDao.saveScheduleJobLog(""+"invp", "invp", "exception block two :");
 			commonDao.saveScheduleJobLog(""+"invp", "invp", "Exception Occured , Exception Message :"+e.getMessage());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
