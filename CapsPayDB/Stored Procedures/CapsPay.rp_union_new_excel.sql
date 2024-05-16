@@ -2465,8 +2465,8 @@ AS
              concat('Client', @V_Delimiter, 'Project', @V_Delimiter, 'Invoice', @V_Delimiter, 'Batch', @V_Delimiter, 'Union_Name', @V_Delimiter, 'Union_Id', @V_Delimiter, 'employee_name', @V_Delimiter
              ,
              'ssn',
-             @V_Delimiter, 'Job Title', @V_Delimiter, 'Check Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
-             @V_Delimiter,
+             @V_Delimiter, 'Job Title', @V_Delimiter,'Work Location', @V_Delimiter, 'Check Date', @V_Delimiter,'Week Ending Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
+              @V_Delimiter,'Pensionable Wages',@V_Delimiter,
              'Dues', @V_Delimiter, '[401k]', @V_Delimiter, (SELECT TOP(1) STUFF((SELECT 
              concat(#tmp_fringe_types.fringe_type_desc, @V_Delimiter)
              FROM   #tmp_fringe_types
@@ -2483,11 +2483,11 @@ AS
                 concat(REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
                 REPLACE(
                 #tmp_Results.batch_id, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_id, ',', ' '), @V_Delimiter,
-                REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), @V_Delimiter,
-                #tmp_Results.check_date,
+                REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), 
+                 @V_Delimiter,REPLACE(#tmp_results.Location_Id, ',', ' '),@V_Delimiter,#tmp_Results.check_date,@V_Delimiter,#tmp_Results.Week_ending_date,
                 @V_Delimiter, REPLACE(#tmp_Results.work_dates, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.rate_group, ',', ' '), @V_Delimiter, #tmp_Results.pay_units, @V_Delimiter,
                 #tmp_Results.emp_days,
-                @V_Delimiter, #tmp_Results.pay_amount, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
+                @V_Delimiter, #tmp_Results.pay_amount,@V_Delimiter,#tmp_Results.pension_gross, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
                 STUFF((SELECT concat(isnull(t2.amount, 0), @V_Delimiter)
                        FROM   (SELECT     t3.fringe_type_desc,
                                           t3.invoice_num,
