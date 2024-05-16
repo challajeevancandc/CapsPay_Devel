@@ -117,8 +117,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer mp2Units;
 	private String isMealCon;
 	private Integer isExemptIndicator;
-
 	private Integer IsRateLessThanExemptWage;
+	private Integer isHomeState;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -981,6 +981,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsRateLessThanExemptWage(Integer isRateLessThanExemptWage) {
 		IsRateLessThanExemptWage = isRateLessThanExemptWage;
+	}
+
+	public Integer getIsHomeState() {
+		return isHomeState;
+	}
+
+	public void setIsHomeState(Integer isHomeState) {
+		this.isHomeState = isHomeState;
 	}
 }
 

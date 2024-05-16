@@ -265,7 +265,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setSsn(hourTimecardDto.getSsn());
 				hourTimecardGrossDto.setLastName(hourTimecardDto.getLastName());
 				hourTimecardGrossDto.setFirstName(hourTimecardDto.getFirstName());
-				
+				if(hourTimecardGrossDto.getIsHomeState() == null)
+					hourTimecardGrossDto.setIsHomeState(0);
 				if (hourTimecardGrossDto.getDeleted() != 1) {
 					BeanUtils.copyProperties(hourTimecardGrossDto, hourTimecardDto);
 				}
@@ -558,7 +559,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
 
 				if (timecardHeader != null) {
-
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
 					BigDecimal totalGross = BigDecimal.ZERO;
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
@@ -928,6 +928,31 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
+                            if(hourTimecardGross.getIsHomeState() == 1) {
+								HomeStateDto homeStateDto = new HomeStateDto();
+								homeStateDto.setProjectId(hourTimecardDto.getProjectId());
+								homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+								homeStateDto = validateHomeState(homeStateDto);
+								if (homeStateDto.getIsError() == 1) {
+									String message = "";
+									message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
+									hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+									message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+									TimecardMessage timecardMessage = new TimecardMessage();
+									timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+									timecardMessage.setComputeMessage(message);
+									timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+									timecardMessage.setSeverity("E");
+									timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+									timecardMessage.setIsDeleted(0);
+									timecardMessage.setCreatedOn(DateUtil.getFullDate());
+									timecardMessage.setProcessType("HTG");
+
+									timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+									timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
+								}
+
+                            }
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1) {
@@ -944,7 +969,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							saveOrUpdateTimecardGross(timecardGross);
 						}
 					}
-					totalGross = totalGross.setScale(4, RoundingMode.HALF_UP);
 				}
 
 				if (timecardTypeId != 5) {
@@ -1182,7 +1206,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		HomeStateDto homeStateDto = new HomeStateDto();
 		homeStateDto = hourTimecardDao.getHomeStateLocationId(homeState.getProjectId(), homeState.getEorEmployeeId());
-		
+
+		if (homeStateDto.getEmployeeLocation() != null) {
+			homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
+		}
 		if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
 			homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
 			homeState.setLocationId(homeStateDto.getLocationId());
@@ -1423,7 +1450,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setPensionGross(BigDecimal.ZERO);
 				hourTimecardGrossDto.setPensionUnits(BigDecimal.ZERO);
 				hourTimecardGrossDto.setProductionJobNumber(0);
-				hourTimecardGrossDto.setProjectLocationId(timecardHeader.getProjectLocationId());
+				hourTimecardGrossDto.setProjectLocationId(batchGrossDefaultHeaderDto.getProjectLocationId());
 				hourTimecardGrossDto.setRevMask("");
 				hourTimecardGrossDto.setRevMaskCorp("");
 				hourTimecardGrossDto.setSickTimeHours(BigDecimal.TEN);
@@ -1447,6 +1474,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setWorkState("");
 				hourTimecardGrossDto.setWorkStatus("");
 				hourTimecardGrossDto.setUpdateCount(0);
+                hourTimecardGrossDto.setIsHomeState(batchGrossDefaultHeaderDto.getIsHomeState());
 				hourTimecardGrossList.add(hourTimecardGrossDto);
 			}
 		}

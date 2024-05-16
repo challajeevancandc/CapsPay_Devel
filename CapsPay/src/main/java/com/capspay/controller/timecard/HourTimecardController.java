@@ -137,7 +137,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				homeState.setProcessType(HTG);
 				
 				homeStateDto = hourTimecardService.validateHomeState(homeState);
-				
+
 				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
 					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
 					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
@@ -146,7 +146,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setCalcError(1);
 				}
 			}
-			
+
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,htgLog);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
@@ -356,11 +356,13 @@ public class HourTimecardController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void updateTimeCardPaidGrosses(@RequestBody TimecardHeaderDto timecardHeaderDto) throws Exception {
+	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardHeaderDto timecardHeaderDto) throws Exception {
         if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
             HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
             hourTimecardDto.setIsPaidGrossFlow(1);
-            saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
+			return hourTimecardDto;
         }
+		return null;
 	}
 }
