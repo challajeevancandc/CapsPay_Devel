@@ -1812,16 +1812,17 @@ public class ExternalController extends ErrorHandlingController {
         ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
         List<ProjectCoordinatorResponse> responseList = new ArrayList<ProjectCoordinatorResponse>();
         PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
         String step = "CreateProject";
-        StringBuilder exceptionMsg = new StringBuilder();
+        Integer isNewProject = 0;
         try {
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 step = "DeleteProject";
             } else if (CommonUtil.nullCheck(projectDto.getProjectId()) > 0) {
                 step = "UpdateProject";
             }
-            String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "",
-                    contactName = "", contactEmail = "", source = projectDto.getSource(), updateUser = projectDto.getUpdateUser() + "";
+            String source = projectDto.getSource(),
+                    updateUser = projectDto.getUpdateUser() + "";
 
             Gson gson = new Gson();
 
@@ -1851,6 +1852,7 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 String isDeletd = ApplicationConstants.EMPTY_STRING;
                 isDeletd = projectService.deleteProject(projectDto.getProjectId(), projectDto.getUpdateUser());
+                responseListVo.setProjectId(projectDto.getProjectId());
                 if ("Deleted".equals(isDeletd)) {
                     userService.deleteProjectUser(projectDto.getProjectId(), projectDto.getUpdateUser());
                     responseListVo.setIsSuccess(1);
@@ -1860,6 +1862,22 @@ public class ExternalController extends ErrorHandlingController {
                     throw new Exception(isDeletd);
                 }
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+
+                Integer projectId = projectDto.getProjectId();
+                if (projectId != null && projectId > 0) {
+                    Map<String, Object> input = new HashMap<String, Object>();
+                    input.put("project_id", projectId);
+                    input.put("action", "Delete");
+                    input.put("userId", projectDto.getUpdateUser());
+                    input.put("externalReferenceId", projectDto.getTenantId());
+                    CompletableFuture.runAsync(() -> {
+                        try {
+                            payrollInputDao.payrollModificationsNotifier(input);
+                        } catch (Exception e) {
+                            logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                        }
+                    });
+                }
                 return responseListVo;
             }
             projectDto.setIsFMSRequest(1);
@@ -1874,7 +1892,7 @@ public class ExternalController extends ErrorHandlingController {
             projectDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 
             // Setting Project Defaults Values
-            projectDto = this.setProjectDefaultValues(projectDto);
+            projectDto = projectService.setProjectDefaultValues(projectDto);
 
             // project Validation
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 0) {
@@ -1893,7 +1911,6 @@ public class ExternalController extends ErrorHandlingController {
                     throw new Exception(validationMessage);
                 }
             }
-            Integer isNewProject = 0;
             if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0) {
                 isNewProject = 1;
             }
@@ -1905,22 +1922,24 @@ public class ExternalController extends ErrorHandlingController {
                         ProjectLocationResponse response = new ProjectLocationResponse();
                         String msg = "";
                         if (CommonUtil.nullCheck(location.getDeleted()) != 1) {
-                            if (CommonUtil.nullCheck(location.getLocationId()) == 0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
-                                if (CommonUtil.nullCheck(location.getLocationId()) == 0) {
-                                    msg = CommonUtil.invalidParams.getMessage();
-                                }
-                                if ("".equals(CommonUtil.nullCheck(location.getZip()))) {
-                                    msg = CommonUtil.invalidParams.getMessage();
-                                }
+                            ProjectLocationDto projectLocation = new ProjectLocationDto();
+                            BeanUtils.copyProperties(location, projectLocation);
+                            projectLocation.setSource(source);
+                            projectLocation.setUpdateUser(Integer.parseInt(updateUser));
+                            msg = projectLocationService.projectLocationValidations(projectLocation, projectDto.getIsExternalUser());
+                            if (!EMPTY_STRING.equals(msg)) {
+                                BeanUtils.copyProperties(location, response);
                                 response.setIsSuccess(0);
-                                response.setZip(location.getZip());
-                                response.setLocationId(location.getLocationId());
                                 response.setMessage(msg);
                                 locationResponseList.add(response);
-                                responseListVo.setProjectLocationResponseList(locationResponseList);
-                                throw new Exception("An error occurred. Please see details.");
+                            } else {
+                                continue;
                             }
                         }
+                    }
+                    if (!locationResponseList.isEmpty()) {
+                        responseListVo.setProjectLocationResponseList(locationResponseList);
+                        throw new Exception("An error occurred. Please see details.");
                     }
                 }
             }
@@ -1994,90 +2013,38 @@ public class ExternalController extends ErrorHandlingController {
                             projectUser2.add(user);
                         }
                     }
-                    contactEmail = projectUser.get(0).getEmail();
-                    contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-                    contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
                 }
             }
             // Saving project
-            projectDto = projectService.saveOrUpdateProject(projectDto);
-            Integer projectId = projectDto.getProjectId();
-            if (projectId != null && projectId > 0) {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("project_id", projectId);
-                input.put("action", isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-                input.put("userId", projectDto.getUpdateUser());
-                input.put("externalReferenceId", projectDto.getTenantId());
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        payrollInputDao.payrollModificationsNotifier(input);
-                    } catch (Exception e) {
-                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                    }
-                });
-            }
+            String response = projectService.saveOrUpdateProject(projectDto, projectUser2, projectLocationList);
+            responseListVo = mapper.readValue(response, ProjectResponse.class);
 
-            if (projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
-                throw new Exception(projectDto.getMessage());
-            } else {
-                String msg = projectDto.getUpdateCount() > 0 ? "Project Updated Successfully" : "Project Created Successfully";
-                responseListVo.setIsSuccess(1);
-                responseListVo.setMessage(msg);
-                responseListVo.setProjectId(projectDto.getProjectId());
-            }
-            // Saving Project User
-            if (projectUser2 != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-                if (!projectUser2.isEmpty()) {
-                    for (SecurityUserDto user : projectUser2) {
-                        user.setProjectId(projectDto.getProjectId());
-                        user.setClientId(projectDto.getClientId());
-                        user.setUpdateUser(projectDto.getUpdateUser());
-                    }
-                    List<ProjectCoordinatorResponse> responseListVo1 = projectService.saveOrUpdateProjectUser(projectUser2);
-                    for (ProjectCoordinatorResponse response : responseListVo1) {
-                        if (response.getIsSuccess() == 0) {
-                            exceptionMsg.append("for email :" + response.getEmail() + " - " + response.getMessage() + "\n\n\n");
-                        }
-                    }
-                    if (exceptionMsg.length() > 0) {
-                        payrollInput.setException(exceptionMsg.toString());
-                    }
-                    responseListVo.setProjectCoordinatorResponseList(responseListVo1);
-                    if (!ApplicationConstants.EMPTY_STRING.equals(responseListVo1.get(0).getMessage())) {
-                        // Updating Contact Info for UI
-                        projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
-                    }
-                }
-            }
-            // Saving Project location
-            if (projectLocationList != null && projectLocationList.size() > 0) {
-                ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
-                projectLocationDtoList.setProjectId(projectDto.getProjectId());
-                projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
-                projectLocationDtoList.setSource(source);
-                projectLocationDtoList.setIsExternalUser(projectDto.getIsExternalUser());
-                projectLocationDtoList.setLocationList(projectLocationList);
-
-                List<ProjectLocationResponse> responseListVo1 = this.saveOrUpdateProjectLocation(projectLocationDtoList);
-                responseListVo.setProjectLocationResponseList(responseListVo1);
-            }
             payrollInput.setIsProcessed(1);
-            try {
-                if (projectDto.getDeleted() != 1) {
-                    projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
-                }
-            } catch (Exception e) {
-                logger.error("Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage());
-            }
-
         } catch (Exception e) {
-            responseListVo.setIsSuccess(0);
-            responseListVo.setMessage(e.getMessage());
-            payrollInput.setIsErrored(1);
-            payrollInput.setException(new Gson().toJson(responseListVo));
+            try {
+                responseListVo = mapper.readValue(e.getMessage(), ProjectResponse.class);
+            } catch (Exception ex) {
+                responseListVo.setIsSuccess(0);
+                responseListVo.setMessage(e.getMessage());
+            } finally {
+                payrollInput.setIsErrored(1);
+                payrollInput.setException(new Gson().toJson(responseListVo));
+            }
         }
         payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+
+        if (responseListVo.getIsSuccess() == 1) {
+            final Integer newProject = isNewProject;
+            final ProjectDto stdioProjectDto = projectDto;
+            CompletableFuture.runAsync(() -> {
+                try {
+                    projectService.onboardProjectToStudioPlus(stdioProjectDto, newProject);
+                } catch (Exception e) {
+                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                }
+            });
+        }
         return responseListVo;
     }
 
@@ -3111,6 +3078,10 @@ public class ExternalController extends ErrorHandlingController {
                     pld.setProjectLocationId(CommonUtil.nullCheck(pld.getProjectLocationId()));
                     pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
                     if (pld.getDeleted() != 1) {
+                        Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
+                        if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
+                            throw new Exception("Invalid Location");
+                        }
                         String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
                         projectCoordinatorValidations = projectLocationService.projectLocationValidations(pld, CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
                         if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
@@ -3226,139 +3197,6 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
         return responseListVo;
-    }
-
-    private ProjectDto setProjectDefaultValues(ProjectDto projectDto) throws Exception {
-        try {
-            Integer securableId = ApplicationConstants.ClProject_AllowDuplicateJobNumbers;
-            ClientHeaderComboDto defaultValues = new ClientHeaderComboDto();
-            Boolean isCommercialsClient;
-            Project existingProjectDto = new Project();
-            List<ClientHeaderComboDto> clientDetails = null;
-            if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
-                projectDto.setIsExternalUser(1);
-            }
-            if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0) {
-                clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
-                if (CollectionUtils.isEmpty(clientDetails)) {
-                    throw new Exception("Invalid Client User");
-                } else {
-                    defaultValues = clientDetails.get(0);
-                    isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;
-                    if (!isCommercialsClient) {
-                        projectDto.setIsWaiveMP(defaultValues.getWaiveMp());
-                    } else {
-                        projectDto.setIsAllowWalkingMeals(1);
-                        projectDto.setIsWaiveMP(0);
-                    }
-                    if (projectDto.getJobNumber() == null) {
-                        projectDto.setJobNumber("");
-                    }
-                    projectDto.setClientName(defaultValues.getClientName());
-                    projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
-                    if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-                        projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
-                        projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
-                        projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
-
-                    } else {
-                        Integer costcode = CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) == 0 ? 1 : defaultValues.getUseCostcodeMapping();
-                        projectDto.setIsUseCostCodeMapping(costcode);
-                        Integer noBillingCutOff = CommonUtil.nullCheck(defaultValues.getIsNoBillingCutoffs()) == 0 ? 1 : defaultValues.getIsNoBillingCutoffs();
-                        projectDto.setIsNoBillingCutOffs(noBillingCutOff);
-                    }
-                    if (projectDto.getTrackingKeySetId() == null) {
-                        projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
-                    }
-                    if (projectDto.getProjectSpecialRuleId() == null) {
-                        projectDto.setProjectSpecialRuleId(defaultValues.getProjectSpecialRuleId());
-                    }
-                    if (projectDto.getDepartmentId() == null) {
-                        projectDto.setDepartmentId(defaultValues.getDepartmentId());
-                    }
-                    if (projectDto.getProjectCategoryId() == null) {
-                        projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
-                    }
-
-                    if (projectDto.getReportGroupId() == null) {
-                        projectDto.setReportGroupId(defaultValues.getReportGroupId());
-                    }
-                    if (projectDto.getDiskFormatId() == null) {
-                        projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
-                    }
-                    if (projectDto.getStartOfProducersWeek() == null) {
-                        projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
-                    }
-
-                    if (projectDto.getGarnishmentWorkWeek() == null) {
-                        projectDto.setGarnishmentWorkWeek(0);
-                    }
-                    if (projectDto.getIsExcludeFromWCompValidation() == null) {
-                        projectDto.setIsExcludeFromWCompValidation(0);
-                    }
-                    if (projectDto.getIsAllowSpecialCharacterTKValues() == null) {
-                        projectDto.setIsAllowSpecialCharacterTKValues(0);
-                    }
-                    if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
-                        projectDto.setIsOnboardedToStudioPlus(1);
-                    } else {
-                        projectDto.setIsOnboardedToStudioPlus(0);
-                    }
-                    if (projectDto.getIsWaiveMP() == 1) {
-                        projectDto.setIsOptionToWaiveMP(1);
-                    }
-                    if (projectDao.getAllowDuplicateJobPermission(projectDto.getUpdateUser(), securableId) == 1) {
-                        projectDto.setDuplicateJobNumber(true);
-                    } else {
-                        projectDto.setDuplicateJobNumber(false);
-                    }
-                    if (CommonUtil.nullCheck(projectDto.getEorId()) != 1 && CommonUtil.nullCheck(projectDto.getEorId()) != 3) {
-                        projectDto.setEorId(1);
-                    }
-                    if(CommonUtil.nullCheck(defaultValues.getIgnorePremiumOt())==1){
-                        projectDto.setIsIgnorePremiumOT(1);
-                    }
-                    projectDto.setIsAllowClientUse(CommonUtil.nullCheck(projectDto.getIsAllowClientUse()));
-                    projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));
-                    projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
-                    projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultWCOnResident()));
-
-                }
-            } else {
-                existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
-                //set default values for existing projet
-                projectDto.setIsAllowWalkingMeals(existingProjectDto.getIsAllowWalkingMeals());
-                projectDto.setIsWaiveMP(existingProjectDto.getIsWaiveMP());
-                projectDto.setJobNumber(projectDto.getJobNumber());
-                projectDto.setIsSickTimeAccrual(existingProjectDto.getIsSickTimeAccrual());
-                projectDto.setIsIgnorePremiumOT(existingProjectDto.getIsIgnorePremiumOT());
-                projectDto.setIsNoBillingCutOffs(existingProjectDto.getIsNoBillingCutOffs());
-                projectDto.setIsUseCostCodeMapping(existingProjectDto.getIsUseCostCodeMapping());
-                projectDto.setTrackingKeySetId(existingProjectDto.getTrackingKeySetId());
-                projectDto.setProjectSpecialRuleId(existingProjectDto.getProjectSpecialRuleId());
-                projectDto.setDepartmentId(existingProjectDto.getDepartmentId());
-                projectDto.setProjectCategoryId(existingProjectDto.getProjectCategoryId());
-                projectDto.setReportGroupId(existingProjectDto.getReportGroupId());
-                projectDto.setDiskFormatId(existingProjectDto.getDiskFormatId());
-                projectDto.setStartOfProducersWeek(existingProjectDto.getStartOfProducersWeek());
-                projectDto.setGarnishmentWorkWeek(existingProjectDto.getGarnishmentWorkWeek());
-                projectDto.setIsExcludeFromWCompValidation(existingProjectDto.getIsExcludeFromWCompValidation());
-                projectDto.setIsAllowSpecialCharacterTKValues(existingProjectDto.getIsAllowSpecialCharacterTKValues());
-                projectDto.setIsOptionToWaiveMP(existingProjectDto.getIsOptionToWaiveMP());
-                projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(existingProjectDto.getIsDefaultOnProd()));
-                projectDto.setClientId(existingProjectDto.getClientId());
-                projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
-                projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
-            }
-            if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
-                    (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")) || "null".equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")))) {
-                projectDto.setDeleted(0);
-                projectDto.setIsActive(1);
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-        return projectDto;
     }
 
     @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST, headers = "Accept=application/json")

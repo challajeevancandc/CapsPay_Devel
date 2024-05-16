@@ -2,6 +2,9 @@ package com.capspay.service.projects.impl;
 
 import java.util.*;
 
+import com.capspay.dto.common.ProjectLocationResponse;
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.projects.ProjectLocationDataDto;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -388,11 +391,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			message = message + CommonUtil.invalidParams.getMessage();
 			return message;
 		}
-		Integer isLocationAvailable = projectLocationDao.isLocationAvailable(projectLocation.getProjectId(), projectLocation.getLocationId(), isExternalUser);
-		if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
-			message = message + "Invalid Location";
-			return message;
-		}
+
 		if (CommonUtil.nullCheck(projectLocation.getState()).length() > 2) {
 			message = message + (message.length() > 0 ? " | " : "") + "State can not exceed 2 characters";
 		}
@@ -409,5 +408,104 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 5 characters";
 		}
 		return message;
+	}
+
+	@Override
+	public List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) {
+		List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
+		if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && projectLocationDtoList.getLocationList().size() < 5) {
+			for (LocationDto projLocationDto : projectLocationDtoList.getLocationList()) {
+				ProjectLocationResponse responseVo = new ProjectLocationResponse();
+				Integer projectLocationId = 0;
+				Integer updateCount = 0;
+				Boolean update = false;
+				try {
+					ProjectLocationDto pld = new ProjectLocationDto();
+					pld.setIsFMSRequest(1);
+
+					BeanUtils.copyProperties(projLocationDto, pld);
+
+					pld.setUpdateUser(projectLocationDtoList.getUpdateUser());
+					pld.setProjectId(projectLocationDtoList.getProjectId());
+					pld.setProjectLocationId(CommonUtil.nullCheck(pld.getProjectLocationId()));
+					pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
+					if (pld.getDeleted() != 1) {
+						Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
+						if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
+							throw new Exception("Invalid Location");
+						}
+					}
+					if (CommonUtil.nullCheck(pld.getProjectLocationId()) == 0) {
+						Map<String, String> result = projectLocationDao.getProjectLocationId(pld.getProjectId(), pld.getZip(), pld.getLocationId());
+						if (result != null) {
+							projectLocationId = Integer.parseInt(String.valueOf(result.get("projectLocationId")));
+							updateCount = Integer.parseInt(String.valueOf(result.get("updateCount")));
+							pld.setProjectLocationId(projectLocationId);
+							pld.setUpdateCount(updateCount);
+							update = true;
+						}
+					}
+					Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
+
+					if (CommonUtil.nullCheck(projectLocationId) > 0 && pld.getDeleted() != 1) {
+						throw new Exception("Location already exists");
+					} else if (pld.getDeleted() == 1) {
+						if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
+							Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
+							if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
+								responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
+								throw new Exception("Location is used in batch");
+							} else {
+								projectLocationDao.deleteProjectLocationDetails(pld.getProjectLocationId(), pld.getDeleted(), pld.getUpdateUser());
+								responseVo.setIsSuccess(1);
+								responseVo.setMessage("Project Location Deleted Succesfully");
+								responseVo.setLocationId(pld.getLocationId());
+								responseVo.setZip(pld.getZip());
+								responseListVo.add(responseVo);
+								continue;
+							}
+						} else {
+							throw new Exception("Location not avaliable");
+						}
+					} else if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 && pld.getDeleted() == 0) {
+						Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
+						ProjectLocation existingProjectLocation = commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
+						if (CommonUtil.nullCheck(isProjectLocationInUse) == 1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
+								|| (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
+								|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
+								|| (!CommonUtil.nullCheck((existingProjectLocation.getLocationId() + "")).equalsIgnoreCase(CommonUtil.nullCheck(pld.getLocationId() + ""))))) {
+							responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
+							throw new Exception("Location is used in batch");
+						}
+					}
+					pld = this.saveOrUpdateProjectLocation(pld);
+
+					if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
+						throw new Exception(pld.getMessage());
+					} else {
+						Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
+						responseVo.setMessage(projectLocationId2 > 0 ? "Project Location Updated Successfully." : "Project Location Added Successfully.");
+						responseVo.setIsSuccess(1);
+						responseVo.setLocationId(pld.getLocationId());
+						responseVo.setProjectLocationId(pld.getProjectLocationId());
+						responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
+						responseVo.setAddress1(pld.getAddress1());
+						responseVo.setCity(pld.getCity());
+						responseVo.setCountry(pld.getCountry());
+						responseVo.setLocationName(pld.getLocationName());
+						responseVo.setLocationCode(pld.getLocationCode());
+						responseVo.setState(pld.getState());
+						responseVo.setZip(pld.getZip());
+						responseListVo.add(responseVo);
+					}
+				} catch (Exception e) {
+					BeanUtils.copyProperties(projLocationDto, responseVo);
+					responseVo.setIsSuccess(0);
+					responseVo.setMessage(e.getMessage());
+					responseListVo.add(responseVo);
+				}
+			}
+		}
+		return responseListVo;
 	}
 }

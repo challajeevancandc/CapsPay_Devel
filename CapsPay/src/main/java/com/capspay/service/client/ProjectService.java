@@ -6,6 +6,9 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -37,6 +40,11 @@ public interface ProjectService {
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
 	String deleteProject(Integer projectId, Integer updateUser) throws Exception;
 
+
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
 
+
+	String saveOrUpdateProject(ProjectDto projectDto,List<SecurityUserDto> projectUser,List<LocationDto> projectLocationList) throws Exception;
+
+	ProjectDto setProjectDefaultValues(ProjectDto projectDto) throws Exception;
 }

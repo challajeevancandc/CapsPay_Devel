@@ -190,12 +190,17 @@ public class UserDaoImpl implements UserDao {
 		sessionTemplate.update("userSqlMap.deleteSysUserCryptoDetils", userId);
 	}
 
+	@Override
+	public List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectList("userSqlMap.getExternalUserDetails", params);
+	}
 
 	@Override
-	public List<User> getSysSecurityUserDetails(String firstName, String lastName,String email,Integer projectId) {
+	public List<User> getSysSecurityUserDetails(String email, Integer projectId) {
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("firstName", firstName);
-		params.put("lastName", lastName);
 		params.put("email", email);
 		params.put("projectId", projectId);
 		return sessionTemplate.selectList("userSqlMap.getSysSecurityUserDetails", params);
@@ -213,13 +218,6 @@ public class UserDaoImpl implements UserDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		return sessionTemplate.selectOne("userSqlMap.isExternalUser", params);
-	}
-	
-	public List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("updateUser", updateUser);
-		params.put("projectId", projectId);
-		return sessionTemplate.selectList("userSqlMap.getExternalUserDetails", params);
 	}
 
 }
