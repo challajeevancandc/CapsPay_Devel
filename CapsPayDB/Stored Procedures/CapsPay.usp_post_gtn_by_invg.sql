@@ -829,7 +829,7 @@ FROM
    ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
    AND empm.Is_Deleted=0
 WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id
-AND 
+AND ps.Is_Deleted=0 and 
         NOT EXISTS
     (
         SELECT
