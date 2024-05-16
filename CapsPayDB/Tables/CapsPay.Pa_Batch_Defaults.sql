@@ -28,8 +28,7 @@ CREATE TABLE [CapsPay].[Pa_Batch_Defaults]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Project_Location_Id] [int] NULL,
-[Is_Home_State] [BIT] NULL
+[Project_Location_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Defaults] ADD CONSTRAINT [PK_Pa_Batch_Defaults] PRIMARY KEY CLUSTERED  ([Batch_Defaults_Id]) ON [PRIMARY]

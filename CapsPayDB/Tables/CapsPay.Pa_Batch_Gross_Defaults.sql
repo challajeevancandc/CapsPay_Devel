@@ -12,7 +12,9 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Defaults]
   [Updated_By] INT NOT NULL,
   [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
   [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-  [Updated_On] [DATETIME] NULL
+  [Updated_On] [DATETIME] NULL,
+  [Is_Home_State] [BIT] NULL,
+  [identifier] [int] NULL
    CONSTRAINT [PK_Pa_Batch_Gross_Defaults] PRIMARY KEY CLUSTERED 
 (
 	[Batch_Gross_Defaults_Id] ASC
