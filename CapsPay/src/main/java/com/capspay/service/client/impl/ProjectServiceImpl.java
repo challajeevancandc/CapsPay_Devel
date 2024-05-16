@@ -256,6 +256,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			||!projectDto.getProjectName().equalsIgnoreCase(project.getProjectName())) {
 				projectDto.setIsUpdateFMSOrg(true);
 			}
+			if(project != null && project.getProjectOrgId()!=null){
+				projectDto.setProjectOrgId(project.getProjectOrgId());
+			}
 			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setStartOfProducersWeek(null);
 			}
