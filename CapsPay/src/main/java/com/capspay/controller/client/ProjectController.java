@@ -218,17 +218,17 @@ public class ProjectController extends ErrorHandlingController {
 	void createOrUpdateProjectFMSOrg(@RequestParam Integer projectId) throws Exception {
 		String jobType="project",paramId=projectId+"",methodName= new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse authResp=commonController.fmsAuthentication(jobType);
-		FileDataVO fileDataVO = null;
-		fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
-		fileDataVO.setJobType(jobType);
-		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
-			fileDataVO.setIsProjectRequest(true);
-		}
 		if(authResp==null){
 			throw new Exception("no auth response found for project "+projectId);
 		}
+		FileDataVO fileDataVO = null;
+		fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
 		if(fileDataVO==null) {
 			throw new Exception("error in getting project details for project "+paramId);
+		}
+		fileDataVO.setJobType(jobType);
+		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
+			fileDataVO.setIsProjectRequest(true);
 		}
 		//project create/update org
 		try{
