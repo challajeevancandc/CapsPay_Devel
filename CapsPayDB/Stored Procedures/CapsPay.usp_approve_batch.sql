@@ -489,6 +489,7 @@ FROM
    ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
    AND empm.Is_Deleted=0
 WHERE pb.Batch_Id=@P_Batch_Id
+AND tch.Is_Deleted=0
 AND 
         NOT EXISTS
     (
