@@ -969,9 +969,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId){
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getTaxOverrideAmountList", invoiceGroupId);
 	}
-
-	@Override
-	public Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception{
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.isCopyCheckFileInExportPath", eorId);
-	}
 }

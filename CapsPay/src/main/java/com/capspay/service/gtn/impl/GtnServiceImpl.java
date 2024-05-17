@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -1363,11 +1362,5 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		results = preInvoiceAuditDao.saveInvoiceGroupTotals(results);
 		
 		return results;
-	}
-
-	@Override
-	public Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception{
-		Integer eor = gtnCalculationDao.isCopyCheckFileInExportPath(eorId);
-		return CommonUtil.nullCheck(eor);
 	}
 }
