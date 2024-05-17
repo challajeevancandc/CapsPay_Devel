@@ -444,29 +444,87 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         });
         projectStore.load();
         me.lookupReference('endDate').focus();
+
         var keyMap = new Ext.util.KeyMap({
             target: window,
             binding: [{
-                key: 40,
-                ctrl: true,
-                shift: false,
-                fn: function (keyCode, e) {
-                    me.onCopyDown();
-
-                }
-            },{
-                key: 40,
-                ctrl: true,
+                key: 'c',
                 shift: true,
                 fn: function (keyCode, e) {
-                    me.onDuplicate();
+                    if(me.lookupReference('CopyDown') != undefined && !me.lookupReference('CopyDown').isDisabled()){
+                        me.onCopyDown();
+                    }
+                }
+            }, {
+                key: 'd',
+                shift: true,
+                fn: function (keyCode, e) {
+                    if (me.lookupReference('Duplicate') != undefined && !me.lookupReference('Duplicate').isDisabled()) {
+                        me.onDuplicate();
+                    }
                 }
             },{
-                key: 'q',
-                ctrl: true,
+                key: 's',
+                shift: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('batchdefaultsave') != undefined){
+                        me.onBatchDefaultsSave();
+                    }
+                }
+            },{
+                key: 107,
+                shift: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('addRow') != undefined &&!me.lookupReference('addRow').isDisabled()){
+                        me.onAddRow();
+                    }
+                }
+            },{
+                key: 109,
+                shift: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('removeRow') != undefined && !me.lookupReference('removeRow').isDisabled()){
+                        me.onRemoveRow();
+                    }
+                }
+            },{
+                key: 107,
                 shift: false,
                 fn: function (keyCode, e) {
-                    me.onBatchDefaultsSave();
+                    if(me.lookupReference('addPayType') != undefined && !me.lookupReference('addPayType').isDisabled()){
+                        me.onAddPayType();
+                    }
+                }
+            },{
+                key: 109,
+                shift: false,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('removePayType') != undefined && !me.lookupReference('removePayType').isDisabled()){
+                        me.onRemovePayType();
+                    }
+                }
+            },{
+                key: 'r',
+                shift: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('refresh') != undefined){
+                        me.onRefresh();
+                    }
+                }
+            },{
+                key: 8,
+                shift: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('clear') != undefined){
+                        me.onClear();
+                    }
+                }
+            },{
+                key: 8,
+                ctrl: true,
+                fn: function (keyCode, e) {
+                    if(me.lookupReference('delete') != undefined && !me.lookupReference('delete').isDisabled()){}
+                    me.onDelete();
                 }
             }]
         });
@@ -915,11 +973,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.lookupReference('delete').enable();
         }
     },
-    onBatchDefaultsSpecialKey: function (field, e) {
+    onEndDateFocus: function (field, e, eOpts) {
         var me = this;
-        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-            gridData.insert(gridData.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0].data;
+        if(field.getValue() == null || selectedRecord.workStartDate == ""){
+            field.setValue(new Date(selectedRecord.workStartDate));
         }
     }
 });

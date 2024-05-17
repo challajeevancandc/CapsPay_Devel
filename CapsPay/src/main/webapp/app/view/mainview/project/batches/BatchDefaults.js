@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         pack : 'start'
     },
     autoShow : true,
-    width: 1167,
+    width: 1185,
     height: 500,
     layout: 'border',
     modal: true,
@@ -103,58 +103,58 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             xtype: 'toolbar',
             dock: 'bottom',
             items: [{
-                text: 'Clear',
+                text: '<u>C</u>lear',
                 iconCls: 'trash-o-icon',
                 reference: 'clear',
                 handler: 'onClear'
             },{
-                text: 'Sa<u>V</u>e',
+                text: '<u>S</u>ave',
                 tooltip: 'Hold Ctrl and hit V to save after selecting the row',
                 iconCls: 'save-icon',
                 reference: 'batchdefaultsave',
                 handler: 'onBatchDefaultsSave'
 
             }, {
-                text: 'delete',
+                text: '<u>D</u>elete',
                 iconCls: 'delete-icon',
                 handler: 'onDelete',
                 reference: 'delete'
             }, {
-                text: 'Refresh',
+                text: '<u>R</u>efresh',
                 iconCls: 'refresh-icon',
                 handler: 'onRefresh',
                 reference: 'refresh'
             }, {
-                text: 'Cop<u>Y</u> Down',
+                text: '<u>C</u>opy Down',
                 tooltip: 'Hold Ctrl and hit Y to copy on after selecting the row',
                 xtype: 'button',
                 reference: 'CopyDown',
                 handler: 'onCopyDown',
             }, {
-                text: 'Dupl<u>I</u>cate',
+                text: '<u>D</u>uplicate',
                 tooltip: 'Hold Ctrl and hit I to duplicate after selecting the row',
                 xtype: 'button',
                 color: 'blue',
                 reference: 'Duplicate',
                 handler: 'onDuplicate'
             }, {
-                text: 'Add Pay Type',
+                text: 'Add Pay Type +',
                 xtype: 'button',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
             },{
-                text: 'Remove Pay Type',
+                text: 'Remove Pay Type -',
                 xtype: 'button',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
-                text: 'Add Row',
+                text: 'Add Row <u>+</u>',
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow',
    
             },{
-                text: 'Remove Row',
+                text: 'Remove Row <u>-</u>',
                 xtype: 'button',
                 reference: 'removeRow',
                 handler: 'onRemoveRow'
@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         reference : 'batchDefualtsFGrid',
         enableCellEditing: true,
         columnLines: true,
-        scrollable: true,
+        autoScroll: true,
         columns: [{
             text: 'Work Start Date',
             minWidth: 115,
@@ -260,7 +260,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         if(field.getValue() != null ){
                             field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
                         }
-                    }
+                    },
+                    focus: 'onEndDateFocus',
                 }
             }
         },{
