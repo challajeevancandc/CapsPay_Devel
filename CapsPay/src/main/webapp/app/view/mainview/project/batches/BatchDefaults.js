@@ -104,57 +104,64 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dock: 'bottom',
             items: [{
                 text: '<u>C</u>lear',
+                tooltip: 'Hold Shift and hit backspace to clear the grid',
                 iconCls: 'trash-o-icon',
                 reference: 'clear',
                 handler: 'onClear'
             },{
                 text: '<u>S</u>ave',
-                tooltip: 'Hold Ctrl and hit V to save after selecting the row',
+                tooltip: 'Hold Shift and hit S to save after selecting the row',
                 iconCls: 'save-icon',
                 reference: 'batchdefaultsave',
                 handler: 'onBatchDefaultsSave'
 
             }, {
                 text: '<u>D</u>elete',
+                tooltip: 'Hold Ctrl and hit backspace to delete after selecting the row',
                 iconCls: 'delete-icon',
                 handler: 'onDelete',
                 reference: 'delete'
             }, {
                 text: '<u>R</u>efresh',
+                tooltip: 'Hold Shift and hit R to refresh the grid',
                 iconCls: 'refresh-icon',
                 handler: 'onRefresh',
                 reference: 'refresh'
             }, {
                 text: '<u>C</u>opy Down',
-                tooltip: 'Hold Ctrl and hit Y to copy on after selecting the row',
+                tooltip: 'Hold Shift and hit C to copy on after selecting the row to copy down',
                 xtype: 'button',
                 reference: 'CopyDown',
                 handler: 'onCopyDown',
             }, {
                 text: '<u>D</u>uplicate',
-                tooltip: 'Hold Ctrl and hit I to duplicate after selecting the row',
+                tooltip: 'Hold Shift and hit D to duplicate after selecting the row to duplicate selected row',
                 xtype: 'button',
                 color: 'blue',
                 reference: 'Duplicate',
                 handler: 'onDuplicate'
             }, {
                 text: 'Add Pay Type +',
+                tooltip: 'Hit + to add pay type',
                 xtype: 'button',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
             },{
                 text: 'Remove Pay Type -',
+                tooltip: 'Hit - to remove pay type',
                 xtype: 'button',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
                 text: 'Add Row <u>+</u>',
+                tooltip: 'Hold SHift and hit + to add row',
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow',
    
             },{
                 text: 'Remove Row <u>-</u>',
+                tooltip: 'Hold Shift and hit - to remove selected row',
                 xtype: 'button',
                 reference: 'removeRow',
                 handler: 'onRemoveRow'
