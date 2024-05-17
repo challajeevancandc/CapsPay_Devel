@@ -4214,7 +4214,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 
 		if (rfZeroNetCheck.getValue()) {
-			if (checkZeroNet()) {
+			if (me.checkZeroNet()) {
 				Helper.showMessage('Deduction Error', "Only (1) one 'Zero Net' Deduction is allowed.", null, Ext.MessageBox.INFO);
 				rfZeroNetCheck.focus();
 				return false;
