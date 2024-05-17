@@ -1,10 +1,8 @@
-
 SET NOCOUNT ON;
 DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
 
 DROP TABLE IF EXISTS #invoicegroups;
-SELECT 
-       s.Invoice_Group_Id
+SELECT s.Invoice_Group_Id
 INTO #invoicegroups
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
 WHERE s.Pay_Date < @archivedate;
@@ -193,7 +191,8 @@ FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch s
 DROP TABLE IF EXISTS #pspayment;
 SELECT pay.Ps_Payment_Id,
        pay.Payment_Status_Id,
-       pay.Ps_Payment_Void_From_Id
+       pay.Ps_Payment_Void_From_Id,
+       pay.Pay_Sheet_Id
 INTO #pspayment
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
     JOIN #paysheet ps
@@ -210,7 +209,6 @@ WHERE EXISTS
 --    ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id;
 
 
-
 DROP TABLE IF EXISTS #PsPaymentStatus;
 SELECT s.Payment_Status_Id
 INTO #PsPaymentStatus
@@ -224,6 +222,13 @@ INTO #psstoppaymentdetails
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail t
     JOIN #pspayment s
         ON s.Ps_Payment_Id = t.Ps_Payment_Id;
+
+DROP TABLE IF EXISTS #EoEorEmployeeDeduction;
+SELECT t.Eor_Employee_Deduction_Id
+INTO #EoEorEmployeeDeduction
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction t
+    JOIN #invoicegroups ig
+        ON ig.Invoice_Group_Id = t.Invoice_Group_Id;
 
 BEGIN
     BEGIN TRY
@@ -244,7 +249,8 @@ BEGIN
             Is_Deleted,
             Archived_On
         )
-        SELECT aud.Bank_Check_Num_Audit_Id,
+        SELECT DISTINCT
+               aud.Bank_Check_Num_Audit_Id,
                aud.Bank_Id,
                aud.Invoice_Group_Id,
                aud.From_Check_Num,
@@ -274,7 +280,8 @@ BEGIN
             Is_Current_State_W4,
             Archived_On
         )
-        SELECT s.Eor_Employee_Pay_Sheet_W4__Id,
+        SELECT DISTINCT
+               s.Eor_Employee_Pay_Sheet_W4__Id,
                s.Eor_Employee_W4_State_Id,
                s.Pay_sheet_id,
                s.Eor_Employee_Id,
@@ -309,7 +316,8 @@ BEGIN
             Is_Received_Empty_Input,
             Archived_On
         )
-        SELECT fip.File_Input_Id,
+        SELECT DISTINCT
+               fip.File_Input_Id,
                fip.Batch_Id,
                fip.Upload_File_Name,
                fip.File_Reference_Id,
@@ -345,7 +353,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT t.Invoice_Group_Totals_Id,
+        SELECT DISTINCT
+               t.Invoice_Group_Totals_Id,
                t.Invoice_Group_Id,
                t.Report_Id,
                t.SP_Name,
@@ -461,7 +470,8 @@ BEGIN
             Payroll_Input_Id,
             Archived_On
         )
-        SELECT pb.Batch_Id,
+        SELECT DISTINCT
+               pb.Batch_Id,
                pb.Project_Id,
                pb.Office_Id,
                pb.Invoice_Office_Id,
@@ -571,7 +581,8 @@ BEGIN
             Transno,
             Archived_On
         )
-        SELECT s.Batch_Am_Tran_Id,
+        SELECT DISTINCT
+               s.Batch_Am_Tran_Id,
                s.Batch_Id,
                s.State,
                s.Job_Number,
@@ -608,7 +619,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT s.Batch_Billing_Id,
+        SELECT DISTINCT
+               s.Batch_Billing_Id,
                s.Batch_Id,
                s.Fee_Type_Id,
                s.Amount,
@@ -666,7 +678,8 @@ BEGIN
             Valid_To,
             Archived_On
         )
-        SELECT s.Batch_Deduction_Id,
+        SELECT DISTINCT
+               s.Batch_Deduction_Id,
                s.Batch_Id,
                s.Deduction_Type_Id,
                s.Deduction_Date,
@@ -732,7 +745,8 @@ BEGIN
             Project_Location_Id,
             Archived_On
         )
-        SELECT s.Batch_Defaults_Id,
+        SELECT DISTINCT
+               s.Batch_Defaults_Id,
                s.Batch_Id,
                s.Shoot_Date,
                s.Work_Zone,
@@ -800,7 +814,8 @@ BEGIN
             Valid_To,
             Archived_On
         )
-        SELECT s.Batch_Expense_Costcode_Mapping_Id,
+        SELECT DISTINCT
+               s.Batch_Expense_Costcode_Mapping_Id,
                s.Batch_Id,
                s.Expense_Definition_Id,
                s.Contract_Id,
@@ -869,7 +884,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT fee.Batch_Fee_Id,
+        SELECT DISTINCT
+               fee.Batch_Fee_Id,
                fee.Batch_Id,
                fee.Fee_Type_Id,
                fee.Is_Flat_Fee_For_Batch,
@@ -937,7 +953,8 @@ BEGIN
             Valid_To,
             Archived_On
         )
-        SELECT s.Batch_Gross_Costcode_Mapping_Id,
+        SELECT DISTINCT
+               s.Batch_Gross_Costcode_Mapping_Id,
                s.Batch_Id,
                s.Contract_Id,
                s.Union_Contract_Id,
@@ -1004,7 +1021,8 @@ BEGIN
             Valid_To,
             Archived_On
         )
-        SELECT s.Batch_Other_Pay_Costcode_Mapping_Id,
+        SELECT DISTINCT
+               s.Batch_Other_Pay_Costcode_Mapping_Id,
                s.Batch_Id,
                s.Other_Pay_Definition_Id,
                s.Effective_Date,
@@ -1127,7 +1145,8 @@ BEGIN
             Approved_on,
             Archived_On
         )
-        SELECT pig.Invoice_Group_Id,
+        SELECT DISTINCT
+               pig.Invoice_Group_Id,
                pig.Eor_Id,
                pig.Client_Id,
                pig.Project_Id,
@@ -1216,6 +1235,8 @@ BEGIN
                 ON pig.Invoice_Group_Id = ig.Invoice_Group_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice_Group OFF;
 
+        --SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Eo_Eor_Employee_Deduction ON;
+
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Pr_Invoice ON;
         INSERT INTO Capspay_Data_Archive.CapsPay.Pr_Invoice
         (
@@ -1233,7 +1254,8 @@ BEGIN
             Invoice_Balance,
             Archived_On
         )
-        SELECT s.Invoice_Id,
+        SELECT DISTINCT
+               s.Invoice_Id,
                s.Invoice_Num,
                s.Invoice_Group_Id,
                s.Is_Deleted,
@@ -1281,7 +1303,8 @@ BEGIN
             Transaction_Code,
             Archived_On
         )
-        SELECT s.Invoice_Payment_Id,
+        SELECT DISTINCT
+               s.Invoice_Payment_Id,
                s.Invoice_Id,
                s.Individual_Id_Number,
                s.Individual_Name,
@@ -1330,7 +1353,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT s.Invoice_Sheet_Id,
+        SELECT DISTINCT
+               s.Invoice_Sheet_Id,
                s.Invoice_Id,
                s.Pay_Date,
                s.Pay_Year,
@@ -1371,7 +1395,8 @@ BEGIN
             Ps_Deduction_Adjustment_From_Id,
             Archived_On
         )
-        SELECT s.Ps_Deduction_Id,
+        SELECT DISTINCT
+               s.Ps_Deduction_Id,
                s.Pay_Sheet_Id,
                s.Eor_Employee_Garnishment_Id,
                s.Eor_Employee_Minor_Trust_Fund_Id,
@@ -1446,7 +1471,8 @@ BEGIN
             Report_Group_Id,
             Archived_On
         )
-        SELECT s.Pay_Sheet_Id,
+        SELECT DISTINCT
+               s.Pay_Sheet_Id,
                s.Invoice_Group_Id,
                s.Eor_Employee_Id,
                s.Employee_Type_Id,
@@ -1515,7 +1541,8 @@ BEGIN
             Updated_By,
             Update_Count
         )
-        SELECT s.Payment_Status_Id,
+        SELECT DISTINCT
+               s.Payment_Status_Id,
                s.Payment_Status_Type,
                s.Short_Description,
                s.Description,
@@ -1566,7 +1593,8 @@ BEGIN
             Sent_To_Bank_On,
             Archived_On
         )
-        SELECT s.Ps_Payment_Id,
+        SELECT DISTINCT
+               s.Ps_Payment_Id,
                s.Pay_Sheet_Id,
                s.Bank_Id,
                s.Ps_Payment_Void_From_Id,
@@ -1624,7 +1652,8 @@ BEGIN
             Is_Deleted,
             Archived_On
         )
-        SELECT s.Stop_Payment_Detail_Id,
+        SELECT DISTINCT
+               s.Stop_Payment_Detail_Id,
                s.Stop_Payment_Header_Id,
                s.Ps_Payment_Id,
                s.Check_Number,
@@ -1679,7 +1708,8 @@ BEGIN
             Audit_Sent_Time,
             Archived_On
         )
-        SELECT wlh.Work_List_History_Id,
+        SELECT DISTINCT
+               wlh.Work_List_History_Id,
                wlh.Batch_Id,
                wlh.Is_Master_Filed,
                wlh.Master_Filed_Updated_By,
@@ -1713,6 +1743,8 @@ BEGIN
                 ON #batch.Batch_Id = wlh.Batch_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Work_List_History OFF;
 
+        ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header]
+        DROP CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Tc_Timecard_Header];
         --Tc_Timecard_Header
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Timecard_Header ON;
         INSERT INTO Capspay_Data_Archive.CapsPay.Tc_Timecard_Header
@@ -1797,7 +1829,8 @@ BEGIN
             Source,
             Archived_On
         )
-        SELECT tc_tch.Timecard_Header_Id,
+        SELECT DISTINCT
+               tc_tch.Timecard_Header_Id,
                tc_tch.Location_Id,
                tc_tch.Project_Location_Id,
                tc_tch.Client_Prod_Job_Num_Id,
@@ -1841,7 +1874,7 @@ BEGIN
                tc_tch.Batch_Id,
                tc_tch.Project_Employee_Id,
                tc_tch.Eor_Employee_Id,
-               tc_tch.Timecard_Header_Adjusted_From_Id,
+               tc_tch.Timecard_Header_Id,
                tc_tch.Is_Reduce_Fwt_To_Avoid_Recoup,
                tc_tch.Is_Reduce_Swt_To_Avoid_Recoup,
                tc_tch.Resident_Geocode,
@@ -1880,6 +1913,11 @@ BEGIN
             JOIN #Tc_Timecard_Header tch
                 ON tch.Timecard_Header_Id = tc_tch.Timecard_Header_Id;
         SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Timecard_Header OFF;
+
+        ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header] WITH NOCHECK
+        ADD CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Tc_Timecard_Header]
+            FOREIGN KEY ([Timecard_Header_Adjusted_From_Id])
+            REFERENCES Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id]);
 
 
         --Tc_Timecard_Day
@@ -2027,7 +2065,8 @@ BEGIN
             SOH_Rule_Name,
             Archived_On
         )
-        SELECT tcd.Timecard_Day_Id,
+        SELECT DISTINCT
+               tcd.Timecard_Day_Id,
                tcd.Timecard_Header_Id,
                tcd.G_Grid_Index,
                tcd.Tk1_Val,
@@ -2230,7 +2269,8 @@ BEGIN
             project_employee_expense_id,
             Archived_On
         )
-        SELECT tce.Timecard_Expense_Id,
+        SELECT DISTINCT
+               tce.Timecard_Expense_Id,
                tce.Expense_Definition_Id,
                tce.Timecard_Header_Id,
                tce.Client_Prod_Job_Num_Id,
@@ -2318,7 +2358,8 @@ BEGIN
             Is_Tax_Relief,
             Archived_On
         )
-        SELECT Eor_Tax.Ps_Eor_Tax_Id,
+        SELECT DISTINCT
+               Eor_Tax.Ps_Eor_Tax_Id,
                Eor_Tax.Timecard_Header_Id,
                Eor_Tax.Tax_Type_Id,
                Eor_Tax.State_W4_Effective_Date,
@@ -2384,7 +2425,8 @@ BEGIN
             Temp_Id,
             Archived_On
         )
-        SELECT tcf.Tc_Fringe_Id,
+        SELECT DISTINCT
+               tcf.Tc_Fringe_Id,
                tcf.Fr_Fringe_Line_Id,
                tcf.Timecard_Header_Id,
                tcf.Timecard_Day_Id,
@@ -2471,7 +2513,8 @@ BEGIN
             is_worked_hours,
             Archived_On
         )
-        SELECT tco.Timecard_Other_Pay_Id,
+        SELECT DISTINCT
+               tco.Timecard_Other_Pay_Id,
                tco.Other_Pay_Definition_Id,
                tco.Timecard_Header_Id,
                tco.Timecard_Day_Id,
@@ -2540,7 +2583,8 @@ BEGIN
             Is_Deleted,
             Updated_By
         )
-        SELECT msgs.Message_Id,
+        SELECT DISTINCT
+               msgs.Message_Id,
                msgs.Batch_Id,
                msgs.Timecard_Header_Id,
                msgs.SSN,
@@ -2571,7 +2615,8 @@ BEGIN
             Valid_To,
             Archived_On
         )
-        SELECT tax_override.Tc_Tax_Override_Id,
+        SELECT DISTINCT
+               tax_override.Tc_Tax_Override_Id,
                tax_override.Timecard_Header_Id,
                tax_override.Tax_Type_Id,
                tax_override.Tax_Override_Amount,
@@ -2716,7 +2761,8 @@ BEGIN
             Temp_Id,
             Archived_On
         )
-        SELECT tc_billing.Timecard_Billing_Deduction_Id,
+        SELECT DISTINCT
+               tc_billing.Timecard_Billing_Deduction_Id,
                tc_billing.Timecard_Header_Id,
                tc_billing.Deduction_Type_Id,
                tc_billing.Schedule_Occupation_Id,
@@ -2798,7 +2844,8 @@ BEGIN
             Is_Tax_Relief,
             Archived_On
         )
-        SELECT tc_billing.Timecard_Billing_Tax_Id,
+        SELECT DISTINCT
+               tc_billing.Timecard_Billing_Tax_Id,
                tc_billing.Timecard_Header_Id,
                tc_billing.Tax_Type_Id,
                tc_billing.Schedule_Occupation_Id,
@@ -2881,7 +2928,8 @@ BEGIN
             Temp_Id,
             Archived_On
         )
-        SELECT tc_billing.Timecard_Billing_Workers_Comp_Id,
+        SELECT DISTINCT
+               tc_billing.Timecard_Billing_Workers_Comp_Id,
                tc_billing.Timecard_Header_Id,
                tc_billing.Wc_Code_Id,
                tc_billing.Wc_State_Id,
@@ -2970,7 +3018,8 @@ BEGIN
             Is_Split,
             Archived_On
         )
-        SELECT ttd.Timecard_Deduction_Id,
+        SELECT DISTINCT
+               ttd.Timecard_Deduction_Id,
                ttd.Timecard_Header_Id,
                ttd.Deduction_Type_Id,
                ttd.Eor_Employee_Deduction_Id,
@@ -3040,7 +3089,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT ttda.Timecard_Deduction_Alloc_Id,
+        SELECT DISTINCT
+               ttda.Timecard_Deduction_Alloc_Id,
                ttda.Timecard_Deduction_Id,
                ttda.Tk1_Val,
                ttda.Tk2_Val,
@@ -3094,7 +3144,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT tcea.Timecard_Expense_Alloc_Id,
+        SELECT DISTINCT
+               tcea.Timecard_Expense_Alloc_Id,
                tcea.Timecard_Expense_Id,
                tcea.Tk1_Val,
                tcea.Tk2_Val,
@@ -3222,7 +3273,8 @@ BEGIN
             Is_Sick_Pay,
             Archived_On
         )
-        SELECT tcg.Timecard_Gross_Id,
+        SELECT DISTINCT
+               tcg.Timecard_Gross_Id,
                tcg.Timecard_Header_Id,
                tcg.Timecard_Day_Id,
                tcg.Tk1_Val,
@@ -3350,7 +3402,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT tcga.Timecard_Gross_Alloc_Id,
+        SELECT DISTINCT
+               tcga.Timecard_Gross_Alloc_Id,
                tcga.Timecard_Gross_Id,
                tcga.Tk1_Val,
                tcga.Tk2_Val,
@@ -3411,7 +3464,8 @@ BEGIN
             Adjustment_Reason,
             Archived_On
         )
-        SELECT tcha.Timecard_Header_Adjustment_Id,
+        SELECT DISTINCT
+               tcha.Timecard_Header_Adjustment_Id,
                tcha.Timecard_Header_Id,
                tcha.Is_Negative_Adjustment,
                tcha.Is_Adjust_Billing,
@@ -3466,7 +3520,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT tcha.Timecard_Header_Tk_Id,
+        SELECT DISTINCT
+               tcha.Timecard_Header_Tk_Id,
                tcha.Timecard_Header_Id,
                tcha.Tk1_Val,
                tcha.Tk2_Val,
@@ -3506,7 +3561,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT vba.Interface_Batch_Id,
+        SELECT DISTINCT
+               vba.Interface_Batch_Id,
                vba.File_Name,
                vba.Description,
                vba.Batch_Id,
@@ -3582,7 +3638,8 @@ BEGIN
             Updated_By,
             Archived_On
         )
-        SELECT vba.Interface_Employee_Id,
+        SELECT DISTINCT
+               vba.Interface_Employee_Id,
                vba.Interface_Batch_Id,
                vba.Ssn,
                vba.First_Name,
@@ -3722,7 +3779,8 @@ BEGIN
             EO_Tax_Type_Id,
             Archived_On
         )
-        SELECT vba.Interface_Timecard_Id,
+        SELECT DISTINCT
+               vba.Interface_Timecard_Id,
                vba.Interface_Batch_Id,
                vba.Work_Address_1,
                vba.Work_City,
@@ -3887,7 +3945,8 @@ BEGIN
             Client_Employee_Alternate_Id,
             Archived_On
         )
-        SELECT vitd.Interface_Timecard_Id,
+        SELECT DISTINCT
+               vitd.Interface_Timecard_Id,
                vitd.Interface_Batch_Id,
                vitd.Work_Address_1,
                vitd.Work_City,
@@ -4171,15 +4230,30 @@ BEGIN
             JOIN #batch #batch
                 ON #batch.Batch_Id = maintable.Batch_Id;
 
+        ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment]
+        DROP CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment];
         DELETE FROM maintable
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
             JOIN #pspayment #pspayment
-                ON #pspayment.Ps_Payment_Id = maintable.Ps_Payment_Id;
+                ON #pspayment.Ps_Payment_Id = maintable.Ps_Payment_Id
+                   AND #pspayment.Pay_Sheet_Id = maintable.Pay_Sheet_Id
+                   AND ISNULL(maintable.Ps_Payment_Void_From_Id, 0) = ISNULL(#pspayment.Ps_Payment_Void_From_Id, 0);
+
+        ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] WITH NOCHECK
+        ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment]
+            FOREIGN KEY ([Ps_Payment_Void_From_Id])
+            REFERENCES Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] ([Ps_Payment_Id]);
 
         DELETE FROM maintable
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction maintable
             JOIN #psdeduction #psdeduction
                 ON #psdeduction.Ps_Deduction_Id = maintable.Ps_Deduction_Id;
+
+        DELETE FROM maintable
+        FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction maintable
+            JOIN #invoicegroups inv
+                ON inv.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
 
         DELETE FROM maintable
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
@@ -4200,7 +4274,6 @@ BEGIN
         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
             JOIN #invoicegroups #invoicegroups
                 ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
 
         COMMIT TRANSACTION BULK_INSERT_DATA;
     END TRY
