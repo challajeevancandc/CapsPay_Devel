@@ -29,7 +29,7 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 	private int updateCount;
 	private Integer updateUser;
 
-	private Integer isExemptIndicator;
+	private int isExemptIndicator;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -200,11 +200,11 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Integer getIsExemptIndicator() {
+	public int getIsExemptIndicator() {
 		return isExemptIndicator;
 	}
 
-	public void setIsExemptIndicator(Integer isExemptIndicator) {
+	public void setIsExemptIndicator(int isExemptIndicator) {
 		this.isExemptIndicator = isExemptIndicator;
 	}
 }
