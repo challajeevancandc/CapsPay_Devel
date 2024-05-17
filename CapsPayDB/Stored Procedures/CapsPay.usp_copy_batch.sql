@@ -140,7 +140,10 @@ AS
 					                                              Units,
 					                                              Amount,
 					                                              Is_Deleted,
-					                                              Updated_By)
+					                                              Updated_By,
+					                                              Updated_On,
+					                                              identifier,
+					                                              Is_Home_State)
 				SELECT            pbnew.Batch_Id,
                                   pbg.Work_Start_Date,
                                   pbg.Work_End_Date,
@@ -149,7 +152,10 @@ AS
                                   pbg.Units,
                                   pbg.Amount,
                                   0 AS Is_Deleted,
-                                  @P_User_Id AS Updated_By
+                                  @P_User_Id AS Updated_By,
+								  GETDATE() AS Updated_On,
+								  pbg.identifier,
+								  pbg.Is_Home_State
                  FROM            CapsPay.Tc_Timecard_Header tch
                  INNER JOIN       #tmp_copy_batch zz
                     ON zz.timecard_header_id                        = tch.Timecard_Header_Id
