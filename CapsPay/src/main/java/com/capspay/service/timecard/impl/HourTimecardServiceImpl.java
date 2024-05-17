@@ -929,7 +929,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
-                            if(hourTimecardGross.getIsHomeState() == 1) {
+                            if(hourTimecardGross.getIsHomeState() != null && hourTimecardGross.getIsHomeState() == 1) {
 								HomeStateDto homeStateDto = new HomeStateDto();
 								homeStateDto.setProjectId(hourTimecardDto.getProjectId());
 								homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
