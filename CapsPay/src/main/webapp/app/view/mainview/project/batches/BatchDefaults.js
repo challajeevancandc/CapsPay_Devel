@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         pack : 'start'
     },
     autoShow : true,
-    width: 1265,
+    width: 1167,
     height: 500,
     layout: 'border',
     modal: true,
