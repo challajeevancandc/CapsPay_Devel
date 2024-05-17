@@ -73,7 +73,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	SimpleDateFormat sdfDayOfWeek = new SimpleDateFormat("E");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	Calendar cal = Calendar.getInstance();
-	BigDecimal totMaxHours = BigDecimal.ZERO;
 	Map<Integer, BigDecimal> maxHoursMap = new HashMap<>();
 
 	@Override
@@ -329,7 +328,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			// Update TimecardHeader No Pension Flag
 			updateTimecardHeaderNoPensionFlag(timecardHeaderId, noPension);
 		}
-		totMaxHours = BigDecimal.ZERO;
 		maxHoursMap.clear();
 		while (fringeDetails != null) {
 
@@ -1605,8 +1603,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			// Weekly Hours calculation
 			if(CommonUtil.nullCheck(fringeDetails.getMaxUnitsPerWeek()).compareTo(BigDecimal.ZERO) > 0){
-				totMaxHours = this.calculatedMaxHours(maxHours, fringeDetails.getFringeLineId(), fringeDetails.getMaxUnitsPerWeek());
-				maxHours = totMaxHours;
+				maxHours = this.calculatedMaxHours(maxHours, fringeDetails.getFringeLineId(), fringeDetails.getMaxUnitsPerWeek());
 			}
 			if ((fringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) 
 			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
@@ -1619,8 +1616,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
 			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  totalDeductionAmount.compareTo(fringeDetails.getErMatchMaxPercent()) == 1 ? fringeDetails.getErMatchMaxPercent() : totalDeductionAmount;
-				frAmount = quantity.multiply(matchMaxValue);
+				matchMaxValue =  totalDeductionAmount.compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? quantity.multiply(fringeDetails.getErMatchMaxPercent()) : totalDeductionAmount;
+				frAmount = matchMaxValue;
 			}else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
