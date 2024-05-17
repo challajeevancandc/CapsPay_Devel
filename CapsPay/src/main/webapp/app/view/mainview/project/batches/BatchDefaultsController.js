@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onBatchDefaultsSave: function () {
         var me = this;
         var errorPayTyes = "";
-
+        var errorMessage = "";
       //  me.showProgressWindow('Saving, please wait...', 'Saving...');
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "") {
 
