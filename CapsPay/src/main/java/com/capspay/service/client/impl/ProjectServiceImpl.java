@@ -1556,9 +1556,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				contactEmail = "";
 
 		try {
-			contactEmail = projectUser.get(0).getEmail();
-			contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-			contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
 			// Saving project
 			Project project = new Project();
 			boolean projectNameUpdated = false;
@@ -1700,8 +1697,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			// Saving Project User
 			List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
-			if (projectUser != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
+			if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
 				if (!projectUser.isEmpty()) {
+
+					contactEmail = projectUser.get(0).getEmail();
+					contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
+					contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
+
 					for (SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
@@ -1718,7 +1720,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			// Saving Project location
-			if (projectLocationList != null && projectLocationList.size() > 0) {
+            if (projectLocationList != null && !projectLocationList.isEmpty()) {
 				ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
 				projectLocationDtoList.setProjectId(projectDto.getProjectId());
 				projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
@@ -1735,7 +1737,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				responseListVo.setProjectLocationResponseList(responseListVo1);
 			}
 
-			if (!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
+			if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
 				// Updating Contact Info for UI
 				projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
 			}
@@ -1748,11 +1750,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			responseListVo.setMessage(e.getMessage());
 			responseListVo.setProjectId(null);
 
-			List<ProjectCoordinatorResponse> erroredCoordinator = responseListVo.getProjectCoordinatorResponseList().stream().filter(error -> error.getIsSuccess() != 1).collect(Collectors.toList());
-			responseListVo.setProjectCoordinatorResponseList(erroredCoordinator == null || erroredCoordinator.isEmpty() ? null : erroredCoordinator);
+			if(responseListVo.getProjectCoordinatorResponseList() != null && responseListVo.getProjectCoordinatorResponseList().size() >0){
+				List<ProjectCoordinatorResponse> erroredCoordinator = responseListVo.getProjectCoordinatorResponseList().stream().filter(error -> error.getIsSuccess() != 1).collect(Collectors.toList());
+				responseListVo.setProjectCoordinatorResponseList(erroredCoordinator == null || erroredCoordinator.isEmpty() ? null : erroredCoordinator);
+			}
 
-			List<ProjectLocationResponse> erroredLocation = responseListVo.getProjectLocationResponseList().stream().filter(error -> error.getIsSuccess() != 1).collect(Collectors.toList());
-			responseListVo.setProjectLocationResponseList(erroredLocation == null || erroredLocation.isEmpty() ? null : erroredLocation);
+			if(responseListVo.getProjectLocationResponseList() != null && responseListVo.getProjectLocationResponseList().size() >0){
+				List<ProjectLocationResponse> erroredLocation = responseListVo.getProjectLocationResponseList().stream().filter(error -> error.getIsSuccess() != 1).collect(Collectors.toList());
+				responseListVo.setProjectLocationResponseList(erroredLocation == null || erroredLocation.isEmpty() ? null : erroredLocation);
+			}
 
 			result = mapper.writeValueAsString(responseListVo);
 			throw new Exception(result);
@@ -1773,7 +1779,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			});
 		}
 
-		if (responseListVo1 != null) {
+		if (responseListVo1 != null && !responseListVo1.isEmpty()) {
 			final List<ProjectLocationResponse> responses = responseListVo1;
 			CompletableFuture.runAsync(() -> {
 				for (ProjectLocationResponse response : responses) {
@@ -1925,6 +1931,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setClientId(existingProjectDto.getClientId());
 				projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
+				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
 			}
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
 					(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")) || "null".equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")))) {
