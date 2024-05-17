@@ -1729,12 +1729,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getIsPaytypeTaxable() == 1) {
-//			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal matchMaxValue = BigDecimal.ZERO;
+			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
-			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
+				matchMaxValue =  totalDeductionAmount.compareTo(fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent()) : totalDeductionAmount;
+				frAmount = matchMaxValue;
+			}else {
+				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
+			}
+			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
-			return;			
+			return;
 		}
 		
 	}
