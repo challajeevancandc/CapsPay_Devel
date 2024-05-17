@@ -79,7 +79,7 @@
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph lineSpacing="Single"/>
 					</textElement>
-					<text><![CDATA[Worked
+					<text><![CDATA[Total
  Hours]]></text>
 				</staticText>
 				<staticText>
