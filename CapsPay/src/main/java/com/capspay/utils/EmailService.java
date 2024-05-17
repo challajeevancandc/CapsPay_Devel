@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.util.List;
+import java.util.ResourceBundle;
 
 import javax.mail.internet.MimeMessage;
 
@@ -32,9 +33,12 @@ public class EmailService {
 	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "GTN", "sendEmail",null);
+
 		try {
+			if(subject.contains("- UAT") && !subject.contains("INT-UAT")){
+				subject=subject.replace("- UAT", "- UAT(W2) ");
+			}
 			SimpleMailMessage smm = new SimpleMailMessage();
-			
 			smm.setTo(toAddresses.split(ApplicationConstants.STR_COMMA));
 			smm.setFrom(ApplicationConstants.FROM_ADDRESS);
 			
