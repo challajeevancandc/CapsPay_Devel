@@ -165,14 +165,7 @@ AS
                                0
                        END
                    )                                              AS vacctaken,
-                SUM(   CASE
-                           WHEN tcg.Pay_Type != '383'
-                               THEN
-                               tcg.Sick_Time_Hours
-                           ELSE
-                               0
-                       END
-                   )                                              AS vaccqulifedhoursforaccural,
+               tcg.Sick_Time_Hours               AS vaccqulifedhoursforaccural,
                 CONVERT(DECIMAL(18, 6), SUM(tcg.Sick_Time_Hours)) AS workedHours
         INTO    #workedHours
         FROM

@@ -48,7 +48,7 @@ AS
                 firstName              VARCHAR(100),
                 employeeType           VARCHAR(100),
                 hireDate               VARCHAR(100),
-                workedHours            VARCHAR(100),
+                totalHours            VARCHAR(100),
                 vacationAccrued        VARCHAR(100),
                 vacationTaken          VARCHAR(100),
                 TotalVacationAvailable VARCHAR(100),
@@ -66,7 +66,7 @@ AS
                         'firstName',
                         'employeeType',
                         'hireDate',
-                        'workedHours',
+                        'totalHours',
                         'vacationAccrued',
                         'vacationTaken',
                         'TotalVacationAvailable',
@@ -84,7 +84,7 @@ AS
                 firstName,
                 employeeType,
                 hireDate,
-                workedHours,
+                totalHours,
                 vacationAccrued,
                 vacationTaken,
                 TotalVacationAvailable,
@@ -106,7 +106,7 @@ AS
                             em.First_Name                                              AS firstName,
                             emptype.Employee_Type                                      AS employeeType,
                             vacemp.Hire_Date                                           AS hireDate,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS workedHours,
+                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS totalHours,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
                             CONVERT(
@@ -171,7 +171,7 @@ AS
             CONCAT(
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter, employeeType,
-                      @Field_Delimiter, hireDate, @Field_Delimiter, workedHours, @Field_Delimiter,
+                      @Field_Delimiter, hireDate, @Field_Delimiter, totalHours, @Field_Delimiter,
                       vacationAccrued, @Field_Delimiter, vacationTaken, @Field_Delimiter, TotalVacationAvailable,
                       @Field_Delimiter, isEligible, @Field_Delimiter, REPLACE(clientName, ',', ' ')
                   )
