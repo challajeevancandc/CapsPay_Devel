@@ -165,7 +165,7 @@ AS
                                0
                        END
                    )                                              AS vacctaken,
-               tcg.Sick_Time_Hours               AS vaccqulifedhoursforaccural,
+               sum(tcg.Sick_Time_Hours)               AS vaccqulifedhoursforaccural,
                 CONVERT(DECIMAL(18, 6), SUM(tcg.Sick_Time_Hours)) AS workedHours
         INTO    #workedHours
         FROM
