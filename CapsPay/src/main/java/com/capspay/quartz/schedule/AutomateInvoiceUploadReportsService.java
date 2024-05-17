@@ -132,7 +132,7 @@ public class AutomateInvoiceUploadReportsService {
 				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
-				String subject = "Errored: Upload Invoice to FMS - " + environmentName + " "
+				String subject = "Errored: Upload Invoice File to FMS - " + environmentName + " "
 						+ format.format(date);
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
 						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
@@ -154,7 +154,7 @@ public class AutomateInvoiceUploadReportsService {
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment;
 			}
-			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
+			String subject = "Errored: Upload Invoice Record to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
 		}
