@@ -337,8 +337,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
 				message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process" );
 				message.append("\n\nThanks\nCapsPay Team");
+				toAddresses=toAddresses.trim();
+				if(!toAddresses.isEmpty())
 				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
-			}
+				}
 		}
 		//logger.info("printChecks - Completed");
 		commonDao.saveAPILog(methodName, "printChecks", "Completed",null);
@@ -378,7 +380,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkNumberDto = gtnService.assignCheckNumbers(checkNumberDto);
 			
 			if (StringUtils.isNotBlank(checkNumberDto.getErrorMessage())) {
-				logger.error(checkNumberDto.getErrorMessage()+"-"+job.getInvoiceGroupId());
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),checkNumberDto.getErrorMessage()+"-"+job.getInvoiceGroupId(),String.valueOf(job.getUserId()));
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				job.setInvoiceGroupStatus(GtnConstants.ERRORED);

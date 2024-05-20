@@ -779,7 +779,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Finalize Process" );
 					message.append("\n\nThanks\nCapsPay Team");
-					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
+					toAddresses=toAddresses.trim();
+					if(!toAddresses.isEmpty()) {
+						emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
+					}
 				}
 			} catch (Exception e) {
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && e.getMessage() != null && !e.getMessage().isEmpty()) {
