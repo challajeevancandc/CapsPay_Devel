@@ -1,16 +1,16 @@
 package com.capspay.service.venueInterface.impl;
 
-import java.util.Date;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.venueInterface.VenueInterfaceAuditDao;
+import com.capspay.dto.venueInterface.VenueInterfaceAuditDto;
+import com.capspay.model.VenueInterface.VenueInterfaceAudit;
+import com.capspay.service.venueInterface.VenueInterfaceAuditService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.venueInterface.VenueInterfaceAuditDao;
-import com.capspay.dto.venueInterface.VenueInterfaceAuditDto;
-import com.capspay.model.VenueInterface.VenueInterfaceAudit;
-import com.capspay.service.venueInterface.VenueInterfaceAuditService;
+import java.util.Date;
 
 @Service(value = "VenueInterfaceAuditService")
 @Transactional
@@ -18,6 +18,9 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 	
 	@Autowired
 	VenueInterfaceAuditDao venueInterfaceAuditDao;
+
+	@Autowired
+	private CommonDao commonDao;
 	
 	public void updateBatchStatus(VenueInterfaceAuditDto venueInterfaceAuditDto) {
 		
@@ -30,6 +33,7 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 	public VenueInterfaceAuditDto saveOrUpdateVenueInterfaceAudit(VenueInterfaceAuditDto venueInterfaceAuditDto) {
 		if(venueInterfaceAuditDto.getMessage() == null) {
 			venueInterfaceAuditDto.setMessage("ERROR: NO MSG GIVEN - NOTIFY SYSTEMS ADMINISTRATION.");
+			commonDao.saveAPILog("saveOrUpdateVenueInterfaceAudit", "when venueInterfaceAuditDto.getMessage() is null", "ERROR: NO MSG GIVEN - NOTIFY SYSTEMS ADMINISTRATION.",null);
 		} else if (venueInterfaceAuditDto.getMessage().length() > 255) {
 			venueInterfaceAuditDto.setMessage(venueInterfaceAuditDto.getMessage().substring(0, 255));
 		}
