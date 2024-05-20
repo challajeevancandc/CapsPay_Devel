@@ -68,10 +68,10 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	@ResponseBody
 	public String venueInterfaceProcess(@RequestBody String batchId) {
 		logger.info("venueInterfaceController -> venueInterfaceProcess " + batchId);
+		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		try {
 			batchId = encodeClass(String.class, batchId);
 			VenueInterfaceAuditDto venueInterfaceAuditDto = null;
-			VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 			ClientDto clientDto = null;
 			ClientHeaderComboDto clientHeaderComboDto = null;
 			ProjectHeaderComboDto projectHeaderComboDto = null;
@@ -217,6 +217,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions--> Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), venueInterfaceBatchDto.getUserId());
 			return "Timecards not imported because of Exceptions";
 		}
 	}
