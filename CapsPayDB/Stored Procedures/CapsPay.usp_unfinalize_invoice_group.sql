@@ -135,8 +135,7 @@ AS
 
 		  --SET @V_inv_total =@@ROWCOUNT
          
-<<<<<<< HEAD
-=======
+
 	
 	--SELECT
 
@@ -239,7 +238,6 @@ ELSE
                        AND  vacemp.Is_Deleted               = 0;
 
     END;
->>>>>>> 70c3f729c5 (#18225 SP,table,script and jasper changes as per requirement)
 
           -- Delete Garnishment Credits as IG has been unfinalized
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
