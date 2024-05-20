@@ -1,4 +1,4 @@
---SELECT * FROM CapsPay.vw_data_migration_projects 
+--SELECT * FROM CapsPay.vw_data_migration_projects where project_number is null
 --SELECT * FROM CapsPay.vw_data_migration_projects where org_company_id like '%'
 --SELECT production_comp, count(*) FROM [CapsPay].[vw_data_migration_projects] 
 --group by production_comp
@@ -10,10 +10,10 @@ AS
 
 SELECT DISTINCT 
 C.production_comp,
-P.Project_ID as project_number,
+P.CC_Project as project_number,
 P.Proj_Name as title,
 NULL as fringe_table_id,
-CONVERT(VARCHAR, C.production_comp) + CONVERT(VARCHAR, P.Project_ID) as agreement_number,
+NULL as agreement_number,  --CONVERT(VARCHAR, C.production_comp) + CONVERT(VARCHAR, P.CC_Project)
 NULL as fee_schedule,
 NULL as inv_form_code,
 NULL as standard_reports,
