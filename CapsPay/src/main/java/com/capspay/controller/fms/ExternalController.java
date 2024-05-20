@@ -1828,15 +1828,21 @@ public class ExternalController extends ErrorHandlingController {
                                 }
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, "DD Process Completed", Integer.parseInt(userId.trim()));
                             }
-                        }
-                        commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
-                        timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
-                        String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
-                        automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
-                        if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
-                            batchService.updatingIsReviewedAndIsProcessedFlags(batchId,Integer.parseInt(userId.trim()));
-                            // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
-                            batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
+                        }else {
+                            commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
+                            String currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+                            if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
+                                timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
+                                automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
+                                if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
+                                    batchService.updatingIsReviewedAndIsProcessedFlags(batchId,Integer.parseInt(userId.trim()));
+                                    // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+                                    batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
+                                }
+                            }else {
+                                return ApplicationConstants.BatchING_Status_Error;
+                            }
                         }
                         rtnStatus = ApplicationConstants.BatchING_Success_Status;
                     } catch (Exception e) {
