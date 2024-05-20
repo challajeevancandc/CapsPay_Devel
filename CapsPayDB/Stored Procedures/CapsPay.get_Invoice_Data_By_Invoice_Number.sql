@@ -32,7 +32,7 @@ BEGIN
     CREATE TABLE #invoicegroupdetails
     (
         invoiceGroupId BIGINT null,
-        status VARCHAR(15) null,
+        status VARCHAR(50) null,
         ddEffectiveDate DATETIME null,
         processState INT null,
         bankNo VARCHAR(20) null,
@@ -46,10 +46,10 @@ BEGIN
         invoiceTotal DECIMAL(18, 2),
         isInvoiceTotalMismatch BIT null,
         IsNetCalcError BIT null,
-        errors TINYINT NULL,
+        errors INT NULL,
 		userId VARCHAR(30),
 		payDate DATE,
-		warnings TINYINT NULL
+		warnings INT NULL
 		 
     );
 
@@ -93,9 +93,9 @@ BEGIN
                Status) AS status,
            ig.Dd_Effective_Date AS ddEffectiveDate,
            ig.Process_Status AS processState,
-           NULL AS bankNo,
-           NULL AS fromCheckNum,
-           NULL AS toCheckNum,
+           convert(varchar(20),NULL) AS bankNo,
+           convert(bigint,NULL) AS fromCheckNum,
+           convert(bigint,NULL) AS toCheckNum,
            ig.Invoice_Rpt_Name AS invoiceRptName,
            ig.Batch_Entry_Rpt_Name AS batchEntryRptName,
            ig.Cl_Batch_Entry_Rpt_Name AS clientBatchEntryRptName,
