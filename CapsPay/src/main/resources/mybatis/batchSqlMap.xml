@@ -514,6 +514,7 @@
 			AND tch.Is_Deleted = 0
 		WHERE pb.Batch_Id = #{batchId}
 		  AND pb.Is_Deleted = 0
+		  AND pb.Source = 'CapsPayOne'
 		  AND proj.Source = 'CapsPayOne'
 		  AND proj.Tenant_ID IS NOT NULL
 	</select>
