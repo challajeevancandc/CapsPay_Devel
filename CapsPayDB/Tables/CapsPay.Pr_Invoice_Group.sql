@@ -159,7 +159,7 @@ GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO
 
-CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Group_List_History]
+CREATE TRIGGER [CapsPay].[utrig_pr_invoice_group]
 ON [CapsPay].[Pr_Invoice_Group]
 AFTER UPDATE
 AS

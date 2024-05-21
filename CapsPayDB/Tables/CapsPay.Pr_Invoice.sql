@@ -30,7 +30,7 @@ GO
 ALTER TABLE [CapsPay].[Pr_Invoice] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
 GO
 
-CREATE TRIGGER [CapsPay].[utrig_Invoice_Group_List_History]
+CREATE TRIGGER [CapsPay].[utrig_pr_invoice]
 ON [CapsPay].[Pr_Invoice]
 AFTER UPDATE
 AS

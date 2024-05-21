@@ -105,7 +105,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE TRIGGER [CapsPay].[utrig_Work_List_History]
+CREATE TRIGGER [CapsPay].[utrig_work_list_history]
 ON [CapsPay].[Pa_Batch]
 AFTER UPDATE
 AS

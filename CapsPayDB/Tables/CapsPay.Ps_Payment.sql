@@ -84,7 +84,7 @@ GO
 ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Payment_Status_Id_Ps_Payment_Status] FOREIGN KEY ([Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Payment_Status] ([Payment_Status_Id])
 GO
 
-CREATE TRIGGER [CapsPay].[utrig_Ps_Payment_List_History]
+CREATE TRIGGER [CapsPay].[utrig_ps_payment]
 ON [CapsPay].[Ps_Payment]
 AFTER UPDATE
 AS
