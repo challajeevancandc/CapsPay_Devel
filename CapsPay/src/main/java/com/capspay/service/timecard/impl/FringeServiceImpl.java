@@ -656,10 +656,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				fringe.setScheduleOccupationId(null);
 			}
 
-	        if(fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")){
-				if(fringeDetails.getIsPaytypeTaxable() == 1){
-					fringeDao.updateTimecardFringeData(fringe);
-				}
+	        if(fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getTotalGross().compareTo(BigDecimal.ZERO) > 0){
+				fringeDao.updateTimecardFringeData(fringe);
 	        }else {
 				fringeDao.updateTimecardFringeData(fringe);
 			}
@@ -1094,12 +1092,18 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			previousFringeDetails.setVacationRate(fringeDetails.getPayTypeFringeAmount());
 			// previousFringeDetails.setVacationRate(new BigDecimal("0.040000"));
 		}
-		
-		previousFringeDetails.setFringeableAmount(previousFringeDetails.getFringeableAmount().add(fringeDetails.getFringeableAmount()));
-		previousFringeDetails.setNonFringeableAmount(previousFringeDetails.getNonFringeableAmount().add(fringeDetails.getNonFringeableAmount()));
-		previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
+		if(previousFringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")){
+			if(previousFringeDetails.getIsPaytypeTaxable() == 1){
+				previousFringeDetails.setFringeableAmount(previousFringeDetails.getFringeableAmount().add(fringeDetails.getFringeableAmount()));
+				previousFringeDetails.setNonFringeableAmount(previousFringeDetails.getNonFringeableAmount().add(fringeDetails.getNonFringeableAmount()));
+				previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
+			}
+		}else{
+			previousFringeDetails.setFringeableAmount(previousFringeDetails.getFringeableAmount().add(fringeDetails.getFringeableAmount()));
+			previousFringeDetails.setNonFringeableAmount(previousFringeDetails.getNonFringeableAmount().add(fringeDetails.getNonFringeableAmount()));
+			previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
+		}
 		previousFringeDetails.setPensionHours(previousFringeDetails.getPensionHours().add(fringeDetails.getPensionHours()));
-		
 	}
 
 	
@@ -1770,7 +1774,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 		}
 		
-		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getIsPaytypeTaxable() == 1) {
+		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
