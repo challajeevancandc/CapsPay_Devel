@@ -42,34 +42,7 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Master] )
 GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
 --GO
-SET ANSI_NULLS ON
-GO
 
-SET QUOTED_IDENTIFIER ON
-GO
-
-CREATE TRIGGER [CapsPay].[utrig_eo_eor_employee_master_history]
-ON [CapsPay].[Eo_Eor_Employee_Master]
-AFTER UPDATE
-AS
-  BEGIN
-      INSERT INTO CapsPay.Eo_Eor_Employee_Master_History
-                  (Eor_Employee_Master_Id,
-                   SSN,
-				   Is_Deleted,
-				   Updated_On, 
-				   Updated_By)
-      SELECT     dd.Eor_Employee_Master_Id,
-				 dd.SSN,
-				 dd.Is_Deleted,
-				 dd.Updated_On, 
-				 dd.Updated_By
-      FROM       Inserted id
-      INNER JOIN Deleted dd ON id.Eor_Employee_Master_Id = dd.Eor_Employee_Master_Id
-	  WHERE     (ISNULL(dd.SSN,'')!=ISNULL(id.SSN,''))
-  END 
-
-GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Email_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Master] ([Email], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_alternate_employee_id] ON [CapsPay].[Eo_Eor_Employee_Master] (  Is_Deleted ASC  , alternate_employee_id ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
