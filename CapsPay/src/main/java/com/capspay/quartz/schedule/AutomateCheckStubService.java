@@ -138,6 +138,16 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
 							fileDetailsVo.setCheckNumber(checkstubFmsDto.getCheckNumber().toString());
 							//this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
+							fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
+							fileDetailsVo.setClientId(checkstubFmsDto.getClientId().intValue());
+							fileDetailsVo.setClientName(checkstubFmsDto.getClientName());
+							fileDetailsVo.setClientOrganizationId(checkstubFmsDto.getClientOrgId());
+							fileDetailsVo.setClientParentId(checkstubFmsDto.getParentClientId());
+							fileDetailsVo.setClientParentOrgId(checkstubFmsDto.getParentClientOrgId());
+							fileDetailsVo.setClientParentName(checkstubFmsDto.getParentClientName());
+							fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
+							fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
+							
 							Map<String, Object> map = null;
 							/*if(environmentName != null &&
 									environmentName.equalsIgnoreCase("TEST")) {
