@@ -132,9 +132,7 @@ AS
              AND isnull(proj.cc_project, 0) = 0
   END 
 GO
---ALTER TABLE [CapsPay].[Cl_Project] ADD CONSTRAINT [PK_Cl_Project] PRIMARY KEY CLUSTERED  ([Project_Id]) ON [PRIMARY]
---GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Project_Client_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Is_Active], [Is_Deleted]) INCLUDE ([Proj_Name], [Project_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Project_Client_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Is_Active], [Is_Deleted]) INCLUDE ([Tracking_Key_Set_Id], [Proj_Name], [Update_Count], [Updated_On], [Updated_By], [Contract_Type_Id], [Is_Studio_Plus_Folder_Created], [IPCP_Assessment_Type], [Is_White_Listed_In_IPCP]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Is_Deleted]) INCLUDE ([Am_Job_Num], [Budget_Type_Id], [Client_Billing_Contact_Id], [Client_Prod_Job_Num_Id], [Contact_Email], [Contact_Name], [Contact_Phone], [Contract_Type_Id], [Cost_Group_Id], [Credit_Terms], [Default_Time_In], [Default_Time_M1_In], [Default_Time_M1_Out], [Default_Time_Out], [Default_Tk1_Val], [Default_Tk10_Val], [Default_Tk2_Val], [Default_Tk3_Val], [Default_Tk4_Val], [Default_Tk5_Val], [Default_Tk6_Val], [Default_Tk7_Val], [Default_Tk8_Val], [Default_Tk9_Val], [Default_Work_Zone], [Department_Id], [Description], [Disk_Format_Id], [Garnishment_Work_Week], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_Allow_Walking_Meals], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Force_Zero_Scale], [Is_Ignore_Premium_Ot], [Is_No_Billing_Cutoffs], [Is_Option_To_Waive_Mp], [Is_Other_Pay], [Is_Sick_Time_Accrual], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_Costcode_Mapping], [Is_Use_French_Hours], [Is_Waive_Mp], [Job_Number], [Principal_Photo_Start_Date], [Proj_Name], [Project_Category_Id], [Project_Special_Rule_Id], [Report_Group_Id], [Signatory_Number], [Start_Of_Producers_Week], [Tracking_Key_Set_Id], [Update_Count], [Updated_By], [Updated_On], [Wc_Group_Id]) ON [PRIMARY]
 GO
@@ -149,6 +147,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Proj_Name] ON [CapsPay].[Cl_Project] ([Proj_Name]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [ix_Cl_Project_Client_Id_Job_Number_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Job_Number], [Is_Deleted]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Project_Client_Id_Is_Active_Is_Deleted_Is_Internal_Use] ON [CapsPay].[Cl_Project] ([Client_Id], [Is_Active], [Is_Deleted],[Is_Internal_Use]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO

@@ -35,3 +35,7 @@ WITH
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Bank] )
 )
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Bank_Client_Id_Is_Deleted_Is_Active_restrict_bank_project_id] ON [CapsPay].[Cl_Client_Bank] ([Client_Id], [Is_Deleted], [Is_Active], [restrict_bank_project_id]) INCLUDE ([Bank_Route], [Bank_Acct], [Acct_Type], [Comments], [Bank_Name], [Sequence]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Bank_Is_Deleted_Is_Active] ON [CapsPay].[Cl_Client_Bank] ([Is_Deleted], [Is_Active]) INCLUDE ([Client_Id], [Sequence], [restrict_bank_project_id]) ON [PRIMARY]
+GO

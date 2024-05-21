@@ -37,3 +37,12 @@ CREATE NONCLUSTERED INDEX ix_Cl_Client_Coi_Client_Id_Is_Deleted ON CapsPay.Cl_Cl
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [FK_Cl_Client_Coi_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Coi_Is_Deleted_Is_GL_Expiration] ON [CapsPay].[Cl_Client_Coi] ([Is_Deleted], [Is_GL_Expiration]) INCLUDE ([Client_Id], [GL_Expiration_Date], [GL_Expiration_Start_Date]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Coi_Is_Deleted_Is_Auto_Expiration] ON [CapsPay].[Cl_Client_Coi] ([Is_Deleted], [Is_Auto_Expiration]) INCLUDE ([Client_Id], [Auto_Expiration_Date], [Auto_Expiration_Start_Date]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Coi_Is_Deleted_Is_Umbrella_Expiration] ON [CapsPay].[Cl_Client_Coi] ([Is_Deleted], [Is_Umbrella_Expiration]) INCLUDE ([Client_Id], [Umbrella_Expiration_Date], [Umbrella_Expiration_Start_Date]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Coi_Is_Deleted_Is_WComp_Expiration] ON [CapsPay].[Cl_Client_Coi] ([Is_Deleted], [Is_WComp_Expiration]) INCLUDE ([Client_Id], [WComp_Expiration_Start_Date], [WComp_Expiration_End_Date]) ON [PRIMARY]
+GO
+
