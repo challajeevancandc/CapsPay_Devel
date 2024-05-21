@@ -47,7 +47,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Master_History]
+CREATE TRIGGER [CapsPay].[utrig_eo_eor_employee_master_history]
 ON [CapsPay].[Eo_Eor_Employee_Master]
 AFTER UPDATE
 AS
