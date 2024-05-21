@@ -141,26 +141,26 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'Duplicate',
                 handler: 'onDuplicate'
             }, {
-                text: 'Add Pay Type +',
+                text: '+ Add Pay Type',
                 tooltip: 'Hit + to add pay type',
                 xtype: 'button',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
             },{
-                text: 'Remove Pay Type -',
+                text: '- Remove Pay Type',
                 tooltip: 'Hit - to remove pay type',
                 xtype: 'button',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
-                text: 'Add Row <u>+</u>',
+                text: '<u>+</u> Add Row',
                 tooltip: 'Hold SHift and hit + to add row',
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow',
    
             },{
-                text: 'Remove Row <u>-</u>',
+                text: '<u>-</u> Remove Row',
                 tooltip: 'Hold Shift and hit - to remove selected row',
                 xtype: 'button',
                 reference: 'removeRow',
@@ -283,6 +283,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             queryMode: 'local',
             name: 'workLocationCombo',
             dataIndex: 'projectLocationId',
+            reference: 'workLocation',
             renderer: function (value, metaData, record) {
                 return record.get('locationName');
             },
@@ -360,6 +361,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_1',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -427,6 +429,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_2',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -494,6 +497,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_3',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -561,6 +565,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_4',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -628,6 +633,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_5',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -696,6 +702,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_6',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -764,6 +771,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_7',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -832,6 +840,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_8',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -900,6 +909,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_9',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -968,6 +978,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         xtype : 'button',
                         iconCls : 'magnifier-icon',
                         tooltip : 'Find PayType',
+                        reference: '_10',
                         width : 25,
                         height : 23,
                         listeners : {
@@ -1001,6 +1012,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     }],
     listeners: {
         afterrender: 'onBatchDefaultsAfterRender',
-        beforeClose: 'onBatchDefaultsBeforeClose'
+        beforeClose: 'onBeforeClose'
     }
 })
