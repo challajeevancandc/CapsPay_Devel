@@ -18,3 +18,13 @@ CREATE TABLE [CapsPay].[File_Input]
 GO
 ALTER TABLE [CapsPay].[File_Input] ADD CONSTRAINT [PK_File_Input] PRIMARY KEY CLUSTERED ([File_Input_Id]) ON [PRIMARY]
 GO
+CREATE INDEX [IX_File_Input_File_Reference_Id_Is_Reviewed] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([File_Reference_Id], [Is_Reviewed])
+GO	
+CREATE INDEX [IX_File_Input_Batch_Id_File_Reference_Id_Is_Reviewed] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([Batch_Id], [File_Reference_Id], [Is_Reviewed]) INCLUDE ([Is_File_Upload_In_Progress])
+GO
+CREATE INDEX [IX_File_Input_Is_Reviewed_Is_Deleted] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([Is_Reviewed], [Is_Deleted]) INCLUDE ([Batch_Id], [Created_On])
+GO
+CREATE INDEX [IX_File_Input_Batch_Id_Is_Reviewed_File_Type_Is_Deleted_File_Reference_Id] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([Batch_Id], [Is_Reviewed], [File_Type], [Is_Deleted],[File_Reference_Id])
+GO
+CREATE INDEX [IX_File_Input_File_Type_Is_Deleted_File_Reference_Id] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([File_Type], [Is_Deleted],[File_Reference_Id]) INCLUDE ([Batch_Id], [Upload_File_Name], [Created_On])
+GO	
