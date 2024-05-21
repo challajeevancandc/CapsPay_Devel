@@ -241,4 +241,14 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		params.put("updatedBy", updateBy);
 		sessionTemplate.update("checkPrintSqlMap.vacationAccrualCalculation", params);
 	}
+
+	@Override
+	public void updateClearedDate(Long invoiceGroupId,Long checkNumberFrom,Long checkNumberTo) {
+		logger.info("CheckPrintDaoImpl -> updateClearedDate");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("checkNumberFrom", checkNumberFrom);
+		params.put("checkNumberTo", checkNumberTo);
+		sessionTemplate.update("checkPrintSqlMap.updateClearedDateForAdjustmentNetZeroBatches", params);
+	}
 }

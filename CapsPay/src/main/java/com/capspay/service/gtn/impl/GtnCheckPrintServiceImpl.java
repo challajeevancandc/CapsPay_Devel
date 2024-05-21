@@ -406,7 +406,24 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			logger.info("VacationAccrualCalculation completed");
 		}
-		//if not auto check print.
+		// update cleared date for adjustment net zero batches
+		try {
+			if ("Adjustment".equalsIgnoreCase(job.getBatchType())) {
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating clearedDate Starts for batch type  "+job.getBatchType(),String.valueOf(job.getUserId()));
+				BigDecimal netAmount = null;
+				if (!"".equals(job.getTotalNetAmount().trim()) && !"null".equals(job.getTotalNetAmount().trim())) {
+					netAmount = new BigDecimal(job.getTotalNetAmount());
+						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"netAmount for batch type  "+job.getBatchType()+" : "+netAmount,String.valueOf(job.getUserId()));
+					if (netAmount.compareTo(BigDecimal.ZERO) == 0) {
+						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating clearedDate for Zero netAmount Adjustment Batch ",String.valueOf(job.getUserId()));
+						gtnService.updateClearedDateForAdjustmentNetZeroBatches(job.getInvoiceGroupId(), job.getFirstCheckNumber(), job.getLastCheckNumber());
+						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updated clearedDate for Zero netAmount Adjustment Batch" ,String.valueOf(job.getUserId()));
+						}
+				}
+			}
+		}catch (Exception e){
+			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Error in updating cleredDate : "+e.getMessage(),String.valueOf(job.getUserId()));
+		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed"+"-"+job.getInvoiceGroupId());
 	}

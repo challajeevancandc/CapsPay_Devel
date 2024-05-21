@@ -64,4 +64,6 @@ public interface CheckPrintDao {
 	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId, Integer updateUser) throws Exception;
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
+
+	void updateClearedDate(Long invoiceGroupId,Long checkNumberFrom,Long checkNumberTo);
 }

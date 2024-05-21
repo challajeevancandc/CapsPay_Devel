@@ -141,4 +141,5 @@ public interface GtnService {
 	
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
 
+    void updateClearedDateForAdjustmentNetZeroBatches(Long invoiceGroupId,Long checkNumberFrom ,Long checkNumberTo);
 }

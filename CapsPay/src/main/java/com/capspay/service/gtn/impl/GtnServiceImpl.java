@@ -649,11 +649,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			payment.setCreatedOn(DateUtil.getFullDate());
 			payment.setUpdatedOn(DateUtil.getFullDate());
 			payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
-			
+			/*
 			if (gtnEmployeePaymentDto.getIsFinalize() == 1 && payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
 				payment.setPaymentStatus("C");
 				payment.setClearedDateTime(new Date());
 			}
+			*/
+
 			if (payment.getBankId() == null || payment.getBankId() == 0) {
 				payment.setBankId(null);
 			}
@@ -1363,4 +1365,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		return results;
 	}
+	public void updateClearedDateForAdjustmentNetZeroBatches(Long invoiceGroupId, Long checkNumberFrom, Long checkNumberTo){
+		checkPrintDao.updateClearedDate(invoiceGroupId,checkNumberFrom,checkNumberTo);
+	}
+
 }

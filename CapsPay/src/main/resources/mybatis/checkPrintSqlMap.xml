@@ -355,5 +355,21 @@
 	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
 		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};
 	</update>
-	
+	<update id="updateClearedDateForAdjustmentNetZeroBatches" parameterType="java.util.Map">
+		UPDATE py
+		SET py.Cleared_Datetime = ing.Checks_Printed_On,
+			py.Payment_Status = 'C'
+			FROM CapsPay.Ps_Pay_Sheet ps
+    INNER JOIN CapsPay.Pr_Invoice_Group ing
+		ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
+			AND ing.Is_Deleted = 0
+			INNER JOIN CapsPay.Ps_Payment py
+			ON py.Pay_Sheet_Id = ps.Pay_Sheet_Id
+			AND py.Is_Deleted = 0
+		WHERE ing.Invoice_Group_Id = #{invoiceGroupId}
+		  AND py.Check_Number
+			BETWEEN #{checkNumberFrom} AND #{checkNumberTo}
+		  AND py.Amount = 0.00 AND ps.Is_Deleted = 0;
+	</update>
+
 </mapper>

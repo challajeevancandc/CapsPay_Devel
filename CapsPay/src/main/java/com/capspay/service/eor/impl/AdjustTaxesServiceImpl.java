@@ -289,11 +289,12 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 				payment.setUpdatedOn(DateUtil.getFullDate());
 				payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
 				
+				/*
 				if (gtnEmployeePaymentDto.getIsFinalize() == 1 && payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
 					payment.setPaymentStatus("C");
 					payment.setClearedDateTime(new Date());
 				}
-				
+				*/
 				if (payment.getBankId() == null || payment.getBankId() == 0) {
 					payment.setBankId(null);
 				}
