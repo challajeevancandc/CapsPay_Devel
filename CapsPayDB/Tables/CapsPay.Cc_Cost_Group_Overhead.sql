@@ -45,7 +45,7 @@ CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Eor_Id_Cat_Type_Id_Is_Delet
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Is_Deleted]) INCLUDE ([Cat_Type_Id], [Cost_Group_Id], [Eor_Id], [Overhead_Type_Id], [Tk1_Val]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Overhead_Type_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Overhead_Type_Id], [Is_Deleted]) INCLUDE ([Cat_Type_Id], [Cost_Group_Id], [Tk1_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Overhead_Type_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Overhead_Type_Id], [Is_Deleted]) INCLUDE ([Cost_Group_Id], [Eor_Id], [Cat_Type_Id], [Tk1_Val]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Updated_On] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Updated_On]) ON [PRIMARY]
 GO

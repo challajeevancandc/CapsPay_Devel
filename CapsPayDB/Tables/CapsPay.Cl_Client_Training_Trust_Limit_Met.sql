@@ -25,3 +25,5 @@ GO
 --GO
 ALTER TABLE [CapsPay].[Cl_Client_Training_Trust_Limit_Met] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Training_Trust_Limit_Met_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Training_Trust_Limit_Met_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Training_Trust_Limit_Met] ([Client_Id], [Is_Deleted]) INCLUDE ([Training_Trust_Limit_Met]) ON [PRIMARY]
+GO

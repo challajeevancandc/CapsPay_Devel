@@ -40,7 +40,7 @@ CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_C
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id_Tk1_Val_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Eor_Id], [Tk1_Val], [Is_Deleted]) INCLUDE ([Acct_Type], [Cost_Code_Id], [Description]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Is_Deleted]) INCLUDE ([Acct_Type], [Cost_Code_Id], [Eor_Id], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Is_Deleted]) INCLUDE ([Acct_Type], [Cost_Code_Id], [Eor_Id], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Description], [Update_Count]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Tk1_Val_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Tk1_Val], [Is_Deleted]) INCLUDE ([Cost_Code_Id]) ON [PRIMARY]
 GO
