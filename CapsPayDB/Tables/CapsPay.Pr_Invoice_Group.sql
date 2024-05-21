@@ -160,7 +160,7 @@ GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT FK_Pr_Invoice_Group_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
 GO
 
-CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Group_List_History]
+CREATE TRIGGER [CapsPay].[utrig_pr_invoice_group]
 ON [CapsPay].[Pr_Invoice_Group]
 AFTER UPDATE
 AS

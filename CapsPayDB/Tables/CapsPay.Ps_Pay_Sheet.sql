@@ -113,7 +113,7 @@ ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Shee
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO
-CREATE TRIGGER [CapsPay].[utrig_Ps_Pay_Sheet_List_History]
+CREATE TRIGGER [CapsPay].[utrig_ps_pay_sheet]
 ON [CapsPay].[Ps_Pay_Sheet]
 AFTER UPDATE
 AS

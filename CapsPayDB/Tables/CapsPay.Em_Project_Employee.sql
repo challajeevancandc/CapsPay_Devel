@@ -45,7 +45,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE TRIGGER [CapsPay].[utrig_em_project_emp]
+CREATE TRIGGER [CapsPay].[utrig_em_project_employee]
 ON [CapsPay].[Em_Project_Employee]
 AFTER UPDATE
 AS
