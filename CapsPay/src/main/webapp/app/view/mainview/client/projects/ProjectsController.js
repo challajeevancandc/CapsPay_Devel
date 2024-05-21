@@ -276,15 +276,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
-		formFieldValues.source = me.lookupReference('source').getValue();
-				
-		if (me.currentForm.isValid() && me.isValidate()) {
-			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
-			}
-		}
+
+        if (me.currentForm.isValid() && me.isValidate()) {
+            if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
+                formFieldValues.source = me.lookupReference('source').getValue();
+                me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
+            } else { // new record saving
+                formFieldValues.source = Helper.isClientUser() == 1 ? 'CapsPay-Ext' : 'CapsPay-Int';
+                me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
+            }
+        }
 	},
 	checkChangeProjectLocation : function(selectedRecord) {
 		var me = this;
@@ -341,10 +342,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (isUpdate) {
 			// Showing the progress bar
-			// me.showProgressWindow('Updating, please wait...', 'Updating...');
+			//me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			// Showing the progress bar
-			// me.showProgressWindow('Saving, please wait...', 'Saving...');
+			 //me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		// code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
