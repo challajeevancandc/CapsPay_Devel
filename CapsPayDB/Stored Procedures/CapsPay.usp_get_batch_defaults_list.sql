@@ -43,12 +43,12 @@ BEGIN
             ON pbd.Payment_Type_Id = pt.Pay_Type_Id
            AND pt.Is_Deleted       = 0
 		JOIN CapsPay.Sys_Security_User usr 
-			ON usr.Security_User_Id = pbd.Updated_By 
+			ON usr.Security_User_Id = pbd.Updated_By
 			AND usr.Is_Deleted=0
-		JOIN Capspay.Cl_Project_Location proj_loc
+		LEFT JOIN Capspay.Cl_Project_Location proj_loc
 			ON proj_loc.project_location_id = pbd.Project_Location_Id 
 			AND proj_loc.Is_Deleted = 0
-		JOIN Capspay.Su_Location loc 
+		LEFT JOIN Capspay.Su_Location loc
 			ON loc.location_id = proj_loc.location_id
 			AND loc.Is_Deleted = 0
          WHERE      pb.Batch_Id = @P_Batch_Id
