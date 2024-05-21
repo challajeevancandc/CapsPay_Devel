@@ -70,8 +70,7 @@ AS
                     ON tcha.Timecard_Header_Id          = tch.Timecard_Header_Id
                        AND  tcha.Is_Deleted             = 0
         WHERE
-                ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
-                AND ig.Is_Deleted                      = 0
+                ig.Is_Deleted                      = 0
                 AND ig.Invoice_Group_Id                =@P_Invoice_Group_Id
 
         SELECT
