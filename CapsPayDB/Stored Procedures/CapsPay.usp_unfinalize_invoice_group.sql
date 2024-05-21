@@ -220,9 +220,9 @@ ELSE
         UPDATE
                 vacemp
         SET
-                vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accrued,
-                vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
+                vacemp.Worked_Hours = vacemp.Worked_Hours - histemp.Paysheet_Hours,
+                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - histemp.Paysheet_Accrued,
+                vacemp.Vacation_Taken = vacemp.Vacation_Taken - histemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE(),
 				vacemp.Last_Paysheet_Id=histemp.Last_Paysheet_Id,
