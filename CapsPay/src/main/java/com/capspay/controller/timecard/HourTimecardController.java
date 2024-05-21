@@ -204,12 +204,20 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
+	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
 			Integer result = 1;
 			long tchId = 0L;
-			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals, BigDecimal.ZERO);
+			BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+			if (eorEmployeeId != null && eorEmployeeId > 0){
+				BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId.longValue());
+				BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
+				if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
+					totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
+				}
+			}
+			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals, totalDeductionAmount);
 			if (result >= 0) {
 				// update TCH  calc Error to 0
 				tchId = (long) timecardHeaderId;
