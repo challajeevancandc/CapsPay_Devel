@@ -30,7 +30,10 @@ GO
 
 ALTER TABLE [CapsPay].[Em_Employee_History] ADD CONSTRAINT [PK_Em_Employee_History] PRIMARY KEY CLUSTERED  ([Employee_History_Id]) ON [PRIMARY]
 GO
-
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_History_Ssn_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Em_Employee_History] ([Ssn], [Is_Deleted],[Last_Name], [First_Name]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_History_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Em_Employee_History] ([Is_Deleted],[Last_Name], [First_Name]) INCLUDE ([Ssn]) ON [PRIMARY]
+GO
 SET ANSI_PADDING OFF
 GO
 
