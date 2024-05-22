@@ -5519,7 +5519,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PRINCIPALEMPLOYMENT' :
 					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
 						filingStatusField = paramsList[i];
-						spouseField = paramsList[5];
 						fields = me.createCombo(paramsList[i], i);
 					}else{
 						fields = me.createCombo(paramsList[i], i);
@@ -6111,6 +6110,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	createRadioField : function(record, i, defaultValues) {
 		var paramValue = !Ext.isEmpty(record.get('paramValue')) && record.get('paramValue').toUpperCase() === 'TRUE';
+		if(record.data.internalParamName == 'SPOUSEWORKS') spouseField = record;
 		var cmb = Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
@@ -6181,8 +6181,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}]
 		});
 		if(selectedState == "IA"){
-			if(filingStatusField.data.paramValue != "M" && record.get('description') == "Spouse Works"){
-				Ext.ComponentQuery.query('#exemptExpiryRadio')[1].disable();
+			const radioCheck = Ext.ComponentQuery.query('#exemptExpiryRadio');
+			if(radioCheck != undefined && radioCheck.length > 0){
+				radioCheck.forEach(radioSpouseCheckFunction);
+				function radioSpouseCheckFunction(radio, index){
+					if(filingStatusField.data.paramValue != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
+						radio.disable();
+					}
+				}
 			}
 		}
 		return cmb;
