@@ -43,7 +43,7 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Line] )
 GO
 CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_fr_fringe_rule_id_fr_fringe_type_id] ON [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id]) INCLUDE ([Pay_Type_Code]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_is_bill_to_client] ON [CapsPay].[Fr_Fringe_Line] ([Is_Bill_To_Client]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_is_bill_to_client] ON [CapsPay].[Fr_Fringe_Line] ([Is_Bill_To_Client]) INCLUDE ([Fr_Fringe_Type_Id], [Overhead_Type]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line] ([Is_Deleted]) INCLUDE ([Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id], [Is_Bill_To_Client], [Is_Incl_Gross], [Is_Incl_Holiday], [Is_Incl_Vacation], [Is_Include_Np], [Is_Pay_To_Employee], [Is_Training_Trust], [Pay_Type_Code]) ON [PRIMARY]
 GO

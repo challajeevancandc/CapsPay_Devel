@@ -273,8 +273,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }, null, null, null, true);
             } else if (list.length > 0) {
 
-                me.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
-                me.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
+
                 me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
                 Ext.Ajax.request({
                     url: 'batchController/saveOrUpdateBatchDefaultDetail',
@@ -986,6 +985,8 @@ onBeforeClose : function () {
                     }
                 }
             }
+        me.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
+        me.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
         var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
         me.records = [];
         me.payTypes = [];
