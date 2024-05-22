@@ -54,6 +54,12 @@ WITH
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Mapping] )
 )
 GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Mapping_Client_Id_Is_Deleted] ON [CapsPay].[Fr_Fringe_Mapping] ([Client_Id], [Is_Deleted]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Mapping_Client_Id_Fr_Fringe_Rule_Id_Fr_Fringe_Type_Id_Tk1_Val_Is_Deleted_Tk1_From_Tk1_To] ON [CapsPay].[Fr_Fringe_Mapping] ([Client_Id], [Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id], [Tk1_Val], [Is_Deleted],[Tk1_From], [Tk1_To]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Mapping_Is_Deleted] ON [CapsPay].[Fr_Fringe_Mapping] ([Is_Deleted]) INCLUDE ([Client_Id], [Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id], [Tk1_From], [Tk1_To], [Tk1_Val]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Mapping_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Mapping_Fr_Fringe_Rule_Id_Fr_Fringe_Rule] FOREIGN KEY ([Fr_Fringe_Rule_Id]) REFERENCES [CapsPay].[Fr_Fringe_Rule] ([Fr_Fringe_Rule_Id])

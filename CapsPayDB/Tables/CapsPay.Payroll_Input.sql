@@ -19,3 +19,13 @@ CREATE TABLE [CapsPay].[Payroll_Input](
 GO
 ALTER TABLE [CapsPay].[Payroll_Input] ADD CONSTRAINT [PK_Payroll_Input] PRIMARY KEY CLUSTERED  ([Payroll_Input_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Payroll_Input_Type_Package_Tracking_Id_Child_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Payroll_Input_Type], [Package_Tracking_Id],[Child_Package_Tracking_Id]) INCLUDE ([Payroll_Input]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Payroll_Input_Type_Child_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Payroll_Input_Type],[Child_Package_Tracking_Id]) INCLUDE ([Payroll_Input], [Package_Tracking_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Payroll_Input_Type_Is_Errored_Is_Processed] ON [CapsPay].[Payroll_Input] ([Payroll_Input_Type], [Is_Errored], [Is_Processed]) INCLUDE ([Package_Tracking_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Package_Tracking_Id_Child_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Package_Tracking_Id],[Child_Package_Tracking_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Child_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Child_Package_Tracking_Id]) INCLUDE ([Package_Tracking_Id]) ON [PRIMARY]
+GO

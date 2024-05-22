@@ -38,7 +38,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Eor_Id_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Fed_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Fed_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Is_Deleted]) INCLUDE ([Corp_Name], [Eor_Loan_Out_Corp_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Is_Deleted]) INCLUDE ([Corp_Name], [Fed_Id], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Country], [Is_Active]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_State] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([State]) ON [PRIMARY]
 GO
