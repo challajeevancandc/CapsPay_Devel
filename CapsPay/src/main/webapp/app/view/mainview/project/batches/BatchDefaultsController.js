@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     getPayTypeDetailByPayType: function (fieldRef) {
         var me = this;
-        if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {'payTypeController/getPayTypeSearchList',
+        if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {
             var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
                 'payType': me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue()
             }, false);
