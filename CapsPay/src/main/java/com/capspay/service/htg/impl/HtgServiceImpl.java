@@ -1782,8 +1782,10 @@ public class HtgServiceImpl implements HtgService
 		}*/
 		
 		for (HtgDayPunchData punchData : dayPunchDataList) {
-			isSecondHalfMP = punchData.getIsSecondHalfMP();		
-			runningTotal = runningTotal.add(punchData.getEndTime().subtract(punchData.getStartTime()));
+			isSecondHalfMP = punchData.getIsSecondHalfMP();
+			if(!PUNCH_TYPE_MEAL.equalsIgnoreCase(punchData.getPunchType())){
+				runningTotal = runningTotal.add(punchData.getEndTime().subtract(punchData.getStartTime()));
+			}
 			if (PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
 				
 				if (totalMeals == 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
@@ -2111,31 +2113,19 @@ public class HtgServiceImpl implements HtgService
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0) {
 			mealDetail = weeklyRuleDetails.get(2);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
-			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-			if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-		               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {				
-				currentTime = runningTime.subtract(excess);
-			}
+			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal3DetailsSet=1;
 		}else if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0){
 			mealDetail = weeklyRuleDetails.get(1);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
-			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-			if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-		               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {				
-				currentTime = runningTime.subtract(excess);
-			}
+			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal2DetailsSet=1;
 		}else if (totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0) {
 			mealDetail = weeklyRuleDetails.get(0);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
-			currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-            if((isSecondHalfMP==1) || (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0)) {            	
-				currentTime = runningTime.subtract(excess);
-			}
+			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal1DetailsSet=1;
 		}else {
 			mealDetail = dailyRuleDetails.get(mealDetailIndex);
@@ -2189,12 +2179,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
-					  currentTime = runningTime.subtract(excess);
-					}else {					  
-					  currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-					}
+					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
@@ -2208,12 +2193,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
-					  currentTime = runningTime.subtract(excess);
-					}else {					  
-					  currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-					}
+					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal2UsedInterals=0;
 					k = 0;
@@ -2227,12 +2207,7 @@ public class HtgServiceImpl implements HtgService
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
 							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
-					if((isSecondHalfMP==1) || tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal1TimeOut().compareTo(BigDecimal.ZERO) == 0 && 
-				               tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) == 0) {
-					  currentTime = runningTime.subtract(excess);
-					}else {					  
-					  currentTime = runningTime.subtract(excess).subtract(new BigDecimal(1));
-					}
+					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal1UsedInterals=0;
 					k = 0;
