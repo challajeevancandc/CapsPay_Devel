@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -247,13 +248,15 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 				payment.setUpdatedOn(DateUtil.getFullDate());
 				payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
 				
-				/*
-				if (gtnEmployeePaymentDto.getIsFinalize() == 1 && payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
-					payment.setPaymentStatus("C");
-					payment.setClearedDateTime(new Date());
+				//change condition to get checkprintedOn instead of isfinalizedOn
+				if (payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+					DateUtil du=new DateUtil();
+					String checkPrintedOn = gtnCalculationDao.getCheckPrintedDate(paySheetId);
+					if(!"".equals(CommonUtil.nullCheck(checkPrintedOn))) {
+						payment.setClearedDateTime(du.parseDate(checkPrintedOn));
+						payment.setPaymentStatus("C");
+					}
 				}
-				*/
-				
 				if (payment.getBankId() == null || payment.getBankId() == 0) {
 					payment.setBankId(null);
 				}

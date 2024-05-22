@@ -22,6 +22,7 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
+import com.capspay.model.gtn.Payment;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -410,17 +411,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			if ("Adjustment".equalsIgnoreCase(job.getBatchType())) {
 				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating clearedDate Starts for batch type  "+job.getBatchType(),String.valueOf(job.getUserId()));
-				BigDecimal netAmount = null;
-				if (!"".equals(job.getTotalNetAmount().trim()) && !"null".equals(job.getTotalNetAmount().trim())) {
-					netAmount = new BigDecimal(job.getTotalNetAmount());
-						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"netAmount for batch type  "+job.getBatchType()+" : "+netAmount,String.valueOf(job.getUserId()));
-					if (netAmount.compareTo(BigDecimal.ZERO) == 0) {
-						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating clearedDate for Zero netAmount Adjustment Batch ",String.valueOf(job.getUserId()));
-						gtnService.updateClearedDateForAdjustmentNetZeroBatches(job.getInvoiceGroupId(), job.getFirstCheckNumber(), job.getLastCheckNumber());
-						commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updated clearedDate for Zero netAmount Adjustment Batch" ,String.valueOf(job.getUserId()));
-						}
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"before getCheckPrintDateForAdjustmentNetZeroBatches",String.valueOf(job.getUserId()));
+					List<Map<String,Object>>	pyList=gtnService.getCheckPrintDateForAdjustmentNetZeroBatches(job.getInvoiceGroupId());
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"after getCheckPrintDateForAdjustmentNetZeroBatches : size of netzero payments :"+pyList.size(),String.valueOf(job.getUserId()));
+					for(Map<String,Object> mp:pyList){
+						Payment py=commonDao.getEntityById(Payment.class, Long.parseLong(mp.get("paymentId").toString()));
+						DateUtil dateUtil = new DateUtil();
+						py.setClearedDateTime(dateUtil.parseDate(mp.get("checkPrintedOn").toString()));
+						py.setPaymentStatus("C");
+					}
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updated clearedDate for Zero netAmount Adjustment Batch" ,String.valueOf(job.getUserId()));
 				}
-			}
 		}catch (Exception e){
 			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Error in updating cleredDate : "+e.getMessage(),String.valueOf(job.getUserId()));
 		}

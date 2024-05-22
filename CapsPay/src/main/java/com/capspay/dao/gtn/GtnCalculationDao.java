@@ -234,5 +234,6 @@ public interface GtnCalculationDao {
 	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 	
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
-	
+
+    String getCheckPrintedDate(Long paySheetId);
 }

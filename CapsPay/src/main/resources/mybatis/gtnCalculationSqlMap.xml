@@ -914,5 +914,14 @@
 	
 	<select id="getTaxOverrideAmountList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TaxOverrideAmountDto">
 		EXEC CapsPay.usp_get_tax_override_details_by_invoice_group_id #{invoiceGroupId};
-	</select>	
+	</select>
+	<select id="getCheckPrintedDate" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT DISTINCT ing.Checks_Printed_On AS checkPrintedON
+		FROM CapsPay.Ps_Pay_Sheet ps WITH(NOLOCK)
+    		INNER JOIN CapsPay.Pr_Invoice_Group ing WITH(NOLOCK)
+			ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
+			AND ing.Is_Deleted = 0
+		WHERE ps.pay_sheet_id = #{paySheetId}
+		    AND ps.is_deleted=0
+	</select>
 </mapper>

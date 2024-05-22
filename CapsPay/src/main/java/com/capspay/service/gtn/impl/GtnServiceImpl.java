@@ -1365,8 +1365,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		return results;
 	}
-	public void updateClearedDateForAdjustmentNetZeroBatches(Long invoiceGroupId, Long checkNumberFrom, Long checkNumberTo){
-		checkPrintDao.updateClearedDate(invoiceGroupId,checkNumberFrom,checkNumberTo);
+
+	@Override
+	public List<Map<String, Object>> getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId) {
+		return checkPrintDao.getCheckPrintDate(invoiceGroupId);
 	}
 
 }

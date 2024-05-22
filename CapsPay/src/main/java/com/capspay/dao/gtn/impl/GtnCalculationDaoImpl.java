@@ -969,4 +969,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId){
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getTaxOverrideAmountList", invoiceGroupId);
 	}
+
+	@Override
+	public String getCheckPrintedDate(Long paySheetId){
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getCheckPrintedDate", paySheetId);
+	}
 }

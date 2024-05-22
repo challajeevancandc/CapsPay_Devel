@@ -243,12 +243,10 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public void updateClearedDate(Long invoiceGroupId,Long checkNumberFrom,Long checkNumberTo) {
-		logger.info("CheckPrintDaoImpl -> updateClearedDate");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("checkNumberFrom", checkNumberFrom);
-		params.put("checkNumberTo", checkNumberTo);
-		sessionTemplate.update("checkPrintSqlMap.updateClearedDateForAdjustmentNetZeroBatches", params);
+	public List<Map<String, Object>> getCheckPrintDate(Long invoiceGroupId) {
+		List<Map<String, Object>> pyList=new ArrayList<Map<String, Object>>();
+		logger.info("CheckPrintDaoImpl -> getCheckPrintDate");
+		pyList=sessionTemplate.selectList("checkPrintSqlMap.getClearedDateForAdjustmentNetZeroBatches", invoiceGroupId);
+		return pyList;
 	}
 }

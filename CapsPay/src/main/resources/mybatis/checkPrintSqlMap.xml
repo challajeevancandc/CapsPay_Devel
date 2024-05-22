@@ -355,21 +355,17 @@
 	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
 		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};
 	</update>
-	<update id="updateClearedDateForAdjustmentNetZeroBatches" parameterType="java.util.Map">
-		UPDATE py
-		SET py.Cleared_Datetime = ing.Checks_Printed_On,
-			py.Payment_Status = 'C'
-			FROM CapsPay.Ps_Pay_Sheet ps
-    INNER JOIN CapsPay.Pr_Invoice_Group ing
-		ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
+	<select id="getClearedDateForAdjustmentNetZeroBatches" parameterType="java.lang.Long" resultType="java.util.List">
+	SELECT DISTINCT ing.Checks_Printed_On AS checkPrintedOn ,py.ps_payment_id AS paymentId
+		FROM CapsPay.Ps_Pay_Sheet ps WITH(NOLOCK)
+    	INNER JOIN CapsPay.Pr_Invoice_Group ing WITH(NOLOCK)
+			ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
 			AND ing.Is_Deleted = 0
-			INNER JOIN CapsPay.Ps_Payment py
+		INNER JOIN CapsPay.Ps_Payment py WITH(NOLOCK)
 			ON py.Pay_Sheet_Id = ps.Pay_Sheet_Id
 			AND py.Is_Deleted = 0
 		WHERE ing.Invoice_Group_Id = #{invoiceGroupId}
-		  AND py.Check_Number
-			BETWEEN #{checkNumberFrom} AND #{checkNumberTo}
-		  AND py.Amount = 0.00 AND ps.Is_Deleted = 0;
-	</update>
+		   AND py.Amount = 0.00 AND ps.Is_Deleted = 0;
+	</select>
 
 </mapper>
