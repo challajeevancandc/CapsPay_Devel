@@ -87,14 +87,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     showPayTypeSearchWindow: function (fieldRef) {
         var me = this;
+        fieldRef = fieldRef.substring(1);
         var payTypeSearchView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow');
         payTypeSearchViewController = payTypeSearchView.getController();
         // pass parent controller to pop up window
         payTypeSearchViewController.batchDefaultsController = me;
         payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
-        var payTypeSearchValue = me.lookupReference('payTypeTxtField'.concat()).getValue().trim();
+        var payTypeSearchValue = me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue().trim();
         if (payTypeSearchValue != "") {
-            payTypeSearchViewController.lookupReference("payTypeTextField").setValue(payTypeSearchValue);
+            payTypeSearchViewController.lookupReference('payTypeTextField'.concat(fieldRef)).setValue(payTypeSearchValue);
             var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');
             payTypeSearchStore.getProxy().setExtraParams({
                 'searchByColumn': payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
@@ -724,26 +725,27 @@ onBeforeClose : function () {
         }
     },
     isHasUnsavedData: function () {
-        var me =  this;
+        var me = this;
         var isHasUnsavedData = false;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        if(Ext.Date.format(me.lookupReference('startDate').getValue(),'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.startDate),'D m/d/Y')|| Ext.Date.format(me.lookupReference('endDate').getValue(),'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.endDate),'D m/d/Y') ||
-            me.lookupReference('isExcludeWeekends').getValue() != me.isExcludeWeekends || me.lookupReference('isCombinedToOneLine').getValue() != me.isCombinedToOneLine){
+        if (gridData.length != 0 && me.records.length != 0) {
+        if (gridData.length != me.records.length) {
             isHasUnsavedData = true;
             return isHasUnsavedData;
-        }else if(gridData.length != me.records.length){
+        } else if (Ext.Date.format(me.lookupReference('startDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.startDate), 'D m/d/Y') || Ext.Date.format(me.lookupReference('endDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.endDate), 'D m/d/Y') ||
+            me.lookupReference('isExcludeWeekends').getValue() != me.isExcludeWeekends || me.lookupReference('isCombinedToOneLine').getValue() != me.isCombinedToOneLine) {
             isHasUnsavedData = true;
             return isHasUnsavedData;
-        }else{
+        } else {
             var payTypes = [];
-            for(var i=1;i<11;i++){
-                if(me.lookupReference('payTypeTxtField'.concat(i)).getValue() != "" ){
+            for (var i = 1; i < 11; i++) {
+                if (me.lookupReference('payTypeTxtField'.concat(i)).getValue() != "") {
                     payTypes.push(me.lookupReference('payTypeTxtField'.concat(i)).getValue());
                 }
             }
-            if(payTypes.length == me.payTypes.length) {
-                for(var i=0;i<payTypes.length;i++){
-                    if(payTypes[i] != me.payTypes[i]){
+            if (payTypes.length == me.payTypes.length) {
+                for (var i = 0; i < payTypes.length; i++) {
+                    if (payTypes[i] != me.payTypes[i]) {
                         isHasUnsavedData = true;
                         return isHasUnsavedData;
                         break;
@@ -757,11 +759,12 @@ onBeforeClose : function () {
                         break;
                     }
                 }
-            }else{
+            } else {
                 isHasUnsavedData = true;
                 return isHasUnsavedData;
             }
         }
+    }
         return isHasUnsavedData;
     },
     onClear : function (){

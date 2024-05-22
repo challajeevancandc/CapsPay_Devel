@@ -14,7 +14,7 @@ public class BatchGrossDefaultDetailDto {
     private  Long batchId;
     private String workStartDate;
     private Date workEndDate;
-    private Integer isExludeWeekend;
+    private Integer isExcludeWeekends;
     private Integer isCombinedToOneLine;
     List<BatchGrossDefaultsDto> batchGrossDefaults;
 

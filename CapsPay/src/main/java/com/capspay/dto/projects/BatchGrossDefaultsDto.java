@@ -17,7 +17,7 @@ public class BatchGrossDefaultsDto {
     private String workEndDate;
     private String batchWorkStartDate;
     private String batchWorkEndDate;
-    private Integer isExludeWeekend;
+    private Integer isExcludeWeekends;
     private Integer isCombinedToOneLine;
     private Integer projectLocationId;
     private Integer paymentTypeId;

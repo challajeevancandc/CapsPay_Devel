@@ -811,7 +811,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Batch batch = new Batch();
 		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
 		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
-	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExludeWeekend());
+	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExcludeWeekends());
 		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
 		for (BatchGrossDefaultsDto batchGrossDefaultsDto : batchGrossDefaultDetailDto.getBatchGrossDefaults()) {
@@ -830,7 +830,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
 		batch.setWorkStartDate(batchGrossDefaultsDto.get(0).getBatchWorkStartDate());
 		batch.setWorkEndDate(batchGrossDefaultsDto.get(0).getBatchWorkEndDate());
-		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
+		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExcludeWeekends());
 		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
 		Integer isbatchHasDefaults = batchDao.isbatchHasDefaults(batchGrossDefaultsDto.get(0).getBatchId());
