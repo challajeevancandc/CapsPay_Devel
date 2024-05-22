@@ -56,9 +56,12 @@ BEGIN
             JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                    AND tcg.Is_Deleted = 0
+			JOIN CapsPay.Pr_Pay_Type pt 
+			  ON pt.Pay_Type_Id=tcg.Pay_Type_Id
+			  AND pt.Description='STRAIGHT-TIME'
+			  AND pt.Is_Regular_Pay=1
         WHERE tcg.Timecard_Header_Id = @P_Timecard_Header_Id
               AND tcg.Is_Actual_Work = 1
-			  AND tcg.Is_Misc=1
         GROUP BY tch.Timecard_Header_Id,
                  tcg.Timecard_Day_Id,
                  tcd.G_Date,
