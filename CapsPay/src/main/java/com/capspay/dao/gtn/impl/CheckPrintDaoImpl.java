@@ -241,12 +241,11 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		params.put("updatedBy", updateBy);
 		sessionTemplate.update("checkPrintSqlMap.vacationAccrualCalculation", params);
 	}
-
+	
 	@Override
 	public List<Map<String, Object>> getCheckPrintDate(Long invoiceGroupId) {
-		List<Map<String, Object>> pyList=new ArrayList<Map<String, Object>>();
 		logger.info("CheckPrintDaoImpl -> getCheckPrintDate");
-		pyList=sessionTemplate.selectList("checkPrintSqlMap.getClearedDateForAdjustmentNetZeroBatches", invoiceGroupId);
+		List<Map<String, Object>>  pyList=sessionTemplate.selectList("checkPrintSqlMap.getClearedDateForAdjustmentNetZeroBatches", invoiceGroupId);
 		return pyList;
 	}
 }
