@@ -48,11 +48,15 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_alternate_employ
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Last_Name], [Phone1], [Phone2], [SSN]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master (  Is_Deleted ) INCLUDE ( alternate_employee_id , Eor_Employee_Master_Id , First_Name , Home_Venue , Last_Name , Middle_Initial , SSN ) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master (  Is_Deleted ) INCLUDE ( alternate_employee_id , Eor_Employee_Master_Id , First_Name , Home_Venue , Last_Name , Middle_Initial , SSN, Update_Count, [Paystub_Notification_Opt_In] ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Last_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Last_Name]) INCLUDE ([Eor_Employee_Master_Id], [First_Name], [Phone1], [Phone2], [SSN]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Last_Name_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Last_Name], [First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Phone1], [Phone2], [SSN]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Last_Name_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Last_Name], [First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Phone1], [Phone2], [SSN],[alternate_employee_id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_SSN] ON [CapsPay].[Eo_Eor_Employee_Master] ([SSN]) INCLUDE([Paystub_Notification_Opt_In]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Is_Ssn_Verified] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted],[Is_Ssn_Verified]) INCLUDE ([SSN])
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted],[Last_Name], [First_Name]) INCLUDE ([Middle_Initial], [SSN], [Gender], [Birth_Date], [Is_Ssn_Verified]) ON [PRIMARY]
 GO

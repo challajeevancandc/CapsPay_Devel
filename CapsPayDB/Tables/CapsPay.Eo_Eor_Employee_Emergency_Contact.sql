@@ -35,5 +35,6 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Emergency_Conta
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Emergency_Contact] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Emergency_Contact_Eor_Employee_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
-
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Emergency_Contact_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Emergency_Contact] ([Eor_Employee_Id], [Is_Deleted]) ON [PRIMARY]
+GO
 

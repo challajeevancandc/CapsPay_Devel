@@ -41,3 +41,5 @@ GO
 
 ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD CONSTRAINT [PK_Em_Project_Employee_History] PRIMARY KEY CLUSTERED  ([Project_Employee_History_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_History_Is_Deleted] ON [CapsPay].[Em_Project_Employee_History] ([Is_Deleted]) INCLUDE ([Project_Employee_Id]) ON [PRIMARY]
+GO

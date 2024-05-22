@@ -39,7 +39,7 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Address] )
 GO
 CREATE NONCLUSTERED INDEX ix_Eo_Eor_Employee_Address_Is_Deleted ON CapsPay.Eo_Eor_Employee_Address ( Is_Deleted ASC )   INCLUDE ( Country , Eor_Employee_Id , State)  ON [PRIMARY] 
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] (  Addr_Type ASC  , Is_Deleted ASC  , Is_Latest ASC  )   INCLUDE ( Country , Eor_Employee_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] (  Addr_Type ASC  , Is_Deleted ASC  , Is_Latest ASC  ) INCLUDE ([Eor_Employee_Id], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Country]) WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Is_Mailing_Active] ON [CapsPay].[Eo_Eor_Employee_Address] (  Is_Mailing_Active ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , City , Country , State , Zip )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
@@ -58,6 +58,10 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_State] ON [CapsPay].[Eo_Eor_Employee_Address] ([State]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_State_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Address] ([State], [Is_Deleted]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Country_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [Country], [Is_Latest]) INCLUDE ([Eor_Employee_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [Is_Latest]) INCLUDE ([Eor_Employee_Id], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Country])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Address] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Address_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
