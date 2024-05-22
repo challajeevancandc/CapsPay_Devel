@@ -232,6 +232,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			listeners : {
 				change : 'isPtWorkedHoursChange'
 			}
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Meal Penalty',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isMealPenalty',
+			reference :'isMealPenalty'
+
 		}]
 	}, {
 		xtype : 'container',

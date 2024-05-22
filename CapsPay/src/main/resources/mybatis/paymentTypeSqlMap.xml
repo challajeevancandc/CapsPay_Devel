@@ -45,6 +45,7 @@
 		                t1.Is_Fica_And_Med_Exempt AS isFicaAndMedExempt,
 		                t1.Is_SDI_Exempt AS isSDIExempt,
 		                t1.Is_Sick_Pay AS isSickPay,
+						ISNULL(t1.Is_Meal_Penalty,0) AS isMealPenalty,
 						ISNULL(t1.Is_Nondiscretionary,0) AS isNondiscretionary
 		FROM            capspay.Pr_Pay_Type t1
 		LEFT OUTER JOIN capspay.Sys_Security_User t2 ON t1.updated_by = t2.security_user_id

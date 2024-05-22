@@ -119,6 +119,9 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'isNondiscretionary',
 		type : 'int'
+	}, {
+		name : 'isMealPenalty',
+		type : 'int'
 	},{
 		name : 'updateDatetime',
 		type : 'date',
