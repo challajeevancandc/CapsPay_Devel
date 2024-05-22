@@ -33,7 +33,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Effective_Date_Is_Deleted
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Eor_Employee_Id_Is_Deleted_Internal_Param_Name] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Eor_Employee_Id], [Is_Deleted], [Internal_Param_Name]) INCLUDE ([Effective_Date], [State], [Value]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Is_Deleted]) INCLUDE ([Eor_Employee_Id],[Effective_Date], [Eor_Employee_Id], [State],[Internal_Param_Name]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Is_Deleted]) INCLUDE ([Eor_Employee_Id],[Effective_Date], [State],[Internal_Param_Name]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Is_Deleted_Internal_Param_Name] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Is_Deleted], [Internal_Param_Name]) INCLUDE ([Effective_Date], [Eor_Employee_Id], [Value]) ON [PRIMARY]
 GO
