@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onPayTypeBlur: function (field, e) {
         var me = this;
-        me.getPayTypeDetailByPayType(field.reference);
+        me.getPayTypeDetailByPayType(field.reference.substring(15));
     },
     onEnterPayTypeDetailByPayType: function (field, e) {
         var me = this;
@@ -54,24 +54,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     getPayTypeDetailByPayType: function (fieldRef) {
         var me = this;
-        if (me.lookupReference(fieldRef).getValue() != "") {
+        if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {'payTypeController/getPayTypeSearchList',
             var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
-                'payType': me.lookupReference(fieldRef).getValue()
+                'payType': me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue()
             }, false);
             payTypeStore.load(function (records, operation, success) {
                 if (success && operation._response.responseText != '') {
                     var payTypeRecord = Ext.decode(operation._response.responseText);
                     if (payTypeRecord[0] != undefined) {
                         me.payTypeInformation = payTypeRecord[0];
-                        me.lookupReference(fieldRef).setValue(payTypeRecord[0].payType);
-                        fieldRef.endsWith("1") ? me.lookupReference('payTypeDescription1').setValue(payTypeRecord[0].description) : fieldRef.endsWith("2") ? me.lookupReference('payTypeDescription2').setValue(payTypeRecord[0].description) : fieldRef.endsWith("3") ? me.lookupReference('payTypeDescription3').setValue(payTypeRecord[0].description) : fieldRef.endsWith("4") ? me.lookupReference('payTypeDescription4').setValue(payTypeRecord[0].description) : fieldRef.endsWith("5") ? me.lookupReference('payTypeDescription5').setValue(payTypeRecord[0].description) : fieldRef.endsWith("6") ? me.lookupReference('payTypeDescription6').setValue(payTypeRecord[0].description) : fieldRef.endsWith("7") ? me.lookupReference('payTypeDescription7').setValue(payTypeRecord[0].description) : fieldRef.endsWith("8") ? me.lookupReference('payTypeDescription8').setValue(payTypeRecord[0].description) : fieldRef.endsWith("9") ? me.lookupReference('payTypeDescription9').setValue(payTypeRecord[0].description) : me.lookupReference('payTypeDescription10').setValue(payTypeRecord[0].description);
-                        for (var i = 0; i < 10; i++) {
-                            if (fieldRef.endsWith(i.toString())) {
-                                me.lookupReference('payTypeDescription'.concat(i)).setValue(payTypeRecord[0].description);
-                                me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(payTypeRecord[0].payTypeId);
-                                break;
-                            }
-                        }
+                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payType);
+                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(payTypeRecord[0].description);
+                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payTypeId);
                     }else{
                         Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
                     }
@@ -95,7 +89,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
         var payTypeSearchValue = me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue().trim();
         if (payTypeSearchValue != "") {
-            payTypeSearchViewController.lookupReference('payTypeTextField'.concat(fieldRef)).setValue(payTypeSearchValue);
+            payTypeSearchViewController.lookupReference('payTypeTextField').setValue(payTypeSearchValue);
             var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');
             payTypeSearchStore.getProxy().setExtraParams({
                 'searchByColumn': payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
@@ -114,7 +108,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onEnterPayTypeDetailByPayType: function (field, e) {
         var me = this;
         if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            me.getPayTypeDetailByPayType(field.reference);
+            me.getPayTypeDetailByPayType(field.reference.substring(15));
         }
     },
     onFindPayTypeBtnClick: function (field, e) {
@@ -969,7 +963,6 @@ onBeforeClose : function () {
                                     batchDefaultStore.data.getAt(j).set('payUnits'.concat(k), data[i].units != 0 ? data[i].units : data[i].amount);
                                     me.lookupReference('amt'.concat(k)).setValue(data[i].amount != 0 ? true : false);
                                     if(me.lookupReference('payTypeTxtField'.concat(k)).isHidden()){
-
                                     }
                                     break;
                                 }
