@@ -170,6 +170,23 @@ AS
                    AND pbnew.Batch_Id                                 = @P_New_Batch_Id
                   LEFT OUTER JOIN CapsPay.Pa_Batch_Gross_Defaults pbgnew
                     ON pbgnew.Batch_Id                              = pbnew.Batch_Id;
+
+					 	UPDATE pbnew      
+					SET pbnew.Is_Combine_To_One_Line=pb.Is_Combine_To_One_Line,
+					pbnew.Is_Exclude_Weekends=pb.Is_Exclude_Weekends,
+					pbnew.Work_Start_Date=DATEADD(DAY, @V_Batches_Work_Start_Date_Diff, pb.Work_Start_Date),
+					pbnew.Work_End_Date=DATEADD(DAY, @V_Batches_Work_Start_Date_Diff, pb.Work_End_Date)
+                    FROM            CapsPay.Tc_Timecard_Header tch
+                   INNER JOIN       #tmp_copy_batch zz
+                      ON zz.timecard_header_id = tch.Timecard_Header_Id
+                   INNER JOIN       CapsPay.Pa_Batch pb
+                      ON pb.Batch_Id           = tch.Batch_Id
+                     AND pb.Is_Deleted         = 0
+                    LEFT OUTER JOIN CapsPay.Pa_Batch pbnew
+                      ON pb.Project_Id         = zz.project_id_new
+                     AND pbnew.Batch_Id        = @P_New_Batch_Id
+                   WHERE            tch.Is_Deleted = 0;
+
           -- When different project, copy project-locations that don't already exist
           --locations on timecard-header
           INSERT INTO Capspay.Cl_Project_Location
@@ -630,7 +647,8 @@ AS
                        is_calc_error,
                        eor_employee_id,
 					   Is_Auto,
-					   Rounded_Gross)
+					   Rounded_Gross,
+					   Is_Batch_Defaults)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -742,7 +760,8 @@ AS
                           Tch.is_calc_error Is_calc_error,
                           Cl_emp.eor_employee_id,
 						  tch.Is_Auto,
-						  tch.Rounded_Gross
+						  tch.Rounded_Gross,
+						  tch.Is_Batch_Defaults
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
