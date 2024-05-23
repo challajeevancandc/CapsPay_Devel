@@ -377,12 +377,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription1',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt1',
-                    reference: 'amt1',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_1',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt1',
+                        reference : 'amt1',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_1',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -446,12 +475,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription2',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt2',
-                    reference: 'amt2',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_2',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt2',
+                        reference : 'amt2',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_2',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -515,12 +573,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription3',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt3',
-                    reference: 'amt3',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_3',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt3',
+                        reference : 'amt3',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_3',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -584,12 +671,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription4',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt4',
-                    reference: 'amt4',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_4',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt4',
+                        reference : 'amt4',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_4',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -653,12 +769,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription5',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt5',
-                    reference: 'amt5',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_5',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt5',
+                        reference : 'amt5',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_5',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -723,12 +868,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription6',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt6',
-                    reference: 'amt6',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_6',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt6',
+                        reference : 'amt6',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_6',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -793,12 +967,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription7',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt7',
-                    reference: 'amt7',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_7',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt7',
+                        reference : 'amt7',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_7',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -863,12 +1066,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription8',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt8',
-                    reference: 'amt8',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_8',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt8',
+                        reference : 'amt8',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_8',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -933,12 +1165,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription9',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt9',
-                    reference: 'amt9',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_9',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt9',
+                        reference : 'amt9',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_9',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             },{
                 width: 160,
@@ -1003,12 +1264,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     reference : 'payTypeDescription10',
                     name : 'payTypeDescription'
                 },{
-                    xtype: 'checkbox',
-                    width: 60,
-                    margin: '-8 0 0 -15',
-                    fieldLabel: 'Amount',
-                    dataindex: 'amt10',
-                    reference: 'amt10',
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_10',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt10',
+                        reference : 'amt10',
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'delete-icon',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_10',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                    }]
                 }]
             }]
         }],

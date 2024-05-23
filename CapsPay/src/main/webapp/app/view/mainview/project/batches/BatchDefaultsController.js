@@ -1164,5 +1164,30 @@ onBeforeClose : function () {
             field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
             me.lookupReference('batchdefaultsave').enable();
         }
+    },
+    onClearPayType: function (field, e, eOpts) {
+        var me = this;
+        var fieldRef = field.reference.substring(1);
+            me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(null);
+            me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(null);
+            me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(null);
+            me.lookupReference('amt'.concat(fieldRef)).setValue(null);
+        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+        for(var i=0;i<gridData.length;i++){
+            gridData.getAt(i).set('payUnits'.concat(fieldRef), null);
+        }
+    },
+    onDeletePayType: function (field, e, eOpts) {
+        var me = this;
+        var fieldRef = field.reference.substring(1);
+        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(null);
+        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(null);
+        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(null);
+        me.lookupReference('amt'.concat(fieldRef)).setValue(null);
+        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+        for(var i=0;i<gridData.length;i++){
+            gridData.getAt(i).set('payUnits'.concat(fieldRef), null);
+        }
+        me.lookupReference('payUnits'.concat(fieldRef)).hide();
     }
 });
