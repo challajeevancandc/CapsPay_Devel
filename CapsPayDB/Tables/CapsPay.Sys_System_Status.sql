@@ -8,7 +8,8 @@ CREATE TABLE [CapsPay].[Sys_System_Status]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Excitement_Banner_Message] [varchar] (8000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 CONSTRAINT [PK_Sys_System_Status] PRIMARY KEY CLUSTERED
 (
 	[System_Status_Id] ASC
