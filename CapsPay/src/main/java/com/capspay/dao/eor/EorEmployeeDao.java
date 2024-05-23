@@ -255,4 +255,6 @@ public interface EorEmployeeDao {
 	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId);
 	
 	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
+
+	Integer getIsTimeCardPresent(Integer eorEmployeeId);
 }

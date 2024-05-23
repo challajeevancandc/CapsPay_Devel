@@ -169,4 +169,6 @@ public interface EorEmployeeService {
 	
 	String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception;
 
+	Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception;
+
 }
