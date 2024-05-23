@@ -1425,4 +1425,7 @@
 		WHERE tch.Is_Deleted=0
 		AND tch.Eor_Employee_Id=#{eorEmployeeId})
 	</select>
+	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
+	</select>
 </mapper>

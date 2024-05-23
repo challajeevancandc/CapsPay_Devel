@@ -1,6 +1,7 @@
 package com.capspay.service.eor;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
@@ -171,4 +172,5 @@ public interface EorEmployeeService {
 
 	Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception;
 
+	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception;
 }

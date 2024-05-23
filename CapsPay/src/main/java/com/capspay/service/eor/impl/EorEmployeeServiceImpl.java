@@ -4151,4 +4151,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return isTimeCardPresent;
 	}
 
+	@Override
+	public List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception {
+		try {
+			List<Map<String, Object>> eorEmployeeDetails = eorEmployeeDao.getEorEmployeeDetailsForAutomation(eorId, lastName, firstName, ssn, employeeTypeId, addressLine1, city, state, zip, country);
+			return eorEmployeeDetails;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
