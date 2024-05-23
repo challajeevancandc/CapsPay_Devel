@@ -1,4 +1,4 @@
-CREATE TABLE CapsPay.Vacation_Accrual_Employee
+CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
     (
         Vacation_Accrual_Employee_Id INT            IDENTITY(1, 1) PRIMARY KEY,
         Eor_Employee_Id              INT            NOT NULL,
@@ -34,6 +34,8 @@ CREATE TABLE CapsPay.Vacation_Accrual_Employee
             CONSTRAINT DF_Vacation_Accrual_Employee_Updated_On
                 DEFAULT ((GETDATE()))
     );
+ALTER TABLE [CapsPay].[Vacation_Accrual_Employee] ADD CONSTRAINT [PK_Vacation_Accrual_Employee] PRIMARY KEY CLUSTERED  ([Vacation_Accrual_Employee_Id]) ON [PRIMARY]
+GO
 
 SET ANSI_NULLS ON;
 GO
