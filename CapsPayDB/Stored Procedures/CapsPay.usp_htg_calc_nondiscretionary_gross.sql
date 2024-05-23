@@ -22,7 +22,7 @@ BEGIN
             SELECT Updated_By
             FROM CapsPay.Tc_Timecard_Header
             WHERE Timecard_Header_Id = @P_Timecard_Header_Id
-        )   ;
+        );
 
         SELECT tch.Timecard_Header_Id,
                tcg.Timecard_Day_Id,
@@ -72,7 +72,7 @@ BEGIN
 			   tcg.Work_State
         ORDER BY 1;
 
-        SELECT DISTINCT
+        SELECT 
                tmp.Timecard_Header_Id,
                tmp.Work_Start_Date,
                tmp.G_Gross
