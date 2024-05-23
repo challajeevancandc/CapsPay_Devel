@@ -1430,4 +1430,7 @@
         FROM CapsPay.Ps_Deduction pd with (NOLOCK)
         WHERE pd.Is_Deleted=0 AND pd.Eor_Employee_Garnishment_Id=#{eorEmployeeGarnishmentId})
 	</select>
+	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
+	</select>
 </mapper>
