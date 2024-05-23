@@ -42,6 +42,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Project Name',
+			selectOnFocus : true,
+			validator: function(v) {
+				var tn = v.length;
+				var value = v.replace(/[^\x00-\x7F]/g, "");
+				return (value.length === tn) ? true : "Project Name Contains non-ASCII Characters.";
+			},
 			width : '50%',
 			maxWidth : 470,
 			maxLength : 45,
