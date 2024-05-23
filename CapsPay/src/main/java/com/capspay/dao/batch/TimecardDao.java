@@ -129,4 +129,6 @@ public interface TimecardDao {
 
 	void saveTimecardHeader(TimecardHeader timecardHeader);
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
+
+    Integer setOccupationToTimecardHeader(Long timecardHeaderId);
 }

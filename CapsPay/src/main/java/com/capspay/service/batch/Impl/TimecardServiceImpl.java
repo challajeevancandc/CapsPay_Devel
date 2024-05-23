@@ -1605,4 +1605,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			throw new Exception("File is already uploaded for this batch");
 		}
 	}
+
+	@Override
+	public Integer setOccupationToTimecardHeader(Long timecardHeaderId)  {
+		Integer occupationId=timecardDao.setOccupationToTimecardHeader(timecardHeaderId);
+		return occupationId;
+	}
 }

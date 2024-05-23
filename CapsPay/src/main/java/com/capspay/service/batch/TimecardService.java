@@ -112,4 +112,6 @@ public interface TimecardService {
 
 	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
+
+	Integer setOccupationToTimecardHeader(Long timecardHeaderId);
 }
