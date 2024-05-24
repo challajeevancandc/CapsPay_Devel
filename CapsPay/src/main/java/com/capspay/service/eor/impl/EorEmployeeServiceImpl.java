@@ -3506,13 +3506,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception
 	{
-		Integer isTimeCardPresent;
-		try {
-			isTimeCardPresent =eorEmployeeDao.getIsTimeCardPresent(eorEmployeeId);
-		}catch (Exception e) {
-			throw e;
-		}
-		return isTimeCardPresent;
+		return eorEmployeeDao.getIsTimeCardPresent(eorEmployeeId);
 	}
 
 	@Override
