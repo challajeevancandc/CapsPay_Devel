@@ -1020,10 +1020,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	@Override
 	public Integer getIsTimeCardPresent(Integer eorEmployeeId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getIsTimeCardPresent",params);
-
+		Integer isTimeCardPresent;
+		isTimeCardPresent = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsTimeCardPresent", eorEmployeeId);
+		return isTimeCardPresent;
 	}
 
 	@Override
