@@ -42,10 +42,22 @@ BEGIN
       JOIN CapsPay.Eo_Eor_Employee eo
         ON eo.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
        AND eo.Is_Direct_Deposit      = 0
+     WHERE eo.Eor_Id        = @P_Eor_Id
+       AND Emp_m.SSN        = @P_SSN;
+
+	   DROP TABLE IF EXISTS #tmp_address_details;
+    SELECT Emp_m.SSN,
+           eo.Status,
+           eo.Employee_Type_Id,
+           eo.Eor_Employee_Id
+      INTO #tmp_address_details
+      FROM CapsPay.Eo_Eor_Employee_Master Emp_m
+      JOIN CapsPay.Eo_Eor_Employee eo
+        ON eo.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
+       AND eo.Is_Direct_Deposit      = 0
      WHERE Emp_m.Last_Name  = @P_Last_Name
        AND Emp_m.First_Name = @P_First_Name
-       AND eo.Eor_Id        = @P_Eor_Id
-       AND Emp_m.SSN        = @P_SSN;
+       AND eo.Eor_Id        = @P_Eor_Id;
 
 
 
@@ -68,7 +80,7 @@ BEGIN
     ELSE IF (@P_Addr_Line_1 IS NOT NULL AND @P_Employee_Type_Id != 2)
     BEGIN
         SELECT DISTINCT t1.SSN
-          FROM #tmp_details t1
+          FROM #tmp_address_details t1
           JOIN CapsPay.Eo_Eor_Employee_Address emp_add
             ON emp_add.Eor_Employee_Id = t1.Eor_Employee_Id
            AND emp_add.Addr_Line_1     = @P_Addr_Line_1
@@ -84,7 +96,7 @@ BEGIN
     ELSE IF (@P_Addr_Line_1 IS NOT NULL AND @P_Employee_Type_Id = 2)
     BEGIN
         SELECT DISTINCT t1.SSN
-          FROM #tmp_details t1
+          FROM #tmp_address_details t1
           JOIN CapsPay.Eo_Eor_Employee_Address emp_add
             ON emp_add.Eor_Employee_Id = t1.Eor_Employee_Id
            AND emp_add.Addr_Line_1     = @P_Addr_Line_1
