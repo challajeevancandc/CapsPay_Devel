@@ -256,7 +256,7 @@ public interface EorEmployeeDao {
 	
 	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
 
-	Integer getIsTimeCardPresent(Integer eorEmployeeId);
+	Integer getIsTimeCardExist(Integer eorEmployeeId);
 
 	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country);
 }
