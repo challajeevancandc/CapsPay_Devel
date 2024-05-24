@@ -131,7 +131,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-			input.put("action", isFirstCompute ? "Save" : "Update");
+			input.put("action", isFirstCompute ? "Add" : "Update");
 			CompletableFuture.runAsync(() -> {
 				try {
 					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
