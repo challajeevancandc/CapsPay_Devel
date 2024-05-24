@@ -90,6 +90,7 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new
 	$P{pOffice},
@@ -120,7 +121,8 @@
     	$P{pShowAdjustment},
 	$P{pPrintParams},
 	$P{peor},
-	$P{pUserId};]]>
+	$P{pUserId},
+     $P{pIsGTN};]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="record_type" class="java.lang.String"/>
