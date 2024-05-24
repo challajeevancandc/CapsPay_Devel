@@ -1,6 +1,7 @@
 package com.capspay.service.gtn;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -141,5 +142,5 @@ public interface GtnService {
 	
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
 
-	List<Map<String,Object>> getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId);
+	void getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId) throws ParseException;
 }

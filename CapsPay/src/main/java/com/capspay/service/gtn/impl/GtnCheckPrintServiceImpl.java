@@ -412,15 +412,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			if ("Adjustment".equalsIgnoreCase(job.getBatchType())) {
 				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating clearedDate Starts for batch type  "+job.getBatchType(),String.valueOf(job.getUserId()));
 				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"before getCheckPrintDateForAdjustmentNetZeroBatches",String.valueOf(job.getUserId()));
-					List<Map<String,Object>>	pyList=gtnService.getCheckPrintDateForAdjustmentNetZeroBatches(job.getInvoiceGroupId());
-				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"after getCheckPrintDateForAdjustmentNetZeroBatches : size of netzero payments :"+pyList.size(),String.valueOf(job.getUserId()));
-					for(Map<String,Object> mp:pyList){
-						Payment py=commonDao.getEntityById(Payment.class, Long.parseLong(mp.get("paymentId").toString()));
-						DateUtil dateUtil = new DateUtil();
-						py.setClearedDateTime(dateUtil.parseDate(mp.get("checkPrintedOn").toString()));
-						py.setPaymentStatus("C");
-					}
-				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updated clearedDate for Zero netAmount Adjustment Batch" ,String.valueOf(job.getUserId()));
+				gtnService.getCheckPrintDateForAdjustmentNetZeroBatches(job.getInvoiceGroupId());
+				commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"updating cleredDate completed",String.valueOf(job.getUserId()));
 				}
 		}catch (Exception e){
 			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Error in updating cleredDate : "+e.getMessage(),String.valueOf(job.getUserId()));
