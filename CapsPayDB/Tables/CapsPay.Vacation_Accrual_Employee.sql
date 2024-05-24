@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
     (
-        Vacation_Accrual_Employee_Id INT            IDENTITY(1, 1) PRIMARY KEY,
+        Vacation_Accrual_Employee_Id INT            IDENTITY(1, 1),
         Eor_Employee_Id              INT            NOT NULL,
         Client_Id                    INT            NOT NULL,
         Last_Paysheet_Id             BIGINT         NOT NULL,
