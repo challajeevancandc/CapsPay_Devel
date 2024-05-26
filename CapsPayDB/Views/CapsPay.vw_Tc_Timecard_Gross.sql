@@ -4,6 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE VIEW CapsPay.vw_Tc_Timecard_Gross
+WITH SCHEMABINDING
 AS
 SELECT  tcg.Timecard_Gross_Id
 ,tcg.Timecard_Header_Id
@@ -102,9 +103,18 @@ SELECT  tcg.Timecard_Gross_Id
 ,tcg.IS_sick_pay
 ,tcg.Is_Meal_Penalty
 ,tcg.Is_Nondiscretionary
-FROM CapsPay.Tc_Timecard_Gross  AS tcg WITH (NOLOCK)
-JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)
+FROM CapsPay.Tc_Timecard_Gross  AS tcg --WITH (NOLOCK)
+JOIN CapsPay.Tc_Timecard_Header AS tch --WITH (NOLOCK)
 ON tcg.Timecard_Header_Id=Tch.Timecard_Header_Id
-JOIN CapsPay.Pa_Batch  pb WITH (NOLOCK)
-ON pb.Batch_Id = Tch.Batch_Id
-
+JOIN CapsPay.Pa_Batch  pb --WITH (NOLOCK)
+ON pb.Batch_Id = Tch.Batch_Id;
+GO
+CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Gross_Id) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON);
+GO
+ 
+CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Header_Id,Timecard_Day_Id,Is_Deleted) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON);
+GO
+CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Header_Id,Is_Deleted) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON);
+GO
+CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Header_Id,Timecard_Day_Id,Schedule_Occupation_Id,Contract_Id,Union_Local_Id) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON);
+GO
