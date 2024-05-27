@@ -202,6 +202,7 @@ public class StudioPlusOrganizationService {
 						commonDao.saveAPILog(methodName, "Studio", "Upload Url "+fileUploadResponse.getUploadUrl()  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 						commonDao.saveAPILog(methodName, "Studio", "File Key "+fileUploadResponse.getFileKey()  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 						fileUploadFinishResponse.setFileReferenceId(fileUploadResponse.getFileKey());
+						return fileUploadFinishResponse;
 					}else {
 						commonDao.saveAPILog(methodName, "Studio", "Empty msg received from studio+ while uploading file "+ fileDataVO.getFileName() +" for this batchId | "+fileDataVO.getBatchId() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 						throw new Exception("Empty msg received from studio+ call");
