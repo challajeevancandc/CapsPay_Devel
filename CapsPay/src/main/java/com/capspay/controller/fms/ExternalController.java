@@ -4742,7 +4742,7 @@ public class ExternalController extends ErrorHandlingController {
                         isEmployeeExists = false;
                     }
                 }
-                if(isEmployeeExists = false){
+                if(!isEmployeeExists){
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                         batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Possible duplicate to be verified " + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
