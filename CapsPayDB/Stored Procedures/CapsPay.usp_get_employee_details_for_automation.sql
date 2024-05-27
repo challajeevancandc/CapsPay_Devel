@@ -89,8 +89,7 @@ BEGIN
            AND emp_add.Zip             = @P_Zip
            AND emp_add.Country         = @P_Country
            AND emp_add.Is_Deleted      = 0
-           AND emp_add.Is_Latest       = 1
-           AND t1.Employee_Type_Id     = @P_Employee_Type_Id;
+           AND emp_add.Is_Latest       = 1;
 
     END;
     ELSE IF (@P_Addr_Line_1 IS NOT NULL AND @P_Employee_Type_Id = 2)
