@@ -1841,7 +1841,7 @@ public class ExternalController extends ErrorHandlingController {
                                     batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
                                 }
                             }else {
-                                return ApplicationConstants.BatchING_Status_Error;
+                                return "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
                             }
                         }
                         rtnStatus = ApplicationConstants.BatchING_Success_Status;
