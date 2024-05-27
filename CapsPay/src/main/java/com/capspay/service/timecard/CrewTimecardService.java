@@ -3,6 +3,7 @@ package com.capspay.service.timecard;
 import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -68,4 +69,6 @@ public interface CrewTimecardService {
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception;
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
+
+	BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId);
 }
