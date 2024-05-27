@@ -1852,9 +1852,35 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			params.put("workState", tch.getWorkState());
 		}
+		boolean flag=false;
+		try{
+			//min wage
+			String hourlyPayRate= htgCalculationDao.getHourlyPayRate(tch.getContractId()!=null?tch.getContractId().longValue():null,tcd.getOtRuleId()!=null?tcd.getOtRuleId().longValue():null);
+			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV") && hourlyPayRate!=null && !hourlyPayRate.isEmpty()) {
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
+				if (minimumWages != null && !minimumWages.isEmpty()) {
+					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
+					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
+						if(tch.getNegotiationRate().compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>0){
+							params.put("ruleName", "HTGNONUNIONRULE1 - DO NOT CHANGE - DSP");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}else {
+							params.put("ruleName", "HTGNONUNIONRULE2 - DO NOT CHANGE - DSP");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}
+					}
+				}
+			}
+		}catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
 
-		otRule = htgCalculationDao.getOtRule(params);
-		
+		if(!flag){
+			otRule = htgCalculationDao.getOtRule(params);
+		}
+
 		if (otRule != null) {
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
 				// Long date rule.

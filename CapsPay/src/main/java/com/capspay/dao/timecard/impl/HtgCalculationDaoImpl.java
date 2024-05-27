@@ -281,4 +281,15 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", params);
 	}
+
+
+	@Override
+	public String getHourlyPayRate(Long contractId,Long otRuleId) {
+		logger.info("HtgCalculationDaoImpl -> getHourlyPayRate");
+		Map<String, Object> params = new HashMap<>();
+		params.put("contractId", contractId);
+		params.put("otRuleId", otRuleId);
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getHourlyPayRate", params);
+	}
+
 }
