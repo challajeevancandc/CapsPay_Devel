@@ -100,7 +100,9 @@ public class JMSMessageListener implements MessageListener {
 	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process: "+message.getJMSMessageID(), null);	     		       
 						//message.acknowledge();
-	        		}else {
+	        		} if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(queueAttribute)) {
+						consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);
+					} else {
 	        			logger.debug("Message Id before acknowledging" + message.getJMSMessageID());
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging: "+message.getJMSMessageID(), null);	     		       
 	        			message.acknowledge();

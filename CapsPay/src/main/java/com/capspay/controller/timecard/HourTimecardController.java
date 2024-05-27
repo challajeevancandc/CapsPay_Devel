@@ -11,11 +11,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.capspay.dto.timecard.*;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
+import com.capspay.utils.ApplicationConstants;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -26,10 +33,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -65,6 +68,14 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@Autowired
 	CrewTimecardService crewTimecardService;
+
+	@Autowired
+	Environment environment;
+
+	@Autowired
+	@Lazy
+	@Qualifier("snsSendMessage")
+	CommonProducer gtnProducer;
 	
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -131,7 +142,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
 			//set latest occupation to Timecard Header
-			if(hourTimecardDto.getHourTimecardGrossList().get(0).getDeleted()==	1) {
+			if(!hourTimecardDto.getHourTimecardGrossList().isEmpty() &&  hourTimecardDto.getHourTimecardGrossList().get(0).getDeleted()==	1) {
 				Integer occupationId = timecardService.setOccupationToTimecardHeader(hourTimecardDto.getTimecardHeaderId());
 				if (occupationId != null && occupationId > 0) {
 					hourTimecardDto.setOccupationId(occupationId);
@@ -371,13 +382,32 @@ public class HourTimecardController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
-	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardHeaderDto timecardHeaderDto) throws Exception {
+	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
         if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
-            HourTimecardDto hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
-            hourTimecardDto.setIsPaidGrossFlow(1);
-			hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
-			return hourTimecardDto;
-        }
-		return null;
+			String queueStatus = environment.getProperty("QUEUE_ENABLED");
+			if (queueStatus != null && queueStatus.equals("true")) {
+				logger.debug("Before Send To Queue Time Card Id: " +timecardHeaderDto.getTimecardHeaderId());
+				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
+				logger.debug("Before Send To Queue Time Card Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
+				if (!status) {
+					hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
+					hourTimecardDto.setIsPaidGrossFlow(1);
+					if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+						hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
+					}
+					return hourTimecardDto;
+				}
+			} else {
+				hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
+				hourTimecardDto.setIsPaidGrossFlow(1);
+				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+					hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
+				}
+				return hourTimecardDto;
+			}
+		}
+		return hourTimecardDto;
 	}
 }

@@ -210,5 +210,9 @@
 			factory-method="newFixedThreadPool" destroy-method="shutdown">
 			<constructor-arg value="${SQS_CONCURRENCY_COUNT_TIMECARD}" />
 	</bean>
+	<bean id="customExecuterServicePaidGross" class="java.util.concurrent.Executors"
+		  factory-method="newFixedThreadPool" destroy-method="shutdown">
+		<constructor-arg value="${SQS_CONCURRENCY_COUNT_PAIDGROSS}" />
+	</bean>
     
 </beans>

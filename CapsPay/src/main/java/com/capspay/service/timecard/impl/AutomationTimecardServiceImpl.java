@@ -251,7 +251,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 		try {
-			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
+			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes, "");
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}

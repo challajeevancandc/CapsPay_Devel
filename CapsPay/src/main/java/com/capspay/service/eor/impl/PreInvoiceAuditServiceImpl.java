@@ -335,7 +335,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (queueStatus != null && queueStatus.equals("true")) {// dulpicate check
 					gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);		//sp
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.GTN.name()); //sp
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, String.valueOf(preInvoiceBatchDataVO.getBatchInfo().getInvoiceGroupId()));
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, String.valueOf(preInvoiceBatchDataVO.getBatchInfo().getInvoiceGroupId()), "");
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
 					} else {
@@ -680,7 +680,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (queueStatus != null && queueStatus.equals("true")) {
 					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "QUEUE", 1);
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()), "");
 					if (!status) {
 						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate, queueDto);
 					}
@@ -851,7 +851,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				printJobDto.setUserId(updateUser);
 				printJobLst.add(printJobDto);
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
-				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
+				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"", "");
 			}	
 	}
 	
