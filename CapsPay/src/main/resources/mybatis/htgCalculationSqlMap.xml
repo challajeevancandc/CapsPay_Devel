@@ -804,38 +804,39 @@
 			AND ot.is_deleted = 0
 			AND oth.is_deleted = 0
 			AND ota.contract_id = #{contractId}
+		    AND (ot.rule_name = #{ruleName} OR ot.rule_name IS NULL)
   			AND (ota.union_contract_id = #{unionContractId} OR ota.union_contract_id IS NULL)
 		    AND (ota.schedule_id = #{scheduleId} OR ota.schedule_id IS NULL)
 		    AND (ota.schedule_occupation_id = #{scheduleOccupationId} OR ota.schedule_occupation_id IS NULL)
-		    
+
 		    AND (ota.project_category_id = #{projectCategoryId} OR COALESCE(ota.project_category_id, '') = '')
 		    AND (ota.project_special_rule_id = #{projectSpecialRuleId} OR ota.project_special_rule_id IS NULL)
 		    AND (ota.budget_type_id = #{budgetId}  OR ota.budget_type_id IS NULL)
-		     
+
 		    AND ota.work_zone IN (#{workZone}, '')
-		    AND ota.is_prod IN (#{prod}, '') 
-		    AND (ota.day_type = #{dayType} OR COALESCE(ota.day_type, '')  = '')		
-		    AND (ota.day_of_week = #{dayOfWeek} OR COALESCE(ota.day_of_week, '')  = '')		   
-		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')		  
-		      
+		    AND ota.is_prod IN (#{prod}, '')
+		    AND (ota.day_type = #{dayType} OR COALESCE(ota.day_type, '')  = '')
+		    AND (ota.day_of_week = #{dayOfWeek} OR COALESCE(ota.day_of_week, '')  = '')
+		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')
+
 		    AND (ota.holiday_code = #{holidayName} OR (COALESCE(ota.holiday_code, '') = 'ANY' AND #{holidayName} > '') OR COALESCE(ota.holiday_code, '') = '')
 		    <![CDATA[
 	          	AND (ota.number_of_days_worked <= #{numberOfDaysWorked} OR ota.number_of_days_worked IS NULL)
-	          	
+
 	          	AND (COALESCE(ota.day_number, '') IN (#{dayNumber}, '')
 		            OR (ota.day_number = '5' AND #{dayNumber} <= '5')
 		            OR (ota.day_number = '5X' AND #{dayNumber} = '5'))
-		            
+
 		        AND oth.effective_date = (SELECT MAX(oth2.effective_date)
 	                                     FROM   Capspay.Hg_ot_rule_header oth2
 	                                     WHERE  oth2.is_deleted = 0
 	                                            AND oth2.ot_rule_id = ot.ot_rule_id
 	                                            AND oth2.effective_date <= #{effectiveDate})
-			]]>   
-			
+			]]>
+
 			AND otd.day_code = #{detailDayType}
 			AND (ota.Work_State = #{workState} OR COALESCE(ota.Work_State, '') = '')
-		ORDER BY 
+		ORDER BY
 			COALESCE(ota.schedule_occupation_id, -1) DESC,
 			COALESCE(ota.schedule_id, -1) DESC,
 			COALESCE(ota.union_contract_id, -1) DESC,
@@ -844,14 +845,14 @@
 			COALESCE(ota.work_state, '') DESC,
 			COALESCE(cpc.project_category, '') DESC,
 			ota.work_zone DESC,
-			ota.is_prod DESC,    
+			ota.is_prod DESC,
 			COALESCE(ota.holiday_code, '') DESC,
 			COALESCE(ota.number_of_days_worked, 0) DESC,
 			COALESCE(ota.day_type, '') DESC,
 			COALESCE(ota.work_status_desc, '0') DESC,
 			COALESCE(ota.day_number, '0') DESC,
 			COALESCE(ota.day_of_week, '0') DESC
-			
+
 	</select>
 	
 	<select id="getOtRuleByRuleForDay1to5" parameterType="java.lang.Integer" resultType="com.capspay.dto.htg.HtgOtRule">
@@ -1492,5 +1493,10 @@
 	   EXECUTE CapsPay.usp_htg_get_union_id_list #{contractId}, #{unionLocalId}, #{contractUnionScheduleOccupationId}, #{contractTypeId}, #{effectiveDate};
 	
 	</select> -->
+
+	<select id="getHourlyPayRate" parameterType="java.util.Map" resultType="java.lang.String">
+		select distinct Hourly_Pay_Rate as hourlyPayRate from CapsPay.Hg_Ot_Rule_Assignment hg where hg.Contract_Id=#{contractId} and hg.Is_Deleted=0 and hg.Hourly_Pay_Rate is not null and hg.Hourly_Pay_Rate!='' and hg.ot_rule_id=#{otRuleId}
+	</select>
+
 </mapper>
  

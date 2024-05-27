@@ -1,29 +1,14 @@
 package com.capspay.dao.timecard;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-
-import com.capspay.dto.htg.HtgCdRule;
-import com.capspay.dto.htg.HtgCodRule;
-import com.capspay.dto.htg.HtgDayScheduleRate;
-import com.capspay.dto.htg.HtgLongDayRule;
-import com.capspay.dto.htg.HtgMinCallDto;
-import com.capspay.dto.htg.HtgMpRule;
-import com.capspay.dto.htg.HtgMpRuleDetail;
-import com.capspay.dto.htg.HtgNpRule;
-import com.capspay.dto.htg.HtgNpRuleDetail;
-import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
-import com.capspay.dto.htg.HtgOtRule;
-import com.capspay.dto.htg.HtgPreviousTcDayDetails;
-import com.capspay.dto.htg.HtgRvRule;
-import com.capspay.dto.htg.HtgSohRule;
-import com.capspay.dto.htg.HtgSpecialRuleDto;
-import com.capspay.dto.htg.HtgStateMinimumWage;
+import com.capspay.dto.htg.*;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 public interface HtgCalculationDao {
 	HtgCdRule getCdRule(Map<String, Object> params);
@@ -109,4 +94,8 @@ public interface HtgCalculationDao {
 	Integer getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek);
 
 	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workState, String workDate);
+
+	String getHourlyPayRate(Long contractId,Long otRuleId);
+
+
 }

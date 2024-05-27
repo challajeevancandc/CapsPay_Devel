@@ -210,11 +210,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 		hourlyPayRateComboList : {
 			fields : ['hourlyPayRateCode', 'hourlyPayRateDescription'],
 			data : [{
-				"hourlyPayRateCode" : "GEMW",
-				"hourlyPayRateDescription" : "Greater than or Equal to Min.Wage*1.5"
+				"hourlyPayRateCode" : "GEMW1.5",
+				"hourlyPayRateDescription" : "Greater than or Equal to Min.Wage Multiply 1.5"
 			}, {
-				"hourlyPayRateCode" : "LMW",
-				"hourlyPayRateDescription" : "Less than Min Wage*1.5"
+				"hourlyPayRateCode" : "LMW1.5",
+				"hourlyPayRateDescription" : "Less than Min Wage Multiply 1.5"
 			}]
 		}
 	/* declaration end */
