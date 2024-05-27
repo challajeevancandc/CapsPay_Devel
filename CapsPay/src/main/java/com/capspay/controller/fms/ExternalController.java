@@ -4601,7 +4601,7 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto, fileInputId);
                         if(CommonUtil.nullCheck(source).equals("IPCP") && eorEmployeeDataDto.getMessage() != null && eorEmployeeDataDto.getMessage().contains("has the same name and address")){
                             if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
-                                batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Possible duplicate to be verified " + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                                batchDao.saveFileReviewLog(fileInputId, "I9 Create Validation : Possible duplicate to be verified for address " + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                             }
                             eorEmpMappingDto.setExceptionMessage("I9 Create : has the same name and address with other ssn.");
                             return eorEmpMappingDto;
