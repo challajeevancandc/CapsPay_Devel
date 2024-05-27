@@ -203,9 +203,10 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 							isFringeError = true;
 						}
 					} else {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog, BigDecimal.ZERO);
+						// Total 401K deduction amount
+						BigDecimal totalDeductionAmount = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
 						if (result < 0) {
-							
 							isFringeError = true;
 						}
 					}

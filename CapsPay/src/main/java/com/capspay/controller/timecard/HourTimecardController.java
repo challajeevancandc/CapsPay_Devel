@@ -32,6 +32,7 @@ import com.capspay.dto.timecard.TaxOverrideDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -61,6 +62,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	CrewTimecardService crewTimecardService;
 	
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -199,7 +203,9 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				} else {
-					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true,htgLog, BigDecimal.ZERO);
+					// Total 401K deduction amount
+					BigDecimal totalDeductionAmount = crewTimecardService.getTotal401kDeductionAmount(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getEorEmployeeId());
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true,htgLog, totalDeductionAmount);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else if (result == 0) {
@@ -285,14 +291,8 @@ public class HourTimecardController extends ErrorHandlingController {
 		try {
 			Integer result = 1;
 			long tchId = 0L;
-			BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-			if (eorEmployeeId != null && eorEmployeeId > 0){
-				BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId.longValue());
-				BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
-				if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-					totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-				}
-			}
+			// Total 401K deduction amount
+			BigDecimal totalDeductionAmount = crewTimecardService.getTotal401kDeductionAmount(Long.valueOf(timecardHeaderId), eorEmployeeId);
 			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals,null, totalDeductionAmount);
 			if (result >= 0) {
 				// update TCH  calc Error to 0
