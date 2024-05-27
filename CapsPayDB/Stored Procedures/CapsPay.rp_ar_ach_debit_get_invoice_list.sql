@@ -1,4 +1,4 @@
-SET Quoted_identifier OFF
+SET QUOTED_IDENTIFIER ON;
 Go
 
 
