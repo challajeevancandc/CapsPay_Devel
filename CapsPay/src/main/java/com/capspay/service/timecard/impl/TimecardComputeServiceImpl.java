@@ -1853,7 +1853,32 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("workState", tch.getWorkState());
 		}
 
-		otRule = htgCalculationDao.getOtRule(params);
+		boolean flag=false;
+		try{
+			//min wage
+			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV")) {
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
+				if (minimumWages != null && !minimumWages.isEmpty()) {
+					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
+					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
+						if(tch.getNegotiationRate().compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>0){
+							params.put("hourlyPayRateFlag", "1");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}else {
+							params.put("hourlyPayRateFlag", "2");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}
+					}
+				}
+			}
+		}catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		if(!flag){
+			otRule = htgCalculationDao.getOtRule(params);
+		}
 		
 		if (otRule != null) {
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
