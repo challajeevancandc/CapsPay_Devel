@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_union_new_2] @P_Office              TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
                                          @P_Client_Id           VARCHAR(MAX),
                                          @P_Project_Id          VARCHAR(MAX),
                                          @P_Invoice_Group_From  BIGINT,
@@ -2442,6 +2442,21 @@ VALUES
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
 
+				INSERT INTO CapsPay.API_Log
+(
+    Method_Name,
+    Step,
+    Msg,
+    Created_On,
+    Created_By
+)
+VALUES
+(   'rp_union_new_2', -- Method_Name - varchar(1000)
+    1, -- Step - varchar(1000)
+    7.1, -- Msg - varchar(max)
+    GETDATE(), -- Created_On - datetime
+    @P_User_Id  -- Created_By - varchar(50)
+    )
 
 	  UPDATE fphd SET fphd.rate_group=rg.Rate_Group,fphd.benefit_group=bg.Benefit_Group,fphd.union_local_id=un.Union_Local_Id,
 	  fphd.contract_id=cont.Contract_Id
@@ -2463,6 +2478,22 @@ VALUES
       LEFT JOIN  CapsPay.Cc_Benefit_Group bg ON bg.benefit_group_id = rg.benefit_group_id
                                                 AND bg.is_deleted = 0
 
+
+				INSERT INTO CapsPay.API_Log
+(
+    Method_Name,
+    Step,
+    Msg,
+    Created_On,
+    Created_By
+)
+VALUES
+(   'rp_union_new_2', -- Method_Name - varchar(1000)
+    1, -- Step - varchar(1000)
+    7.2, -- Msg - varchar(max)
+    GETDATE(), -- Created_On - datetime
+    @P_User_Id  -- Created_By - varchar(50)
+    )
       SELECT     invoice_num,
                  batch_id,
                  union_local_id,
@@ -4021,6 +4052,22 @@ VALUES
                                                                                       END
                                                     AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
       WHERE  record_type = '01-empdtl';
+
+ 		INSERT INTO CapsPay.API_Log
+(
+    Method_Name,
+    Step,
+    Msg,
+    Created_On,
+    Created_By
+)
+VALUES
+(   'rp_union_new_2', -- Method_Name - varchar(1000)
+    1, -- Step - varchar(1000)
+    18.1, -- Msg - varchar(max)
+    GETDATE(), -- Created_On - datetime
+    @P_User_Id  -- Created_By - varchar(50)
+    )
 
       SET @V_Fring_Count = (SELECT COUNT(invoice_num)
                             FROM   #tmp_results
