@@ -1,17 +1,62 @@
 package com.capspay.service.timecard.impl;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.setup.ContractDao;
-import com.capspay.dao.system.PayTypeMappingDao;
-import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.htg.*;
-import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
-import com.capspay.dto.timecard.*;
-import com.capspay.model.common.TcHtgLog;
-import com.capspay.service.htg.HtgService;
-import com.capspay.service.timecard.TimecardComputeService;
-import com.capspay.utils.*;
+import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_NONE;
+import static com.capspay.utils.HtgConstants.ALL;
+import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
+import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
+import static com.capspay.utils.HtgConstants.CLIENT_TYPE_FEATURE;
+import static com.capspay.utils.HtgConstants.HOURS_24;
+import static com.capspay.utils.HtgConstants.HOURS_40;
+import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
+import static com.capspay.utils.HtgConstants.NUMBER_100;
+import static com.capspay.utils.HtgConstants.NUMBER_2;
+import static com.capspay.utils.HtgConstants.NUMBER_99;
+import static com.capspay.utils.HtgConstants.NUMBER_999;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
+import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
+import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
+import static com.capspay.utils.HtgConstants.PAY_TYPE_OREG_CODE;
+import static com.capspay.utils.HtgConstants.PAY_TYPE_REG_CODE;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
+import static com.capspay.utils.HtgConstants.RULE_CALCULATIOCN_SAG7D;
+import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREV;
+import static com.capspay.utils.HtgConstants.SATURDAY;
+import static com.capspay.utils.HtgConstants.SUNDAY;
+import static com.capspay.utils.HtgConstants.TC_STATUS_DOWN;
+import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
+import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
+import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
+import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
+import static com.capspay.utils.HtgConstants.TC_STATUS_IDLE;
+import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
+import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
+import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
+import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
+import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREVAIL;
+
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
@@ -21,16 +66,40 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.*;
-
-import static com.capspay.utils.ApplicationConstants.*;
-import static com.capspay.utils.HtgConstants.ALL;
-import static com.capspay.utils.HtgConstants.*;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.setup.ContractDao;
+import com.capspay.dao.system.PayTypeMappingDao;
+import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
+import com.capspay.dto.htg.HtgMinCallDto;
+import com.capspay.dto.htg.HtgMpRule;
+import com.capspay.dto.htg.HtgMpRuleDetail;
+import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
+import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgOtRule;
+import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
+import com.capspay.dto.htg.HtgStateMinimumWage;
+import com.capspay.dto.htg.HtgTimecardDayDto;
+import com.capspay.dto.htg.HtgTimecardHeaderDto;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.OverlapingDaysDto;
+import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.common.TcHtgLog;
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.service.htg.HtgService;
+import com.capspay.service.timecard.TimecardComputeService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
+import com.capspay.utils.HtgConstants;
+import com.capspay.utils.HtgServiceHelper;
 @Transactional(readOnly = true)
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
@@ -1876,35 +1945,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			params.put("workState", tch.getWorkState());
 		}
-		boolean flag=false;
-		try{
-			//min wage
-			String hourlyPayRate= htgCalculationDao.getHourlyPayRate(tch.getContractId()!=null?tch.getContractId().longValue():null,tcd.getOtRuleId()!=null?tcd.getOtRuleId().longValue():null);
-			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV") && hourlyPayRate!=null && !hourlyPayRate.isEmpty()) {
-				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
-				if (minimumWages != null && !minimumWages.isEmpty()) {
-					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
-					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
-						if(tch.getNegotiationRate().compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>0){
-							params.put("ruleName", "HTGNONUNIONRULE1 - DO NOT CHANGE - DSP");
-							otRule = htgCalculationDao.getOtRule(params);
-							flag=true;
-						}else {
-							params.put("ruleName", "HTGNONUNIONRULE2 - DO NOT CHANGE - DSP");
-							otRule = htgCalculationDao.getOtRule(params);
-							flag=true;
-						}
-					}
-				}
-			}
-		}catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-		}
 
-		if(!flag){
-			otRule = htgCalculationDao.getOtRule(params);
-		}
-
+		otRule = htgCalculationDao.getOtRule(params);
+		
 		if (otRule != null) {
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
 				// Long date rule.

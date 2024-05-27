@@ -1,11 +1,13 @@
 package com.capspay.dao.timecard.impl;
 
-import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.htg.*;
-import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
-import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.dto.timecard.CrewTimecardDayDto;
-import com.capspay.dto.timecard.OverlapingDaysDto;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,12 +17,27 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
+import com.capspay.dto.htg.HtgDayScheduleRate;
+import com.capspay.dto.htg.HtgLongDayRule;
+import com.capspay.dto.htg.HtgMinCallDto;
+import com.capspay.dto.htg.HtgMpRule;
+import com.capspay.dto.htg.HtgMpRuleDetail;
+import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
+import com.capspay.dto.htg.HtgOtRule;
+import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
+import com.capspay.dto.htg.HtgSpecialRuleDto;
+import com.capspay.dto.htg.HtgStateMinimumWage;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.OverlapingDaysDto;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -297,15 +314,4 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		stateMinCallhours = sessionTemplate.selectOne("htgCalculationSqlMap.getStateminCallhours", params);
 		return CommonUtil.nullCheck(stateMinCallhours);
 	}
-
-
-	@Override
-	public String getHourlyPayRate(Long contractId,Long otRuleId) {
-		logger.info("HtgCalculationDaoImpl -> getHourlyPayRate");
-		Map<String, Object> params = new HashMap<>();
-		params.put("contractId", contractId);
-		params.put("otRuleId", otRuleId);
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getHourlyPayRate", params);
-	}
-
 }
