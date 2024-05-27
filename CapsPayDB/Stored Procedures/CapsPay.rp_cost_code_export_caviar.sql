@@ -2,7 +2,7 @@ SET Ansi_nulls ON
 
 Go
 
-SET Quoted_identifier OFF
+SET QUOTED_IDENTIFIER ON;
 
 Go
 

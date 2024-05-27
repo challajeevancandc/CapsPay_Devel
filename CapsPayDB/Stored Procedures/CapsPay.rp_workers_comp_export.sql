@@ -25,7 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
         BEGIN
                 SET Nocount ON;
                 SET TRANSACTION ISOLATION Level READ Uncommitted;
-                SET QUOTED_IDENTIFIER OFF
+                SET QUOTED_IDENTIFIER ON;
                 SET ANSI_NULLS ON
                 DECLARE
                         @Sql NVARCHAR(MAX);

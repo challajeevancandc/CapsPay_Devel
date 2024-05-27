@@ -612,7 +612,7 @@ AS
 			CREATE INDEX IX_Sui_601_Eor_Employee_Id_State_SSN ON [zz_tables].[Sui_601]  (Eor_Employee_Id, State, SSN);
         END
 		SET Ansi_nulls OFF
-		SET Quoted_identifier OFF
+		SET QUOTED_IDENTIFIER ON;
 		SET Ansi_padding OFF
   END 
 

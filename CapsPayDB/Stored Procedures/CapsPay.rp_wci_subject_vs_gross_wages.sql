@@ -29,7 +29,7 @@ BEGIN
 -- 2. Subtotal the report by grouping the employee, state, and WC class code
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	SET QUOTED_IDENTIFIER OFF
+	SET QUOTED_IDENTIFIER ON;
 	SET ANSI_NULLS ON 
 	  -- UPDATE capspay.rp_report SET report_formats = 'CSV,TXT' where report_code = 'TJ_WCIVSGRS'
       DECLARE @Swgv_Includecomments SMALLINT
