@@ -43,6 +43,8 @@ CREATE NONCLUSTERED INDEX [Ix_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed_Is
 GO
 CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_total_worked_hours] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([total_worked_hours]) INCLUDE ([Accrual_Data_Id], [City], [Client_Id], [Eor_Employee_Id], [Work_State]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Work_State_City] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([Work_State], [City]) INCLUDE ([Client_Id], [Eor_Employee_Id], [Client_Sick_Time_Pool_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Caps_Weekly_Data_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Caps_Weekly_Data_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
