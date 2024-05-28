@@ -50,3 +50,5 @@ CREATE NONCLUSTERED INDEX [Ix_tc_timecard_billing_fee_timecard_header_id_is_dele
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Timecard_Header_Id_Is_Deleted_Line_Type] ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Timecard_Header_Id], [Is_Deleted], [Line_Type]) INCLUDE ([Amount], [Amount_Billed_On], [Calc_By], [Country], [Description], [Fee_Type_Id], [Fr_Fringe_Line_Id], [Is_Flat], [Schedule_Occupation_Id], [State], [Taxable_Amount], [Timecard_Billing_Fee_Id], [Wc_Code_Id], [Work_Date], [Work_State]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Fee_Type_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Fee_Type_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Amount]) ON [PRIMARY]
+GO

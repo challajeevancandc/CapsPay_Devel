@@ -19,4 +19,12 @@ CREATE TABLE CapsPay.Tc_Tax_Override
 ) ON [PRIMARY]
 WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].Tc_Tax_Override));
 GO
-
+---INDEXES---
+CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Timecard_Header_Id_Is_Deleted_Tax_Override_Amount] ON [CapsPay].[Tc_Tax_Override] ([Timecard_Header_Id], [Is_Deleted],[Tax_Override_Amount]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Tax_Override] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Tax_Type_Id], [Tax_Override_Amount]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Is_Deleted_Tax_Override_Amount] ON [CapsPay].[Tc_Tax_Override] ([Is_Deleted],[Tax_Override_Amount]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Is_Deleted] ON [CapsPay].[Tc_Tax_Override] ([Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Tax_Type_Id], [Tax_Override_Amount]) ON [PRIMARY]
+GO
