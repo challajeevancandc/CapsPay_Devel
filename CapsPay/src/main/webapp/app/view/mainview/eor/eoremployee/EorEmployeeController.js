@@ -2519,7 +2519,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtEmployeeSSN.focus();
 			return false;
 		}
-
+		if ((txtEmployeeSSN.getValue().substring(0, 1) == '9')) {
+			Helper.showMessage('Employee Data Error', "Employee cannot be saved with SSN starts with 9.", null, Ext.MessageBox.INFO);
+			txtEmployeeSSN.focus();
+			return false;
+		}
 		if (!((employeeCitizen.getValue() == 'N') && (eorEmployeeType.getRawValue() == 'Foreigner - Only allowed for work outside US'))) {
 			// Check if ssn starts with 000 or 666 or 00 or 123-45-6789
 			if ((txtEmployeeSSN.getValue().substring(0, 3) == '000') || (txtEmployeeSSN.getValue().substring(0, 3) == '666')) {
@@ -2539,11 +2543,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (txtEmployeeSSN.getValue() == '123456789') {
 				Helper.showMessage('Employee Data Error', "Invalid SSN 123-45-6789", null, Ext.MessageBox.INFO);
-				txtEmployeeSSN.focus();
-				return false;
-			}
-			if ((txtEmployeeSSN.getValue().substring(0, 1) == '9')) {
-				Helper.showMessage('Employee Data Error', "Employee cannot be saved with SSN starts with 9.", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
 			}
