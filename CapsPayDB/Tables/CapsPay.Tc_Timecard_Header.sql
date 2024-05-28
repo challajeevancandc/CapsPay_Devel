@@ -87,7 +87,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Batch_Id_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Eor_Employee_Id] ON [CapsPay].[Tc_Timecard_Header] ([Eor_Employee_Id]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_is_deleted] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted]) INCLUDE ([Batch_Id], [Client_Prod_Job_Num_Id], [Eor_Employee_Id], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W], [Contract_Id], [Union_Local_Id], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Project_Employee_Id], [Project_Location_Id], [Resident_Geocode], [Start_Of_Week], [Timecard_Header_Adjusted_From_Id], [Timecard_Type_Id], [Hire_Location_Id], [Is_Cfwt_Exempt], [Is_No_Pension], [Location_Id], [Occupation_Id], [Pay_Sheet_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_is_deleted] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted]) INCLUDE ([Batch_Id], [Client_Prod_Job_Num_Id], [Eor_Employee_Id], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W], [Contract_Id], [Union_Local_Id], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Project_Employee_Id], [Project_Location_Id], [Resident_Geocode], [Start_Of_Week], [Timecard_Header_Adjusted_From_Id], [Timecard_Type_Id], [Hire_Location_Id], [Is_Cfwt_Exempt], [Is_No_Pension], [Location_Id], [Occupation_Id], [Pay_Sheet_Id],[Timecard_Header_Overriden_From_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Batch_Id_Eor_Employee_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Batch_Id], [Eor_Employee_Id]) ON [PRIMARY]
 GO
@@ -140,6 +140,16 @@ GO
 CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Header_Temp_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header ( Temp_Id ASC  , Is_Deleted ASC ) INCLUDE ( Timecard_Header_Id)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Tc_Automation_Tracking_Id_Location_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted],[Tc_Automation_Tracking_Id]) INCLUDE ([Location_Id],[Project_Location_Id],[Client_Prod_Job_Num_Id],[Created_By],[Start_Of_Week],[Contract_Id],[Occupation_Id],[Pay_Rate],[Rate_Units],[Hourly_Pay_Rate],[Is_Pay_Premium_Ot],[Ot_Premium_Based_On],[Hourly_Ot_Rate],[Prior_Period_Work_Days],[Is_Override_Consec_Days],[Guarantee_Hours],[Guarantee_Days],[Min_Call_Hrs],[Is_Payout_Holiday],[Is_Payout_Vacation],[Is_Payout_Ot_Only],[Is_Payout_St_Only],[Total_Gross],[Total_Expenses],[Total_Otherpay],[Estimated_Gross],[Pay_Freq],[Voucher_Number],[Is_New_Commercial],[Hire_Location_Id],[Is_Allow_Partial_Work_Week],[Is_Deductions_Calced],[Update_Count],[Updated_On],[Updated_By],[Batch_Id],[Project_Employee_Id],[Eor_Employee_Id],[Timecard_Header_Adjusted_From_Id],[Is_Flagged],[Is_Cfwt_Exempt],[Is_Sick_Time_Accrual],[Timecard_Type_Id],[Prev_Timecard_Type_Id],[Is_Calc_Error],[Created_On],[Is_Auto],[Rounded_Gross]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Batch_Id_Coi_Expire_Email_Sent_On] ON [CapsPay].[Tc_Timecard_Header] ([Batch_Id],[Coi_Expire_Email_Sent_On]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Timecard_Header_Overriden_From_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Timecard_Header_Overriden_From_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Batch_Id] ON [CapsPay].[Tc_Timecard_Header] ([Batch_Id]) INCLUDE ([Pay_Sheet_Id], [Temp_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Location_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header] ([Location_Id], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Created_On] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted],[Created_On]) INCLUDE ([Created_By], [Batch_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO

@@ -57,8 +57,6 @@ CREATE NONCLUSTERED INDEX ix_Tc_Other_Pay_Is_Deleted_Is_Compable ON CapsPay.Tc_O
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_Is_Fringeable] ON [CapsPay].[Tc_Other_Pay] (  Is_Deleted ASC  , Is_Fringeable ASC  )   INCLUDE ( Other_Pay_Total_Gross , Timecard_Header_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted]) INCLUDE ([Other_Pay_Date], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Tk2_Val], [Is_Holiday], [Is_Taxable], [Is_Vacation]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_is_misc_is_taxable] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted], [Is_Misc], [Is_Taxable]) INCLUDE ([Other_Pay_Definition_Id], [Other_Pay_Total_Gross], [Sort_Order], [Timecard_Header_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_Other_Pay_Date] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted], [Other_Pay_Date]) INCLUDE ([Other_Pay_Definition_Id], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Timecard_Other_Pay_Id]) ON [PRIMARY]
@@ -66,6 +64,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Other_Pay_Definition_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Other_Pay_Definition_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Is_Compable], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Sort_Order], [Timecard_Header_Id], [Timecard_Other_Pay_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Other_Pay_Quantity], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Other_Pay_Definition_Id], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Work_State]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted]) INCLUDE ([Other_Pay_Definition_Id], [Timecard_Header_Id], [Other_Pay_Date], [Other_Pay_Rate], [Other_Pay_Quantity], [Other_Pay_Total_Gross], [Tk1_Val], [Pay_Type_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
 GO

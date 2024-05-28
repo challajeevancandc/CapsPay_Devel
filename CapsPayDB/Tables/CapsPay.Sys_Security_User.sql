@@ -51,9 +51,9 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Security_User] )
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Active], [Is_Deleted]) INCLUDE ([Email], [User_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Client_Coordinator], [Is_Deleted]) INCLUDE ([First_Name], [Last_Name], [Security_User_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Client_Coordinator], [Is_Deleted]) INCLUDE ([Office_Id], [First_Name], [Last_Name]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_sys_security_user_is_deleted] ON [CapsPay].[Sys_Security_User] ([Is_Deleted]) INCLUDE ([Security_Question_1_Id], [Security_Question_2_Id], [Security_Question_3_Id], [Security_User_Id], [Updated_By], [User_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Deleted]) INCLUDE ([Office_Id], [Client_Id], [Project_Id], [User_Id], [First_Name], [Last_Name], [Email], [Is_Supervisor_Flag], [Is_Client_Coordinator], [Supervisor_User_Key], [Is_Active], [Update_Count], [Updated_On], [Updated_By], [Is_Enforce_Password_Expire]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Project_Id_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
 GO

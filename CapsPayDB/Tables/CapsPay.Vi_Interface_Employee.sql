@@ -59,6 +59,8 @@ CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee_Vi_Interface_Batch] ON [Caps
 GO
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee] ON [CapsPay].[Vi_Interface_Employee] ([Ssn]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Employee_Interface_Batch_Id_Is_Deleted] ON [CapsPay].[Vi_Interface_Employee] ([Interface_Batch_Id], [Is_Deleted]) INCLUDE ([Ssn], [First_Name], [Last_Name], [Middle_Initial], [Employee_Type], [Fed_Id], [Corp_Name], [Birth_Date], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Phone], [Gender], [Ethnicity], [EEO1_Class], [Hire_Date], [Rehire_Date], [Service_Date], [Term_Date], [Union_Id], [Tax_State], [Eligible_For_Rehire], [Marital_Status], [Num_Allowances], [Employee_Id], [Eor_Employee_Id], [Status], [Msg], [Update_Count], [Created_On], [Updated_On], [Updated_By]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Employee_Employee_Id_Em_Employee] FOREIGN KEY ([Employee_Id]) REFERENCES [CapsPay].[Em_Employee] ([Employee_Id])
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Employee_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
