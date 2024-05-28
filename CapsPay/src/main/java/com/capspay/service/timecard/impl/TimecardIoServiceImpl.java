@@ -918,7 +918,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void deleteTimecardGross(final Long timecardHeaderId, final Integer updateUser) throws Exception {
 		logger.info("TimecardIoServiceImpl -> deleteTimecardGross");
 		timecardDao.deleteTimecardGross(timecardHeaderId, updateUser);
