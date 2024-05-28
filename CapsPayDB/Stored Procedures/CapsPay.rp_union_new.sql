@@ -610,8 +610,8 @@ VALUES
 		   office_id INT,
 		   --pay_date DATE,
 		   eor_id TINYINT,
-		   Eor_Loan_Out_Corp_Id 
-       row_num                INT
+		   Eor_Loan_Out_Corp_Id INT,
+           row_num             INT
 
         );
 
