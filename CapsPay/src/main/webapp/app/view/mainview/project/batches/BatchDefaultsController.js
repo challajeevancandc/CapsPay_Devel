@@ -74,9 +74,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
             me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
         } else {
-            me.lookupReference('payTypeIdTxtField').setValue('');
-            me.lookupReference('payTypeTxtField').setValue('');
-            me.lookupReference('payTypeDescription').setValue("");
+            me.lookupReference('payTypeIdTxtField'.concat(me.fieldRef)).setValue('');
+            me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('');
+            me.lookupReference('payTypeDescription'.concat(me.fieldRef)).setValue("");
         }
     },
     showPayTypeSearchWindow: function (fieldRef) {
@@ -171,10 +171,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         errorMessage = "Please select a location";
                         break;
                     }else{
+                        var units = 0;
                         for (var j = 1; j < 11; j++) {
                             var selectedData = {};
                             if ( modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
-                                payUnits = j > payUnits ? j : payUnits;
+                                units++;
+                                payUnits = payUnits < units ? units : payUnits;
                                 selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
                                 selectedData.batchId = batchId;
                                 if(modifiedRecords[i].data.projectLocationId == 0){
@@ -513,38 +515,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                key: 107,
-                alt: true,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('addRow') != undefined &&!me.lookupReference('addRow').isDisabled()){
-                        me.onAddRow();
-                    }
-                }
-            },{
-                key: 109,
-                alt: true,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('removeRow') != undefined && !me.lookupReference('removeRow').isDisabled()){
-                        me.onRemoveRow();
-                    }
-                }
-            },{
-                key: 107,
-                alt: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('addPayType') != undefined && !me.lookupReference('addPayType').isDisabled()){
-                        me.onAddPayType();
-                    }
-                }
-            },{
-                key: 109,
-                alt: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('removePayType') != undefined && !me.lookupReference('removePayType').isDisabled()){
-                        me.onRemovePayType();
-                    }
-                }
-            },{
                 key: 'r',
                 alt: true,
                 fn: function (keyCode, e) {
@@ -568,7 +538,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     me.onDelete();
                 }
             },{
-                key: 187,
+                key: 'r',
                 alt: true,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('addRow') != undefined &&!me.lookupReference('addRow').isDisabled()){
@@ -576,7 +546,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                key: 189,
+                key: 'r',
+                ctrl: true,
                 alt: true,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('removeRow') != undefined && !me.lookupReference('removeRow').isDisabled()){
@@ -584,16 +555,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                key: 187,
-                alt: false,
+                key: 'p',
+                alt: true,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('addPayType') != undefined && !me.lookupReference('addPayType').isDisabled()){
                         me.onAddPayType();
                     }
                 }
             },{
-                key: 189,
-                alt: false,
+                key: 'p',
+                alt: true,
+                ctrl: true,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('removePayType') != undefined && !me.lookupReference('removePayType').isDisabled()){
                         me.onRemovePayType();
@@ -707,6 +679,12 @@ onBeforeClose : function () {
             if (isHasUnsavedData) {
                 me.ErrorWindow('Warning', 'You have unsaved data. Do you want to close?', 'YES', function (btn) {
                     if (btn == 'ok') {
+                        me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
+                        me.lookupReference('startDate').setValue(null);
+                        me.lookupReference('endDate').setValue(null);
+                        me.lookupReference('isCombinedToOneLine').setValue(false);
+                        me.lookupReference('isExcludeWeekends').setValue(false);
+                        Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
                         me.isClose = true;
                         me.view.close();
                     } else {
@@ -775,6 +753,9 @@ onBeforeClose : function () {
             me.lookupReference('amt'.concat(i)).setValue(null);
         }
         for(var i=0;i<5;i++){
+            if(me.lookupReference(payUnits.concat(1)).isDisabled()){
+                me.lookupReference(payUnits.concat(1)).enable();
+            }
             batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
         me.lookupReference('removeRow').disable();
@@ -841,6 +822,7 @@ onBeforeClose : function () {
             me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
             me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
             me.lookupReference('amt'.concat(i)).setValue(null);
+            i > 6 ?me.lookupReference('payUnits'.concat(i-1)).enable():me.lookupReference('payUnits'.concat(i-1)).disable();
         }
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.loadBatchDefaults(selectedRecord.batchId);
@@ -1126,7 +1108,6 @@ onBeforeClose : function () {
             me.lookupReference('Duplicate').setDisabled(!isCombined);
             me.lookupReference('CopyDown').setDisabled(isCombined);
             me.lookupReference('delete').enable();
-
         }else if(selectedRecord.length ==0){
             me.lookupReference('removeRow').disable();
             me.lookupReference('CopyDown').disable();
@@ -1189,5 +1170,78 @@ onBeforeClose : function () {
             gridData.getAt(i).set('payUnits'.concat(fieldRef), null);
         }
         me.lookupReference('payUnits'.concat(fieldRef)).hide();
+        if (fieldRef > 5) {
+            me.addCount == 5 ? me.lookupReference('addPayType').enable() : me.addCount == 1 ? me.lookupReference('removePayType').disable() : null;
+            me.addCount--;
+        }
+    },
+    onSpecialKey: function (field, e) {
+        if (e.getKey() == e.ENTER) {
+            // make this work same as tab
+            var grid = field.up('grid');
+            var store = grid.getStore();
+            var record = grid.getSelection()[0];
+            var index = store.indexOf(record);
+            if (index == store.getCount() - 1) {
+                grid.getPlugin('cellediting').startEditByPosition({
+                    row: index,
+                    column: 1
+                });
+            } else {
+                grid.getPlugin('cellediting').startEditByPosition({
+                    row: index + 1,
+                    column: 0
+                });
+            }
+        }
+    },
+    onCellSelect: function (grid, td, cellIndex, record, tr, rowIndex, e, eOpts) {
+        var me = this;
+        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
+        me.lookupReference('removeRow').enable();
+        if (selectedRecord.length == 1) {
+            var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
+            me.lookupReference('Duplicate').setDisabled(!isCombined);
+            me.lookupReference('CopyDown').setDisabled(isCombined);
+            me.lookupReference('delete').enable();
+        }else if(selectedRecord.length ==0){
+            me.lookupReference('removeRow').disable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').disable();
+        }else{
+            me.lookupReference('removeRow').enable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').enable();
+        }
+    },
+    onSelectionChange: function (grid, selected, eOpts) {
+        var me = this;
+        if (selected.length == 1) {
+            var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
+            me.lookupReference('Duplicate').setDisabled(!isCombined);
+            me.lookupReference('CopyDown').setDisabled(isCombined);
+            me.lookupReference('delete').enable();
+        }else if(selected.length ==0){
+            me.lookupReference('removeRow').disable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').disable();
+        }else{
+            me.lookupReference('removeRow').enable();
+            me.lookupReference('CopyDown').disable();
+            me.lookupReference('Duplicate').disable();
+            me.lookupReference('delete').enable();
+        }
+    },
+    onAfterRender: function () {
+        var me = this;
+        var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
+        for (var i = 0; i < 5; i++) {
+            batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+        }
+        me.lookupReference('removeRow').disable();
+        me.lookupReference('batchdefaultsave').disable();
     }
 });

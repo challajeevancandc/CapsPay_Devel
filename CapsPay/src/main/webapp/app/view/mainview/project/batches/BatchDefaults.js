@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         type : 'project-batches-viewmodel'
     },
     region : 'center',
+    align : 'center',
     layout : {
         type : 'border',
         align : 'stretch',
@@ -105,7 +106,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             items: [{
                 text: '<u>C</u>lear',
                 tooltip: 'Hold Shift and hit backspace to clear the grid',
-                iconCls: 'trash-o-icon',
+                iconCls: 'x-fa fa-close',
                 reference: 'clear',
                 handler: 'onClear'
             },{
@@ -114,7 +115,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 iconCls: 'save-icon',
                 reference: 'batchdefaultsave',
                 handler: 'onBatchDefaultsSave'
-
             }, {
                 text: '<u>D</u>elete',
                 tooltip: 'Hold Ctrl and hit backspace to delete after selecting the row',
@@ -141,26 +141,26 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'Duplicate',
                 handler: 'onDuplicate'
             }, {
-                text: '+ Add Pay Type',
+                text: '+ Add <u>P</u>ay Type',
                 tooltip: 'Hit + to add pay type',
                 xtype: 'button',
                 reference: 'addPayType',
                 handler: 'onAddPayType'
             },{
-                text: '- Remove Pay Type',
+                text: '- Remove <u>P</u>ay Type',
                 tooltip: 'Hit - to remove pay type',
                 xtype: 'button',
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
-                text: '<u>+</u> Add Row',
+                text: '+ Add <u>R</u>ow',
                 tooltip: 'Hold SHift and hit + to add row',
                 xtype: 'button',
                 reference: 'addRow',
                 handler: 'onAddRow',
-   
+
             },{
-                text: '<u>-</u> Remove Row',
+                text: '- Remove <u>R</u>ow',
                 tooltip: 'Hold Shift and hit - to remove selected row',
                 xtype: 'button',
                 reference: 'removeRow',
@@ -387,13 +387,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_1',
                         handler: 'onClearPayType',
                         margin: '0 0 0 5',
                         width : 20,
-                        height : 20,
+                        height : 20
                     },{
                         xtype : 'checkbox',
                         width : 40,
@@ -404,13 +404,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt1',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_1',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -420,13 +426,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits2',
                 dataIndex: 'payUnits2',
                 menuDisabled: true,
-				minValue : 0,
+                minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
-					minValue : 0,
+                    minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -485,7 +491,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_2',
                         handler: 'onClearPayType',
@@ -502,13 +508,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt2',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_2',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -518,13 +530,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits3',
                 dataIndex: 'payUnits3',
                 menuDisabled: true,
-				minValue : 0,
+                minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
-					minValue : 0,
+                    minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -583,7 +595,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_3',
                         handler: 'onClearPayType',
@@ -600,13 +612,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt3',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_3',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -681,7 +699,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_4',
                         handler: 'onClearPayType',
@@ -698,13 +716,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt4',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_4',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -779,7 +803,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_5',
                         handler: 'onClearPayType',
@@ -796,13 +820,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt5',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_5',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -878,7 +908,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_6',
                         handler: 'onClearPayType',
@@ -895,13 +925,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt6',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_6',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -977,7 +1013,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_7',
                         handler: 'onClearPayType',
@@ -994,13 +1030,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt7',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_7',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -1083,6 +1125,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         margin: '0 0 0 5',
                         width : 20,
                         height : 20,
+
                     },{
                         xtype : 'checkbox',
                         width : 40,
@@ -1093,13 +1136,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt8',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_8',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -1110,13 +1159,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits9',
                 dataIndex: 'payUnits9',
                 menuDisabled: true,
-				minValue : 0,
+                minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
-					minValue : 0,
+                    minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -1175,7 +1224,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_9',
                         handler: 'onClearPayType',
@@ -1192,13 +1241,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt9',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_9',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             },{
@@ -1209,13 +1264,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'payUnits10',
                 dataIndex: 'payUnits10',
                 menuDisabled: true,
-				minValue : 0,
+                minValue : 0,
                 editor: {
                     xtype: 'numberfield',
                     hideTrigger : true,
                     decimalPrecision : 2,
                     allowBlank: true,
-					minValue : 0,
+                    minValue : 0,
                     allowNegative: false,
                     maxValue : 99999999.99,
                     maxLength : 10,
@@ -1274,7 +1329,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     items : [{
                         xtype: 'button',
-                        iconCls: 'x-fa fa-times',
+                        iconCls: 'fa fa-close',
                         tooltip: 'Clear Pay Type',
                         reference: '_10',
                         handler: 'onClearPayType',
@@ -1291,13 +1346,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'amt10',
                     }, {
                         xtype : 'button',
-                        iconCls : 'delete-icon',
+                        iconCls: 'x-fa fa-trash',
                         tooltip : 'Delete Pay Type',
                         handler : 'onDeletePayType',
                         reference: '_10',
                         margin : '0 0 0 38',
                         width : 20,
                         height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
                     }]
                 }]
             }]
