@@ -26,7 +26,7 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id] ON 
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Eor_Employee_Minor_Trust_Fund_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Is_Deleted]) INCLUDE ([Amount], [Deduction_Date], [Eor_Employee_Garnishment_Id], [Eor_Employee_Minor_Trust_Fund_Id], [Is_Not_Taken], [Pay_Sheet_Id], [Ps_Deduction_Adjustment_From_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Eor_Employee_Minor_Trust_Fund_Id], [Amount], [Amount_Calculated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted_Amount] ON [CapsPay].[Ps_Deduction] ([Is_Deleted], [Amount]) INCLUDE ([Eor_Employee_Minor_Trust_Fund_Id], [Pay_Sheet_Id]) ON [PRIMARY]
 GO

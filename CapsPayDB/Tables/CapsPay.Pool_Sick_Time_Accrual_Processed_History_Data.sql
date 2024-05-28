@@ -29,7 +29,7 @@ CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_History_Data_Eor_
 GO
 CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_History_Data_Eor_Employee_Id_Is_Eligible_Last_Run_Date] ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] ([Eor_Employee_Id], [Is_Eligible], [Last_Run_Date]) INCLUDE ([City], [Client_Sick_Time_Pool_Id], [Pool_Processeed_History_Id], [Work_State],rule_id,Last_Paid_Date,is_deleted) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_History_Data_is_deleted] ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] ([is_deleted]) INCLUDE ([Client_Sick_Time_Pool_Id], [Eor_Employee_Id], [Last_Worked_Date], [rule_id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_History_Data_is_deleted] ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] ([is_deleted]) INCLUDE ([Client_Sick_Time_Pool_Id], [Eor_Employee_Id], [Work_State], [City], [Last_Worked_Date], [Last_Paid_Date], [rule_id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_History_Data_rule_id] ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] ([rule_id]) INCLUDE ([Client_Sick_Time_Pool_Id], [Eor_Employee_Id], [prev_year_sick_time_available], [Pool_Processeed_History_Id], [Total_Sick_Time_Availble]) ON [PRIMARY]
 GO
