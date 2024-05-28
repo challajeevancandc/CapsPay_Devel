@@ -357,7 +357,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 							throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
 						}
 						Integer isTimeCardExist = eorEmployeeService.getIsTimeCardExist(CommonUtil.nullCheck(eorEmployeeGarnishmentDto.getEorEmployeeId()));
-						if(CommonUtil.nullCheck(isTimeCardExist)==1){
+						if(CommonUtil.nullCheck(isTimeCardExist)==1  && CommonUtil.nullCheck(eorEmployeeGarnishmentDto.getDeleted())==1){
 							throw new Exception("This garnishment is in use and cannot be deleted, please use expiration date instead");
 						}
 
