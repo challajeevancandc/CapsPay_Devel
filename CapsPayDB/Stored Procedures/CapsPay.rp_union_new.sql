@@ -604,14 +604,14 @@ VALUES
            rate_group             VARCHAR(20),
            benefit_group          VARCHAR(10),
            is_negative_adjustment BIT,
-           fringe_effective_date  DATE,
-           row_num                INT,
+           fringe_effective_date  DATE,           
 		   invoice_group_id BIGINT,
 		   pay_sheet_id BIGINT,
 		   office_id INT,
 		   --pay_date DATE,
 		   eor_id TINYINT,
-		   Eor_Loan_Out_Corp_Id int
+		   Eor_Loan_Out_Corp_Id 
+       row_num                INT
 
         );
 
