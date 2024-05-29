@@ -371,7 +371,7 @@ NULL as pr_priority_ovrd
 FROM CapsPay.Cl_Client C WITH (NOLOCK)  
 LEFT JOIN CapsPay.Cl_Client_Billing_Contact B WITH (NOLOCK) ON B.Client_Id = C.Client_Id and B.Is_Deleted = 0 AND B.Addr_Type = 'P' 
 LEFT JOIN CapsPay.Cl_Client_Coi D WITH (NOLOCK) ON D.Client_Id = C.Client_Id and D.Is_Deleted = 0
-INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2023
+INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
 INNER JOIN CapsPay.Aa_Tca_Hierarchy T WITH (NOLOCK) ON T.cc_prodco = C.cc_prodco and T.Is_Deleted = 0
 INNER JOIN CapsPay.Ax_Product_Line P WITH (NOLOCK) ON P.Product_Line_Id = C.Product_Line_Id AND P.Is_Deleted = 0
 WHERE 1=1

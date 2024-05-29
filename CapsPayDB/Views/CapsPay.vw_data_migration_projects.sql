@@ -425,7 +425,7 @@ NULL as pr_priority_ovrd,
 'N' as escrow_payment
 FROM CapsPay.Cl_Project P WITH (NOLOCK)  
 INNER JOIN CapsPay.vw_data_migration_clients C ON C.Client_Id = P.Client_Id
-INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Project_Id = P.Project_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2023
+INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Project_Id = P.Project_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
 WHERE 1=1
 AND P.Is_Deleted = 0
 AND P.Is_Active = 1
