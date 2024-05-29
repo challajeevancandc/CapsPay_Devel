@@ -869,6 +869,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
 				batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getIdentifier(), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()),batchGrossDefaultsDto.get(0).getUpdatedBy());
 				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
+					Batch batch = new Batch();
+					batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+					batch.setWorkEndDate(null);
+					batch.setIsCombineToOneLine(0);
+					batch.setIsExcludeWeekends(0);
+					batchDao.saveOrUpdateBatch(batch);
 					break;
 				}
 			}

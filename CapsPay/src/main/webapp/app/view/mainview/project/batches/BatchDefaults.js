@@ -325,8 +325,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 minValue : 0,
                 editor: {
                     xtype: 'numberfield',
-                    hideTrigger : true,
-                    decimalPrecision : 2,
+                    hideTrigger: true,
+                    decimalPrecision: 2,
                     allowBlank: true,
                     minValue : 0,
                     allowNegative: false,

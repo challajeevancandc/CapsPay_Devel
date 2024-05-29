@@ -174,7 +174,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'projectLocationController/getProjectLocationList',
+				url : 'projectLocationController/getProjectWorkLocationComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
