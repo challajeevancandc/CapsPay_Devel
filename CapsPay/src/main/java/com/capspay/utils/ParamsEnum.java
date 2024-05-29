@@ -26,6 +26,10 @@ public enum ParamsEnum {
 		workStartDate, scheduleOccCode, unionLocalId, projectId, projectLocationId, unionId, updateUser, source;
 	}
 
+	public enum CalculateTimecardParams {
+		batchId, timecardHeaderId, updateUser, source;
+	}
+
 	public enum GetReimbursementParams {
 		 searchParam, updateUser, source;
 	}

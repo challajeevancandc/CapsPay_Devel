@@ -5381,19 +5381,30 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/calculateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    Map<String, Object> calculateTimecard(@RequestBody Map<String, String> crewTimeCardInput) throws Exception {
+    Map<String, Object> calculateTimecard(@RequestBody Map<String, Object> crewTimeCardInput) throws Exception {
         CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
         List<Map<String, Object>> timecardResponses = new ArrayList<Map<String, Object>>();
         List<String> htgErrorMessageList = new ArrayList<String>();
         List<String> htgWarningMessageList = new ArrayList<String>();
-        //List<TimeCardMessageDto> fringeErrorList = new ArrayList<TimeCardMessageDto>();
-        Long timecardHeaderId = Long.parseLong(crewTimeCardInput.get("timecardHeaderId"));
-        Integer updateUser = Integer.parseInt(crewTimeCardInput.get("updateUser"));
-        String source = crewTimeCardInput.get("source");
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         Map<String, Object> timecardResponse;
+
+        Long timecardHeaderId = null;
+        String source = null;
+        Integer updateUser = null;
+
         try {
+            CalculateTimecardParams[] valEnums = CalculateTimecardParams.values();
+            validateInputParams(crewTimeCardInput, valEnums);
+
+            try {
+                timecardHeaderId = ((Integer) crewTimeCardInput.get(CalculateTimecardParams.timecardHeaderId.toString())).longValue();
+                updateUser = (Integer) crewTimeCardInput.get(CalculateTimecardParams.updateUser.toString());
+                source = crewTimeCardInput.get(CalculateTimecardParams.source.toString()).toString();
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
             if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
@@ -5408,7 +5419,7 @@ public class ExternalController extends ErrorHandlingController {
                 timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
                 if (timecardHeaderDto != null && timecardHeaderDto.getMessageList().isEmpty()) {
                     payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
-                    payrollInput.setPayrollInputSource(crewTimeCardInput.get("source"));
+                    payrollInput.setPayrollInputSource(source);
                     payrollInput.setPayrollInputType("ComputeTimecard");
                     payrollInput.setIsErrored(0);
                     payrollInput.setIsProcessed(0);
@@ -5418,7 +5429,7 @@ public class ExternalController extends ErrorHandlingController {
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
                     //fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
-                    Boolean isSuccess   =  CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false: true;
+                    Boolean isSuccess = CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false : true;
                     if (!timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
                             String warningMessage = messages.getMessage();
@@ -5440,7 +5451,7 @@ public class ExternalController extends ErrorHandlingController {
                             htgWarningMessageList.add(fringeError.getComputeMessage());
                         }
                     }*/
-                    
+
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
@@ -5477,7 +5488,9 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
             payrollInput.setException(e.getMessage());
         }
-        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        if(CommonUtil.nullCheck(payrollInput.getPayrollInputId())!=0) {
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        }
         if (timecardResponse.get("isSuccess").equals(1)) {
             Map<String, Object> input = new HashMap<String, Object>();
             input.put("timecardHeaderId", timecardHeaderId);
