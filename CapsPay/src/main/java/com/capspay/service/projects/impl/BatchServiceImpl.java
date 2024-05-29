@@ -982,8 +982,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String batchStaus = updateBatchValidation.get("batchStatus").toString();
 		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
 
-		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus) || CommonUtil.nullCheck(timecardHeaderId)!=0){
-			return "Batch is in use.";
+		if (CommonUtil.nullCheck(timecardHeaderId) != 0) {
+			return "Batch is in use";
+		}
+
+		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus)) {
+			return "Batch is not in open status";
 		}
 		Batch batch = getEntityById(Batch.class, batchId);
 		batch.setDeleted(1);
