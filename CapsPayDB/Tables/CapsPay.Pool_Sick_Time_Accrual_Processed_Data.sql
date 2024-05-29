@@ -46,6 +46,8 @@ CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_Data_rule_id] ON 
 GO
 CREATE NONCLUSTERED INDEX IX_Pool_Sick_Time_Accrual_Processed_Data_is_deleted_rule_id ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_Data] ([is_deleted],[rule_id]) INCLUDE ([Client_Sick_Time_Pool_Id],[Eor_Employee_Id],[Work_State],[City],[Total_Worked_Hours],[Total_Sick_Time_Availble],[Total_Sick_Time_Taken],[Last_Worked_Date],[Last_Paid_Date],[Rehire_Date],[Last_Run_Date],[Num_Worked_Days],[Is_Eligible],[prev_year_sick_time_available],[partial_hours],[processed_week_number],[tmp_id],[All_Years_Worked_Hours],[First_Worked_Date]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pool_Sick_Time_Accrual_Processed_Data_Last_Run_Date_is_deleted] ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_Data] ([Last_Run_Date], [is_deleted]) INCLUDE ([Client_Sick_Time_Pool_Id], [Eor_Employee_Id], [Work_State], [City], [Total_Worked_Hours], [Total_Sick_Time_Availble], [Total_Sick_Time_Taken], [Last_Worked_Date], [Last_Paid_Date], [Rehire_Date], [Num_Worked_Days], [Is_Eligible], [prev_year_sick_time_available], [partial_hours], [rule_id], [tmp_id], [All_Years_Worked_Hours], [First_Worked_Date]) ON [PRIMARY]
+GO
 --ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Processed_Data] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Processed_Data_Client_Sick_Time_Pool_Id_Cl_Client] FOREIGN KEY ([Client_Sick_Time_Pool_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Sick_Time_Pool_Id])
 --GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Processed_Data] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])

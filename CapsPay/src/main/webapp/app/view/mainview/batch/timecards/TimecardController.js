@@ -4317,16 +4317,12 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			jsonData : timcardList,
 			success : function(response) {
 				try {
-//					var result = Ext.decode(response.responseText);
-					me.onRefreshBtnClick();
+
+					var result = Ext.decode(response.responseText);
+					//me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
-					//Refreshing worklist data
-					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-					if (workListView != undefined) {
-						var workListController = workListView.getController();
-						if (workListController.getStore('workListDetails').getCount() > 0) {
-							workListController.onRefreshBtnClick();
-						}
+					if (result) {
+
 					}
 				} catch (ex) {
 					Ext.MessageBox.hide();

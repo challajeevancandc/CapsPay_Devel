@@ -989,12 +989,11 @@
 		AND File_Type='TIMECARD_REVIEW')
 	</select>
 	<select id="setOccupationToTimecardHeader" parameterType = "java.lang.Long" resultType="java.util.Map">
-		SELECT TOP 1 MAX(Timecard_Day_Id) AS Timecard_Day_Id , Timecard_Header_Id,
-			 Occupation_Id AS occupation
-		 FROM CapsPay.vw_Tc_Timecard_Gross
-		 WHERE Is_Deleted = 0
-		   AND Timecard_Header_Id = #{timecardHeaderId}
-		 GROUP BY Occupation_Id,Timecard_Header_Id
-
+		SELECT TOP 1 Timecard_Day_Id , Timecard_Header_Id,
+			   Occupation_Id AS occupation
+		FROM CapsPay.vw_Tc_Timecard_Gross
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+		  AND Is_Deleted = 0
+		order by Timecard_Day_Id  desc
 	</select>
 </mapper>

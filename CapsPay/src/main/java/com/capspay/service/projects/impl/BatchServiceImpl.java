@@ -847,15 +847,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
 				batchGrossDefaults.setIsHomeState(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getIsHomeState()));
 				batchGrossDefaults.setIdentifier(batchGrossDefaultsDto.get(i).getIdentifier());
-            if (isbatchHasDefaults == 1) {
                 batchGrossDefaults.setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());
-            } else {
-                batchGrossDefaults.setUpdatedOn(null);
-				batchGrossDefaultsDto.get(i).setUpdatedUserName(null);
-				batchGrossDefaultsDto.get(i).setUpdatedOn(null);
-            }
+
             batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
 		}
 
@@ -869,6 +864,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
 				batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getIdentifier(), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()),batchGrossDefaultsDto.get(0).getUpdatedBy());
 				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
+					Batch batch = new Batch();
+					batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+					batch.setWorkEndDate(null);
+					batch.setIsCombineToOneLine(0);
+					batch.setIsExcludeWeekends(0);
+					batchDao.saveOrUpdateBatch(batch);
 					break;
 				}
 			}
@@ -976,8 +977,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String batchStaus = updateBatchValidation.get("batchStatus").toString();
 		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
 
-		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus) || CommonUtil.nullCheck(timecardHeaderId)!=0){
-			return "Batch is in use.";
+		if (CommonUtil.nullCheck(timecardHeaderId) != 0) {
+			return "Batch is in use";
+		}
+
+		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus)) {
+			return "Batch is not in open status";
 		}
 		Batch batch = getEntityById(Batch.class, batchId);
 		batch.setDeleted(1);

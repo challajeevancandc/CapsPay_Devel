@@ -1,7 +1,7 @@
 package com.capspay.dao.gtn;
 
+import java.text.ParseException;
 import java.util.List;
-import java.util.Map;
 
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
@@ -66,5 +66,5 @@ public interface CheckPrintDao {
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
 
-	List<Map<String, Object>> getCheckPrintDate(Long invoiceGroupId);
+	void getCheckPrintDate(Long invoiceGroupId) throws ParseException;
 }

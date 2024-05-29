@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -157,7 +158,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				});
 			logHtg.setMessage("Fringes starts");
 			logHtg.setCreatedBy(Long.valueOf(userId+""));
-			logHtg.setStep(methodName);
+			logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
 		}
@@ -247,7 +248,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			logHtgEnd.setHeaderId(timecardHeaderId);
 			logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
 			logHtgEnd.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
-			logHtgEnd.setMessage("Fringes Ends With Exception - "+e.getLocalizedMessage()+" in  "+e.getStackTrace()[1].getMethodName());
+			logHtgEnd.setMessage("Fringes Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 			logHtgEnd.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 			logHtgEnd.setStep(methodName+"-ends");
 			logHtgEnd.setCreatedOn(new Date());

@@ -654,14 +654,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			// #18350 - TEAM:Recalculate fringes in Match functionality
 			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
 			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
-				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-				if (newEorEmployeeId != null && newEorEmployeeId > 0){
-					BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
-					BigDecimal calcRate = crewTimecardDao.getCalcRate(newEorEmployeeId);
-					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
-						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-					}
-				}
+				// Total 401K deduction amount
+				BigDecimal totalDeductionAmount = crewTimecardService.getTotal401kDeductionAmount(timecardHeaderId, newEorEmployeeId);
 				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, totalDeductionAmount);
 				timecardIoService.updatePayCodes(timecardHeaderId, batchId);
 			}
@@ -1299,7 +1293,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds) {
 		Map<String, Integer> result = new HashMap<String, Integer>();
-		StringBuilder message = new StringBuilder();
 		StringBuilder timecards = new StringBuilder();
 		for (int i = 0; i < timecardHeaderIds.size(); i++) {
 			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
@@ -1312,22 +1305,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Integer isSameProject = result.get("isSameProject");
 
 		if (CommonUtil.nullCheck(isTargetBatchIdValid) == 0) {
-			message.append("Target batch is not valid");
+			return "Target batch is not valid";
 		}
 		if (CommonUtil.nullCheck(isSourceBatchIdValid) == 0) {
-			message.append(message.length() <= 0 ? "" : " | ").append("Source batch is not valid");
+			return "Source batch is not valid";
 		}
 		if (CommonUtil.nullCheck(isSameProject) == 0) {
-			message.append(message.length() <= 0 ? "" : " | ").append("Source and target batch are in different projects");
+			return "Source and target batch are in different projects";
 		}
 		if (timecardHeaderIds.size() != sourceTcCount) {
-			message.append(message.length() <= 0 ? "" : " | ").append("The source batch does not contain all the timecards.");
+			return "The source batch does not contain all the timecards.";
 		}
-		if (message.length() > 0) {
-			return message.toString();
-		} else {
-			return null;
-		}
+		return null;
 	}
 	
 	@Override
@@ -1610,5 +1599,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public Integer setOccupationToTimecardHeader(Long timecardHeaderId)  {
 		Integer occupationId=timecardDao.setOccupationToTimecardHeader(timecardHeaderId);
 		return occupationId;
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		timecardHeader.setStatus(queueStatus);
+		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		timecardHeader.setUpdateDatetime(new Date());
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 }

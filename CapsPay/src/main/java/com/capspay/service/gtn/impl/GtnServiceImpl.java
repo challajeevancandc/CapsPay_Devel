@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -1367,8 +1368,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 
 	@Override
-	public List<Map<String, Object>> getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId) {
-		return checkPrintDao.getCheckPrintDate(invoiceGroupId);
+	public void getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId) throws ParseException {
+		 checkPrintDao.getCheckPrintDate(invoiceGroupId);
 	}
 
 }

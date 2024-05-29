@@ -43,9 +43,9 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Batch_Deduction_Id_Is_Delete
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Created_On] ON [CapsPay].[Tc_Timecard_Deduction] ([Created_On]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Amount]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Eor_Employee_Deduction_Id], [Union_Contract_Deduction_Id], [Amount], [Is_One_Time_Deduction]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [ix_tc_timecard_deduction_deduction_type_id_is_one_time_deduction_is_deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_One_Time_Deduction], [Is_Deleted]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
 GO
@@ -57,13 +57,17 @@ CREATE NONCLUSTERED INDEX [Ix_tc_timecard_deduction_is_deleted] ON [CapsPay].[Tc
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Is_Deleted_Union_Contract_Deduction_Id] ON [CapsPay].[Tc_Timecard_Deduction] ([Is_Deleted], [Union_Contract_Deduction_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_tc_timecard_deduction_is_not_taken_is_deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Is_Not_Taken], [Is_Deleted]) INCLUDE ([Amount], [Deduction_Type_Id], [Is_Zero_Net], [Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Deduction_Type_Id], [Deduction_Date], [Amount], [Amount_Calculated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Amount], [Amount_Calculated_On], [Batch_Deduction_Id], [Calc_By], [Calc_Rate], [Created_On], [Deduction_Date], [Deduction_Type_Id], [Eor_Employee_Deduction_Id], [Eor_Employee_Garnishment_Id], [Eor_Employee_Minor_Trust_Fund_Id], [Is_Not_Taken], [Is_One_Time_Deduction], [Is_Zero_Net], [Note], [Pr_Vendor_Id], [Timecard_Deduction_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Union_Contract_Deduction_Id], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Is_One_Time_Deduction_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Union_Contract_Deduction_Id], [Is_One_Time_Deduction], [Is_Deleted]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Updated_On] ON [CapsPay].[Tc_Timecard_Deduction] ([Updated_On]) INCLUDE ([Timecard_Deduction_Id], [Updated_By]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Is_Not_Taken_Is_Deleted_Amount] ON [CapsPay].[Tc_Timecard_Deduction] ([Is_Not_Taken], [Is_Deleted],[Amount]) INCLUDE ([Timecard_Header_Id], [Deduction_Type_Id], [Eor_Employee_Minor_Trust_Fund_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Eor_Employee_Garnishment_Id_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Eor_Employee_Garnishment_Id], [Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Deduction_Type_Id], [Amount]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction] FOREIGN KEY ([Batch_Deduction_Id]) REFERENCES [CapsPay].[Pa_Batch_Deduction] ([Batch_Deduction_Id])
 GO

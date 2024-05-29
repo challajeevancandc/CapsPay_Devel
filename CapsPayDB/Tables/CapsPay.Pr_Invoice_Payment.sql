@@ -29,3 +29,13 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Payment]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Payment] ADD CONSTRAINT [PK_Pr_Invoice_Payment] PRIMARY KEY CLUSTERED  ([Invoice_Payment_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Payment_Invoice_Payment_Batch_Id_Is_Deleted_Payment_Processed_On] ON [CapsPay].[Pr_Invoice_Payment] ([Invoice_Payment_Batch_Id], [Is_Deleted],[Payment_Processed_On]) INCLUDE ([Invoice_Id], [Individual_Id_Number], [Individual_Name], [Amount], [Bank_Name], [Bank_Route], [Bank_Acct], [Acct_Type], [Addenda_Data], [ACH_Debit_Consolidate_To_One_Transaction]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Payment_Invoice_Payment_Batch_Id_Is_Deleted_ACH_Debit_Consolidate_To_One_Transaction] ON [CapsPay].[Pr_Invoice_Payment] ([Invoice_Payment_Batch_Id], [Is_Deleted], [ACH_Debit_Consolidate_To_One_Transaction]) INCLUDE ([Invoice_Id], [Individual_Id_Number], [Individual_Name], [Payment_Processed_On], [Amount], [Bank_Name], [Bank_Route], [Bank_Acct], [Acct_Type], [Addenda_Data], [Transaction_Code]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Payment_Invoice_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Payment] ([Invoice_Id], [Is_Deleted]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Payment_Invoice_Payment_Batch_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Payment] ([Invoice_Payment_Batch_Id], [Is_Deleted]) INCLUDE ([Invoice_Id], [Amount]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Payment_Is_Deleted] ON [CapsPay].[Pr_Invoice_Payment] ([Is_Deleted]) INCLUDE ([Invoice_Id], [Invoice_Payment_Batch_Id], [Bank_Acct], [Amount]) ON [PRIMARY]
+GO

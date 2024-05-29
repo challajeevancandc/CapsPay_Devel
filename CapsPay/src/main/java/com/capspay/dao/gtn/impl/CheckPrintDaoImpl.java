@@ -1,5 +1,6 @@
 package com.capspay.dao.gtn.impl;
 
+import java.text.ParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.model.batch.PaySheet;
+import com.capspay.model.gtn.Payment;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -29,6 +31,7 @@ import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
 import com.capspay.utils.DateUtil;
+
 @Repository
 public class CheckPrintDaoImpl implements CheckPrintDao {
 
@@ -243,9 +246,15 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 	
 	@Override
-	public List<Map<String, Object>> getCheckPrintDate(Long invoiceGroupId) {
+	public void getCheckPrintDate(Long invoiceGroupId) throws ParseException {
 		logger.info("CheckPrintDaoImpl -> getCheckPrintDate");
 		List<Map<String, Object>>  pyList=sessionTemplate.selectList("checkPrintSqlMap.getClearedDateForAdjustmentNetZeroBatches", invoiceGroupId);
-		return pyList;
-	}
+		for(Map<String,Object> mp:pyList){
+			Payment py=commonDao.getEntityById(Payment.class, Long.parseLong(mp.get("paymentId").toString()));
+			DateUtil dateUtil = new DateUtil();
+			py.setClearedDateTime(dateUtil.parseDate(mp.get("checkPrintedOn").toString()));
+			py.setPaymentStatus("C");
+			entityManager.merge(py);
+		}
+		}
 }

@@ -143,7 +143,7 @@ public class AutomateChecksPrintService {
 									)) {
 								commonDao.saveScheduleJobLog(paramId, jobType, "Sending to QUEUE to invoice");
 								submitReportService.updateInvoiceStatusAsQueue(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
-								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"", "");
 								commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
 								if (!status) {
 									commonDao.saveScheduleJobLog(paramId, jobType, "Run Invoice from Queue");
@@ -194,7 +194,7 @@ public class AutomateChecksPrintService {
 						paramId = invoiceGroupId+"";
 						commonDao.saveScheduleJobLog(paramId, jobType, "sending Checksprint to queue for Invoice groups "+chkPrintInvGrpIds);
 						submitReportService.updateInvoiceStatusAsQueue(chkPrintGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
-						status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, chkPrintInvGrpIds);
+						status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, chkPrintInvGrpIds, "");
 						commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
 						if(!status) {
 							//failed to put into queue impl.
