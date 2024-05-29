@@ -34,6 +34,7 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.joda.time.DateTime;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -713,7 +714,7 @@ public class TimecardController extends ErrorHandlingController {
 							}
 						}
 					}
-					TcHtgLog logHtgEnd=new TcHtgLog();
+					TcHtgLog logHtgEnd= new TcHtgLog();
 					String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
 					if(!"".equals(ssnE)) {
 						logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
@@ -789,7 +790,7 @@ public class TimecardController extends ErrorHandlingController {
 			logHtgE.setHeaderId(null);
 			logHtgE.setLast4Ssn(null);
 			logHtgE.setLastName(lastName);
-			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+ ExceptionUtils.getStackTrace(e));
 			logHtgE.setCreatedBy(Long.valueOf(userId+""));
 			logHtgE.setStep(methodName+"-ends");
 			logHtgE.setCreatedOn(new Date());

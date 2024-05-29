@@ -15,6 +15,7 @@ import com.capspay.dto.timecard.*;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.utils.ApplicationConstants;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -265,7 +266,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			logsE.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logsE.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logsE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logsE.setMessage("HTG-HC Ends with Exception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logsE.setMessage("HTG-HC Ends with Exception :"+ ExceptionUtils.getStackTrace(e));
 			logsE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logsE.setStep(methodName+" HTG-HC ends");
 			logsE.setCreatedOn(new Date());

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -225,6 +226,19 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 			}
+			TcHtgLog logHtgE=new TcHtgLog();
+			if(!"".equals(ssn)) {
+				logHtg.setLast4Ssn(CommonUtil.nullCheck(oneDaySagHeaderDto.getSsn().substring(oneDaySagHeaderDto.getSsn().length()-4,oneDaySagHeaderDto.getSsn().length())));
+			}
+			logHtgE.setBatchId(oneDaySagHeaderDto.getBatchId());
+			logHtgE.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
+			logHtgE.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+			logHtgE.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
+			logHtgE.setMessage("HTG OneDaySag Ends");
+			logHtgE.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
+			logHtgE.setStep(methodName+"-ends");
+			logHtgE.setCreatedOn(new Date());
+			htgLog.put(logHtgE.getStep(),logHtgE);
 			Long headerId=null;
 			headerId=oneDaySagHeaderDto.getTimecardHeaderId();
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
@@ -244,7 +258,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			logs.setFirstName(CommonUtil.nullCheck(oneDaySagHeaderDto.getFirstName()));
 			logs.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 			logs.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
-			logs.setMessage("HTG OneDaySag Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logs.setMessage("HTG OneDaySag Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 			logs.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());

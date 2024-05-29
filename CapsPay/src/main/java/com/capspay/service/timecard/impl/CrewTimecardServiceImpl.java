@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.commons.lang.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -515,7 +516,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-		logHtg.setMessage("saveOrUpdateCrewTimecard starts");
+		logHtg.setMessage("saveOrUpdateCrewTimecard "+crewTimecardDto.getTimecardHeaderId()+" starts");
 		logHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
@@ -775,7 +776,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logsHtg.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+ ExceptionUtils.getStackTrace(e));
 			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 			logsHtg.setStep(methodName+"-ends");
 			logsHtg.setCreatedOn(new Date());
@@ -1495,7 +1496,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName);
+		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
@@ -1675,7 +1676,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logs.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logs.setHeaderId(tch.getTimecardHeaderId());
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-		logs.setMessage("ComputeTimeCard Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logs.setMessage("ComputeTimeCard Ends With Exception - "+ExceptionUtils.getStackTrace(e));
 		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logs.setStep(methodName+"-ends");
 		logs.setCreatedOn(new Date());
@@ -1700,7 +1701,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName);
+		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
     
@@ -1937,7 +1938,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logHtgEE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgEE.setHeaderId(tch.getTimecardHeaderId());
 			logHtgEE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+ExceptionUtils.getStackTrace(e));
 			logHtgEE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 			logHtgEE.setStep(methodName+"-ends");
 			logHtg.setCreatedOn(new Date());

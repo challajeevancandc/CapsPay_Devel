@@ -41,6 +41,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -1025,7 +1026,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 				logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-				logs.setMessage(methodName+" Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+				logs.setMessage(methodName+" Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 				logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 				logs.setStep(methodName+"-ends");
 				logs.setCreatedOn(new Date());

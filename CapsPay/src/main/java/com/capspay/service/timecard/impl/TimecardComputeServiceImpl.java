@@ -15,6 +15,7 @@ import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -344,7 +345,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgE.setHeaderId(tch.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+ ExceptionUtils.getStackTrace(e));
 			logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 			logHtg.setStep(methodName+"-End");
 			logHtgE.setCreatedOn(new Date());
@@ -368,7 +369,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("processNonExemptTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName);
+		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 //		int firstDayOfTimecard = 1;
@@ -904,7 +905,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtgE.setHeaderId(tch.getTimecardHeaderId());
 		logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName+"-End");
 		logHtgE.setCreatedOn(new Date());
@@ -924,7 +925,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		logHtgD.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
 		logHtgD.setMessage("startHtgService starts");
 		logHtgD.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
-		logHtgD.setStep(methodName+"-starts");
+		logHtgD.setStep(methodName+"-"+originalTch.getTimecardHeaderId()+"-starts");
 		logHtgD.setCreatedOn(new Date());
 		htgLog.put(logHtgD.getStep(),logHtgD);
 		HtgTimecardHeaderDto tch  = new HtgTimecardHeaderDto();
@@ -1324,7 +1325,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logHtgDE.setHeaderId(originalTch.getTimecardHeaderId());
 			logHtgDE.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
 			logHtgDE.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
-			logHtgDE.setMessage("startHtgService ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgDE.setMessage("startHtgService ends with Exception "+ExceptionUtils.getStackTrace(e));
 			logHtgDE.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
 			logHtgDE.setStep(methodName+"-ends");
 			logHtgDE.setCreatedOn(new Date());

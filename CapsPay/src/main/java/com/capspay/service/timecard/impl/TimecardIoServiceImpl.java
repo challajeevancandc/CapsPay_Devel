@@ -17,6 +17,7 @@ import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -907,7 +908,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and cause"+e.getCause());
+		logs.setMessage("Exception - "+ExceptionUtils.getStackTrace(e));
 		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 		logs.setStep(e.getStackTrace()[0].getMethodName());
 		logs.setCreatedOn(new Date());
@@ -1074,7 +1075,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 				logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-				logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+				logs.setMessage("Exception - "+ExceptionUtils.getStackTrace(e));
 				logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 				logs.setStep(e.getStackTrace()[0].getMethodName());
 				logs.setCreatedOn(new Date());
@@ -1241,7 +1242,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
 		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+		logs.setMessage("Exception - "+ ExceptionUtils.getStackTrace(e));
 		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 		logs.setStep(e.getStackTrace()[0].getMethodName());
 		logs.setCreatedOn(new Date());

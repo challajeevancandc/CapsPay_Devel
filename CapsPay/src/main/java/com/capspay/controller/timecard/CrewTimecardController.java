@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -232,6 +233,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			logHtgE.setLast4Ssn(ssnen);
 			logHtgE.setMessage("HTG ends");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtgE.setStep(methodName+"-HTG-ends");
@@ -261,7 +263,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+				logs.setMessage("HTG Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 				logs.setStep(methodName+"HTG-ends");
 				logs.setCreatedOn(new Date());
@@ -340,7 +342,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logs.setHeaderId(Long.valueOf(timecardHeaderId));
 			logs.setLast4Ssn(null);
 			logs.setLastName(null);
-			logs.setMessage(methodName+"ends with Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logs.setMessage(methodName+"ends with Exception - "+ExceptionUtils.getStackTrace(e));
 			logs.setCreatedBy(Long.valueOf(userId));
 			logs.setStep(e.getStackTrace()[0].getMethodName());
 			logs.setCreatedOn(new Date());
