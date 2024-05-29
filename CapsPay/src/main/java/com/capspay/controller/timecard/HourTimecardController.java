@@ -388,9 +388,10 @@ public class HourTimecardController extends ErrorHandlingController {
         if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) != 0) {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			if (queueStatus != null && queueStatus.equals("true")) {
-				logger.debug("Before Send To Queue Time Card Id: " +timecardHeaderDto.getTimecardHeaderId());
+				updateTimeCardStatus(timecardHeaderDto, "QUEUE");
+				logger.debug("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
-				logger.debug("Before Send To Queue Time Card Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
+				logger.debug("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
 				if (!status) {
 					hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
 					hourTimecardDto.setIsPaidGrossFlow(1);
@@ -409,5 +410,9 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 		}
 		return hourTimecardDto;
+	}
+
+	private void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception {
+		timecardService.updateTimeCardStatus(timecardHeaderDto, queueStatus);
 	}
 }

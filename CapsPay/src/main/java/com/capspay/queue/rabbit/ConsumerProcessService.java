@@ -290,6 +290,7 @@ public class ConsumerProcessService {
 		InvoiceGroupDto invGrpDto = new InvoiceGroupDto();
 		Long batchId = null;
 		Long payrolInptId = 0L;
+		Long timecardHeaderId = 0L;
 		String updatedUser =null;
 		Integer user = Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type == null) {
@@ -309,11 +310,15 @@ public class ConsumerProcessService {
 			List<PrintJobDto> printJobsList = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
 			invoiceGroupId = printJobsList.get(0).getInvoiceGroupId();
 			updatedUser = printJobsList.get(0).getUserId()+"";
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = mapper.readValue(messageData, TimecardPaidGrossHeaderDto.class);
+			timecardHeaderId = timecardPaidGrossHeaderDto.getTimecardHeaderId();
+			updatedUser = timecardPaidGrossHeaderDto.getUpdateUser()+"";
 		}
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 			payrolInptId = Long.parseLong(messageData.trim());			
 		}
-		commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));	
+		commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? timecardHeaderId : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));
 		if(invoiceGroupId!=null) {
 			invGrpDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 			commonDao.saveAPILog(methodName, type, "Invoice Group Id "+invGrpDto.getInvoiceGroupId()+ " with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
@@ -531,6 +536,17 @@ public class ConsumerProcessService {
 				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 					hourTimecardDto = hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
 				}
+
+					// Updating TimeCard Status to ERRORED
+					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+				if(hourTimecardDto.getCalcError() != 1) {
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED");
+				} else {
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "COMPLETED");
+				}
+
 			}
 			if(message != null) {
 				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" "+ message.getJMSMessageID() ,null);
@@ -565,7 +581,7 @@ public class ConsumerProcessService {
 				msg.append(e.getMessage()).append(" \n");
 				msg.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD"))) {
+			}else if(e.getMessage() != null && !e.getMessage().isEmpty() && !(type.equalsIgnoreCase("TIMECARD")) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS))) {
 					String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
 					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && environment.getProperty("BANK_LOCK_EMAIL") != "") {
 						toAddresses = environment.getProperty("BANK_LOCK_EMAIL")  ;					        
@@ -583,6 +599,21 @@ public class ConsumerProcessService {
 						subject = "Invoice Group Id " + invoiceGroupId + " Errored (Bank Locked) "  + environmentName;
 					}
 					msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
+					msg.append(e.getMessage()).append(" \n");
+					msg.append("\n\nThanks\nCapsPay Team");
+					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				} else if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+					String ccAddresses = EMPTY_STRING;
+					StringBuilder msg = new StringBuilder();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String environmentName = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						environmentName = " in "+serverEnvironment;
+					}
+					String subject = "Timecard Header Id " + timecardHeaderId + " Errored "+environmentName;
+					msg.append("Hi,\n\nTimecard Header Id " ).append( timecardHeaderId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 					msg.append(e.getMessage()).append(" \n");
 					msg.append("\n\nThanks\nCapsPay Team");
 					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());

@@ -1600,4 +1600,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Integer occupationId=timecardDao.setOccupationToTimecardHeader(timecardHeaderId);
 		return occupationId;
 	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		timecardHeader.setStatus(queueStatus);
+		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		timecardHeader.setUpdateDatetime(new Date());
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+	}
 }
