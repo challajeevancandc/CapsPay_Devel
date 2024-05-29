@@ -27,7 +27,7 @@ public enum ParamsEnum {
 	}
 
 	public enum CalculateTimecardParams {
-		batchId, timecardHeaderIds, updateUser, source;
+		batchId, timecardHeaderId, updateUser, source;
 	}
 
 	public enum GetReimbursementParams {
