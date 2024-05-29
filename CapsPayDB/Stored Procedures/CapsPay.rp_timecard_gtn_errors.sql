@@ -1,3 +1,7 @@
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors]
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
@@ -17,6 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors]
     @P_Is_Gtn_Process BIT
 AS
 BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DECLARE @Sql NVARCHAR(MAX);
 
     SET @P_Is_Gtn_Process = ISNULL(@P_Is_Gtn_Process, 0);
@@ -64,9 +70,77 @@ BEGIN
           + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ');
 
     EXEC sp_executesql @Sql;
-
     IF (@P_Is_Gtn_Process = 0)
     BEGIN
+        DROP TABLE IF EXISTS #tmp_consolidated;
+        SELECT DISTINCT
+               em.First_Name AS first_name,
+               em.Last_Name AS last_name,
+               em.SSN AS ssn,
+               tch.Timecard_Header_Id AS timecard_header_id,
+               tch.Project_Employee_Id,
+               pb.Invoice_Id,
+               pb.Project_Id,
+               ee.Eor_Employee_Master_Id,
+               tch.Pay_Sheet_Id
+        INTO #tmp_consolidated
+        FROM CapsPay.Tc_Timecard_Header tch
+            JOIN CapsPay.Eo_Eor_Employee ee
+                ON ee.Eor_Employee_Id = tch.Eor_Employee_Id
+                   AND ee.Is_Deleted = 0
+            JOIN CapsPay.Eo_Eor_Employee_Master em
+                ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+                   AND em.Is_Deleted = 0
+            JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
+            JOIN CapsPay.Cl_Project proj
+                ON proj.Project_Id = pb.Project_Id
+                   AND proj.Is_Deleted = 0
+            JOIN CapsPay.Cl_Client cl
+                ON cl.Client_Id = proj.Client_Id
+                   AND cl.Is_Deleted = 0
+            LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
+                ON tch.Client_Prod_Job_Num_Id = cpjn.Client_Prod_Job_Num_Id
+                   AND cpjn.Is_Deleted = 0
+        WHERE (
+                  @P_Batch_Id_From IS NULL
+                  OR (pb.Batch_Id
+              BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To
+                     )
+              )
+              AND
+              (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT client_id FROM #tmp_client_id
+                      )
+                     )
+              )
+              AND
+              (
+                  @P_Project_Id IS NULL
+                  OR (proj.Project_Id IN
+                      (
+                          SELECT project_id FROM #tmp_project_id
+                      )
+                     )
+              )
+              AND
+              (
+                  @P_Client_Prod_Job_Num_Id IS NULL
+                  OR (cpjn.Prod_Job_Num IN
+                      (
+                          SELECT client_prod_job_num_id FROM #tmp_client_prod_job_num_id
+                      )
+                     )
+              )
+              AND cl.Eor_Id = @P_Eor_Id
+              AND tch.Is_Deleted = 0;
+
+
+
         SELECT DISTINCT
                first_name,
                last_name,
@@ -76,83 +150,29 @@ BEGIN
         FROM
         (
             SELECT DISTINCT
-                   em.First_Name AS first_name,
-                   em.Last_Name AS last_name,
-                   em.SSN AS ssn,
-                   tch.Timecard_Header_Id AS timecard_header_id,
+                   tch.first_name AS first_name,
+                   tch.last_name AS last_name,
+                   tch.ssn AS ssn,
+                   tch.timecard_header_id AS timecard_header_id,
                    tc.Compute_Msg AS message
             FROM CapsPay.Tc_Timecard_Msgs tc
-                JOIN CapsPay.Tc_Timecard_Header tch
-                    ON tch.Timecard_Header_Id = tc.Timecard_Header_Id
-                       AND tch.Is_Deleted = 0
-                JOIN CapsPay.Eo_Eor_Employee eor_emp
-                    ON eor_emp.Eor_Employee_Id = tch.Eor_Employee_Id
-                       AND eor_emp.Is_Deleted = 0
-                JOIN CapsPay.Eo_Eor_Employee_Master em
-                    ON em.Eor_Employee_Master_Id = eor_emp.Eor_Employee_Master_Id
-                       AND em.Is_Deleted = 0
-                JOIN CapsPay.Pa_Batch pb
-                    ON pb.Batch_Id = tch.Batch_Id
-                       AND pb.Is_Deleted = 0
-                JOIN CapsPay.Cl_Project proj
-                    ON proj.Project_Id = pb.Project_Id
-                       AND proj.Is_Deleted = 0
+                JOIN #tmp_consolidated tch
+                    ON tch.timecard_header_id = tc.Timecard_Header_Id
                 JOIN CapsPay.Em_Project_Employee proj_emp
                     ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id
                        AND proj_emp.Is_Deleted = 0
                 JOIN CapsPay.Em_Employee cl_emp
                     ON cl_emp.Employee_Id = proj_emp.Employee_Id
                        AND cl_emp.Is_Deleted = 0
-                JOIN CapsPay.Cl_Client cl
-                    ON cl.Client_Id = proj.Client_Id
-                       AND cl.Is_Deleted = 0
-                LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
-                    ON tch.Client_Prod_Job_Num_Id = cpjn.Client_Prod_Job_Num_Id
-                       AND cpjn.Is_Deleted = 0
                 LEFT JOIN CapsPay.Pr_Invoice inv
-                    ON inv.Invoice_Id = pb.Invoice_Id
+                    ON inv.Invoice_Id = tch.Invoice_Id
                        AND inv.Is_Deleted = 0
             WHERE (
-                      @P_Batch_Id_From IS NULL
-                      OR (pb.Batch_Id
-                  BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To
-                         )
-                  )
-                  AND
-                  (
                       @P_Ssn_From IS NULL
                       OR (cl_emp.Ssn
                   BETWEEN @P_Ssn_From AND @P_Ssn_To
                          )
                   )
-                  AND
-                  (
-                      @P_Client_Id IS NULL
-                      OR (cl.Client_Id IN
-                          (
-                              SELECT * FROM #tmp_client_id
-                          )
-                         )
-                  )
-                  AND
-                  (
-                      @P_Project_Id IS NULL
-                      OR (proj.Project_Id IN
-                          (
-                              SELECT * FROM #tmp_project_id
-                          )
-                         )
-                  )
-                  AND
-                  (
-                      @P_Client_Prod_Job_Num_Id IS NULL
-                      OR (cpjn.Prod_Job_Num IN
-                          (
-                              SELECT * FROM #tmp_client_prod_job_num_id
-                          )
-                         )
-                  )
-                  AND cl.Eor_Id = @P_Eor_Id
                   AND tc.Is_Deleted = 0
                   AND
                   (
@@ -171,77 +191,27 @@ BEGIN
                   AND ISNULL(@P_Invoice_Date_From, '') = ''
             UNION ALL
             SELECT DISTINCT
-                   em.First_Name AS first_name,
-                   em.Last_Name AS last_name,
-                   em.SSN AS ssn,
-                   tch.Timecard_Header_Id AS timecard_header_id,
+                   tch.first_name AS first_name,
+                   tch.last_name AS last_name,
+                   tch.ssn AS ssn,
+                   tch.timecard_header_id AS timecard_header_id,
                    tc.Compute_Msg AS message
             FROM CapsPay.Tc_Timecard_Msgs tc
-                JOIN CapsPay.Tc_Timecard_Header tch
-                    ON tch.Timecard_Header_Id = tc.Timecard_Header_Id
-                       AND tch.Is_Deleted = 0
-                JOIN CapsPay.Pa_Batch pb
-                    ON pb.Batch_Id = tch.Batch_Id
-                       AND pb.Is_Deleted = 0
+                JOIN #tmp_consolidated tch
+                    ON tch.timecard_header_id = tc.Timecard_Header_Id
                 JOIN CapsPay.Pr_Invoice inv
-                    ON inv.Invoice_Id = pb.Invoice_Id
+                    ON inv.Invoice_Id = tch.Invoice_Id
                        AND inv.Is_Deleted = 0
                 JOIN CapsPay.Pr_Invoice_Group invg
                     ON invg.Invoice_Group_Id = inv.Invoice_Group_Id
                        AND invg.Is_Deleted = 0
-                JOIN CapsPay.Cl_Project proj
-                    ON proj.Project_Id = pb.Project_Id
-                       AND proj.Is_Deleted = 0
-                JOIN CapsPay.Eo_Eor_Employee ee
-                    ON ee.Eor_Employee_Id = tch.Eor_Employee_Id
-                       AND ee.Is_Deleted = 0
                 JOIN CapsPay.Eo_Eor_Employee_Master em
-                    ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+                    ON em.Eor_Employee_Master_Id = tch.Eor_Employee_Master_Id
                        AND em.Is_Deleted = 0
-                JOIN CapsPay.Cl_Client cl
-                    ON cl.Client_Id = proj.Client_Id
-                       AND cl.Is_Deleted = 0
-                LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
-                    ON tch.Client_Prod_Job_Num_Id = cpjn.Client_Prod_Job_Num_Id
-                       AND cpjn.Is_Deleted = 0
             WHERE (
-                      @P_Batch_Id_From IS NULL
-                      OR (pb.Batch_Id
-                  BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To
-                         )
-                  )
-                  AND
-                  (
                       @P_Ssn_From IS NULL
                       OR (em.SSN
                   BETWEEN @P_Ssn_From AND @P_Ssn_To
-                         )
-                  )
-                  AND
-                  (
-                      @P_Client_Id IS NULL
-                      OR (cl.Client_Id IN
-                          (
-                              SELECT * FROM #tmp_client_id
-                          )
-                         )
-                  )
-                  AND
-                  (
-                      @P_Project_Id IS NULL
-                      OR (proj.Project_Id IN
-                          (
-                              SELECT * FROM #tmp_project_id
-                          )
-                         )
-                  )
-                  AND
-                  (
-                      @P_Client_Prod_Job_Num_Id IS NULL
-                      OR (cpjn.Prod_Job_Num IN
-                          (
-                              SELECT * FROM #tmp_client_prod_job_num_id
-                          )
                          )
                   )
                   AND
@@ -258,7 +228,6 @@ BEGIN
                   BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
                          )
                   )
-                  AND cl.Eor_Id = @P_Eor_Id
                   AND tc.Is_Deleted = 0
                   AND tc.Severity IN ( 'E', 'W' )
                   AND tc.Process_Type != 'AutoImportDefaults'
@@ -287,35 +256,9 @@ BEGIN
                     JOIN CapsPay.Ps_Pay_Sheet ps
                         ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
                            AND ps.Is_Deleted = 0
-                    JOIN CapsPay.Tc_Timecard_Header tch
+                    JOIN #tmp_consolidated tch
                         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                           AND tch.Is_Deleted = 0
-                    JOIN CapsPay.Eo_Eor_Employee eor_emp
-                        ON eor_emp.Eor_Employee_Id = tch.Eor_Employee_Id
-                           AND eor_emp.Is_Deleted = 0
-                    JOIN CapsPay.Eo_Eor_Employee_Master em
-                        ON em.Eor_Employee_Master_Id = eor_emp.Eor_Employee_Master_Id
-                           AND em.Is_Deleted = 0
-                    JOIN CapsPay.Pa_Batch pb
-                        ON pb.Invoice_Id = inv.Invoice_Id
-                           AND pb.Is_Deleted = 0
-                    JOIN CapsPay.Cl_Project proj
-                        ON proj.Project_Id = pb.Project_Id
-                           AND proj.Is_Deleted = 0
-                    JOIN CapsPay.Cl_Client cl
-                        ON cl.Client_Id = invg.Client_Id
-                           AND cl.Is_Deleted = 0
-                    LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
-                        ON tch.Client_Prod_Job_Num_Id = cpjn.Client_Prod_Job_Num_Id
-                           AND cpjn.Is_Deleted = 0
                 WHERE (
-                          @P_Batch_Id_From IS NULL
-                          OR (pb.Batch_Id
-                      BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To
-                             )
-                      )
-                      AND
-                      (
                           @P_Invoice_Group_Id_From IS NULL
                           OR (invg.Invoice_Group_Id
                       BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To
@@ -333,33 +276,6 @@ BEGIN
                           @P_Ssn_From IS NULL
                           OR (ps.Ssn
                       BETWEEN @P_Ssn_From AND @P_Ssn_To
-                             )
-                      )
-                      AND
-                      (
-                          @P_Client_Id IS NULL
-                          OR (cl.Client_Id IN
-                              (
-                                  SELECT * FROM #tmp_client_id
-                              )
-                             )
-                      )
-                      AND
-                      (
-                          @P_Project_Id IS NULL
-                          OR (proj.Project_Id IN
-                              (
-                                  SELECT * FROM #tmp_project_id
-                              )
-                             )
-                      )
-                      AND
-                      (
-                          @P_Client_Prod_Job_Num_Id IS NULL
-                          OR (cpjn.Prod_Job_Num IN
-                              (
-                                  SELECT * FROM #tmp_client_prod_job_num_id
-                              )
                              )
                       )
                       AND
