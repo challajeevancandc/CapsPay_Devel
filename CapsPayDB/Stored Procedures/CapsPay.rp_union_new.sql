@@ -35,21 +35,6 @@ CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
 										 @P_Is_Gtn       BIT
 AS
   BEGIN
-INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
 
 	--EXEC sp_refreshview 'capspay.vw_Tc_Timecard_Gross_2 WITH (NOLOCK)';
 
@@ -2098,21 +2083,7 @@ INSERT INTO #tmp_gross_lines_details
 		
         END;
 
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    2, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+
 		IF NOT EXISTS(SELECT 1 FROM #tmp_gross_lines_details)
 		RETURN;
 
@@ -2154,21 +2125,7 @@ VALUES
 
       CREATE INDEX Ix_#tmp_rownum_unc_max_effective_rg
         ON #tmp_rownum_unc_max_effective_rg ( invoice_num, union_contract_id, max_effective_date );
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    3, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+		
       --rate group and benefit group mapping
       UPDATE Tcg
       SET    tcg.rate_group = rg.rate_group,
@@ -2210,21 +2167,7 @@ VALUES
         tcg.row_num,
         tcg.contract_id,
         tcg.union_local_id;
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    4, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       UPDATE #tmp_gross_lines
       SET    fringe_effective_date = tcgf.effective_date
       FROM   #tmp_gross_lines tcg
@@ -2253,21 +2196,7 @@ VALUES
       CREATE INDEX Ix_#tmp_gross_lines_invoice_num
         ON #tmp_gross_lines ( invoice_num )
         INCLUDE ( batch_id );
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    5, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       SELECT DISTINCT
              t.invoice_num,
              STUFF((SELECT DISTINCT
@@ -2303,21 +2232,7 @@ VALUES
       CREATE INDEX Ix_#tmp_max_union_effective_date
         ON #tmp_max_union_effective_date ( tc_fringe_id, union_contract_id, max_effective_date );
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    6, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       SELECT     tcf.timecard_header_id,
                  tcd.timecard_day_id,
                  MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
@@ -2333,21 +2248,7 @@ VALUES
         tcf.timecard_header_id,
         tcd.timecard_day_id;
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    7, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       CREATE INDEX Ix_#tmp_max_fringe_effective_date
         ON #tmp_max_fringe_effective_date ( timecard_header_id, timecard_day_id );
 
@@ -2429,21 +2330,7 @@ VALUES
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    7.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
 
 	  UPDATE fphd SET fphd.rate_group=rg.Rate_Group,fphd.benefit_group=bg.Benefit_Group,fphd.union_local_id=un.Union_Local_Id,
 	  fphd.contract_id=cont.Contract_Id
@@ -2466,21 +2353,7 @@ VALUES
                                                 AND bg.is_deleted = 0
 
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    7.2, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       SELECT     invoice_num,
                  batch_id,
                  union_local_id,
@@ -2509,22 +2382,6 @@ VALUES
                  Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
                  fringe_effective_date,
                  fr_fringe_line_id
-
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    8, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
       ---------------------------------------------------------------------------------------
 	
 
@@ -2559,21 +2416,7 @@ VALUES
              work_end_date AS max_work_date,
              fringe_effective_date
       FROM   #tmp_gross_lines;
-	  				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    8.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+	  				
       CREATE TABLE #generic_gross_dates_stuff
         (
            aggregate_by           VARCHAR(300),
@@ -2621,21 +2464,7 @@ VALUES
             SET @I = 0;
             SET @J = @J + 1;
         END;
-						INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    8.2, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+						
       SELECT DISTINCT
              *
       INTO   #generic_dates_stuff
@@ -2720,21 +2549,7 @@ VALUES
         ON #generic_dates_stuff4 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )
         INCLUDE ( returnval );
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    9, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+				
       ---------------------------------------------------------------------------------------
 	  --DECLARE @sql NVARCHAR(max)
 DECLARE @sql1 NVARCHAR(max)
@@ -2789,21 +2604,6 @@ SELECT     tcf.timecard_header_id,
                            isnull(un_cont.contract_id, tcg.contract_id),
                            isnull(un_cont.union_local_id, tcg.union_local_id)
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    9.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
 
 	SELECT     tcf.timecard_header_id,
                                     un_cont.contract_id,
@@ -2835,22 +2635,7 @@ VALUES
                           un_cont.union_local_id,
                           tcg.timecard_day_id
 
-						  		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    10, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
-      
+						  	      
 	  DROP TABLE IF EXISTS #max_tcg_sched_occ;
 	  SELECT tcg.timecard_header_id,
                                  tcg.contract_id,
@@ -2869,21 +2654,7 @@ VALUES
                            tcg.contract_id,
                            tcg.union_local_id--) max_tcg_sched_occ
 
-						  		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    10.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+						  	
 	 --fringes and deductions
      SET @sql=N'with cte as( 
              SELECT     tchk.timecard_header_id,
@@ -3022,22 +2793,7 @@ VALUES
 
  EXECUTE sp_executesql @sql 
 
- 		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    11, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
-
+ 		
       SELECT     gross.*,
                  d.union_dues AS dues,
                  [d].[401k] AS deductions_401k,
@@ -3141,117 +2897,6 @@ VALUES
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '');
 
 
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    12, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
-      /*      SELECT timecard_header_id,
-                   schedule_occupation_id,
-                   is_dga,
-                   MAX(other_fringe_quantity) AS Other_fringe_quantity
-            INTO   #tmp_fr_quantity_Other
-            FROM   (SELECT     tcf.timecard_header_id,
-                               tcf.schedule_occupation_id,
-                               --tcd.Timecard_Day_Id ,
-                               iif((frl.is_incl_vacation = 1
-                                    AND frl.is_incl_holiday = 0
-                                    AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                               SUM(tcf.fringe_quantity) AS Other_fringe_quantity
-                    FROM       CapsPay.Tc_Fringe tcf
-                    JOIN       (SELECT DISTINCT
-                                       timecard_header_id
-                                FROM   #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
-                    JOIN       CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcf.timecard_header_id
-                                                              AND tcd.timecard_day_id = tcf.timecard_day_id
-                                                              AND tcd.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                             AND frl.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
-                                                             AND frt.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = frl.fr_fringe_rule_id
-                                                            AND fr.is_deleted = 0
-                    WHERE      tcf.is_deleted = 0
-                               AND tcf.multiplier_code != 'SCHWG'
-                               AND (tcf.multiplier_code NOT LIKE 'GROSS%'
-                                     OR tcf.multiplier_code LIKE 'GROSSPEN%')
-                    --AND tcf.Calc_By NOT LIKE 'FLAT%'
-                    GROUP      BY
-                     description,
-                     tcf.fr_fringe_line_id,
-                     fr.fringe_code,
-                     frt.fringe_type,
-                     frt.fringe_sub_type,
-                     frl.is_pay_to_employee,
-                     frl.is_bill_to_client,
-                     tcf.multiplier_code,
-                     tcf.fringe_rate,
-                     tcf.schedule_occupation_id,
-                     tcf.timecard_header_id,
-                     iif((frl.is_incl_vacation = 1
-                          AND frl.is_incl_holiday = 0
-                          AND frl.is_incl_gross = 0), 1, 0)) AS a
-            GROUP  BY
-              timecard_header_id,
-              schedule_occupation_id,
-              is_dga;
-      
-            SELECT timecard_header_id,
-                   schedule_occupation_id,
-                   is_dga,
-                   MAX(schwg_fringe_quantity) AS SCHWG_fringe_quantity
-            INTO   #tmp_fr_quantity_SCHWG
-            FROM   (SELECT     tcf.timecard_header_id,
-                               tcf.schedule_occupation_id,
-                               --tcd.Timecard_Day_Id ,
-                               iif((frl.is_incl_vacation = 1
-                                    AND frl.is_incl_holiday = 0
-                                    AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                               SUM(tcf.fringe_quantity) AS SCHWG_fringe_quantity
-                    FROM       CapsPay.Tc_Fringe tcf
-                    JOIN       (SELECT DISTINCT
-                                       timecard_header_id
-                                FROM   #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
-                    JOIN       CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcf.timecard_header_id
-                                                              AND tcd.timecard_day_id = tcf.timecard_day_id
-                                                              AND tcd.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                             AND frl.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
-                                                             AND frt.is_deleted = 0
-                    INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = frl.fr_fringe_rule_id
-                                                            AND fr.is_deleted = 0
-                    WHERE      tcf.is_deleted = 0
-                               AND tcf.multiplier_code = 'SCHWG'
-                    GROUP      BY
-                     description,
-                     tcf.fr_fringe_line_id,
-                     fr.fringe_code,
-                     frt.fringe_type,
-                     frt.fringe_sub_type,
-                     frl.is_pay_to_employee,
-                     frl.is_bill_to_client,
-                     tcf.multiplier_code,
-                     tcf.fringe_rate,
-                     tcf.schedule_occupation_id,
-                     tcf.timecard_header_id,
-                     iif((frl.is_incl_vacation = 1
-                          AND frl.is_incl_holiday = 0
-                          AND frl.is_incl_gross = 0), 1, 0)) AS a
-            GROUP  BY
-              timecard_header_id,
-              schedule_occupation_id,
-              is_dga;*/
       SELECT timecard_header_id,
              schedule_occupation_id,
              is_dga,
@@ -3299,34 +2944,7 @@ VALUES
         schedule_occupation_id,
         is_dga;
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    13, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
-
-      /*      UPDATE Tcg
-            SET    pay_amount = isnull(other_fringe_quantity, Tcg.pay_amount)
-            FROM   #tmp_gross_results tcg
-                   INNER JOIN (SELECT timecard_header_id,
-                                      schedule_occupation_id,
-                                      SUM(other_fringe_quantity) AS other_fringe_quantity
-                               FROM   #tmp_fr_quantity_Other
-                               WHERE  is_dga = 0
-                               GROUP  BY
-                                timecard_header_id,
-                                schedule_occupation_id) tf ON tf.timecard_header_id = tcg.timecard_header_id
-                                                              AND tf.schedule_occupation_id = tcg.schedule_occupation_id;*/
+		
       UPDATE Tcg
       SET    pay_amount = iif(isnull(tf.gross_fringe_quantity, 0) != 0, tf.gross_fringe_quantity, Tcg.pay_amount)
       FROM   #tmp_gross_results tcg
@@ -3353,35 +2971,6 @@ VALUES
                            MAX(gross_fringe_quantity) < 0) tf ON tf.timecard_header_id = tcg.timecard_header_id
                                                                  AND tf.schedule_occupation_id = tcg.schedule_occupation_id;
 
-	
-      /*      UPDATE Tcg
-            SET    pay_amount = iif(isnull(tf.schwg_fringe_quantity, 0) != 0, tf.schwg_fringe_quantity, Tcg.pay_amount)
-            FROM   #tmp_gross_results tcg
-                   INNER JOIN (SELECT timecard_header_id,
-                                      schedule_occupation_id,
-                                      SUM(schwg_fringe_quantity) AS schwg_fringe_quantity
-                               FROM   #tmp_fr_quantity_SCHWG
-                               WHERE  is_dga = 0
-                               GROUP  BY
-                                timecard_header_id,
-                                schedule_occupation_id) tf ON tf.timecard_header_id = tcg.timecard_header_id
-                                                              AND tf.schedule_occupation_id = tcg.schedule_occupation_id;*/
-      
-	  		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    14, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
 
 	DROP TABLE IF EXISTS #max_rg
 	SELECT     pb.invoice_id,
@@ -3437,21 +3026,7 @@ VALUES
                     FOR XML PATH('')), 1, 1, '') AS Benefit_Group
       INTO   #tmp_inv_rg
       FROM   #max_rg AS max_rg;
-			   		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    15, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+			   	
 	SELECT     tcf.timecard_header_id,
                              un_cont.contract_id,
                              un_cont.union_local_id,
@@ -3480,22 +3055,7 @@ VALUES
                    tcg.timecard_day_id,
                    un_cont.contract_id,
                    un_cont.union_local_id
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    16, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
-
+		
 DROP TABLE IF EXISTS #tmp_fringe_results_details_sub1
 SELECT     '02-feedtot' AS record_type,
                  CASE
@@ -3589,22 +3149,7 @@ FROM       #tmp_tch_keys tchk
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
 
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    16.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    10347  -- Created_By - varchar(50)
-    )
-
+		
 DROP TABLE IF EXISTS #tmp_fringe_results_details;
       SELECT     record_type,
                  invoice_num,
@@ -3689,22 +3234,6 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
-
-		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    16.2, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    10347  -- Created_By - varchar(50)
-    )
 
       SELECT     record_type,
                  invoice_num,
@@ -3792,21 +3321,7 @@ VALUES
                  deductions_401k,
                  IAP,
                  fringe_effective_date
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    17, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+		
       SELECT *
       INTO   #tmp_results
       FROM   (
@@ -3988,36 +3503,8 @@ VALUES
                                                           AND tcfp.union_local_id = tcg.union_local_id
       WHERE  tcfp.pension_hours IS NOT NULL;
 
-	  		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    18, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+	  	
 
-  /*	  
-  UPDATE #tmp_results
-  SET    pay_amount = tcfp.pension_gross
-  FROM   #tmp_results tcg
-       INNER JOIN #tmp_fringe_pension_gross tcfp ON tcfp.batch_id = tcg.batch_id
-                                                    AND tcfp.eor_employee_id = tcg.eor_employee_id
-                                                    AND tcfp.invoice_num = tcg.invoice_num
-                                                    AND tcfp.is_negative_adjustment = tcg.is_negative_adjustment
-                                                    AND tcfp.schedule_occupation_id = tcg.schedule_occupation_id
-                                                    AND tcfp.contract_id = tcg.contract_id
-                                                    AND tcfp.union_local_id = tcg.union_local_id
-  WHERE  ISNULL(tcfp.pension_gross,0)!=0 AND ISNULL(tcg.pay_amount,0)!=0
-  AND ISNULL(tcfp.pension_gross,0)!=ISNULL(tcg.pay_amount,0)
-  AND record_type = '01-empdtl'*/
       --work dates mapping
       UPDATE #tmp_results
       SET    work_dates = wd.returnval,
@@ -4040,21 +3527,6 @@ VALUES
                                                     AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
       WHERE  record_type = '01-empdtl';
 
- 		INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    18.1, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
 
       SET @V_Fring_Count = (SELECT COUNT(invoice_num)
                             FROM   #tmp_results
@@ -4160,21 +3632,7 @@ VALUES
         is_negative_adjustment DESC,
         fringe_type_desc;
 
-				INSERT INTO CapsPay.API_Log
-(
-    Method_Name,
-    Step,
-    Msg,
-    Created_On,
-    Created_By
-)
-VALUES
-(   'rp_union_new_2', -- Method_Name - varchar(1000)
-    1, -- Step - varchar(1000)
-    19, -- Msg - varchar(max)
-    GETDATE(), -- Created_On - datetime
-    @P_User_Id  -- Created_By - varchar(50)
-    )
+			
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines;
