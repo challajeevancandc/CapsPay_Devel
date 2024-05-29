@@ -238,7 +238,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								: tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
 						dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP)
 								: tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-						if(timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0) || (!"".equalsIgnoreCase(timecardDay.getWorkStatus()) && timecardDay.getWorkStatus().length()>0))) {
+						if(timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0)  && CommonUtil.nullCheck(timecardDay.getWorkStatus()).length()>0)) {
 							if ((minimumStateWeeklyRate.compareTo(minimumFederalWeeklyRate) < 0) && (tch.getNegotiationRate().compareTo(minimumFederalWeeklyRate) < 0)) {
 								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
