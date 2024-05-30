@@ -14,8 +14,8 @@ SELECT DISTINCT
        tcg.Project_Employee_Id,
        tcd.G_Date,
        tcd.G_Work_Day_Num,
-       DATEADD(DAY, -7, tcd.G_Date) AS startDate,
-       DATEADD(DAY, 7 , tcd.G_Date) AS endDate
+       DATEADD(DAY, -7, @P_Start_Of_Week) AS startDate,
+       DATEADD(DAY, 7 , @P_Start_Of_Week) AS endDate
 INTO #dates
 FROM CapsPay.Tc_Timecard_Gross tcg
     JOIN CapsPay.Tc_Timecard_Day tcd
@@ -26,7 +26,7 @@ FROM CapsPay.Tc_Timecard_Gross tcg
            AND tch.Is_Deleted = 0
 WHERE tcg.Project_Employee_Id = @P_Project_Employee_Id
       AND tcg.Is_Deleted = 0
-      AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+      AND (@P_Timecard_Header_Id IS NULL OR tcg.Timecard_Header_Id = @P_Timecard_Header_Id)
 --SELECT * FROM #dates
 
 DROP TABLE IF EXISTS #result
@@ -67,13 +67,14 @@ FROM #dates d
            AND tcd.G_Date
            BETWEEN d.startDate AND d.endDate
      --      AND d.G_Date >= tcd.G_Work_Day_Num
-		   AND tcd.G_Date<=d.G_Date
+		   --AND tcd.G_Date<=d.G_Date
+		   AND tcg.Work_Day_Num<=@P_Day_Number
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
            AND tch.Is_Deleted = 0
 WHERE tcg.Project_Employee_Id = @P_Project_Employee_Id
       AND tcg.Is_Deleted = 0
-      AND tcg.Timecard_Header_Id != @P_Timecard_Header_Id
+      AND (@P_Timecard_Header_Id IS NULL OR tcg.Timecard_Header_Id != @P_Timecard_Header_Id)
               AND tch.Timecard_Type_Id != 5
                           AND (   tcg.Pay_Type_Code IN ( 'REG', 'OREG', 'DAY' ,
                                                          'PWEEK'
