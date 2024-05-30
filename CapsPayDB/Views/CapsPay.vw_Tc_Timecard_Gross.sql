@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE VIEW CapsPay.vw_Tc_Timecard_Gross
-WITH SCHEMABINDING
+--WITH SCHEMABINDING
 AS
 SELECT  tcg.Timecard_Gross_Id
 ,tcg.Timecard_Header_Id
@@ -109,10 +109,10 @@ ON tcg.Timecard_Header_Id=Tch.Timecard_Header_Id
 JOIN CapsPay.Pa_Batch  pb --WITH (NOLOCK)
 ON pb.Batch_Id = Tch.Batch_Id;
 GO
-CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross_Timecard_Gross_Id ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Gross_Id) ON [PRIMARY]
+/*CREATE UNIQUE CLUSTERED INDEX IX_vw_Tc_Timecard_Gross_Timecard_Gross_Id ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Gross_Id) ON [PRIMARY]
 GO 
 CREATE NONCLUSTERED INDEX IX_vw_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Header_Id,Timecard_Day_Id,Is_Deleted) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX IX_vw_Tc_Timecard_Gross_Timecard_Header_Id_Is_Deleted ON CapsPay.vw_Tc_Timecard_Gross(Timecard_Header_Id,Is_Deleted) INCLUDE(Timecard_Day_Id, Pay_Type_Code, Pay_Type, G_Hours, G_Gross, Is_Pensionable, G_Pension_Hours, Schedule_Occupation_Id, Pay_Type_Id, Work_Start_Date, Work_End_Date, Contract_Id, Union_Local_Id, Occupation_Id) ON [PRIMARY]
 GO
-
+*/
