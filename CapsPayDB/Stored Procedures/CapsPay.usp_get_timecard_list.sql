@@ -917,10 +917,14 @@ AS
                         ''          AS adjustmentReason,
                         0           AS isErrored,
                         0           AS payrollSourceId,
-						isBatchDefault 			AS isBatchDefault
+						0 			AS isBatchDefault
                     FROM
-                        #tc_list
-						GROUP BY isBatchDefault;
+                        #tc_list;
+
+						UPDATE tmp_re
+						SET isBatchDefault=@V_isBatchDefault
+						FROM 
+						#tmp_results tmp_re
 
         SELECT
             *
