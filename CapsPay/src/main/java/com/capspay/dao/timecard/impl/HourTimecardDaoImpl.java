@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import javax.persistence.EntityManager;
@@ -351,6 +352,21 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			int updatedCount = entityManager.createNamedQuery(TimecardGross.UPDATE_TIMECARD_GROSS_USING_HEADERID)
 					.setParameter("timecardHeaderId", timecardHeaderId)
 					.executeUpdate();
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public void deleteExistingTimecardHeader(Long timecardHeaderId) {
+		try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog(methodName, "HOUR TIMECARD", "deleteExistingTimecardHeader",null);
+			TimecardHeader timecardHeader = entityManager.find(TimecardHeader.class, timecardHeaderId);
+			timecardHeader.setPaidGross(BigDecimal.ZERO);
+			timecardHeader.setTotalGross(BigDecimal.ZERO);
+			entityManager.merge(timecardHeader);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

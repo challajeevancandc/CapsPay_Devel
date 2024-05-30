@@ -417,7 +417,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'totalGross',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			filterField : true
-		}, {
+		},
+		// 	{
+		// 	text : 'Status',
+		// 	minWidth : 150,
+		// 	dataIndex : 'status',
+		// 	reference: 'statusColumn',
+		// 	filterField : true
+		// },
+			{
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',

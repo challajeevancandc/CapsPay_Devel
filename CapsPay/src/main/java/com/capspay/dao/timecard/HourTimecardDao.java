@@ -97,5 +97,8 @@ public interface HourTimecardDao {
 	OtRuleHeaderDto getOtRuleDetailsByOTRuleId(Integer otRuleId);
 
     void deleteExistingGrosses(Long timecardHeaderId);
+
+
+	void deleteExistingTimecardHeader(Long timecardHeaderId);
 }
  

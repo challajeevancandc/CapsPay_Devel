@@ -535,18 +535,16 @@ public class ConsumerProcessService {
 				hourTimecardDto.setIsPaidGrossFlow(1);
 				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 					hourTimecardDto = hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
-				}
-
 					// Updating TimeCard Status to ERRORED
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-				if(hourTimecardDto.getCalcError() != 1) {
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED");
-				} else {
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "COMPLETED");
+					if(hourTimecardDto.getCalcError() != null && hourTimecardDto.getCalcError() != 1) {
+						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "COMPLETED");
+					} else {
+						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED");
+					}
 				}
-
 			}
 			if(message != null) {
 				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" "+ message.getJMSMessageID() ,null);

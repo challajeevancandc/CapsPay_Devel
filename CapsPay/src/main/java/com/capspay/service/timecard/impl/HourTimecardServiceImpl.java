@@ -1305,7 +1305,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
-		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
+
+		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = new ArrayList<>();
+		if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
+			hourTimecardDao.deleteExistingTimecardHeader(timecardHeaderDto.getTimecardHeaderId());
+		else
+			batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
 		List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
 		for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
 			if (contractUnionComboDto.getUnionLocalId().equals(timecardHeader.getUnionLocalId())) {
@@ -1344,12 +1349,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
 				HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
 				PaymentType paymentType = getEntityById(PaymentType.class, batchGrossDefaultHeaderDto.getPaymentTypeId());
-				if (paymentType.getIsWorkedHours() == 1) {
+				if (batchGrossDefaultHeaderDto.getAmount().compareTo(BigDecimal.ZERO) > 0 || paymentType.getIsWorkedHours() == 1) {
 					hourTimecardGrossDto.setWorkStartDate(batchGrossDefaultHeaderDto.getWorkStartDate());
 					hourTimecardGrossDto.setWorkEndDate(batchGrossDefaultHeaderDto.getWorkEndDate());
 					hourTimecardGrossDto.setUnionId(contractUnionComboListByContractId.get(0).getUnionId());
 					hourTimecardGrossDto.setUnionLocalId(timecardHeader.getUnionLocalId());
-					hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+					hourTimecardGrossDto.setActualWorkHours(new BigDecimal(8));
 					hourTimecardGrossDto.setCalculateRate(timecardHeader.getPayRate());
 					hourTimecardGrossDto.setClientProductionJobNumberId(null);
 					hourTimecardGrossDto.setContractId(timecardHeader.getContractId());

@@ -2674,8 +2674,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 						if (checkIfBatchDefault > 0) {
 							me.lookupReference('paidGrossEditable').show();
+							//me.lookupReference('statusColumn').show();
 						} else {
 							me.lookupReference('paidGrossEditable').hide();
+							//me.lookupReference('statusColumn').show();
 						}
 					}
 					var dueDate = Ext.util.Format.date(new Date(timecardDetail.dueDate), 'm/d/Y');
@@ -4302,8 +4304,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeader.updateCount = selectedRecord.updateCount;
 			timecardHeader.isPaidGrossFlow = true;
 			timecardHeader.eorId = Helper.getEorId();
-			if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
-				me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
+			timecardHeader.updateUser = Helper.getLoginUserId();
+			//if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
+            me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
 	},
 
 	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
@@ -4319,11 +4322,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 				try {
 
 					var result = Ext.decode(response.responseText);
-					//me.onRefreshBtnClick();
+					me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
-					if (result) {
 
-					}
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -4337,5 +4338,49 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 				}
 			}
 		});
+	},
+
+	populateDefaultValuesAfterViewRender : function() {
+		var me = this;
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			// me.checkTimecardsProcessed();
+		}
+	},
+
+	checkTimecardsProcessed : function() {
+		var timecardList = me.getStore('timecardList');
+		var timecardHeaderList = "";
+		if(timecardList) {
+			for (i = 0; i <= timecardList.getCount(); i++) {
+				var timecardStatus = timecardList.getAt(i).get('status');
+				if (timecardStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE') {
+					if(timecardHeaderList == "")
+						timecardHeaderList = timecardHeaderList + timecardList.getAt(i).get('timecardHeaderId');
+					else
+						timecardHeaderList = timecardHeaderList  + "," +  timecardList.getAt(i).get('timecardHeaderId');
+				}
+			}
+		}
+
+		if(timecardHeaderList && timecardHeaderList.length > 0) {
+			var data = Helper.getTimeCardHeaderStatus(timecardHeaderList);
+			for(var j=0; j < data.length; j++) {
+				var timecardStatus = data[j].status;
+				var paidgross = data[j].paidGross;
+				var totalGross = data[j].totalGross;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
+				if(index >= 0) {
+					store.getAt(index).set('status', timecardStatus);
+					store.getAt(index).set('paidGross', paidGross);
+					store.getAt(index).set('totalGross', totalGross);
+					store.getAt(index).commit();
+				}
+			}
+			me.checkTimecardsProcessed(timecardHeaderList);
+		}
+		setTimeout(function() {
+			me.checkInvoicesProcessed();
+		}, 10000);
 	}
+
 });
