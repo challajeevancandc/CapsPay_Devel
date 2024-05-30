@@ -1490,13 +1490,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(!"".equals(ssn)) {
 		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 				}
+		Long headerId=tch.getTimecardHeaderId();
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
+		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 		
@@ -1695,13 +1696,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(!"".equals(ssn)) {
 			logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 				}
+		Long headerId=tch.getTimecardHeaderId();
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
+		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
     

@@ -79,13 +79,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (!"".equals(ssn)) {
 				logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length() - 4, tch.getSsn().length())));
 			}
+			Long headerId=tch.getTimecardHeaderId();
 			logHtg.setBatchId(tch.getBatchId());
 			logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-			logHtg.setHeaderId(tch.getTimecardHeaderId());
+			logHtg.setHeaderId(headerId);
 			logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtg.setMessage("processExemptTimecard starts");
 			logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-			logHtg.setStep(methodName);
+			logHtg.setStep(methodName+"-"+headerId);
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(), logHtg);
 			List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
@@ -363,13 +364,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(!"".equals(ssn)) {
 		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 					}
+		Long headerId=tch.getTimecardHeaderId();
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("processNonExemptTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName+"-"+tch.getTimecardHeaderId());
+		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 //		int firstDayOfTimecard = 1;
@@ -918,14 +920,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtgD=new TcHtgLog();
+		Long headerId=originalTch.getTimecardHeaderId();
 		logHtgD.setBatchId(originalTch.getBatchId());
 		logHtgD.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
-		logHtgD.setHeaderId(originalTch.getTimecardHeaderId());
+		logHtgD.setHeaderId(headerId);
 		logHtgD.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
 		logHtgD.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
 		logHtgD.setMessage("startHtgService starts");
 		logHtgD.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
-		logHtgD.setStep(methodName+"-"+originalTch.getTimecardHeaderId()+"-starts");
+		logHtgD.setStep(methodName+"-"+headerId+"-starts");
 		logHtgD.setCreatedOn(new Date());
 		htgLog.put(logHtgD.getStep(),logHtgD);
 		HtgTimecardHeaderDto tch  = new HtgTimecardHeaderDto();
