@@ -622,8 +622,8 @@
 				 AND tcg.Timecard_Header_Id = #{timecardHeaderId}) AS a
 	</select>
 
-	<select id="getCalcRate" parameterType="java.lang.Integer" resultType="java.math.BigDecimal">
-		SELECT empded.Calc_Rate
+	<select id="getCalcRate" parameterType="java.lang.Integer" resultType="com.capspay.model.eor.EorEmployeeDeduction">
+		SELECT empded.Calc_Rate AS calculateRate, empded.Calc_By AS calculateBy
 		FROM CapsPay.Eo_Eor_Employee_Deduction empded
 		JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = empded.Deduction_Type_Id AND dedtype.Is_Deleted = 0
 		JOIN CapsPay.Pr_Deduction_Class dedclass ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id AND dedclass.Is_Deleted = 0

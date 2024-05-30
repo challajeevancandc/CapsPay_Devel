@@ -10,6 +10,8 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.common.ClientCOIDetailsDto;
+import com.capspay.model.eor.EorEmployeeDeduction;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -367,7 +369,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	@Override
 	public BigDecimal getCalcRate (Integer eorEmployeeId) {
-		BigDecimal calcRate = sessionTemplate.selectOne("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
-		return calcRate == null ? BigDecimal.ZERO : calcRate;
+		BigDecimal calcRate = BigDecimal.ZERO;
+		EorEmployeeDeduction eorEmployeeDeductionValue = sessionTemplate.selectOne("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
+		if(eorEmployeeDeductionValue != null) {
+			BigDecimal dedCalcRate = eorEmployeeDeductionValue.getCalculateRate() != null ? eorEmployeeDeductionValue.getCalculateRate() : BigDecimal.ZERO;
+			String calcBy = eorEmployeeDeductionValue.getCalculateBy() != null ? eorEmployeeDeductionValue.getCalculateBy() : ApplicationConstants.EMPTY_STRING;
+			calcRate = calcBy.equals("P") ? dedCalcRate.divide(new BigDecimal(100), 2) : dedCalcRate;
+		}
+		return calcRate;
 	}
 }
