@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 tooltip: 'Hold Shift and hit C to copy on after selecting the row to copy down',
                 xtype: 'button',
                 reference: 'CopyDown',
-                handler: 'onCopyDown',
+                handler: 'onCopyDown'
             }, {
                 text: '<u>D</u>uplicate',
                 tooltip: 'Hold Shift and hit D to duplicate after selecting the row to duplicate selected row',
@@ -153,14 +153,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'removePayType',
                 handler: 'onRemovePayType'
             },{
-                text: '+ Add <u>R</u>ow',
+                text: '+ Add Ro<u>W</u>',
                 tooltip: 'Hold SHift and hit + to add row',
                 xtype: 'button',
                 reference: 'addRow',
-                handler: 'onAddRow',
-
+                handler: 'onAddRow'
             },{
-                text: '- Remove <u>R</u>ow',
+                text: '- Remove Ro<u>W</u>',
                 tooltip: 'Hold Shift and hit - to remove selected row',
                 xtype: 'button',
                 reference: 'removeRow',
@@ -275,7 +274,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             emptyText: 'Select Location',
             menuDisabled: true,
             forceSelection : true,
-            allowBlank: false,
+            allowBlank: true,
             queryMode: 'local',
             name: 'workLocationCombo',
             reference: 'workLocation',
@@ -285,7 +284,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             editor: {
                 emptyText: 'Select Location',
                 xtype: 'combo',
-                allowBlank: false,
+                allowBlank: true,
                 selectOnFocus: true,
                 bind: {
                     store: '{projectLocationList}'

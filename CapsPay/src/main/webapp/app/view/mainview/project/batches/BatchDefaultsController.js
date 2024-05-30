@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     onEnterPayTypeDetailByPayType: function (field, e) {
         var me = this;
         if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            me.getPayTypeDetailByPayType();
+            me.getPayTypeDetailByPayType(field.reference.substring(15));
         }
     },
     getPayTypeDetailByPayType: function (fieldRef) {
@@ -74,9 +74,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
             me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
         } else {
-            me.lookupReference('payTypeIdTxtField'.concat(me.fieldRef)).setValue('');
-            me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('');
-            me.lookupReference('payTypeDescription'.concat(me.fieldRef)).setValue("");
+            me.lookupReference('payTypeIdTxtField'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue('');
+            me.lookupReference('payTypeTxtField'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue('');
+            me.lookupReference('payTypeDescription'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue("");
         }
     },
     showPayTypeSearchWindow: function (fieldRef) {
@@ -536,7 +536,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     me.onDelete();
                 }
             },{
-                key: 'r',
+                key: 'w',
                 alt: true,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('addRow') != undefined &&!me.lookupReference('addRow').isDisabled()){
@@ -544,7 +544,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }
             },{
-                key: 'r',
+                key: 'w',
                 ctrl: true,
                 alt: true,
                 fn: function (keyCode, e) {
@@ -710,17 +710,15 @@ onBeforeClose : function () {
         var me = this;
         var isHasUnsavedData = false;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        if(field == null && me.lookupReference('isExcludeWeekends').getValue() != me.isExcludeWeekends || me.lookupReference('isCombinedToOneLine').getValue() != me.isCombinedToOneLine){
-            isHasUnsavedData = true;
-            return isHasUnsavedData;
-        }
-        var ExcludeWeekends = field != null ? oldValue : me.lookupReference('isExcludeWeekends').getValue();
-        var CombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
+        var ExcludeWeekends = field != null && field.reference == 'isExcludeWeekends' ? oldValue : me.lookupReference('isExcludeWeekends').getValue();
+        var CombinedToOneLine = field != null && field.reference == 'isCombinedToOneLine' ? oldValue : me.lookupReference('isCombinedToOneLine').getValue();
+
         if (gridData.length != 0 && me.records.length != 0) {
         if (gridData.length != me.records.length) {
             isHasUnsavedData = true;
             return isHasUnsavedData;
-        } else if (Ext.Date.format(me.lookupReference('startDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.startDate), 'D m/d/Y') || Ext.Date.format(me.lookupReference('endDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.endDate), 'D m/d/Y') ) {
+        } else if(field == null && ( ExcludeWeekends != me.isExcludeWeekends || CombinedToOneLine != me.isCombinedToOneLine || Ext.Date.format(me.lookupReference('startDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.startDate), 'D m/d/Y') ||
+            Ext.Date.format(me.lookupReference('endDate').getValue(), 'D m/d/Y') != Ext.Date.format(new Date(me.records[0].data.endDate), 'D m/d/Y') ) ){
             isHasUnsavedData = true;
             return isHasUnsavedData;
         } else {
@@ -769,9 +767,6 @@ onBeforeClose : function () {
             me.lookupReference('amt'.concat(i)).setValue(null);
         }
         for(var i=0;i<5;i++){
-            if(me.lookupReference(payUnits.concat(1)).isDisabled()){
-                me.lookupReference(payUnits.concat(1)).enable();
-            }
             batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
         me.lookupReference('removeRow').disable();
@@ -819,7 +814,11 @@ onBeforeClose : function () {
                         locationName: 'HOME STATE',
                     });
                     projectLocationStore.insert(projectLocationStore.length, homeState);
-                    projectLocationStore.insert(projectLocationStore.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+                    var blank = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
+                        projectLocationId: 0,
+                        locationName: '',
+                    });
+                    projectLocationStore.insert(projectLocationStore.length, blank);
                     me.lookupReference('batchdefaultsave').enable();
                 }
             },
