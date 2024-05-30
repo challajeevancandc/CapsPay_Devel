@@ -5710,8 +5710,8 @@ public class ExternalController extends ErrorHandlingController {
             validateInputParams(crewTimeCardInput, valEnums);
 
             try {
-                timecardHeaderId = ((Integer) crewTimeCardInput.get(CalculateTimecardParams.timecardHeaderId.toString())).longValue();
-                updateUser = (Integer) crewTimeCardInput.get(CalculateTimecardParams.updateUser.toString());
+                timecardHeaderId = Long.parseLong(crewTimeCardInput.get(CalculateTimecardParams.timecardHeaderId.toString()).toString());
+                updateUser = Integer.parseInt(crewTimeCardInput.get(CalculateTimecardParams.updateUser.toString().toString()).toString());
                 source = crewTimeCardInput.get(CalculateTimecardParams.source.toString()).toString();
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
