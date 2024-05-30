@@ -6,7 +6,7 @@ CREATE PROCEDURE CapsPay.usp_data_archive
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
+    DECLARE @archivedate DATE = DATEADD(YEAR, -5, GETDATE());
 
     DROP TABLE IF EXISTS #invoicegroups;
     SELECT s.Invoice_Group_Id
@@ -249,10 +249,9 @@ BEGIN
         JOIN #paysheet ps
             ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
         JOIN #Tc_Timecard_Header tch
-            ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id;
-
-
-
+            ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id
+        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment self
+            ON self.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id;
 
     DROP TABLE IF EXISTS #psstoppaymentdetails;
     SELECT t.Stop_Payment_Detail_Id
@@ -3973,7 +3972,7 @@ BEGIN
                     ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id;
 
             UPDATE tcg
-            SET tcg.Timecard_Header_Id = NULL
+            SET tcg.Timecard_Day_Id = NULL
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
                 JOIN #Tc_Timecard_day tcd
                     ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id;
@@ -4133,44 +4132,22 @@ BEGIN
                 JOIN #psstoppaymentdetails pss
                     ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
 
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment]
-            --DROP CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment];
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment]
-            --DROP CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment];
-            --DELETE FROM maintable
-            --FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
-            --    JOIN #pspayment #pspayment
-            --        ON #pspayment.Ps_Payment_Id = maintable.Ps_Payment_Id;
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] WITH NOCHECK
-            --ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment]
-            --    FOREIGN KEY ([Ps_Payment_Void_From_Id])
-            --    REFERENCES Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] ([Ps_Payment_Id]);
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] WITH NOCHECK
-            --ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment]
-            --    FOREIGN KEY ([Ps_Payment_Reissue_From_Id])
-            --    REFERENCES [Capspay].[Ps_Payment] ([Ps_Payment_Id]);
+
+            UPDATE pay
+            SET pay.Ps_Payment_Reissue_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id;
 
             DELETE pay
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
                 JOIN #pspayment ps
                     ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
 
-            UPDATE pay
-            SET pay.Pay_Sheet_Id = NULL
-            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-                JOIN #paysheet ps
-                    ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id;
-
-            UPDATE pay
-            SET pay.Timecard_Header_Void_Id = NULL
-            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-                JOIN #Tc_Timecard_Header tch
-                    ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id;
-
 
             UPDATE maintable
             SET maintable.Pay_Sheet_Id = NULL
-            FROM Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
                 JOIN #paysheet ps
                     ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
 
@@ -4191,13 +4168,10 @@ BEGIN
                 JOIN #ViInterfaceBatch vb
                     ON vb.Interface_Batch_Id = s.Interface_Batch_Id;
 
-
-
             DELETE FROM s
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
                 JOIN #Tc_Timecard_Header tch
                     ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
-
 
 
             UPDATE maintable
@@ -4206,16 +4180,10 @@ BEGIN
                 JOIN #Tc_Timecard_Header tch
                     ON tch.Timecard_Header_Id = maintable.Timecard_Header_Adjusted_From_Id;
 
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header]
-            --DROP CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Tc_Timecard_Header];
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN #Tc_Timecard_Header tch
                     ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
-            --ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header] WITH NOCHECK
-            --ADD CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Tc_Timecard_Header]
-            --    FOREIGN KEY ([Timecard_Header_Adjusted_From_Id])
-            --    REFERENCES Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id]);
 
             UPDATE maintable
             SET maintable.Pay_Sheet_Id = NULL
