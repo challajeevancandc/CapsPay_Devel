@@ -233,7 +233,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtgE.setLast4Ssn(ssnen);
+			//logHtgE.setLast4Ssn(ssnen);
 			logHtgE.setMessage("HTG ends");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtgE.setStep(methodName+"-HTG-ends");
