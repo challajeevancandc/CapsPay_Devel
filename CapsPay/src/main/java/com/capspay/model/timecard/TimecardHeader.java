@@ -216,9 +216,6 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Paid_Gross")
 	private BigDecimal paidGross;
 
-	@Column(name = "Is_Batch_Defaults")
-	private Integer isBatchDefault;
-
 	@Column(name = "Status")
 	private String status;
 
@@ -758,13 +755,6 @@ public class TimecardHeader implements Serializable {
 		this.paidGross = paidGross;
 	}
 
-	public Integer getIsBatchDefault() {
-		return isBatchDefault;
-	}
-
-	public void setIsBatchDefault(Integer isBatchDefault) {
-		this.isBatchDefault = isBatchDefault;
-	}
 
 	public String getStatus() {
 		return status;

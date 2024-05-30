@@ -277,7 +277,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				listeners : {
 					beforeedit : function(editor, context) {
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
-						if (Ext.ComponentQuery.query('#timecardGridItemId')[0].getSelectionModel().getSelection()[0].data.isBatchDefault != 1) {
+						var selectedList = Ext.ComponentQuery.query('#timecardGridItemId')[0].getSelectionModel().getSelection()[0].data;
+						if (selectedList.isBatchDefault != 1 || selectedList.timecardType != 'HRC') {
 							return false;
 						}
 					},
