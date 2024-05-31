@@ -826,7 +826,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public List<BatchGrossDefaultsDto> saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
 		Batch batch = new Batch();
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
 		batch.setWorkStartDate(batchGrossDefaultsDto.get(0).getBatchWorkStartDate());
 		batch.setWorkEndDate(batchGrossDefaultsDto.get(0).getBatchWorkEndDate());
