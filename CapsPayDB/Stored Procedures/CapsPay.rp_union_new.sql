@@ -1574,7 +1574,7 @@ INSERT INTO #tmp_gross_lines_details
                                                                 AND tch.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                              AND tcd.is_deleted = 0
-                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg  WITH (NOEXPAND) ON tcg.timecard_day_id = tcd.timecard_day_id
+                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg  ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
