@@ -85,11 +85,22 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
+	
+	public List<TimeCardMessageDto> processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+		
+		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
+			processVenueEmployees(job);
+		}
 
-	@Override
-	public void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception {
+		if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
+			timecardMessageList = processVenueTimecards(job);
+		}
+		
+		VenueInterfaceBatchDto batch = job.getVenueBatch();
 		batch.setStatus(VenueInterfaceStatusEnum.PROCESSED.name());
 		venueInterfaceBatchDao.updateBatchStatus(batch);
+		return timecardMessageList;
 	}
 	
 	
@@ -131,7 +142,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 	}
 	
-	@Transactional (propagation = Propagation.SUPPORTS)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		List<Map<String, String>> results = new ArrayList<>();
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
@@ -225,7 +236,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			for (VenueInterfaceTimecardDto timecards : invalidTimecards) {
 				timecardIds.add(timecards.getInterfaceTimecardId());
 			}
-			this.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, "VENUE TIMECARDS W/ INVALID EARNINGS_CODE / PAY_TYPE", job.getVenueBatch().getUpdateUser());
+			venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, "VENUE TIMECARDS W/ INVALID EARNINGS_CODE / PAY_TYPE", job.getVenueBatch().getUpdateUser());
 		}
 		if (job.getVenueTimecardList().isEmpty()) {
 			return timecardMessageList;
@@ -369,9 +380,18 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			
 			results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
-
-			if(results!=null && !results.isEmpty()) {
-				this.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
+			TaxOverride taxOverride  = new TaxOverride();
+			if(!results.isEmpty() && results!=null) {
+			for(Map<String, String> resultMap : results) {
+				if(resultMap.get("ssn").equalsIgnoreCase(hourTimecardDto.getSsn())) {
+				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId"))); 
+				taxOverride.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId()); 
+				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount"))); 
+				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy"))); 
+				taxOverride.setIsDeleted(0);
+				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride); 
+				}
+			}
 			}
 		}
 		return timecardMessageList;
@@ -656,24 +676,4 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		return earliestDate;
 	}
-
-	@Override
-	public void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn) throws Exception{
-		TaxOverride taxOverride  = new TaxOverride();
-		for (Map<String, String> resultMap : results) {
-			if (resultMap.get("ssn").equalsIgnoreCase(ssn)) {
-				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId")));
-				taxOverride.setTimecardHeaderId(timecardHeaderId);
-				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount")));
-				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy")));
-				taxOverride.setIsDeleted(0);
-				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
-			}
-		}
 	}
-
-	@Override
-	public void updateTimecardStatus (List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) throws Exception{
-		venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, message, updateUser);
-	}
-}
