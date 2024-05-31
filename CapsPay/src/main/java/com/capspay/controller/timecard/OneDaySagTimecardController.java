@@ -179,14 +179,21 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, BigDecimal.ZERO);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, BigDecimal.ZERO, BigDecimal.ZERO);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
 						// Total 401K deduction amount
-						BigDecimal totalDeductionAmount = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true, totalDeductionAmount);
+						BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+						BigDecimal calcRate = BigDecimal.ZERO;
+						List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
+						total401KValues = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
+						if(total401KValues != null && total401KValues.size() == 2){
+							totalDeductionAmount = total401KValues.get(0);
+							calcRate = total401KValues.get(1);
+						}
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true, totalDeductionAmount, calcRate);
 						if (result < 0) {
 							isFringeError = true;
 						}

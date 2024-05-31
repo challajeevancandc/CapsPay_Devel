@@ -135,7 +135,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		// 1-success, 0- Has Warnings, -1-Errored
 		Integer isErrored = 0;
 		for (TimecardHeaderDto timecardHeaderDto : positiveTimecards) {
-			isErrored = fringeService.calculateTimeCardFringes(timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getUpdateUser(), true, true, BigDecimal.ZERO);
+			isErrored = fringeService.calculateTimeCardFringes(timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getUpdateUser(), true, true, BigDecimal.ZERO, BigDecimal.ZERO);
 			if (isErrored != null && isErrored == -1) {
 				return "Error";
 			}
