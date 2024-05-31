@@ -195,8 +195,17 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			try {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 				String successMessage;
+
 				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob", "Entering into processVenueInterfaceJob :" + job.getClientRow().getClientId() + " Batch Id : " + job.getVenueBatch().getBatchId(), venueInterfaceBatchDto.getUserId());
-				timecardMessageList = venueInterfaceUtilService.processVenueInterfaceJob(job);
+
+				if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
+					venueInterfaceUtilService.processVenueEmployees(job);
+				}
+
+				if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
+					timecardMessageList = venueInterfaceUtilService.processVenueTimecards(job);
+				}
+				venueInterfaceUtilService.updateBatchStatus(job.getVenueBatch());
 
 				successMessage = "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId();
 
