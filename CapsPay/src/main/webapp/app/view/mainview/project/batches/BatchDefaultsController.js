@@ -68,6 +68,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payTypeId);
                     }else{
                         Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
+                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
+                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
+                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
+
                     }
                 }
             });
@@ -94,13 +98,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             payTypeSearchStore.getProxy().setExtraParams({
                 'searchByColumn': payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
                 'searchByValue': payTypeSearchValue,
-                'isFringeable': (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
+                'isFringeable': null
             });
             payTypeSearchStore.load(function (records, operation, success) {
                 if (success) {
                     if (payTypeSearchStore.getCount() == 0) {
                         Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
-                    }
+                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
+                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
+                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(''); }
                 }
             });
         }
@@ -377,7 +383,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var diff = Ext.Date.diff(startDate, endDate, 'd');
         if (isCombined) {
             gridData.removeAll();
-            me.addBatchRecord(workStartDate, Ext.Date.format(endDate,'D m/d/Y'));
+            if(diff != 0 ){
+                if(isExcludeWeekends){
+                    for(var i=0;i<diff;i++){
+                        if(![0, 6].includes(new Date(workStartDate).getDay())){
+                            var workToBeStartedOn = workStartDate;
+                            break;
+                        }else{
+                            workStartDate =  Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
+                        }
+                    }
+                    for(var i=diff;i>=0;i--){
+                        if(![0,6].includes(new Date(endDate).getDay())){
+                            var workToBeEndedOn = endDate;
+                            break;
+                        }else{
+                            endDate = Ext.Date.add(endDate, Ext.Date.DAY, -1);
+                        }
+                    }
+                    if(workToBeStartedOn != undefined && workToBeEndedOn != undefined){
+                        me.addBatchRecord(workToBeStartedOn, Ext.Date.format(workToBeEndedOn,'D m/d/Y'));
+                    }
+                }else{
+                    me.addBatchRecord( workStartDate, Ext.Date.format(endDate,'D m/d/Y'));
+                }
+            }
+            gridData.length > 0 ? me.lookupReference('batchdefaultsave').enable() : me.lookupReference('batchdefaultsave').disable();
         } else {
             if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
                 /*  for(var i=0;i<gridData.length;i++){
@@ -431,7 +462,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         }
-        me.lookupReference('batchdefaultsave').enable();
+        gridData.length > 0 ? me.lookupReference('batchdefaultsave').enable() : me.lookupReference('batchdefaultsave').disable();
     },
     addBatchRecord: function (workStartDate, endDate) {
         var me = this;
@@ -696,6 +727,7 @@ onBeforeClose : function () {
                         me.lookupReference('isCombinedToOneLine').setValue(false);
                         me.lookupReference('isExcludeWeekends').setValue(false);
                         Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
+                        Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
                         me.isClose = true;
                         me.view.close();
                     } else {
@@ -808,7 +840,7 @@ onBeforeClose : function () {
                     for (var i = 0; i < 5; i++) {
                         batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
                     }
-                    projectLocationStore = me.getStore('projectLocationList');projectLocationStore
+                    projectLocationStore = me.getStore('projectLocationList');
                     var homeState = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
                         projectLocationId: 0,
                         locationName: 'HOME STATE',
@@ -837,7 +869,7 @@ onBeforeClose : function () {
             me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
             me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
             me.lookupReference('amt'.concat(i)).setValue(null);
-            i > 6 ?me.lookupReference('payUnits'.concat(i-1)).enable():me.lookupReference('payUnits'.concat(i-1)).disable();
+            i > 5 ?me.lookupReference('payUnits'.concat(i)).enable():me.lookupReference('payUnits'.concat(i)).disable();
         }
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.loadBatchDefaults(selectedRecord.batchId);
