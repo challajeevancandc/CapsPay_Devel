@@ -33,6 +33,9 @@ CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
                                          @P_Eor_Id              TINYINT,
                                          @P_User_Id             INT,
 										 @P_Is_Gtn       BIT
+
+
+ WITH RECOMPILE										 
 AS
   BEGIN
 
@@ -731,7 +734,7 @@ AS
                                                              AND ig.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                              AND tcd.is_deleted = 0
-                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg WITH (NOEXPAND)  ON tcg.timecard_day_id = tcd.timecard_day_id
+                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -879,7 +882,7 @@ AS
                                                         AND inv.is_deleted = 0
                    INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
-                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg WITH (NOEXPAND)  ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -1304,7 +1307,7 @@ INSERT INTO #tmp_gross_lines_details
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
 														AND tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                                 AND tch.is_deleted = 0
-                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg WITH (NOEXPAND)  ON  tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON  tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -1717,7 +1720,7 @@ INSERT INTO #tmp_gross_lines_details
                                                      AND pb.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg  WITH (NOEXPAND) ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
