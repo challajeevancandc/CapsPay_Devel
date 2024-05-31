@@ -1603,8 +1603,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public Integer setOccupationToTimecardHeader(Long timecardHeaderId)  {
-		Integer occupationId=timecardDao.setOccupationToTimecardHeader(timecardHeaderId);
+	public Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId)  {
+		Integer occupationId=timecardDao.getGrossOccupationId(timecardHeaderId,timecardGrossId);
 		return occupationId;
 	}
 

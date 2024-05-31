@@ -142,10 +142,11 @@ public class HourTimecardController extends ErrorHandlingController {
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
-			//set latest occupation to Timecard Header
-			if(!hourTimecardDto.getHourTimecardGrossList().isEmpty() &&  hourTimecardDto.getHourTimecardGrossList().get(0).getDeleted()==	1) {
-				Integer occupationId = timecardService.setOccupationToTimecardHeader(hourTimecardDto.getTimecardHeaderId());
-				if (occupationId != null && occupationId > 0) {
+			//set latest occupation to Timecard Header on gross delete
+			if(hourTimecardDto.getHourTimecardGrossList().get(0).getDeleted()==	1 && (!hourTimecardDto.getHourTimecardGrossList().isEmpty() &&
+					hourTimecardDto.getContractUnionScheduleOccupationId()!=hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId())) {
+				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getHourTimecardGrossList().get(0).getTimecardGrossId());
+				if ( CommonUtil.nullCheck(occupationId) > 0) {
 					hourTimecardDto.setOccupationId(occupationId);
 				}
 			}
