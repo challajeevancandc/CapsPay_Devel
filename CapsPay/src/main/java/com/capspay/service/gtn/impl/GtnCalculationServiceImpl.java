@@ -1066,7 +1066,13 @@ import com.capspay.dao.common.CommonDao;
 					} else {
 						tax.setTaxRate(GtnServiceHelper.getTaxRateIfAny(gtnData, billingTax.getTaxId(), billingTax.getTaxPayType()));
 					}
-					
+					String taxId = billingTax.getTaxId();
+					billingTaxList.stream().filter(t -> t.getTaxId().equals("40-000-0000-ER_SUTA_SC-057")).forEach(t -> {
+						if(taxId.equals("40-000-0000-ER_SUTA-000")){
+							BigDecimal taxAmount =billingTax.getTaxAmount().subtract(billingTax.getTaxAmount().multiply(new BigDecimal(0.05)));
+							tax.setAmount(taxAmount);
+						}
+					});
 					tax.setState(gtnData.getResState());
 					
 					if (tax.getClientProductionJobNumberId() == null || tax.getClientProductionJobNumberId() == 0) {

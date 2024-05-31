@@ -2931,7 +2931,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				break;
 			case "40":
 				if(localTaxCode.equals("-000-0000-ER_SUTA_SC-057")) {
-					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.OKLAHOMA_TECHNOLOGY_FUND, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.OKLAHOMA_TECHNOLOGY_FUND, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode).multiply(new BigDecimal("0.05"))), false);
 				}
 				break;
 			case "44":
