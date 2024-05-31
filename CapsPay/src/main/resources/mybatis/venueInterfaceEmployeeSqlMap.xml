@@ -79,11 +79,11 @@
 		          COALESCE(t1.updated_by, 0) AS updateUser,
 		          eo.eor_employee_id AS eorEmployeeId,
 		          t2.user_id AS userId
-		FROM CapsPay.Eo_Eor_Employee eo WITH(NOLOCK)
-		INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH(NOLOCK) ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
-		INNER JOIN CapsPay.Cl_Client cl WITH(NOLOCK) ON cl.Eor_Id = eo.Eor_Id AND cl.Client_Id = #{clientId}
-		LEFT JOIN Capspay.Em_Employee t1 WITH(NOLOCK) ON t1.Eor_Employee_Id = eo.Eor_Employee_Id AND t1.Is_Deleted = 0 AND t1.client_id = #{clientId}
-		LEFT JOIN Capspay.Sys_Security_User t2 WITH(NOLOCK) ON t2.security_user_id = t1.updated_by
+		FROM CapsPay.Eo_Eor_Employee eo 
+		INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+		INNER JOIN CapsPay.Cl_Client cl ON cl.Eor_Id = eo.Eor_Id AND cl.Client_Id = #{clientId}
+		LEFT JOIN Capspay.Em_Employee t1 ON t1.Eor_Employee_Id = eo.Eor_Employee_Id AND t1.Is_Deleted = 0 AND t1.client_id = #{clientId}
+		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
 		WHERE     eo.is_deleted = 0 AND em.Is_Deleted = 0 AND eo.Status = 'A'
 		          AND em.ssn IN ${sscns}
     </select>

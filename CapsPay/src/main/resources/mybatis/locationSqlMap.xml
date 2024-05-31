@@ -44,7 +44,7 @@
 		       t1.zip AS zip,
 		       t1.country AS country,
 		       t1.geocode AS geocode
-		FROM   Capspay.Su_Location t1 WITH(NOLOCK)
+		FROM   Capspay.Su_Location t1
 		WHERE  t1.is_deleted = 0
 		       AND t1.loc_state = #{state}
     </select>
