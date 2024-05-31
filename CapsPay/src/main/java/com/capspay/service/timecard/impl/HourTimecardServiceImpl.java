@@ -187,7 +187,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRED,rollbackFor = Exception.class)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto,Map<String,TcHtgLog> htgLog) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
