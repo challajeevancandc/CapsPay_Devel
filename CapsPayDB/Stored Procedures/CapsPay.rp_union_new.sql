@@ -31,7 +31,8 @@ CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
                                          @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
                                          @P_Print_Params        VARCHAR(1),
                                          @P_Eor_Id              TINYINT,
-                                         @P_User_Id             INT
+                                         @P_User_Id             INT,
+										 @P_Is_Gtn       BIT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -587,6 +588,7 @@ AS
            is_negative_adjustment BIT,
            fringe_effective_date  DATE,
            row_num                INT
+
         );
 
       IF (@P_Rate_Group_From IS NOT NULL)
