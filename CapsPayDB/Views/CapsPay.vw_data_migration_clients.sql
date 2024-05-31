@@ -60,7 +60,7 @@ NULL as billing_office,
 NULL as billing_company,
 NULL as print_location,
 'N' as print_std_rpts,
-NULL as require_days,
+'N' as require_days,
 CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
 	WHEN C.Credit_Terms = 'COD CK' THEN 'C.O.D'
 	WHEN C.Credit_Terms = 'COD EFT' THEN 'C.O.D'
