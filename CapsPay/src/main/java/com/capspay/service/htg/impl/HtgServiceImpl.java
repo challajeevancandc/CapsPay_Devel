@@ -2151,6 +2151,9 @@ public class HtgServiceImpl implements HtgService
 	//	excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 	//	currentTime = runningTime.subtract(excess);
 		BigDecimal invadedTime = excess;
+		BigDecimal goldHours = BigDecimal.ZERO;
+		BigDecimal currentMultiplier = BigDecimal.ZERO;
+		BigDecimal goldTime = BigDecimal.ZERO;
 		int k = 0;
 		boolean isFirstInterval = true;
 		
@@ -2168,7 +2171,13 @@ public class HtgServiceImpl implements HtgService
 			totalInvadedMinutes = invadedMinutes - minutes;
 			excess = DateUtil.convertTenthOfMinutesToHours(totalInvadedMinutes);
 		}
-		
+		if (isSecondHalfMP==1 && crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
+				&& otRule.getIsGoldOnElapsed() == 1
+				&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
+				&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
+			goldHours = crewTimeCardHtgDetails.getTotalHours().subtract(otRule.getGoldTimeAfterHours());
+			goldTime=goldHours;
+		}
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			if(weeklyRuleDetails!=null && weeklyRuleDetails.size()>0) {
 				if(weeklyRuleDetails.get(2).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
@@ -2273,7 +2282,21 @@ public class HtgServiceImpl implements HtgService
 				} else {
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
 					// Get multiplier at this time
-					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
+					if(isSecondHalfMP==1) {
+						if (crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
+								&& otRule.getIsGoldOnElapsed() == 1
+								&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
+								&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
+							if(goldTime.compareTo(BigDecimal.ZERO)>0){
+								currentMultiplier = otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
+							}else{
+								currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
+							}
+						}
+					}else {
+						currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
+					}
+					// Check for OT Premium multiplier
 					if(crewTimeCardHtgDetails.getOtPremiumMultiplierList()!=null && !crewTimeCardHtgDetails.getOtPremiumMultiplierList().isEmpty()) {
 						for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : crewTimeCardHtgDetails.getOtPremiumMultiplierList()) {
 							if (currentMultiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
@@ -2327,8 +2350,10 @@ public class HtgServiceImpl implements HtgService
 			}
 		
 
-			currentTime = currentTime.add(interval);
-			
+			if(goldTime.compareTo(BigDecimal.ZERO)<=0){
+				currentTime = currentTime.add(interval);
+			}
+			goldTime=goldTime.subtract(interval);
 			//Once the Last Interval has been reached, continue to use it
 			if ((k+1) < mealDetail.getNumIntervals()) {
 				 k++;
@@ -2351,20 +2376,36 @@ public class HtgServiceImpl implements HtgService
 		
 		if (otRule.getOtRuleMultiplierDetailList() != null && !otRule.getOtRuleMultiplierDetailList().isEmpty()) {
 			for (OtRuleMultiplierDetailDto otMultipler : otRule.getOtRuleMultiplierDetailList()) {
-				BigDecimal goldTime = otRule.getGoldTimeAfterHours();				
 				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) < 0) {
-					if(currentRunningTime.compareTo(goldTime) < 0) {
-						return otMultipler.getRuleMultiplier();
-					}else {
-						return otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
-					}
+					return otMultipler.getRuleMultiplier();
 				}
 			}
 		}
 		
 		return BigDecimal.ZERO;
 	}
-	
+	private BigDecimal getCurrentMultiplier(BigDecimal currentRunningTime, HtgOtRule otRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
+		if (otRule.getOtRuleMultiplierDetailList() != null && !otRule.getOtRuleMultiplierDetailList().isEmpty()) {
+			for (OtRuleMultiplierDetailDto otMultipler : otRule.getOtRuleMultiplierDetailList()) {
+				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) < 0) {
+					if(crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
+							&& otRule.getIsGoldOnElapsed() == 1
+							&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
+							&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0 ) {
+						if(currentRunningTime.compareTo(otRule.getGoldTimeAfterHours()) < 0) {
+							return otMultipler.getRuleMultiplier();
+						}else{
+							return otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
+						}
+					}else {
+						return otMultipler.getRuleMultiplier();
+					}
+				}
+			}
+		}
+
+		return BigDecimal.ZERO;
+	}
 	private void applyNightPremiumRule(HtgNpRule npRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
 		boolean nightRates = false;
 		
