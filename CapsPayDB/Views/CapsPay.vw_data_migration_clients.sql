@@ -1,5 +1,5 @@
 --SELECT * FROM CapsPay.vw_data_migration_clients where Client_Id = 14009
---SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id = 'COPP01'
+--SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id like 'RADM%'
 --select Client_Id, Client_Name, Am_Customer_Num, Is_Deleted, Parent_Client_Org_Id, Client_Parent_Id, Is_Active from capspay.Cl_Client where Am_Customer_Num IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
 --SELECT org_company_id, count(*) FROM [CapsPay].[vw_data_migration_clients] 
 --group by org_company_id
@@ -378,8 +378,9 @@ WHERE 1=1
 AND C.Is_Deleted = 0
 AND C.Is_Active = 1
 AND P.Product_Line IN ('ff','tv','ott')	-- FTVS clients only
-AND C.Am_Customer_Num NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
-
+AND C.Am_Customer_Num NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RSAU01')
+AND C.Am_Customer_Num NOT LIKE ('%RADM%')
+AND C.Am_Customer_Num NOT LIKE ('LERY%')
 
 GO
 
