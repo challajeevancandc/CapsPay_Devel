@@ -2367,6 +2367,42 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0),
 							Money.zero());
 				}
+				if (stateGrossDto.getStateCode().equals("50")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("50-000-0000-CCC-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+					//To calculate Fort Wright OLF
+					ste.setJurisdictionData("50-000-0000-ER_CCC-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+				}
 
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
@@ -2846,6 +2882,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
 			stateW4Dto.setuTaxId("13-000-0000-ER_SUTA_SC-011");
 			stateW4Dto.setParmValue("True");
+			stateParmsList.add(stateW4Dto);
+
+		}
+		if(stateCode !=null && stateCode.equals("50")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("EMPLOYEE_PERCENT");
+			stateW4Dto.setuTaxId("50-000-0000-CCC-000");
+			stateW4Dto.setParmValue("0.11");
 			stateParmsList.add(stateW4Dto);
 
 		}
