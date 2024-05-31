@@ -138,7 +138,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
-	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog, BigDecimal totalDeductionAmount) {
+	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog, BigDecimal totalDeductionAmount, BigDecimal calcRate) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
@@ -193,7 +193,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 					isFringeWritten = false;
 					
-					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, totalDeductionAmount) == 0) {
+					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, totalDeductionAmount, calcRate) == 0) {
 						result = 0;
 					}
 				    
@@ -216,7 +216,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 				}
 				
-				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, totalDeductionAmount);
+				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, totalDeductionAmount, calcRate);
 
 				if (result < 0 && calculationError != 1) {
 					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
@@ -338,7 +338,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
-	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal totalDeductionAmount) {
+	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal totalDeductionAmount, BigDecimal calcRate) {
 		logger.info("FringeServiceImpl -> processResultSet");
 		Integer result = 1; //1-success, 0- Has Warnings, -1-Errored
 
@@ -501,7 +501,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					  || (previousFringeRuleDetails.getNonFringeableAmount().compareTo(BigDecimal.ZERO) > 0
 					    && previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS"))) {
 
-	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, totalDeductionAmount);
+	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, totalDeductionAmount, calcRate);
 		        		postCalc(previousFringeRuleDetails);
 						previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -533,7 +533,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		    				if (timecardTotalFringeHours.compareTo(previousFringeRuleDetails.getMinimumUnits()) < 0) {
 
 		    					//Min for TC not reached - override hours and write additional row
-			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), totalDeductionAmount);
+			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), totalDeductionAmount, calcRate);
 				        		postCalc(previousFringeRuleDetails);
 				        		previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -1109,7 +1109,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	
 	
-	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal totalDeductionAmount) {
+	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal totalDeductionAmount, BigDecimal calcRate) {
 		
 		/* Valid Options
 				{ "NONE",        "None" },
@@ -1668,8 +1668,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Er Match Max Check
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
-			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  totalDeductionAmount.compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? quantity.multiply(fringeDetails.getErMatchMaxPercent()) : totalDeductionAmount;
+			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
+				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? quantity.multiply(fringeDetails.getErMatchMaxPercent()) : quantity.multiply(calcRate);
 				frAmount = matchMaxValue;
 			}else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);

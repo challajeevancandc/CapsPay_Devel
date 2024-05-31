@@ -70,5 +70,5 @@ public interface CrewTimecardService {
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
 
-	BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId);
+	List<BigDecimal> getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId);
 }
