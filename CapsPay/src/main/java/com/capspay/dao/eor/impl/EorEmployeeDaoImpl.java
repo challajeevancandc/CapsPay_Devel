@@ -968,9 +968,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}
 	}
 	@Override
-	public Integer getIsTimeCardExist(Integer eorEmployeeId) {
-		Integer isTimeCardExist = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsTimeCardExist", eorEmployeeId);
-		return isTimeCardExist;
+	public Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) {
+		Integer isGarnishmentExist = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsGarnishmentExist", eorEmployeeGarnishmentId);
+		return isGarnishmentExist;
 	}
 
 	@Override

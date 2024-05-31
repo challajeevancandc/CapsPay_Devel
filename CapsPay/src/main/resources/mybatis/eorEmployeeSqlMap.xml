@@ -1398,12 +1398,11 @@
 		       AND empm.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
     </select>
-	<select id ="getIsTimeCardExist" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	<select id ="getIsGarnishmentExist" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT 1 AS record WHERE EXISTS(
-		SELECT 1
-		FROM capspay.Tc_Timecard_Header tch with (NOLOCK)
-		WHERE tch.Is_Deleted=0
-		AND tch.Eor_Employee_Id=#{eorEmployeeId})
+        SELECT 1
+        FROM CapsPay.Ps_Deduction pd with (NOLOCK)
+        WHERE pd.Is_Deleted=0 AND pd.Eor_Employee_Garnishment_Id=#{eorEmployeeGarnishmentId})
 	</select>
 	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
