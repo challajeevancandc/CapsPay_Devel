@@ -1,11 +1,11 @@
 package com.capspay.dto.timecard;
 
+import com.capspay.dto.common.MessageDto;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.capspay.dto.common.MessageDto;
 
 
 public class HourTimecardDto implements Serializable {
@@ -161,7 +161,7 @@ public class HourTimecardDto implements Serializable {
 	private int isEnableFringes;
 	private Long timecardHeaderOverridenFromId;
 	private Integer isOverride;
-	private int isHomeState;
+	private Integer isHomeState=0;
 	private Integer isPensionAdjustment = 0;
 	
 	private Integer homeStateLocationId;
@@ -1209,11 +1209,11 @@ public class HourTimecardDto implements Serializable {
 		this.isOverride = isOverride;
 	}
 
-	public int getIsHomeState() {
+	public Integer getIsHomeState() {
 		return isHomeState;
 	}
 
-	public void setIsHomeState(int isHomeState) {
+	public void setIsHomeState(Integer isHomeState) {
 		this.isHomeState = isHomeState;
 	}
 
