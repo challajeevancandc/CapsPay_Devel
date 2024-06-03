@@ -1,23 +1,5 @@
 package com.capspay.service.venueInterface.impl;
 
-import static com.capspay.utils.HtgConstants.HOMESTATE;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
@@ -47,7 +29,25 @@ import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.VenueInterfaceStatusEnum;
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 @Service(value = "VenueInterfaceUtilService")
 @Transactional
@@ -314,7 +314,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			HourTimecardDto hourTimecardDto = map.get(existingssn);
 			HomeStateDto homeStateDto = new HomeStateDto();
 			
-			if (hourTimecardDto.getIsHomeState() == 1) {
+			if (hourTimecardDto.getIsHomeState()!=null && hourTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
 				homeState.setBatchId(hourTimecardDto.getBatchId());
 				homeState.setProjectId(hourTimecardDto.getProjectId());
