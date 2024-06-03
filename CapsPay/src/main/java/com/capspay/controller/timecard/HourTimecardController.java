@@ -222,14 +222,6 @@ public class HourTimecardController extends ErrorHandlingController {
 		try {
 			Integer result = 1;
 			long tchId = 0L;
-			BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-			if (eorEmployeeId != null && eorEmployeeId > 0){
-				BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId.longValue());
-				BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
-				if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-					totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-				}
-			}
 			// Total 401K deduction amount
 			BigDecimal totalDeductionAmount = BigDecimal.ZERO;
 			BigDecimal calcRate = BigDecimal.ZERO;
