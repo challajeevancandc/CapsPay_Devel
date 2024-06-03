@@ -78,9 +78,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
             me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
         } else {
-            me.lookupReference('payTypeIdTxtField'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue('');
-            me.lookupReference('payTypeTxtField'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue('');
-            me.lookupReference('payTypeDescription'.concat(me.fieldRef != "" ? me.fieldRef:fieldRef)).setValue("");
+            me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
+            me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
+            me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue("");
         }
     },
     showPayTypeSearchWindow: function (fieldRef) {
@@ -387,7 +387,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 if(isExcludeWeekends){
                     for(var i=0;i<diff;i++){
                         if(![0, 6].includes(new Date(workStartDate).getDay())){
-                            var workToBeStartedOn = workStartDate;
+                            var workToBeStartedOn = Ext.Date.format(workStartDate, 'D m/d/Y');
                             break;
                         }else{
                             workStartDate =  Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
@@ -869,7 +869,7 @@ onBeforeClose : function () {
             me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
             me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
             me.lookupReference('amt'.concat(i)).setValue(null);
-            i > 5 ?me.lookupReference('payUnits'.concat(i)).enable():me.lookupReference('payUnits'.concat(i)).disable();
+            i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
         }
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.loadBatchDefaults(selectedRecord.batchId);

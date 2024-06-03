@@ -28,21 +28,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 		var me = this;
 		var payTypeSearchStore = me.getStore('payTypeSearchList');
 		if (me.lookupReference('payTypeTextField').getValue().trim() != "") {
-			payTypeSearchStore.getProxy().setExtraParams({
-				'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
-				'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
-				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
-			});
-			if(me.hourcardController != null){
-				me.hourcardController.lookupReference('payTypeTxtField').setValue(me.lookupReference('payTypeTextField').getValue().trim());
-				me.hourcardController.getPayTypeDetailByPayType();
-			}else if(me.batchDefaultsController != null){
+			if(me.batchDefaultsController != null){
+				payTypeSearchStore.getProxy().setExtraParams({
+					'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
+					'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
+					'isFringeable' : 2
+				});
 				me.fieldRef = me.batchDefaultsController.fieldRef.substring(1);
 				me.batchDefaultsController.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue(me.lookupReference('payTypeTextField').getValue().trim());
 				me.batchDefaultsController.getPayTypeDetailByPayType(me.fieldRef );
+			}else{
+				me.hourcardController.lookupReference('payTypeTxtField').setValue(me.lookupReference('payTypeTextField').getValue().trim());
+				me.hourcardController.getPayTypeDetailByPayType();
+				payTypeSearchStore.getProxy().setExtraParams({
+					'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
+					'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
+					'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
+				});
 			}
-
-
 			payTypeSearchStore.load(function(records, operation, success) {
 				if (success) {
 					if (payTypeSearchStore.getCount() == 0) {
