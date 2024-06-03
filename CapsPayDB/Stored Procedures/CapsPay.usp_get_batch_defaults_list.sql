@@ -34,7 +34,7 @@ BEGIN
 					pbd.Updated_On AS updatedOn,
 					IIF(pb.Project_Location_Id IS NULL AND pbd.Is_Home_State=1,'HOME STATE',loc.loc_name) AS locationName,
 					pbd.is_Home_State As isHomeState,
-					pbd.identifier AS identifier
+					pbd.Row_Identifier AS identifier
           FROM      CapsPay.Pa_Batch pb
          INNER JOIN CapsPay.Pa_Batch_Gross_Defaults pbd
             ON pbd.Batch_Id        = pb.Batch_Id

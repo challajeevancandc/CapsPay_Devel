@@ -251,7 +251,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 		try {
-			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
+			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes, "");
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
@@ -452,9 +452,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
 						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, batchFileUploadDto, retryCount);
-						commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
-						if("ok".equalsIgnoreCase(response.getStatus())) {
+						if(response != null && response.getStatus() != null && response.getStatus().equalsIgnoreCase("ok")){
+							commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+						}else {
+							errorMsg = batchFileUploadDto.getBatchId()+" | Received Null response while uploading this File to Studio+ : "+fileName+".pdf";
+							commonDao.saveAPILog(methodName, "BatchRF",errorMsg, null);
+							throw new Exception(errorMsg);
 						}
 					}else {
 						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not available on location.";
@@ -698,7 +702,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			if(retryCount>0) {
 				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-		
+				return response;
 			}
 		}catch (Exception e) {
 			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));

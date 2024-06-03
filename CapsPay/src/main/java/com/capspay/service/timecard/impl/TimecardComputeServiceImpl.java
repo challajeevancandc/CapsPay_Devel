@@ -1,105 +1,37 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STR_NONE;
-import static com.capspay.utils.HtgConstants.ALL;
-import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
-import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
-import static com.capspay.utils.HtgConstants.CLIENT_TYPE_FEATURE;
-import static com.capspay.utils.HtgConstants.HOURS_24;
-import static com.capspay.utils.HtgConstants.HOURS_40;
-import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
-import static com.capspay.utils.HtgConstants.NUMBER_100;
-import static com.capspay.utils.HtgConstants.NUMBER_2;
-import static com.capspay.utils.HtgConstants.NUMBER_99;
-import static com.capspay.utils.HtgConstants.NUMBER_999;
-import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
-import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
-import static com.capspay.utils.HtgConstants.PAY_TYPE_OREG_CODE;
-import static com.capspay.utils.HtgConstants.PAY_TYPE_REG_CODE;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
-import static com.capspay.utils.HtgConstants.RULE_CALCULATIOCN_SAG7D;
-import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREV;
-import static com.capspay.utils.HtgConstants.SATURDAY;
-import static com.capspay.utils.HtgConstants.SUNDAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_DOWN;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_IDLE;
-import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
-import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
-import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
-import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
-import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREVAIL;
-
-import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.TimeZone;
-import java.util.concurrent.TimeUnit;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.setup.ContractDao;
+import com.capspay.dao.system.PayTypeMappingDao;
+import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.htg.*;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
+import com.capspay.dto.timecard.*;
+import com.capspay.model.common.TcHtgLog;
+import com.capspay.service.htg.HtgService;
+import com.capspay.service.timecard.TimecardComputeService;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.setup.ContractDao;
-import com.capspay.dao.system.PayTypeMappingDao;
-import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.htg.HtgCdRule;
-import com.capspay.dto.htg.HtgCodRule;
-import com.capspay.dto.htg.HtgMinCallDto;
-import com.capspay.dto.htg.HtgMpRule;
-import com.capspay.dto.htg.HtgMpRuleDetail;
-import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
-import com.capspay.dto.htg.HtgNpRule;
-import com.capspay.dto.htg.HtgOtRule;
-import com.capspay.dto.htg.HtgPreviousTcDayDetails;
-import com.capspay.dto.htg.HtgRvRule;
-import com.capspay.dto.htg.HtgSohRule;
-import com.capspay.dto.htg.HtgStateMinimumWage;
-import com.capspay.dto.htg.HtgTimecardDayDto;
-import com.capspay.dto.htg.HtgTimecardHeaderDto;
-import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
-import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.dto.timecard.CrewTimecardDayDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.OverlapingDaysDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.model.common.TcHtgLog;
-import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.service.htg.HtgService;
-import com.capspay.service.timecard.TimecardComputeService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.HtgConstants;
-import com.capspay.utils.HtgServiceHelper;
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+import static com.capspay.utils.ApplicationConstants.*;
+import static com.capspay.utils.HtgConstants.ALL;
+import static com.capspay.utils.HtgConstants.*;
 @Transactional(readOnly = true)
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
@@ -147,13 +79,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (!"".equals(ssn)) {
 				logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length() - 4, tch.getSsn().length())));
 			}
+			Long headerId=tch.getTimecardHeaderId();
 			logHtg.setBatchId(tch.getBatchId());
 			logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-			logHtg.setHeaderId(tch.getTimecardHeaderId());
+			logHtg.setHeaderId(headerId);
 			logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtg.setMessage("processExemptTimecard starts");
 			logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-			logHtg.setStep(methodName);
+			logHtg.setStep(methodName+"-"+headerId);
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(), logHtg);
 			List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
@@ -277,7 +210,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								: tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
 
 						dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
-						if (timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0) || (!"".equalsIgnoreCase(timecardDay.getWorkStatus()) && timecardDay.getWorkStatus().length()>0))) {
+						if (timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0) || CommonUtil.nullCheck(timecardDay.getWorkStatus()).length()>0)) {
 							if ((minimumStateDailyRate.compareTo(minimumFederalDailyRate) < 0) && (dailyRate.compareTo(minimumFederalDailyRate) < 0)) {
 								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
@@ -307,7 +240,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								: tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
 						dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP)
 								: tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-						if(timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0) || (!"".equalsIgnoreCase(timecardDay.getWorkStatus()) && timecardDay.getWorkStatus().length()>0))) {
+						if(timecardDay.getIsRateLessThanExemptWage()==0 && "NON".equals(tch.getUnionId()) && ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0)  || CommonUtil.nullCheck(timecardDay.getWorkStatus()).length()>0)) {
 							if ((minimumStateWeeklyRate.compareTo(minimumFederalWeeklyRate) < 0) && (tch.getNegotiationRate().compareTo(minimumFederalWeeklyRate) < 0)) {
 								timecardDay.setIsRateLessThanExemptWage(1);
 								tch.setIsExemptWageError(1);
@@ -413,7 +346,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 			logHtgE.setHeaderId(tch.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setMessage("processExemptTimecard Ends With EXception-"+ ExceptionUtils.getStackTrace(e));
 			logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 			logHtg.setStep(methodName+"-End");
 			logHtgE.setCreatedOn(new Date());
@@ -431,13 +364,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(!"".equals(ssn)) {
 		logHtg.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
 					}
+		Long headerId=tch.getTimecardHeaderId();
 		logHtg.setBatchId(tch.getBatchId());
 		logHtg.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
-		logHtg.setHeaderId(tch.getTimecardHeaderId());
+		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("processNonExemptTimecard starts");
 		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
-		logHtg.setStep(methodName);
+		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 //		int firstDayOfTimecard = 1;
@@ -973,7 +907,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		logHtgE.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
 		logHtgE.setHeaderId(tch.getTimecardHeaderId());
 		logHtgE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
-		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logHtgE.setMessage("processNonExemptTimecard Ends With EXception-"+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName+"-End");
 		logHtgE.setCreatedOn(new Date());
@@ -986,14 +920,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtgD=new TcHtgLog();
+		Long headerId=originalTch.getTimecardHeaderId();
 		logHtgD.setBatchId(originalTch.getBatchId());
 		logHtgD.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
-		logHtgD.setHeaderId(originalTch.getTimecardHeaderId());
+		logHtgD.setHeaderId(headerId);
 		logHtgD.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
 		logHtgD.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
 		logHtgD.setMessage("startHtgService starts");
 		logHtgD.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
-		logHtgD.setStep(methodName+"-starts");
+		logHtgD.setStep(methodName+"-"+headerId+"-starts");
 		logHtgD.setCreatedOn(new Date());
 		htgLog.put(logHtgD.getStep(),logHtgD);
 		HtgTimecardHeaderDto tch  = new HtgTimecardHeaderDto();
@@ -1393,7 +1328,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logHtgDE.setHeaderId(originalTch.getTimecardHeaderId());
 			logHtgDE.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
 			logHtgDE.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
-			logHtgDE.setMessage("startHtgService ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgDE.setMessage("startHtgService ends with Exception "+ExceptionUtils.getStackTrace(e));
 			logHtgDE.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
 			logHtgDE.setStep(methodName+"-ends");
 			logHtgDE.setCreatedOn(new Date());
@@ -1946,7 +1881,32 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("workState", tch.getWorkState());
 		}
 
-		otRule = htgCalculationDao.getOtRule(params);
+		boolean flag=false;
+		try{
+			//min wage
+			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV")) {
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
+				if (minimumWages != null && !minimumWages.isEmpty()) {
+					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
+					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
+						if(tch.getNegotiationRate().compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>=0){
+							params.put("hourlyPayRateFlag", "1");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}else {
+							params.put("hourlyPayRateFlag", "2");
+							otRule = htgCalculationDao.getOtRule(params);
+							flag=true;
+						}
+					}
+				}
+			}
+		}catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		if(!flag){
+			otRule = htgCalculationDao.getOtRule(params);
+		}
 		
 		if (otRule != null) {
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {

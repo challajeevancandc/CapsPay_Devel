@@ -1,31 +1,25 @@
 package com.capspay.service.eor.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
-
-import java.math.BigDecimal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
+import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.eor.*;
+import com.capspay.service.common.CommonService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.security.UserService;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -36,60 +30,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dto.combo.EmployeeTypeComboDto;
-import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
-import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.eor.CnCAddressDto;
-import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
-import com.capspay.dto.eor.EorEmployeeClientDto;
-import com.capspay.dto.eor.EorEmployeeClientRehireDto;
-import com.capspay.dto.eor.EorEmployeeCorporationDto;
-import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
-import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
-import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeDto;
-import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
-import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
-import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
-import com.capspay.dto.eor.EorEmployeeI9Dto;
-import com.capspay.dto.eor.EorEmployeeMappingDataDto;
-import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
-import com.capspay.dto.eor.EorEmployeeSearchDto;
-import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
-import com.capspay.dto.eor.FMSW4StateParamDto;
-import com.capspay.dto.eor.GarnishmentTypeDto;
-import com.capspay.dto.eor.MinorTrustFundComboDto;
-import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
-import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
-import com.capspay.model.eor.EorEmployeeClient;
-import com.capspay.model.eor.EorEmployeeClientRehire;
-import com.capspay.model.eor.EorEmployeeCorporation;
-import com.capspay.model.eor.EorEmployeeCorporationState;
-import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
-import com.capspay.model.eor.EorEmployeeData;
-import com.capspay.model.eor.EorEmployeeDeduction;
-import com.capspay.model.eor.EorEmployeeDirectDeposit;
-import com.capspay.model.eor.EorEmployeeEmergencyContact;
-import com.capspay.model.eor.EorEmployeeGarnishment;
-import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
-import com.capspay.model.eor.EorEmployeeMailingAddress;
-import com.capspay.model.eor.EorEmployeeMaster;
-import com.capspay.model.eor.EorEmployeeMinorTrustFund;
-import com.capspay.model.eor.EorEmployeePermanentAddress;
-import com.capspay.model.eor.EorEmployeeW4Federal;
-import com.capspay.model.eor.EorEmployeeW4State;
-import com.capspay.service.common.CommonService;
-import com.capspay.service.common.ConcurrencyControllServiceUtility;
-import com.capspay.service.eor.EorEmployeeService;
-import com.capspay.service.symmetry.SymmetryAddressVerificationService;
-import com.capspay.service.symmetry.impl.AddressVerificationData;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
+import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -459,9 +411,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=0) {
 	                    BeanUtils.copyProperties(eorEmployeeMaster,eorEmployeeDataDto);
 	                    }
-					//update client employee
-					this.eorEmployeeDao.updateClientEmployee(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getUpdateUser());
-					
+					ClientEmployee clientEmployee = new ClientEmployee();
+					BeanUtils.copyProperties(eorEmployeeDataDto, clientEmployee);
+					clientEmployee=getEntityById(ClientEmployee.class, eorEmployeeDataDto.getEorEmployeeId());
+					if(clientEmployee!=null) {
+						clientEmployee.setSource("EOR_EMP");
+						clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
+						clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
+						clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
+						clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
+						clientEmployee.setUpdateDatetime(new Date());
+						clientEmployee.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						clientEmployee.setDeleted(0);
+						clientEmployee.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						clientEmployee.setUpdateCount(clientEmployee.getUpdateCount() + 1);
+						//update client employee
+						this.eorEmployeeDao.updateClientEmployee(clientEmployee);
+
+					}
 				}
 
 				// CRUD operation for Client Alternate Employee ID
@@ -4140,9 +4107,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}		
 	}
 	@Override
-	public Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception
+	public Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception
 	{
-		return eorEmployeeDao.getIsTimeCardPresent(eorEmployeeId);
+		return eorEmployeeDao.getIsGarnishmentExist(eorEmployeeGarnishmentId);
 	}
 
 	@Override

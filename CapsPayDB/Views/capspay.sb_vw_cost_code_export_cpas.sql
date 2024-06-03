@@ -66,4 +66,8 @@ CREATE UNIQUE CLUSTERED INDEX [pk_sb_vw_sb_cost_code_export_cpas] ON [capspay].[
 			) ON [caps_payroll_index_fg]
 GO
 
+CREATE NONCLUSTERED INDEX [IX_sb_vw_cost_code_export_cpas_idclient_pr_cost_group_id_cgd_cost_code_id_cgd_cat_type_id] ON [CapsPay].[sb_vw_cost_code_export_cpas] ([idclient], [pr_cost_group_id], [cgd_cost_code_id], [cgd_cat_type_id]) INCLUDE ([count]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_sb_vw_cost_code_export_cpas_cl_eor_id_cg_eor_id_cgd_cat_type_id] ON [CapsPay].[sb_vw_cost_code_export_cpas] ([cl_eor_id], [cg_eor_id], [cgd_cat_type_id]) ON [PRIMARY]
+GO
 

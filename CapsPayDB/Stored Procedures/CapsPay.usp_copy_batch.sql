@@ -142,7 +142,7 @@ AS
 					                                              Is_Deleted,
 					                                              Updated_By,
 					                                              Updated_On,
-					                                              identifier,
+					                                              Row_Identifier,
 					                                              Is_Home_State)
 				SELECT            pbnew.Batch_Id,
                                   pbg.Work_Start_Date,
@@ -154,7 +154,7 @@ AS
                                   0 AS Is_Deleted,
                                   @P_User_Id AS Updated_By,
 								  GETDATE() AS Updated_On,
-								  pbg.identifier,
+								  pbg.Row_Identifier,
 								  pbg.Is_Home_State
                  FROM            CapsPay.Tc_Timecard_Header tch
                  INNER JOIN       #tmp_copy_batch zz

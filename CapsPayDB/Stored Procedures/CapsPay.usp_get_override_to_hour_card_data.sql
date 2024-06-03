@@ -463,8 +463,8 @@ AS
 					   (ISNULL(tcg.G_Mp1units,0)!=0  OR ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
 				    	ELSE ' '
 						END AS isMealCon,
-						tcg.G_Mp1units AS mp1Units,
-						tcg.G_Mp2units AS mp2Units
+						0 AS mp1Units,
+						0 AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
@@ -603,8 +603,8 @@ AS
 					   THEN CONCAT(0,'/',0)
 						ELSE ' '
 						END AS isMealCon,
-						tcg.G_Mp1units AS mp1Units,
-						tcg.G_Mp2units AS mp2Units
+						0 AS mp1Units,
+						0 AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0

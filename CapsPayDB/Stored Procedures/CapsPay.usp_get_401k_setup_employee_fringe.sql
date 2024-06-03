@@ -155,7 +155,7 @@ BEGIN
                    AND dedtype.Is_Deleted = 0
         WHERE empded.Is_Deleted = 0
               AND empded.Eor_Employee_Id = @P_Eor_Employee_Id
-              AND dedtype.Deduction_Class_Id = 2
+              AND dedtype.Deduction_Class_Id = 2 AND empded.Calc_Rate>0
     );
 
 

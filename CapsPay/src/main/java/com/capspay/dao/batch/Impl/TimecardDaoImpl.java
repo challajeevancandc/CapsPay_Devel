@@ -689,8 +689,11 @@ public class TimecardDaoImpl implements TimecardDao {
 		entityManager.merge(timecardHeader);
 	}
 	@Override
-	public Integer setOccupationToTimecardHeader(Long timecardHeaderId){
-		Map<String,Object> mp= sessionTemplate.selectOne("timecardSqlMap.setOccupationToTimecardHeader",timecardHeaderId);
-		 return mp.get("occupation") != null ? Integer.parseInt(mp.get("occupation").toString()) : null;
+	public Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		param.put("timecardGrossId",timecardGrossId);
+		Integer occupationId = sessionTemplate.selectOne("timecardSqlMap.getGrossOccupationId",param);
+		return occupationId;
 	}
 }

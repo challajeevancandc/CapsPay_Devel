@@ -16,3 +16,7 @@ GO
 
 CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Creation_Time] ON [CapsPay].[Schedule_Job_Log] (Creation_Time) INCLUDE (Schedule_Job_Log_Id)
 GO
+CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Job_Type_Params] ON [CapsPay].[Schedule_Job_Log] ([Job_Type], [Params]) INCLUDE ([Msg], [Creation_Time]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Params] ON [CapsPay].[Schedule_Job_Log] ([Params]) INCLUDE ([Job_Type], [Msg], [Creation_Time]) ON [PRIMARY]
+GO

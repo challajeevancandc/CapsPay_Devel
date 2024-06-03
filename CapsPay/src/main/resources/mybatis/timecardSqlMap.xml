@@ -988,13 +988,12 @@
 		FROM CapsPay.File_Input WITH (NOLOCK)  WHERE Is_Deleted=0 AND Is_Reviewed=0 AND Batch_Id=#{batchId}
 		AND File_Type='TIMECARD_REVIEW')
 	</select>
-	<select id="setOccupationToTimecardHeader" parameterType = "java.lang.Long" resultType="java.util.Map">
-		SELECT TOP 1 MAX(Timecard_Day_Id) AS Timecard_Day_Id , Timecard_Header_Id,
-			 Occupation_Id AS occupation
-		 FROM CapsPay.vw_Tc_Timecard_Gross
-		 WHERE Is_Deleted = 0
-		   AND Timecard_Header_Id = #{timecardHeaderId}
-		 GROUP BY Occupation_Id,Timecard_Header_Id
-
+	<select id="getGrossOccupationId" parameterType = "java.util.Map" resultType="java.lang.Integer">
+		SELECT tcg.Occupation_Id AS occupationId
+		FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
+		WHERE tcg.Timecard_Header_Id = #{timecardHeaderId}
+		  AND tcg.Timecard_Gross_Id!=  #{timecardGrossId}
+		  AND tcg.Is_Deleted=0
+		ORDER BY tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 	</select>
 </mapper>

@@ -548,7 +548,7 @@
 		set is_deleted = 1,
 		 updated_by = #{updatedBy},
 		 updated_on = GETDATE()
-		where identifier = #{identifier}
+		where Row_Identifier = #{identifier}
 		  and batch_Id = #{batchId}
 		end
 	</update>

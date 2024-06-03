@@ -145,14 +145,15 @@ AS
 SELECT
         @recordexist = 1
 FROM
-        CapsPay.Vacation_Accrual_Employee vacemp
-    JOIN
+    #tmp_invoice_group_id ig
+	JOIN
         CapsPay.Ps_Pay_Sheet              ps
-            ON ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
-               AND  ps.Is_Deleted = 0
-WHERE
-        vacemp.Is_Deleted       = 0
-        AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+		ON ps.Invoice_Group_Id = ig.invoice_group_id
+		AND ps.is_deleted=0
+	JOIN	CapsPay.Vacation_Accrual_Employee vacemp
+        ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+               AND  vacemp.Is_Deleted = 0
+
 
 IF (@recordexist = 1)
     BEGIN
@@ -168,15 +169,16 @@ IF (@recordexist = 1)
 				vacemp.Paysheet_Taken=0,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE()
-        FROM
-                CapsPay.Vacation_Accrual_Employee vacemp
-            JOIN
-                CapsPay.Ps_Pay_Sheet              ps
-                    ON ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
-                       AND  ps.Is_Deleted = 0
-        WHERE
-                vacemp.Is_Deleted       = 0
-                AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+    FROM
+        #tmp_invoice_group_id ig
+	JOIN
+        CapsPay.Ps_Pay_Sheet              ps
+		ON ps.Invoice_Group_Id = ig.invoice_group_id
+		AND ps.is_deleted=0
+	JOIN	CapsPay.Vacation_Accrual_Employee vacemp
+        ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+               AND  vacemp.Is_Deleted = 0
+
 
     END;
 
@@ -188,14 +190,16 @@ ELSE
                 ps.Pay_Sheet_Id,
                 MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
         INTO    #maxVacation_Accrual_Employee
-        FROM
-                CapsPay.Ps_Pay_Sheet           ps
-            JOIN
-                HIST.Vacation_Accrual_Employee vacemp
-                    ON vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
-                       AND  vacemp.Is_Deleted  = 0
-        WHERE
-                ps.Invoice_Group_Id = @P_Invoice_Group_Id
+FROM
+    #tmp_invoice_group_id ig
+	JOIN
+        CapsPay.Ps_Pay_Sheet              ps
+		ON ps.Invoice_Group_Id = ig.invoice_group_id
+		AND ps.is_deleted=0
+	JOIN	HIST.Vacation_Accrual_Employee vacemp
+        ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+               AND  vacemp.Is_Deleted = 0
+
         GROUP BY
                 vacemp.Vacation_Accrual_Employee_Id,
                 ps.Pay_Sheet_Id;

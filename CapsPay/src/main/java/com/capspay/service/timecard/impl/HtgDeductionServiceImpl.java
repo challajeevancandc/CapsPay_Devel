@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -65,7 +66,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 		logHtg.setMessage("Dedudctions starts");
 		logHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
-		logHtg.setStep(methodName);
+			logHtg.setStep(methodName+"-"+hourTimecardDto.getTimecardHeaderId());
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
 	}
@@ -241,7 +242,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
 			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logs.setMessage("Deductions Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logs.setMessage("Deductions Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
@@ -259,7 +260,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			logs.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-			logs.setMessage("Deductions Ends With Exception - "+ex.getLocalizedMessage()+" in "+ex.getStackTrace()[0].getMethodName());
+			logs.setMessage("Deductions Ends With Exception - "+ExceptionUtils.getStackTrace(ex));
 			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logs.setStep(methodName+"-ends");
 			logs.setCreatedOn(new Date());
@@ -524,7 +525,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtgE.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
 		logHtgE.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 		logHtgE.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
-		logHtgE.setMessage("Calculate Dedudctions ends with exception in "+e.getLocalizedMessage()+" in "+e.getStackTrace()[0].getMethodName());
+		logHtgE.setMessage("Calculate Dedudctions ends with exception in "+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 		logHtgE.setStep(methodName+"-ends");
 		logHtgE.setCreatedOn(new Date());

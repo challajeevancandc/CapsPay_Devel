@@ -793,7 +793,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (scale.getValue() == null || parseFloat(scale.getValue()) == 0.00 || payUnits.getValue() == null || parseFloat(payUnits.getValue()) == 0.00 || payAmount.getValue() == null || parseFloat(payAmount.getValue()) == 0.00) {
 			return "0.00";
 		}
-		var paidGross = me.lookupReference('paidGrossField').getValue();
 		var payUnitsVal = parseFloat(payUnits.getValue());
 		var payAmountVal = parseFloat(payAmount.getValue());
 		var scaleVal = parseFloat(scale.getValue());
@@ -1334,7 +1333,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
-		if(me.payTypeInformation.isMealPenalty==1 && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399' &&  me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP==1){
+		if((me.payTypeInformation!=undefined && me.payTypeInformation!=null && me.payTypeInformation.isMealPenalty!=null && me.payTypeInformation.isMealPenalty!=undefined && me.payTypeInformation.isMealPenalty==1) && me.lookupReference('unionLocalCombo').store.data.items[0].data.unionId=='399' &&  me.lookupReference('unionLocalCombo').store.data.items[0].data.isDispalyMP==1){
 					if (me.lookupReference('mp1Units').getValue() == null || me.lookupReference('mp1Units').getValue() < 0) {
 						Helper.showMessage("Error", "Please enter values in AM and PM fields!", null, Ext.MessageBox.ERROR);
 						me.lookupReference('mp1Units').focus();

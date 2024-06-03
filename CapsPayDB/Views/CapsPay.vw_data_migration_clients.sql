@@ -1,5 +1,5 @@
 --SELECT * FROM CapsPay.vw_data_migration_clients where Client_Id = 14009
---SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id = 'COPP01'
+--SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id like 'ESPN%'
 --select Client_Id, Client_Name, Am_Customer_Num, Is_Deleted, Parent_Client_Org_Id, Client_Parent_Id, Is_Active from capspay.Cl_Client where Am_Customer_Num IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
 --SELECT org_company_id, count(*) FROM [CapsPay].[vw_data_migration_clients] 
 --group by org_company_id
@@ -60,7 +60,7 @@ NULL as billing_office,
 NULL as billing_company,
 NULL as print_location,
 'N' as print_std_rpts,
-NULL as require_days,
+'N' as require_days,
 CASE WHEN C.Credit_Terms = 'COD ACH' THEN 'Direct Debit'
 	WHEN C.Credit_Terms = 'COD CK' THEN 'C.O.D'
 	WHEN C.Credit_Terms = 'COD EFT' THEN 'C.O.D'
@@ -371,15 +371,25 @@ NULL as pr_priority_ovrd
 FROM CapsPay.Cl_Client C WITH (NOLOCK)  
 LEFT JOIN CapsPay.Cl_Client_Billing_Contact B WITH (NOLOCK) ON B.Client_Id = C.Client_Id and B.Is_Deleted = 0 AND B.Addr_Type = 'P' 
 LEFT JOIN CapsPay.Cl_Client_Coi D WITH (NOLOCK) ON D.Client_Id = C.Client_Id and D.Is_Deleted = 0
-INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2023
+INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
 INNER JOIN CapsPay.Aa_Tca_Hierarchy T WITH (NOLOCK) ON T.cc_prodco = C.cc_prodco and T.Is_Deleted = 0
 INNER JOIN CapsPay.Ax_Product_Line P WITH (NOLOCK) ON P.Product_Line_Id = C.Product_Line_Id AND P.Is_Deleted = 0
+LEFT JOIN Capspay.Cl_Client C1 WITH (NOLOCK) ON C1.Client_ID = C.Client_Parent_ID  -- child clients
 WHERE 1=1
 AND C.Is_Deleted = 0
 AND C.Is_Active = 1
 AND P.Product_Line IN ('ff','tv','ott')	-- FTVS clients only
-AND C.Am_Customer_Num NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
-
+--Exclude these parent clients and their child clients 
+AND ISNULL(C1.Am_Customer_Num, C.Am_Customer_Num) NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
+--Not all child clients have the Client_Parent_ID populated so this will filter those out
+AND C.Am_Customer_Num NOT LIKE ('TEST%')
+AND C.Am_Customer_Num NOT LIKE ('ANON%')
+AND C.Am_Customer_Num NOT LIKE ('CMSP%')
+AND C.Am_Customer_Num NOT LIKE ('HUNG%')
+AND C.Am_Customer_Num NOT LIKE ('PULC%')
+AND C.Am_Customer_Num NOT LIKE ('RSAU%')
+AND C.Am_Customer_Num NOT LIKE ('RADM%')
+AND C.Am_Customer_Num NOT LIKE ('LERY%')
 
 GO
 

@@ -2365,6 +2365,42 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0),
 							Money.zero());
 				}
+				if (stateGrossDto.getStateCode().equals("50")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("50-000-0000-CCC-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+					//To calculate Fort Wright OLF
+					ste.setJurisdictionData("50-000-0000-ER_CCC-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+				}
 
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
@@ -2847,6 +2883,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateParmsList.add(stateW4Dto);
 
 		}
+		if(stateCode !=null && stateCode.equals("50")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("EMPLOYEE_PERCENT");
+			stateW4Dto.setuTaxId("50-000-0000-CCC-000");
+			stateW4Dto.setParmValue("0.11");
+			stateParmsList.add(stateW4Dto);
+
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -3097,7 +3141,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				break;
 			case "40":
 				if(localTaxCode.equals("-000-0000-ER_SUTA_SC-057")) {
-					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.OKLAHOMA_TECHNOLOGY_FUND, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.OKLAHOMA_TECHNOLOGY_FUND, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode).multiply(new BigDecimal("0.05"))), false);
 				}
 				break;
 			case "44":

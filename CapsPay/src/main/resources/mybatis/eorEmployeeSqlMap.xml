@@ -66,10 +66,10 @@
                   ORDER BY  addr.effective_date DESC
                             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
                 ) AS fullAddress
-        FROM    capspay.eo_eor_employee_master emp
-                INNER JOIN capspay.eo_eor_employee t1 ON t1.eor_employee_master_id = emp.eor_employee_master_id
-                LEFT JOIN capspay.aa_employee_type t2 ON t2.employee_type_id = t1.employee_type_id
-                LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+        FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+                INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+                LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+                LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
                 LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id
                                                  AND t4.is_deleted = 0
                 LEFT JOIN capspay.eo_eor_loan_out_corp t5 ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
@@ -133,13 +133,13 @@
                   ORDER BY  addr.effective_date DESC
                             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
                 ) AS fullAddress
-        FROM    capspay.eo_eor_employee_master emp
-                INNER JOIN capspay.eo_eor_employee t1 ON t1.eor_employee_master_id = emp.eor_employee_master_id
-                LEFT JOIN capspay.aa_employee_type t2 ON t2.employee_type_id = t1.employee_type_id
-                LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+        FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+                INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+                LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+                LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
                 LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id
                                                  AND t4.is_deleted = 0
-                LEFT JOIN capspay.eo_eor_loan_out_corp t5 ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+                LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
                                                              AND t5.is_deleted = 0
                                                              AND t5.eor_id = #{eorId}
         WHERE   t1.is_deleted = 0
@@ -166,11 +166,11 @@
 		          t3.client_term_date_1 AS clientTermDate1,
 		          t3.client_term_date_2 AS clientTermDate2,
 		          t4.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
-		FROM      capspay.Cl_Client t2
-		LEFT JOIN capspay.Eo_Eor_Employee_Client_Rehire t3 ON t2.client_id = t3.client_id
+		FROM      capspay.Cl_Client t2 WITH (NOLOCK)
+		LEFT JOIN capspay.Eo_Eor_Employee_Client_Rehire t3 WITH (NOLOCK) ON t2.client_id = t3.client_id
 		                                                      AND t3.eor_employee_id = #{eorEmployeeId}
 		                                                      AND t3.is_deleted = 0
-		LEFT JOIN CapsPay.Eo_Eor_Employee_Client t4 ON t2.Client_Id = t4.Client_Id
+		LEFT JOIN CapsPay.Eo_Eor_Employee_Client t4  WITH (NOLOCK) ON t2.Client_Id = t4.Client_Id
 														AND t4.eor_employee_id = #{eorEmployeeId}
 		                                                AND t4.is_deleted = 0
 		WHERE     t2.is_deleted = 0
@@ -183,10 +183,10 @@
     
     <select id="selectCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT     COUNT(eor_employee_id) AS total
-		FROM       capspay.eo_eor_employee emp
-		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       capspay.eo_eor_employee emp WITH (NOLOCK)
+		JOIN       capspay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
-		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = Emp_type.employee_type_id
+		INNER JOIN capspay.aa_employee_type emp_type WITH (NOLOCK) ON emp.employee_type_id = Emp_type.employee_type_id
 		                                                AND emp_type.employee_type_id = 2
 		                                                AND emp_type.is_deleted = 0
 		WHERE      emp_m.ssn = #{ssn}
@@ -200,10 +200,10 @@
     
     <select id="selectNonCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT     COUNT(eor_employee_id) AS total
-		FROM       capspay.eo_eor_employee emp
-		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       capspay.eo_eor_employee emp WITH (NOLOCK)
+		JOIN       capspay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
-		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+		INNER JOIN capspay.aa_employee_type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
 		                                                AND emp_type.employee_type_id != 2
 		                                                AND emp_type.is_deleted = 0
 		WHERE      emp_m.ssn = #{ssn}
@@ -217,10 +217,10 @@
     
     <select id="selectAlternateIDExists" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT     COUNT(eor_employee_id) AS total
-		FROM       capspay.eo_eor_employee emp
-		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       capspay.eo_eor_employee emp WITH (NOLOCK)
+		JOIN       capspay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
-		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = Emp_type.employee_type_id
+		INNER JOIN capspay.aa_employee_type emp_type WITH (NOLOCK) ON emp.employee_type_id = Emp_type.employee_type_id
 		                                                AND emp_type.is_deleted = 0
 		WHERE      emp_m.Alternate_Employee_ID = #{alternateEmployeeID}
 		           AND emp.eor_id = #{eorId}
@@ -241,7 +241,7 @@
 		       t1.is_deleted AS deleted,
 		       t1.updated_by AS updateUser,
 		       t1.updated_on AS updateDatetime
-		FROM   capspay.eo_eor_employee_client_rehire t1
+		FROM   capspay.eo_eor_employee_client_rehire t1 WITH (NOLOCK)
 		WHERE  t1.is_deleted = 0
 		       AND t1.eor_employee_id = #{eorEmployeeId}
 		       AND t1.client_id = #{clientId}
@@ -263,13 +263,13 @@
 	                  ELSE
 	                    concat(LEFT(Emp_m.ssn, 3), '-', SUBSTRING(Emp_m.ssn, 4, 2), '-', SUBSTRING(Emp_m.ssn, 6, 9))
 	                END AS ssn
-		FROM    	Capspay.Eo_Eor_Employee eo
-		JOIN    	Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Eo.eor_employee_master_id
+		FROM    	Capspay.Eo_Eor_Employee eo WITH (NOLOCK)
+		JOIN    	Capspay.Eo_Eor_Employee_Master emp_m WITH (NOLOCK) ON Emp_m.eor_employee_master_id = Eo.eor_employee_master_id
 		                                                        AND Emp_m.is_deleted = 0
-		INNER JOIN  Capspay.Eo_Eor_Employee_Address eam ON Eam.eor_employee_id = Eo.eor_employee_id
+		INNER JOIN  Capspay.Eo_Eor_Employee_Address eam WITH (NOLOCK) ON Eam.eor_employee_id = Eo.eor_employee_id
 		                                                       AND Eam.addr_type = 'P'
 		                                                       AND Eam.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address ea ON Ea.eor_employee_id = Eo.eor_employee_id
+		LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address ea WITH (NOLOCK) ON Ea.eor_employee_id = Eo.eor_employee_id
 		                                                      AND Ea.addr_type = 'P'
 		                                                      AND Ea.is_deleted = 0
 		                                                      AND Ea.addr_line_1 = #{pAddressLine1}
@@ -309,12 +309,6 @@
     <select id="getEorEmployeeClientByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeClientDto">
     	SELECT     t1.eor_employee_id AS eorEmployeeId,
 		           t1.employee_id AS employeeId,
-		           <!-- CASE
-		             WHEN t1.ssn = Emp_m.ssn THEN
-		               t1.am_employee_num
-		             ELSE
-		               t1.ssn
-		           END AS ssn, -->
 		           t1.client_id AS clientId,
 		           t2.client_name AS clientName
 		FROM       Capspay.Em_Employee t1
@@ -391,13 +385,13 @@
 		          t5.contract_id AS contractId,
 		          t1.Is_Restrict_To_Client_Parent isRestrictToClientParent,
 				  t1.Invoice_Group_Id AS invoiceGroupId
-		FROM      Capspay.Eo_Eor_Employee_Deduction t1
-		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
-		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
-		LEFT JOIN Capspay.Pr_Deduction_Type t4 ON t4.deduction_type_id = t1.deduction_type_id
-		LEFT JOIN Capspay.Hg_Union_Contract t5 ON t5.union_contract_id = t1.union_contract_id
-		LEFT JOIN Capspay.Cl_Client cl ON cl.client_id = t1.client_id
-		LEFT JOIN CapsPay.Ax_Union_Local ul ON ul.union_local_id = t1.union_local_id
+		FROM      Capspay.Eo_Eor_Employee_Deduction t1 WITH (NOLOCK)
+		LEFT JOIN Capspay.Pr_Vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN Capspay.Sys_Security_User t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
+		LEFT JOIN Capspay.Pr_Deduction_Type t4 WITH (NOLOCK) ON t4.deduction_type_id = t1.deduction_type_id
+		LEFT JOIN Capspay.Hg_Union_Contract t5 WITH (NOLOCK) ON t5.union_contract_id = t1.union_contract_id
+		LEFT JOIN Capspay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = t1.client_id
+		LEFT JOIN CapsPay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_local_id = t1.union_local_id
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}
 		ORDER     BY
@@ -425,9 +419,9 @@
 		        ePay.is_paperless_check_stub AS isPaperlessCheckStub,
 		        eo.Is_Direct_Deposit AS isDirectDeposit,
 		        ePay.split_by AS splitBy
-		FROM    CapsPay.eo_eor_employee_payment ePay
-				INNER JOIN CapsPay.eo_eor_employee eo ON eo.eor_employee_id = ePay.eor_employee_id AND eo.is_deleted = 0
-		        LEFT JOIN CapsPay.sys_security_user sysUser ON ePay.updated_by = sysUser.security_user_id
+		FROM    CapsPay.eo_eor_employee_payment ePay WITH (NOLOCK)
+				INNER JOIN CapsPay.eo_eor_employee eo WITH (NOLOCK) ON eo.eor_employee_id = ePay.eor_employee_id AND eo.is_deleted = 0
+		        LEFT JOIN CapsPay.sys_security_user sysUser WITH (NOLOCK) ON ePay.updated_by = sysUser.security_user_id
 		WHERE   ePay.is_deleted = 0
 		        AND ePay.eor_employee_id = #{eorEmployeeId}
     </select>
@@ -443,7 +437,7 @@
     <select id="getGarnishmentTypeCombo" resultType="com.capspay.dto.eor.GarnishmentTypeDto">
     	SELECT garnishment_type_id AS garnishmentTypeId,
 		       garnishment_type AS garnishmentType
-		FROM   Capspay.Pr_Garnishment_Type
+		FROM   Capspay.Pr_Garnishment_Type WITH (NOLOCK)
 		WHERE is_deleted=0;
     </select>
     
@@ -513,17 +507,17 @@
 		          t3.user_id AS userId,
 		          t1.employee_ganishment_description AS employeeGanishmentDescription,
 		          COALESCE((SELECT     SUM(eegc.amount)
-		                    FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit eegc
-		                    INNER JOIN Capspay.Pr_Invoice_Group igp ON eegc.invoice_group_id = igp.invoice_group_id
+		                    FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit eegc WITH (NOLOCK)
+		                    INNER JOIN Capspay.Pr_Invoice_Group igp WITH (NOLOCK) ON eegc.invoice_group_id = igp.invoice_group_id
 		                                                               AND igp.is_finalized = 1
 		                                                               AND igp.is_deleted = 0
 		                    WHERE      eegc.eor_employee_garnishment_id = t1.eor_employee_garnishment_id
 		                               AND eegc.is_deleted = 0), 0) AS outstandingCredit,
 		          t1.fips_code AS fipsCode
-		FROM      Capspay.Eo_Eor_Employee_Garnishment t1
-		LEFT JOIN Capspay.Pr_Garnishment_Type gt ON gt.garnishment_type_id = t1.garnishment_type_id and gt.is_deleted=0
-		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
-		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
+		FROM      Capspay.Eo_Eor_Employee_Garnishment t1 WITH (NOLOCK)
+		LEFT JOIN Capspay.Pr_Garnishment_Type gt WITH (NOLOCK) ON gt.garnishment_type_id = t1.garnishment_type_id and gt.is_deleted=0
+		LEFT JOIN Capspay.Pr_Vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN Capspay.Sys_Security_User t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}
 		ORDER     BY
@@ -536,8 +530,8 @@
 		       t1.state AS abbreviation,
 		       st.state_name AS state,
 		       t1.effective_date AS effectiveDate
-		FROM   CapsPay.eo_eor_employee_w4_state t1
-		INNER JOIN capspay.pr_tax_states st ON t1.state = st.state_code
+		FROM   CapsPay.eo_eor_employee_w4_state t1 WITH (NOLOCK)
+		INNER JOIN capspay.pr_tax_states st WITH (NOLOCK) ON t1.state = st.state_code
 		WHERE  t1.is_deleted = 0
 		       AND t1.eor_employee_id = #{eorEmployeeId}
 		ORDER  BY
@@ -550,8 +544,8 @@
                 t1.stateabbrev AS abbreviation,
                 st.State_Name AS state,
                 '' AS effectiveDate
-        FROM    capspay.symmetry_taxes_state_parms t1
-                INNER JOIN capspay.pr_tax_states st ON t1.stateno = st.State_Num
+        FROM    capspay.symmetry_taxes_state_parms t1 WITH (NOLOCK)
+                INNER JOIN capspay.pr_tax_states st WITH (NOLOCK) ON t1.stateno = st.State_Num
 		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
 		       AND t1.taxterminationdate >= GETDATE()]]>
 		       AND t1.stateabbrev NOT IN(${value}, 'FED')
@@ -600,16 +594,16 @@
 				  t1.zip AS zip,
 				  t1.preferred_payment_method AS preferredPaymentMethod,
 		          COALESCE((SELECT     SUM(eemtfc.amount)
-		                    FROM       CapsPay.eo_eor_employee_minor_trust_fund_credit eemtfc
-		                    INNER JOIN CapsPay.pr_invoice_group igp ON eemtfc.invoice_group_id = igp.invoice_group_id
+		                    FROM       CapsPay.eo_eor_employee_minor_trust_fund_credit eemtfc WITH (NOLOCK)
+		                    INNER JOIN CapsPay.pr_invoice_group igp  WITH (NOLOCK) ON eemtfc.invoice_group_id = igp.invoice_group_id
 		                                                               AND igp.is_finalized = 1
 		                                                               AND igp.is_deleted = 0
 		                    WHERE      eemtfc.eor_employee_minor_trust_fund_id = t1.eor_employee_minor_trust_fund_id
 		                               AND eemtfc.is_deleted = 0), 0) AS outStandingCredit
-		FROM      CapsPay.eo_eor_employee_minor_trust_fund t1
-		LEFT JOIN CapsPay.pr_vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
-		LEFT JOIN CapsPay.pr_vendor pv2 ON pv2.pr_vendor_id = t1.pr_vendor2_id
-		LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		FROM      CapsPay.eo_eor_employee_minor_trust_fund t1 WITH (NOLOCK)
+		LEFT JOIN CapsPay.pr_vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN CapsPay.pr_vendor pv2 WITH (NOLOCK) ON pv2.pr_vendor_id = t1.pr_vendor2_id
+		LEFT JOIN CapsPay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}
     </select>
@@ -620,7 +614,7 @@
 		       t1.percentage AS percentage,
 		       t1.minimum_contract_amount AS minimumContractAmount,
 		       t1.cutoff_age AS cutOffAge
-		FROM   capspay.su_minor_trust t1
+		FROM   capspay.su_minor_trust t1 WITH (NOLOCK)
 		ORDER  BY
 		  state;
     </select>
@@ -644,8 +638,8 @@
 		          usr.user_id AS userId,
 		          ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
 		          ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
-		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp
-		LEFT JOIN capspay.sys_security_user usr ON usr.security_user_id = eor_ln_corp.updated_by
+		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp WITH (NOLOCK)
+		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp.updated_by
 		WHERE     eor_ln_corp.is_deleted = 0
 		          AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
     </select>
@@ -661,16 +655,16 @@
 		          eor_ln_corp_state.updated_on AS updateDatetime,
 		          eor_ln_corp_state.updated_by AS updateUser,
 		          usr.user_id AS userId
-		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state
-		LEFT JOIN capspay.sys_security_user usr ON usr.security_user_id = eor_ln_corp_state.updated_by
+		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state WITH (NOLOCK)
+		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp_state.updated_by
 		WHERE     eor_ln_corp_state.is_deleted = 0
 		          AND eor_ln_corp_state.eor_loan_out_corp_id = #{eorEmployeeCorporationId};
   	</select>
   	
   	<select id="selectCorporationFed" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT     COUNT(t1.eor_loan_out_corp_id) AS fedId
-		FROM       Capspay.Eo_Eor_Loan_Out_Corp t1
-		INNER JOIN Capspay.Eo_Eor_Employee t2 ON t1.eor_loan_out_corp_id = t2.eor_loan_out_corp_id
+		FROM       Capspay.Eo_Eor_Loan_Out_Corp t1 WITH (NOLOCK)
+		INNER JOIN Capspay.Eo_Eor_Employee t2 WITH (NOLOCK) ON t1.eor_loan_out_corp_id = t2.eor_loan_out_corp_id
 		WHERE      t1.fed_id = #{fedId}
 				   AND (#{eorEmployeeId} IS NULL OR t1.corp_name ! = #{corpName})
 		           AND (#{eorEmployeeId} IS NULL OR #{eorEmployeeId} = t2.eor_employee_id) 
@@ -699,8 +693,8 @@
 		          t3.user_id AS userId,
 		          ISNULL(t1.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
 		          ISNULL(t1.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
-		FROM      capspay.eo_eor_loan_out_corp t1
-		LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		FROM      capspay.eo_eor_loan_out_corp t1 WITH (NOLOCK)
+		LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
 		          AND t1.fed_id = #{fedId};
   	</select>
@@ -733,14 +727,14 @@
 		          COALESCE(t1.update_count, '') AS updateCount,
 		          t1.updated_on AS updateDatetime,
 		          COALESCE(t3.[user_id], '') AS userId
-		FROM      capspay.symmetry_taxes_state_parms AS t0
-		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
+		FROM      capspay.symmetry_taxes_state_parms AS t0 WITH (NOLOCK)
+		LEFT JOIN capspay.eo_eor_employee_w4_state t1 WITH (NOLOCK) ON t0.stateabbrev = t1.[State]
 		                                         AND t0.internalparmname = t1.Internal_Param_Name
 		                                         AND t0.is_current_state_w4 = t1.is_current_state_w4
 		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
 		                                         AND t1.Is_Deleted = 0
 		                                         AND t1.Effective_Date = #{effectiveDate}
-		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
+		LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.Security_User_Id = t1.Updated_By
 		WHERE     t0.taxactivationdate <= GETDATE()
 		          AND t0.taxterminationdate >= GETDATE()
 		          AND t0.stateabbrev = #{state}
@@ -752,18 +746,18 @@
   	<select id="hasTimeCardForEorEmployeeId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
   		SELECT          isnull(COUNT(DISTINCT tch.timecard_header_id), 0)
 		                + isnull(COUNT(DISTINCT pstch.timecard_header_id), 0)
-		FROM            Capspay.Eo_Eor_Employee emp
-		LEFT OUTER JOIN Capspay.Em_Employee cl_emp ON cl_emp.eor_employee_id = emp.eor_employee_id
+		FROM            Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
+		LEFT OUTER JOIN Capspay.Em_Employee cl_emp WITH (NOLOCK) ON cl_emp.eor_employee_id = emp.eor_employee_id
 		                                              AND cl_emp.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.employee_id = cl_emp.employee_id
+		LEFT OUTER JOIN Capspay.Em_Project_Employee proj_emp WITH (NOLOCK)  ON proj_emp.employee_id = cl_emp.employee_id
 		                                                        AND proj_emp.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch ON tch.project_employee_id = proj_emp.project_employee_id
+		LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.project_employee_id = proj_emp.project_employee_id
 		                                                  AND tch.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
+		LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.eor_employee_id = emp.eor_employee_id
 		                                           AND ps.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+		LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
 		                                               AND ig.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Tc_Timecard_Header pstch ON pstch.pay_sheet_id = ps.pay_sheet_id
+		LEFT OUTER JOIN Capspay.Tc_Timecard_Header pstch WITH (NOLOCK) ON pstch.pay_sheet_id = ps.pay_sheet_id
 		                                                    AND pstch.is_deleted = 0
 		WHERE           emp.eor_employee_id = #{eorEmployeeId}
 		                AND (tch.timecard_header_id IS NOT NULL
@@ -775,8 +769,8 @@
 		FROM CapsPay.Eo_Eor_Employee emp
 		WHERE Eor_Employee_Master_Id IN (
 		SELECT DISTINCT emp_m.Eor_Employee_Master_Id
-		FROM   Capspay.Eo_Eor_Employee emp
-		JOIN   Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM   Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
+		JOIN   Capspay.Eo_Eor_Employee_Master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                               AND emp_m.is_deleted = 0
 		WHERE  emp.eor_employee_id = #{eorEmployeeId})
 		AND emp.Is_Deleted=0
@@ -786,7 +780,7 @@
 		SELECT document_id AS documentId,
 		       document_description AS documentDescription,
 		       is_mandatory AS isExpiryDateRequired
-		FROM   Capspay.Eo_Eor_Employee_I9_Document_Check_List
+		FROM   Capspay.Eo_Eor_Employee_I9_Document_Check_List WITH (NOLOCK)
 		WHERE  list_type = #{listType}
   	</select>
   	
@@ -811,8 +805,8 @@
                       eI9.created_on AS updateDatetime,
                       eI9.updated_on AS createDatetime,
                       sys.User_Id AS userId
-              FROM    Capspay.Eo_Eor_Employee_I9 eI9
-              INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = eI9.Updated_By 
+              FROM    Capspay.Eo_Eor_Employee_I9 eI9 WITH (NOLOCK)
+              INNER JOIN CapsPay.Sys_Security_User sys WITH (NOLOCK) ON sys.Security_User_Id = eI9.Updated_By
               WHERE  
               eI9.eor_employee_id = #{eorEmployeeId} 
                            AND 
@@ -841,8 +835,8 @@
                       cont.Updated_On AS updateDatetime,
                       cont.Updated_By AS updateUser,
                       sys.User_Id AS userId
-		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont
-		            INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = cont.Updated_By 
+		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont WITH (NOLOCK)
+		            INNER JOIN CapsPay.Sys_Security_User sys WITH (NOLOCK) ON sys.Security_User_Id = cont.Updated_By
 		            WHERE  
 		            cont.eor_employee_id = #{eorEmployeeId} 
 		                         AND cont.is_deleted = 0
@@ -877,11 +871,11 @@
 		                                           AND emp.is_deleted = 0
 		WHERE  emp.eor_employee_id = #{eorEmployeeId}
 		       AND 0 = (SELECT COUNT(*)
-		                FROM   Capspay.Eo_Eor_Employee emp
+		                FROM   Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
 		                WHERE  eor_employee_master_id IN (SELECT DISTINCT
 		                                                         emp_m.eor_employee_master_id
-		                                                  FROM   Capspay.Eo_Eor_Employee emp
-		                                                  JOIN   Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                  FROM   Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
+		                                                  JOIN   Capspay.Eo_Eor_Employee_Master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                                                                 AND emp_m.is_deleted = 0
 		                                                  WHERE  emp.eor_employee_id = #{eorEmployeeId})
 		                       AND emp.is_deleted = 0)
@@ -899,26 +893,12 @@
 		     
   	</update>
   	
-  	 <update id="updateClientEmployee" parameterType="java.util.Map">
-		UPDATE Capspay.Em_Employee
-		SET    ssn = #{ssn},
-		       last_name = #{lastName},
-		       first_name = #{firstName},
-		       am_employee_num = #{ssn},
-		       update_count = Update_Count + 1,
-		       updated_by = #{updateUser},
-		       updated_on = GETDATE(),
-		       source = 'EOR_EMP'
-		WHERE  eor_employee_id = #{eorEmployeeId} 
-			   AND is_deleted = 0 
-  	</update>
-  	
   	<select id="checkBankAccountExistOrNot" parameterType="java.util.Map" resultType="java.lang.String">
   		SELECT     MAX(emp_mastr.ssn)
-		FROM       Capspay.Eo_Eor_Employee emp
-		INNER JOIN Capspay.Eo_Eor_Employee_Master emp_mastr ON emp_mastr.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
+		INNER JOIN Capspay.Eo_Eor_Employee_Master emp_mastr WITH (NOLOCK) ON emp_mastr.eor_employee_master_id = emp.eor_employee_master_id
 		                                                       AND emp_mastr.is_deleted = 0
-		LEFT JOIN  Capspay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.eor_employee_id = emp.eor_employee_id
+		LEFT JOIN  Capspay.Eo_Eor_Employee_Payment emp_pay WITH (NOLOCK) ON emp_pay.eor_employee_id = emp.eor_employee_id
 		                                                      AND emp_pay.is_deleted = 0
 		WHERE      emp_pay.bank_acct = #{bankAccount}
 		           AND emp_pay.eor_employee_payment_id != #{eorEmployeePaymentId}
@@ -939,12 +919,12 @@
 		        empht.updated_on AS updateDatetime,
 		        empht.updated_by AS updateUser,
 		        sys.user_id AS userId
-		FROM    CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out empht
-		        INNER JOIN CapsPay.Pr_Tax_Non_Symmetry nst ON nst.tax_non_symmetry_id = empht.tax_non_symmetry_id
+		FROM    CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out empht WITH (NOLOCK)
+		        INNER JOIN CapsPay.Pr_Tax_Non_Symmetry nst WITH (NOLOCK) ON nst.tax_non_symmetry_id = empht.tax_non_symmetry_id
 		                                                      AND nst.is_deleted = 0
-		        INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
+		        INNER JOIN CapsPay.Pr_Tax_Type prtt WITH (NOLOCK) ON prtt.tax_type_id = nst.tax_type_id
 		                                               AND prtt.is_deleted = 0
-		        INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = empht.updated_by
+		        INNER JOIN CapsPay.Sys_Security_User sys WITH (NOLOCK) ON sys.security_user_id = empht.updated_by
 		                                                    AND sys.is_deleted = 0
 		WHERE   empht.is_deleted = 0
 		        AND empht.eor_employee_id = #{eorEmployeeId}
@@ -962,16 +942,16 @@
 		          t1.is_deleted AS deleted,
 		          t1.update_count AS updateCount,
 		          t1.updated_on AS updateDatetime
-		FROM      capspay.eo_eor_employee_w4_state t1 
+		FROM      capspay.eo_eor_employee_w4_state t1 WITH (NOLOCK)
 		WHERE t1.State = 'OR' AND t1.Eor_Employee_Id=#{eorEmployeeId} and t1.is_deleted=0 
   	</select>
   	
   	<select id="checkSSNExists" parameterType="java.util.Map" resultType="java.lang.String">
     	SELECT     TOP 1 eor_employee_id AS eorEmployeeId
-		FROM       capspay.eo_eor_employee emp
-		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       capspay.eo_eor_employee emp WITH (NOLOCK)
+		JOIN       capspay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
-		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+		INNER JOIN capspay.aa_employee_type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
 		                                                AND emp_type.employee_type_id != 2
 		                                                AND emp_type.is_deleted = 0
 		WHERE      emp_m.ssn = #{ssn}
@@ -989,10 +969,10 @@
     
     <select id="checkAlternateIDExists" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT     COUNT(eor_employee_id) AS total
-		FROM       capspay.eo_eor_employee emp
-		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       capspay.eo_eor_employee emp WITH (NOLOCK)
+		JOIN       capspay.eo_eor_employee_master emp_m WITH (NOLOCK)  ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
-		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = Emp_type.employee_type_id
+		INNER JOIN capspay.aa_employee_type emp_type WITH (NOLOCK) ON emp.employee_type_id = Emp_type.employee_type_id
 		                                                AND emp_type.employee_type_id != 2
 		                                                AND emp_type.is_deleted = 0
 		WHERE      emp_m.Alternate_Employee_ID = #{alternateEmployeeID}
@@ -1026,10 +1006,10 @@
     <select id="getEorEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
     	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
 		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
-		FROM   CapsPay.Eo_Eor_Employee_Master empm
-		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		FROM   CapsPay.Eo_Eor_Employee_Master empm WITH ( NOLOCK )
+		       JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
 		                                           AND emp.Is_Deleted = 0
-		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay WITH (NOLOCK) ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
 		       AND emp.Status IN ('A','D','P')
@@ -1043,10 +1023,10 @@
 		       Update_Count = pay.Update_Count + 1,
 		       Updated_On = GETDATE(),
 		       Updated_By = #{updateUser}
-		FROM   Capspay.Eo_Eor_Employee_Master emp_m
-		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+		FROM   Capspay.Eo_Eor_Employee_Master emp_m WITH ( NOLOCK )
+		       JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
 		                                           AND emp.Is_Deleted = 0
-		       JOIN CapsPay.Eo_Eor_Employee_Payment pay ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		       JOIN CapsPay.Eo_Eor_Employee_Payment pay WITH (NOLOCK) ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		WHERE  pay.Is_Deleted = 0
 		       AND emp_m.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
@@ -1095,10 +1075,10 @@
     
     <select id="checkMinorTrustFundBankAccountExistOrNot" parameterType="java.util.Map" resultType="java.lang.String">
   		SELECT     MAX(emp_mastr.ssn)
-		FROM       Capspay.Eo_Eor_Employee emp
-		INNER JOIN Capspay.Eo_Eor_Employee_Master emp_mastr ON emp_mastr.eor_employee_master_id = emp.eor_employee_master_id
+		FROM       Capspay.Eo_Eor_Employee emp WITH (NOLOCK)
+		INNER JOIN Capspay.Eo_Eor_Employee_Master emp_mastr WITH (NOLOCK) ON emp_mastr.eor_employee_master_id = emp.eor_employee_master_id
 		                                                       AND emp_mastr.is_deleted = 0
-		LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf ON emp_mtf.eor_employee_id = emp.eor_employee_id
+		LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf WITH (NOLOCK) ON emp_mtf.eor_employee_id = emp.eor_employee_id
 		                                                      AND emp_mtf.is_deleted = 0
 		WHERE      emp_mtf.bank_account = #{bankAccount}
 		           AND emp_mtf.Eor_Employee_Minor_Trust_Fund_Id != #{eorEmployeeMinorTrustFundId}
@@ -1109,10 +1089,10 @@
   	<select id="getAllEorEmployeeDDDetailsBySSN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
     	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
 		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
-		FROM   CapsPay.Eo_Eor_Employee_Master empm
-		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		FROM   CapsPay.Eo_Eor_Employee_Master empm WITH ( NOLOCK )
+		       JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
 		                                           AND emp.Is_Deleted = 0
-		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay WITH (NOLOCK) ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
 		       AND emp.Status IN ('A','D','P')
@@ -1151,14 +1131,14 @@
 		          #{eorEmployeeId} AS eorEmployeeId,
 		          COALESCE(t1.is_deleted, '') AS deleted,
 		          #{userId}                   As updateUser
-		FROM      capspay.symmetry_taxes_state_parms AS t0
-		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
+		FROM      capspay.symmetry_taxes_state_parms AS t0 WITH (NOLOCK)
+		LEFT JOIN capspay.eo_eor_employee_w4_state t1 WITH (NOLOCK) ON t0.stateabbrev = t1.[State]
 		                                         AND t0.internalparmname = t1.Internal_Param_Name
 		                                         AND t0.is_current_state_w4 = t1.is_current_state_w4
 		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
 		                                         AND t1.Is_Deleted = 0
 		                                         AND t1.Effective_Date = #{effectiveDate}
-		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
+		LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.Security_User_Id = t1.Updated_By
 		WHERE     t0.taxactivationdate <= GETDATE()
 		          AND t0.taxterminationdate >= GETDATE()
 		          AND t0.stateabbrev = #{state}
@@ -1286,14 +1266,14 @@
     
     <select id="getCitizenStatusByMasterId" parameterType="java.lang.Integer" resultType="java.lang.String" >
 	    SELECT Citizen_Status AS citizenStatus 
-		FROM CapsPay.Eo_Eor_Employee_Master 
+		FROM CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK)
 		WHERE Eor_Employee_Master_Id = #{eorEmployeeMasterId} 
 		AND Is_Deleted=0
     </select>
     
     <select id="getIsoByCountry" parameterType="java.lang.String" resultType="java.lang.String" >
 	    SELECT DISTINCT Iso
-		FROM CapsPay.Sys_Iso_Country
+		FROM CapsPay.Sys_Iso_Country WITH (NOLOCK)
 		WHERE Iso = #{country} OR Country = #{country} OR Country_Code = #{country}
     </select>
     
@@ -1349,11 +1329,11 @@
     	WHEN Filing_Status=7 THEN 'Head of Household' 
     	END AS currentW4FederalFilingStatus 
     	FROM 
-    	CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	CapsPay.Eo_Eor_Employee_W4_Fed WITH (NOLOCK) WHERE Eor_Employee_Id = #{eorEmployeeId}
     	AND Is_Latest = 1 
     	AND Is_Deleted = 0 
     	AND Is_Current_W4_Federal=0 
-    	AND NOT EXISTS(SELECT 1 FROM CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	AND NOT EXISTS(SELECT 1 FROM CapsPay.Eo_Eor_Employee_W4_Fed WITH (NOLOCK) WHERE Eor_Employee_Id = #{eorEmployeeId}
     	AND Is_Latest = 1 
     	AND Is_Deleted = 0 
     	AND Is_Current_W4_Federal=1)	
@@ -1386,7 +1366,7 @@
 
 		JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
 
-		LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc.Is_Deleted = 0
+		LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc WITH (NOLOCK) ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc.Is_Deleted = 0
 
 		WHERE empm.Is_Deleted=0
 
@@ -1408,22 +1388,21 @@
 	<select id="getOnboardingEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.OnboardingDirectDepositDetailsDto">
     	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
 		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
-		FROM   CapsPay.Eo_Eor_Employee_Master empm
-		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		FROM   CapsPay.Eo_Eor_Employee_Master empm WITH ( NOLOCK )
+		       JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
 		                                           AND emp.Is_Deleted = 0
-		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay WITH (NOLOCK) ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
 		       AND emp.Status IN ('A','D','P')
 		       AND empm.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
     </select>
-	<select id ="getIsTimeCardPresent" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-	SELECT 1 AS record WHERE EXISTS(
-		SELECT 1
-		FROM capspay.Tc_Timecard_Header tch with (NOLOCK)
-		WHERE tch.Is_Deleted=0
-		AND tch.Eor_Employee_Id=#{eorEmployeeId})
+	<select id ="getIsGarnishmentExist" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT 1 AS record WHERE EXISTS(
+        SELECT 1
+        FROM CapsPay.Ps_Deduction pd with (NOLOCK)
+        WHERE pd.Is_Deleted=0 AND pd.Eor_Employee_Garnishment_Id=#{eorEmployeeGarnishmentId})
 	</select>
 	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};

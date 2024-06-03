@@ -1,6 +1,6 @@
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [fmsplus].[fms_rp_payroll_tax_data_mart] (
  											       @P_Office_Id_From        INT = NULL,

@@ -2668,14 +2668,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
 						var checkIfBatchDefault = 0;
 						for (var i = 0; i < timecardListStore.data.items.length; i++) {
-							if (timecardListStore.data.items[i].data.isBatchDefault == 1) {
+							if (timecardListStore.data.items[i].data.isBatchDefault == 1 && timecardListStore.data.items[i].data.timecardType == 'HRC') {
 								checkIfBatchDefault = checkIfBatchDefault + 1;
 							}
 						}
 						if (checkIfBatchDefault > 0) {
 							me.lookupReference('paidGrossEditable').show();
+							//me.lookupReference('statusColumn').show();
 						} else {
 							me.lookupReference('paidGrossEditable').hide();
+							//me.lookupReference('statusColumn').show();
 						}
 					}
 					var dueDate = Ext.util.Format.date(new Date(timecardDetail.dueDate), 'm/d/Y');
@@ -4302,8 +4304,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			timecardHeader.updateCount = selectedRecord.updateCount;
 			timecardHeader.isPaidGrossFlow = true;
 			timecardHeader.eorId = Helper.getEorId();
-			if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
-				me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
+			timecardHeader.updateUser = Helper.getLoginUserId();
+			//if (timecardHeader.paidGross != null && timecardHeader.paidGross != '' && timecardHeader.paidGross > 0)
+            me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
 	},
 
 	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
@@ -4317,17 +4320,11 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			jsonData : timcardList,
 			success : function(response) {
 				try {
-//					var result = Ext.decode(response.responseText);
+
+					var result = Ext.decode(response.responseText);
 					me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
-					//Refreshing worklist data
-					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-					if (workListView != undefined) {
-						var workListController = workListView.getController();
-						if (workListController.getStore('workListDetails').getCount() > 0) {
-							workListController.onRefreshBtnClick();
-						}
-					}
+
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -4341,5 +4338,49 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 				}
 			}
 		});
+	},
+
+	populateDefaultValuesAfterViewRender : function() {
+		var me = this;
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			// me.checkTimecardsProcessed();
+		}
+	},
+
+	checkTimecardsProcessed : function() {
+		var timecardList = me.getStore('timecardList');
+		var timecardHeaderList = "";
+		if(timecardList) {
+			for (i = 0; i <= timecardList.getCount(); i++) {
+				var timecardStatus = timecardList.getAt(i).get('status');
+				if (timecardStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE') {
+					if(timecardHeaderList == "")
+						timecardHeaderList = timecardHeaderList + timecardList.getAt(i).get('timecardHeaderId');
+					else
+						timecardHeaderList = timecardHeaderList  + "," +  timecardList.getAt(i).get('timecardHeaderId');
+				}
+			}
+		}
+
+		if(timecardHeaderList && timecardHeaderList.length > 0) {
+			var data = Helper.getTimeCardHeaderStatus(timecardHeaderList);
+			for(var j=0; j < data.length; j++) {
+				var timecardStatus = data[j].status;
+				var paidgross = data[j].paidGross;
+				var totalGross = data[j].totalGross;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
+				if(index >= 0) {
+					store.getAt(index).set('status', timecardStatus);
+					store.getAt(index).set('paidGross', paidGross);
+					store.getAt(index).set('totalGross', totalGross);
+					store.getAt(index).commit();
+				}
+			}
+			me.checkTimecardsProcessed(timecardHeaderList);
+		}
+		setTimeout(function() {
+			me.checkInvoicesProcessed();
+		}, 10000);
 	}
+
 });

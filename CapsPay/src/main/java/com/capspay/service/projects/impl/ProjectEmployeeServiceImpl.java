@@ -603,10 +603,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setCreateDatetime(new Date());
 					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
 					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
-					if(batchGrossDefaultHeaderList.size() > 0 && timeCardType.getTimeCardType().equals("HRC"))
-						timecardHeader.setIsBatchDefault(1);
-					else
-						timecardHeader.setIsBatchDefault(0);
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 					HourTimecardDto hourTimecardDto = new HourTimecardDto();
 					BeanUtils.copyProperties(timecardHeader, hourTimecardDto);

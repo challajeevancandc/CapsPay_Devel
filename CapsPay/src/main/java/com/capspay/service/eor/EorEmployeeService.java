@@ -170,7 +170,7 @@ public interface EorEmployeeService {
 	
 	String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception;
 
-	Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception;
+	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception;
 
 	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception;
 }

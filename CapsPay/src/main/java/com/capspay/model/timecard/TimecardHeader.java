@@ -4,12 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
+
 
 @Entity
 @Table(name = "Tc_Timecard_Header")
@@ -220,8 +216,8 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Paid_Gross")
 	private BigDecimal paidGross;
 
-	@Column(name = "Is_Batch_Defaults")
-	private Integer isBatchDefault;
+	@Column(name = "Status")
+	private String status;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -759,11 +755,12 @@ public class TimecardHeader implements Serializable {
 		this.paidGross = paidGross;
 	}
 
-	public Integer getIsBatchDefault() {
-		return isBatchDefault;
+
+	public String getStatus() {
+		return status;
 	}
 
-	public void setIsBatchDefault(Integer isBatchDefault) {
-		this.isBatchDefault = isBatchDefault;
+	public void setStatus(String status) {
+		this.status = status;
 	}
 }

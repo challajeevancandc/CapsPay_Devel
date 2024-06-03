@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -155,7 +156,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-			input.put("action", isFirstCompute ? "Save" : "Update");
+			input.put("action", isFirstCompute ? "Add" : "Update");
 			CompletableFuture.runAsync(() -> {
 				try {
 					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
@@ -178,21 +179,21 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO, BigDecimal.ZERO);
 					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
-					// send total gross to fringe methods
+					// Total 401K deduction amount
 					BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-					if (crewTimecardHeaderDto.getEorEmployeeId() != null && crewTimecardHeaderDto.getEorEmployeeId() > 0){
-						BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardHeaderDto.getTimecardHeaderId());
-						BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getEorEmployeeId());
-						if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-							totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-						}
+					BigDecimal calcRate = BigDecimal.ZERO;
+					List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
+					total401KValues = crewTimecardService.getTotal401kDeductionAmount(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getEorEmployeeId());
+					if(total401KValues != null && total401KValues.size() == 2){
+						totalDeductionAmount = total401KValues.get(0);
+						calcRate = total401KValues.get(1);
 					}
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount, calcRate);
 					if (result < 0) {
 						isFringeError = true;
 					}
@@ -239,6 +240,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
+			//logHtgE.setLast4Ssn(ssnen);
 			logHtgE.setMessage("HTG ends");
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtgE.setStep(methodName+"-HTG-ends");
@@ -268,7 +270,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				logs.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 				logs.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 				logs.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-				logs.setMessage("HTG Ends With Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+				logs.setMessage("HTG Ends With Exception - "+ ExceptionUtils.getStackTrace(e));
 				logs.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 				logs.setStep(methodName+"HTG-ends");
 				logs.setCreatedOn(new Date());
@@ -328,16 +330,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
-				// send total gross to fringe methods
+				// Total 401K deduction amount
 				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-				if (eorEmployeeId != null && eorEmployeeId > 0){
-					BigDecimal totGross = crewTimecardDao.getTotalGross(Long.valueOf(timecardHeaderId));
-					BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
-					if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0) {
-						totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-					}
+				BigDecimal calcRate = BigDecimal.ZERO;
+				List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
+				total401KValues = crewTimecardService.getTotal401kDeductionAmount(Long.valueOf(timecardHeaderId), eorEmployeeId);
+				if(total401KValues != null && total401KValues.size() == 2){
+					totalDeductionAmount = total401KValues.get(0);
+					calcRate = total401KValues.get(1);
 				}
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog, totalDeductionAmount) >= 0 ? true : false);
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog, totalDeductionAmount, calcRate) >= 0 ? true : false);
 				
 				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				
@@ -354,7 +356,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logs.setHeaderId(Long.valueOf(timecardHeaderId));
 			logs.setLast4Ssn(null);
 			logs.setLastName(null);
-			logs.setMessage(methodName+"ends with Exception - "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logs.setMessage(methodName+"ends with Exception - "+ExceptionUtils.getStackTrace(e));
 			logs.setCreatedBy(Long.valueOf(userId));
 			logs.setStep(e.getStackTrace()[0].getMethodName());
 			logs.setCreatedOn(new Date());

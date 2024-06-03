@@ -34,6 +34,7 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.joda.time.DateTime;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -713,7 +714,7 @@ public class TimecardController extends ErrorHandlingController {
 							}
 						}
 					}
-					TcHtgLog logHtgEnd=new TcHtgLog();
+					TcHtgLog logHtgEnd= new TcHtgLog();
 					String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
 					if(!"".equals(ssnE)) {
 						logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
@@ -741,20 +742,21 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO, BigDecimal.ZERO);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-                                BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-                                if (crewTimecardDto.getEorEmployeeId() != null && crewTimecardDto.getEorEmployeeId() > 0){
-                                    BigDecimal totGross = crewTimecardDao.getTotalGross(crewTimecardDto.getTimecardHeaderId());
-                                    BigDecimal calcRate = crewTimecardDao.getCalcRate(crewTimecardDto.getEorEmployeeId());
-                                    if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-                                        totalDeductionAmount = totGross.multiply(calcRate.divide(new BigDecimal(100), 2));
-                                    }
-                                }
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount);
+								// Total 401K deduction amount
+								BigDecimal totalDeductionAmount = BigDecimal.ZERO;
+								BigDecimal calcRate = BigDecimal.ZERO;
+								List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
+								total401KValues = crewTimecardService.getTotal401kDeductionAmount(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getEorEmployeeId());
+								if(total401KValues != null && total401KValues.size() == 2){
+									totalDeductionAmount = total401KValues.get(0);
+									calcRate = total401KValues.get(1);
+								}
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog, totalDeductionAmount, calcRate);
 								if (result < 0) {
 									isErrored = true;
 								}
@@ -789,7 +791,7 @@ public class TimecardController extends ErrorHandlingController {
 			logHtgE.setHeaderId(null);
 			logHtgE.setLast4Ssn(null);
 			logHtgE.setLastName(lastName);
-			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+e.getMessage()+" in "+e.getStackTrace()[0].getMethodName());
+			logHtgE.setMessage("HTG-ComputeBatch Ends With EXception :"+ ExceptionUtils.getStackTrace(e));
 			logHtgE.setCreatedBy(Long.valueOf(userId+""));
 			logHtgE.setStep(methodName+"-ends");
 			logHtgE.setCreatedOn(new Date());

@@ -12,6 +12,6 @@ import org.springframework.stereotype.Component;
 @Component
 public abstract class CommonProducer {
 
-	public abstract boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId)throws Exception ;
+	public abstract boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId, String timecardHeaderId)throws Exception ;
 
 }

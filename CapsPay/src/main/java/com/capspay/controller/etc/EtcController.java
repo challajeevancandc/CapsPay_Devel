@@ -29,6 +29,7 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -597,12 +598,12 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 				Integer result = -1;
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog,BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog,BigDecimal.ZERO, BigDecimal.ZERO);
 					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, BigDecimal.ZERO, BigDecimal.ZERO);
 					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
@@ -662,7 +663,7 @@ public class EtcController extends ErrorHandlingController {
 			logHtgE.setFirstName(CommonUtil.nullCheck(crewTimecardHeaderDto.getFirstName()));
 			logHtgE.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 			logHtgE.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
-			logHtgE.setMessage("HTG-ETC Ends with Exception - "+e.getMessage()+" in "+e.getStackTrace()[1].getMethodName());
+			logHtgE.setMessage("HTG-ETC Ends with Exception - "+ ExceptionUtils.getStackTrace(e));
 			logHtgE.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			logHtg.setStep("ETC-"+methodName+"-End");
 			logHtgE.setCreatedOn(new Date());

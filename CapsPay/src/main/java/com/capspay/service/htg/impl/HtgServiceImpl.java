@@ -62,6 +62,7 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -128,7 +129,7 @@ public class HtgServiceImpl implements HtgService
 			});
 		logHtgD.setMessage("applyHtgRules starts");
 		logHtgD.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
-		logHtgD.setStep(methodName+"-starts");
+		logHtgD.setStep(methodName+"-"+logHtgD.getHeaderId()+"-starts");
 		logHtgD.setCreatedOn(new Date());
 		htgLog.put(logHtgD.getStep(),logHtgD);
 		
@@ -676,7 +677,7 @@ public class HtgServiceImpl implements HtgService
 		logHtgDE.setHeaderId(tch.getTimecardHeaderId());
 		logHtgDE.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
 		logHtgDE.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
-		logHtgDE.setMessage("applyHtgRules ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+		logHtgDE.setMessage("applyHtgRules ends with Exception "+ ExceptionUtils.getStackTrace(e));
 		logHtgDE.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 		logHtgDE.setStep(methodName+"-ends");
 		logHtgDE.setCreatedOn(new Date());
@@ -1521,7 +1522,7 @@ public class HtgServiceImpl implements HtgService
 		logHtgE.setHeaderId(tch.getTimecardHeaderId());
 		logHtgE.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
 		logHtgE.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
-		logHtgE.setMessage("applyCdRule ends with exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+		logHtgE.setMessage("applyCdRule ends with exception "+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 		logHtgE.setStep(methodName+"-ends");
 		logHtgE.setCreatedOn(new Date());
@@ -1752,7 +1753,7 @@ public class HtgServiceImpl implements HtgService
 		logHtgE.setHeaderId(tch.getTimecardHeaderId());
 		logHtgE.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
 		logHtgE.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
-		logHtgE.setMessage("calculatedCd ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+		logHtgE.setMessage("calculatedCd ends with Exception "+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 		logHtgE.setStep(methodName+"-ends");
 		logHtgE.setCreatedOn(new Date());
@@ -3801,7 +3802,7 @@ public class HtgServiceImpl implements HtgService
 		logHtgE.setHeaderId(htgLog.get(htgLog.keySet().toArray()[0]).getHeaderId());
 		logHtgE.setLast4Ssn(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLast4Ssn()));
 		logHtgE.setLastName(CommonUtil.nullCheck(htgLog.get(htgLog.keySet().toArray()[0]).getLastName()));
-		logHtgE.setMessage("applyOtRule ends with Exception "+e.getLocalizedMessage()+" in "+e.getStackTrace()[1].getMethodName());
+		logHtgE.setMessage("applyOtRule ends with Exception "+ExceptionUtils.getStackTrace(e));
 		logHtgE.setCreatedBy(Long.valueOf(htgLog.get(htgLog.keySet().toArray()[0]).getCreatedBy()));
 		logHtgE.setStep(methodName+"-ends");
 		logHtgE.setCreatedOn(new Date());
