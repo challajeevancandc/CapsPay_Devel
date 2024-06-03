@@ -21,6 +21,8 @@ import java.util.regex.Pattern;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.TimecardIoService;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
@@ -171,8 +173,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
 	@Autowired
 	FringeDao fringeDao;
+
+	@Autowired
+	FringeService fringeService;
+
+	@Autowired
+	TimecardIoService timecardIoService;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
