@@ -39,6 +39,9 @@ public class SystemStatus implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Excitement_Banner_Message")
+	private String excitementBannerMessage;
+
 	public Integer getSystemStatusId() {
 		return systemStatusId;
 	}
@@ -95,4 +98,11 @@ public class SystemStatus implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getExcitementBannerMessage() {
+		return excitementBannerMessage;
+	}
+
+	public void setExcitementBannerMessage(String excitementBannerMessage) {
+		this.excitementBannerMessage = excitementBannerMessage;
+	}
 }

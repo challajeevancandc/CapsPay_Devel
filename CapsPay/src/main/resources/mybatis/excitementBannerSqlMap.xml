@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="excitementBannerSqlMap">
+    <select id="getExcitementBanner" resultType="com.capspay.dto.eor.SystemStatusDto">
+        SELECT  t1.System_Status_Id AS systemStatusId ,
+                t1.Excitement_Banner_Message AS excitmentBannerMessage ,
+                t1.Update_Count AS updateCount ,
+                t2.User_Id AS userId ,
+                t1.Updated_On AS updateDatetime
+        FROM    CapsPay.Sys_System_Status t1
+        LEFT OUTER JOIN CapsPay.Sys_Security_User t2 ON t1.Updated_By = t2.Security_User_Id
+    </select>
+
+    <select id="getSubscribedClientList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">
+        SELECT Client_Id AS clientId,
+               CONCAT(COALESCE(Client_Name, ''), ' - ',
+                      COALESCE(Am_Customer_Num, '')) AS clientName
+        FROM   CapsPay.Cl_Client WITH(NOLOCK)
+        WHERE  Is_Deleted = 0
+          AND Eor_Id = #{eorId}
+          AND Is_Show_Excitement_Banner = 1
+        ORDER  BY clientname;
+    </select>
+
+    <select id="getUnSubscribedClientList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">
+        SELECT Client_Id AS clientId,
+               CONCAT(COALESCE(Client_Name, ''), ' - ',
+                      COALESCE(Am_Customer_Num, '')) AS clientName
+        FROM   CapsPay.Cl_Client WITH(NOLOCK)
+        WHERE  Is_Deleted = 0
+          AND Eor_Id = #{eorId}
+          AND (Is_Show_Excitement_Banner IS NULL OR Is_Show_Excitement_Banner = 0)
+        ORDER  BY clientname;
+    </select>
+</mapper>
