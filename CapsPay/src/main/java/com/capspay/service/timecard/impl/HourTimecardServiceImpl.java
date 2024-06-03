@@ -199,7 +199,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logs.setLast4Ssn(CommonUtil.nullCheck(hourTimecardDto.getSsn().substring(hourTimecardDto.getSsn().length()-4,hourTimecardDto.getSsn().length())));
 			logs.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 			logs.setMessage(methodName+" starts" );
-			logs.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
+			logs.setCreatedBy(hourTimecardDto.getUpdateUser()!=null?Long.valueOf(hourTimecardDto.getUpdateUser()):null);
 			logs.setStep(methodName);
 			logs.setCreatedOn(new Date());
 			htgLog.put(logs.getStep(),logs);
@@ -324,7 +324,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
 							projectEmployeeOccupation = getEntityById(ProjectEmployeeOccupation.class, projectEmployeeOccupationDto.getOccupationId());
 							if(projectEmployeeOccupation != null) {
-								projectEmployeeOccupation.setUpdateCount(projectEmployeeOccupation.getUpdateCount() + 1);
+								projectEmployeeOccupation.setUpdateCount(projectEmployeeOccupation.getUpdateCount()!=null?projectEmployeeOccupation.getUpdateCount() + 1:1);
 								projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 								projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
 								hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
@@ -513,7 +513,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (hourTimecardDto.getHourTimecardGrossList().get(i).getDeleted() != 1)
 						grossMultiplierScales = grossMultiplierScales.add(hourTimecardDto.getHourTimecardGrossList().get(i).getScale()).setScale(4, RoundingMode.HALF_UP);
 				}
-				if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+				if(hourTimecardDto.getIsPaidGrossFlow()!=null && hourTimecardDto.getIsPaidGrossFlow() == 1) {
 					if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 						BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
 						timecardHeader.setHourlyPayRate(calcRate);
@@ -920,7 +920,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
-							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+							if(hourTimecardDto.getIsPaidGrossFlow()!=null && hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1) {
 										BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
@@ -945,11 +945,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
-				timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 				if (timecardHeaderDto != null) {
+					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				}
-				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+				//BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 			}
 			
 			Map<String,String> result = new HashMap<String,String>();
@@ -1488,7 +1488,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	private void calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) {
 		BigDecimal totalHourlyPayRate = BigDecimal.ZERO;
 		for(HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
-			totalHourlyPayRate = totalHourlyPayRate.add(hourTimecardGrossDto.getHourlyPayRate());
+			totalHourlyPayRate = totalHourlyPayRate.add(hourTimecardGrossDto.getHourlyPayRate()==null?BigDecimal.ZERO:hourTimecardGrossDto.getHourlyPayRate());
 		}
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
