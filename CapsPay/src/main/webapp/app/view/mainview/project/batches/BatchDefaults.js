@@ -279,7 +279,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             name: 'workLocationCombo',
             reference: 'workLocation',
             renderer: function (value, metaData, record) {
-                return record.get('locationName');
+                return record.get('locationCode');
             },
             editor: {
                 emptyText: 'Select Location',
@@ -293,14 +293,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     minWidth: 300
                 },
                 valueField: 'projectLocationId',
-                displayField: 'locationName',
+                displayField: 'locationCode',
                 queryMode: 'local',
                 listeners: {
                     select: function (field, record) {
                         var grid = field.up('grid');
                         var selectedRecord = grid.getSelection()[0];
                         if (selectedRecord) {
-                            selectedRecord.set('locationName', record.data.locationName);
+                            selectedRecord.set('locationCode', record.data.locationCode);
                             selectedRecord.set('projectLocationId', record.data.projectLocationId);
                         }
                     },
@@ -374,7 +374,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     width : 100,
                     submitValue : false,
                     reference : 'payTypeDescription1',
-                    name : 'payTypeDescription'
+                    name : 'payTypeDescription',
+                    fieldStyle: {
+                        'font-size': '12px',
+                    }
                 },{
                     xtype : 'fieldcontainer',
                     layout : 'hbox',

@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
                         errorMessage = "Difference between start date and end date can not be more than 18 months";
                         break;
-                    }else if(modifiedRecords[i].data.projectLocationId == undefined || (modifiedRecords[i].data.projectLocationId == 0 && modifiedRecords[i].data.locationName == "")){
+                    }else if(modifiedRecords[i].data.projectLocationId == undefined || (modifiedRecords[i].data.projectLocationId == 0 && modifiedRecords[i].data.locationCode == "")){
                         errorMessage = "Please select a location";
                         break;
                     }else{
@@ -192,7 +192,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                     selectedData.isHomeState = 0;
                                     selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
                                 }
-                                selectedData.locationName = modifiedRecords[i].data.locationName;
+                                selectedData.locationCode = modifiedRecords[i].data.locationCode;
                                 selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1 : 0;
                                 selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1 : 0;
                                 selectedData.workStartDate = Ext.Date.format(new Date(modifiedRecords[i].data.workStartDate), 'Y-m-d');
@@ -688,7 +688,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 gridData.getAt(index).set('workStartDate', selectedRecord.get('workStartDate'));
                 gridData.getAt(index).set('workEndDate', selectedRecord.get('workEndDate'));
                 gridData.getAt(index).set('projectLocationId', selectedRecord.get('projectLocationId'));
-                gridData.getAt(index).set('locationName', selectedRecord.get('locationName'));
+                gridData.getAt(index).set('locationCode', selectedRecord.get('locationCode'));
                 for (var i = 1; i < 11; i++) {
                     if (me.lookupReference('payTypeDescription'.concat(i)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(i)).getValue() != '') {
                         gridData.getAt(index).set('payUnits'.concat(i), selectedRecord.get('payUnits'.concat(i)));
@@ -843,12 +843,12 @@ onBeforeClose : function () {
                     projectLocationStore = me.getStore('projectLocationList');
                     var homeState = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
                         projectLocationId: 0,
-                        locationName: 'HOME STATE',
+                        locationCode: 'HOME STATE',
                     });
                     projectLocationStore.insert(projectLocationStore.length, homeState);
                     var blank = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
                         projectLocationId: 0,
-                        locationName: '',
+                        locationCode: '',
                     });
                     projectLocationStore.insert(projectLocationStore.length, blank);
                     me.lookupReference('batchdefaultsave').enable();
@@ -930,7 +930,7 @@ onBeforeClose : function () {
         projectLocationStore = me.getStore('projectLocationList');projectLocationStore
         var homeState = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
             projectLocationId: 0,
-            locationName: 'HOME STATE',
+            locationCode: 'HOME STATE',
         });
         projectLocationStore.insert(projectLocationStore.length, homeState);
         projectLocationStore.insert(projectLocationStore.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
@@ -979,10 +979,10 @@ onBeforeClose : function () {
                         batchDefaultStore.data.getAt(j).set('workEndDate', Ext.Date.format(new Date(data[i].workEndDate), 'D m/d/Y'));
                         if(data[i].isHomeState == 0){
                             batchDefaultStore.data.getAt(j).set('projectLocationId',  data[i].projectLocationId );
-                            batchDefaultStore.data.getAt(j).set('locationName', data[i].locationName);
+                            batchDefaultStore.data.getAt(j).set('locationCode', data[i].locationCode);
                         }else{
                             batchDefaultStore.data.getAt(j).set('projectLocationId', 0);
-                            batchDefaultStore.data.getAt(j).set('locationName', 'HOME STATE');
+                            batchDefaultStore.data.getAt(j).set('locationCode', 'HOME STATE');
                         }
                         batchDefaultStore.data.getAt(j).set('batchId', data[i].batchId);
                         batchDefaultStore.data.getAt(j).set('paymentTypeId', data[i].paymentTypeId);

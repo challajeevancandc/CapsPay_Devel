@@ -33,7 +33,7 @@ public class BatchGrossDefaultHeaderDto {
     private String userId;
     private Date updatedOn;
     private String updatedUserName;
-    private String locationName;
+    private String locationCode;
     private Integer isHomeState;
     private Integer identifier;
 }
