@@ -32,7 +32,7 @@ BEGIN
 					pt.Pay_Type AS payType,
 					usr.User_Id AS updatedUserName,
 					pbd.Updated_On AS updatedOn,
-					IIF(pb.Project_Location_Id IS NULL AND pbd.Is_Home_State=1,'HOME STATE',CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip))) AS locationName,
+					IIF(pb.Project_Location_Id IS NULL AND pbd.Is_Home_State=1,'HOME STATE',CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip))) AS locationCode,
 					pbd.is_Home_State As isHomeState,
 					pbd.Row_Identifier AS identifier
           FROM      CapsPay.Pa_Batch pb
