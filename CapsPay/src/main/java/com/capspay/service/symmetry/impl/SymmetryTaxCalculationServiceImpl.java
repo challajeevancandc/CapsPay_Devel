@@ -2365,7 +2365,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0),
 							Money.zero());
 				}
-				if (stateGrossDto.getStateCode().equals("50")) {
+				if ("50".equals(stateGrossDto.getStateCode())) {
 					//To calculate Cumberland County - OLF
 					ste.setJurisdictionData("50-000-0000-CCC-000",
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
@@ -2883,7 +2883,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateParmsList.add(stateW4Dto);
 
 		}
-		if(stateCode !=null && stateCode.equals("50")) {
+		if(stateCode !=null && "50".equals(stateCode)) {
 			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
 			stateW4Dto.setInternalParmName("EMPLOYEE_PERCENT");
 			stateW4Dto.setuTaxId("50-000-0000-CCC-000");
