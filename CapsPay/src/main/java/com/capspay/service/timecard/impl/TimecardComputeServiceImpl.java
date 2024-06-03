@@ -4032,7 +4032,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						rulePaymentDaily = rvRule.getPaymentDaily2();
 						flat="flat2";
 						//invadedHours = rvRule.getDailyBand2().subtract(restTime);
-						restPeriod=rvRule.getRestPeriod3();
+						restPeriod=rvRule.getRestPeriod2();
 						band = "dailyBand2";
 					}
 					break;
