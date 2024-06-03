@@ -31,3 +31,5 @@ UPDATE CapsPay.Symmetry_Taxes_State_Parms
        helptext = 'O-other, H-head of household, or M-married filling jointly'
  WHERE stateabbrev = 'IA'
    AND id          = 30;
+
+UPDATE capspay.symmetry_taxes_state_parms SET is_deleted=0 WHERE stateabbrev = 'IA'
