@@ -4023,7 +4023,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			restPeriod=rvRule.getRestPeriod1();
 		}
 
-		if((restTime.compareTo(refBandHrs)>0 && restTime.compareTo(restPeriod)<0)) {
+		if((restTime.compareTo(refBandHrs)>=0 && restTime.compareTo(restPeriod)<0)) {
 			switch (bandNum) {
 				case 2:
 					if(rvRule.getRestPeriod2().compareTo(BigDecimal.ZERO)>0 && restTime.compareTo(rvRule.getRestPeriod2())<0
