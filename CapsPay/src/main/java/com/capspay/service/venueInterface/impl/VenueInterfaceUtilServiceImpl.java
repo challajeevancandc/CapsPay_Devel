@@ -261,6 +261,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
 		batchDto.setCreateDatetime(DateUtil.getFullDate());
 		batchDto.setUpdateDatetime(DateUtil.getFullDate());
+		batchDto.setSource("VENUE");
+		Integer reportGroupId = 0;
+		try{
+			reportGroupId=venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
+		}catch (Exception e) {
+			logger.error("Error in fetchReportGroupId : "+e.getMessage());
+		}
+		batchDto.setReportGroupId(reportGroupId);
 		batchDto = batchService.saveOrUpdateBatch(batchDto);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
 		

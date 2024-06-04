@@ -100,4 +100,7 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 		Map<String, Object> obj=new HashMap<String,Object>();
 		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getVenueInterfaceTimecardTaxOverrideDataByBatch", interfaceBatchId);
 	}
+	public Integer fetchReportGroupId(Integer projectId) {
+		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.fetchReportGroupId", projectId);
+	}
 }
