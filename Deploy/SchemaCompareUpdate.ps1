@@ -38,7 +38,7 @@ Param(
    )
 # ==============================================================================
 # Path to SQLCompare.exe
-$SQLComparePath = "C:\Program Files (x86)\Red Gate\SQL Compare 14\SQLCompare.exe"
+$SQLComparePath = "C:\Program Files (x86)\Red Gate\SQL Compare 15\SQLCompare.exe"
 
  #Create the log folder if not exists
 if(!(Test-Path filesystem::$logfolder)){New-Item -ItemType Directory -path filesystem::$logfolder}
