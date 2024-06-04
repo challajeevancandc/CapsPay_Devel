@@ -184,6 +184,8 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer isPaidGrossFlow;
 
+	private BigDecimal excludedPaidGross;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1335,5 +1337,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsMinWageError(int isMinWageError) {
 		this.isMinWageError = isMinWageError;
+	}
+
+	public BigDecimal getExcludedPaidGross() {
+		return excludedPaidGross;
+	}
+
+	public void setExcludedPaidGross(BigDecimal excludedPaidGross) {
+		this.excludedPaidGross = excludedPaidGross;
 	}
 }
