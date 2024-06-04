@@ -3338,7 +3338,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal nextRestTime = BigDecimal.ZERO;
 						BigDecimal nextInTime = nextDay.getTimeIn();
 						BigDecimal restPeriod=BigDecimal.ZERO;
-						if(nextInTime.compareTo(BigDecimal.ZERO)==0)
+						BigDecimal nextOutTime = nextDay.getTimeOut();
+						if(nextInTime.compareTo(BigDecimal.ZERO)==0 && nextOutTime.compareTo(BigDecimal.ZERO)==0)
 							break;
 						nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
 						
@@ -3465,7 +3466,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal nextRestTime = BigDecimal.ZERO;
 						BigDecimal nextInTime = nextDay.getTimeIn();
 						BigDecimal restPeriod=BigDecimal.ZERO;
-						if(nextInTime.compareTo(BigDecimal.ZERO)==0)
+						BigDecimal nextOutTime = nextDay.getTimeOut();
+						if(nextInTime.compareTo(BigDecimal.ZERO)==0 && nextOutTime.compareTo(BigDecimal.ZERO)==0)
 							break;
 						nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
 						
