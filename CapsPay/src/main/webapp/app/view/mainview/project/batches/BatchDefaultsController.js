@@ -54,34 +54,36 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     getPayTypeDetailByPayType: function (fieldRef) {
         var me = this;
-        if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {
-            var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
-                'payType': me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue()
-            }, false);
-            payTypeStore.load(function (records, operation, success) {
-                if (success && operation._response.responseText != '') {
-                    var payTypeRecord = Ext.decode(operation._response.responseText);
-                    if (payTypeRecord[0] != undefined) {
-                        me.payTypeInformation = payTypeRecord[0];
-                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payType);
-                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(payTypeRecord[0].description);
-                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payTypeId);
-                    }else{
-                        Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
-                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
+        me.fieldRef = fieldRef;
+           if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {
+               var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
+                   'payType': me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue()
+               }, false);
+               payTypeStore.load(function (records, operation, success) {
+                   if (success && operation._response.responseText != '') {
+                       var payTypeRecord = Ext.decode(operation._response.responseText);
+                       if (payTypeRecord[0] != undefined ) {
+                           me.payTypeInformation = payTypeRecord[0];
+                           me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payType);
+                           me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(payTypeRecord[0].description);
+                           me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payTypeId);
+                       } else {
+                           Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
+                           me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
+                           me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
+                           me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
 
-                    }
-                }
-            });
-        } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
-            me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
-        } else {
-            me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
-            me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
-            me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue("");
-        }
+                       }
+                   }
+               });
+           } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
+               me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
+           } else {
+               me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
+               me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
+               me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue("");
+           }
+
     },
     showPayTypeSearchWindow: function (fieldRef) {
         var me = this;
@@ -98,7 +100,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             payTypeSearchStore.getProxy().setExtraParams({
                 'searchByColumn': payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
                 'searchByValue': payTypeSearchValue,
-                'isFringeable': null
+                'isFringeable': 2
             });
             payTypeSearchStore.load(function (records, operation, success) {
                 if (success) {
@@ -119,7 +121,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onFindPayTypeBtnClick: function (field, e) {
         var me = this;
-        me.fieldRef = field.reference;
+        me.fieldRef = field.reference.substring(1);
         me.showPayTypeSearchWindow(me.fieldRef);
     },
     onPayTypeRecordSelect: function (view, record, item, index, e, eOpts) {
@@ -383,33 +385,38 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var diff = Ext.Date.diff(startDate, endDate, 'd');
         if (isCombined) {
             gridData.removeAll();
-            if(diff != 0 ){
-                if(isExcludeWeekends){
-                    for(var i=0;i<diff;i++){
-                        if(![0, 6].includes(new Date(workStartDate).getDay())){
+            if (diff != 0) {
+                if (isExcludeWeekends) {
+                    for (var i = 0; i < diff; i++) {
+                        if (![0, 6].includes(new Date(workStartDate).getDay())) {
                             var workToBeStartedOn = Ext.Date.format(workStartDate, 'D m/d/Y');
                             break;
-                        }else{
-                            workStartDate =  Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
+                        } else {
+                            workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
                         }
                     }
-                    for(var i=diff;i>=0;i--){
-                        if(![0,6].includes(new Date(endDate).getDay())){
+                    for (var i = diff; i >= 0; i--) {
+                        if (![0, 6].includes(new Date(endDate).getDay())) {
                             var workToBeEndedOn = endDate;
                             break;
-                        }else{
+                        } else {
                             endDate = Ext.Date.add(endDate, Ext.Date.DAY, -1);
                         }
                     }
-                    if(workToBeStartedOn != undefined && workToBeEndedOn != undefined){
-                        me.addBatchRecord(workToBeStartedOn, Ext.Date.format(workToBeEndedOn,'D m/d/Y'));
+                    if (workToBeStartedOn != undefined && workToBeEndedOn != undefined) {
+                        me.addBatchRecord(workToBeStartedOn, Ext.Date.format(workToBeEndedOn, 'D m/d/Y'));
                     }
-                }else{
-                    me.addBatchRecord( workStartDate, Ext.Date.format(endDate,'D m/d/Y'));
+                } else {
+                    me.addBatchRecord(workStartDate, Ext.Date.format(endDate, 'D m/d/Y'));
                 }
             }
             gridData.length > 0 ? me.lookupReference('batchdefaultsave').enable() : me.lookupReference('batchdefaultsave').disable();
         } else {
+            for(var i=0;i<gridData.items.length;i++){
+                if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
+                    gridData.removeAt(i);
+                }
+            }
             if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
                 /*  for(var i=0;i<gridData.length;i++){
                       if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
