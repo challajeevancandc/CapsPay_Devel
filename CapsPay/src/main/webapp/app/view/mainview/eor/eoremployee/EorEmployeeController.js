@@ -5524,56 +5524,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						fields = me.createCombo(paramsList[i], i);
 					}
 					break;
-
+				// Customer Number Field Changes
 				case 'BASICALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'TOTALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'REGULARALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'TOTALDEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'WORKING_IN_NON_RECIPROCAL':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'TOTALEXEMPTIONAMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'TOTALALLOWANCESNYC':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'NUMBERDEPENDENTS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'AGEANDBLINDNESSEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'PERSONALEXEMPTIONS':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'PERSONALALLOWANCES':
-					fields = me.createNumberField(paramsList[i], i);
-					break;
 				case 'NUM_EMPLOYEES':
+				case 'TOTAL_ALLOWANCE_VALUE':
 					fields = me.createNumberField(paramsList[i], i);
 					break;
 
