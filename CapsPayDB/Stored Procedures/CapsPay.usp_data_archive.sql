@@ -9,7 +9,8 @@ BEGIN
     DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
 
     DROP TABLE IF EXISTS #invoicegroups;
-    SELECT s.Invoice_Group_Id
+    SELECT 
+           s.Invoice_Group_Id
     INTO #invoicegroups
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
     WHERE s.Pay_Date < @archivedate;
@@ -168,18 +169,22 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #Tc_Timecard_Gross;
-    SELECT s.Timecard_Gross_Id,s.Timecard_Header_Id,s.Timecard_Day_Id
+    SELECT s.Timecard_Gross_Id,
+           s.Timecard_Header_Id,
+           s.Timecard_Day_Id
     INTO #Tc_Timecard_Gross
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
         JOIN #Tc_Timecard_Header t
             ON t.Timecard_Header_Id = s.Timecard_Header_Id
         JOIN #Tc_Timecard_day tcd
             ON tcd.Timecard_Day_Id = s.Timecard_Day_Id
-    JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s_self
-        ON s_self.Tc_Timecard_Day_Hnw_Payout_Id = tcd.Timecard_Day_Id;
+        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s_self
+            ON s_self.Tc_Timecard_Day_Hnw_Payout_Id = tcd.Timecard_Day_Id;
 
     DROP TABLE IF EXISTS #Tc_Fringe;
-    SELECT s.Tc_Fringe_Id,s.Timecard_Header_Id,s.Timecard_Day_Id
+    SELECT s.Tc_Fringe_Id,
+           s.Timecard_Header_Id,
+           s.Timecard_Day_Id
     INTO #Tc_Fringe
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe s
         JOIN #Tc_Timecard_Header t
@@ -191,7 +196,8 @@ BEGIN
 
     DROP TABLE IF EXISTS #Ps_Eor_Tax;
     SELECT s.Ps_Eor_Tax_Id,
-           s.Timecard_Header_Void_Id,s.Timecard_Header_Id
+           s.Timecard_Header_Void_Id,
+           s.Timecard_Header_Id
     INTO #Ps_Eor_Tax
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s
         JOIN #Tc_Timecard_Header tch
@@ -251,7 +257,9 @@ BEGIN
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id
         JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment self
-            ON self.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id;
+            ON self.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id
+        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment selftwo
+            ON selftwo.Ps_Payment_Id = pay.Ps_Payment_Void_From_Id;
 
     DROP TABLE IF EXISTS #psstoppaymentdetails;
     SELECT t.Stop_Payment_Detail_Id
@@ -262,7 +270,8 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #EoEorEmployeeDeduction;
-    SELECT t.Eor_Employee_Deduction_Id,ig.Invoice_Group_Id
+    SELECT t.Eor_Employee_Deduction_Id,
+           ig.Invoice_Group_Id
     INTO #EoEorEmployeeDeduction
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction t
         JOIN #invoicegroups ig
@@ -277,7 +286,9 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #EoEorEmployeeMinorTrustFundCredit;
-    SELECT t.Eor_Employee_Minor_Trust_Fund_Credit_Id,ig.Invoice_Group_Id,t.Timecard_Deduction_Id
+    SELECT t.Eor_Employee_Minor_Trust_Fund_Credit_Id,
+           ig.Invoice_Group_Id,
+           t.Timecard_Deduction_Id
     INTO #EoEorEmployeeMinorTrustFundCredit
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit t
         JOIN #invoicegroups ig
@@ -287,7 +298,8 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #TcTimecardDeductionAlloc;
-    SELECT t.Timecard_Deduction_Alloc_Id,t.Timecard_Deduction_Id
+    SELECT t.Timecard_Deduction_Alloc_Id,
+           t.Timecard_Deduction_Id
     INTO #TcTimecardDeductionAlloc
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction_Alloc t
         JOIN #TcTimecardDeduction tcd
@@ -302,14 +314,17 @@ BEGIN
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
     DROP TABLE IF EXISTS #TcExpenseAlloc;
-    SELECT t.Timecard_Expense_Alloc_Id,t.Timecard_Expense_Id
+    SELECT t.Timecard_Expense_Alloc_Id,
+           t.Timecard_Expense_Id
     INTO #TcExpenseAlloc
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Expense_Alloc t
         JOIN #TcExpense tce
             ON tce.Timecard_Expense_Id = t.Timecard_Expense_Id;
 
     DROP TABLE IF EXISTS #TimecardOtherPay;
-    SELECT t.Timecard_Other_Pay_Id,t.Timecard_Header_Id,t.Timecard_Day_Id
+    SELECT t.Timecard_Other_Pay_Id,
+           t.Timecard_Header_Id,
+           t.Timecard_Day_Id
     INTO #TimecardOtherPay
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay t
         JOIN #Tc_Timecard_Header tch
@@ -317,51 +332,58 @@ BEGIN
         JOIN #Tc_Timecard_day tcd
             ON tcd.Timecard_Day_Id = t.Timecard_Day_Id;
 
-			 DROP TABLE IF EXISTS #TcTimecardMsgs;
-    SELECT t.Batch_Id,t.Timecard_Header_Id,t.Message_Id
+    DROP TABLE IF EXISTS #TcTimecardMsgs;
+    SELECT t.Batch_Id,
+           t.Timecard_Header_Id,
+           t.Message_Id
     INTO #TcTimecardMsgs
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs t
         JOIN #batch pb
-                    ON pb.Batch_Id = t.Batch_Id
-					JOIN #Tc_Timecard_Header tch
-					ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+            ON pb.Batch_Id = t.Batch_Id
+        JOIN #Tc_Timecard_Header tch
+            ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
     DROP TABLE IF EXISTS #TcTimecard_BillingWorkers_Comp;
-    SELECT t.Timecard_Billing_Workers_Comp_Id
+    SELECT t.Timecard_Billing_Workers_Comp_Id,
+           t.Timecard_Header_Id
     INTO #TcTimecard_BillingWorkers_Comp
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Workers_Comp t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
     DROP TABLE IF EXISTS #TcTimecardBillingDeduction;
-    SELECT t.Timecard_Billing_Deduction_Id
+    SELECT t.Timecard_Billing_Deduction_Id,
+           t.Timecard_Header_Id
     INTO #TcTimecardBillingDeduction
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Deduction t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
-			 DROP TABLE IF EXISTS #TcTimecardHeaderAdjustment;
-    SELECT t.Timecard_Header_Adjustment_Id,t.Timecard_Header_Id
+    DROP TABLE IF EXISTS #TcTimecardHeaderAdjustment;
+    SELECT t.Timecard_Header_Adjustment_Id,
+           t.Timecard_Header_Id
     INTO #TcTimecardHeaderAdjustment
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Adjustment t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
-			 DROP TABLE IF EXISTS #TcTimecardHeaderTk;
-    SELECT t.Timecard_Header_Tk_Id,t.Timecard_Header_Id
+    DROP TABLE IF EXISTS #TcTimecardHeaderTk;
+    SELECT t.Timecard_Header_Tk_Id,
+           t.Timecard_Header_Id
     INTO #TcTimecardHeaderTk
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Tk t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
-						 DROP TABLE IF EXISTS #TcTaxOverride;
-    SELECT t.Tc_Tax_Override_Id,t.Timecard_Header_Id
+    DROP TABLE IF EXISTS #TcTaxOverride;
+    SELECT t.Tc_Tax_Override_Id,
+           t.Timecard_Header_Id
     INTO #TcTaxOverride
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
-						
+
 
     BEGIN
         BEGIN TRY
@@ -2522,7 +2544,7 @@ BEGIN
                    msgs.Updated_By
             FROM Capspay_Data_Archive.CapsPay.Tc_Timecard_Msgs msgs
                 JOIN #TcTimecardMsgs msg
-				ON msg.Message_Id = msgs.Message_Id
+                    ON msg.Message_Id = msgs.Message_Id;
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Timecard_Msgs OFF;
 
 
@@ -3946,481 +3968,474 @@ BEGIN
 
             ----------DELETE DATAFROM MAIN TABLE STARTS---------
 
-           DELETE FROM tcha
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Adjustment tcha
-    JOIN #TcTimecardHeaderAdjustment tch
-        ON tch.Timecard_Header_Adjustment_Id = tcha.Timecard_Header_Adjustment_Id;
+            DELETE FROM tcha
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Adjustment tcha
+                JOIN #TcTimecardHeaderAdjustment tch
+                    ON tch.Timecard_Header_Adjustment_Id = tcha.Timecard_Header_Adjustment_Id;
 
-DELETE FROM tk
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Tk tk
-    JOIN #TcTimecardHeaderTk tch
-        ON tch.Timecard_Header_Tk_Id = tk.Timecard_Header_Tk_Id;
+            DELETE FROM tk
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Tk tk
+                JOIN #TcTimecardHeaderTk tch
+                    ON tch.Timecard_Header_Tk_Id = tk.Timecard_Header_Tk_Id;
 
-DELETE FROM tax_override
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override tax_override
-    JOIN #TcTaxOverride tch
-        ON tch.Tc_Tax_Override_Id = tax_override.Tc_Tax_Override_Id;
+            DELETE FROM tax_override
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override tax_override
+                JOIN #TcTaxOverride tch
+                    ON tch.Tc_Tax_Override_Id = tax_override.Tc_Tax_Override_Id;
 
-DELETE FROM tco
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay tco
-    JOIN #TimecardOtherPay tch
-        ON tch.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
+            DELETE FROM tco
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay tco
+                JOIN #TimecardOtherPay tch
+                    ON tch.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
 
-DELETE FROM msgs
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs msgs
-    JOIN #TcTimecardMsgs msg
-        ON msgs.Message_Id = msg.Message_Id;
+            DELETE FROM msgs
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs msgs
+                JOIN #TcTimecardMsgs msg
+                    ON msgs.Message_Id = msg.Message_Id;
 
-UPDATE tcg
-SET tcg.Tc_Timecard_Day_Hnw_Payout_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
-    JOIN #Tc_Timecard_Gross g
-        ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
-
-DELETE FROM tcg
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
-    JOIN #Tc_Timecard_Gross g
-        ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
+            UPDATE tcg
+            SET tcg.Tc_Timecard_Day_Hnw_Payout_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
+                JOIN #Tc_Timecard_Gross g
+                    ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
+
+            DELETE FROM tcg
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
+                JOIN #Tc_Timecard_Gross g
+                    ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
 
 
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Expense_Alloc maintable
-    JOIN #TcExpenseAlloc tce
-        ON maintable.Timecard_Expense_Alloc_Id = tce.Timecard_Expense_Alloc_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Expense maintable
-    JOIN #TcExpense tce
-        ON maintable.Timecard_Expense_Id = tce.Timecard_Expense_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe maintable
-    JOIN #Tc_Fringe fring
-        ON fring.Tc_Fringe_Id = maintable.Tc_Fringe_Id;
-
-
-UPDATE maintable
-SET maintable.Timecard_Header_Void_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
-    JOIN #Ps_Eor_Tax #Ps_Eor_Tax
-        ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
-    JOIN #Ps_Eor_Tax #Ps_Eor_Tax
-        ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
-    JOIN #TimecardOtherPay op
-        ON op.Timecard_Day_Id = maintable.Timecard_Day_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
-    JOIN #Tc_Timecard_Gross tcg
-        ON tcg.Timecard_Day_Id = maintable.Timecard_Day_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
-    JOIN #Tc_Fringe tcd
-        ON tcd.Timecard_Day_Id = s.Timecard_Day_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
-    JOIN #Tc_Timecard_day tcd
-        ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Workers_Comp maintable
-    JOIN #TcTimecard_BillingWorkers_Comp comp
-        ON maintable.Timecard_Billing_Workers_Comp_Id = comp.Timecard_Billing_Workers_Comp_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Deduction maintable
-    JOIN #TcTimecardBillingDeduction bd
-        ON maintable.Timecard_Billing_Deduction_Id = bd.Timecard_Billing_Deduction_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit maintable
-    JOIN #EoEorEmployeeMinorTrustFundCredit tfc
-        ON tfc.Eor_Employee_Minor_Trust_Fund_Credit_Id = maintable.Eor_Employee_Minor_Trust_Fund_Credit_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction_Alloc maintable
-    JOIN #TcTimecardDeductionAlloc alloc
-        ON alloc.Timecard_Deduction_Alloc_Id = maintable.Timecard_Deduction_Alloc_Id;
-
-UPDATE maintable
-SET maintable.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Garnishment_Credit maintable
-    JOIN #invoicegroups ing
-        ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
-UPDATE maintable
-SET maintable.Timecard_Deduction_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Garnishment_Credit maintable
-    JOIN #TcTimecardDeduction tcd
-        ON maintable.Timecard_Deduction_Id = tcd.Timecard_Deduction_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
-    JOIN #EoEorEmployeeMinorTrustFundCredit t
-        ON tcd.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
-    JOIN #TcTimecardDeductionAlloc alloc
-        ON alloc.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
-    JOIN #TcTimecardDeduction tcd
-        ON maintable.Timecard_Deduction_Id = tcd.Timecard_Deduction_Id;
---------------------------------
-UPDATE maintable
-SET maintable.Eor_Employee_Deduction_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
-    JOIN #EoEorEmployeeDeduction ded
-        ON ded.Eor_Employee_Deduction_Id = maintable.Eor_Employee_Deduction_Id;
-
-UPDATE maintable
-SET maintable.Batch_Deduction_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
-    JOIN #batchdeductions ded
-        ON ded.Batch_Deduction_Id = maintable.Batch_Deduction_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Fee maintable
-    JOIN #Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Tax maintable
-    JOIN #Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
-    JOIN #ViInterfaceTimecardDeduction ded
-        ON maintable.Interface_Timecard_Id = ded.Interface_Timecard_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail maintable
-    JOIN #psstoppaymentdetails pss
-        ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
-
-
-UPDATE pay
-SET pay.Ps_Payment_Reissue_From_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-    JOIN #pspayment ps
-        ON ps.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id;
-
-DELETE pay
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-    JOIN #pspayment ps
-        ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
-    JOIN #paysheet ps
-        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
-
-
-UPDATE maintable
-SET maintable.Timecard_Header_Void_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] maintable
-    JOIN #Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = maintable.Timecard_Header_Void_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard maintable
-    JOIN #ViInterfaceTimecard ift
-        ON maintable.Interface_Timecard_Id = ift.Interface_Timecard_Id;
-
-DELETE FROM s
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
-    JOIN #ViInterfaceBatch vb
-        ON vb.Interface_Batch_Id = s.Interface_Batch_Id;
-
-DELETE FROM s
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
-    JOIN #Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
-
-
-UPDATE maintable
-SET maintable.Timecard_Header_Adjusted_From_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = maintable.Timecard_Header_Adjusted_From_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TimecardOtherPay op
-        ON op.Timecard_Header_Id = t.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecardMsgs msg
-        ON msg.Timecard_Header_Id = maintable.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #Tc_Timecard_Gross tcg
-        ON tcg.Timecard_Header_Id = maintable.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #Tc_Fringe t
-        ON t.Timecard_Header_Id = s.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecardHeaderTk adj
-        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTaxOverride tch
-        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecardHeaderAdjustment adj
-        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #Ps_Eor_Tax s
-        ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecard_BillingWorkers_Comp s
-        ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecardBillingDeduction
-        ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #TcTimecardHeader tch
-        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
-
-
--- DELETE FROM maintable
---         FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
---JOIN #TimecardOtherPay op
---ON 
-
-UPDATE maintable
-SET maintable.Pay_Sheet_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #paysheet ps
-        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
-
-UPDATE maintable
-SET maintable.Batch_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
-    JOIN #batch pb
-        ON pb.Batch_Id = maintable.Batch_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Audit maintable
-    JOIN #ViInterfaceAudit aud
-        ON maintable.Interface_Audit_Id = aud.Interface_Audit_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Employee maintable
-    JOIN #ViInterfaceEmployee fe
-        ON maintable.Interface_Employee_Id = fe.Interface_Employee_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
-    JOIN #ViInterfaceTimecardDeduction iftd
-        ON maintable.Interface_Timecard_Id = iftd.Interface_Timecard_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch maintable
-    JOIN #ViInterfaceBatch tmp_vba
-        ON tmp_vba.Interface_Batch_Id = maintable.Interface_Batch_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit maintable
-    JOIN #invoicegroups inv
-        ON inv.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing maintable
-    JOIN #batchbilling b
-        ON b.Batch_Billing_Id = maintable.Batch_Billing_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Am_Tran maintable
-    JOIN #batchamtran trann
-        ON trann.Batch_Am_Tran_Id = maintable.Batch_Am_Tran_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee maintable
-    JOIN #batchfee fee
-        ON fee.Batch_Fee_Id = maintable.Batch_Fee_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults maintable
-    JOIN #batchdefaults defaults
-        ON defaults.Batch_Defaults_Id = maintable.Batch_Defaults_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping maintable
-    JOIN #batchexpensecostcodemapping cm
-        ON cm.Batch_Expense_Costcode_Mapping_Id = maintable.Batch_Expense_Costcode_Mapping_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping maintable
-    JOIN #batchgrosscostcodemapping gcm
-        ON gcm.Batch_Gross_Costcode_Mapping_Id = maintable.Batch_Gross_Costcode_Mapping_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping maintable
-    JOIN #batchothercostcodemapping boccm
-        ON boccm.Batch_Other_Pay_Costcode_Mapping_Id = maintable.Batch_Other_Pay_Costcode_Mapping_Id;
-
-DELETE FROM ded
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
-    JOIN #batch
-        ON #batch.Batch_Id = ded.Batch_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
-    JOIN #TcTimecardMsgs msg
-        ON maintable.Batch_Id = msg.Batch_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
-    JOIN #batch #batch
-        ON #batch.Batch_Id = maintable.Batch_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction maintable
-    JOIN #psdeduction #psdeduction
-        ON #psdeduction.Ps_Deduction_Id = maintable.Ps_Deduction_Id;
-
-UPDATE ps_reprint
-SET ps_reprint.Pay_Sheet_Reprint_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps_reprint
-    JOIN #paysheet ps
-        ON ps_reprint.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id;
-
-UPDATE ps
-SET ps.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
-    JOIN #invoicegroups ig
-        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
-    JOIN #paysheet ps
-        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
-
-
-UPDATE maintable
-SET maintable.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
-    JOIN #invoicegroups ing
-        ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
-    JOIN #PrInvoiceMessages msg
-        ON msg.Invoice_Messages_Id = maintable.Invoice_Messages_Id;
-
-UPDATE maintable
-SET maintable.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
-    JOIN #invoicegroups ing
-        ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
-UPDATE maintable
-SET maintable.Invoice_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
-    JOIN #invoice inv
-        ON inv.Invoice_Id = maintable.Invoice_Id;
-
-UPDATE maintable
-SET maintable.Invoice_Sheet_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
-    JOIN #invoicesheet s
-        ON s.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet maintable
-    JOIN #invoicesheet #invoicesheet
-        ON #invoicesheet.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice maintable
-    JOIN #invoice #invoice
-        ON #invoice.Invoice_Id = maintable.Invoice_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction maintable
-    JOIN #EoEorEmployeeDeduction ded
-        ON ded.Eor_Employee_Deduction_Id = maintable.Eor_Employee_Deduction_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
-    JOIN #PsGtnMessages msg
-        ON msg.Gtn_Messages_Id = maintable.Gtn_Messages_Id;
-
-UPDATE maintable
-SET maintable.Pay_Sheet_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
-    JOIN #paysheet
-        ON #paysheet.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
-
-UPDATE maintable
-SET maintable.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
-    JOIN #invoicegroups ig
-        ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
-
-UPDATE rpa
-SET rpa.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Print_Audit rpa
-    JOIN #invoicegroups ig
-        ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
-
-UPDATE rpa
-SET rpa.Invoice_Group_Id = NULL
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Submit_Report_Audit rpa
-    JOIN #invoicegroups ig
-        ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
-
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
-    JOIN #EoEorEmployeeMinorTrustFundCredit t
-        ON maintable.Invoice_Group_Id = t.Invoice_Group_Id;
-
-DELETE FROM maintable
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
-    JOIN #invoicegroups #invoicegroups
-        ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id;
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Expense_Alloc maintable
+                JOIN #TcExpenseAlloc tce
+                    ON maintable.Timecard_Expense_Alloc_Id = tce.Timecard_Expense_Alloc_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Expense maintable
+                JOIN #TcExpense tce
+                    ON maintable.Timecard_Expense_Id = tce.Timecard_Expense_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe maintable
+                JOIN #Tc_Fringe fring
+                    ON fring.Tc_Fringe_Id = maintable.Tc_Fringe_Id;
+
+
+            UPDATE maintable
+            SET maintable.Timecard_Header_Void_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
+                JOIN #Ps_Eor_Tax #Ps_Eor_Tax
+                    ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
+                JOIN #Ps_Eor_Tax #Ps_Eor_Tax
+                    ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
+                JOIN #TimecardOtherPay op
+                    ON op.Timecard_Day_Id = maintable.Timecard_Day_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
+                JOIN #Tc_Timecard_Gross tcg
+                    ON tcg.Timecard_Day_Id = maintable.Timecard_Day_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
+                JOIN #Tc_Fringe tcd
+                    ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
+                JOIN #Tc_Timecard_day tcd
+                    ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Workers_Comp maintable
+                JOIN #TcTimecard_BillingWorkers_Comp comp
+                    ON maintable.Timecard_Billing_Workers_Comp_Id = comp.Timecard_Billing_Workers_Comp_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Deduction maintable
+                JOIN #TcTimecardBillingDeduction bd
+                    ON maintable.Timecard_Billing_Deduction_Id = bd.Timecard_Billing_Deduction_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit maintable
+                JOIN #EoEorEmployeeMinorTrustFundCredit tfc
+                    ON tfc.Eor_Employee_Minor_Trust_Fund_Credit_Id = maintable.Eor_Employee_Minor_Trust_Fund_Credit_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction_Alloc maintable
+                JOIN #TcTimecardDeductionAlloc alloc
+                    ON alloc.Timecard_Deduction_Alloc_Id = maintable.Timecard_Deduction_Alloc_Id;
+
+            UPDATE maintable
+            SET maintable.Invoice_Group_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Garnishment_Credit maintable
+                JOIN #invoicegroups ing
+                    ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
+            UPDATE maintable
+            SET maintable.Timecard_Deduction_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Garnishment_Credit maintable
+                JOIN #TcTimecardDeduction tcd
+                    ON maintable.Timecard_Deduction_Id = tcd.Timecard_Deduction_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
+                JOIN #EoEorEmployeeMinorTrustFundCredit t
+                    ON t.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
+                JOIN #TcTimecardDeductionAlloc alloc
+                    ON alloc.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
+                JOIN #TcTimecardDeduction tcd
+                    ON maintable.Timecard_Deduction_Id = tcd.Timecard_Deduction_Id;
+            --------------------------------
+            UPDATE maintable
+            SET maintable.Eor_Employee_Deduction_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
+                JOIN #EoEorEmployeeDeduction ded
+                    ON ded.Eor_Employee_Deduction_Id = maintable.Eor_Employee_Deduction_Id;
+
+            UPDATE maintable
+            SET maintable.Batch_Deduction_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
+                JOIN #batchdeductions ded
+                    ON ded.Batch_Deduction_Id = maintable.Batch_Deduction_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Fee maintable
+                JOIN #Tc_Timecard_Header tch
+                    ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Tax maintable
+                JOIN #Tc_Timecard_Header tch
+                    ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
+                JOIN #ViInterfaceTimecardDeduction ded
+                    ON maintable.Interface_Timecard_Id = ded.Interface_Timecard_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail maintable
+                JOIN #psstoppaymentdetails pss
+                    ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
+
+            UPDATE maintable
+            SET maintable.Ps_Payment_Void_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+                LEFT JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
+
+            UPDATE pay
+            SET pay.Ps_Payment_Reissue_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id;
+
+            DELETE pay
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+                JOIN #paysheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
+
+            UPDATE maintable
+            SET maintable.Timecard_Header_Void_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] maintable
+                JOIN #Tc_Timecard_Header tch
+                    ON tch.Timecard_Header_Id = maintable.Timecard_Header_Void_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard maintable
+                JOIN #ViInterfaceTimecard ift
+                    ON maintable.Interface_Timecard_Id = ift.Interface_Timecard_Id;
+
+            DELETE FROM s
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
+                JOIN #ViInterfaceBatch vb
+                    ON vb.Interface_Batch_Id = s.Interface_Batch_Id;
+
+            DELETE FROM s
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
+                JOIN #Tc_Timecard_Header tch
+                    ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
+
+
+            UPDATE maintable
+            SET maintable.Timecard_Header_Adjusted_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #Tc_Timecard_Header tch
+                    ON tch.Timecard_Header_Id = maintable.Timecard_Header_Adjusted_From_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TimecardOtherPay op
+                    ON op.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTimecardMsgs msg
+                    ON msg.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #Tc_Timecard_Gross tcg
+                    ON tcg.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #Tc_Fringe t
+                    ON t.Timecard_Header_Id = maintable.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTimecardHeaderTk adj
+                    ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTaxOverride tch
+                    ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTimecardHeaderAdjustment adj
+                    ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #Ps_Eor_Tax s
+                    ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTimecard_BillingWorkers_Comp s
+                    ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #TcTimecardBillingDeduction s
+                    ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #paysheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #batch pb
+                    ON pb.Batch_Id = maintable.Batch_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Audit maintable
+                JOIN #ViInterfaceAudit aud
+                    ON maintable.Interface_Audit_Id = aud.Interface_Audit_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+                JOIN #Tc_Timecard_Header tch
+                    ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Employee maintable
+                JOIN #ViInterfaceEmployee fe
+                    ON maintable.Interface_Employee_Id = fe.Interface_Employee_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
+                JOIN #ViInterfaceTimecardDeduction iftd
+                    ON maintable.Interface_Timecard_Id = iftd.Interface_Timecard_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch maintable
+                JOIN #ViInterfaceBatch tmp_vba
+                    ON tmp_vba.Interface_Batch_Id = maintable.Interface_Batch_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit maintable
+                JOIN #invoicegroups inv
+                    ON inv.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing maintable
+                JOIN #batchbilling b
+                    ON b.Batch_Billing_Id = maintable.Batch_Billing_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Am_Tran maintable
+                JOIN #batchamtran trann
+                    ON trann.Batch_Am_Tran_Id = maintable.Batch_Am_Tran_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee maintable
+                JOIN #batchfee fee
+                    ON fee.Batch_Fee_Id = maintable.Batch_Fee_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults maintable
+                JOIN #batchdefaults defaults
+                    ON defaults.Batch_Defaults_Id = maintable.Batch_Defaults_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping maintable
+                JOIN #batchexpensecostcodemapping cm
+                    ON cm.Batch_Expense_Costcode_Mapping_Id = maintable.Batch_Expense_Costcode_Mapping_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping maintable
+                JOIN #batchgrosscostcodemapping gcm
+                    ON gcm.Batch_Gross_Costcode_Mapping_Id = maintable.Batch_Gross_Costcode_Mapping_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping maintable
+                JOIN #batchothercostcodemapping boccm
+                    ON boccm.Batch_Other_Pay_Costcode_Mapping_Id = maintable.Batch_Other_Pay_Costcode_Mapping_Id;
+
+            DELETE FROM ded
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
+                JOIN #batch
+                    ON #batch.Batch_Id = ded.Batch_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
+                JOIN #TcTimecardMsgs msg
+                    ON maintable.Batch_Id = msg.Batch_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
+                JOIN #batch #batch
+                    ON #batch.Batch_Id = maintable.Batch_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction maintable
+                JOIN #psdeduction #psdeduction
+                    ON #psdeduction.Ps_Deduction_Id = maintable.Ps_Deduction_Id;
+
+            UPDATE ps_reprint
+            SET ps_reprint.Pay_Sheet_Reprint_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps_reprint
+                JOIN #paysheet ps
+                    ON ps_reprint.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
+                JOIN #paysheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
+                JOIN #PrInvoiceMessages msg
+                    ON msg.Invoice_Messages_Id = maintable.Invoice_Messages_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
+                JOIN #invoicegroups ing
+                    ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
+                JOIN #invoice inv
+                    ON inv.Invoice_Id = maintable.Invoice_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
+                JOIN #invoicesheet s
+                    ON s.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet maintable
+                JOIN #invoicesheet #invoicesheet
+                    ON #invoicesheet.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice maintable
+                JOIN #invoice #invoice
+                    ON #invoice.Invoice_Id = maintable.Invoice_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction maintable
+                JOIN #EoEorEmployeeDeduction ded
+                    ON ded.Eor_Employee_Deduction_Id = maintable.Eor_Employee_Deduction_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
+                JOIN #PsGtnMessages msg
+                    ON msg.Gtn_Messages_Id = maintable.Gtn_Messages_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
+                JOIN #paysheet
+                    ON #paysheet.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
+
+            DELETE FROM rpa
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Print_Audit rpa
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
+
+            DELETE FROM rpa
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Submit_Report_Audit rpa
+                JOIN #invoicegroups ig
+                    ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
+
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
+                JOIN #EoEorEmployeeMinorTrustFundCredit t
+                    ON maintable.Invoice_Group_Id = t.Invoice_Group_Id;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
+                JOIN #invoicegroups #invoicegroups
+                    ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
             COMMIT TRANSACTION BULK_INSERT_DATA;
         END TRY
