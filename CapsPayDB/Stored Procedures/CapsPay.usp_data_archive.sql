@@ -9,7 +9,7 @@ BEGIN
     DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
 
     DROP TABLE IF EXISTS #invoicegroups;
-    SELECT TOP 50 s.Invoice_Group_Id
+    SELECT s.Invoice_Group_Id
     INTO #invoicegroups
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
     WHERE s.Pay_Date < @archivedate;
@@ -318,7 +318,7 @@ BEGIN
             ON tcd.Timecard_Day_Id = t.Timecard_Day_Id;
 
 			 DROP TABLE IF EXISTS #TcTimecardMsgs;
-    SELECT t.Batch_Id,t.Batch_Id,t.Timecard_Header_Id,t.Message_Id
+    SELECT t.Batch_Id,t.Timecard_Header_Id,t.Message_Id
     INTO #TcTimecardMsgs
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs t
         JOIN #batch pb
@@ -361,12 +361,7 @@ BEGIN
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
-						 DROP TABLE IF EXISTS #TcTaxOverride;
-    SELECT t.Tc_Tax_Override_Id,t.Timecard_Header_Id
-    INTO #TcTaxOverride
-    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override t
-        JOIN #Tc_Timecard_Header tch
-            ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
+						
 
     BEGIN
         BEGIN TRY
@@ -3959,7 +3954,7 @@ FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Adjustment tcha
 DELETE FROM tk
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Tk tk
     JOIN #TcTimecardHeaderTk tch
-        ON tch.Timecard_Header_Tk_Id = tcha.Timecard_Header_Tk_Id;
+        ON tch.Timecard_Header_Tk_Id = tk.Timecard_Header_Tk_Id;
 
 DELETE FROM tax_override
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override tax_override
@@ -4020,7 +4015,7 @@ FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
 DELETE FROM maintable
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
     JOIN #TimecardOtherPay op
-        ON op.Timecard_Day_Id = t.Timecard_Day_Id;
+        ON op.Timecard_Day_Id = maintable.Timecard_Day_Id;
 
 
 DELETE FROM maintable
