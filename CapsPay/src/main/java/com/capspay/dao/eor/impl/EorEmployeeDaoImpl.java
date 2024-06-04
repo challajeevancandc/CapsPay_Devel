@@ -989,4 +989,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<Map<String, Object>> eorEmployeeDetails  = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
 		return eorEmployeeDetails;
 	}
+
+
+	public List<ClientEmployee> getEmployeeId(Long employeeTypeId) {
+		return sessionTemplate.selectList("eorEmployeeSqlMap.fetchClientEmployee", employeeTypeId);
+	}
 }

@@ -222,4 +222,7 @@ public interface EorEmployeeDao {
 	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId);
 
 	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country);
+
+	List<ClientEmployee> getEmployeeId(Long employeeTypeId);
+
 }
