@@ -5664,6 +5664,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PERSONALALLOWANCES':
 				case 'NUM_EMPLOYEES':
 				case 'ADDITIONALCOUNTYWITHHOLDING' :
+				case 'TOTAL_ALLOWANCE_VALUE':
 					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'ADDITIONALWITHHOLDING':
