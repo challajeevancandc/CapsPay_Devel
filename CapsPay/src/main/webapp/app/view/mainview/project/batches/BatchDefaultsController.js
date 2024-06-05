@@ -389,7 +389,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 if (isExcludeWeekends) {
                     for (var i = 0; i < diff; i++) {
                         if (![0, 6].includes(new Date(workStartDate).getDay())) {
-                            var workToBeStartedOn = Ext.Date.format(workStartDate, 'D m/d/Y');
+                            var workToBeStartedOn = Ext.Date.format(new Date(workStartDate), 'D m/d/Y');
                             break;
                         } else {
                             workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
@@ -500,7 +500,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.dateValidations(field, newValue, oldValue);
         }
     },
-    onBatchDefaultsAfterRender: function () {
+    onBatchDefaultsAfterRender: function (window) {
         var me = this;
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.batchId = selectedRecord.batchId;
@@ -609,6 +609,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }]
         });
+        window.center();
     },
     onStartDateChange: function (field,newValue,oldValue,eOpts){
         var me = this;
@@ -743,6 +744,13 @@ onBeforeClose : function () {
                 }, null, null, null, false);
                 return false;
             }
+            me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
+            me.lookupReference('startDate').setValue(null);
+            me.lookupReference('endDate').setValue(null);
+            me.lookupReference('isCombinedToOneLine').setValue(false);
+            me.lookupReference('isExcludeWeekends').setValue(false);
+            Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
+            Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
         }
     },
     isHasUnsavedData: function (field,newValue, oldValue) {
