@@ -5543,7 +5543,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PERSONALALLOWANCES':
 				case 'NUM_EMPLOYEES':
 				case 'TOTAL_ALLOWANCE_VALUE':
-					fields = me.createNumberField(paramsList[i], i);
+					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
+						fields = me.createDisplayField(paramsList[i], i);
+					}else{
+						fields = me.createNumberField(paramsList[i], i);
+					}
 					break;
 
 				case 'ADDITIONALWITHHOLDING':
@@ -7015,6 +7019,79 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var diffOfDD=day1-day2;
 		
 		return [diffOfYYYY,diffOfMM,diffOfDD];
-	}    
+	},
+
+	createDisplayField : function(record, i, defaultValues) {
+		defaultValues = null;
+		var genericDisplayField = Ext.create('Ext.form.Panel', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm' + i,
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId' + i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
+				anchor : '70%'
+			}, {
+				xtype : 'displayfield',
+				labelSeparator : '',
+				labelWidth : 160,
+				minWidth : 500,
+				margin : '5 0 0 0',
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				fieldLabel : record.get('description'),
+				value : record.get('defaultValue'),
+				name : 'paramValue',
+				itemId : 'nf' + i
+			}, {
+				xtype : 'label',
+				width : 17,
+				margin : '10 0 0 2',
+				cls : 'info-icon',
+				listeners : {
+					render : function(p) {
+						var theElem = p.getEl();
+						var theTip = Ext.create('Ext.tip.Tip', {
+							html : record.get('helpText'),
+							margin : '10 0 0 20',
+							shadow : false
+						});
+						p.getEl().on('mouseover', function() {
+							theTip.showAt(theElem.getX(), theElem.getY());
+						});
+						p.getEl().on('mouseleave', function() {
+							theTip.hide();
+						});
+					}
+				}
+			}]
+		});
+		if (record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#nf' + i)[0].setValue(record.get('paramValue'));
+		}
+		return genericDisplayField;
+	}
 	
 });
