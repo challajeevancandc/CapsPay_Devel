@@ -308,6 +308,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					// update or delete row
 					boolean okToUpdate = true;
 					if (batchDto.getDeleted() == 1) {
+						if("FeeOnly".equalsIgnoreCase(batchDto.getBatchType()) && !"Open".equalsIgnoreCase(batchDto.getBatchStatus())){
+							batchDto.setUpdateCount(-2);
+							batchDto.setMessage("Cannot delete FeeOnly batch when status is not OPEN");
+							batchDto.setDeleted(0);
+							batch.setDeleted(0);
+							okToUpdate = false;
+							return batchDto;
+						}
 						String inUse = (String) this.batchDao.checkRowInUse(batchDto.getBatchId());
 						if ((inUse == null) || (inUse.length() == 0)) {
 							okToUpdate = true;
