@@ -235,8 +235,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		if (job.getVenueTimecardList().isEmpty()) {
 			return timecardMessageList;
 		}
-		
-		// Construct locatiion from State
+		//fetch report group id
+		Integer reportGroupId = null;
+		try{
+			reportGroupId=venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
+		}catch (Exception e) {
+			logger.error("Error in fetchReportGroupId : "+e.getMessage());
+		}
+		// Construct location from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
 		// Default Office is LA
@@ -262,12 +268,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setCreateDatetime(DateUtil.getFullDate());
 		batchDto.setUpdateDatetime(DateUtil.getFullDate());
 		batchDto.setSource("VENUE");
-		Integer reportGroupId = 0;
-		try{
-			reportGroupId=venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
-		}catch (Exception e) {
-			logger.error("Error in fetchReportGroupId : "+e.getMessage());
-		}
 		batchDto.setReportGroupId(reportGroupId);
 		batchDto = batchService.saveOrUpdateBatch(batchDto);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
