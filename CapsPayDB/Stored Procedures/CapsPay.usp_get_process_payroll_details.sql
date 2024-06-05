@@ -46,7 +46,7 @@ BEGIN
                proj.Project_Id AS projectId,
                tch.Timecard_Header_Id AS timecardHeaderId,
                tcd.Timecard_Day_Id AS timecardDayId,
-               tcg.Work_Start_Date AS startOfWeek,
+               tch.Start_Of_Week AS startOfWeek,
                tch.Eor_Employee_Id AS eorEmployeeId,
                emp_type.Employee_Type_Id AS employeeTypeId,
                sched_occ.Description AS occDesc,
@@ -181,4 +181,3 @@ BEGIN
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
-
