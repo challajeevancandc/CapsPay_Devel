@@ -955,10 +955,22 @@ onBeforeClose : function () {
                 list.push(data[i].identifier);
                 me.paymentTypes.push(data[i].payType);
             }
-
             list = Ext.Array.unique(list);
         me.paymentTypes = Ext.Array.unique(me.paymentTypes);
         me.paymentTypes.sort();
+        for(var i=0;i<me.paymentTypes.length;i++) {
+            if (me.lookupReference('payTypeTxtField'.concat(i + 1)).getValue() == "") {
+            for (var j = 0; j < data.length; j++) {
+                if (data[j].payType == me.paymentTypes[i]) {
+                        me.lookupReference('payTypeTxtField'.concat(i + 1)).setValue(data[j].payType);
+                        me.lookupReference('payTypeDescription'.concat(i + 1)).setValue(data[j].payDescription);
+                        me.lookupReference('payTypeIdTxtField'.concat(i + 1)).setValue(data[j].paymentTypeId);
+                        me.lookupReference('amt'.concat(i + 1)).setValue(data[j].amount != 0 ? true : false);
+                        break;
+                }
+            }
+        }
+        }
         me.paymentTypes.forEach(function (payType, i) {
                 if (me.lookupReference('payTypeTxtField'.concat(i + 1)).getValue() == "") {
                     me.lookupReference('payTypeTxtField'.concat(i + 1)).setValue(payType);
