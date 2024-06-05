@@ -502,7 +502,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onBatchDefaultsAfterRender: function (window) {
         var me = this;
-        this.getView().centre();
+        this.getView().center();
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.batchId = selectedRecord.batchId;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
@@ -662,20 +662,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     me.loadBatchDefaultGrid();
                 }
             }
-             /*   if(gridData.length>0 && gridData.items[0].data.workStartDate =="") {
-                    me.loadBatchDefaultGrid();
-                }else{
-                    me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
-                        if(btn == 'ok'){
-                            if(field.fieldLabel == 'Combine to one line' && newValue != oldValue){
-                                me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-                            }
-
-                            me.loadBatchDefaultGrid();
-                        }
-                    },field,newValue,oldValue,false);
-                }
-            }*/
         }else{
             me.ErrorWindow('Error', 'Please enter Start Date and End Date','OK',function(btn){
                 if(btn == 'ok'){
@@ -856,7 +842,7 @@ onBeforeClose : function () {
                         batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
                     }
                     projectLocationStore = me.getStore('projectLocationList');
-                    var homeState = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
+                    var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
                         projectLocationId: 0,
                         locationCode: 'HOME STATE',
                     });
@@ -942,8 +928,8 @@ onBeforeClose : function () {
     loadbatchdefaultsData: function (data) {
         var me = this;
         me.dbData = data;
-        projectLocationStore = me.getStore('projectLocationList');projectLocationStore
-        var homeState = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
+        projectLocationStore = me.getStore('projectLocationList');
+        var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
             projectLocationId: 0,
             locationCode: 'HOME STATE',
         });
