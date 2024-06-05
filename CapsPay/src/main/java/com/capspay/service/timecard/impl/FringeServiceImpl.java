@@ -1627,7 +1627,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
 			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? quantity.multiply(fringeDetails.getErMatchMaxPercent()) : quantity.multiply(calcRate);
+				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? (quantity.multiply(fringeDetails.getErMatchMaxPercent())).multiply(fringeDetails.getMultiplierAmount()) : (quantity.multiply(calcRate)).multiply(fringeDetails.getMultiplierAmount());
 				frAmount = matchMaxValue;
 			}else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
