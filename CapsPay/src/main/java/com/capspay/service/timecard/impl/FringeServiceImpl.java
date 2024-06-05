@@ -146,18 +146,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 		if(htgLog!=null) {
 			TcHtgLog logHtg=new TcHtgLog();
-			logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());htgLog.forEach((logK,logV ) -> {
-				if (CommonUtil.nullCheck(logV.getHeaderId())!=0 ) 
-					logHtg.setHeaderId(logV.getHeaderId());
-				if(!"".equals(CommonUtil.nullCheck(logV.getFirstName())))
-					logHtg.setFirstName(logV.getFirstName());
-				if(!"".equals(CommonUtil.nullCheck(logV.getLastName())))
-					logHtg.setLastName(logV.getLastName());
-				if(!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
-					logHtg.setLast4Ssn(logV.getLast4Ssn());
+			if(htgLog!=null && !htgLog.isEmpty()) {
+				logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+				htgLog.forEach((logK, logV) -> {
+					if (CommonUtil.nullCheck(logV.getHeaderId()) != 0)
+						logHtg.setHeaderId(logV.getHeaderId());
+					if (!"".equals(CommonUtil.nullCheck(logV.getFirstName())))
+						logHtg.setFirstName(logV.getFirstName());
+					if (!"".equals(CommonUtil.nullCheck(logV.getLastName())))
+						logHtg.setLastName(logV.getLastName());
+					if (!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
+						logHtg.setLast4Ssn(logV.getLast4Ssn());
 				});
+			}
 			logHtg.setMessage("Fringes starts");
-			logHtg.setCreatedBy(Long.valueOf(userId+""));
+			logHtg.setCreatedBy((long)userId);
 			logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);

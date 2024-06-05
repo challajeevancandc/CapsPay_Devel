@@ -130,6 +130,16 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private String lastName;
 	private String locationCode;
 
+	private String occupationCode;
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
 	}
