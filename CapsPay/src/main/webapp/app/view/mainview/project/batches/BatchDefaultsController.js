@@ -502,6 +502,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onBatchDefaultsAfterRender: function (window) {
         var me = this;
+        this.getView().centre();
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
         me.batchId = selectedRecord.batchId;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
@@ -609,7 +610,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }]
         });
-        window.center();
     },
     onStartDateChange: function (field,newValue,oldValue,eOpts){
         var me = this;
