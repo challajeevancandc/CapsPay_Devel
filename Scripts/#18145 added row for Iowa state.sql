@@ -31,3 +31,14 @@ UPDATE CapsPay.Symmetry_Taxes_State_Parms
        helptext = 'O-other, H-head of household, or M-married filling jointly'
  WHERE stateabbrev = 'IA'
    AND id          = 30;
+
+
+UPDATE CapsPay.Symmetry_Taxes_State_Parms
+   SET description = 'Total Allowances(Prior 2024)'
+ WHERE stateabbrev = 'IA'
+   AND id          = 31;
+
+UPDATE CapsPay.Symmetry_Taxes_State_Parms
+   SET description = 'Total Allowance Amount(2024 Onwards)'
+ WHERE stateabbrev = 'IA'
+   AND id          = 303;
