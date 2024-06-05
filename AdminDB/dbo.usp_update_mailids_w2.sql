@@ -241,7 +241,7 @@ BEGIN
                                  'srinivas.marumoju@castandcrew.com', 'nikitha.menga@castandcrew.com',
                                  'geetha.brundavanam@castandcrew.com', 'harish.gudi@castandcrew.com',
                                  'vaishnavi.goski@castandcrew.com', 'dpamulapati@capspayroll.com',
-                                 'siraj.pattan@castandcrew.com'
+                                 'siraj.pattan@castandcrew.com','harish.dommeti@castandcrew.com'
                                );
 
     UPDATE Caps_Pay_Payroll_W2.CapsPay.Cl_Client

@@ -76,6 +76,10 @@ UNION ALL
 SELECT 'katyah.ling@castandcrew.com' AS email,'ling' AS User_Id,'Katyah' AS First_Name,'ling' AS Last_Name
 UNION ALL  
 SELECT 'CAPSPAYappsec.stg@castandcrew.com' AS email,'CAPSPAYappsec' AS User_Id,'CapsPay' AS First_Name,'Appsec' AS Last_Name
+UNION ALL  
+SELECT 'harish.dommeti@castandcrew.com' AS email,'HARISH_DOMMETI' AS User_Id,'HARISH' AS First_Name,'DOMMETI' AS Last_Name
+UNION ALL  
+SELECT 'lakshmi.bezavada@castandcrew.com' AS email,'ANUSHA_EXT' AS User_Id,'BEZAVADA' AS First_Name,'LAKSHMI' AS Last_Name
 
   
 drop table if exists #tmpusers;  
