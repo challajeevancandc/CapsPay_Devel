@@ -31,6 +31,7 @@ AS
                                                                   AND (w4_state.internal_param_name = 'FILINGSTATUS'
                                                                         OR w4_state.internal_param_name = 'REGULARALLOWANCES'
                                                                         OR w4_state.internal_param_name = 'TOTALALLOWANCES'
+																		OR w4_state.internal_param_name = 'TOTAL_ALLOWANCE_VALUE'
                                                                         OR w4_state.internal_param_name = 'PERCENTSTATE' -- AZ
                                                                         OR w4_state.internal_param_name = 'DEPENDENTS') -- AL
                                                                   AND w4_state.effective_date <= zz.info_date

@@ -44,6 +44,7 @@ AS
                                              OR w4_state1.internal_param_name = 'EXEMPT'
                                              OR w4_state1.internal_param_name = 'REGULARALLOWANCES'
                                              OR w4_state1.internal_param_name = 'TOTALALLOWANCES'
+											 OR w4_state1.internal_param_name = 'TOTAL_ALLOWANCE_VALUE'
                                              OR w4_state1.internal_param_name = 'PERCENTSTATE'
                                              OR w4_state1.internal_param_name = 'DEPENDENTS'
                                              OR w4_state1.internal_param_name = 'ADDITIONALWITHHOLDING'
