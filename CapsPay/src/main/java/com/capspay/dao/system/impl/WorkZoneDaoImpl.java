@@ -29,6 +29,9 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) {
 		logger.info("WorkZoneDaoImpl -> getWorkZoneList");
@@ -66,9 +69,9 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionId", unionId);
-		workZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListByUnionId", params);
+		workZoneDtoList = externalRSessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListByUnionId", params);
 		if(workZoneDtoList.size() == 0 && unionId.length() > 0) {
-			workZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListWithNoUnion", contractType);
+			workZoneDtoList = externalRSessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListWithNoUnion", contractType);
 		}
 		return workZoneDtoList;
 	}

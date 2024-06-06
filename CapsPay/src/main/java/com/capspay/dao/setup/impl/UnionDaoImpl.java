@@ -35,6 +35,9 @@ public class UnionDaoImpl implements UnionDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<UnionDto> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
@@ -107,7 +110,7 @@ public class UnionDaoImpl implements UnionDao {
 		parameterMap.put("locationId", locationId);
 		parameterMap.put("contractType", contractType);
 		parameterMap.put("isHRCSchedules", isHRCSchedules);
-		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByParams", parameterMap);
+		unionLocalComboList = externalRSessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByParams", parameterMap);
 		return unionLocalComboList;
 	}
 }
