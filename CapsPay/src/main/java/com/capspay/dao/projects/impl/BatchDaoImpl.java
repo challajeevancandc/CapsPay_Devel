@@ -45,6 +45,9 @@ public class BatchDaoImpl implements BatchDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplateExtRead;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboList");
@@ -520,7 +523,7 @@ public class BatchDaoImpl implements BatchDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("batchSqlMap.getBatchDetails", params);
+		return externalRSessionTemplate.selectOne("batchSqlMap.getBatchDetails", params);
 	
 	}
 

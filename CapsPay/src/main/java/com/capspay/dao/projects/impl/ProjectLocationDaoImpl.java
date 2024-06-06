@@ -29,6 +29,9 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 	
 	@Override
 	public List<ProjectLocationDto> getProjectLocationData(String state) {
@@ -169,7 +172,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			params.put("projectId", projectId);
 			params.put("projectLocationId", projectLocationId);
 			params.put("isExternalUser", isExternalUser);
-			return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
+			return externalRSessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
 		}
 	  
 	  @Override
