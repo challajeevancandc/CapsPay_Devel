@@ -831,7 +831,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Added User Provision to the folder in Studio+ successfully","");
 				}
 				coordinator.setIsAdd(1);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
+				//coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
 			
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && 
@@ -858,7 +858,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Removed User Provision to the folder in Studio+ successfully","");
 				}
 				coordinator.setIsRemove(1);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
+				//coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
 		}
 		

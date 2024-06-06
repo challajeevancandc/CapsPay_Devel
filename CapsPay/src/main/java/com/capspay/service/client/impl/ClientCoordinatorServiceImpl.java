@@ -245,7 +245,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 					if(projectIds.length()>0) {
 						//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 					}
-					this.sendEmailToCoordinators(coordinator, clientName);
+					//this.sendEmailToCoordinators(coordinator, clientName);
 				}
 				
 				counter=0;
@@ -291,7 +291,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 					if(projectIds.length()>0) {
 						//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 					}
-					this.sendEmailToCoordinators(coordinator, clientName);
+					//this.sendEmailToCoordinators(coordinator, clientName);
 				}
 			}
 			return clientCoordinatorDto;
