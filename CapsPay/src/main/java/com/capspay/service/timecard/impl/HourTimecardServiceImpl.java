@@ -504,8 +504,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
 					timecardHeader.setStatus("RUNNING");
 				}
-				if(hourTimecardDto.getIsPaidGrossFlow() == null) {
+				if (hourTimecardDto.getIsPaidGrossFlow() == null) {
 					hourTimecardDto.setIsPaidGrossFlow(0);
+				}
+
+				if (hourTimecardDto.getIsManageExcludedPaidGross() == null) {
+					hourTimecardDto.setIsManageExcludedPaidGross(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
 				if (hourTimecardDto.getPayFrequency() != null &&  !hourTimecardDto.getPayFrequency().equals(ApplicationConstants.EMPTY_STRING)) {
