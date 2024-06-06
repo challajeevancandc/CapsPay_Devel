@@ -583,7 +583,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setIsOverrideSickTimeHours(0);
 		timecardGrossDto.setSortOrder(0);
 		timecardGrossDto.setPayTypeId(payType.getPayTypeId());
-		timecardGrossDto.setPayTypeCode(payType.getDescription());
+		timecardGrossDto.setPayTypeCode(payType.getPayType());
 		timecardGrossDto.setPayTypeDescription(payType.getDescription());
 		timecardGrossDto.setIsUsage(payType.getIsUsage());
 		timecardGrossDto.setIsVacation(payType.getIsVacation());
@@ -601,8 +601,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setProjectLocationId(venueInterfaceTimecardDto.getProjectLocationId());
 		timecardGrossDto.setUserId(venueInterfaceTimecardDto.getUpdateUser());
 		timecardGrossDto.setLocationCode(venueInterfaceTimecardDto.getLocationCode());
-		//timecardGrossDto.setMultiplier(BigDecimal.valueOf(100));
-		//timecardGrossDto.setOccupationCode(venueInterfaceTimecardDto.getOccupationCode());
 		BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
 		timecardGrossDto.setPayAmount(payAmount.setScale(2, RoundingMode.HALF_UP));
 			
