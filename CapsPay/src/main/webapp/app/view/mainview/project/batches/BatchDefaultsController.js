@@ -516,13 +516,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         me.lookupReference('Duplicate').disable();
         me.lookupReference('CopyDown').disable();
         me.lookupReference('delete').disable();
-        me.loadBatchDefaults(selectedRecord.batchId);
         var projectStore = me.getStore('projectLocationList');
         projectStore.getProxy().setExtraParams({
             'projectId' : Helper._projectId,
             'isExternalUser' : 0
         });
         projectStore.load();
+        me.loadBatchDefaults(selectedRecord.batchId);
         me.lookupReference('endDate').focus();
 
         var keyMap = new Ext.util.KeyMap({
@@ -847,8 +847,8 @@ onBeforeClose : function () {
                         locationCode: 'HOME STATE',
                     });
                     projectLocationStore.insert(projectLocationStore.length, homeState);
-                    var blank = Ext.create('CapsPay.model.project.BatchGrossDefaults',{
-                        projectLocationId: 0,
+                    var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
+                        projectLocationId: -1,
                         locationCode: '',
                     });
                     projectLocationStore.insert(projectLocationStore.length, blank);
@@ -934,7 +934,11 @@ onBeforeClose : function () {
             locationCode: 'HOME STATE',
         });
         projectLocationStore.insert(projectLocationStore.length, homeState);
-        projectLocationStore.insert(projectLocationStore.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+        var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
+            projectLocationId: -1,
+            locationCode: '',
+        });
+        projectLocationStore.insert(projectLocationStore.length, blank);
         me.isSave = true;
         me.showProgressWindow('Loading, please wait...', 'Loading...');
             me.lookupReference('isCombinedToOneLine').setValue(data[0].isCombineToOneLine == 1 ? true : false);
@@ -1188,7 +1192,7 @@ onBeforeClose : function () {
     onEndDateFocus: function (field, e, eOpts) {
         var me = this;
         var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0].data;
-        if(field.getValue() == null || selectedRecord.workStartDate == ""){
+        if(selectedRecord.workStartDate != "" && (field.getValue() == null || selectedRecord.workStartDate == "")){
             field.setValue(new Date(selectedRecord.workStartDate));
         }
     },

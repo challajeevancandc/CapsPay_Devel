@@ -92,7 +92,7 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
         type: 'string',
     },{
         name: 'projectLocationId',
-        type: 'int',
+        type: 'auto',
     },{
         name: 'locationName',
         type: 'string',

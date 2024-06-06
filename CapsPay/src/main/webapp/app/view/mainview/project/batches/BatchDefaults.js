@@ -198,6 +198,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             allowBlank : false,
             format: 'D m/d/y',
             reference: 'gridWorkStartDate',
+            renderer: function (value, metaData, record) {
+                return record.get('workStartDate');
+            },
                 editor: {
                     xtype: 'datefield',
                     showToday : false,
@@ -206,8 +209,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     listeners: {
                         change: function (field, newValue, oldValue) {
                             var grid = field.up('grid');
-                            var store = grid.getStore();
-                            var record = grid.getSelection()[0];
+                            var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                            var record =  grid.getStore().getData().getAt(rowId);
                             if (record) {
                                 var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
                                 record.set(field.name, date);
@@ -215,8 +218,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         },
                         select: function (field, newValue, oldValue) {
                             var grid = field.up('grid');
-                            var store = grid.getStore();
-                            var record = grid.getSelection()[0];
+                            var rowId = grid.getNavigationModel().actionPosition.rowIdx;
+                            var record =  grid.getStore().getData().getAt(rowId);
                             if (record) {
                                 var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
                                 record.set(field.name, date);
@@ -234,6 +237,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             allowBlank : false,
             format: 'D m/d/y',
             reference: 'gridWorkEndDate',
+            renderer: function (value, metaData, record) {
+                return record.get('workEndDate');
+            },
             editor: {
                 xtype: 'datefield',
                 format: 'D m/d/y',
@@ -242,8 +248,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 listeners: {
                     change: function (field, newValue, oldValue) {
                         var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelection()[0];
+                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                        var record =  grid.getStore().getData().getAt(rowId);
                         if (record) {
                             var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
                             record.set(field.name, date);
@@ -251,8 +257,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     select: function (field, newValue, oldValue) {
                         var grid = field.up('grid');
-                        var store = grid.getStore();
-                        var record = grid.getSelection()[0];
+                        var rowId = grid.getNavigationModel().actionPosition.rowIdx;
+                        var record =  grid.getStore().getData().getAt(rowId);
                         if (record) {
                             var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
                             record.set(field.name, date);
@@ -298,11 +304,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 listeners: {
                     select: function (field, record) {
                         var grid = field.up('grid');
-                        var selectedRecord = grid.getSelection()[0];
-                        if (selectedRecord) {
-                            selectedRecord.set('locationCode', record.data.locationCode);
-                            selectedRecord.set('projectLocationId', record.data.projectLocationId);
-                        }
+                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                        var selectedRecod =  grid.getStore().getData().getAt(rowId);
+                        selectedRecod.set('locationCode', record.data.locationCode);
+                        selectedRecod.set('projectLocationId', record.data.projectLocationId);
                     },
                     blur: function (field, newValue, oldValue) {
                         if (field.getValue() != null) {
