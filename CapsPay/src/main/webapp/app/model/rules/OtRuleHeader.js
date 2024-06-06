@@ -60,9 +60,6 @@ Ext.define('CapsPay.model.rules.OtRuleHeader', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
-	},{
-		name : 'splitWeeklyOt',
-		type : 'int'
 	}],
 	hasMany : 'CapsPay.model.rules.OtRuleDetail'
 

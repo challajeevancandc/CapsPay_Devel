@@ -48,6 +48,9 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Autowired
 	private CommonDao commonDao;
+
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 	
 	/**
 	 * Get Clients list for combo
@@ -307,7 +310,7 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Override
 	public List<Map<String,Object>> getclientDetailsByclientId(Integer clientId) {
-		return sessionTemplate.selectList("clientSqlMap.getclientDetailsByclientId",clientId);
+		return externalRSessionTemplate.selectList("clientSqlMap.getclientDetailsByclientId",clientId);
 	}
 	@Override
 	public FileDataVO getClientFMSOrgDetailsByClientId(Integer clientId){

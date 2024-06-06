@@ -84,9 +84,6 @@ public class OtRuleHeader implements Serializable {
 	@Column(name = "Is_Drive_Time_In_Ot_Calculation ")
 	private Integer isDriveTimeInOtCalculation ;
 
-	@Column(name = "Split_Weekly_Ot")
-	private Integer splitWeeklyOt;
-
 	public Integer getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
@@ -286,13 +283,5 @@ public class OtRuleHeader implements Serializable {
 
 	public void setIsDriveTimeInOtCalculation(Integer isDriveTimeInOtCalculation) {
 		this.isDriveTimeInOtCalculation = isDriveTimeInOtCalculation;
-	}
-
-	public Integer getSplitWeeklyOt() {
-		return splitWeeklyOt;
-	}
-
-	public void setSplitWeeklyOt(Integer splitWeeklyOt) {
-		this.splitWeeklyOt = splitWeeklyOt;
 	}
 }

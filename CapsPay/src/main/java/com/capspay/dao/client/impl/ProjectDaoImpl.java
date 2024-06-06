@@ -54,7 +54,12 @@ public class ProjectDaoImpl implements ProjectDao {
 	 private SqlSessionTemplate rptSessionTemplate;
 
 	@Autowired
-	CommonDao commonDao;
+	private CommonDao commonDao;
+
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
+
 	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
@@ -404,7 +409,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override   
 	public Map<String, Object> checkProjectId(Integer projectId) {
 		Map<String, Object> projectDetails = new HashMap<String, Object>();
-		projectDetails = sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+		projectDetails = externalRSessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
 		if (projectDetails != null){
 			if("true".equalsIgnoreCase(projectDetails.get("isActive").toString()) || "false".equalsIgnoreCase(projectDetails.get("isActive").toString())){
 				projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
@@ -441,13 +446,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("clientId", clientId);
 		param.put("projectId", projectId);
 		param.put("isExternalUser",isExternalUser);
-		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
+		return externalRSessionTemplate.selectList("projectSqlMap.projectDtoList",param);
 	}
 	@Override
 	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
+		return externalRSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 	@Override
 	public List<Map<String, Object>> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
@@ -467,7 +472,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		paramsObject.put("projectId", projectId);
 		paramsObject.put("projectLocationId", projectLocationId);
 		paramsObject.put("unionLocalId", unionLocalId);		
-		Map<String,Integer> map = sessionTemplate.selectOne("projectSqlMap.getProjectInput", paramsObject);
+		Map<String,Integer> map = externalRSessionTemplate.selectOne("projectSqlMap.getProjectInput", paramsObject);
 								
 		return map;
 	}
@@ -477,12 +482,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
 		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
-		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
+		return externalRSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
 	}
 
 	@Override
 	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
-		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
+		return externalRSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
 	}
 
 	@Override
@@ -495,12 +500,12 @@ public class ProjectDaoImpl implements ProjectDao {
 
 	@Override
 	public Map<String, Object> getClientDetailsByProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
+		return externalRSessionTemplate.selectOne("projectSqlMap.getClientDetailsByProjectId",projectId);
 	}
 
 	@Override
 	public String getContractTypeByProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
+		return externalRSessionTemplate.selectOne("projectSqlMap.getContractTypeByProjectId",projectId);
 	}
 
 	@Override
@@ -510,7 +515,7 @@ public class ProjectDaoImpl implements ProjectDao {
 
 	@Override
 	public Map<String,Object> getProjectDetailsByProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByProjectId",projectId);
+		return externalRSessionTemplate.selectOne("projectSqlMap.getProjectDetailsByProjectId",projectId);
 	}
 
 	@Override

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.common.TcHtgLog;
 
@@ -34,4 +35,6 @@ public interface HourTimecardService {
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;
 
 	HourTimecardDto getUpdatedTimecardGross(TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception;
+
+    List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 }

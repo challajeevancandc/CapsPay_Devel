@@ -36,6 +36,9 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 	
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
@@ -241,7 +244,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("last4ssn", last4ssn);
 	
-		result=sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByEorEmployeeId", params);
+		result=externalRSessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByEorEmployeeId", params);
 		
 		return result;
 	}

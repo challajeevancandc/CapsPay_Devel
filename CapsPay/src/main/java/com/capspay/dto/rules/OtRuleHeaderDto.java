@@ -32,7 +32,6 @@ public class OtRuleHeaderDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer isDriveTimeInOtCalculation;
-	private Integer splitWeeklyOt;
 
 	private List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList;
 
@@ -243,13 +242,5 @@ public class OtRuleHeaderDto implements Serializable {
 
 	public void setIsDriveTimeInOtCalculation(Integer isDriveTimeInOtCalculation) {
 		this.isDriveTimeInOtCalculation = isDriveTimeInOtCalculation;
-	}
-
-	public Integer getSplitWeeklyOt() {
-		return splitWeeklyOt;
-	}
-
-	public void setSplitWeeklyOt(Integer splitWeeklyOt) {
-		this.splitWeeklyOt = splitWeeklyOt;
 	}
 }

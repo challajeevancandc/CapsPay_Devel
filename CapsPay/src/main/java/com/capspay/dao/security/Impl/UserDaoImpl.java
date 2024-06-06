@@ -218,6 +218,6 @@ public class UserDaoImpl implements UserDao {
 		params.put("securityUserId", securityUserId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("userSqlMap.isExternalUser", params);
+		return externalRSessionTemplate.selectOne("userSqlMap.isExternalUser", params);
 	}
 }
