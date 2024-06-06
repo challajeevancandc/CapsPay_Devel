@@ -71,4 +71,8 @@ public enum ParamsEnum {
 	public enum DeleteBatchParams {
 		batchId, updateUser, source;
 	}
+
+	public enum GetProjectCoordinatorListParams {
+		projectId, email, updateUser, source;
+	}
 }

@@ -18,6 +18,8 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.security.UserDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
@@ -273,6 +275,10 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ProjectController projectContoller;
+
+
+    @Autowired
+    UserDao userDao;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -6390,17 +6396,94 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     private static AddressVerificationData getAddressVerificationData(EorEmployeeDataDto eorEmployeeDataDto) {
-            AddressVerificationData avd = new AddressVerificationData();
-            avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
-            avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-            avd.setOriginalCity(eorEmployeeDataDto.getpCity());
-            avd.setOriginalState(eorEmployeeDataDto.getpState());
-            avd.setOriginalZip(eorEmployeeDataDto.getpZip());
-            avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
-                    + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-                    + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
-                    + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
-                    + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
-            return avd;
+        AddressVerificationData avd = new AddressVerificationData();
+        avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+        avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+        avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+        avd.setOriginalState(eorEmployeeDataDto.getpState());
+        avd.setOriginalZip(eorEmployeeDataDto.getpZip());
+        avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+                + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
+                + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+                + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+                + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
+        return avd;
+    }
+
+    @RequestMapping(value = "/externalController/getProjectCoordinatorListByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getProjectCoordinatorListByParams(@RequestBody Map<String, Object> projectCoordinator) throws Exception {
+        Map<String, Object> projectCoordinatorResponse = new HashMap<String, Object>();
+        String errorMessage = null;
+        GetProjectCoordinatorListParams[] valEnums = GetProjectCoordinatorListParams.values();
+        Set<String> vals = projectCoordinator.keySet();
+        for (String val : vals) {
+            Boolean match = false;
+            for (GetProjectCoordinatorListParams valEnum : valEnums) {
+                if (valEnum.toString().equals(val)) {
+                    match = true;
+                    break;
+                }
+            }
+            if (!match) {
+                errorMessage = "Incorrect Parameter entered";
+                break;
+            }
         }
+        String email = null;
+        Integer projectId = null;
+        String source = null;
+        Integer updateUser = null;
+        List<User> users = null;
+        List<Map<String, Object>> resultUsers = new ArrayList<>();
+        if (errorMessage == null) {
+            try {
+                email = projectCoordinator.get(GetProjectCoordinatorListParams.email.toString()).toString();
+                projectId = ((Integer) projectCoordinator.get(GetProjectCoordinatorListParams.projectId.toString()));
+                updateUser = (Integer) projectCoordinator.get(GetProjectCoordinatorListParams.updateUser.toString());
+                source = projectCoordinator.get(GetProjectCoordinatorListParams.source.toString()).toString();
+            } catch (Exception e) {
+                errorMessage = "Invalid request parameters";
+            }
+        }
+        try {
+            if (errorMessage != null) {
+                throw new Exception(errorMessage);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(email)) || "".equals(CommonUtil.nullCheck(source))
+                    || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) != 1) {
+                throw new Exception("Invalid User");
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            users = userDao.getSysSecurityUserDetails(email, projectId);
+
+            if(users != null && !users.isEmpty()){
+                users.stream().forEach(user -> {
+                    Map<String, Object> result = new HashMap<>();
+                    result.put("firstName", user.getFirstName());
+                    result.put("lastName", user.getLastName());
+                    result.put("isActive", user.getIsActive());
+                    result.put("email", user.getEmail());
+                    result.put("userId", user.getUserId());
+                    resultUsers.add(result);
+                });
+            }
+            if (resultUsers.isEmpty()) {
+                throw new Exception("No project Coordinator found for this combination");
+            }
+            projectCoordinatorResponse.put("isSuccess", 1);
+            projectCoordinatorResponse.put("projectCoordinator", resultUsers);
+            projectCoordinatorResponse.put("message", "Project Coordinator list retrieved successfully ");
+        } catch (Exception e) {
+            projectCoordinatorResponse.put("isSuccess", 0);
+            projectCoordinatorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return projectCoordinatorResponse;
+    }
 }
