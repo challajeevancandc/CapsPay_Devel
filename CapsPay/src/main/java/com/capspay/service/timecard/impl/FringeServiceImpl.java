@@ -502,7 +502,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					if (previousFringeRuleDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0 
 					  || previousFringeRuleDetails.getPensionHours().compareTo(BigDecimal.ZERO) > 0
 					  || (previousFringeRuleDetails.getNonFringeableAmount().compareTo(BigDecimal.ZERO) > 0
-					    && previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS"))) {
+					    && (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS")
+							||previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")) )) {
 
 	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, totalDeductionAmount, calcRate);
 		        		postCalc(previousFringeRuleDetails);
