@@ -750,27 +750,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	if(tcg.getIsUsage() == null) {
 				    		tcg.setIsUsage(0);
 				    	}
-						
-				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-							if(!"RESTV".equals(tcg.getPayTypeCode())) {
-								if (tcg.getMultiplier().compareTo(new BigDecimal(150)) == 0 || tcg.getMultiplier().compareTo(new BigDecimal(165)) == 0) {
-									if (CommonUtil.nullCheck(otRuleHeader.getSplitWeeklyOt()) == 1) {
-										TimecardGross tcgNew = tcg;
-										splitMultiplier(tcgNew);
-										tcg.setDeleted(1);
-										tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-									} else {
-										tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-									}
-								} else {
-									tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-								}
-							} else {
-								tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-							}
-				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
+						if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
+							tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
-				    	}
+						}
 						
 						/*if (!tcg.getPayTypeCode().equals("MP")) {
 							totalHours = totalHours.add(tcg.getHours());
@@ -1392,50 +1376,5 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessageList.add(timecardMessage);
 		timecardService.insertHtgMessages(timecardMessageList);
 		
-	}
-
-	public void splitMultiplier(TimecardGross timecardGross) throws Exception {
-		MathContext m = new MathContext(2);
-		if (timecardGross.getMultiplier().compareTo(new BigDecimal(150)) == 0) {
-		String[] multipliers = {"50", "100"};
-		List<String> multipliersList = Arrays.asList(multipliers);
-		for (String multiplier : multipliersList) {
-			TimecardGross timeG = new TimecardGross();
-			BeanUtils.copyProperties(timeG, timecardGross);
-			BigDecimal multiplierValue = new BigDecimal(multiplier).divide(timecardGross.getMultiplier(), 4, RoundingMode.HALF_UP).setScale(4, RoundingMode.HALF_UP);
-			if (multiplier.equals("50")) {
-				timeG.setMultiplier(new BigDecimal(multiplier));
-				// timeG.setGross(timecardGross.getGross().multiply(new BigDecimal(multiplierValue.doubleValue())));
-				timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(0.5))));
-				timeG.setHours(timecardGross.getHours());
-			} else {
-				timeG.setMultiplier(new BigDecimal(multiplier));
-				timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(1))));
-				timeG.setHours(timecardGross.getHours());
-			}
-			timeG = timecardDao.saveOrUpdateTimecardGross(timeG);
-		}
-		BigDecimal timeCardGross = timecardGross.getGross();
-	} 	 else if (timecardGross.getMultiplier().compareTo(new BigDecimal(165)) == 0){
-			String[] multipliers = {"65", "100"};
-			List<String> multipliersList = Arrays.asList(multipliers);
-			for (String multiplier : multipliersList) {
-				TimecardGross timeG = new TimecardGross();
-				BeanUtils.copyProperties(timeG, timecardGross);
-				BigDecimal multiplierValue = new BigDecimal(multiplier).divide(timecardGross.getMultiplier(), 4, RoundingMode.HALF_UP).setScale(4, RoundingMode.HALF_UP);
-				if (multiplier.equals("65")) {
-					timeG.setMultiplier(new BigDecimal(multiplier));
-					timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(0.65))));
-					timeG.setHours(timecardGross.getHours());
-				} else {
-					timeG.setMultiplier(new BigDecimal(multiplier));
-					timeG.setGross(timecardGross.getHours().multiply(timecardGross.getCalcPayRate().multiply(new BigDecimal(1))));
-					timeG.setHours(timecardGross.getHours());
-				}
-				timeG = timecardDao.saveOrUpdateTimecardGross(timeG);
-			}
-			BigDecimal timeCardGross = timecardGross.getGross();
-	}
-
 	}
 }

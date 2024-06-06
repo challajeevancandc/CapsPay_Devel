@@ -27,8 +27,7 @@
 			t1.update_count AS updateCount,
 			t1.updated_on AS updateDatetime,
 			t1.updated_by AS updateUser,
-			t1.Is_Drive_Time_In_Ot_Calculation AS isDriveTimeInOtCalculation,
-			t1.Split_Weekly_Ot AS splitWeeklyOt
+			t1.Is_Drive_Time_In_Ot_Calculation AS isDriveTimeInOtCalculation
 		FROM   CapsPay.Hg_Ot_Rule_Header t1
 		WHERE  t1.is_deleted = 0
 		       AND t1.ot_rule_id = #{otRuleId}  

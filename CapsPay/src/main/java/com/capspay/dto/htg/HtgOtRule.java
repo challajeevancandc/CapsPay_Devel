@@ -43,7 +43,6 @@ public class HtgOtRule implements Serializable {
 	private int isTravelCountsToGold;
 	private int isMultiGoldTimeRule;
 
-	private Integer splitWeeklyOt;
 	private List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
 
 	private List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5;
@@ -284,13 +283,5 @@ public class HtgOtRule implements Serializable {
 
 	public void setIsDriveTimeOtCalc(int isDriveTimeOtCalc) {
 		this.isDriveTimeOtCalc = isDriveTimeOtCalc;
-	}
-
-	public Integer getSplitWeeklyOt() {
-		return splitWeeklyOt;
-	}
-
-	public void setSplitWeeklyOt(Integer splitWeeklyOt) {
-		this.splitWeeklyOt = splitWeeklyOt;
 	}
 }

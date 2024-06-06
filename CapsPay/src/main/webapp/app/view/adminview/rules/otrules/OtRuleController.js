@@ -163,7 +163,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						me.lookupReference('dayCode5Form').reset();
 						me.lookupReference('dayCode6Form').reset();
 						me.lookupReference('dayCode7Form').reset();
-						me.splitWeeklyOtsplitWeeklyOt('dayCodeHForm').reset();
 					}
 
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++ ) {
