@@ -1004,7 +1004,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setFringePayTypeCode(fringeDetails.getFringePayTypeCode());
 		previousFringeDetails.setMultiplierCode(fringeDetails.getMultiplierCode());
 		previousFringeDetails.setFringeEffectiveDate(fringeDetails.getFringeEffectiveDate());
-		previousFringeDetails.setMultiplierAmount(fringeDetails.getMultiplierAmount());
+		previousFringeDetails.setMultiplierAmount(fringeDetails.getMultiplierAmount() == null ? BigDecimal.ZERO : fringeDetails.getMultiplierAmount());
 		previousFringeDetails.setRoundingCode(fringeDetails.getRoundingCode());
 		previousFringeDetails.setMinimumUnits(fringeDetails.getMinimumUnits());
 		previousFringeDetails.setMaximumUnits(fringeDetails.getMaximumUnits());
@@ -1671,7 +1671,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Er Match Max Check
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
-			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
+			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
 				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? (quantity.multiply(fringeDetails.getErMatchMaxPercent())).multiply(fringeDetails.getMultiplierAmount()) : (quantity.multiply(calcRate)).multiply(fringeDetails.getMultiplierAmount());
 				frAmount = matchMaxValue;
 			}else {
@@ -1782,7 +1782,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
-			if(CommonUtil.nullCheck(fringeDetails.getErMatchMaxPercent()).compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
+			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && totalDeductionAmount.compareTo(BigDecimal.ZERO) > 0){
 				matchMaxValue =  totalDeductionAmount.compareTo(fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent()) : totalDeductionAmount;
 				frAmount = matchMaxValue;
 			}else {
