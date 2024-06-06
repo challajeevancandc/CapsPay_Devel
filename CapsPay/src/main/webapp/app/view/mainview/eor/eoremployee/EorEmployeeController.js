@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	selectedState : null,
 	spouseField : [],
 	filingStatusField : [],
+    displayFieldValues : [],
 
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
@@ -5544,6 +5545,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'NUM_EMPLOYEES':
 				case 'TOTAL_ALLOWANCE_VALUE':
 					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
+						displayFieldValues = paramsList[i];
 						fields = me.createDisplayField(paramsList[i], i);
 					}else{
 						fields = me.createNumberField(paramsList[i], i);
@@ -6419,6 +6421,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						return;
 					}				
 				}
+				if(selectedState == "IA" && eorEmployeeW4StateForm.internalParamName == "TOTALALLOWANCES"){
+					eorEmployeeW4StateForm.paramValue = displayFieldValues.data.paramValue;
+				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
 				eorEmployeeW4StateForm.deleted = deleted;
@@ -7064,7 +7069,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				fieldLabel : record.get('description'),
 				value : record.get('defaultValue'),
 				name : 'paramValue',
-				itemId : 'nf' + i
+				itemId : 'disf' + i
 			}, {
 				xtype : 'label',
 				width : 17,
@@ -7089,7 +7094,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}]
 		});
 		if (record.get('paramValue') != '') {
-			Ext.ComponentQuery.query('#nf' + i)[0].setValue(record.get('paramValue'));
+			Ext.ComponentQuery.query('#disf' + i)[0].setValue(record.get('paramValue'));
 		}
 		return genericDisplayField;
 	}
