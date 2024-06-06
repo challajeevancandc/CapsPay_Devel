@@ -19,7 +19,6 @@ import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
-import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
@@ -100,5 +99,7 @@ public interface HourTimecardDao {
 
 
 	void deleteExistingTimecardHeader(Long timecardHeaderId);
+
+    List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 }
  

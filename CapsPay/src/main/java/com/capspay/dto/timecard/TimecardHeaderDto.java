@@ -107,7 +107,7 @@ public class TimecardHeaderDto implements Serializable {
 
 	private int isMinWageError = 0;
 
-	private String status;
+	private String timecardStatus;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -837,11 +837,11 @@ public class TimecardHeaderDto implements Serializable {
 		this.isMinWageError = isMinWageError;
 	}
 
-	public String getStatus() {
-		return status;
+	public String getTimecardStatus() {
+		return timecardStatus;
 	}
 
-	public void setStatus(String status) {
-		this.status = status;
+	public void setTimecardStatus(String timecardStatus) {
+		this.timecardStatus = timecardStatus;
 	}
 }

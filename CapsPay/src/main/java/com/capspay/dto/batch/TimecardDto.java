@@ -83,6 +83,8 @@ public class TimecardDto implements Serializable {
 	private BigDecimal paidGross;
 	private Integer isBatchDefault;
 
+	private String timecardStatus;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -639,5 +641,13 @@ public class TimecardDto implements Serializable {
 
 	public void setIsBatchDefault(Integer isBatchDefault) {
 		this.isBatchDefault = isBatchDefault;
+	}
+
+	public String getTimecardStatus() {
+		return timecardStatus;
+	}
+
+	public void setTimecardStatus(String timecardStatus) {
+		this.timecardStatus = timecardStatus;
 	}
 }

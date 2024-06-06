@@ -8,6 +8,7 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.rules.OTRules;
 import com.capspay.model.rules.OtRuleHeader;
@@ -371,5 +372,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderIds) {
+		//capspay.get_TimeCard_Header_Status_Data
+		List<TimecardHeaderDto> result = new ArrayList<TimecardHeaderDto>();
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderIds", timecardHeaderIds);
+		result = sessionTemplate.selectList("hourTimecardSqlMap.getTimeCardHeaderStatusData", params);
+		return result;
 	}
 }
