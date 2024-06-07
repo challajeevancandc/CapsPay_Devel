@@ -30,6 +30,8 @@ import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -363,22 +365,19 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
+				if (result >= 0) {
+					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+				}
+
+				// Calculating Deductions
+				//this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+
+				results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
+
+				if(results!=null && !results.isEmpty()) {
+					this.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
 				}
 			}
-			
-			if (result >= 0) {
-				timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
-			}
-			
-			// Calculating Deductions
-			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-			
-			results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
-
-			if(results!=null && !results.isEmpty()) {
-				this.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
-			}
-		}
 		return timecardMessageList;
 	}
 		
