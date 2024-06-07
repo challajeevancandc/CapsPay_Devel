@@ -3504,9 +3504,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}		
 	}
 	@Override
-	public Integer getIsTimeCardExist(Integer eorEmployeeId) throws Exception
+	public Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception
 	{
-		return eorEmployeeDao.getIsTimeCardExist(eorEmployeeId);
+		return eorEmployeeDao.getIsGarnishmentExist(eorEmployeeGarnishmentId);
 	}
 
 	@Override

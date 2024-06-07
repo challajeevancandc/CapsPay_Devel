@@ -259,6 +259,6 @@ public interface EorEmployeeDao {
 
 	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
 
-	Integer getIsTimeCardExist(Integer eorEmployeeId);
+	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId);
 
 }

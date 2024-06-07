@@ -165,6 +165,6 @@ public interface EorEmployeeService {
 
 	EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
-	Integer getIsTimeCardExist(Integer eorEmployeeId) throws Exception;
+	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception;
 
 }
