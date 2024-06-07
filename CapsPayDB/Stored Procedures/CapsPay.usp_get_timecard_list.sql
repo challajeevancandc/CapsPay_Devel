@@ -99,7 +99,8 @@ AS
                 adjustmentReason                VARCHAR(100)   NULL,
                 isErrored                       INT            NULL,
                 payrollSourceId                 TINYINT,
-				isBatchDefault 					BIT            NULL
+				isBatchDefault 					BIT            NULL,
+				status							VARCHAR(100)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -457,7 +458,8 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							@V_isBatchDefault 														   AS isBatchDefault
+							@V_isBatchDefault 														   				   AS isBatchDefault,
+							tch.status 																		 		   AS status	
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -733,7 +735,8 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							@V_isBatchDefault 														   AS isBatchDefault
+							@V_isBatchDefault 														   AS isBatchDefault,
+							tch.status 																		 		   AS status
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -917,7 +920,8 @@ AS
                         ''          AS adjustmentReason,
                         0           AS isErrored,
                         0           AS payrollSourceId,
-						0 			AS isBatchDefault
+						0 			AS isBatchDefault,
+						''          AS status
                     FROM
                         #tc_list;
 
