@@ -79,6 +79,7 @@ AS
       CREATE INDEX Ix_tmpkeys_idclient
         ON #tmpkeys(idclient)
 
+      DROP TABLE #tmp_client_id
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -90,6 +91,7 @@ AS
       EXEC sp_executesql
         @Sql
 
+      DROP TABLE #tmp_project_id
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -104,237 +106,167 @@ AS
       --  --------------------------
       --  Grab the keys
       --  --------------------------
-      INSERT #tmpkeys
-      SELECT DISTINCT
-             idinvoice_group,
-             idinvoice,
-             MAX(idclient) AS idclient
-      FROM   (SELECT     inv_grp.invoice_group_id AS idInvoice_Group,
-                         inv.invoice_id AS idInvoice,
-                         cli.client_id AS idClient
-              FROM       Capspay.Pr_Invoice_Group inv_grp
-              INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                                   AND batch.is_deleted = 0
-              --  capture all invoices/batches when a single invoice number/batch is supplied            
-              INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                    AND inv2.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
-                                                    AND batch2.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
-                                                             AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
-                                                              AND tcGross.is_deleted = 0
-              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
-                                                       AND sheet.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                                  AND cli.is_deleted = 0
-              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
-                                                     AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
-                         AND (@P_Invoice_Group_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
-                         AND (@P_Invoice_Num_From IS NULL
-                               OR (inv.invoice_num >= @P_Invoice_Num_From
-                                   AND inv.invoice_num <= @P_Invoice_Num_To))
-                         AND (@P_Batch_From IS NULL
-                               OR (batch.batch_id >= @P_Batch_From
-                                   AND batch.batch_id <= @P_Batch_To))
-                         AND (@P_Office IS NULL
-                               OR (office.office_id = @P_Office))
-                         AND (@P_Client_Id IS NULL
-                               OR (cli.client_id IN (SELECT *
-                                                     FROM   #tmp_client_id)))
-                         AND (@P_Project_Id IS NULL
-                               OR (Proj.project_id IN (SELECT *
-                                                       FROM   #tmp_project_id)))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
-                         AND (@P_Work_Date_From IS NULL
-                               OR (tcGross.work_start_date >= @P_Work_Date_From
-                                   AND tcGross.work_start_date <= @P_Work_Date_To))
-                         AND inv_grp.is_finalized = 1
-                         AND inv_grp.is_deleted = 0
-              UNION ALL
-              SELECT     inv_grp.invoice_group_id AS idInvoice_Group,
-                         inv.invoice_id AS idInvoice,
-                         cli.client_id AS idClient
-              FROM       Capspay.Pr_Invoice_Group inv_grp
-              INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                                   AND batch.is_deleted = 0
-              --  capture all invoices/batches when a single invoice number/batch is supplied            
-              INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                    AND inv2.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
-                                                    AND batch2.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
-                                                             AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.tc_expense tce ON tcHed.timecard_header_id = tce.timecard_header_id
-                                                   AND tce.is_deleted = 0
-              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
-                                                       AND sheet.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                                  AND cli.is_deleted = 0
-              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
-                                                     AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
-                         AND (@P_Invoice_Group_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
-                         AND (@P_Invoice_Num_From IS NULL
-                               OR (inv.invoice_num >= @P_Invoice_Num_From
-                                   AND inv.invoice_num <= @P_Invoice_Num_To))
-                         AND (@P_Batch_From IS NULL
-                               OR (batch.batch_id >= @P_Batch_From
-                                   AND batch.batch_id <= @P_Batch_To))
-                         AND (@P_Office IS NULL
-                               OR (office.office_id = @P_Office))
-                         AND (@P_Client_Id IS NULL
-                               OR (cli.client_id IN (SELECT *
-                                                     FROM   #tmp_client_id)))
-                         AND (@P_Project_Id IS NULL
-                               OR (Proj.project_id IN (SELECT *
-                                                       FROM   #tmp_project_id)))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
-                         AND (@P_Work_Date_From IS NULL
-                               OR (tce.expense_date >= @P_Work_Date_From
-                                   AND tce.expense_date <= @P_Work_Date_To))
-                         AND inv_grp.is_finalized = 1
-                         AND inv_grp.is_deleted = 0
-              UNION ALL
-              SELECT     inv_grp.invoice_group_id AS idInvoice_Group,
-                         inv.invoice_id AS idInvoice,
-                         cli.client_id AS idClient
-              FROM       Capspay.Pr_Invoice_Group inv_grp
-              INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                                   AND batch.is_deleted = 0
-              --  capture all invoices/batches when a single invoice number/batch is supplied            
-              INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                    AND inv2.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
-                                                    AND batch2.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
-                                                             AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.Tc_Other_Pay tcother ON tcHed.timecard_header_id = tcother.timecard_header_id
-                                                         AND tcother.is_deleted = 0
-              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
-                                                       AND sheet.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                                  AND cli.is_deleted = 0
-              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
-                                                     AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
-                         AND (@P_Invoice_Group_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
-                         AND (@P_Invoice_Num_From IS NULL
-                               OR (inv.invoice_num >= @P_Invoice_Num_From
-                                   AND inv.invoice_num <= @P_Invoice_Num_To))
-                         AND (@P_Batch_From IS NULL
-                               OR (batch.batch_id >= @P_Batch_From
-                                   AND batch.batch_id <= @P_Batch_To))
-                         AND (@P_Office IS NULL
-                               OR (office.office_id = @P_Office))
-                         AND (@P_Client_Id IS NULL
-                               OR (cli.client_id IN (SELECT *
-                                                     FROM   #tmp_client_id))
-                                  AND (@P_Project_Id IS NULL
-                                        OR (Proj.project_id IN (SELECT *
-                                                                FROM   #tmp_project_id))))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
-                         AND (@P_Work_Date_From IS NULL
-                               OR (tcother.other_pay_date >= @P_Work_Date_From
-                                   AND tcother.other_pay_date <= @P_Work_Date_To))
-                         AND inv_grp.is_finalized = 1
-                         AND inv_grp.is_deleted = 0
-              UNION ALL--  ignore Invoice State if Invoice Group, Invoice Number or Batch is specified (auto report or pre-check stage)
-              SELECT     inv_grp.invoice_group_id AS idInvoice_Group,
-                         inv.invoice_id AS idInvoice,
-                         cli.client_id AS idClient
-              FROM       Capspay.Pr_Invoice_Group inv_grp
-              INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                                   AND batch.is_deleted = 0
-              --  capture all invoices/batches when a single invoice number/batch is supplied            
-              INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                    AND inv2.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
-                                                    AND batch2.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                                  AND cli.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
-                         AND ((inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                               AND inv_grp.invoice_group_id <= @P_Invoice_Group_To
-                               AND @P_Invoice_Num_From IS NULL)
-                               OR (inv.invoice_num >= @P_Invoice_Num_From
-                                   AND inv.invoice_num <= @P_Invoice_Num_To)
-                               OR (batch.batch_id >= @P_Batch_From
-                                   AND batch.batch_id <= @P_Batch_To))
-                         AND inv_grp.is_deleted = 0
-              UNION ALL --  no gross pay (e.g., fee only invoice)
-              SELECT     inv_grp.invoice_group_id AS idInvoice_group,
-                         inv.invoice_id AS idInvoice,
-                         cli.client_id AS idClient
-              FROM       Capspay.Pr_Invoice_Group inv_grp
-              INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                                   AND batch.is_deleted = 0
-              --  capture all invoices/batches when a single invoice number/batch is supplied            
-              INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                    AND inv2.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch2 ON inv2.invoice_id = batch2.invoice_id
-                                                    AND batch2.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                                  AND cli.is_deleted = 0
-              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
-                                                     AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
-                         AND (@P_Invoice_Group_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
-                         AND (@P_Invoice_Num_From IS NULL
-                               OR (inv.invoice_num >= @P_Invoice_Num_From
-                                   AND inv.invoice_num <= @P_Invoice_Num_To))
-                         AND (@P_Batch_From IS NULL
-                               OR (batch.batch_id >= @P_Batch_From
-                                   AND batch.batch_id <= @P_Batch_To))
-                         AND (@P_Office IS NULL
-                               OR (office.office_id = @P_Office))
-                         AND (@P_Client_Id IS NULL
-                               OR (cli.client_id IN (SELECT *
-                                                     FROM   #tmp_client_id)))
-                         AND (@P_Project_Id IS NULL
-                               OR (Proj.project_id IN (SELECT *
-                                                       FROM   #tmp_project_id)))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
-                         AND inv_grp.is_finalized = 1
-                         AND inv_grp.is_deleted = 0) k
-	 GROUP BY K.idInvoice_Group, K.idInvoice
+INSERT INTO #tmpkeys
+SELECT DISTINCT
+       idInvoice_Group,
+       idInvoice,
+       MAX(idClient) AS idClient
+FROM
+(
+    SELECT inv_grp.Invoice_Group_Id AS idInvoice_Group,
+           inv.Invoice_Id AS idInvoice,
+           cli.Client_Id AS idClient
+    FROM CapsPay.Pr_Invoice_Group inv_grp
+        INNER JOIN CapsPay.Pr_Invoice inv
+            ON inv_grp.Invoice_Group_Id = inv.Invoice_Group_Id
+               AND inv.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch batch
+            ON inv.Invoice_Id = batch.Invoice_Id
+               AND batch.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Invoice inv2
+            ON inv_grp.Invoice_Group_Id = inv2.Invoice_Group_Id
+               AND inv2.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch batch2
+            ON inv2.Invoice_Id = batch2.Invoice_Id
+               AND batch2.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Header tcHed
+            ON batch.Batch_Id = tcHed.Batch_Id
+               AND tcHed.Is_Deleted = 0
+        INNER JOIN CapsPay.Ps_Pay_Sheet sheet
+            ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+               AND sheet.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON batch.Project_Id = proj.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cli
+            ON proj.Client_Id = cli.Client_Id
+               AND cli.Is_Deleted = 0
+        INNER JOIN CapsPay.Ax_Office office
+            ON batch.Office_Id = office.Office_Id
+               AND office.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Timecard_Gross tcGross
+            ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
+               AND tcGross.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Expense tce
+            ON tcHed.Timecard_Header_Id = tce.Timecard_Header_Id
+               AND tce.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Other_Pay tcother
+            ON tcHed.Timecard_Header_Id = tcother.Timecard_Header_Id
+               AND tcother.Is_Deleted = 0
+    WHERE inv_grp.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR inv_grp.Invoice_Group_Id
+          BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To
+          )
+          AND
+          (
+              @P_Invoice_Num_From IS NULL
+              OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+          )
+          AND
+          (
+              @P_Batch_From IS NULL
+              OR batch.Batch_Id
+          BETWEEN @P_Batch_From AND @P_Batch_To
+          )
+          AND
+          (
+              @P_Office IS NULL
+              OR office.Office_Id = @P_Office
+          )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR cli.Client_Id IN
+                 (
+                     SELECT Client_Id FROM #tmp_client_id
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR proj.Project_Id IN
+                 (
+                     SELECT Project_Id FROM #tmp_project_id
+                 )
+          )
+          AND
+          (
+              @P_Invoice_Date_From IS NULL
+              OR inv_grp.Pay_Date
+          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+          )
+          AND
+          (
+              (
+                  @P_Work_Date_From IS NULL
+                  OR tcGross.Work_Start_Date
+          BETWEEN @P_Work_Date_From AND @P_Work_Date_To
+              )
+              OR
+              (
+                  @P_Work_Date_From IS NULL
+                  OR tce.Expense_Date
+          BETWEEN @P_Work_Date_From AND @P_Work_Date_To
+              )
+              OR
+              (
+                  @P_Work_Date_From IS NULL
+                  OR tcother.Other_Pay_Date
+          BETWEEN @P_Work_Date_From AND @P_Work_Date_To
+              )
+          )
+          AND inv_grp.Is_Finalized = 1
+          AND inv_grp.Is_Deleted = 0
+    UNION ALL
+    SELECT inv_grp.Invoice_Group_Id AS idInvoice_Group,
+           inv.Invoice_Id AS idInvoice,
+           cli.Client_Id AS idClient
+    FROM CapsPay.Pr_Invoice_Group inv_grp
+        INNER JOIN CapsPay.Pr_Invoice inv
+            ON inv_grp.Invoice_Group_Id = inv.Invoice_Group_Id
+               AND inv.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch batch
+            ON inv.Invoice_Id = batch.Invoice_Id
+               AND batch.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Invoice inv2
+            ON inv_grp.Invoice_Group_Id = inv2.Invoice_Group_Id
+               AND inv2.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch batch2
+            ON inv2.Invoice_Id = batch2.Invoice_Id
+               AND batch2.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON batch.Project_Id = proj.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cli
+            ON proj.Client_Id = cli.Client_Id
+               AND cli.Is_Deleted = 0
+        INNER JOIN CapsPay.Ax_Office office
+            ON batch.Office_Id = office.Office_Id
+               AND office.Is_Deleted = 0
+    WHERE inv_grp.Eor_Id = @P_Eor
+          AND
+          (
+              (
+                  inv_grp.Invoice_Group_Id
+          BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To
+                  AND @P_Invoice_Num_From IS NULL
+              )
+              OR (inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+                 )
+              OR (batch.Batch_Id
+          BETWEEN @P_Batch_From AND @P_Batch_To
+                 )
+          )
+          AND inv_grp.Is_Deleted = 0
+) k
+GROUP BY k.idInvoice_Group,
+         k.idInvoice;
+
 
 	 DROP TABLE IF EXISTS #tmp_final
       --  --------------------------
