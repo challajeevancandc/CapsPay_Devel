@@ -1408,7 +1408,7 @@
 		       AND empm.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
     </select>
-	<select id ="getIsTimeCardPresent" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	<select id ="getIsTimeCardExist" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 	SELECT 1 AS record WHERE EXISTS(
 		SELECT 1
 		FROM capspay.Tc_Timecard_Header tch with (NOLOCK)
