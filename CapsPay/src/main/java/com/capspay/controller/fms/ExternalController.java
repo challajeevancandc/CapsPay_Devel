@@ -6415,37 +6415,25 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> projectCoordinatorResponse = new HashMap<String, Object>();
         String errorMessage = null;
         GetProjectCoordinatorListParams[] valEnums = GetProjectCoordinatorListParams.values();
-        Set<String> vals = projectCoordinator.keySet();
-        for (String val : vals) {
-            Boolean match = false;
-            for (GetProjectCoordinatorListParams valEnum : valEnums) {
-                if (valEnum.toString().equals(val)) {
-                    match = true;
-                    break;
-                }
-            }
-            if (!match) {
-                errorMessage = "Incorrect Parameter entered";
-                break;
-            }
-        }
         String email = null;
         Integer projectId = null;
         String source = null;
         Integer updateUser = null;
         List<User> users = null;
         List<Map<String, Object>> resultUsers = new ArrayList<>();
-        if (errorMessage == null) {
-            try {
-                email = projectCoordinator.get(GetProjectCoordinatorListParams.email.toString()).toString();
-                projectId = ((Integer) projectCoordinator.get(GetProjectCoordinatorListParams.projectId.toString()));
-                updateUser = (Integer) projectCoordinator.get(GetProjectCoordinatorListParams.updateUser.toString());
-                source = projectCoordinator.get(GetProjectCoordinatorListParams.source.toString()).toString();
-            } catch (Exception e) {
-                errorMessage = "Invalid request parameters";
-            }
-        }
         try {
+            validateInputParams(projectCoordinator, valEnums);
+            if (errorMessage == null) {
+                try {
+                    email = projectCoordinator.get(GetProjectCoordinatorListParams.email.toString()).toString();
+                    projectId = ((Integer) projectCoordinator.get(GetProjectCoordinatorListParams.projectId.toString()));
+                    updateUser = (Integer) projectCoordinator.get(GetProjectCoordinatorListParams.updateUser.toString());
+                    source = projectCoordinator.get(GetProjectCoordinatorListParams.source.toString()).toString();
+                } catch (Exception e) {
+                    errorMessage = "Invalid request parameters";
+                }
+            }
+
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
@@ -6463,7 +6451,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             users = userDao.getSysSecurityUserDetails(email, projectId);
 
-            if(users != null && !users.isEmpty()){
+            if (users != null && !users.isEmpty()) {
                 users.stream().forEach(user -> {
                     Map<String, Object> result = new HashMap<>();
                     result.put("firstName", user.getFirstName());
