@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.util.ResourceBundle;
 
 import javax.persistence.EntityManager;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,6 +98,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	//UnFinalize button 
 	public Integer unFinalizeInvoice(List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceServiceImpl -> unFinalizeInvoice");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 0;
 		String executiveInvoiceGrp = EMPTY_STRING;
 		String nonExecutiveInvoiceGrp = EMPTY_STRING;
@@ -138,8 +141,38 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					}
 				}
 			}
-			
+
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
+
+			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
+				try {
+					String fileName = StringEscapeUtils.escapeHtml(invoice.getInvoiceGroupId() + "_Checks.pdf");
+
+					File fxsPrintedCheck = new File(environment.getProperty("MOUNT_PATH") + "printedChecks/", fileName);
+					File tempChecks = new File(environment.getProperty("FILESERVER_CHK_OUTPATH"), fileName);
+					File tempJPrints = new File(environment.getProperty("FILESERVER_TMPPATH"), invoice.getInvoiceGroupId() + "_Checks.jprint");
+					if (fxsPrintedCheck.exists()) {
+						fxsPrintedCheck.delete();
+						commonDao.saveAPILog(methodName, "Unfinalize", "Checks deleted from path : " + environment.getProperty("MOUNT_PATH") + "printedChecks/"+" for invoice group: "+invoice.getInvoiceGroupId(),invoice.getUserId()+"");
+						//commonDao.saveScheduleJobLog(invoice.getInvoiceGroupId() + "", "PCHK", "Checks deleted from path : " + environment.getProperty("MOUNT_PATH") + "printedChecks/");
+					}
+					if (tempChecks.exists()) {
+						tempChecks.delete();
+						commonDao.saveAPILog(methodName, "Unfinalize", "Checks deleted from path : " + environment.getProperty("FILESERVER_CHK_OUTPATH") + "printedChecks/"+" for invoice group: "+invoice.getInvoiceGroupId(),invoice.getUserId()+"");
+						//commonDao.saveScheduleJobLog(invoice.getInvoiceGroupId() + "", "PCHK", "Checks deleted from path : " + environment.getProperty("FILESERVER_CHK_OUTPATH"));
+					}
+					if (tempJPrints.exists()) {
+						tempJPrints.delete();
+						commonDao.saveAPILog(methodName, "Unfinalize", "Jprint flie deleted from path : \" + environment.getProperty(\"FILESERVER_TMPPATH\")"+" for invoice group: "+invoice.getInvoiceGroupId(),invoice.getUserId()+"");
+						//commonDao.saveScheduleJobLog(invoice.getInvoiceGroupId() + "", "PCHK", "Jprint flie deleted from path : " + environment.getProperty("FILESERVER_TMPPATH"));
+					}
+
+				} catch (Exception ex) {
+					commonDao.saveAPILog(methodName, "Unfinalize", "Error occured while deleting chekcs from paths : " + environment.getProperty("FILESERVER_CHK_OUTPATH") + " & " + environment.getProperty("MOUNT_PATH") + "printedChecks/" + " reason : " + ex.getMessage()+" for invoice group: "+invoice.getInvoiceGroupId(),invoice.getUserId()+"");
+					//commonDao.saveScheduleJobLog(invoice.getInvoiceGroupId() + "", "PCHK", "Error occured while deleting chekcs from paths : " + environment.getProperty("FILESERVER_CHK_OUTPATH") + " & " + environment.getProperty("MOUNT_PATH") + "printedChecks/" + " reason : " + ex.getMessage());
+				}
+			}
+
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
