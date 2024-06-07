@@ -384,7 +384,7 @@ AS
             WHERE  office_id = @P_Office;
 
             SET @V_Param_String = concat(@V_Param_String, 'Office: ', CONVERT(VARCHAR(MAX), @V_Office_From));
-            SET @V_Param_String = concat(@V_Param_String, ';    ');
+            SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Client_Id IS NOT NULL
@@ -418,7 +418,7 @@ AS
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', CONVERT(VARCHAR(MAX), @P_Invoice_Group_To), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Invoice_From IS NOT NULL
@@ -429,7 +429,7 @@ AS
                AND @P_Invoice_To != @P_Invoice_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', CONVERT(VARCHAR(MAX), @P_Invoice_To), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Batch_From IS NOT NULL
@@ -440,7 +440,7 @@ AS
                AND @P_Batch_To != @P_Batch_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', CONVERT(VARCHAR(MAX), @P_Batch_To), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Union_Local_Id_From IS NOT NULL
@@ -462,7 +462,7 @@ AS
                AND @P_Contract_Id_To != @P_Contract_Id_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', CONVERT(VARCHAR(MAX), @P_Contract_Id_To), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Work_State_From IS NOT NULL
@@ -473,7 +473,7 @@ AS
                AND @P_Work_State_To != @P_Work_State_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Work_State_To, ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Rate_Group_From IS NOT NULL
@@ -484,7 +484,7 @@ AS
                AND @P_Rate_Group_To != @P_Rate_Group_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Rate_Group_To, ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -495,7 +495,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', format(CAST(@P_Invoice_Date_To AS DATE), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Check_Date_From IS NOT NULL
@@ -506,7 +506,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', format(CAST(@P_Check_Date_To AS DATE), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Work_Date_From IS NOT NULL
@@ -517,13 +517,13 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', format(CAST(@P_Work_Date_To AS DATE), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ');
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
         END;
 
       IF @P_Sort_By IS NOT NULL
         SET @V_Param_String = concat(@V_Param_String, 'Sort By: ', @P_Sort_By);
       ELSE
-        SET @V_Param_String = concat(@V_Param_String, ';    ');
+        SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
 
       IF @P_Aggregate_By IS NOT NULL
         SET @V_Param_String = concat(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ');
@@ -647,9 +647,64 @@ AS
 		   office_id INT,
 		   --pay_date DATE,
 		   eor_id TINYINT,
-		   Eor_Loan_Out_Corp_Id int
+		   Eor_Loan_Out_Corp_Id INT
 
         );
+        
+		DROP TABLE IF EXISTS #tmp_results
+         	CREATE TABLE [#tmp_results]
+         (
+           [record_type] VARCHAR(20),
+           [invoice_num] BIGINT,
+           [batch_id] BIGINT,
+           [job_number] VARCHAR(20),
+           [contract_type] VARCHAR(30),
+           [union_name] VARCHAR(255),
+           [union_id] VARCHAR(20),
+           [contract_name] VARCHAR(128),
+           [corp_name] VARCHAR(50),
+           [client_name] VARCHAR(100),
+           [proj_name] VARCHAR(45),
+           [check_date] DATE,
+           [process_center_name] VARCHAR(45),
+           [fein_number] VARCHAR(10),
+           [eor_employee_id] INT,
+           [ssn] VARCHAR(20),
+           [employee_name] VARCHAR(200),
+           [schedule_occupation_id] INT,
+           [job_desc] VARCHAR(255),
+           [pay_units] DECIMAL(9,6),
+           [pay_amount] DECIMAL(20, 6),
+           [fed_id] VARCHAR(11),
+           [loan_out_corp_name] VARCHAR(50),
+           [work_start_date] DATE,
+           [work_end_date]DATE,
+           [is_dga_vacation] BIT,
+           [fringe_sub_type] VARCHAR(100),
+           [fringe_type_desc] VARCHAR(100),
+           [display_rate] varchar(225) ,
+           [display_rate_type] varchar(225),
+           [emp_days] INT,
+           [pension_days][decimal] (13, 4),
+           [pension_hours]DECIMAL (13,6),
+           [pension_gross]DECIMAL (13,6),
+           [fringe_quantity]DECIMAL(13,6),
+           [fringe_amount]DECIMAL(13,6),
+           [rate_group] VARCHAR(20),
+           [benefit_group] VARCHAR(10),
+           [work_dates] VARCHAR(8000),
+           [is_negative_adjustment] BIT,
+           [dues] DECIMAL(18, 2),
+           [deductions_401k] DECIMAL(18, 2),
+           [IAP] DECIMAL(18, 2),
+           [fringe_effective_date] DATETIME,
+           [contract_id] INT,
+           [union_local_id] INT
+
+          );
+
+		         
+		   
 
       IF (@P_Rate_Group_From IS NOT NULL)
         BEGIN
@@ -2086,9 +2141,13 @@ INSERT INTO #tmp_gross_lines_details
 		
         END;
 
-
 		IF NOT EXISTS(SELECT 1 FROM #tmp_gross_lines_details)
-		RETURN;
+		BEGIN
+
+		SELECT * FROM #tmp_results
+		RETURN
+		END 
+		ELSE 
 
 		INSERT INTO #tmp_gross_lines
             SELECT *,
@@ -3325,8 +3384,9 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  IAP,
                  fringe_effective_date
 		
+
+		INSERT INTO #tmp_results
       SELECT *
-      INTO   #tmp_results
       FROM   (
              --gross
              SELECT    record_type,
