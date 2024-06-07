@@ -31,7 +31,7 @@ AS
 
         SELECT
                 CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)                                                         AS workedHours,
-                CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued)                                                     AS vacationAccrued,
+                CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Accrued)                                                     AS vacationAccrued,
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)                                                       AS vacationTaken,
                 CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)) AS totalVacationAvailable
         FROM
