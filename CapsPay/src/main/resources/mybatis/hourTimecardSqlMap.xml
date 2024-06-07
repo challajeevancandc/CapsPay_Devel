@@ -465,8 +465,9 @@
 								COALESCE(empag.[State], ''),
 								' ',
 								COALESCE(empag.Zip, '')
-							)) AS agentAddress,							
-				tch.Rounded_Gross AS roundedGross
+							)) AS agentAddress,
+				tch.Rounded_Gross AS roundedGross,
+				tch.source AS source
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
 		        INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
 				INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id

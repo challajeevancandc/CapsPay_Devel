@@ -30,6 +30,8 @@ import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -338,7 +340,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					hourTimecardDto.setIsHomeState(1);
 				}
 			}
-			
+			hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
