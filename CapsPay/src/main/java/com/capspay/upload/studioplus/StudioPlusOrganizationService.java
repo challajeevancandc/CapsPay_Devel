@@ -419,6 +419,7 @@ public class StudioPlusOrganizationService {
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String day = null;
 		String month = null;
+		String year = null;
 		String metaAttributes = "{\"batchId\" : \"" + fileUploadDto.getSourceId().toString() + "\"}";  
 		
 		Map<String, String> studioPlusMap = new HashMap<>();
@@ -435,6 +436,8 @@ public class StudioPlusOrganizationService {
 				//extracting day & Month of date, Month starts from 0
 				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
 				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"");
+				year = cal.get(Calendar.YEAR)+"";
+
 			} catch (java.text.ParseException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
@@ -442,7 +445,7 @@ public class StudioPlusOrganizationService {
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
 		studioPlusMap.put("InvoiceType", UploadTypeEnum.INVOICE.toString().equals(fileUploadDto.getUploadType()) ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL 
 				: ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
-		studioPlusMap.put("WeekEnding", month+day);
+		studioPlusMap.put("WeekEnding", month+day+year);
 		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;

@@ -486,6 +486,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String day = null;
 		String month = null;
+		String year = null;
 		String metaAttributes = "{\"batchId\" : \"" + Long.toString(batchFileUploadDto.getBatchId()) + "\"}";
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String[]filename=fileDataVO.getFileName().split("_");
@@ -500,12 +501,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			//extracting day & Month of date, Month starts from 0
 			day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
 			month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"");
+			year= cal.get(Calendar.YEAR)+"";
 		} catch (java.text.ParseException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
 		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
-		studioPlusMap.put("WeekEnding", month+day);
+		studioPlusMap.put("WeekEnding", month+day+year);
 		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
