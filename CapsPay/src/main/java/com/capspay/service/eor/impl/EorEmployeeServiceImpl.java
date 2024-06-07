@@ -3503,6 +3503,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}		
 	}
+	@Override
+	public Integer getIsTimeCardPresent(Integer eorEmployeeId) throws Exception
+	{
+		Integer isTimeCardPresent;
+		try {
+			isTimeCardPresent =eorEmployeeDao.getIsTimeCardPresent(eorEmployeeId);
+		}catch (Exception e) {
+			throw e;
+		}
+		return isTimeCardPresent;
+	}
 
 	@Override
 	public EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
