@@ -1,6 +1,6 @@
 CREATE TABLE CapsPay.IAP_MP_Contract
 (
-    IAP_MP_Contract_Id INT NOT NULL IDENTITY(1, 1),
+    IAP_MP_Contract_Id INT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
     [Contract_Id] INT,
     [Is_Deleted] BIT NOT NULL
         DEFAULT ((0)),
