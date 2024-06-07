@@ -173,6 +173,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer mp2Units;
 
 	private int isMinWageError = 0;
+	private String source;
 	
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1355,5 +1356,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsManageExcludedPaidGross(Integer isManageExcludedPaidGross) {
 		IsManageExcludedPaidGross = isManageExcludedPaidGross;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 }

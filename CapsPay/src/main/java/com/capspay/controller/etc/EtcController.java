@@ -1,8 +1,6 @@
 package com.capspay.controller.etc;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STATUS_OPEN;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
+import static com.capspay.utils.ApplicationConstants.*;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
@@ -26,6 +24,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
@@ -78,10 +77,6 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.HttpClientUtil;
-import com.capspay.utils.ResponseData;
-import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
@@ -566,7 +561,7 @@ public class EtcController extends ErrorHandlingController {
 		logHtg.setStep("ETC-"+methodName+"-Start");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
-		
+			crewTimecardHeaderDto.setSource(SourceUtil.getSourceByValue(3));
 		
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;

@@ -219,6 +219,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Status")
 	private String status;
 
+	@Column(name = "Source")
+	private String source;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -762,5 +765,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 }

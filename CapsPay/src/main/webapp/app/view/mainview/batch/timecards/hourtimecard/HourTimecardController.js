@@ -1645,8 +1645,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 	},
 	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
-		var me = this;
 		// write code here to save hour card
+		var me = this;
+		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
+		if(formValues.timecardHeaderId == null ||  formValues.timecardHeaderId == undefined || formValues.timecardHeaderId == 0){
+			if(isClientUser == 1){
+				formValues.source = 'CapsPay-Ext';
+			}else{
+				formValues.source = 'CapsPay-Int';
+			}
+		}
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
 		Ext.Ajax.request({
 			url : url,

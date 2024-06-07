@@ -7,7 +7,8 @@ public enum SourceUtil {
 	IPCP(4),
 	MYCNC(5),
 	TTCO(6),
-	CAPSPAYONE(7);
+	CAPSPAYONE(7),
+	VENUE(8);
 
 	private Integer source;
 

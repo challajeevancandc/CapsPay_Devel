@@ -11,8 +11,7 @@ Ext.define('CapsPay.view.adminview.eor.excitementbanner.ExcitementBannerModel', 
     stores : {
         getExcitementBanner : {
             model : 'CapsPay.model.eor.ExcitementBanner',
-            autoLoad : true,
-            autoDestroy : true,
+            autoLoad : false,
             proxy : {
                 type : 'ajax',
                 url : 'excitementBannerController/getExcitementBanner',

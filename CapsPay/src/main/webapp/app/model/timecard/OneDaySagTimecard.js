@@ -107,6 +107,9 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 	}, {
 		name : 'dayOverride',
 		type : 'float'
+	},{
+		name : 'source',
+		type : 'string'
 	},
 	// batch information
 	{

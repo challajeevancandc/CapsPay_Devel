@@ -28,6 +28,8 @@ import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+
+import com.capspay.utils.SourceUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -456,6 +458,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					oneDaySagHeaderDto.setRateUnit("D");
 					oneDaySagHeaderDto.setGuaranteeHours(hourTimecardDto.getGuaranteeHours());
 				    oneDaySagHeaderDto.setTimecardDayId(1l);
+					oneDaySagHeaderDto.setSource(SourceUtil.getSourceByValue(8));
 					oneDaySagHeaderDto=oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto, new HashMap<>());
 				// Updating Employee Gross Value Rounding Gross
 				boolean isFringeError = false;
@@ -506,6 +509,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}else{
 				logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+" Batch Id : "+hourTimecardDto.getBatchId());
+				hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
 				hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
 				if (homeStateDto != null && homeStateDto.getIsError() == 1) {
 					TimeCardMessageDto timecardMessage = new TimeCardMessageDto();

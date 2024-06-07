@@ -260,6 +260,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	saveOneDaySagTimecard : function(oneDaySagHeaderDto, url) {
 		// write code here to save crewtimecard
 		var me = this;
+		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
+		if(oneDaySagHeaderDto.timecardHeaderId == null ||  oneDaySagHeaderDto.timecardHeaderId == undefined || oneDaySagHeaderDto.timecardHeaderId == 0){
+			if(isClientUser == 1){
+				oneDaySagHeaderDto.source = 'CapsPay-Ext';
+			}else{
+				oneDaySagHeaderDto.source = 'CapsPay-Int';
+			}
+		}
 		Helper.showProgressWin('Computing...', 'Please wait...');
 		Ext.Ajax.request({
 			url : url,

@@ -5693,6 +5693,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// write code here to save crewtimecard
 		var me = this;
 		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
+		if(crewTimecardData.timecardHeaderId == null ||  crewTimecardData.timecardHeaderId == undefined || crewTimecardData.timecardHeaderId == 0){
+			if(crewTimecardData.isClientUser ==1){
+				crewTimecardData.source = 'CapsPay-Ext';
+			}else{
+				crewTimecardData.source = 'CapsPay-Int';
+			}
+		}
 		Helper.showProgressWin('Computing...', 'Please wait...');
 		Ext.Ajax.request({
 			url : url,
