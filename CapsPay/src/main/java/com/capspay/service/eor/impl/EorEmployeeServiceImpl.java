@@ -231,6 +231,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsPaperlessW2OptIn())== 0 ) {
 				eorEmployeeDataDto.setIsPaperlessW2OptIn(0);
 			}
+			eorEmployeeDataDto.setIsNonBinary(CommonUtil.nullCheck(eorEmployeeDataDto.getIsNonBinary()));
 			Integer existingFedId = 0;
 			// Integer eorEmployeeId = eorEmployeeDataDto.getEorEmployeeId();
 			
@@ -1810,7 +1811,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeDataDto.setDeleted(0);
 			eorEmployeeDataDto.setEmployeeDeleted(0);
 			eorEmployeeDataDto.setIsSsnVerified(0);
-			
+			eorEmployeeDataDto.setIsNonBinary(CommonUtil.nullCheck(eorEmployeeDataDto.getIsNonBinary()));
 			BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
@@ -2355,6 +2356,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeDataDto.setPayFrequency("W");
 			eorEmployeeDataDto.setEmployeeStatus("D");
 			eorEmployeeDataDto.setCitizenStatus("");
+			eorEmployeeDataDto.setIsNonBinary(CommonUtil.nullCheck(eorEmployeeDataDto.getIsNonBinary()));
 			if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 				eorEmployeeDataDto.setNraExpiryDate(null);
 			}
