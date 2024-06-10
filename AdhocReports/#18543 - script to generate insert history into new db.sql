@@ -52,3 +52,9 @@ BEGIN
     SET @i = @i + 1;
 
 END;
+
+/*
+manually generate below tables
+aa_bank
+
+*/

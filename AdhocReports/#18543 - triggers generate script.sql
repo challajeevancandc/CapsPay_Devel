@@ -1,9 +1,13 @@
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
 DECLARE @sql1 NVARCHAR(MAX),
         @sql2 NVARCHAR(MAX),
         @tablecount INT,
         @i INT = 1,
-        @tablename VARCHAR(1000);
-
+        @tablename VARCHAR(1000),
+		@triggername VARCHAR(4000);
+		
 DROP TABLE IF EXISTS #pk;
 SELECT tc.CONSTRAINT_TYPE,
        cu.COLUMN_NAME,
@@ -12,7 +16,35 @@ INTO #pk
 FROM INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE cu
     JOIN INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
         ON tc.CONSTRAINT_NAME = cu.CONSTRAINT_NAME
-WHERE tc.CONSTRAINT_TYPE = 'primary key';
+WHERE tc.CONSTRAINT_TYPE = 'primary key'
+
+
+DELETE FROM #pk WHERE TABLE_NAME='Ps_Eor_Tax' AND COLUMN_NAME='Updated_On'
+DELETE FROM #pk WHERE TABLE_NAME='Rp_Report_Audit' AND COLUMN_NAME='Created_On'
+DELETE FROM #pk WHERE TABLE_NAME='Tc_Fringe' AND COLUMN_NAME='Updated_On'
+DELETE FROM #pk WHERE TABLE_NAME='Tc_Timecard_Billing_Fee' AND COLUMN_NAME='Updated_On'
+DELETE FROM #pk WHERE TABLE_NAME='Tc_Timecard_Billing_Tax' AND COLUMN_NAME='Updated_On'
+DELETE FROM #pk WHERE TABLE_NAME='Tc_Timecard_Gross' AND COLUMN_NAME='Created_On'
+DELETE FROM #pk WHERE TABLE_NAME='vi_interface_employee' AND COLUMN_NAME='idinterface_employee'
+DELETE FROM #pk WHERE TABLE_NAME='vi_interface_occ_code_map' AND COLUMN_NAME='Contract_Id'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Counties' AND COLUMN_NAME='county_id'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Multicountyzips' AND COLUMN_NAME='county_id'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Multicountyzips' AND COLUMN_NAME='state_id'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Zipcodes' AND COLUMN_NAME='gnis'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Taxes_Files' AND COLUMN_NAME='name'
+DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Taxes_Oh_School_Multicounty' AND COLUMN_NAME='countyid'
+
+DROP TABLE IF EXISTS #duppk
+SELECT TABLE_NAME
+INTO #duppk
+FROM #pk
+GROUP BY TABLE_NAME
+HAVING COUNT(*)>1
+
+--SELECT pk.*
+--FROM #duppk dpk
+--JOIN #pk pk ON pk.TABLE_NAME = dpk.TABLE_NAME
+--ORDER BY dpk.TABLE_NAME
 
 DROP TABLE IF EXISTS #tables;
 CREATE TABLE #tables
@@ -31,16 +63,19 @@ FROM
     SELECT DISTINCT
            name AS tablename
     FROM sys.tables
-    WHERE history_table_id IS NOT NULL
-    UNION ALL
-    SELECT DISTINCT
-           OBJECT_NAME(parent_id)
-    FROM sys.triggers
-    WHERE name NOT IN ( 'utrig_Work_List_History', 'utrig_cc_project', 'utrig_vacation_accrual_employee' )
+	WHERE type='U'	
+
+    --WHERE history_table_id IS NOT NULL
+    --UNION ALL
+    --SELECT DISTINCT
+    --       OBJECT_NAME(parent_id)
+    --FROM sys.triggers
+    --WHERE name NOT IN ( 'utrig_Work_List_History', 'utrig_cc_project', 'utrig_vacation_accrual_employee' )
 ) AS a;
 
 SELECT @tablecount = COUNT(*)
 FROM #tables;
+
 
 WHILE (@i <= @tablecount)
 BEGIN
@@ -49,7 +84,9 @@ BEGIN
     FROM #tables
     WHERE id = @i;
 
-    SELECT @sql1
+    SELECT 
+	@triggername=N'.utrig_' + c.TABLE_NAME,
+	@sql1
         = N'CREATE TRIGGER ' + c.TABLE_SCHEMA + N'.utrig_' + c.TABLE_NAME + CHAR(10) + N' ON ' + c.TABLE_SCHEMA + N'.'
           + c.TABLE_NAME + CHAR(10) + N' AFTER UPDATE ' + CHAR(10) + N'AS ' + CHAR(10) + N'BEGIN ' + CHAR(10)
           + N' INSERT into Caps_Pay_Payroll_History.HIST.' + c.TABLE_NAME + N'(' +
@@ -117,14 +154,21 @@ BEGIN
     ORDER BY TABLE_NAME;
 
     --SELECT @sql1
-    --SELECT @sql2
+    --PRINT @sql2
+	
+	--PRINT CONVERT(VARCHAR(100),@i)+' ------ '+@triggername
+	
     PRINT '-----------------------------' + @tablename + ' script start-----------------------------' + CHAR(10)
           + CHAR(10);
 
-    PRINT @sql1 + @sql2 + CHAR(10) + 'GO' + CHAR(10);
+    PRINT @sql1 
+	PRINT @sql2 
+	PRINT CHAR(10) 
+	print'GO' 
+	PRINT CHAR(10);
 
     PRINT '-----------------------------' + @tablename + ' script end-----------------------------' + CHAR(10)
           + CHAR(10);
-
-    SET @i = @i + 1;
+		 
+SET @i = @i + 1;    
 END;
