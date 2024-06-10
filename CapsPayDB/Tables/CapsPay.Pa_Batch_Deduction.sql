@@ -23,21 +23,21 @@ CREATE TABLE [CapsPay].[Pa_Batch_Deduction]
 [Update_Count] [int] NULL CONSTRAINT [DF_Pa_Batch_Deduction_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pa_Batch_Deduction] PRIMARY KEY CLUSTERED
 (
 	[Batch_Deduction_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pa_Batch_Deduction])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pa_Batch_Deduction])
+--)
+--GO
 ALTER TABLE [CapsPay].[Pa_Batch_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Deduction_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])

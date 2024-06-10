@@ -23,8 +23,8 @@ CREATE TABLE [CapsPay].[Hg_Scale_Rate]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Presumed_Salary] [BIT]  NULL CONSTRAINT [DF_Hg_Scale_Rate_Is_Presumed_Salary] DEFAULT ((0)),
 [Presumed_Salary] [decimal] (9, 2) NULL
 CONSTRAINT [PK_Hg_Scale_Rate] PRIMARY KEY CLUSTERED
@@ -32,13 +32,13 @@ CONSTRAINT [PK_Hg_Scale_Rate] PRIMARY KEY CLUSTERED
 	[Scale_Rate_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Scale_Rate] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Scale_Rate] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate] ON [CapsPay].[Hg_Scale_Rate] ([Distant_Hourly_Scale_Rate]) INCLUDE ([Benefit_Hourly_Scale_Rate], [Contract_Type_Id], [Distant_Hourly_Scale_Ot_Rate], [Distant_Scale_Prod_Fee], [Distant_Scale_Rate], [Effective_Date], [Hourly_Scale_Ot_Rate], [Hourly_Scale_Rate], [Import_Datetime], [Import_File_Name], [Is_Deleted], [Is_Prod], [Rate_Units], [Scale_Prod_Fee], [Scale_Prod_Fee_Units], [Scale_Rate], [Scale_Rate_Id], [Schedule_Occupation_Id], [Update_Count], [Updated_By], [Updated_On], [Work_Zone]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate_Is_Deleted] ON [CapsPay].[Hg_Scale_Rate] ([Distant_Hourly_Scale_Rate], [Is_Deleted]) INCLUDE ([Benefit_Hourly_Scale_Rate], [Contract_Type_Id], [Distant_Hourly_Scale_Ot_Rate], [Distant_Scale_Prod_Fee], [Distant_Scale_Rate], [Effective_Date], [Hourly_Scale_Ot_Rate], [Hourly_Scale_Rate], [Import_Datetime], [Import_File_Name], [Is_Prod], [Rate_Units], [Scale_Prod_Fee], [Scale_Prod_Fee_Units], [Scale_Rate], [Scale_Rate_Id], [Schedule_Occupation_Id], [Update_Count], [Updated_By], [Updated_On], [Work_Zone]) ON [PRIMARY]

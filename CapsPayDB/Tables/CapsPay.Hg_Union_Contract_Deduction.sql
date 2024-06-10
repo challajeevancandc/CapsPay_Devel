@@ -31,21 +31,21 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Deduction]
 [Update_Count] [int] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Calc_On_Presumed_Sal] [bit] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Is_Calc_On_Presumed_Sal] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_Calc_On_Presumed_Sal] [bit] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Is_Calc_On_Presumed_Sal] DEFAULT ((0))
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Hg_Union_Contract_Deduction] PRIMARY KEY CLUSTERED
 (
 	[Union_Contract_Deduction_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Deduction] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Deduction] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Deduction_Is_Active_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Deduction] ([Is_Active], [Is_Deleted]) INCLUDE ([Union_Contract_Id], [Deduction_Type_Id], [Is_Exclude_Vac], [Is_Exclude_Hol], [Calc_By], [Calc_On], [Calc_Rate], [Pay_Cycle], [Cap_Lifetime_Amt], [Cap_Ytd_Amt], [Cap_Work_Period_Amt], [Cap_Month_Amt], [Cap_Check_Amt], [Pr_Vendor_Id], [Net_Check_Min], [Inactive_Reason], [Priority], [Effective_Date], [Cap_Ytd_Catchup_Amt], [Is_Zero_Net], [Emp_Match_Pct], [Emp_Match_Amt]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Deduction_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Deduction] ([Is_Deleted]) INCLUDE ([Deduction_Type_Id], [Effective_Date], [Pay_Cycle], [Union_Contract_Id]) ON [PRIMARY]

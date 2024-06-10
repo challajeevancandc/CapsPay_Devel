@@ -12,21 +12,21 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group]
 [Update_Count] [int] NULL CONSTRAINT [DF_Hg_Union_Contract_Benefit_Group_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Sag_Xml_Contract_Type_Id] [INT] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Sag_Xml_Contract_Type_Id] [INT] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Hg_Union_Contract_Benefit_Group] PRIMARY KEY CLUSTERED
 (
 	[Union_Contract_Benefit_Group_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Benefit_Group] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Benefit_Group] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX ix_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Is_Deleted ON CapsPay.Hg_Union_Contract_Benefit_Group ( Benefit_Group_Id ASC  , Is_Deleted ASC )   INCLUDE ( Effective_Date , Union_Contract_Id)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Benefit_Group_Union_Contract_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Benefit_Group] ([Union_Contract_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Benefit_Group_Id], [Rate_Group]) ON [PRIMARY]
