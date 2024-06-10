@@ -500,7 +500,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.dateValidations(field, newValue, oldValue);
         }
     },
-    onBatchDefaultsAfterRender: function (window) {
+    onBatchDefaultsAfterRender: function () {
         var me = this;
         this.getView().center();
         var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
@@ -1196,13 +1196,7 @@ onBeforeClose : function () {
             me.lookupReference('delete').enable();
         }
     },
-    onEndDateFocus: function (field, e, eOpts) {
-        var me = this;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0].data;
-        if(selectedRecord.workStartDate != "" && (field.getValue() == null || selectedRecord.workStartDate == "")){
-            field.setValue(new Date(selectedRecord.workStartDate));
-        }
-    },
+
     showProgressWindow : function(msg, progressText) {
         Ext.MessageBox.show({
             msg : (msg != "") ? msg : 'Loading, please wait...',

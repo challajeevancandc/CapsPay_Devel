@@ -26,8 +26,6 @@ public class BatchGrossDefaultsDto {
     private BigDecimal units;
     private BigDecimal amount;
     private Integer isDeleted;
-    private Date validFrom;
-    private Date validTo;
     private Integer updatedBy;
     private String updatedUserName;
     private Date updatedOn;
