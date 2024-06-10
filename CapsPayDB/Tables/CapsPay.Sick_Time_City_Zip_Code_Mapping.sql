@@ -11,20 +11,20 @@ CREATE TABLE [CapsPay].[Sick_Time_City_Zip_Code_Mapping]
      [updated_on]                         [DATETIME] NULL,
      [updated_by]                         [INT] NULL,
      [update_count]                       [INT] NULL,
-     [sick_rule_id]                       [INT] NULL,
-     [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-     [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+     [sick_rule_id]                       [INT] NULL
+     --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+     --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
  CONSTRAINT [PK_Sick_Time_City_Zip_Code_Mapping] PRIMARY KEY CLUSTERED 
 (
 	[sick_time_city_zip_code_mapping_id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sick_Time_City_Zip_Code_Mapping] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sick_Time_City_Zip_Code_Mapping] )
+--)
+--GO
 
 --ALTER TABLE [CapsPay].[Sick_Time_City_Zip_Code_Mapping]
 --  ADD CONSTRAINT [PK_Sick_Time_City_Zip_Code_Mapping] PRIMARY KEY CLUSTERED ([sick_time_city_zip_code_mapping_id]) ON [PRIMARY]

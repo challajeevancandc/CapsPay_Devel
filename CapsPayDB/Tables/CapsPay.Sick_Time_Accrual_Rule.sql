@@ -28,19 +28,19 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Rule]
 [Update_Count] [int] NOT NULL CONSTRAINT [DF__Sick_Time__Updat__411E6627] DEFAULT ((0)),
 [Rehired_Days] [int] NULL CONSTRAINT [DF__Sick_Time__Rehir__6467A264] DEFAULT (NULL),
 [Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Display_YTD_Sick_Time_Used] [BIT] NULL DEFAULT ((0)),
  CONSTRAINT [PK_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED 
 (
 	[Rule_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sick_Time_Accrual_Rule] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sick_Time_Accrual_Rule] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Rule_Id]) ON [PRIMARY]
 --GO
