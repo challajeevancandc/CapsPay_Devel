@@ -7,18 +7,18 @@ CREATE TABLE CapsPay.Tc_Tax_Override
     Is_Deleted BIT NOT NULL CONSTRAINT [DF_Tc_Tax_Override_Is_Deleted]
         DEFAULT ((0)),
     Created_By INT,
-    Calculated_Tax DECIMAL(18, 2),
-    [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-    [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
+    Calculated_Tax DECIMAL(18, 2)
+    --[Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+    --[Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
         CONSTRAINT PK_Tc_Tax_Override
         PRIMARY KEY CLUSTERED ([Tc_Tax_Override_id] ASC)
         WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
               ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
              ) ON [PRIMARY],
-    PERIOD FOR SYSTEM_TIME([Valid_From], [Valid_To])
+    --PERIOD FOR SYSTEM_TIME([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].Tc_Tax_Override));
-GO
+--WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].Tc_Tax_Override));
+--GO
 ---INDEXES---
 CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Timecard_Header_Id_Is_Deleted_Tax_Override_Amount] ON [CapsPay].[Tc_Tax_Override] ([Timecard_Header_Id], [Is_Deleted],[Tax_Override_Amount]) ON [PRIMARY]
 GO
