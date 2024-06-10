@@ -14,21 +14,21 @@ CREATE TABLE [CapsPay].[Cl_Project_Benefit_Grp]
 [Benefit_Sub_Project_Id] [tinyint] NULL,
 [Benefit_Project_Id] [tinyint] NULL,
 [Sag_Xml_Contract_Type_Id] [int] NULL,
-[Signatory_Name] [VARCHAR](90) NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Signatory_Name] [VARCHAR](90) NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Cl_Project_Benefit_Grp] PRIMARY KEY CLUSTERED
 (
 	[Project_Benefit_Grp_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project_Benefit_Grp])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project_Benefit_Grp])
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Benefit_Grp_Project_Id_Is_Deleted] ON [CapsPay].[Cl_Project_Benefit_Grp] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Benefit_Group_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])

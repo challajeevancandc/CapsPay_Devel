@@ -42,8 +42,8 @@ Is_Film_Commissioners_Office BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contac
 Is_Production_Accountants BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Production_Accountants DEFAULT ((0)),
 Is_Sales BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Sales DEFAULT ((0)),
 Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 Is_Worksite BIT NOT NULL  CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Worksite DEFAULT ((1)),
 Is_Staffing BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Staffing DEFAULT ((0)),
 
@@ -52,13 +52,13 @@ Is_Staffing BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Staffing DEF
 (
 	[Client_Billing_Contact_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Billing_Contact] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Billing_Contact] )
+--)
+--GO
 -- ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED  ([Client_Billing_Contact_Id]) ON [PRIMARY]
 -- GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Addr_Type], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Client_Id], [Production_Company], [State], [Zip]) ON [PRIMARY]

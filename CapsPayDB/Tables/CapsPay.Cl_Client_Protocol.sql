@@ -40,20 +40,20 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [Notes_Processing] [VARCHAR](1000) NULL,
 [FR_First_Follow_Up_Hours] [SMALLINT] NOT NULL CONSTRAINT [Cl_Client_Protocol_FR_First_Follow_Up_Hours] DEFAULT ((72)),
 [FR_Follow_Up_Hours] [SMALLINT] NOT NULL CONSTRAINT [Cl_Client_Protocol_FR_Follow_Up_Hours] DEFAULT ((48)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Client_Services_Notes] [VARCHAR](1000) NULL
  CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED 
 (
 	[Client_Protocol_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Protocol] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Protocol] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED  ([Client_Protocol_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Protocol_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Protocol] ([Client_Id], [Is_Deleted]) ON [PRIMARY]

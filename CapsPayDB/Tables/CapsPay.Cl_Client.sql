@@ -78,8 +78,8 @@ CREATE TABLE [CapsPay].[Cl_Client](
     [Is_Volume_Based_Rebate] [bit] NULL,
     [Is_Auto_Send_Invoice] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Auto_Send_Invoice] DEFAULT ((0)),
     [Auto_Invoice_Report_Group_Id] [INT] NULL,
-	[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-	[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+	--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+	--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 	[Is_OT_Across_Projects] [BIT]  NULL CONSTRAINT [DF_Cl_Client_Is_OT_Across_Projects] DEFAULT ((0)),
 	[Is_Enabled_For_Automation] [bit] NULL,
 	[Project_Category_Id] [tinyint] NULL,
@@ -91,13 +91,13 @@ CREATE TABLE [CapsPay].[Cl_Client](
 (
 	[Client_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[cl_client] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[cl_client] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Am_Customer_Num] ON [CapsPay].[Cl_Client] ([Am_Customer_Num]) INCLUDE ([Client_Id], [Client_Name], [Client_Parent_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Updated_On] ON [CapsPay].[Cl_Client] (  Is_Deleted ASC  , Updated_On ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]

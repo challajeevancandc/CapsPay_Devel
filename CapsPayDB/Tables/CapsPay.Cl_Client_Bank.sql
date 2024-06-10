@@ -20,21 +20,21 @@ CREATE TABLE [CapsPay].[Cl_Client_Bank]
 [Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Active] DEFAULT ((1)),
 [Sequence] [int] NULL,
-[restrict_bank_project_id] [int] NULL CONSTRAINT [DF__Cl_Client__restr__4F02712A] DEFAULT (NULL),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[restrict_bank_project_id] [INT] NULL CONSTRAINT [DF__Cl_Client__restr__4F02712A] DEFAULT (NULL)
+--[Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Cl_Client_Bank] PRIMARY KEY CLUSTERED 
 (
 	[Client_Bank_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Bank] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Bank] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Bank_Client_Id_Is_Deleted_Is_Active_restrict_bank_project_id] ON [CapsPay].[Cl_Client_Bank] ([Client_Id], [Is_Deleted], [Is_Active], [restrict_bank_project_id]) INCLUDE ([Bank_Route], [Bank_Acct], [Acct_Type], [Comments], [Bank_Name], [Sequence]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Bank_Is_Deleted_Is_Active] ON [CapsPay].[Cl_Client_Bank] ([Is_Deleted], [Is_Active]) INCLUDE ([Client_Id], [Sequence], [restrict_bank_project_id]) ON [PRIMARY]

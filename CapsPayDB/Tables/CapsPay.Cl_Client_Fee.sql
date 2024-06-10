@@ -38,8 +38,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Fee]
 [Rebate_Rate] [decimal] (16, 4) NULL,
 [Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Fee_Is_Tech_Fee] DEFAULT ((0)),
 [Tech_Fee_Rate] [decimal] (16,4) NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Effective_Date] [date] NULL,
 [Expiry_Date] [date] NULL
  CONSTRAINT [PK_Cl_Client_Fee] PRIMARY KEY CLUSTERED 
@@ -47,13 +47,13 @@ CREATE TABLE [CapsPay].[Cl_Client_Fee]
 	[Client_Fee_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Fee] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Fee] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Fee_Client_Id_Fee_Type_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Fee] ([Client_Id], [Fee_Type_Id], [Is_Deleted]) INCLUDE ([Cap_Person_Day_Invoice_Amt], [Cap_Person_Invoice_Amt], [Cap_Person_Period_Invoice_Amt], [Cap_Total_Invoice_Amt], [Is_Default], [Limit], [Min_Amt], [Min_Invoice_Amt], [Min_Person_Day_Invoice_Amt], [Min_Person_Invoice_Amt], [Min_Person_Period_Invoice_Amt], [Rate]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Fee_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Fee] ([Client_Id], [Is_Deleted]) INCLUDE ([Cap_Person_Day_Invoice_Amt], [Cap_Person_Invoice_Amt], [Cap_Person_Period_Invoice_Amt], [Cap_Total_Invoice_Amt], [Cap_Ytd_Limit_Amt], [Fee_Type_Id], [Is_Default], [Min_Amt], [Min_Invoice_Amt], [Min_Person_Day_Invoice_Amt], [Min_Person_Invoice_Amt], [Min_Person_Period_Invoice_Amt], [Not_Before_Client_Payroll_Weeks], [Not_Before_Client_Total_Gross], [Rate]) ON [PRIMARY]

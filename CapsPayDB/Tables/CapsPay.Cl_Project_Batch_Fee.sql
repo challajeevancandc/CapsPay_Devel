@@ -34,8 +34,8 @@ CREATE TABLE [CapsPay].[Cl_Project_Batch_Fee]
 [Updated_By] [int] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Updated_By] DEFAULT ((0)),
 [Tech_Fee_Rate] [decimal] (16, 4) NULL,
 [Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Tech_Fee] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Effective_Date] [date] NULL,
 [Expiry_Date] [date] NULL
 CONSTRAINT [PK_Cl_Project_Batch_Fee] PRIMARY KEY CLUSTERED
@@ -43,13 +43,13 @@ CONSTRAINT [PK_Cl_Project_Batch_Fee] PRIMARY KEY CLUSTERED
 	[Project_Batch_Fee_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project_Batch_Fee])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project_Batch_Fee])
+--)
+--GO
 ALTER TABLE [CapsPay].[Cl_Project_Batch_Fee] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Batch_Fee_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Batch_Fee] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Batch_Fee_Fee_Type_Id_Cf_Fee_Type] FOREIGN KEY ([Fee_Type_Id]) REFERENCES [CapsPay].[Cf_Fee_Type] ([Fee_Type_Id])

@@ -13,21 +13,21 @@ CREATE TABLE [CapsPay].[Cl_Client_Salesperson]
 [Update_Count] [int] NULL CONSTRAINT [DF_Cl_Client_Salesperson_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL CONSTRAINT [DF_Cl_Client_Salesperson_Updated_By] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL CONSTRAINT [DF_Cl_Client_Salesperson_Updated_By] DEFAULT ((0))
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Cl_Client_Salesperson] PRIMARY KEY CLUSTERED 
 (
 	[Client_Sales_Person_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Salesperson] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Salesperson] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Cl_Client_Salesperson] ADD CONSTRAINT [PK_Cl_Client_Salesperson] PRIMARY KEY CLUSTERED  ([Client_Sales_Person_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Salesperson_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Salesperson] ([Client_Id], [Is_Deleted]) ON [PRIMARY]
