@@ -23,8 +23,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Updated_By] [int] NULL,
 [Alternate_Employee_Id] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Alternate_Employee_Id] DEFAULT (NULL),
 [Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Paperless_W2_Opt_In] [bit] NULL  DEFAULT ((0)),
 [Last_Payroll_Input_Id] [bigint] NULL,
 [Is_Non_Binary] [BIT] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Is_Non_Binary] DEFAULT ((0))
@@ -32,14 +32,14 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 (
 	[Eor_Employee_Master_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Master] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Master] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
 --GO
 

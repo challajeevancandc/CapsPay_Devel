@@ -22,21 +22,21 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Header]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Drive_Time_In_Ot_Calculation] [BIT] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Split_Weekly_Ot] [BIT] NULL
  CONSTRAINT [PK_Hg_Ot_Rule_Header] PRIMARY KEY CLUSTERED 
 (
 	[Ot_Rule_Header_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Ot_Rule_Header] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Ot_Rule_Header] )
+--)
+--GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Ot_Rule_Header_Ot_Rule_Id_Hg_Ot_Rule] FOREIGN KEY ([Ot_Rule_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule] ([Ot_Rule_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] WITH NOCHECK ADD CONSTRAINT [FK_hg_ot_rule_header_Rule_Long_Day_Id_Hg_Rule_Long_Day] FOREIGN KEY ([Rule_Long_Day_Id]) REFERENCES [CapsPay].[Hg_Rule_Long_Day] ([Rule_Long_Day_Id])

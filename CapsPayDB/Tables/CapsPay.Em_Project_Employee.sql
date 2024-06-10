@@ -26,21 +26,21 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Is_Pay_To_Agent] [bit] NULL,
 [Agent_Id] [int] NULL,
 [Agent_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0)
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Em_Project_Employee] PRIMARY KEY CLUSTERED
 (
 	[Project_Employee_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Project_Employee])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Project_Employee])
+--)
+--GO
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON

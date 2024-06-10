@@ -22,21 +22,21 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Address]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__01F739F4] DEFAULT ((1)),
-[Last_Payroll_Input_Id] [bigint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Last_Payroll_Input_Id] [bigint] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Eo_Eor_Employee_Address] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Address_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Address] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Address] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX ix_Eo_Eor_Employee_Address_Is_Deleted ON CapsPay.Eo_Eor_Employee_Address ( Is_Deleted ASC )   INCLUDE ( Country , Eor_Employee_Id , State)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_Address] (  Addr_Type ASC  , Is_Deleted ASC  , Is_Latest ASC  ) INCLUDE ([Eor_Employee_Id], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Country]) WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]

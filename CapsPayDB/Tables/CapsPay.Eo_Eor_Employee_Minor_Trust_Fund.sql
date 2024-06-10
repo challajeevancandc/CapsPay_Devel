@@ -24,21 +24,21 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund]
 [Bank_State] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Preferred_Payment_Method] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Last_Payroll_Input_Id] [bigint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Last_Payroll_Input_Id] [bigint] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Eo_Eor_Employee_Minor_Trust_Fund] PRIMARY KEY CLUSTERED
 (
 	[Eor_Employee_Minor_Trust_Fund_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Minor_Trust_Fund])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Minor_Trust_Fund])
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Minor_Trust_Fund_Created_On] ON [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ([Created_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Minor_Trust_Fund_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Active], [State]) ON [PRIMARY]

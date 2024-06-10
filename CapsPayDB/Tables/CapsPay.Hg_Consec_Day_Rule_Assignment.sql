@@ -20,21 +20,21 @@ CREATE TABLE [CapsPay].[Hg_Consec_Day_Rule_Assignment]
 [Project_Special_Rule_Id] [smallint] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
-[Project_Category_Id] [tinyint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Project_Category_Id] [tinyint] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Hg_Consec_Day_Rule_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Hg_Consec_Day_Rule_Assignment_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Consec_Day_Rule_Assignment] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Consec_Day_Rule_Assignment] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Consec_Day_Rule_Assignment_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Consec_Day_Rule_Assignment] ([Contract_Id], [Is_Deleted]) INCLUDE ([Budget_Type_Id], [Day_Number], [Day_Of_Week], [Hg_Consec_Day_Rule_Id], [Is_Prod], [Project_Category_Id], [Project_Special_Rule_Id], [Schedule_Id], [Schedule_Occupation_Id], [Union_Contract_Id], [Unworked_Day_Type], [Work_Status_Desc], [Work_Zone]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Consec_Day_Rule_Assignment_Hg_Consec_Day_Rule_Id_Is_Deleted] ON [CapsPay].[Hg_Consec_Day_Rule_Assignment] ([Hg_Consec_Day_Rule_Id], [Is_Deleted]) INCLUDE ([Contract_Id]) ON [PRIMARY]

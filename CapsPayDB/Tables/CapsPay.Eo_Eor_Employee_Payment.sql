@@ -18,20 +18,20 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Is_Paperless_Check_Stub] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Is_Paperless_Check_Stub] DEFAULT ((0)),
 [Split_By] [varchar] (2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Split_By]  DEFAULT ('F'),
 [Percent_Amount] [TINYINT] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Last_Payroll_Input_Id] [bigint] NULL,
  CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Payment_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Payment] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Payment] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub]) ON [PRIMARY]

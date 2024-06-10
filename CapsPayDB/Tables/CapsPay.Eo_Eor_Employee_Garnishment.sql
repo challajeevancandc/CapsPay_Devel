@@ -63,21 +63,21 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 [Minimum_Wage_Multiplier_Bi_Weekly] INT NULL,
 [Minimum_Wage_Multiplier_Semi_Monthly] INT NULL,
 [Minimum_Wage_Multiplier_Monthly] INT NULL,
-[Minimum_Wage_Multiplier_Annual] INT NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Minimum_Wage_Multiplier_Annual] INT NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 
  CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Garnishment_Id] ASC
 )WITH (PAD_INDEX = OFF,STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Garnishment] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Garnishment] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Amt_Due], [Case_Identifier], [Ccpa_Max], [Credit_Amt], [Pay_Period_Amt], [Pay_Period_Exempt_Amt], [Priority], [Received_668D], [State], [Max_Order_Pct], [Max_Period_Pct], [Min_Wage_Multiplier], [Multiple_Orders], [Order_Identifier], [Pay_Cycle], [Garnishment_Type_Id], [Identifier], [Initial_Amt], [Is_Active], [Is_Exclude_401K], [Lump_Sum_Pmt], [Credit_Garnishment_Type_Id], [Effective_Date], [Exclude_S125], [Exempt_Pct], [Expiry_Date], [Final_Amt]) ON [PRIMARY]

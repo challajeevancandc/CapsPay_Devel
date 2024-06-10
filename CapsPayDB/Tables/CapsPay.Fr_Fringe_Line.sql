@@ -26,21 +26,21 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line]
 [Is_Include_Pension_Gross] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Gross] DEFAULT ((0)),
 [Is_Include_Pension_Units] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Units] DEFAULT ((0)),
 [Is_Training_Trust] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Training_Trust] DEFAULT ((0)),
-[Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0))
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Fr_Fringe_Line] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Line_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Line] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Line] )
+--)
+--GO
 CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_fr_fringe_rule_id_fr_fringe_type_id] ON [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id]) INCLUDE ([Pay_Type_Code]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_is_bill_to_client] ON [CapsPay].[Fr_Fringe_Line] ([Is_Bill_To_Client]) INCLUDE ([Fr_Fringe_Type_Id], [Overhead_Type]) ON [PRIMARY]

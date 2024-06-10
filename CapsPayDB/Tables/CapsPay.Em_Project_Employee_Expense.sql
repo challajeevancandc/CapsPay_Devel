@@ -20,21 +20,21 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_Expense]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Occupation_Id] [int] NULL CONSTRAINT [DF__Em_Projec__Occup__0158E6CD] DEFAULT (NULL),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Occupation_Id] [int] NULL CONSTRAINT [DF__Em_Projec__Occup__0158E6CD] DEFAULT (NULL)
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Em_Project_Employee_Expense] PRIMARY KEY CLUSTERED
 (
 	[Project_Employee_Expense_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Project_Employee_Expense])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Project_Employee_Expense])
+--)
+--GO
 CREATE NONCLUSTERED INDEX [ix_em_project_employee_expense_project_employee_id_is_deleted_occupation_id] ON [CapsPay].[Em_Project_Employee_Expense] ([Project_Employee_Id], [Is_Deleted], [Occupation_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Em_Project_Employee_Expense_Expense_Definition_Id_As_Expense_Definition] FOREIGN KEY ([Expense_Definition_Id]) REFERENCES [CapsPay].[As_Expense_Definition] ([Expense_Definition_Id])

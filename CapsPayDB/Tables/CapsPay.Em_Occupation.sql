@@ -47,21 +47,21 @@ CREATE TABLE [CapsPay].[Em_Occupation]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Em_Occupation] PRIMARY KEY CLUSTERED
 (
 	[Occupation_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Occupation])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Em_Occupation])
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Effective_Date_Is_Deleted] ON [CapsPay].[Em_Occupation] ([Effective_Date], [Is_Deleted]) INCLUDE ([Distant_Guarantee_Days], [Distant_Guarantee_Hours], [Distant_Hourly_Ot_Rate], [Distant_Hourly_Pay_Rate], [Distant_Ot_Premium_Based_On], [Distant_Pay_Rate], [Distant_Prod_Fee], [Distant_Prod_Fee_Cap], [Distant_Tk1_Default], [Distant_Tk10_Default], [Distant_Tk2_Default], [Distant_Tk3_Default], [Distant_Tk4_Default], [Distant_Tk5_Default], [Distant_Tk6_Default], [Distant_Tk7_Default], [Distant_Tk8_Default], [Distant_Tk9_Default], [Guarantee_Days], [Guarantee_Hours], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Pay_Premium_Ot], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Rate], [Prod_Fee], [Prod_Fee_Cap], [Prod_Fee_Units], [Project_Employee_Id], [Rate_Units], [Schedule_Occupation_Id], [Tk1_Default], [Tk10_Default], [Tk2_Default], [Tk3_Default], [Tk4_Default], [Tk5_Default], [Tk6_Default], [Tk7_Default], [Tk8_Default], [Tk9_Default], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Is_Deleted] ON [CapsPay].[Em_Occupation] ([Is_Deleted]) INCLUDE ([Guarantee_Days], [Guarantee_Hours], [Hourly_Ot_Rate], [Is_Pay_Premium_Ot], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Rate], [Project_Employee_Id], [Rate_Units], [Schedule_Occupation_Id], [Update_Count], [Updated_On]) ON [PRIMARY]
