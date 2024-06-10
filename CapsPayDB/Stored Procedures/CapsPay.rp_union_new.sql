@@ -558,7 +558,7 @@ AS
       CREATE TABLE #tmp_gross_lines
         (
            invoice_num            BIGINT,
-           batch_id               BIGINT,
+           batch_id              BIGINT,
            job_number             VARCHAR(20),
            contract_type          VARCHAR(30),
            union_local_id         INT,
@@ -656,7 +656,7 @@ AS
          (
            [record_type] VARCHAR(20),
            [invoice_num] BIGINT,
-           [batch_id] BIGINT,
+           [batch_id] VARCHAR(8000),
            [job_number] VARCHAR(20),
            [contract_type] VARCHAR(30),
            [union_name] VARCHAR(255),
@@ -685,7 +685,7 @@ AS
            [display_rate] varchar(225) ,
            [display_rate_type] varchar(225),
            [emp_days] INT,
-           [pension_days][decimal] (13, 4),
+           [pension_days] [DECIMAL] (13, 4),
            [pension_hours]DECIMAL (13,6),
            [pension_gross]DECIMAL (13,6),
            [fringe_quantity]DECIMAL(13,6),
