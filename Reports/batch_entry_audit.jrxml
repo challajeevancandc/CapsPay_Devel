@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c0483953-92d3-467f-89dd-61ffccf28ef5">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="267"/>
-	<property name="ireport.y" value="624"/>
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="837"/>
+	<property name="ireport.y" value="60"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1037,14 +1037,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Supp. W/H:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="413a93cd-259d-45fa-aaea-12e24cdf62ee" x="364" y="1" width="45" height="11"/>
+					<reportElement uuid="413a93cd-259d-45fa-aaea-12e24cdf62ee" x="364" y="1" width="67" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[FWT Exempt:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="3f87fb8f-54b5-49d1-be1d-a6445b52594b" x="410" y="1" width="35" height="11"/>
+					<reportElement uuid="3f87fb8f-54b5-49d1-be1d-a6445b52594b" x="431" y="1" width="35" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1076,14 +1076,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Dependent Amount:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="dcd1e2d9-21d9-4186-aadb-462c29d30296" x="364" y="12" width="45" height="11"/>
+					<reportElement uuid="dcd1e2d9-21d9-4186-aadb-462c29d30296" x="364" y="12" width="67" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Pay Freq:]]></text>
+					<text><![CDATA[Withholding Period:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="afbe04af-4e59-464c-894c-f8988e905041" x="410" y="12" width="35" height="11"/>
+					<reportElement uuid="afbe04af-4e59-464c-894c-f8988e905041" x="431" y="12" width="35" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -2443,7 +2443,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="a4ab55ce-ab7e-4308-ac51-a6c0b832fcd1" mode="Opaque" x="0" y="10" width="747" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement uuid="a4ab55ce-ab7e-4308-ac51-a6c0b832fcd1" mode="Opaque" x="0" y="10" width="752" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
