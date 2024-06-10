@@ -104,20 +104,20 @@ CREATE TABLE [CapsPay].[Aa_Bank]
 [Ach_File_Control_Reserved] [char] (39) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Bank__Ach_Fil__50FFC835] DEFAULT (''),
 [Ach_Include_Debit_Entry_Record] [tinyint] NOT NULL CONSTRAINT [DF__Aa_Bank__Ach_Inc__52E810A7] DEFAULT ((0)),
 [Ach_Include_Blocking_Factor_Record] [tinyint] NOT NULL CONSTRAINT [DF__Aa_Bank__Ach_Inc__54D05919] DEFAULT ((0)),
-[Dd_Batch_Num] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Dd_Batch_Num] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Aa_Bank] PRIMARY KEY CLUSTERED 
 (
 	[Bank_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Aa_Bank] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Aa_Bank] )
+--)
+--GO
 ALTER TABLE [CapsPay].[Aa_Bank] WITH NOCHECK ADD CONSTRAINT [FK_Aa_Bank_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
