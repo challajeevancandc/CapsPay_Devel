@@ -1,13 +1,14 @@
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-DECLARE @sql1 NVARCHAR(MAX),
-        @sql2 NVARCHAR(MAX),
+ 
+DECLARE @sql1 VARCHAR(MAX),
+       @sql2 VARCHAR(MAX),
+	   @sql3 VARCHAR(MAX),
+	   @sql4 VARCHAR(MAX),
         @tablecount INT,
         @i INT = 1,
-        @tablename VARCHAR(1000),
+        @tablename VARCHAR(1000)='Aa_Bank_Info',
 		@triggername VARCHAR(4000);
-		
 DROP TABLE IF EXISTS #pk;
 SELECT tc.CONSTRAINT_TYPE,
        cu.COLUMN_NAME,
@@ -17,8 +18,8 @@ FROM INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE cu
     JOIN INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
         ON tc.CONSTRAINT_NAME = cu.CONSTRAINT_NAME
 WHERE tc.CONSTRAINT_TYPE = 'primary key'
-
-
+ 
+ 
 DELETE FROM #pk WHERE TABLE_NAME='Ps_Eor_Tax' AND COLUMN_NAME='Updated_On'
 DELETE FROM #pk WHERE TABLE_NAME='Rp_Report_Audit' AND COLUMN_NAME='Created_On'
 DELETE FROM #pk WHERE TABLE_NAME='Tc_Fringe' AND COLUMN_NAME='Updated_On'
@@ -33,26 +34,26 @@ DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Multicountyzips' AND COLUMN
 DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Locations_Zipcodes' AND COLUMN_NAME='gnis'
 DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Taxes_Files' AND COLUMN_NAME='name'
 DELETE FROM #pk WHERE TABLE_NAME='Symmetry_Taxes_Oh_School_Multicounty' AND COLUMN_NAME='countyid'
-
+ 
 DROP TABLE IF EXISTS #duppk
 SELECT TABLE_NAME
 INTO #duppk
 FROM #pk
 GROUP BY TABLE_NAME
 HAVING COUNT(*)>1
-
+ 
 --SELECT pk.*
 --FROM #duppk dpk
 --JOIN #pk pk ON pk.TABLE_NAME = dpk.TABLE_NAME
 --ORDER BY dpk.TABLE_NAME
-
+ 
 DROP TABLE IF EXISTS #tables;
 CREATE TABLE #tables
 (
     id INT IDENTITY(1, 1),
     table_name VARCHAR(1000)
 );
-
+ 
 INSERT INTO #tables
 (
     table_name
@@ -64,26 +65,22 @@ FROM
            name AS tablename
     FROM sys.tables
 	WHERE type='U'	
-
-    --WHERE history_table_id IS NOT NULL
-    --UNION ALL
-    --SELECT DISTINCT
-    --       OBJECT_NAME(parent_id)
-    --FROM sys.triggers
-    --WHERE name NOT IN ( 'utrig_Work_List_History', 'utrig_cc_project', 'utrig_vacation_accrual_employee' )
+	--AND name ='Tc_Timecard_Day'
+	AND name =@tablename
+ 
 ) AS a;
-
+ 
 SELECT @tablecount = COUNT(*)
 FROM #tables;
-
-
+ 
+ 
 WHILE (@i <= @tablecount)
 BEGIN
-
+ 
     SELECT @tablename = table_name
     FROM #tables
     WHERE id = @i;
-
+ 
     SELECT 
 	@triggername=N'.utrig_' + c.TABLE_NAME,
 	@sql1
@@ -91,17 +88,19 @@ BEGIN
           + c.TABLE_NAME + CHAR(10) + N' AFTER UPDATE ' + CHAR(10) + N'AS ' + CHAR(10) + N'BEGIN ' + CHAR(10)
           + N' INSERT into Caps_Pay_Payroll_History.HIST.' + c.TABLE_NAME + N'(' +
     (
-        SELECT STRING_AGG(ic.COLUMN_NAME, ' , ')
+        STUFF((SELECT DISTINCT ','+ic.COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS ic
         WHERE ic.TABLE_NAME = c.TABLE_NAME
               AND ic.TABLE_SCHEMA = c.TABLE_SCHEMA
-    )     + N')' + CHAR(10) +
-    (
-        SELECT 'SELECT ' + STRING_AGG('dd.' + ic.COLUMN_NAME, ' , ')
+    FOR XML PATH('')
+	),1,1,''))     + N')' + CHAR(10) +
+    ('SELECT ' + 
+        STUFF((SELECT  DISTINCT ', dd.' + ic.COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS ic
         WHERE ic.TABLE_NAME = c.TABLE_NAME
               AND ic.TABLE_SCHEMA = c.TABLE_SCHEMA
-    )     + CHAR(10) + N'FROM Inserted id ' + CHAR(10) + N' INNER JOIN Deleted dd ON id.' +
+		FOR XML	PATH('')
+	),1,1,'') )    + CHAR(10) + N'FROM Inserted id ' + CHAR(10) + N' INNER JOIN Deleted dd ON id.' +
     (
         SELECT pk.COLUMN_NAME FROM #pk pk WHERE pk.TABLE_NAME = c.TABLE_NAME
     )     + N' = dd.' +
@@ -112,63 +111,157 @@ BEGIN
     WHERE CONSTRAINT_TYPE = 'Primary Key'
           AND c.TABLE_NAME = @tablename
     ORDER BY TABLE_NAME;
+ 
+ 
+SELECT @sql2 = (
+    SELECT N' WHERE ('  +
+    (
+        SELECT STUFF((
+            SELECT ' OR ISNULL(id.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ')!=ISNULL(dd.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ') '
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            WHERE c.TABLE_NAME = @tablename
+                  AND c.TABLE_SCHEMA != 'HIST'
+				  AND c.ORDINAL_POSITION<100
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM #pk pk
+                      WHERE pk.TABLE_NAME = c.TABLE_NAME
+                            AND pk.COLUMN_NAME = c.COLUMN_NAME
+                  )
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
+    )
+	    FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+    WHERE CONSTRAINT_TYPE = 'Primary Key'
+          AND c.TABLE_NAME = @tablename)
 
 
-    SELECT @sql2
-        =
-    (
-        SELECT ' WHERE (' + CHAR(10)
-               +
-    (
-        SELECT STRING_AGG(
-                             'ISNULL(id.' + c.COLUMN_NAME + ', '
-                             + IIF(
-                               c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
-                                                'varchar'
-                                              ),
-                                   '''''',
-                                   '0') + ') != ' + 'ISNULL(dd.' + c.COLUMN_NAME + ', '
-                             + IIF(
-                               c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
-                                                'varchar'
-                                              ),
-                                   '''''',
-                                   '0') + ') ' + CHAR(10),
-                             ' OR '
-                         )
-        FROM INFORMATION_SCHEMA.COLUMNS c
-        WHERE c.TABLE_NAME = @tablename
-              AND c.TABLE_SCHEMA != 'HIST'
-              AND NOT EXISTS
-    (
-        SELECT 1
-        FROM #pk pk
-        WHERE pk.TABLE_NAME = c.TABLE_NAME
-              AND pk.COLUMN_NAME = c.COLUMN_NAME
+	SELECT @sql3=
+	' OR '+(
+        SELECT STUFF((
+            SELECT ' OR ISNULL(id.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ')!=ISNULL(dd.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ') '
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            WHERE c.TABLE_NAME = @tablename
+                  AND c.TABLE_SCHEMA != 'HIST'
+				  AND c.ORDINAL_POSITION>=100
+				  and c.ORDINAL_POSITION<200
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM #pk pk
+                      WHERE pk.TABLE_NAME = c.TABLE_NAME
+                            AND pk.COLUMN_NAME = c.COLUMN_NAME
+                  )
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
     )
-    )
-    ) + N')' + CHAR(10) + N'END'
     FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
     WHERE CONSTRAINT_TYPE = 'Primary Key'
           AND c.TABLE_NAME = @tablename
-    ORDER BY TABLE_NAME;
 
+	SELECT @sql4=
+	' OR '+(
+        SELECT STUFF((
+            SELECT ' OR ISNULL(id.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ')!=ISNULL(dd.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ') '
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            WHERE c.TABLE_NAME = @tablename
+                  AND c.TABLE_SCHEMA != 'HIST'
+				  AND c.ORDINAL_POSITION>=200
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM #pk pk
+                      WHERE pk.TABLE_NAME = c.TABLE_NAME
+                            AND pk.COLUMN_NAME = c.COLUMN_NAME
+                  )
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
+    )
+	+ N')' + CHAR(10) + N'END'
+    FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+    WHERE CONSTRAINT_TYPE = 'Primary Key'
+          AND c.TABLE_NAME = @tablename
+
+ 
+-- Print the result for debugging
+ 
+ 
+		--PRINT @sql3;
+ 
+	--DECLARE @sql2 NVARCHAR(MAX)
+    --SELECT @sql2
+    --    =
+    --(
+    --    SELECT ' WHERE (' + CHAR(10)
+    --           +
+    --(
+    --    SELECT STRING_AGG(
+    --                         'ISNULL(id.' + c.COLUMN_NAME + ', '
+    --                         + IIF(
+    --                           c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
+    --                                            'varchar'
+    --                                          ),
+    --                               '''''',
+    --                               '0') + ') != ' + 'ISNULL(dd.' + c.COLUMN_NAME + ', '
+    --                         + IIF(
+    --                           c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
+    --                                            'varchar'
+    --                                          ),
+    --                               '''''',
+    --                               '0') + ') ' + CHAR(10),
+    --                         ' OR '
+    --                     )
+    --    FROM INFORMATION_SCHEMA.COLUMNS c
+    --    WHERE c.TABLE_NAME = 'Tc_Timecard_Day'
+    --          AND c.TABLE_SCHEMA != 'HIST'
+    --          AND NOT EXISTS
+    --(
+    --    SELECT 1
+    --    FROM #pk pk
+    --    WHERE pk.TABLE_NAME = c.TABLE_NAME
+    --          AND pk.COLUMN_NAME = c.COLUMN_NAME
+    --)
+    --)
+    --) + N')' + CHAR(10) + N'END'
+    --FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+    --WHERE CONSTRAINT_TYPE = 'Primary Key'
+    --      AND c.TABLE_NAME = @tablename
+    --ORDER BY TABLE_NAME;
+ 
     --SELECT @sql1
     --PRINT @sql2
-	
 	--PRINT CONVERT(VARCHAR(100),@i)+' ------ '+@triggername
-	
     PRINT '-----------------------------' + @tablename + ' script start-----------------------------' + CHAR(10)
           + CHAR(10);
-
+ 
     PRINT @sql1 
 	PRINT @sql2 
+	PRINT @sql3
+	PRINT @sql4
 	PRINT CHAR(10) 
 	print'GO' 
 	PRINT CHAR(10);
-
+ 
     PRINT '-----------------------------' + @tablename + ' script end-----------------------------' + CHAR(10)
           + CHAR(10);
-		 
 SET @i = @i + 1;    
 END;

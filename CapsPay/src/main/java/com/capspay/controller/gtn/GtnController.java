@@ -21,6 +21,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -31,6 +32,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
 import org.jfree.util.Log;
@@ -151,6 +153,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -309,6 +314,16 @@ public class GtnController  extends ErrorHandlingController {
 				submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 			}
 			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		Map<String, Object> input = new HashMap<String, Object>();
+		input.put("invoiceGroupId", invoiceGroupDto.getInvoiceGroupId());
+		input.put("action", "Update");
+		CompletableFuture.runAsync(() -> {
+			try {
+				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			}
+		});
 			return invoiceGroupDto;
 		//}
 	}
@@ -833,6 +848,16 @@ public class GtnController  extends ErrorHandlingController {
 			logger.debug("Batch already approved skipping approve process");
 		}else {
 			errorList = timecardService.approveBatch(batchId, userId);
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("batchId", batchId);
+			input.put("action", "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
 		}
 		PreInvoiceAuditDto preInvoice = null;
 		Integer errorCount =0;
