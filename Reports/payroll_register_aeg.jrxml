@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payroll Register AEG" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="84ac7c52-9e3b-4ddb-beaa-0387b980502b">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="789"/>
+	<property name="ireport.y" value="501"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -726,7 +726,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{cunionname}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="82918afc-f794-469d-8460-291c17abb460" key="staticText-37" mode="Opaque" x="202" y="39" width="55" height="13" backcolor="#FFFFFF"/>
+				<reportElement uuid="82918afc-f794-469d-8460-291c17abb460" key="staticText-37" mode="Opaque" x="200" y="39" width="75" height="13" backcolor="#FFFFFF"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.0" lineColor="#999900"/>
 					<topPen lineWidth="0.0" lineColor="#999900"/>
@@ -741,7 +741,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<text><![CDATA[Hire Date:]]></text>
 			</staticText>
 			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="ac2adf27-0e67-4043-aa6d-6fcf258e881a" x="257" y="39" width="105" height="13"/>
+				<reportElement uuid="ac2adf27-0e67-4043-aa6d-6fcf258e881a" x="274" y="39" width="105" height="13"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -756,7 +756,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<text><![CDATA[Federal Filing Status:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="549f6263-9fee-43c6-ad0c-099321169934" x="277" y="0" width="120" height="13"/>
+				<reportElement uuid="549f6263-9fee-43c6-ad0c-099321169934" x="274" y="0" width="120" height="13"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -764,7 +764,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<textFieldExpression><![CDATA[($F{cmarry}==null?"":$F{cmarry}) +  ($F{cmarryst}==null?"":" / " +$F{cmarryst})]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="fe25f1bf-3360-4753-9051-fb490c0cd520" x="257" y="13" width="105" height="13"/>
+				<reportElement uuid="fe25f1bf-3360-4753-9051-fb490c0cd520" x="274" y="13" width="105" height="13"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -772,7 +772,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<textFieldExpression><![CDATA[($F{nfallow}==null?"":$F{nfallow}) +  ($F{nsallow}==null?"":" / " +$F{nsallow})]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4a0edb6c-bb34-473b-991c-1f2444f529a9" x="257" y="26" width="105" height="13"/>
+				<reportElement uuid="4a0edb6c-bb34-473b-991c-1f2444f529a9" x="274" y="26" width="105" height="13"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -780,7 +780,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{cpayperiod}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="8e598c66-00e6-4304-adb3-365671eb5dfd" key="staticText-37" mode="Opaque" x="202" y="13" width="55" height="13" backcolor="#FFFFFF"/>
+				<reportElement uuid="8e598c66-00e6-4304-adb3-365671eb5dfd" key="staticText-37" mode="Opaque" x="200" y="13" width="75" height="13" backcolor="#FFFFFF"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.0" lineColor="#999900"/>
 					<topPen lineWidth="0.0" lineColor="#999900"/>
@@ -795,7 +795,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<text><![CDATA[Exemptions:]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="5602959d-e73b-4ef2-861b-1776cda96109" key="staticText-37" mode="Opaque" x="202" y="26" width="55" height="13" backcolor="#FFFFFF"/>
+				<reportElement uuid="5602959d-e73b-4ef2-861b-1776cda96109" key="staticText-37" mode="Opaque" x="200" y="26" width="74" height="13" backcolor="#FFFFFF"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.0" lineColor="#999900"/>
 					<topPen lineWidth="0.0" lineColor="#999900"/>
@@ -807,7 +807,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Pay Freq:]]></text>
+				<text><![CDATA[Withholding Period:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="965bffbe-e9e9-4e55-a075-12fd9f6fcfce" key="staticText-37" mode="Opaque" x="397" y="26" width="67" height="13" backcolor="#FFFFFF"/>
@@ -925,7 +925,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{cworkstate}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="132df630-940e-4bb8-a058-0deff3ee08a1" key="staticText-37" mode="Opaque" x="202" y="52" width="55" height="13" backcolor="#FFFFFF"/>
+				<reportElement uuid="132df630-940e-4bb8-a058-0deff3ee08a1" key="staticText-37" mode="Opaque" x="200" y="52" width="75" height="13" backcolor="#FFFFFF"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.0" lineColor="#999900"/>
 					<topPen lineWidth="0.0" lineColor="#999900"/>
@@ -940,7 +940,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 				<text><![CDATA[Pay Type:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="1813c32d-b280-401d-a4db-80e33d80ce6f" x="257" y="52" width="105" height="13"/>
+				<reportElement uuid="1813c32d-b280-401d-a4db-80e33d80ce6f" x="274" y="52" width="105" height="13"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
