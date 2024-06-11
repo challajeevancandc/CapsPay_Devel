@@ -1,16 +1,15 @@
 SET QUOTED_IDENTIFIER ON
 GO
---CREATE PROCEDURE [CapsPay].[rp_equifax_weekly] (
-DECLARE
+CREATE PROCEDURE [CapsPay].[rp_equifax_weekly] (
 										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
-                                           @P_Invoice_Date_From  DATE = '05/09/2024',
-                                           @P_Invoice_Date_To    DATE = '05/09/2024',
+                                           @P_Invoice_Date_From  DATE,
+                                           @P_Invoice_Date_To    DATE,
                                            @P_Rpt_Fmt            VARCHAR(50),
-                                           @P_User_Id            BIGINT = 47069,
-                                           @P_Eor_Id             BIGINT = 1
---)
---AS
+                                           @P_User_Id            BIGINT,
+                                           @P_Eor_Id             BIGINT
+)
+AS
    BEGIN
 
 
@@ -3567,84 +3566,77 @@ DECLARE
            '9999999999',
            @footer_out;
 
-    --SELECT data
-    --FROM   #t_out
-    --ORDER  BY
-    --  record_type,
-    --  sort_order;
+    SELECT data
+    FROM   #t_out
+    ORDER  BY
+      record_type,
+      sort_order;
 
-	--testing
-	select '#pe_pay_rate', * from #pe_pay_rate
-	select '#gross', * from #gross
-	select '#emppayinfo', * from #emppayinfo
-	select '#empgross', * from #empgross
-	select '#hours', * from #hours
-	 
-	--IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
- --   DROP TABLE #pe_pay_rate;
+	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
+    DROP TABLE #pe_pay_rate;
 
-	--IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
- --   DROP TABLE #backup_hiredate;
+	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
+    DROP TABLE #backup_hiredate;
 
-	--IF OBJECT_ID('tempdb..#final') IS NOT NULL
- --   DROP TABLE #final;
+	IF OBJECT_ID('tempdb..#final') IS NOT NULL
+    DROP TABLE #final;
 
-	--IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
- --   DROP TABLE #emppayinfo
+	IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
+    DROP TABLE #emppayinfo
 
-	--IF OBJECT_ID('tempdb..#empgross') IS NOT NULL
- --   DROP TABLE #empgross
+	IF OBJECT_ID('tempdb..#empgross') IS NOT NULL
+    DROP TABLE #empgross
 
-	--IF OBJECT_ID('tempdb..#partsinfo') IS NOT NULL
- --   DROP TABLE #partsinfo
+	IF OBJECT_ID('tempdb..#partsinfo') IS NOT NULL
+    DROP TABLE #partsinfo
 
-	--IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
- --   DROP TABLE #rate1
+	IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
+    DROP TABLE #rate1
 
-	--IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
- --   DROP TABLE #rate2
+	IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
+    DROP TABLE #rate2
 
-	--IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
- --   DROP TABLE #rate3
+	IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
+    DROP TABLE #rate3
 
-	--IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
- --   DROP TABLE #calcrate
+	IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
+    DROP TABLE #calcrate
 
-	--IF OBJECT_ID('tempdb..#final210') IS NOT NULL
- --   DROP TABLE #final210
+	IF OBJECT_ID('tempdb..#final210') IS NOT NULL
+    DROP TABLE #final210
 
-	--IF OBJECT_ID('tempdb..#dwe') IS NOT NULL
- --   DROP TABLE #dwe;
+	IF OBJECT_ID('tempdb..#dwe') IS NOT NULL
+    DROP TABLE #dwe;
 
-	--IF OBJECT_ID('tempdb..#gross') IS NOT NULL
- --   DROP TABLE #gross;
+	IF OBJECT_ID('tempdb..#gross') IS NOT NULL
+    DROP TABLE #gross;
 
-	--IF OBJECT_ID('tempdb..#net') IS NOT NULL
- --   DROP TABLE #net;
+	IF OBJECT_ID('tempdb..#net') IS NOT NULL
+    DROP TABLE #net;
 
-	--IF OBJECT_ID('tempdb..#breakout') IS NOT NULL
- --   DROP TABLE #breakout;
+	IF OBJECT_ID('tempdb..#breakout') IS NOT NULL
+    DROP TABLE #breakout;
 
-	--IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
- --   DROP TABLE #deductions;
+	IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
+    DROP TABLE #deductions;
 
-	--IF OBJECT_ID('tempdb..#tmpmonth') IS NOT NULL
- --   DROP TABLE #tmpmonth
+	IF OBJECT_ID('tempdb..#tmpmonth') IS NOT NULL
+    DROP TABLE #tmpmonth
 
-	--IF OBJECT_ID('tempdb..#hours') IS NOT NULL
- --   DROP TABLE #hours;
+	IF OBJECT_ID('tempdb..#hours') IS NOT NULL
+    DROP TABLE #hours;
 
-	--IF OBJECT_ID('tempdb..#final220') IS NOT NULL
- --   DROP TABLE #final220;
+	IF OBJECT_ID('tempdb..#final220') IS NOT NULL
+    DROP TABLE #final220;
 
-	--IF OBJECT_ID('tempdb..#t_out') IS NOT NULL
- --   DROP TABLE #t_out
+	IF OBJECT_ID('tempdb..#t_out') IS NOT NULL
+    DROP TABLE #t_out
 
-	--IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
- --   DROP TABLE #tmp_sui_acct
+	IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
+    DROP TABLE #tmp_sui_acct
 
-	--IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
-	--DROP TABLE #ps_proj_payfreq
+	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
+	DROP TABLE #ps_proj_payfreq
 
 END 
 
