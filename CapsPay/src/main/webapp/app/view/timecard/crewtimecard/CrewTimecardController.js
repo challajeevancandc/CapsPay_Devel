@@ -5175,7 +5175,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}
 			}
-			if (Helper.isClientUser()) {
+			if (Helper.isClientUser() && Helper.isCommercialClient()) {
 				for (var i = 0; i < me.crewTimecardData.timecardDayList.length; i++) {
 					if ((me.crewTimecardData.timecardDayList[i].isNdb == 1 || me.crewTimecardData.timecardDayList[i].isNdb == true) && me.crewTimecardData.timecardDayList[i].crewCallTime <= 0) {
 						Helper.showMessage('Error', 'You must enter a Crew Call Time on the Batch screen if there is NDB', null, Ext.MessageBox.ERROR);
