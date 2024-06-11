@@ -515,7 +515,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
 		var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
 		var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
-		if(billToClient == 1 && fringeType401k == 1 && (multiplierCode == 'STNGHWG' || multiplierCode == 'TTGROSS')){
+		if(billToClient == 1 && fringeType401k == 1 && multiplierCode == 'STNGHWG'){
 			me.lookupReference('erMatchMaxPercentField').enable();
 		}else{
 			me.lookupReference('erMatchMaxPercentField').disable();
@@ -528,7 +528,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			var isBillToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
 			var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
 			var selectedMultiplierCode = cmb.getSelectedRecord().get('multiplierCode');
-			if ((selectedMultiplierCode == 'STNGHWG' || selectedMultiplierCode == 'TTGROSS') && isBillToClient == 1 && fringeType401k == 1) {
+			if (selectedMultiplierCode == 'STNGHWG' && isBillToClient == 1 && fringeType401k == 1) {
             	me.lookupReference('erMatchMaxPercentField').enable();
         	} else {
             	me.lookupReference('erMatchMaxPercentField').disable();
@@ -542,7 +542,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			var isBillToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
 			var fringeType401k = cmb.getSelectedRecord().get('is401k');
 			var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
-			if (fringeType401k == 1 && (multiplierCode == 'STNGHWG' || multiplierCode == 'TTGROSS') && isBillToClient == 1) {
+			if (fringeType401k == 1 && multiplierCode == 'STNGHWG' && isBillToClient == 1) {
 				me.lookupReference('erMatchMaxPercentField').enable();
 			} else {
 				me.lookupReference('erMatchMaxPercentField').disable();

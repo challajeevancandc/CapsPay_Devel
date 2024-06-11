@@ -135,9 +135,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', 
 			}, {
 				"multiplierCode" : "WEEK",
 				"multiplierCodeDesc" : "Flat Weekly amount"
-			}, {
-				"multiplierCode" : "TTGROSS",
-				"multiplierCodeDesc" : "Total Taxable Gross"
 			}
 			// ...
 			]
