@@ -1818,6 +1818,9 @@ public class HtgServiceImpl implements HtgService
 								}
 								if (!tch.getTimecardType().equals("1DSAG")) {    
 									hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
+									if(isSecondHalfMP==0) {
+										runningTotal = runningTotal.subtract(temp);
+                                    }
 								} 
 							} else if (!tch.getTimecardType().equals("1DSAG")) { 
 								hoursSincePriorMeal = BigDecimal.ZERO; 
@@ -2282,16 +2285,15 @@ public class HtgServiceImpl implements HtgService
 				} else {
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
 					// Get multiplier at this time
-					if(isSecondHalfMP==1) {
-						if (crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
-								&& otRule.getIsGoldOnElapsed() == 1
-								&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
-								&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
-							if(goldTime.compareTo(BigDecimal.ZERO)>0){
-								currentMultiplier = otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
-							}else{
-								currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
-							}
+					if(isSecondHalfMP==1
+						&& crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
+						&& otRule.getIsGoldOnElapsed() == 1
+						&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
+						&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
+						if(goldTime.compareTo(BigDecimal.ZERO)>0){
+							currentMultiplier = otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
+						}else{
+							currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
 						}
 					}else {
 						currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
