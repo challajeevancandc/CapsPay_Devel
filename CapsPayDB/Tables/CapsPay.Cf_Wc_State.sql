@@ -53,3 +53,73 @@ ALTER TABLE [CapsPay].[Cf_Wc_State] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Wc_State_
 GO
 ALTER TABLE [CapsPay].[Cf_Wc_State] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Wc_State_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cf_Wc_State
+ON CapsPay.Cf_Wc_State
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_State
+    (
+        Wc_State_Id,
+        Wc_Group_Id,
+        Wc_Code_Id,
+        State,
+        Effective_Date,
+        Import_Datetime,
+        Import_File_Name,
+        Is_Based_On_Hours,
+        Is_Exclude_Corp,
+        Rate,
+        Limit,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Employee_Workers_Comp,
+        sub_wc_code
+    )
+    SELECT dd.Wc_State_Id,
+           dd.Wc_Group_Id,
+           dd.Wc_Code_Id,
+           dd.State,
+           dd.Effective_Date,
+           dd.Import_Datetime,
+           dd.Import_File_Name,
+           dd.Is_Based_On_Hours,
+           dd.Is_Exclude_Corp,
+           dd.Rate,
+           dd.Limit,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Employee_Workers_Comp,
+           dd.sub_wc_code
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Wc_State_Id = dd.Wc_State_Id
+    WHERE (
+              ISNULL(id.Wc_Group_Id, 0) != ISNULL(dd.Wc_Group_Id, 0)
+              OR ISNULL(id.Wc_Code_Id, 0) != ISNULL(dd.Wc_Code_Id, 0)
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Import_Datetime, '') != ISNULL(dd.Import_Datetime, '')
+              OR ISNULL(id.Import_File_Name, '') != ISNULL(dd.Import_File_Name, '')
+              OR ISNULL(id.Is_Based_On_Hours, 0) != ISNULL(dd.Is_Based_On_Hours, 0)
+              OR ISNULL(id.Is_Exclude_Corp, 0) != ISNULL(dd.Is_Exclude_Corp, 0)
+              OR ISNULL(id.Rate, 0) != ISNULL(dd.Rate, 0)
+              OR ISNULL(id.Limit, 0) != ISNULL(dd.Limit, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Employee_Workers_Comp, 0) != ISNULL(dd.Is_Employee_Workers_Comp, 0)
+              OR ISNULL(id.sub_wc_code, '') != ISNULL(dd.sub_wc_code, '')
+             
+          );
+END;
+GO

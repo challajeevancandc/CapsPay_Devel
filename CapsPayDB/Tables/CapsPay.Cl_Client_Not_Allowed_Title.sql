@@ -26,3 +26,58 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Not_Allowed_Title] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Client_Not_Allowed_Title
+ON CapsPay.Cl_Client_Not_Allowed_Title
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Not_Allowed_Title
+    (
+        Client_Not_Allowed_Title_Id,
+        Client_Id,
+        Union_Contract_Id,
+        Schedule_Id,
+        Schedule_Occupation_Id,
+        Is_Allowed_For_Corp,
+        Is_Deleted,
+        Created_By,
+        Created_On,
+        Updated_By,
+        Updated_On,
+        Update_Count
+    )
+    SELECT dd.Client_Not_Allowed_Title_Id,
+           dd.Client_Id,
+           dd.Union_Contract_Id,
+           dd.Schedule_Id,
+           dd.Schedule_Occupation_Id,
+           dd.Is_Allowed_For_Corp,
+           dd.Is_Deleted,
+           dd.Created_By,
+           dd.Created_On,
+           dd.Updated_By,
+           dd.Updated_On,
+           dd.Update_Count
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Client_Not_Allowed_Title_Id = dd.Client_Not_Allowed_Title_Id
+    WHERE (
+              ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Union_Contract_Id, 0) != ISNULL(dd.Union_Contract_Id, 0)
+              OR ISNULL(id.Schedule_Id, 0) != ISNULL(dd.Schedule_Id, 0)
+              OR ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+              OR ISNULL(id.Is_Allowed_For_Corp, 0) != ISNULL(dd.Is_Allowed_For_Corp, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+          );
+END;
+
+GO

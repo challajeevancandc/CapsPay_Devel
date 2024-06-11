@@ -61,3 +61,100 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Is_Ssn_Verified]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted],[Last_Name], [First_Name]) INCLUDE ([Middle_Initial], [SSN], [Gender], [Birth_Date], [Is_Ssn_Verified]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Master
+ON CapsPay.Eo_Eor_Employee_Master
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Master
+    (
+        Eor_Employee_Master_Id,
+        Last_Name,
+        First_Name,
+        Middle_Initial,
+        SSN,
+        Gender,
+        Ethnicity,
+        Citizen_Status,
+        Birth_Date,
+        Email,
+        Phone1,
+        Phone2,
+        Home_Venue,
+        Home_Division,
+        Home_Department,
+        Is_Ssn_Verified,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        alternate_employee_id,
+        Paystub_Notification_Opt_In,
+        Is_Paperless_W2_Opt_In,
+        Last_Payroll_Input_Id,
+        Is_Non_Binary
+    )
+    SELECT dd.Eor_Employee_Master_Id,
+           dd.Last_Name,
+           dd.First_Name,
+           dd.Middle_Initial,
+           dd.SSN,
+           dd.Gender,
+           dd.Ethnicity,
+           dd.Citizen_Status,
+           dd.Birth_Date,
+           dd.Email,
+           dd.Phone1,
+           dd.Phone2,
+           dd.Home_Venue,
+           dd.Home_Division,
+           dd.Home_Department,
+           dd.Is_Ssn_Verified,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.alternate_employee_id,
+           dd.Paystub_Notification_Opt_In,
+           dd.Is_Paperless_W2_Opt_In,
+           dd.Last_Payroll_Input_Id,
+           dd.Is_Non_Binary
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Master_Id = dd.Eor_Employee_Master_Id
+    WHERE (
+              ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+              OR ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+              OR ISNULL(id.Middle_Initial, '') != ISNULL(dd.Middle_Initial, '')
+              OR ISNULL(id.SSN, '') != ISNULL(dd.SSN, '')
+              OR ISNULL(id.Gender, '') != ISNULL(dd.Gender, '')
+              OR ISNULL(id.Ethnicity, '') != ISNULL(dd.Ethnicity, '')
+              OR ISNULL(id.Citizen_Status, '') != ISNULL(dd.Citizen_Status, '')
+              OR ISNULL(id.Birth_Date, '') != ISNULL(dd.Birth_Date, '')
+              OR ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+              OR ISNULL(id.Phone1, '') != ISNULL(dd.Phone1, '')
+              OR ISNULL(id.Phone2, '') != ISNULL(dd.Phone2, '')
+              OR ISNULL(id.Home_Venue, '') != ISNULL(dd.Home_Venue, '')
+              OR ISNULL(id.Home_Division, '') != ISNULL(dd.Home_Division, '')
+              OR ISNULL(id.Home_Department, '') != ISNULL(dd.Home_Department, '')
+              OR ISNULL(id.Is_Ssn_Verified, 0) != ISNULL(dd.Is_Ssn_Verified, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.alternate_employee_id, '') != ISNULL(dd.alternate_employee_id, '')
+              OR ISNULL(id.Paystub_Notification_Opt_In, 0) != ISNULL(dd.Paystub_Notification_Opt_In, 0)
+              OR ISNULL(id.Is_Paperless_W2_Opt_In, 0) != ISNULL(dd.Is_Paperless_W2_Opt_In, 0)
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+              OR ISNULL(id.Is_Non_Binary, 0) != ISNULL(dd.Is_Non_Binary, 0)
+          );
+END;
+
+GO

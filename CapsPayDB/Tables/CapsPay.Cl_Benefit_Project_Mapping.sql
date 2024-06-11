@@ -22,3 +22,46 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Benefit_Project_Mapping] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Benefit_Project_Mapping
+ON CapsPay.Cl_Benefit_Project_Mapping
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Benefit_Project_Mapping
+    (
+        Benefit_Project_Id,
+        Benefit_Project,
+        Benefit_Project_Description,
+        Value_Number,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Benefit_Project_Id,
+           dd.Benefit_Project,
+           dd.Benefit_Project_Description,
+           dd.Value_Number,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Benefit_Project_Id = dd.Benefit_Project_Id
+    WHERE (
+              ISNULL(id.Benefit_Project, '') != ISNULL(dd.Benefit_Project, '')
+              OR ISNULL(id.Benefit_Project_Description, '') != ISNULL(dd.Benefit_Project_Description, '')
+              OR ISNULL(id.Value_Number, 0) != ISNULL(dd.Value_Number, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              
+          );
+END;
+GO

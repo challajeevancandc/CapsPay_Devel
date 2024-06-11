@@ -24,3 +24,46 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 --ALTER TABLE [CapsPay].[Cl_Project_Special_Rule] ADD CONSTRAINT [PK__Cl_Proje__2279AAAE62D2BDC1] PRIMARY KEY CLUSTERED  ([Project_Special_Rule_Id]) ON [PRIMARY]
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Project_Special_Rule
+ON CapsPay.Cl_Project_Special_Rule
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Project_Special_Rule
+    (
+        Project_Special_Rule_Id,
+        Project_Special_Rule,
+        Project_Special_Rule_Description,
+        Value_Number,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Project_Special_Rule_Id,
+           dd.Project_Special_Rule,
+           dd.Project_Special_Rule_Description,
+           dd.Value_Number,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Project_Special_Rule_Id = dd.Project_Special_Rule_Id
+    WHERE (
+              ISNULL(id.Project_Special_Rule, '') != ISNULL(dd.Project_Special_Rule, '')
+              OR ISNULL(id.Project_Special_Rule_Description, '') != ISNULL(dd.Project_Special_Rule_Description, '')
+              OR ISNULL(id.Value_Number, 0) != ISNULL(dd.Value_Number, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

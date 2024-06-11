@@ -24,3 +24,46 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 --ALTER TABLE [CapsPay].[Cl_Department] ADD CONSTRAINT [PK__Cl_Depar__151675F1A5BC20B0] PRIMARY KEY CLUSTERED  ([Department_Id]) ON [PRIMARY]
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Department
+ON CapsPay.Cl_Department
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Department
+    (
+        Department_Id,
+        Department_Name,
+        Department_Description,
+        Value_Number,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Department_Id,
+           dd.Department_Name,
+           dd.Department_Description,
+           dd.Value_Number,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Department_Id = dd.Department_Id
+    WHERE (
+              ISNULL(id.Department_Name, '') != ISNULL(dd.Department_Name, '')
+              OR ISNULL(id.Department_Description, '') != ISNULL(dd.Department_Description, '')
+              OR ISNULL(id.Value_Number, 0) != ISNULL(dd.Value_Number, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

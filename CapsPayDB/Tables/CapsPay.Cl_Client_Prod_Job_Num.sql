@@ -33,3 +33,49 @@ CREATE INDEX [IX_Cl_Client_Prod_Job_Num_Prod_Job_Num] ON [CapsPay].[Cl_Client_Pr
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Prod_Job_Num] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Prod_Job_Num_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Client_Prod_Job_Num
+ON CapsPay.Cl_Client_Prod_Job_Num
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Prod_Job_Num
+    (
+        Client_Prod_Job_Num_Id,
+        Client_Id,
+        Prod_Job_Num,
+        Description,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Client_Prod_Job_Num_Id,
+           dd.Client_Id,
+           dd.Prod_Job_Num,
+           dd.Description,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Client_Prod_Job_Num_Id = dd.Client_Prod_Job_Num_Id
+    WHERE (
+              ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Prod_Job_Num, '') != ISNULL(dd.Prod_Job_Num, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

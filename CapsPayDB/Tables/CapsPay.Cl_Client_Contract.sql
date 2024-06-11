@@ -33,3 +33,46 @@ ALTER TABLE [CapsPay].[Cl_Client_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Cl
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Contract_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Client_Contract
+ON CapsPay.Cl_Client_Contract
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Contract
+    (
+        Client_Contract_Id,
+        Client_Id,
+        Contract_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Non_AICP
+    )
+    SELECT dd.Client_Contract_Id,
+           dd.Client_Id,
+           dd.Contract_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Non_AICP
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Client_Contract_Id = dd.Client_Contract_Id
+    WHERE (
+              ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Non_AICP, 0) != ISNULL(dd.Is_Non_AICP, 0)
+          );
+END;
+
+GO

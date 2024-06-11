@@ -31,3 +31,49 @@ ALTER TABLE [CapsPay].[Cf_Fee_Gl] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Gl_Fee_
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Gl] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Gl_Glacct_Id_Pr_Gl_Acct] FOREIGN KEY ([Glacct_Id]) REFERENCES [CapsPay].[Pr_Gl_Acct] ([Glacct_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cf_Fee_Gl
+ON CapsPay.Cf_Fee_Gl
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Fee_Gl
+    (
+        Fee_Gl_Id,
+        Fee_Type_Id,
+        Glacct_Id,
+        Distribution,
+        Created_On,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Fee_Gl_Id,
+           dd.Fee_Type_Id,
+           dd.Glacct_Id,
+           dd.Distribution,
+           dd.Created_On,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Fee_Gl_Id = dd.Fee_Gl_Id
+    WHERE (
+              ISNULL(id.Fee_Type_Id, 0) != ISNULL(dd.Fee_Type_Id, 0)
+              OR ISNULL(id.Glacct_Id, 0) != ISNULL(dd.Glacct_Id, 0)
+              OR ISNULL(id.Distribution, 0) != ISNULL(dd.Distribution, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+             
+          );
+END;
+GO

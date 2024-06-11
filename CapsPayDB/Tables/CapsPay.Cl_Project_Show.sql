@@ -23,3 +23,31 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Project_Show_Project_Id] ON [CapsPay].[Cl_Proje
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Show] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Show_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Project_Show
+ON CapsPay.Cl_Project_Show
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Project_Show
+    (
+        Cl_Project_Show_Id,
+        Project_Id,
+        Project_Show_Id
+    )
+    SELECT dd.Cl_Project_Show_Id,
+           dd.Project_Id,
+           dd.Project_Show_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Cl_Project_Show_Id = dd.Cl_Project_Show_Id
+    WHERE (
+              ISNULL(id.Project_Id, 0) != ISNULL(dd.Project_Id, 0)
+              OR ISNULL(id.Project_Show_Id, 0) != ISNULL(dd.Project_Show_Id, 0)
+          );
+END;
+
+GO

@@ -80,3 +80,166 @@ ALTER TABLE [CapsPay].[Em_Occupation] WITH NOCHECK ADD CONSTRAINT [FK_Em_Occupat
 GO
 ALTER TABLE [CapsPay].[Em_Occupation] WITH NOCHECK ADD CONSTRAINT [FK_Em_Occupation_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Em_Occupation
+ON CapsPay.Em_Occupation
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Occupation
+    (
+        Occupation_Id,
+        Project_Employee_Id,
+        Schedule_Occupation_Id,
+        Effective_Date,
+        Pay_Rate,
+        Distant_Pay_Rate,
+        Rate_Units,
+        Hourly_Pay_Rate,
+        Distant_Hourly_Pay_Rate,
+        Is_Pay_Premium_Ot,
+        Ot_Premium_Based_On,
+        Distant_Ot_Premium_Based_On,
+        Hourly_Ot_Rate,
+        Distant_Hourly_Ot_Rate,
+        Min_Call_Hrs,
+        Guarantee_Hours,
+        Distant_Guarantee_Hours,
+        Guarantee_Days,
+        Distant_Guarantee_Days,
+        Prod_Fee,
+        Distant_Prod_Fee,
+        Prod_Fee_Cap,
+        Distant_Prod_Fee_Cap,
+        Prod_Fee_Units,
+        Tk1_Default,
+        Tk2_Default,
+        Tk3_Default,
+        Tk4_Default,
+        Tk5_Default,
+        Tk6_Default,
+        Tk7_Default,
+        Tk8_Default,
+        Tk9_Default,
+        Tk10_Default,
+        Distant_Tk1_Default,
+        Distant_Tk2_Default,
+        Distant_Tk3_Default,
+        Distant_Tk4_Default,
+        Distant_Tk5_Default,
+        Distant_Tk6_Default,
+        Distant_Tk7_Default,
+        Distant_Tk8_Default,
+        Distant_Tk9_Default,
+        Distant_Tk10_Default,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Occupation_Id,
+           dd.Project_Employee_Id,
+           dd.Schedule_Occupation_Id,
+           dd.Effective_Date,
+           dd.Pay_Rate,
+           dd.Distant_Pay_Rate,
+           dd.Rate_Units,
+           dd.Hourly_Pay_Rate,
+           dd.Distant_Hourly_Pay_Rate,
+           dd.Is_Pay_Premium_Ot,
+           dd.Ot_Premium_Based_On,
+           dd.Distant_Ot_Premium_Based_On,
+           dd.Hourly_Ot_Rate,
+           dd.Distant_Hourly_Ot_Rate,
+           dd.Min_Call_Hrs,
+           dd.Guarantee_Hours,
+           dd.Distant_Guarantee_Hours,
+           dd.Guarantee_Days,
+           dd.Distant_Guarantee_Days,
+           dd.Prod_Fee,
+           dd.Distant_Prod_Fee,
+           dd.Prod_Fee_Cap,
+           dd.Distant_Prod_Fee_Cap,
+           dd.Prod_Fee_Units,
+           dd.Tk1_Default,
+           dd.Tk2_Default,
+           dd.Tk3_Default,
+           dd.Tk4_Default,
+           dd.Tk5_Default,
+           dd.Tk6_Default,
+           dd.Tk7_Default,
+           dd.Tk8_Default,
+           dd.Tk9_Default,
+           dd.Tk10_Default,
+           dd.Distant_Tk1_Default,
+           dd.Distant_Tk2_Default,
+           dd.Distant_Tk3_Default,
+           dd.Distant_Tk4_Default,
+           dd.Distant_Tk5_Default,
+           dd.Distant_Tk6_Default,
+           dd.Distant_Tk7_Default,
+           dd.Distant_Tk8_Default,
+           dd.Distant_Tk9_Default,
+           dd.Distant_Tk10_Default,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Occupation_Id = dd.Occupation_Id
+    WHERE (
+              ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+              OR ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Pay_Rate, 0) != ISNULL(dd.Pay_Rate, 0)
+              OR ISNULL(id.Distant_Pay_Rate, 0) != ISNULL(dd.Distant_Pay_Rate, 0)
+              OR ISNULL(id.Rate_Units, '') != ISNULL(dd.Rate_Units, '')
+              OR ISNULL(id.Hourly_Pay_Rate, 0) != ISNULL(dd.Hourly_Pay_Rate, 0)
+              OR ISNULL(id.Distant_Hourly_Pay_Rate, 0) != ISNULL(dd.Distant_Hourly_Pay_Rate, 0)
+              OR ISNULL(id.Is_Pay_Premium_Ot, 0) != ISNULL(dd.Is_Pay_Premium_Ot, 0)
+              OR ISNULL(id.Ot_Premium_Based_On, 0) != ISNULL(dd.Ot_Premium_Based_On, 0)
+              OR ISNULL(id.Distant_Ot_Premium_Based_On, 0) != ISNULL(dd.Distant_Ot_Premium_Based_On, 0)
+              OR ISNULL(id.Hourly_Ot_Rate, 0) != ISNULL(dd.Hourly_Ot_Rate, 0)
+              OR ISNULL(id.Distant_Hourly_Ot_Rate, 0) != ISNULL(dd.Distant_Hourly_Ot_Rate, 0)
+              OR ISNULL(id.Min_Call_Hrs, 0) != ISNULL(dd.Min_Call_Hrs, 0)
+              OR ISNULL(id.Guarantee_Hours, 0) != ISNULL(dd.Guarantee_Hours, 0)
+              OR ISNULL(id.Distant_Guarantee_Hours, 0) != ISNULL(dd.Distant_Guarantee_Hours, 0)
+              OR ISNULL(id.Guarantee_Days, 0) != ISNULL(dd.Guarantee_Days, 0)
+              OR ISNULL(id.Distant_Guarantee_Days, 0) != ISNULL(dd.Distant_Guarantee_Days, 0)
+              OR ISNULL(id.Prod_Fee, 0) != ISNULL(dd.Prod_Fee, 0)
+              OR ISNULL(id.Distant_Prod_Fee, 0) != ISNULL(dd.Distant_Prod_Fee, 0)
+              OR ISNULL(id.Prod_Fee_Cap, 0) != ISNULL(dd.Prod_Fee_Cap, 0)
+              OR ISNULL(id.Distant_Prod_Fee_Cap, 0) != ISNULL(dd.Distant_Prod_Fee_Cap, 0)
+              OR ISNULL(id.Prod_Fee_Units, '') != ISNULL(dd.Prod_Fee_Units, '')
+              OR ISNULL(id.Tk1_Default, '') != ISNULL(dd.Tk1_Default, '')
+              OR ISNULL(id.Tk2_Default, '') != ISNULL(dd.Tk2_Default, '')
+              OR ISNULL(id.Tk3_Default, '') != ISNULL(dd.Tk3_Default, '')
+              OR ISNULL(id.Tk4_Default, '') != ISNULL(dd.Tk4_Default, '')
+              OR ISNULL(id.Tk5_Default, '') != ISNULL(dd.Tk5_Default, '')
+              OR ISNULL(id.Tk6_Default, '') != ISNULL(dd.Tk6_Default, '')
+              OR ISNULL(id.Tk7_Default, '') != ISNULL(dd.Tk7_Default, '')
+              OR ISNULL(id.Tk8_Default, '') != ISNULL(dd.Tk8_Default, '')
+              OR ISNULL(id.Tk9_Default, '') != ISNULL(dd.Tk9_Default, '')
+              OR ISNULL(id.Tk10_Default, '') != ISNULL(dd.Tk10_Default, '')
+              OR ISNULL(id.Distant_Tk1_Default, '') != ISNULL(dd.Distant_Tk1_Default, '')
+              OR ISNULL(id.Distant_Tk2_Default, '') != ISNULL(dd.Distant_Tk2_Default, '')
+              OR ISNULL(id.Distant_Tk3_Default, '') != ISNULL(dd.Distant_Tk3_Default, '')
+              OR ISNULL(id.Distant_Tk4_Default, '') != ISNULL(dd.Distant_Tk4_Default, '')
+              OR ISNULL(id.Distant_Tk5_Default, '') != ISNULL(dd.Distant_Tk5_Default, '')
+              OR ISNULL(id.Distant_Tk6_Default, '') != ISNULL(dd.Distant_Tk6_Default, '')
+              OR ISNULL(id.Distant_Tk7_Default, '') != ISNULL(dd.Distant_Tk7_Default, '')
+              OR ISNULL(id.Distant_Tk8_Default, '') != ISNULL(dd.Distant_Tk8_Default, '')
+              OR ISNULL(id.Distant_Tk9_Default, '') != ISNULL(dd.Distant_Tk9_Default, '')
+              OR ISNULL(id.Distant_Tk10_Default, '') != ISNULL(dd.Distant_Tk10_Default, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

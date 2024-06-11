@@ -39,3 +39,49 @@ ALTER TABLE [CapsPay].[Cc_Cost_Group_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Cc_
 GO
 ALTER TABLE [CapsPay].[Cc_Cost_Group_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Detail_Cost_Group_Id_Cc_Cost_Group] FOREIGN KEY ([Cost_Group_Id]) REFERENCES [CapsPay].[Cc_Cost_Group] ([Cost_Group_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cc_Cost_Group_Detail
+ON CapsPay.Cc_Cost_Group_Detail
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Cost_Group_Detail
+    (
+        Cost_Group_Detail_Id,
+        Cost_Group_Id,
+        Cost_Code_Id,
+        Description,
+        Cat_Type_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Cost_Group_Detail_Id,
+           dd.Cost_Group_Id,
+           dd.Cost_Code_Id,
+           dd.Description,
+           dd.Cat_Type_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Cost_Group_Detail_Id = dd.Cost_Group_Detail_Id
+    WHERE (
+              ISNULL(id.Cost_Group_Id, 0) != ISNULL(dd.Cost_Group_Id, 0)
+              OR ISNULL(id.Cost_Code_Id, 0) != ISNULL(dd.Cost_Code_Id, 0)
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Cat_Type_Id, 0) != ISNULL(dd.Cat_Type_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+             
+          );
+END;
+GO
