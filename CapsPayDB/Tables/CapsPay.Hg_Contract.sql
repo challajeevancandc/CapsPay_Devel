@@ -73,3 +73,139 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Am_Contract_Type] ON [CapsPay].[Hg_Con
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Contract
+ON CapsPay.Hg_Contract
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Contract
+    (
+        Contract_Id,
+        Contract_Name,
+        Description,
+        Time_Rounding_Punch_Mins,
+        Time_Rounding_Day_Mins,
+        Ot_Rounding_Mins,
+        Is_Gold_Time_Supported,
+        Travel_Hours_Min,
+        Travel_Hours_Max,
+        Am_Contract_Type,
+        Is_Prev_Wk_Consec_Days,
+        Is_Sunday_Is_Day_7,
+        Is_Calc_Fringes,
+        Is_Hire_Locations_Not_Required,
+        Is_Same_Bump_On_Premium_Day,
+        Is_Ndb_Allowed,
+        Is_Half_Day_Allowed,
+        Is_Force_Prem_Ot_Based_10,
+        Is_Hide_Drive_Time,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Non_Union,
+        Contract_Type_Id,
+        Is_Sick_Time_Accrual,
+        Is_Active,
+        Is_Apply_Producers_Week,
+        is_display_employer_contributions,
+        Is_Hide_Unpaid_Travel,
+        DGA_Agreement_Code,
+        Is_Home_Plan,
+        Is_Soh_Applies,
+        Scale_Notes,
+        Rule_Notes,
+        Fringe_Notes,
+        Contract_Expiration_Date,
+        Is_At_Scale,
+        Is_MDR_Applies
+    )
+    SELECT dd.Contract_Id,
+           dd.Contract_Name,
+           dd.Description,
+           dd.Time_Rounding_Punch_Mins,
+           dd.Time_Rounding_Day_Mins,
+           dd.Ot_Rounding_Mins,
+           dd.Is_Gold_Time_Supported,
+           dd.Travel_Hours_Min,
+           dd.Travel_Hours_Max,
+           dd.Am_Contract_Type,
+           dd.Is_Prev_Wk_Consec_Days,
+           dd.Is_Sunday_Is_Day_7,
+           dd.Is_Calc_Fringes,
+           dd.Is_Hire_Locations_Not_Required,
+           dd.Is_Same_Bump_On_Premium_Day,
+           dd.Is_Ndb_Allowed,
+           dd.Is_Half_Day_Allowed,
+           dd.Is_Force_Prem_Ot_Based_10,
+           dd.Is_Hide_Drive_Time,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Non_Union,
+           dd.Contract_Type_Id,
+           dd.Is_Sick_Time_Accrual,
+           dd.Is_Active,
+           dd.Is_Apply_Producers_Week,
+           dd.is_display_employer_contributions,
+           dd.Is_Hide_Unpaid_Travel,
+           dd.DGA_Agreement_Code,
+           dd.Is_Home_Plan,
+           dd.Is_Soh_Applies,
+           dd.Scale_Notes,
+           dd.Rule_Notes,
+           dd.Fringe_Notes,
+           dd.Contract_Expiration_Date,
+           dd.Is_At_Scale,
+           dd.Is_MDR_Applies
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Contract_Id = dd.Contract_Id
+    WHERE (
+              ISNULL(id.Contract_Name, '') != ISNULL(dd.Contract_Name, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Time_Rounding_Punch_Mins, 0) != ISNULL(dd.Time_Rounding_Punch_Mins, 0)
+              OR ISNULL(id.Time_Rounding_Day_Mins, 0) != ISNULL(dd.Time_Rounding_Day_Mins, 0)
+              OR ISNULL(id.Ot_Rounding_Mins, 0) != ISNULL(dd.Ot_Rounding_Mins, 0)
+              OR ISNULL(id.Is_Gold_Time_Supported, 0) != ISNULL(dd.Is_Gold_Time_Supported, 0)
+              OR ISNULL(id.Travel_Hours_Min, 0) != ISNULL(dd.Travel_Hours_Min, 0)
+              OR ISNULL(id.Travel_Hours_Max, 0) != ISNULL(dd.Travel_Hours_Max, 0)
+              OR ISNULL(id.Am_Contract_Type, '') != ISNULL(dd.Am_Contract_Type, '')
+              OR ISNULL(id.Is_Prev_Wk_Consec_Days, 0) != ISNULL(dd.Is_Prev_Wk_Consec_Days, 0)
+              OR ISNULL(id.Is_Sunday_Is_Day_7, 0) != ISNULL(dd.Is_Sunday_Is_Day_7, 0)
+              OR ISNULL(id.Is_Calc_Fringes, 0) != ISNULL(dd.Is_Calc_Fringes, 0)
+              OR ISNULL(id.Is_Hire_Locations_Not_Required, 0) != ISNULL(dd.Is_Hire_Locations_Not_Required, 0)
+              OR ISNULL(id.Is_Same_Bump_On_Premium_Day, 0) != ISNULL(dd.Is_Same_Bump_On_Premium_Day, 0)
+              OR ISNULL(id.Is_Ndb_Allowed, 0) != ISNULL(dd.Is_Ndb_Allowed, 0)
+              OR ISNULL(id.Is_Half_Day_Allowed, 0) != ISNULL(dd.Is_Half_Day_Allowed, 0)
+              OR ISNULL(id.Is_Force_Prem_Ot_Based_10, 0) != ISNULL(dd.Is_Force_Prem_Ot_Based_10, 0)
+              OR ISNULL(id.Is_Hide_Drive_Time, 0) != ISNULL(dd.Is_Hide_Drive_Time, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Non_Union, 0) != ISNULL(dd.Is_Non_Union, 0)
+              OR ISNULL(id.Contract_Type_Id, 0) != ISNULL(dd.Contract_Type_Id, 0)
+              OR ISNULL(id.Is_Sick_Time_Accrual, 0) != ISNULL(dd.Is_Sick_Time_Accrual, 0)
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Apply_Producers_Week, 0) != ISNULL(dd.Is_Apply_Producers_Week, 0)
+              OR ISNULL(id.is_display_employer_contributions, 0) != ISNULL(dd.is_display_employer_contributions, 0)
+              OR ISNULL(id.Is_Hide_Unpaid_Travel, 0) != ISNULL(dd.Is_Hide_Unpaid_Travel, 0)
+              OR ISNULL(id.DGA_Agreement_Code, '') != ISNULL(dd.DGA_Agreement_Code, '')
+              OR ISNULL(id.Is_Home_Plan, 0) != ISNULL(dd.Is_Home_Plan, 0)
+              OR ISNULL(id.Is_Soh_Applies, 0) != ISNULL(dd.Is_Soh_Applies, 0)
+              OR ISNULL(id.Scale_Notes, '') != ISNULL(dd.Scale_Notes, '')
+              OR ISNULL(id.Rule_Notes, '') != ISNULL(dd.Rule_Notes, '')
+              OR ISNULL(id.Fringe_Notes, '') != ISNULL(dd.Fringe_Notes, '')
+              OR ISNULL(id.Contract_Expiration_Date, '') != ISNULL(dd.Contract_Expiration_Date, '')
+              OR ISNULL(id.Is_At_Scale, 0) != ISNULL(dd.Is_At_Scale, 0)
+              OR ISNULL(id.Is_MDR_Applies, 0) != ISNULL(dd.Is_MDR_Applies, 0)
+          );
+END;
+
+GO
