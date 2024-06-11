@@ -183,7 +183,7 @@ AS
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
-		  INNER JOIN    CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
+		  LEFT JOIN    CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -397,7 +397,7 @@ AS
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
-		  INNER JOIN      CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
+		  left JOIN      CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           LEFT JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
