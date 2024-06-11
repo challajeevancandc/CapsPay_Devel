@@ -44,3 +44,76 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_State] ON [CapsPay].[Eo_Eor_L
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Loan_Out_Corp_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Loan_Out_Corp
+ON CapsPay.Eo_Eor_Loan_Out_Corp
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp
+    (
+        Eor_Loan_Out_Corp_Id,
+        Eor_Id,
+        Corp_Name,
+        Fed_Id,
+        Addr_Line_1,
+        Addr_Line_2,
+        City,
+        State,
+        Zip,
+        Country,
+        Is_Active,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Same_As_Permanent_Address,
+        Is_Same_As_Mailing_Address,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Loan_Out_Corp_Id,
+           dd.Eor_Id,
+           dd.Corp_Name,
+           dd.Fed_Id,
+           dd.Addr_Line_1,
+           dd.Addr_Line_2,
+           dd.City,
+           dd.State,
+           dd.Zip,
+           dd.Country,
+           dd.Is_Active,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Same_As_Permanent_Address,
+           dd.Is_Same_As_Mailing_Address,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Loan_Out_Corp_Id = dd.Eor_Loan_Out_Corp_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Corp_Name, '') != ISNULL(dd.Corp_Name, '')
+              OR ISNULL(id.Fed_Id, '') != ISNULL(dd.Fed_Id, '')
+              OR ISNULL(id.Addr_Line_1, '') != ISNULL(dd.Addr_Line_1, '')
+              OR ISNULL(id.Addr_Line_2, '') != ISNULL(dd.Addr_Line_2, '')
+              OR ISNULL(id.City, '') != ISNULL(dd.City, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+              OR ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Same_As_Permanent_Address, 0) != ISNULL(dd.Is_Same_As_Permanent_Address, 0)
+              OR ISNULL(id.Is_Same_As_Mailing_Address, 0) != ISNULL(dd.Is_Same_As_Mailing_Address, 0)
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
+GO

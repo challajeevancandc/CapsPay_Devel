@@ -53,3 +53,97 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] WITH NOCHECK ADD CONSTR
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Pr_Vendor2_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor2_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Minor_Trust_Fund
+ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Minor_Trust_Fund
+    (
+        Eor_Employee_Minor_Trust_Fund_Id,
+        Eor_Employee_Id,
+        Pr_Vendor_Id,
+        Pr_Vendor2_Id,
+        State,
+        Effective_Date,
+        Expiry_Date,
+        Account_Number,
+        Withhold_Percent,
+        Minimum_Contract,
+        Is_Active,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Bank_Name,
+        Bank_Route,
+        Bank_Account,
+        Bank_Address,
+        Bank_City,
+        Bank_State,
+        Zip,
+        Preferred_Payment_Method,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Employee_Minor_Trust_Fund_Id,
+           dd.Eor_Employee_Id,
+           dd.Pr_Vendor_Id,
+           dd.Pr_Vendor2_Id,
+           dd.State,
+           dd.Effective_Date,
+           dd.Expiry_Date,
+           dd.Account_Number,
+           dd.Withhold_Percent,
+           dd.Minimum_Contract,
+           dd.Is_Active,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Bank_Name,
+           dd.Bank_Route,
+           dd.Bank_Account,
+           dd.Bank_Address,
+           dd.Bank_City,
+           dd.Bank_State,
+           dd.Zip,
+           dd.Preferred_Payment_Method,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Minor_Trust_Fund_Id = dd.Eor_Employee_Minor_Trust_Fund_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Pr_Vendor_Id, 0) != ISNULL(dd.Pr_Vendor_Id, 0)
+              OR ISNULL(id.Pr_Vendor2_Id, 0) != ISNULL(dd.Pr_Vendor2_Id, 0)
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Expiry_Date, '') != ISNULL(dd.Expiry_Date, '')
+              OR ISNULL(id.Account_Number, '') != ISNULL(dd.Account_Number, '')
+              OR ISNULL(id.Withhold_Percent, 0) != ISNULL(dd.Withhold_Percent, 0)
+              OR ISNULL(id.Minimum_Contract, 0) != ISNULL(dd.Minimum_Contract, 0)
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Bank_Name, '') != ISNULL(dd.Bank_Name, '')
+              OR ISNULL(id.Bank_Route, '') != ISNULL(dd.Bank_Route, '')
+              OR ISNULL(id.Bank_Account, '') != ISNULL(dd.Bank_Account, '')
+              OR ISNULL(id.Bank_Address, '') != ISNULL(dd.Bank_Address, '')
+              OR ISNULL(id.Bank_City, '') != ISNULL(dd.Bank_City, '')
+              OR ISNULL(id.Bank_State, '') != ISNULL(dd.Bank_State, '')
+              OR ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+              OR ISNULL(id.Preferred_Payment_Method, '') != ISNULL(dd.Preferred_Payment_Method, '')
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
+GO

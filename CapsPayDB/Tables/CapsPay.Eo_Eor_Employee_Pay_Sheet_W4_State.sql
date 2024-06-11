@@ -31,5 +31,53 @@ GO
 
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State] CHECK CONSTRAINT [FK_Eo_Eor_Employee_Pay_Sheet_W4_State_Eor_Employee_W4_State_Id_Eo_Eor_Employee_W4_State]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Pay_Sheet_W4_State
+ON CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Pay_Sheet_W4_State
+    (
+        Eor_Employee_Pay_Sheet_W4__Id,
+        Eor_Employee_W4_State_Id,
+        Pay_sheet_id,
+        Eor_Employee_Id,
+        State,
+        Effective_Date,
+        Internal_Param_Name,
+        Value,
+        Is_Deleted,
+        Is_Current_State_W4
+    )
+    SELECT dd.Eor_Employee_Pay_Sheet_W4__Id,
+           dd.Eor_Employee_W4_State_Id,
+           dd.Pay_sheet_id,
+           dd.Eor_Employee_Id,
+           dd.State,
+           dd.Effective_Date,
+           dd.Internal_Param_Name,
+           dd.Value,
+           dd.Is_Deleted,
+           dd.Is_Current_State_W4
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Pay_Sheet_W4__Id = dd.Eor_Employee_Pay_Sheet_W4__Id
+    WHERE (
+              ISNULL(id.Eor_Employee_W4_State_Id, 0) != ISNULL(dd.Eor_Employee_W4_State_Id, 0)
+              OR ISNULL(id.Pay_sheet_id, 0) != ISNULL(dd.Pay_sheet_id, 0)
+              OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Internal_Param_Name, '') != ISNULL(dd.Internal_Param_Name, '')
+              OR ISNULL(id.Value, '') != ISNULL(dd.Value, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Is_Current_State_W4, 0) != ISNULL(dd.Is_Current_State_W4, 0)
+          );
+END;
 
+GO
 

@@ -32,3 +32,52 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Timecard_Deduction_Id_Tc_Timecard_Deduction] FOREIGN KEY ([Timecard_Deduction_Id]) REFERENCES [CapsPay].[Tc_Timecard_Deduction] ([Timecard_Deduction_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Minor_Trust_Fund_Credit
+ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+    (
+        Eor_Employee_Minor_Trust_Fund_Credit_Id,
+        Eor_Employee_Minor_Trust_Fund_Id,
+        Invoice_Group_Id,
+        Timecard_Deduction_Id,
+        Amount,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Eor_Employee_Minor_Trust_Fund_Credit_Id,
+           dd.Eor_Employee_Minor_Trust_Fund_Id,
+           dd.Invoice_Group_Id,
+           dd.Timecard_Deduction_Id,
+           dd.Amount,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Minor_Trust_Fund_Credit_Id = dd.Eor_Employee_Minor_Trust_Fund_Credit_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Minor_Trust_Fund_Id, 0) != ISNULL(dd.Eor_Employee_Minor_Trust_Fund_Id, 0)
+              OR ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Timecard_Deduction_Id, 0) != ISNULL(dd.Timecard_Deduction_Id, 0)
+              OR ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

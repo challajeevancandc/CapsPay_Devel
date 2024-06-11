@@ -54,3 +54,91 @@ ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Fr
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Line_Detail_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Line_Detail
+ON CapsPay.Fr_Fringe_Line_Detail
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Line_Detail
+    (
+        Fr_Fringe_Line_Detail_Id,
+        Fr_Fringe_Line_Id,
+        Effective_Date,
+        Expiry_Date,
+        Pr_Vendor_Id,
+        Amount,
+        Multiplier_Code,
+        Rounding_Code,
+        Min_Units,
+        Max_Units,
+        Max_Units_Daily,
+        Cap_Daily,
+        Cap_Episode,
+        Cap_Project,
+        Cap_Annual,
+        Cap_Annual_Per_Client,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Min_Amt_Daily,
+        Er_Match_Max_Percent,
+        Max_Units_Weekly
+    )
+    SELECT dd.Fr_Fringe_Line_Detail_Id,
+           dd.Fr_Fringe_Line_Id,
+           dd.Effective_Date,
+           dd.Expiry_Date,
+           dd.Pr_Vendor_Id,
+           dd.Amount,
+           dd.Multiplier_Code,
+           dd.Rounding_Code,
+           dd.Min_Units,
+           dd.Max_Units,
+           dd.Max_Units_Daily,
+           dd.Cap_Daily,
+           dd.Cap_Episode,
+           dd.Cap_Project,
+           dd.Cap_Annual,
+           dd.Cap_Annual_Per_Client,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Min_Amt_Daily,
+           dd.Er_Match_Max_Percent,
+           dd.Max_Units_Weekly
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Fr_Fringe_Line_Detail_Id = dd.Fr_Fringe_Line_Detail_Id
+    WHERE (
+              ISNULL(id.Fr_Fringe_Line_Id, 0) != ISNULL(dd.Fr_Fringe_Line_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Expiry_Date, '') != ISNULL(dd.Expiry_Date, '')
+              OR ISNULL(id.Pr_Vendor_Id, 0) != ISNULL(dd.Pr_Vendor_Id, 0)
+              OR ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+              OR ISNULL(id.Multiplier_Code, '') != ISNULL(dd.Multiplier_Code, '')
+              OR ISNULL(id.Rounding_Code, '') != ISNULL(dd.Rounding_Code, '')
+              OR ISNULL(id.Min_Units, 0) != ISNULL(dd.Min_Units, 0)
+              OR ISNULL(id.Max_Units, 0) != ISNULL(dd.Max_Units, 0)
+              OR ISNULL(id.Max_Units_Daily, 0) != ISNULL(dd.Max_Units_Daily, 0)
+              OR ISNULL(id.Cap_Daily, 0) != ISNULL(dd.Cap_Daily, 0)
+              OR ISNULL(id.Cap_Episode, 0) != ISNULL(dd.Cap_Episode, 0)
+              OR ISNULL(id.Cap_Project, 0) != ISNULL(dd.Cap_Project, 0)
+              OR ISNULL(id.Cap_Annual, 0) != ISNULL(dd.Cap_Annual, 0)
+              OR ISNULL(id.Cap_Annual_Per_Client, 0) != ISNULL(dd.Cap_Annual_Per_Client, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Min_Amt_Daily, 0) != ISNULL(dd.Min_Amt_Daily, 0)
+              OR ISNULL(id.Er_Match_Max_Percent, 0) != ISNULL(dd.Er_Match_Max_Percent, 0)
+              OR ISNULL(id.Max_Units_Weekly, 0) != ISNULL(dd.Max_Units_Weekly, 0)
+          );
+END;
+
+GO

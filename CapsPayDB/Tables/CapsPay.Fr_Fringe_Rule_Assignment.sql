@@ -60,3 +60,82 @@ ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [F
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Rule_Assignment
+ON CapsPay.Fr_Fringe_Rule_Assignment
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Rule_Assignment
+    (
+        Fr_Fringe_Rule_Assignment_Id,
+        Contract_Id,
+        Day_Type,
+        Work_Status_Desc,
+        Day_Number,
+        Day_Of_Week,
+        Union_Contract_Id,
+        Schedule_Id,
+        Schedule_Occupation_Id,
+        Hire_Location_Id,
+        Work_Zone,
+        Is_Prod,
+        Fr_Fringe_Rule_Id,
+        Is_Deleted,
+        Updated_On,
+        Update_Count,
+        Updated_By,
+        Project_Special_Rule_Id,
+        Budget_Type_Id,
+        Project_Category_Id
+    )
+    SELECT dd.Fr_Fringe_Rule_Assignment_Id,
+           dd.Contract_Id,
+           dd.Day_Type,
+           dd.Work_Status_Desc,
+           dd.Day_Number,
+           dd.Day_Of_Week,
+           dd.Union_Contract_Id,
+           dd.Schedule_Id,
+           dd.Schedule_Occupation_Id,
+           dd.Hire_Location_Id,
+           dd.Work_Zone,
+           dd.Is_Prod,
+           dd.Fr_Fringe_Rule_Id,
+           dd.Is_Deleted,
+           dd.Updated_On,
+           dd.Update_Count,
+           dd.Updated_By,
+           dd.Project_Special_Rule_Id,
+           dd.Budget_Type_Id,
+           dd.Project_Category_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Fr_Fringe_Rule_Assignment_Id = dd.Fr_Fringe_Rule_Assignment_Id
+    WHERE (
+              ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+              OR ISNULL(id.Day_Type, '') != ISNULL(dd.Day_Type, '')
+              OR ISNULL(id.Work_Status_Desc, '') != ISNULL(dd.Work_Status_Desc, '')
+              OR ISNULL(id.Day_Number, '') != ISNULL(dd.Day_Number, '')
+              OR ISNULL(id.Day_Of_Week, '') != ISNULL(dd.Day_Of_Week, '')
+              OR ISNULL(id.Union_Contract_Id, 0) != ISNULL(dd.Union_Contract_Id, 0)
+              OR ISNULL(id.Schedule_Id, 0) != ISNULL(dd.Schedule_Id, 0)
+              OR ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+              OR ISNULL(id.Hire_Location_Id, 0) != ISNULL(dd.Hire_Location_Id, 0)
+              OR ISNULL(id.Work_Zone, '') != ISNULL(dd.Work_Zone, '')
+              OR ISNULL(id.Is_Prod, '') != ISNULL(dd.Is_Prod, '')
+              OR ISNULL(id.Fr_Fringe_Rule_Id, 0) != ISNULL(dd.Fr_Fringe_Rule_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Project_Special_Rule_Id, 0) != ISNULL(dd.Project_Special_Rule_Id, 0)
+              OR ISNULL(id.Budget_Type_Id, 0) != ISNULL(dd.Budget_Type_Id, 0)
+              OR ISNULL(id.Project_Category_Id, 0) != ISNULL(dd.Project_Category_Id, 0)
+          );
+END;
+
+GO
