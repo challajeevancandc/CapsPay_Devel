@@ -1278,7 +1278,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
 	}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-		throw e;
+		throw new Exception("methodName : "+methodName+" - Exception occured in retrieving batchType");
 		}
 	}
 	@Override
