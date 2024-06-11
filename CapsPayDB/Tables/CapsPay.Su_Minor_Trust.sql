@@ -21,3 +21,39 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Su_Minor_Trust])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Su_Minor_Trust
+ON CapsPay.Su_Minor_Trust
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Minor_Trust (Minor_Trust_Id,
+                                                              State,
+                                                              Percentage,
+                                                              Minimum_Contract_Amount,
+                                                              Cutoff_Age,
+                                                              Is_Talent_Only,
+                                                              Gl_Acct)
+    SELECT      dd.Minor_Trust_Id,
+                dd.State,
+                dd.Percentage,
+                dd.Minimum_Contract_Amount,
+                dd.Cutoff_Age,
+                dd.Is_Talent_Only,
+                dd.Gl_Acct
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Minor_Trust_Id = dd.Minor_Trust_Id
+     WHERE      (   ISNULL(id.State, '') != ISNULL(dd.State, '')
+               OR   ISNULL(id.Percentage, 0) != ISNULL(dd.Percentage, 0)
+               OR   ISNULL(id.Minimum_Contract_Amount, 0) != ISNULL(dd.Minimum_Contract_Amount, 0)
+               OR   ISNULL(id.Cutoff_Age, 0) != ISNULL(dd.Cutoff_Age, 0)
+               OR   ISNULL(id.Is_Talent_Only, 0) != ISNULL(dd.Is_Talent_Only, 0)
+               OR   ISNULL(id.Gl_Acct, '') != ISNULL(dd.Gl_Acct, ''));
+END;
+
+GO
