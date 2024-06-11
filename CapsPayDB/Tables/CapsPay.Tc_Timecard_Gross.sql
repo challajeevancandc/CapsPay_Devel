@@ -100,6 +100,310 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 ([Timecard_Gross_Id] ASC,[Created_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Created_On])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Gross
+ON CapsPay.Tc_Timecard_Gross
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Gross (Timecard_Gross_Id,
+                                                                 Timecard_Header_Id,
+                                                                 Timecard_Day_Id,
+                                                                 Tk1_Val,
+                                                                 Tk2_Val,
+                                                                 Tk3_Val,
+                                                                 Tk4_Val,
+                                                                 Tk5_Val,
+                                                                 Tk6_Val,
+                                                                 Tk7_Val,
+                                                                 Tk8_Val,
+                                                                 Tk9_Val,
+                                                                 Tk10_Val,
+                                                                 Pay_Type_Code,
+                                                                 Pay_Type,
+                                                                 G_Mp1units,
+                                                                 G_Mp2units,
+                                                                 G_Is_Force,
+                                                                 G_Calc_Pay_Rate,
+                                                                 G_Mult,
+                                                                 G_Hours,
+                                                                 G_Gross,
+                                                                 Is_Actual_Work,
+                                                                 Is_Pensionable,
+                                                                 Is_Compable,
+                                                                 Is_Billable,
+                                                                 Is_Holidayable,
+                                                                 Is_Vacationable,
+                                                                 Is_Taxable,
+                                                                 G_Pension_Hours,
+                                                                 Is_From_Calc,
+                                                                 Schedule_Occupation_Id,
+                                                                 Tc_Fringe_Payout_Id,
+                                                                 Tc_Timecard_Day_Hnw_Payout_Id,
+                                                                 Is_Deleted,
+                                                                 Update_Count,
+                                                                 Updated_On,
+                                                                 Updated_By,
+                                                                 Temp_Id,
+                                                                 Hourly_Scale_Rate,
+                                                                 Benefit_Hourly_Scale_Rate,
+                                                                 Pay_Type_Id,
+                                                                 Scale,
+                                                                 Job_Gl,
+                                                                 Proj_Gl,
+                                                                 Work_Div,
+                                                                 Work_Dept,
+                                                                 Is_Hide_Rate,
+                                                                 Is_Override_Sick_Time_Hours,
+                                                                 Sick_Time_Hours,
+                                                                 Is_Override_Pay_Amount,
+                                                                 Work_State,
+                                                                 Actual_Work_Hours,
+                                                                 Sort_Order,
+                                                                 Is_Multiple,
+                                                                 Is_Usage,
+                                                                 Exp_Mask,
+                                                                 Exp_Mask_Corp,
+                                                                 Is_Commissionable,
+                                                                 Is_Expense,
+                                                                 Is_Feesable,
+                                                                 Is_Misc,
+                                                                 Is_Other_Pay,
+                                                                 Is_Supplemental_Pay,
+                                                                 Rev_Mask,
+                                                                 Rev_Mask_Corp,
+                                                                 Client_Prod_Job_Num_Id,
+                                                                 Voucher_Number,
+                                                                 Work_Zone,
+                                                                 Work_Status,
+                                                                 Work_Day_Num,
+                                                                 Is_On_Prod,
+                                                                 Work_Start_Date,
+                                                                 Work_End_Date,
+                                                                 Pay_Rate,
+                                                                 Hourly_Pay_Rate,
+                                                                 Hourly_Ot_Rate,
+                                                                 Geocode,
+                                                                 Project_Employee_Id,
+                                                                 Contract_Id,
+                                                                 Union_Local_Id,
+                                                                 Union_Id,
+                                                                 Project_Location_Id,
+                                                                 Expense_Location,
+                                                                 Occupation_Id,
+                                                                 Location_Id,
+                                                                 Is_Split,
+                                                                 Is_Pay_Type_Sick_Time_Accrual,
+                                                                 is_worked_hours,
+                                                                 G_Pension_Gross,
+                                                                 G_Pension_Units,
+                                                                 Is_Cfwt_Exempt,
+                                                                 Created_On,
+                                                                 Is_Sick_Pay,
+                                                                 Is_Meal_Penalty,
+                                                                 Is_Nondiscretionary)
+    SELECT      dd.Timecard_Gross_Id,
+                dd.Timecard_Header_Id,
+                dd.Timecard_Day_Id,
+                dd.Tk1_Val,
+                dd.Tk2_Val,
+                dd.Tk3_Val,
+                dd.Tk4_Val,
+                dd.Tk5_Val,
+                dd.Tk6_Val,
+                dd.Tk7_Val,
+                dd.Tk8_Val,
+                dd.Tk9_Val,
+                dd.Tk10_Val,
+                dd.Pay_Type_Code,
+                dd.Pay_Type,
+                dd.G_Mp1units,
+                dd.G_Mp2units,
+                dd.G_Is_Force,
+                dd.G_Calc_Pay_Rate,
+                dd.G_Mult,
+                dd.G_Hours,
+                dd.G_Gross,
+                dd.Is_Actual_Work,
+                dd.Is_Pensionable,
+                dd.Is_Compable,
+                dd.Is_Billable,
+                dd.Is_Holidayable,
+                dd.Is_Vacationable,
+                dd.Is_Taxable,
+                dd.G_Pension_Hours,
+                dd.Is_From_Calc,
+                dd.Schedule_Occupation_Id,
+                dd.Tc_Fringe_Payout_Id,
+                dd.Tc_Timecard_Day_Hnw_Payout_Id,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Temp_Id,
+                dd.Hourly_Scale_Rate,
+                dd.Benefit_Hourly_Scale_Rate,
+                dd.Pay_Type_Id,
+                dd.Scale,
+                dd.Job_Gl,
+                dd.Proj_Gl,
+                dd.Work_Div,
+                dd.Work_Dept,
+                dd.Is_Hide_Rate,
+                dd.Is_Override_Sick_Time_Hours,
+                dd.Sick_Time_Hours,
+                dd.Is_Override_Pay_Amount,
+                dd.Work_State,
+                dd.Actual_Work_Hours,
+                dd.Sort_Order,
+                dd.Is_Multiple,
+                dd.Is_Usage,
+                dd.Exp_Mask,
+                dd.Exp_Mask_Corp,
+                dd.Is_Commissionable,
+                dd.Is_Expense,
+                dd.Is_Feesable,
+                dd.Is_Misc,
+                dd.Is_Other_Pay,
+                dd.Is_Supplemental_Pay,
+                dd.Rev_Mask,
+                dd.Rev_Mask_Corp,
+                dd.Client_Prod_Job_Num_Id,
+                dd.Voucher_Number,
+                dd.Work_Zone,
+                dd.Work_Status,
+                dd.Work_Day_Num,
+                dd.Is_On_Prod,
+                dd.Work_Start_Date,
+                dd.Work_End_Date,
+                dd.Pay_Rate,
+                dd.Hourly_Pay_Rate,
+                dd.Hourly_Ot_Rate,
+                dd.Geocode,
+                dd.Project_Employee_Id,
+                dd.Contract_Id,
+                dd.Union_Local_Id,
+                dd.Union_Id,
+                dd.Project_Location_Id,
+                dd.Expense_Location,
+                dd.Occupation_Id,
+                dd.Location_Id,
+                dd.Is_Split,
+                dd.Is_Pay_Type_Sick_Time_Accrual,
+                dd.is_worked_hours,
+                dd.G_Pension_Gross,
+                dd.G_Pension_Units,
+                dd.Is_Cfwt_Exempt,
+                dd.Created_On,
+                dd.Is_Sick_Pay,
+                dd.Is_Meal_Penalty,
+                dd.Is_Nondiscretionary
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Gross_Id = dd.Timecard_Gross_Id
+     WHERE      (   ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+               OR   ISNULL(id.Timecard_Day_Id, 0) != ISNULL(dd.Timecard_Day_Id, 0)
+               OR   ISNULL(id.Tk1_Val, '') != ISNULL(dd.Tk1_Val, '')
+               OR   ISNULL(id.Tk2_Val, '') != ISNULL(dd.Tk2_Val, '')
+               OR   ISNULL(id.Tk3_Val, '') != ISNULL(dd.Tk3_Val, '')
+               OR   ISNULL(id.Tk4_Val, '') != ISNULL(dd.Tk4_Val, '')
+               OR   ISNULL(id.Tk5_Val, '') != ISNULL(dd.Tk5_Val, '')
+               OR   ISNULL(id.Tk6_Val, '') != ISNULL(dd.Tk6_Val, '')
+               OR   ISNULL(id.Tk7_Val, '') != ISNULL(dd.Tk7_Val, '')
+               OR   ISNULL(id.Tk8_Val, '') != ISNULL(dd.Tk8_Val, '')
+               OR   ISNULL(id.Tk9_Val, '') != ISNULL(dd.Tk9_Val, '')
+               OR   ISNULL(id.Tk10_Val, '') != ISNULL(dd.Tk10_Val, '')
+               OR   ISNULL(id.Pay_Type_Code, '') != ISNULL(dd.Pay_Type_Code, '')
+               OR   ISNULL(id.Pay_Type, '') != ISNULL(dd.Pay_Type, '')
+               OR   ISNULL(id.G_Mp1units, 0) != ISNULL(dd.G_Mp1units, 0)
+               OR   ISNULL(id.G_Mp2units, 0) != ISNULL(dd.G_Mp2units, 0)
+               OR   ISNULL(id.G_Is_Force, 0) != ISNULL(dd.G_Is_Force, 0)
+               OR   ISNULL(id.G_Calc_Pay_Rate, 0) != ISNULL(dd.G_Calc_Pay_Rate, 0)
+               OR   ISNULL(id.G_Mult, 0) != ISNULL(dd.G_Mult, 0)
+               OR   ISNULL(id.G_Hours, 0) != ISNULL(dd.G_Hours, 0)
+               OR   ISNULL(id.G_Gross, 0) != ISNULL(dd.G_Gross, 0)
+               OR   ISNULL(id.Is_Actual_Work, 0) != ISNULL(dd.Is_Actual_Work, 0)
+               OR   ISNULL(id.Is_Pensionable, 0) != ISNULL(dd.Is_Pensionable, 0)
+               OR   ISNULL(id.Is_Compable, 0) != ISNULL(dd.Is_Compable, 0)
+               OR   ISNULL(id.Is_Billable, 0) != ISNULL(dd.Is_Billable, 0)
+               OR   ISNULL(id.Is_Holidayable, 0) != ISNULL(dd.Is_Holidayable, 0)
+               OR   ISNULL(id.Is_Vacationable, 0) != ISNULL(dd.Is_Vacationable, 0)
+               OR   ISNULL(id.Is_Taxable, 0) != ISNULL(dd.Is_Taxable, 0)
+               OR   ISNULL(id.G_Pension_Hours, 0) != ISNULL(dd.G_Pension_Hours, 0)
+               OR   ISNULL(id.Is_From_Calc, 0) != ISNULL(dd.Is_From_Calc, 0)
+               OR   ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+               OR   ISNULL(id.Tc_Fringe_Payout_Id, 0) != ISNULL(dd.Tc_Fringe_Payout_Id, 0)
+               OR   ISNULL(id.Tc_Timecard_Day_Hnw_Payout_Id, 0) != ISNULL(dd.Tc_Timecard_Day_Hnw_Payout_Id, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
+               OR   ISNULL(id.Hourly_Scale_Rate, 0) != ISNULL(dd.Hourly_Scale_Rate, 0)
+               OR   ISNULL(id.Benefit_Hourly_Scale_Rate, 0) != ISNULL(dd.Benefit_Hourly_Scale_Rate, 0)
+               OR   ISNULL(id.Pay_Type_Id, 0) != ISNULL(dd.Pay_Type_Id, 0)
+               OR   ISNULL(id.Scale, 0) != ISNULL(dd.Scale, 0)
+               OR   ISNULL(id.Job_Gl, '') != ISNULL(dd.Job_Gl, '')
+               OR   ISNULL(id.Proj_Gl, '') != ISNULL(dd.Proj_Gl, '')
+               OR   ISNULL(id.Work_Div, '') != ISNULL(dd.Work_Div, '')
+               OR   ISNULL(id.Work_Dept, '') != ISNULL(dd.Work_Dept, '')
+               OR   ISNULL(id.Is_Hide_Rate, 0) != ISNULL(dd.Is_Hide_Rate, 0)
+               OR   ISNULL(id.Is_Override_Sick_Time_Hours, 0) != ISNULL(dd.Is_Override_Sick_Time_Hours, 0)
+               OR   ISNULL(id.Sick_Time_Hours, 0) != ISNULL(dd.Sick_Time_Hours, 0)
+               OR   ISNULL(id.Is_Override_Pay_Amount, 0) != ISNULL(dd.Is_Override_Pay_Amount, 0)
+               OR   ISNULL(id.Work_State, '') != ISNULL(dd.Work_State, '')
+               OR   ISNULL(id.Actual_Work_Hours, 0) != ISNULL(dd.Actual_Work_Hours, 0)
+               OR   ISNULL(id.Sort_Order, 0) != ISNULL(dd.Sort_Order, 0)
+               OR   ISNULL(id.Is_Multiple, 0) != ISNULL(dd.Is_Multiple, 0)
+               OR   ISNULL(id.Is_Usage, 0) != ISNULL(dd.Is_Usage, 0)
+               OR   ISNULL(id.Exp_Mask, '') != ISNULL(dd.Exp_Mask, '')
+               OR   ISNULL(id.Exp_Mask_Corp, '') != ISNULL(dd.Exp_Mask_Corp, '')
+               OR   ISNULL(id.Is_Commissionable, 0) != ISNULL(dd.Is_Commissionable, 0)
+               OR   ISNULL(id.Is_Expense, 0) != ISNULL(dd.Is_Expense, 0)
+               OR   ISNULL(id.Is_Feesable, 0) != ISNULL(dd.Is_Feesable, 0)
+               OR   ISNULL(id.Is_Misc, 0) != ISNULL(dd.Is_Misc, 0)
+               OR   ISNULL(id.Is_Other_Pay, 0) != ISNULL(dd.Is_Other_Pay, 0)
+               OR   ISNULL(id.Is_Supplemental_Pay, 0) != ISNULL(dd.Is_Supplemental_Pay, 0)
+               OR   ISNULL(id.Rev_Mask, '') != ISNULL(dd.Rev_Mask, '')
+               OR   ISNULL(id.Rev_Mask_Corp, '') != ISNULL(dd.Rev_Mask_Corp, '')
+               OR   ISNULL(id.Client_Prod_Job_Num_Id, 0) != ISNULL(dd.Client_Prod_Job_Num_Id, 0)
+               OR   ISNULL(id.Voucher_Number, '') != ISNULL(dd.Voucher_Number, '')
+               OR   ISNULL(id.Work_Zone, '') != ISNULL(dd.Work_Zone, '')
+               OR   ISNULL(id.Work_Status, '') != ISNULL(dd.Work_Status, '')
+               OR   ISNULL(id.Work_Day_Num, 0) != ISNULL(dd.Work_Day_Num, 0)
+               OR   ISNULL(id.Is_On_Prod, 0) != ISNULL(dd.Is_On_Prod, 0)
+               OR   ISNULL(id.Work_Start_Date, '') != ISNULL(dd.Work_Start_Date, '')
+               OR   ISNULL(id.Work_End_Date, '') != ISNULL(dd.Work_End_Date, '')
+               OR   ISNULL(id.Pay_Rate, 0) != ISNULL(dd.Pay_Rate, 0)
+               OR   ISNULL(id.Hourly_Pay_Rate, 0) != ISNULL(dd.Hourly_Pay_Rate, 0)
+               OR   ISNULL(id.Hourly_Ot_Rate, 0) != ISNULL(dd.Hourly_Ot_Rate, 0)
+               OR   ISNULL(id.Geocode, '') != ISNULL(dd.Geocode, '')
+               OR   ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+               OR   ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+               OR   ISNULL(id.Union_Local_Id, 0) != ISNULL(dd.Union_Local_Id, 0)
+               OR   ISNULL(id.Union_Id, '') != ISNULL(dd.Union_Id, '')
+               OR   ISNULL(id.Project_Location_Id, 0) != ISNULL(dd.Project_Location_Id, 0)
+               OR   ISNULL(id.Expense_Location, '') != ISNULL(dd.Expense_Location, '')
+               OR   ISNULL(id.Occupation_Id, 0) != ISNULL(dd.Occupation_Id, 0)
+               OR   ISNULL(id.Location_Id, 0) != ISNULL(dd.Location_Id, 0)
+               OR   ISNULL(id.Is_Split, 0) != ISNULL(dd.Is_Split, 0)
+               OR   ISNULL(id.Is_Pay_Type_Sick_Time_Accrual, 0) != ISNULL(dd.Is_Pay_Type_Sick_Time_Accrual, 0)
+               OR   ISNULL(id.is_worked_hours, 0) != ISNULL(dd.is_worked_hours, 0)
+               OR   ISNULL(id.G_Pension_Gross, 0) != ISNULL(dd.G_Pension_Gross, 0)
+               OR   ISNULL(id.G_Pension_Units, 0) != ISNULL(dd.G_Pension_Units, 0)
+               OR   ISNULL(id.Is_Cfwt_Exempt, 0) != ISNULL(dd.Is_Cfwt_Exempt, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Is_Sick_Pay, 0) != ISNULL(dd.Is_Sick_Pay, 0)
+               OR   ISNULL(id.Is_Meal_Penalty, 0) != ISNULL(dd.Is_Meal_Penalty, 0)
+               OR   ISNULL(id.Is_Nondiscretionary, 0) != ISNULL(dd.Is_Nondiscretionary, 0));
+END;
+
+GO
+
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Gross_Created_On] ON [CapsPay].[Tc_Timecard_Gross] ([Created_On] ASC, [Timecard_Gross_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Is_Compable], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Mult], [Geocode], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Work_Start_Date], [Work_State], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Pay_Type], [Project_Location_Id], [Schedule_Occupation_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val]) ON [PRIMARY]

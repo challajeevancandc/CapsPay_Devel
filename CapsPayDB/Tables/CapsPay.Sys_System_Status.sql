@@ -22,3 +22,42 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_System_Status])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sys_System_Status
+ON CapsPay.Sys_System_Status
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_System_Status (System_Status_Id,
+                                                                 Is_System_Down,
+                                                                 System_Message,
+                                                                 Is_Deleted,
+                                                                 Update_Count,
+                                                                 Updated_On,
+                                                                 Updated_By,
+                                                                 Excitement_Banner_Message)
+    SELECT      dd.System_Status_Id,
+                dd.Is_System_Down,
+                dd.System_Message,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Excitement_Banner_Message
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.System_Status_Id = dd.System_Status_Id
+     WHERE      (   ISNULL(id.Is_System_Down, 0) != ISNULL(dd.Is_System_Down, 0)
+               OR   ISNULL(id.System_Message, '') != ISNULL(dd.System_Message, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Excitement_Banner_Message, '') != ISNULL(dd.Excitement_Banner_Message, ''));
+END;
+
+GO

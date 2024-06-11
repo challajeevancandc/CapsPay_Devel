@@ -38,3 +38,41 @@ GO
 ALTER TABLE [CapsPay].[Upload_Reports]  WITH NOCHECK ADD  CONSTRAINT [FK_Upload_Reports_Report_Id_Rp_Report] FOREIGN KEY([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
 GO
 
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Upload_Reports
+ON CapsPay.Upload_Reports
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Upload_Reports (Upload_Reports_Id,
+                                                              Report_Id,
+                                                              Is_Upload_To_FMS,
+                                                              Is_Deleted,
+                                                              Created_On,
+                                                              Created_By,
+                                                              Updated_On,
+                                                              Updated_By)
+    SELECT      dd.Upload_Reports_Id,
+                dd.Report_Id,
+                dd.Is_Upload_To_FMS,
+                dd.Is_Deleted,
+                dd.Created_On,
+                dd.Created_By,
+                dd.Updated_On,
+                dd.Updated_By
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Upload_Reports_Id = dd.Upload_Reports_Id
+     WHERE      (   ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+               OR   ISNULL(id.Is_Upload_To_FMS, 0) != ISNULL(dd.Is_Upload_To_FMS, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
+END;
+GO
+

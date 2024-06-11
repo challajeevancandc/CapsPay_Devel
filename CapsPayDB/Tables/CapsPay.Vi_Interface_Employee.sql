@@ -55,6 +55,138 @@ CREATE TABLE [CapsPay].[Vi_Interface_Employee]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Employee] ADD CONSTRAINT [PK__Vi_Inter__D1161C25FBB35574] PRIMARY KEY CLUSTERED  ([Interface_Employee_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Vi_Interface_Employee
+ON CapsPay.Vi_Interface_Employee
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Interface_Employee (Interface_Employee_Id,
+                                                                     Interface_Batch_Id,
+                                                                     Ssn,
+                                                                     First_Name,
+                                                                     Last_Name,
+                                                                     Middle_Initial,
+                                                                     Employee_Type,
+                                                                     Fed_Id,
+                                                                     Corp_Name,
+                                                                     Birth_Date,
+                                                                     Addr_Line_1,
+                                                                     Addr_Line_2,
+                                                                     City,
+                                                                     State,
+                                                                     Zip,
+                                                                     Phone,
+                                                                     Gender,
+                                                                     Ethnicity,
+                                                                     EEO1_Class,
+                                                                     Hire_Date,
+                                                                     Rehire_Date,
+                                                                     Service_Date,
+                                                                     Term_Date,
+                                                                     Union_Id,
+                                                                     Tax_State,
+                                                                     Eligible_For_Rehire,
+                                                                     Marital_Status,
+                                                                     Num_Allowances,
+                                                                     Employee_Id,
+                                                                     Project_Employee_Id,
+                                                                     Eor_Employee_Id,
+                                                                     Eor_Loan_Out_Corp_Id,
+                                                                     Is_Deleted,
+                                                                     Status,
+                                                                     Msg,
+                                                                     Misc_1_Info,
+                                                                     Misc_2_Info,
+                                                                     Misc_3_Info,
+                                                                     Misc_4_Info,
+                                                                     Department,
+                                                                     Team_Area,
+                                                                     Wt_Gl_Pr_Code,
+                                                                     Pay_Rate,
+                                                                     Performance_Type,
+                                                                     Pay_Frequency,
+                                                                     Email,
+                                                                     Citizen_Status,
+                                                                     Update_Count,
+                                                                     Created_On,
+                                                                     Updated_On,
+                                                                     Updated_By)
+    SELECT      dd.Interface_Employee_Id,
+                dd.Interface_Batch_Id,
+                dd.Ssn,
+                dd.First_Name,
+                dd.Last_Name,
+                dd.Middle_Initial,
+                dd.Employee_Type,
+                dd.Fed_Id,
+                dd.Corp_Name,
+                dd.Birth_Date,
+                dd.Addr_Line_1,
+                dd.Addr_Line_2,
+                dd.City,
+                dd.State,
+                dd.Zip,
+                dd.Phone,
+                dd.Gender,
+                dd.Ethnicity,
+                dd.EEO1_Class,
+                dd.Hire_Date,
+                dd.Rehire_Date,
+                dd.Service_Date,
+                dd.Term_Date,
+                dd.Union_Id,
+                dd.Tax_State,
+                dd.Eligible_For_Rehire,
+                dd.Marital_Status,
+                dd.Num_Allowances,
+                dd.Employee_Id,
+                dd.Project_Employee_Id,
+                dd.Eor_Employee_Id,
+                dd.Eor_Loan_Out_Corp_Id,
+                dd.Is_Deleted,
+                dd.Status,
+                dd.Msg,
+                dd.Misc_1_Info,
+                dd.Misc_2_Info,
+                dd.Misc_3_Info,
+                dd.Misc_4_Info,
+                dd.Department,
+                dd.Team_Area,
+                dd.Wt_Gl_Pr_Code,
+                dd.Pay_Rate,
+                dd.Performance_Type,
+                dd.Pay_Frequency,
+                dd.Email,
+                dd.Citizen_Status,
+                dd.Update_Count,
+                dd.Created_On,
+                dd.Updated_On,
+                dd.Updated_By
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Interface_Employee_Id = dd.Interface_Employee_Id
+     WHERE      (   ISNULL(id.File_Name, '') != ISNULL(dd.File_Name, '')
+               OR   ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+               OR   ISNULL(id.Batch_Id, 0) != ISNULL(dd.Batch_Id, 0)
+               OR   ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+               OR   ISNULL(id.Project_Id, 0) != ISNULL(dd.Project_Id, 0)
+               OR   ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+               OR   ISNULL(id.Msg, '') != ISNULL(dd.Msg, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Citizen_Status, '') != ISNULL(dd.Citizen_Status, ''));
+END;
+GO
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee_Vi_Interface_Batch] ON [CapsPay].[Vi_Interface_Employee] ([Interface_Batch_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee] ON [CapsPay].[Vi_Interface_Employee] ([Ssn]) ON [PRIMARY]

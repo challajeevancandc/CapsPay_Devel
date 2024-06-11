@@ -32,3 +32,54 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Punch] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Tim
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Punch] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Punch_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Punch
+ON CapsPay.Tc_Timecard_Punch
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Punch (Timecard_Punch_Id,
+                                                                 Client_Id,
+                                                                 Project_Employee_Id,
+                                                                 Card_Number,
+                                                                 Punch_Source,
+                                                                 Punch_Type,
+                                                                 Punch_Date,
+                                                                 Punch_Time,
+                                                                 Punch_Datetime,
+                                                                 Is_Processed,
+                                                                 Is_Deleted,
+                                                                 Updated_On)
+    SELECT      dd.Timecard_Punch_Id,
+                dd.Client_Id,
+                dd.Project_Employee_Id,
+                dd.Card_Number,
+                dd.Punch_Source,
+                dd.Punch_Type,
+                dd.Punch_Date,
+                dd.Punch_Time,
+                dd.Punch_Datetime,
+                dd.Is_Processed,
+                dd.Is_Deleted,
+                dd.Updated_On
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Punch_Id = dd.Timecard_Punch_Id
+     WHERE      (   ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+               OR   ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+               OR   ISNULL(id.Card_Number, '') != ISNULL(dd.Card_Number, '')
+               OR   ISNULL(id.Punch_Source, '') != ISNULL(dd.Punch_Source, '')
+               OR   ISNULL(id.Punch_Type, '') != ISNULL(dd.Punch_Type, '')
+               OR   ISNULL(id.Punch_Date, '') != ISNULL(dd.Punch_Date, '')
+               OR   ISNULL(id.Punch_Time, 0) != ISNULL(dd.Punch_Time, 0)
+               OR   ISNULL(id.Punch_Datetime, '') != ISNULL(dd.Punch_Datetime, '')
+               OR   ISNULL(id.Is_Processed, 0) != ISNULL(dd.Is_Processed, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, ''));
+END;
+
+GO

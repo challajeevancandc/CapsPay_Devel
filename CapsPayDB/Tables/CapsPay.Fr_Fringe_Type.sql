@@ -42,3 +42,106 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Type] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Type
+ON CapsPay.Fr_Fringe_Type
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Type
+    (
+        Fr_Fringe_Type_Id,
+        Fringe_Type,
+        Fringe_Sub_Type,
+        Description,
+        Lia_Gl_Acct,
+        Print_Order,
+        Calc_Order,
+        Is_Holiday,
+        Is_Vacation,
+        Is_Pension,
+        Is_Welfare,
+        Is_Annuity,
+        Is_401K,
+        Tk1_Val,
+        Tk2_Val,
+        Tk3_Val,
+        Tk4_Val,
+        Tk5_Val,
+        Tk6_Val,
+        Tk7_Val,
+        Tk8_Val,
+        Tk9_Val,
+        Tk10_Val,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Send_To_AP
+    )
+    SELECT dd.Fr_Fringe_Type_Id,
+           dd.Fringe_Type,
+           dd.Fringe_Sub_Type,
+           dd.Description,
+           dd.Lia_Gl_Acct,
+           dd.Print_Order,
+           dd.Calc_Order,
+           dd.Is_Holiday,
+           dd.Is_Vacation,
+           dd.Is_Pension,
+           dd.Is_Welfare,
+           dd.Is_Annuity,
+           dd.Is_401K,
+           dd.Tk1_Val,
+           dd.Tk2_Val,
+           dd.Tk3_Val,
+           dd.Tk4_Val,
+           dd.Tk5_Val,
+           dd.Tk6_Val,
+           dd.Tk7_Val,
+           dd.Tk8_Val,
+           dd.Tk9_Val,
+           dd.Tk10_Val,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Send_To_AP
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Fr_Fringe_Type_Id = dd.Fr_Fringe_Type_Id
+    WHERE (
+              ISNULL(id.Fringe_Type, '') != ISNULL(dd.Fringe_Type, '')
+              OR ISNULL(id.Fringe_Sub_Type, '') != ISNULL(dd.Fringe_Sub_Type, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Lia_Gl_Acct, '') != ISNULL(dd.Lia_Gl_Acct, '')
+              OR ISNULL(id.Print_Order, 0) != ISNULL(dd.Print_Order, 0)
+              OR ISNULL(id.Calc_Order, 0) != ISNULL(dd.Calc_Order, 0)
+              OR ISNULL(id.Is_Holiday, 0) != ISNULL(dd.Is_Holiday, 0)
+              OR ISNULL(id.Is_Vacation, 0) != ISNULL(dd.Is_Vacation, 0)
+              OR ISNULL(id.Is_Pension, 0) != ISNULL(dd.Is_Pension, 0)
+              OR ISNULL(id.Is_Welfare, 0) != ISNULL(dd.Is_Welfare, 0)
+              OR ISNULL(id.Is_Annuity, 0) != ISNULL(dd.Is_Annuity, 0)
+              OR ISNULL(id.Is_401K, 0) != ISNULL(dd.Is_401K, 0)
+              OR ISNULL(id.Tk1_Val, '') != ISNULL(dd.Tk1_Val, '')
+              OR ISNULL(id.Tk2_Val, '') != ISNULL(dd.Tk2_Val, '')
+              OR ISNULL(id.Tk3_Val, '') != ISNULL(dd.Tk3_Val, '')
+              OR ISNULL(id.Tk4_Val, '') != ISNULL(dd.Tk4_Val, '')
+              OR ISNULL(id.Tk5_Val, '') != ISNULL(dd.Tk5_Val, '')
+              OR ISNULL(id.Tk6_Val, '') != ISNULL(dd.Tk6_Val, '')
+              OR ISNULL(id.Tk7_Val, '') != ISNULL(dd.Tk7_Val, '')
+              OR ISNULL(id.Tk8_Val, '') != ISNULL(dd.Tk8_Val, '')
+              OR ISNULL(id.Tk9_Val, '') != ISNULL(dd.Tk9_Val, '')
+              OR ISNULL(id.Tk10_Val, '') != ISNULL(dd.Tk10_Val, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Send_To_AP, 0) != ISNULL(dd.Is_Send_To_AP, 0)
+          );
+END;
+
+GO

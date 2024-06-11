@@ -15,3 +15,52 @@ CREATE TABLE [CapsPay].[Vi_Incoming_Interface]
 GO
 ALTER TABLE [CapsPay].[Vi_Incoming_Interface] ADD CONSTRAINT [PK__Vi_Incom__B5486DB766FBC9B7] PRIMARY KEY CLUSTERED  ([Incoming_Interface_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Vi_Incoming_Interface
+ON CapsPay.Vi_Incoming_Interface
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Incoming_Interface (Incoming_Interface_Id,
+                                                                     Description,
+                                                                     Sort_Order,
+                                                                     Default_Union_Code,
+                                                                     Default_AM_Customer_Num,
+                                                                     Default_File_Location,
+                                                                     Default_Timecard_File_Format,
+                                                                     Default_Employee_File_Format,
+                                                                     Use_Employee_Home_Location_For_Work_Location,
+                                                                     Default_Work_Location,
+                                                                     Default_Prod_Job_Num)
+    SELECT      dd.Incoming_Interface_Id,
+                dd.Description,
+                dd.Sort_Order,
+                dd.Default_Union_Code,
+                dd.Default_AM_Customer_Num,
+                dd.Default_File_Location,
+                dd.Default_Timecard_File_Format,
+                dd.Default_Employee_File_Format,
+                dd.Use_Employee_Home_Location_For_Work_Location,
+                dd.Default_Work_Location,
+                dd.Default_Prod_Job_Num
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Incoming_Interface_Id = dd.Incoming_Interface_Id
+     WHERE      (   ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+               OR   ISNULL(id.Sort_Order, '') != ISNULL(dd.Sort_Order, '')
+               OR   ISNULL(id.Default_Union_Code, '') != ISNULL(dd.Default_Union_Code, '')
+               OR   ISNULL(id.Default_AM_Customer_Num, '') != ISNULL(dd.Default_AM_Customer_Num, '')
+               OR   ISNULL(id.Default_File_Location, '') != ISNULL(dd.Default_File_Location, '')
+               OR   ISNULL(id.Default_Timecard_File_Format, '') != ISNULL(dd.Default_Timecard_File_Format, '')
+               OR   ISNULL(id.Default_Employee_File_Format, '') != ISNULL(dd.Default_Employee_File_Format, '')
+               OR   ISNULL(id.Use_Employee_Home_Location_For_Work_Location, 0) != ISNULL(
+                                                                                      dd.Use_Employee_Home_Location_For_Work_Location,
+                                                                                      0)
+               OR   ISNULL(id.Default_Work_Location, '') != ISNULL(dd.Default_Work_Location, '')
+               OR   ISNULL(id.Default_Prod_Job_Num, '') != ISNULL(dd.Default_Prod_Job_Num, ''));
+END;
+
+GO

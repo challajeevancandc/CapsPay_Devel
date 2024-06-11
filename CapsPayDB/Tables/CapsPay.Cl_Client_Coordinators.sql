@@ -31,3 +31,43 @@ ALTER TABLE [CapsPay].[Cl_Client_Coordinators] WITH NOCHECK ADD CONSTRAINT [FK_C
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coordinators] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Coordinators_Coordinator_User_Id_Sys_Security_User] FOREIGN KEY ([Coordinator_User_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Client_Coordinators
+ON CapsPay.Cl_Client_Coordinators
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Coordinators
+    (
+        Coordinator_Id,
+        Client_Id,
+        Coordinator_User_Id,
+        Is_Deleted,
+        Updated_On,
+        Updated_By,
+        Coordinator_Type
+    )
+    SELECT dd.Coordinator_Id,
+           dd.Client_Id,
+           dd.Coordinator_User_Id,
+           dd.Is_Deleted,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Coordinator_Type
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Coordinator_Id = dd.Coordinator_Id
+    WHERE (
+              ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Coordinator_User_Id, 0) != ISNULL(dd.Coordinator_User_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Coordinator_Type, '') != ISNULL(dd.Coordinator_Type, '')
+          );
+END;
+
+GO

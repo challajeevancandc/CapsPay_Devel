@@ -38,3 +38,46 @@ ALTER TABLE [CapsPay].[Ax_Union_Holiday] WITH NOCHECK ADD CONSTRAINT [FK_Ax_Unio
 GO
 ALTER TABLE [CapsPay].[Ax_Union_Holiday] WITH NOCHECK ADD CONSTRAINT [FK_Ax_Union_Holiday_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ax_Union_Holiday
+ON CapsPay.Ax_Union_Holiday
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Union_Holiday
+    (
+        Union_Holiday_Id,
+        Holiday_Def_Id,
+        Contract_Id,
+        Union_Local_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Union_Holiday_Id,
+           dd.Holiday_Def_Id,
+           dd.Contract_Id,
+           dd.Union_Local_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Union_Holiday_Id = dd.Union_Holiday_Id
+    WHERE (
+              ISNULL(id.Holiday_Def_Id, 0) != ISNULL(dd.Holiday_Def_Id, 0)
+              OR ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+              OR ISNULL(id.Union_Local_Id, 0) != ISNULL(dd.Union_Local_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              
+          );
+END;
+GO

@@ -29,3 +29,41 @@ ALTER TABLE CapsPay.Sys_Security_Securable_Api_Url
   ADD CONSTRAINT UQ_Sys_Security_Securable_API_URL UNIQUE (api_url_id, sys_security_securable_id);
 GO
 
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sys_Security_Securable_API_URL
+ON CapsPay.Sys_Security_Securable_API_URL
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Securable_API_URL (Sys_Security_Securable_API_URL_Id,
+                                                                              API_URL_Id,
+                                                                              Sys_Security_Securable_Id,
+                                                                              Is_Deleted,
+                                                                              Created_On,
+                                                                              Created_By,
+                                                                              Updated_On,
+                                                                              Updated_By)
+    SELECT      dd.Sys_Security_Securable_API_URL_Id,
+                dd.API_URL_Id,
+                dd.Sys_Security_Securable_Id,
+                dd.Is_Deleted,
+                dd.Created_On,
+                dd.Created_By,
+                dd.Updated_On,
+                dd.Updated_By
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Sys_Security_Securable_API_URL_Id = dd.Sys_Security_Securable_API_URL_Id
+     WHERE      (   ISNULL(id.API_URL_Id, 0) != ISNULL(dd.API_URL_Id, 0)
+               OR   ISNULL(id.Sys_Security_Securable_Id, 0) != ISNULL(dd.Sys_Security_Securable_Id, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
+END;
+
+GO

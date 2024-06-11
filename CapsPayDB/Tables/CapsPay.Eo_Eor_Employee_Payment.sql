@@ -44,3 +44,79 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Is_Deleted_Eor_Employee_Pa
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Payment_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Payment
+ON CapsPay.Eo_Eor_Employee_Payment
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Payment
+    (
+        Eor_Employee_Payment_Id,
+        Eor_Employee_Id,
+        Bank_Name,
+        Bank_Route,
+        Acct_Type,
+        Bank_Acct,
+        Limit_Amount,
+        Prenote_Status,
+        Prenote_Status_Date,
+        Sequence,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Is_Paperless_Check_Stub,
+        Split_By,
+        Percent_Amount,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Employee_Payment_Id,
+           dd.Eor_Employee_Id,
+           dd.Bank_Name,
+           dd.Bank_Route,
+           dd.Acct_Type,
+           dd.Bank_Acct,
+           dd.Limit_Amount,
+           dd.Prenote_Status,
+           dd.Prenote_Status_Date,
+           dd.Sequence,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Paperless_Check_Stub,
+           dd.Split_By,
+           dd.Percent_Amount,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Payment_Id = dd.Eor_Employee_Payment_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Bank_Name, '') != ISNULL(dd.Bank_Name, '')
+              OR ISNULL(id.Bank_Route, '') != ISNULL(dd.Bank_Route, '')
+              OR ISNULL(id.Acct_Type, '') != ISNULL(dd.Acct_Type, '')
+              OR ISNULL(id.Bank_Acct, '') != ISNULL(dd.Bank_Acct, '')
+              OR ISNULL(id.Limit_Amount, 0) != ISNULL(dd.Limit_Amount, 0)
+              OR ISNULL(id.Prenote_Status, '') != ISNULL(dd.Prenote_Status, '')
+              OR ISNULL(id.Prenote_Status_Date, '') != ISNULL(dd.Prenote_Status_Date, '')
+              OR ISNULL(id.Sequence, 0) != ISNULL(dd.Sequence, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Paperless_Check_Stub, 0) != ISNULL(dd.Is_Paperless_Check_Stub, 0)
+              OR ISNULL(id.Split_By, '') != ISNULL(dd.Split_By, '')
+              OR ISNULL(id.Percent_Amount, 0) != ISNULL(dd.Percent_Amount, 0)
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
+GO

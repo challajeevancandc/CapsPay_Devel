@@ -30,3 +30,54 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_State_State] ON [CapsPay].[Eo
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp_State] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Loan_Out_Corp_State_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp] FOREIGN KEY ([Eor_Loan_Out_Corp_Id]) REFERENCES [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Eor_Loan_Out_Corp_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Loan_Out_Corp_State
+ON CapsPay.Eo_Eor_Loan_Out_Corp_State
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp_State
+    (
+        Eor_Loan_Out_Corp_State_Id,
+        Eor_Loan_Out_Corp_Id,
+        State,
+        State_Registration_Id,
+        Status,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Loan_Out_Corp_State_Id,
+           dd.Eor_Loan_Out_Corp_Id,
+           dd.State,
+           dd.State_Registration_Id,
+           dd.Status,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Loan_Out_Corp_State_Id = dd.Eor_Loan_Out_Corp_State_Id
+    WHERE (
+              ISNULL(id.Eor_Loan_Out_Corp_Id, 0) != ISNULL(dd.Eor_Loan_Out_Corp_Id, 0)
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.State_Registration_Id, '') != ISNULL(dd.State_Registration_Id, '')
+              OR ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
+GO
+SET ANSI_NULLS ON;
+GO

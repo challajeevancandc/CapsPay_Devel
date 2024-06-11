@@ -29,3 +29,55 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 ALTER TABLE [CapsPay].[Cl_Client_Rebates] ADD CONSTRAINT [FK_Cl_Client_Rebates_Client_Id_Cl_Client] FOREIGN KEY ([client_id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cl_Client_Rebates
+ON CapsPay.Cl_Client_Rebates
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Rebates
+    (
+        client_rebates_id,
+        client_id,
+        rate,
+        effective_date,
+        updated_on,
+        updated_by,
+        update_count,
+        is_deleted,
+        Rebate_Type,
+        Gl_Acct_Debit,
+        Gl_Acct_Credit
+    )
+    SELECT dd.client_rebates_id,
+           dd.client_id,
+           dd.rate,
+           dd.effective_date,
+           dd.updated_on,
+           dd.updated_by,
+           dd.update_count,
+           dd.is_deleted,
+           dd.Rebate_Type,
+           dd.Gl_Acct_Debit,
+           dd.Gl_Acct_Credit
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.client_rebates_id = dd.client_rebates_id
+    WHERE (
+              ISNULL(id.client_id, 0) != ISNULL(dd.client_id, 0)
+              OR ISNULL(id.rate, 0) != ISNULL(dd.rate, 0)
+              OR ISNULL(id.effective_date, '') != ISNULL(dd.effective_date, '')
+              OR ISNULL(id.updated_on, '') != ISNULL(dd.updated_on, '')
+              OR ISNULL(id.updated_by, 0) != ISNULL(dd.updated_by, 0)
+              OR ISNULL(id.update_count, 0) != ISNULL(dd.update_count, 0)
+              OR ISNULL(id.is_deleted, 0) != ISNULL(dd.is_deleted, 0)
+              OR ISNULL(id.Rebate_Type, '') != ISNULL(dd.Rebate_Type, '')
+              OR ISNULL(id.Gl_Acct_Debit, '') != ISNULL(dd.Gl_Acct_Debit, '')
+              OR ISNULL(id.Gl_Acct_Credit, '') != ISNULL(dd.Gl_Acct_Credit, '')
+          );
+END;
+
+GO

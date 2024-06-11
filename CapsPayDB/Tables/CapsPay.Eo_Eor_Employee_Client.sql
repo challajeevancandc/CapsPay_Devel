@@ -37,3 +37,49 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client] WITH NOCHECK ADD CONSTRAINT [FK_E
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Client_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Client
+ON CapsPay.Eo_Eor_Employee_Client
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Client
+    (
+        Eor_Employee_Client_Id,
+        Eor_Employee_Id,
+        Client_Id,
+        Client_Employee_Alternate_Id,
+        Is_Deleted,
+        Updated_By,
+        Updated_On,
+        Created_By,
+        Created_On
+    )
+    SELECT dd.Eor_Employee_Client_Id,
+           dd.Eor_Employee_Id,
+           dd.Client_Id,
+           dd.Client_Employee_Alternate_Id,
+           dd.Is_Deleted,
+           dd.Updated_By,
+           dd.Updated_On,
+           dd.Created_By,
+           dd.Created_On
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Client_Id = dd.Eor_Employee_Client_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Client_Employee_Alternate_Id, 0) != ISNULL(dd.Client_Employee_Alternate_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+          );
+END;
+
+GO

@@ -34,3 +34,58 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client_Rehire] WITH NOCHECK ADD CONSTRAIN
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client_Rehire] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Client_Rehire_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Client_Rehire
+ON CapsPay.Eo_Eor_Employee_Client_Rehire
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Client_Rehire
+    (
+        Eor_Employee_Client_Rehire_Id,
+        Eor_Employee_Id,
+        Client_Id,
+        Rehire_Date,
+        Is_Deleted,
+        Updated_By,
+        Updated_On,
+        Client_Hire_Date,
+        is_apply_sick_time,
+        Max_Accrual_Per_Year,
+        Client_Term_Date_1,
+        Client_Term_Date_2
+    )
+    SELECT dd.Eor_Employee_Client_Rehire_Id,
+           dd.Eor_Employee_Id,
+           dd.Client_Id,
+           dd.Rehire_Date,
+           dd.Is_Deleted,
+           dd.Updated_By,
+           dd.Updated_On,
+           dd.Client_Hire_Date,
+           dd.is_apply_sick_time,
+           dd.Max_Accrual_Per_Year,
+           dd.Client_Term_Date_1,
+           dd.Client_Term_Date_2
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Client_Rehire_Id = dd.Eor_Employee_Client_Rehire_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Rehire_Date, '') != ISNULL(dd.Rehire_Date, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Client_Hire_Date, '') != ISNULL(dd.Client_Hire_Date, '')
+              OR ISNULL(id.is_apply_sick_time, 0) != ISNULL(dd.is_apply_sick_time, 0)
+              OR ISNULL(id.Max_Accrual_Per_Year, 0) != ISNULL(dd.Max_Accrual_Per_Year, 0)
+              OR ISNULL(id.Client_Term_Date_1, '') != ISNULL(dd.Client_Term_Date_1, '')
+              OR ISNULL(id.Client_Term_Date_2, '') != ISNULL(dd.Client_Term_Date_2, '')
+          );
+END;
+
+GO

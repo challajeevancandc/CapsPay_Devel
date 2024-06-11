@@ -28,3 +28,64 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cf_Wc_Group] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cf_Wc_Group
+ON CapsPay.Cf_Wc_Group
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_Group
+    (
+        Wc_Group_Id,
+        Wc_Group,
+        Description,
+        Is_Ot_Premium,
+        Is_Exclude_Corp,
+        Exp_Ratio,
+        Exp_Gl_Acct,
+        Lia_Gl_Acct,
+        Rev_Gl_Acct,
+        Is_Active,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Wc_Group_Id,
+           dd.Wc_Group,
+           dd.Description,
+           dd.Is_Ot_Premium,
+           dd.Is_Exclude_Corp,
+           dd.Exp_Ratio,
+           dd.Exp_Gl_Acct,
+           dd.Lia_Gl_Acct,
+           dd.Rev_Gl_Acct,
+           dd.Is_Active,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Wc_Group_Id = dd.Wc_Group_Id
+    WHERE (
+              ISNULL(id.Wc_Group, '') != ISNULL(dd.Wc_Group, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Is_Ot_Premium, 0) != ISNULL(dd.Is_Ot_Premium, 0)
+              OR ISNULL(id.Is_Exclude_Corp, 0) != ISNULL(dd.Is_Exclude_Corp, 0)
+              OR ISNULL(id.Exp_Ratio, 0) != ISNULL(dd.Exp_Ratio, 0)
+              OR ISNULL(id.Exp_Gl_Acct, '') != ISNULL(dd.Exp_Gl_Acct, '')
+              OR ISNULL(id.Lia_Gl_Acct, '') != ISNULL(dd.Lia_Gl_Acct, '')
+              OR ISNULL(id.Rev_Gl_Acct, '') != ISNULL(dd.Rev_Gl_Acct, '')
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              
+          );
+END;
+GO

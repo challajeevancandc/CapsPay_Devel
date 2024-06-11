@@ -30,3 +30,64 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 ALTER TABLE [CapsPay].[Hg_Consec_Day_Pay_Band_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Consec_Day_Pay_Band_Detail_Consec_Day_Pay_Band_Id_Hg_Consec_Day_Pay_Band] FOREIGN KEY ([Consec_Day_Pay_Band_Id]) REFERENCES [CapsPay].[Hg_Consec_Day_Pay_Band] ([Consec_Day_Pay_Band_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Consec_Day_Pay_Band_Detail
+ON CapsPay.Hg_Consec_Day_Pay_Band_Detail
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Consec_Day_Pay_Band_Detail
+    (
+        Consec_Day_Pay_Band_Detail_Id,
+        Consec_Day_Pay_Band_Id,
+        Effective_Date,
+        Band_Num,
+        Band_Repeat_Count,
+        Elapsed_Hrs,
+        From_Time,
+        To_Time,
+        Pay_Code,
+        Pay_Rate_Src,
+        Pay_Hours,
+        Pension_Code,
+        Pension_Hours,
+        Is_Deleted
+    )
+    SELECT dd.Consec_Day_Pay_Band_Detail_Id,
+           dd.Consec_Day_Pay_Band_Id,
+           dd.Effective_Date,
+           dd.Band_Num,
+           dd.Band_Repeat_Count,
+           dd.Elapsed_Hrs,
+           dd.From_Time,
+           dd.To_Time,
+           dd.Pay_Code,
+           dd.Pay_Rate_Src,
+           dd.Pay_Hours,
+           dd.Pension_Code,
+           dd.Pension_Hours,
+           dd.Is_Deleted
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Consec_Day_Pay_Band_Detail_Id = dd.Consec_Day_Pay_Band_Detail_Id
+    WHERE (
+              ISNULL(id.Consec_Day_Pay_Band_Id, 0) != ISNULL(dd.Consec_Day_Pay_Band_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Band_Num, 0) != ISNULL(dd.Band_Num, 0)
+              OR ISNULL(id.Band_Repeat_Count, 0) != ISNULL(dd.Band_Repeat_Count, 0)
+              OR ISNULL(id.Elapsed_Hrs, 0) != ISNULL(dd.Elapsed_Hrs, 0)
+              OR ISNULL(id.From_Time, 0) != ISNULL(dd.From_Time, 0)
+              OR ISNULL(id.To_Time, 0) != ISNULL(dd.To_Time, 0)
+              OR ISNULL(id.Pay_Code, '') != ISNULL(dd.Pay_Code, '')
+              OR ISNULL(id.Pay_Rate_Src, '') != ISNULL(dd.Pay_Rate_Src, '')
+              OR ISNULL(id.Pay_Hours, 0) != ISNULL(dd.Pay_Hours, 0)
+              OR ISNULL(id.Pension_Code, '') != ISNULL(dd.Pension_Code, '')
+              OR ISNULL(id.Pension_Hours, 0) != ISNULL(dd.Pension_Hours, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+          );
+END;
+
+GO
