@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8ca8f6e7-4b07-4f2a-b639-59598f432b09">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="1048"/>
+	<property name="ireport.y" value="391"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -972,14 +972,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Supp. W/H:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b2286d98-f246-48c2-9be1-875d78fdf07d" x="364" y="1" width="45" height="11"/>
+					<reportElement uuid="b2286d98-f246-48c2-9be1-875d78fdf07d" x="367" y="1" width="66" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[FWT Exempt:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="04f750d3-69ef-4fe0-831d-d66b2280f397" x="410" y="1" width="36" height="11"/>
+					<reportElement uuid="04f750d3-69ef-4fe0-831d-d66b2280f397" x="433" y="1" width="44" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -996,7 +996,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{res_stateTaxFiling}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="7eaf940c-6eec-47e9-b68e-aae6488029af" x="410" y="12" width="36" height="11"/>
+					<reportElement uuid="7eaf940c-6eec-47e9-b68e-aae6488029af" x="433" y="12" width="44" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1035,11 +1035,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{Deductions}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="ba6eee5e-a5af-4efc-88ea-10d155f37f21" x="364" y="12" width="45" height="11"/>
+					<reportElement uuid="ba6eee5e-a5af-4efc-88ea-10d155f37f21" x="367" y="12" width="66" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Pay Freq:]]></text>
+					<text><![CDATA[Withholding Period:]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="6c911078-c928-4eac-b67a-4f03b4e445ca" x="496" y="1" width="55" height="11"/>
