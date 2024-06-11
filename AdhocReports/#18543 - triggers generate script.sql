@@ -110,7 +110,14 @@ FROM #tables;
 
 WHILE (@i <= @tablecount)
 BEGIN
-
+    SET @controls = '';
+    SET @sql1 = '';
+    SET @sql2 = '';
+    SET @sql3 = '';
+    SET @sql4 = '';
+    SET @sql5 = '';
+    SET @sql6 = '';
+    SET @sql7 = '';
     SELECT @tablename = table_name
     FROM #tables
     WHERE id = @i;
@@ -352,17 +359,21 @@ BEGIN
     SET @controls = 'SET ANSI_NULLS ON' + CHAR(10) + 'GO' + CHAR(10) + 'SET QUOTED_IDENTIFIER ON' + CHAR(10) + 'GO';
 
 
-    PRINT @controls;
-    PRINT @sql1;
-    PRINT @sql2;
-    PRINT @sql3;
-    PRINT @sql4;
-    PRINT @sql5;
-    PRINT @sql6;
-    PRINT @sql7;
-    PRINT CHAR(5);
-    PRINT 'GO';
+    IF @sql1 != ''
+    BEGIN
+
+        PRINT @controls;
+        PRINT @sql1;
+        PRINT @sql2;
+        PRINT @sql3;
+        PRINT @sql4;
+        PRINT @sql5;
+        PRINT @sql6;
+        PRINT @sql7;
+        PRINT CHAR(5);
+        PRINT 'GO';
     --PRINT CHAR(10);
+    END;
 
 
 
