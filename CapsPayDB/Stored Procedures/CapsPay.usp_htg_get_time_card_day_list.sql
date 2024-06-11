@@ -176,12 +176,14 @@ AS
 						  tcd.G_Pension_Units AS pensionUnits,
 						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
 						  tcd.Spread_Of_Hours_Rule_Id AS sohRuleId,
-						  tcd.SOH_Rule_Name AS sohRuleName
+						  tcd.SOH_Rule_Name AS sohRuleName,
+						  pbd.Crew_Call_Time AS crewCallTime
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
+		  INNER JOIN    CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -388,12 +390,14 @@ AS
 						  tcd.G_Pension_Units AS pensionUnits,
 						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
 						  tcd.Spread_Of_Hours_Rule_Id AS sohRuleId,
-						  tcd.SOH_Rule_Name AS sohRuleName
+						  tcd.SOH_Rule_Name AS sohRuleName,
+						  pbd.Crew_Call_Time AS crewCallTime
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
+		  INNER JOIN      CapsPay.Pa_Batch_Defaults pbd ON pbd.Batch_Id = pb.Batch_Id AND tcd.G_Date=pbd.Shoot_Date AND pbd.Is_Deleted=0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           LEFT JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
