@@ -1,6 +1,7 @@
 package com.capspay.service.timecard.impl;
 
 
+import com.capspay.model.projects.BatchDefault;
 import static com.capspay.utils.ApplicationConstants.*;
 import static com.capspay.utils.BatchStatus.*;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
@@ -266,6 +267,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 							}
 
+							timecardDayDto.setCrewCallTime(batchDefault.getCrewCallTime());
 							defaultsApplied = true;
 							break;
 						}
@@ -283,6 +285,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDayDto.setIsApplyGracePeriod1(0);
 						timecardDayDto.setIsApplyGracePeriod2(0);
 						timecardDayDto.setIsApplyWrapPeriod(0);
+						timecardDayDto.setCrewCallTime(BigDecimal.ZERO);
 					}
 				}
 			}
@@ -671,8 +674,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
 				}
 			}
+
 		}
-		
+
+
 		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
