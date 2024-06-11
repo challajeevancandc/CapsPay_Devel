@@ -19,3 +19,33 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Iso_Country])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sys_Iso_Country
+ON CapsPay.Sys_Iso_Country
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Iso_Country (Iso_Country_Id,
+                                                               Display_Order,
+                                                               Iso,
+                                                               Country,
+                                                               Country_Code)
+    SELECT      dd.Iso_Country_Id,
+                dd.Display_Order,
+                dd.Iso,
+                dd.Country,
+                dd.Country_Code
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Iso_Country_Id = dd.Iso_Country_Id
+     WHERE      (   ISNULL(id.Display_Order, 0) != ISNULL(dd.Display_Order, 0)
+               OR   ISNULL(id.Iso, '') != ISNULL(dd.Iso, '')
+               OR   ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+               OR   ISNULL(id.Country_Code, '') != ISNULL(dd.Country_Code, ''));
+END;
+
+GO

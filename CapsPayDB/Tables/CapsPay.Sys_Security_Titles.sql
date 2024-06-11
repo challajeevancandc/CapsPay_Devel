@@ -16,3 +16,24 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Security_Titles])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sys_Security_Titles
+ON CapsPay.Sys_Security_Titles
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Titles (Title_Id,
+                                                                   Title_Name)
+    SELECT      dd.Title_Id,
+                dd.Title_Name
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Title_Id = dd.Title_Id
+     WHERE      (ISNULL(id.Title_Name, '') != ISNULL(dd.Title_Name, ''));
+END;
+
+GO
