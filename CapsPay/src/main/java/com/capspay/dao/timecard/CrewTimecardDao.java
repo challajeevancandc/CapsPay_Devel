@@ -96,5 +96,5 @@ public interface CrewTimecardDao {
 
 	BigDecimal getTotalGross (Long timecardHeaderId);
 
-	BigDecimal getCalcRate (Integer eorEmployeeId);
+	BigDecimal getCalcRate (Integer eorEmployeeId, BigDecimal totalGross);
 }

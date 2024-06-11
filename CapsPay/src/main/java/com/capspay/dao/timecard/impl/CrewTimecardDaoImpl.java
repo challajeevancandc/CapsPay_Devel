@@ -402,13 +402,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal getCalcRate (Integer eorEmployeeId) {
+	public BigDecimal getCalcRate (Integer eorEmployeeId, BigDecimal totalGross) {
 		BigDecimal calcRate = BigDecimal.ZERO;
 		EorEmployeeDeduction eorEmployeeDeductionValue = sessionTemplate.selectOne("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
 		if(eorEmployeeDeductionValue != null) {
 			BigDecimal dedCalcRate = eorEmployeeDeductionValue.getCalculateRate() != null ? eorEmployeeDeductionValue.getCalculateRate() : BigDecimal.ZERO;
 			String calcBy = eorEmployeeDeductionValue.getCalculateBy() != null ? eorEmployeeDeductionValue.getCalculateBy() : ApplicationConstants.EMPTY_STRING;
-			calcRate = calcBy.equals("P") ? dedCalcRate.divide(new BigDecimal(100), 2) : dedCalcRate;
+			calcRate = calcBy.equals("P") ? dedCalcRate.divide(new BigDecimal(100), 2) : dedCalcRate.divide(totalGross, 2);
 		}
 		return calcRate;
 	}
