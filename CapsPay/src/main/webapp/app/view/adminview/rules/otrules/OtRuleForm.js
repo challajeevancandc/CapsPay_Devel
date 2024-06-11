@@ -427,6 +427,22 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					value : '100'
 				},{
 					columnWidth : .04,
+					padding : '45 0 0 0',
+					xtype : 'displayfield',
+					reference : 'r2Multiplier',
+					name : 'r2Multiplier',
+					value : '150',
+					name : 'r2Multiplier'
+				}, {
+					columnWidth : .04,
+					padding : '45 0 0 0',
+					xtype : 'displayfield',
+					reference : 'r3Multiplier',
+					name : 'r3Multiplier',
+					value : '200',
+					name : 'r3Multiplier'
+				},{
+					columnWidth : .04,
 					xtype : 'numberfield',
 					hideTrigger : true,
 					minValue : 0,
