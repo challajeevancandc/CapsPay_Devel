@@ -51,6 +51,162 @@ CREATE TABLE [CapsPay].[Tc_Other_Pay]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] ADD CONSTRAINT [PK_Tc_Other_Pay] PRIMARY KEY CLUSTERED  ([Timecard_Other_Pay_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Other_Pay
+ON CapsPay.Tc_Other_Pay
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Other_Pay (Timecard_Other_Pay_Id,
+                                                            Other_Pay_Definition_Id,
+                                                            Timecard_Header_Id,
+                                                            Timecard_Day_Id,
+                                                            Other_Pay_Date,
+                                                            Other_Pay_Rate,
+                                                            Other_Pay_Quantity,
+                                                            Other_Pay_Total_Gross,
+                                                            Tk1_Val,
+                                                            Tk2_Val,
+                                                            Tk3_Val,
+                                                            Tk4_Val,
+                                                            Tk5_Val,
+                                                            Tk6_Val,
+                                                            Tk7_Val,
+                                                            Tk8_Val,
+                                                            Tk9_Val,
+                                                            Tk10_Val,
+                                                            Is_Deleted,
+                                                            Update_Count,
+                                                            Updated_On,
+                                                            Updated_By,
+                                                            Temp_Id,
+                                                            Schedule_Occupation_Id,
+                                                            Work_State,
+                                                            Sort_Order,
+                                                            Is_Multiple,
+                                                            Is_Usage,
+                                                            Is_Session,
+                                                            Scale,
+                                                            Is_Vacation,
+                                                            Is_Holiday,
+                                                            Is_Misc,
+                                                            Is_Expense,
+                                                            Is_Taxable,
+                                                            Is_Compable,
+                                                            Is_Fringeable,
+                                                            Is_Commissionable,
+                                                            Is_Feesable,
+                                                            Rev_Mask,
+                                                            Exp_Mask,
+                                                            Rev_Mask_Corp,
+                                                            Exp_Mask_Corp,
+                                                            Is_Supplemental_Pay,
+                                                            Pay_Type_Id,
+                                                            is_worked_hours,
+                                                            Is_Nondiscretionary)
+    SELECT      dd.Timecard_Other_Pay_Id,
+                dd.Other_Pay_Definition_Id,
+                dd.Timecard_Header_Id,
+                dd.Timecard_Day_Id,
+                dd.Other_Pay_Date,
+                dd.Other_Pay_Rate,
+                dd.Other_Pay_Quantity,
+                dd.Other_Pay_Total_Gross,
+                dd.Tk1_Val,
+                dd.Tk2_Val,
+                dd.Tk3_Val,
+                dd.Tk4_Val,
+                dd.Tk5_Val,
+                dd.Tk6_Val,
+                dd.Tk7_Val,
+                dd.Tk8_Val,
+                dd.Tk9_Val,
+                dd.Tk10_Val,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Temp_Id,
+                dd.Schedule_Occupation_Id,
+                dd.Work_State,
+                dd.Sort_Order,
+                dd.Is_Multiple,
+                dd.Is_Usage,
+                dd.Is_Session,
+                dd.Scale,
+                dd.Is_Vacation,
+                dd.Is_Holiday,
+                dd.Is_Misc,
+                dd.Is_Expense,
+                dd.Is_Taxable,
+                dd.Is_Compable,
+                dd.Is_Fringeable,
+                dd.Is_Commissionable,
+                dd.Is_Feesable,
+                dd.Rev_Mask,
+                dd.Exp_Mask,
+                dd.Rev_Mask_Corp,
+                dd.Exp_Mask_Corp,
+                dd.Is_Supplemental_Pay,
+                dd.Pay_Type_Id,
+                dd.is_worked_hours,
+                dd.Is_Nondiscretionary
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Other_Pay_Id = dd.Timecard_Other_Pay_Id
+     WHERE      (   ISNULL(id.Other_Pay_Definition_Id, 0) != ISNULL(dd.Other_Pay_Definition_Id, 0)
+               OR   ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+               OR   ISNULL(id.Timecard_Day_Id, 0) != ISNULL(dd.Timecard_Day_Id, 0)
+               OR   ISNULL(id.Other_Pay_Date, '') != ISNULL(dd.Other_Pay_Date, '')
+               OR   ISNULL(id.Other_Pay_Rate, 0) != ISNULL(dd.Other_Pay_Rate, 0)
+               OR   ISNULL(id.Other_Pay_Quantity, 0) != ISNULL(dd.Other_Pay_Quantity, 0)
+               OR   ISNULL(id.Other_Pay_Total_Gross, 0) != ISNULL(dd.Other_Pay_Total_Gross, 0)
+               OR   ISNULL(id.Tk1_Val, '') != ISNULL(dd.Tk1_Val, '')
+               OR   ISNULL(id.Tk2_Val, '') != ISNULL(dd.Tk2_Val, '')
+               OR   ISNULL(id.Tk3_Val, '') != ISNULL(dd.Tk3_Val, '')
+               OR   ISNULL(id.Tk4_Val, '') != ISNULL(dd.Tk4_Val, '')
+               OR   ISNULL(id.Tk5_Val, '') != ISNULL(dd.Tk5_Val, '')
+               OR   ISNULL(id.Tk6_Val, '') != ISNULL(dd.Tk6_Val, '')
+               OR   ISNULL(id.Tk7_Val, '') != ISNULL(dd.Tk7_Val, '')
+               OR   ISNULL(id.Tk8_Val, '') != ISNULL(dd.Tk8_Val, '')
+               OR   ISNULL(id.Tk9_Val, '') != ISNULL(dd.Tk9_Val, '')
+               OR   ISNULL(id.Tk10_Val, '') != ISNULL(dd.Tk10_Val, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
+               OR   ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+               OR   ISNULL(id.Work_State, '') != ISNULL(dd.Work_State, '')
+               OR   ISNULL(id.Sort_Order, 0) != ISNULL(dd.Sort_Order, 0)
+               OR   ISNULL(id.Is_Multiple, 0) != ISNULL(dd.Is_Multiple, 0)
+               OR   ISNULL(id.Is_Usage, 0) != ISNULL(dd.Is_Usage, 0)
+               OR   ISNULL(id.Is_Session, 0) != ISNULL(dd.Is_Session, 0)
+               OR   ISNULL(id.Scale, 0) != ISNULL(dd.Scale, 0)
+               OR   ISNULL(id.Is_Vacation, 0) != ISNULL(dd.Is_Vacation, 0)
+               OR   ISNULL(id.Is_Holiday, 0) != ISNULL(dd.Is_Holiday, 0)
+               OR   ISNULL(id.Is_Misc, 0) != ISNULL(dd.Is_Misc, 0)
+               OR   ISNULL(id.Is_Expense, 0) != ISNULL(dd.Is_Expense, 0)
+               OR   ISNULL(id.Is_Taxable, 0) != ISNULL(dd.Is_Taxable, 0)
+               OR   ISNULL(id.Is_Compable, 0) != ISNULL(dd.Is_Compable, 0)
+               OR   ISNULL(id.Is_Fringeable, 0) != ISNULL(dd.Is_Fringeable, 0)
+               OR   ISNULL(id.Is_Commissionable, 0) != ISNULL(dd.Is_Commissionable, 0)
+               OR   ISNULL(id.Is_Feesable, 0) != ISNULL(dd.Is_Feesable, 0)
+               OR   ISNULL(id.Rev_Mask, '') != ISNULL(dd.Rev_Mask, '')
+               OR   ISNULL(id.Exp_Mask, '') != ISNULL(dd.Exp_Mask, '')
+               OR   ISNULL(id.Rev_Mask_Corp, '') != ISNULL(dd.Rev_Mask_Corp, '')
+               OR   ISNULL(id.Exp_Mask_Corp, '') != ISNULL(dd.Exp_Mask_Corp, '')
+               OR   ISNULL(id.Is_Supplemental_Pay, 0) != ISNULL(dd.Is_Supplemental_Pay, 0)
+               OR   ISNULL(id.Pay_Type_Id, 0) != ISNULL(dd.Pay_Type_Id, 0)
+               OR   ISNULL(id.is_worked_hours, 0) != ISNULL(dd.is_worked_hours, 0)
+               OR   ISNULL(id.Is_Nondiscretionary, 0) != ISNULL(dd.Is_Nondiscretionary, 0));
+END;
+
+GO
+
 CREATE NONCLUSTERED INDEX ix_Tc_Other_Pay_Is_Deleted_Work_State ON CapsPay.Tc_Other_Pay ( Is_Deleted ASC  , Work_State ASC ) INCLUDE ( Other_Pay_Total_Gross , Timecard_Header_Id)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX ix_Tc_Other_Pay_Is_Deleted_Is_Compable ON CapsPay.Tc_Other_Pay ( Is_Deleted ASC  , Is_Compable ASC )   INCLUDE ( Is_Expense , Other_Pay_Date , Other_Pay_Definition_Id , Other_Pay_Quantity , Other_Pay_Rate , Other_Pay_Total_Gross , Scale , Schedule_Occupation_Id , Timecard_Header_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val) ON [PRIMARY] 

@@ -21,20 +21,20 @@ CREATE TABLE [CapsPay].[Rp_Report]
 [Output_File_Name_Style] [smallint] NULL CONSTRAINT [DF_Rp_Report_Output_File_Name_Style] DEFAULT ((0)),
 [Is_Database_Connection] [bit] NULL CONSTRAINT [DF_Rp_Report_Is_Database_Connection] DEFAULT ((0)),
 [Report_Formats] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Sproc] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Sproc] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Rp_Report] PRIMARY KEY CLUSTERED 
  (
 	[Report_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report] )
+--)
+--GO
 
 --ALTER TABLE [CapsPay].[Rp_Report] ADD CONSTRAINT [PK_Rp_Report] PRIMARY KEY CLUSTERED  ([Report_Id]) ON [PRIMARY]
 GO

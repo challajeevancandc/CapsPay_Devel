@@ -7,20 +7,63 @@ CREATE TABLE [CapsPay].[Cc_Cat_Type]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Cc_Cat_Type_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Cc_Cat_Type_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Cc_Cat_Type] PRIMARY KEY CLUSTERED 
 (
 	[Cat_Type_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cc_Cat_Type] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cc_Cat_Type] )
+--)
+--GO
 ALTER TABLE [CapsPay].[Cc_Cat_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cat_Type_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Cc_Cat_Type
+ON CapsPay.Cc_Cat_Type
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Cat_Type
+    (
+        Cat_Type_Id,
+        Eor_Id,
+        Cat_Type,
+        Description,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Cat_Type_Id,
+           dd.Eor_Id,
+           dd.Cat_Type,
+           dd.Description,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Cat_Type_Id = dd.Cat_Type_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Cat_Type, '') != ISNULL(dd.Cat_Type, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              
+          );
+END;
 GO

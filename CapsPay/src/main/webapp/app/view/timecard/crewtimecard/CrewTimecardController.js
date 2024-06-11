@@ -2601,7 +2601,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				// me.lookupReference('guaranteedHoursField').hide();
 				// me.lookupReference('guaranteedDaysField').hide();
 			}
-			me.hideOtPrem();
+		//	me.hideOtPrem();
 		}
 	
 		guaranteedHoursField.setValue(guaranteeHours);
@@ -2669,12 +2669,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		isAllowPremiumOT = timecardHeaderRecord.get('isAllowPremiumOT'); 
 		if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
 			payPremiumOTCheckBox.setValue(true);
-		} else if (isAllowPremiumOT == 1) {
-			var isIgnorePremiumOT = Helper.getCurrentBatchData().isIgnorePremiumOT  == 1;
-			payPremiumOTCheckBox.setHidden(isIgnorePremiumOT);
-			if (isIgnorePremiumOT) {				
-				payPremiumOTCheckBox.setValue(false);			
-			}
 		} else if (isAllowPremiumOT != 1) {
 			payPremiumOTCheckBox.hide();
 			payPremiumOTCheckBox.setValue(false);
@@ -4161,7 +4155,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	checkAndHideOrShowOtPrem : function(record) {
 		var me = this;
 		try {
-			if (me.crewTimecardData != null && me.crewTimecardData.clientType == "COMMERCIAL" && me.crewTimecardData.isIgnorePremiumOT == 0 && (!Helper.isClientUser() || (Helper.isClientUser() && Helper.getCurrentClientData().ignorePremiumOt == 2))) {
+			if (me.crewTimecardData != null && me.crewTimecardData.clientType == "COMMERCIAL" && (!Helper.isClientUser() || (Helper.isClientUser() && Helper.getCurrentClientData().ignorePremiumOt == 2))) {
 				if (me.lookupReference('unionLocalCombo').getSelectedRecord()) {
 					if (me.lookupReference('unionLocalCombo').getSelectedRecord().get('isAllowOtPremium') == 1) {
 						if (me.isUnlockCommOccPayRates != 0 && me.crewTimecardData.unionId == record.get('unionId')
@@ -5181,7 +5175,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}
 			}
-
+			if (Helper.isClientUser()) {
+				for (var i = 0; i < me.crewTimecardData.timecardDayList.length; i++) {
+					if ((me.crewTimecardData.timecardDayList[i].isNdb == 1 || me.crewTimecardData.timecardDayList[i].isNdb == true) && me.crewTimecardData.timecardDayList[i].crewCallTime <= 0) {
+						Helper.showMessage('Error', 'You must enter a Crew Call Time on the Batch screen if there is NDB', null, Ext.MessageBox.ERROR);
+						return;
+					}
+				}
+			}
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
@@ -5250,13 +5251,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').selection.data.isForcePremOtBased10;
 			var isClientIgnorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
 			var isProjectIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
+			var isBatchIgnorePremium = Helper.getCurrentBatchData().isIgnorePremiumOT;
 			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
 			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isClientIgnorePremiumOt == 1){
-				Helper.showMessage('Error', "This client does not allow premium OT if not required by contract.", null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', "Client does not allow payment of premium OT.", null, Ext.MessageBox.ERROR);
 				return;
 			}
 			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isProjectIgnorePremium == 1){
-				Helper.showMessage('Error', "This project does not allow premium OT.", null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', "Project does not allow premium OT.", null, Ext.MessageBox.ERROR);
+				return;
+			}
+			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isBatchIgnorePremium == 1){
+				Helper.showMessage('Error', "Batch does not allow premium OT.", null, Ext.MessageBox.ERROR);
 				return;
 			}
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();

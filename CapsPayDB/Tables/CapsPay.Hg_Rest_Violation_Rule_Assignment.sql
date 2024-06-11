@@ -19,21 +19,21 @@ CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule_Assignment]
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
-[Project_Category_Id] [tinyint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Project_Category_Id] [tinyint] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Hg_Rest_Violation_Rule_Assignment] PRIMARY KEY CLUSTERED
 (
 	[Hg_Rest_Violation_Rule_Assignment_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Rest_Violation_Rule_Assignment] )
-)
-GO	
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Rest_Violation_Rule_Assignment] )
+--)
+--GO	
 
 CREATE NONCLUSTERED INDEX [ix_hg_rest_violation_rule_assignment_contract_id_is_deleted_union_contract_id_schedule_id_schedule_occupation_id_budget_type_id] ON [CapsPay].[Hg_Rest_Violation_Rule_Assignment] ([Contract_Id], [Is_Deleted], [Union_Contract_Id], [Schedule_Id], [Schedule_Occupation_Id], [Budget_Type_Id]) ON [PRIMARY]
 GO

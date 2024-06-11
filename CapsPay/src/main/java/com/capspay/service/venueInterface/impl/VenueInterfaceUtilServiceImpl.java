@@ -475,21 +475,15 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, new HashMap<>(), BigDecimal.ZERO, BigDecimal.ZERO);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, new HashMap<>(), BigDecimal.ZERO);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
 						// Total 401K deduction amount
-						BigDecimal totalDeductionAmount = BigDecimal.ZERO;
 						BigDecimal calcRate = BigDecimal.ZERO;
-						List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-						total401KValues = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
-						if (total401KValues != null && total401KValues.size() == 2) {
-							totalDeductionAmount = total401KValues.get(0);
-							calcRate = total401KValues.get(1);
-						}
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser()==null?0:oneDaySagHeaderDto.getUpdateUser(), true, true, new HashMap<>(), totalDeductionAmount, calcRate);
+						calcRate = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser()==null?0:oneDaySagHeaderDto.getUpdateUser(), true, true, new HashMap<>(), calcRate);
 						if (result < 0) {
 							isFringeError = true;
 						}
@@ -525,12 +519,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				// Caclulate fringes
 				Integer result = -1;
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false,null, BigDecimal.ZERO, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false,null, BigDecimal.ZERO);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
 				} else {
-					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true,null, BigDecimal.ZERO, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true,null, BigDecimal.ZERO);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}

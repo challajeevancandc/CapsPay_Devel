@@ -17,21 +17,21 @@ CREATE TABLE [CapsPay].[Pr_Tax_Payment]
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Tax_Payment_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Send_To_Gl] [bit] NULL CONSTRAINT [DF__Pr_Tax_Pa__Is_Se__69767044] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_Send_To_Gl] [bit] NULL CONSTRAINT [DF__Pr_Tax_Pa__Is_Se__69767044] DEFAULT ((0))
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Tax_Payment] PRIMARY KEY CLUSTERED
 (
 	[Tax_Payment_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Payment])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Payment])
+--)
+--GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Tax_Type_Id_Eor_Id_Pmt_Year_Month_Is_Deleted] on [CapsPay].[Pr_Tax_Payment] ([Tax_Type_Id], [Eor_Id], [Pmt_Year_Month], [Is_Deleted])  include ([Amount], [Tax_year_month], [Check_number], [Check_date], [Liability_Date], [Payment_Comment]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])

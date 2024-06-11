@@ -1,16 +1,4 @@
 
-
-
-
-
-
-SELECT * FROM CapsPay.Sys_Security_User WHERE Email LIKE '%jeevan%'
-
-
-
-SELECT * FROM CapsPay.Schedule_Intervals WHERE Schedule_Interval LIKE '%00'
-
-
 IF NOT EXISTS
     (
         SELECT

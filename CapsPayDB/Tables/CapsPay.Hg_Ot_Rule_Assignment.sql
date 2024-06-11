@@ -25,21 +25,21 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Assignment]
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
 [Project_Category_Id] [tinyint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Hourly_Pay_Rate] [VARCHAR] (10) NULL 
  CONSTRAINT [PK_Hg_Ot_Rule_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Ot_Rule_Assignment_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Ot_Rule_Assignment] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Ot_Rule_Assignment] )
+--)
+--GO
 
 CREATE NONCLUSTERED INDEX [IX_Hg_Ot_Rule_Assignment_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Ot_Rule_Assignment] ([Contract_Id], [Is_Deleted]) ON [PRIMARY]
 GO

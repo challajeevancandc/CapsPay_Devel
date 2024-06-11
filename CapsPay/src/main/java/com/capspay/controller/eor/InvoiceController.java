@@ -6,14 +6,13 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,6 +68,9 @@ public class InvoiceController extends ErrorHandlingController {
 	
 	@Autowired
 	UploadAPIDao uploadAPIDao;
+
+	@Autowired
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -94,7 +96,23 @@ public class InvoiceController extends ErrorHandlingController {
 	public Integer unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
 		unfinalizeInvoiceList = encodeClassList( new TypeReference<List<UnfinalizeInvoiceDto>>() {}, unfinalizeInvoiceList);
-		return invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
+		Integer result =0;
+		result = invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
+		if(result>0){
+			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("invoiceGroupId", invoice.getInvoiceGroupId());
+				input.put("action", "Update");
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
+			}
+		}
+		return result;
 	}
 
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")

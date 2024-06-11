@@ -60,20 +60,20 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Tax_Relief_Rate] [decimal] (16, 6) NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Tax_Relief_Rate] DEFAULT ((0.00)),
 [Is_Calc_On_HF] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_HF] DEFAULT ((0)),
 [Is_Tax_Incentive_Only] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Tax_Incentive_Only] DEFAULT ((0)),
-[Is_Calc_On_Exepense] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Exepense] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_Calc_On_Exepense] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Exepense] DEFAULT ((0))
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Tax_Non_Symmetry] PRIMARY KEY CLUSTERED
 (
 	[Tax_Non_Symmetry_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Non_Symmetry])
-)
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Non_Symmetry])
+--)
 -- Foreign Keys
 
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])

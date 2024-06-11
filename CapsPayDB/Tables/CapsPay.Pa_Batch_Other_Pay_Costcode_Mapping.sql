@@ -26,21 +26,21 @@ CREATE TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
-[Budget_Type_Id] [tinyint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Budget_Type_Id] [tinyint] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pa_Batch_Other_Pay_Costcode_Mapping] PRIMARY KEY CLUSTERED
 (
 	[Batch_Other_Pay_Costcode_Mapping_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pa_Batch_Other_Pay_Costcode_Mapping])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pa_Batch_Other_Pay_Costcode_Mapping])
+--)
+--GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])

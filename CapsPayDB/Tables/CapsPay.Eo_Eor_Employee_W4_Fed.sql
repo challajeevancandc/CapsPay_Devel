@@ -37,9 +37,111 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Created_On] ON [CapsPay].[E
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Effective_Date] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Effective_Date]) INCLUDE ([Eor_Employee_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Exempt_Expiry], [Filing_Status], [Is_Fwt_Exempt], [Is_Irs_Status_Lock], [Is_Latest], [Is_Specify_Sui_State], [Is_Sui_Res_State], [Num_Allowances], [Res_State], [Sui_State], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Exempt_Expiry], [Filing_Status], [Is_Fwt_Exempt], [Is_Irs_Status_Lock], [Is_Latest], [Is_Specify_Sui_State], [Is_Sui_Res_State], [Num_Allowances], [Res_State], [Sui_State], [Update_Count], [Updated_By], [Updated_On], Is_Current_W4_Federal)  ON [PRIMARY]
+GO
+CREATE INDEX IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Effective_Date_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_Fed(Eor_Employee_Id,Effective_Date,Is_Deleted) INCLUDE(Eor_Employee_W4_Fed_Id) ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Eor_Employee_Id], [Filing_Status], [Is_Latest], [Num_Allowances], [Res_State],[Is_Specify_Sui_State], [Sui_State],[Is_Current_W4_Federal]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_W4_Fed
+ON CapsPay.Eo_Eor_Employee_W4_Fed
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_W4_Fed
+    (
+        Eor_Employee_W4_Fed_Id,
+        Eor_Employee_Id,
+        Effective_Date,
+        Filing_Status,
+        Num_Allowances,
+        Additional_Wh,
+        Is_Fwt_Exempt,
+        Exempt_Expiry,
+        Is_Sui_Res_State,
+        Is_Specify_Sui_State,
+        Res_State,
+        Sui_State,
+        Is_Irs_Status_Lock,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Is_Latest,
+        Is_Multiple_Jobs,
+        Dependent_Amounts,
+        Other_Income,
+        Deductions,
+        Is_Current_W4_Federal,
+        Include_GTL_Income_In_FIT,
+        Job_Pension_Total,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Employee_W4_Fed_Id,
+           dd.Eor_Employee_Id,
+           dd.Effective_Date,
+           dd.Filing_Status,
+           dd.Num_Allowances,
+           dd.Additional_Wh,
+           dd.Is_Fwt_Exempt,
+           dd.Exempt_Expiry,
+           dd.Is_Sui_Res_State,
+           dd.Is_Specify_Sui_State,
+           dd.Res_State,
+           dd.Sui_State,
+           dd.Is_Irs_Status_Lock,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Latest,
+           dd.Is_Multiple_Jobs,
+           dd.Dependent_Amounts,
+           dd.Other_Income,
+           dd.Deductions,
+           dd.Is_Current_W4_Federal,
+           dd.Include_GTL_Income_In_FIT,
+           dd.Job_Pension_Total,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_W4_Fed_Id = dd.Eor_Employee_W4_Fed_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Filing_Status, '') != ISNULL(dd.Filing_Status, '')
+              OR ISNULL(id.Num_Allowances, 0) != ISNULL(dd.Num_Allowances, 0)
+              OR ISNULL(id.Additional_Wh, 0) != ISNULL(dd.Additional_Wh, 0)
+              OR ISNULL(id.Is_Fwt_Exempt, 0) != ISNULL(dd.Is_Fwt_Exempt, 0)
+              OR ISNULL(id.Exempt_Expiry, '') != ISNULL(dd.Exempt_Expiry, '')
+              OR ISNULL(id.Is_Sui_Res_State, 0) != ISNULL(dd.Is_Sui_Res_State, 0)
+              OR ISNULL(id.Is_Specify_Sui_State, 0) != ISNULL(dd.Is_Specify_Sui_State, 0)
+              OR ISNULL(id.Res_State, '') != ISNULL(dd.Res_State, '')
+              OR ISNULL(id.Sui_State, '') != ISNULL(dd.Sui_State, '')
+              OR ISNULL(id.Is_Irs_Status_Lock, 0) != ISNULL(dd.Is_Irs_Status_Lock, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Latest, 0) != ISNULL(dd.Is_Latest, 0)
+              OR ISNULL(id.Is_Multiple_Jobs, 0) != ISNULL(dd.Is_Multiple_Jobs, 0)
+              OR ISNULL(id.Dependent_Amounts, 0) != ISNULL(dd.Dependent_Amounts, 0)
+              OR ISNULL(id.Other_Income, 0) != ISNULL(dd.Other_Income, 0)
+              OR ISNULL(id.Deductions, 0) != ISNULL(dd.Deductions, 0)
+              OR ISNULL(id.Is_Current_W4_Federal, 0) != ISNULL(dd.Is_Current_W4_Federal, 0)
+              OR ISNULL(id.Include_GTL_Income_In_FIT, 0) != ISNULL(dd.Include_GTL_Income_In_FIT, 0)
+              OR ISNULL(id.Job_Pension_Total, 0) != ISNULL(dd.Job_Pension_Total, 0)
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
 GO

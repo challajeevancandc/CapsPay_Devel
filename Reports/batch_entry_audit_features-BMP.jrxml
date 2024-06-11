@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="7dea6594-d1c3-4bd8-8c69-fc8737f8b992">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="1988"/>
+	<property name="ireport.y" value="144"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1014,14 +1014,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Override Type:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="df740318-a445-4ffb-8806-c5e8b46b87d9" x="648" y="0" width="33" height="11"/>
+					<reportElement uuid="df740318-a445-4ffb-8806-c5e8b46b87d9" x="648" y="0" width="63" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Pay Freq:]]></text>
+					<text><![CDATA[Withholding Period:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="a9eab17d-f3e4-4cf5-b550-91271c9543ee" x="681" y="0" width="67" height="11"/>
+					<reportElement uuid="a9eab17d-f3e4-4cf5-b550-91271c9543ee" x="711" y="0" width="37" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>

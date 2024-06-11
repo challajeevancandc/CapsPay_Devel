@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
         pack : 'start'
     },
     autoShow : true,
-    width: 1185,
+    width: 1188,
     height: 500,
     layout: 'border',
     modal: true,
@@ -269,7 +269,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                             field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
                         }
                     },
-                    focus: 'onEndDateFocus',
+                    focus: function (field) {
+                        var grid = field.up('grid');
+                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                        var record =  grid.getStore().getData().getAt(rowId);
+                        if (record) {
+                            var startDate = record.get('workStartDate');
+                            if (startDate != null) {
+                                record.set(field.name, startDate);
+                            }
+                        }
+                    }
                 }
             }
         },{

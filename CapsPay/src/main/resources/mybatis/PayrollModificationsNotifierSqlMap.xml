@@ -10,6 +10,21 @@
         WHERE pb.Batch_Id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
     </select>
 
+    <select id="getBatchInvoiceGroupUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+        SELECT pb.Project_Id   AS projectId,
+               proj.proj_name  AS projectName,
+               proj.Tenant_ID  AS tenantId,
+               pb.Batch_Id     AS payrollId,
+               pb.Batch_Status AS batchStatus,
+               pb.Updated_by   as payrollUserId
+        FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+		JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+                ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+        JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
+                ON inv.Invoice_Id = pb.Invoice_Id
+        WHERE  inv.invoice_group_id=#{batchId} AND proj.source='capspayone' AND proj.Tenant_ID IS NOT NULL
+    </select>
+
     <select id="getTimecardUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
         SELECT pb.Project_Id AS projectId ,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,tch.Timecard_Header_Id AS payrollId,pb.Batch_Status AS batchStatus, tch.Tc_Automation_Tracking_Id as externalReferenceId, tch.Updated_By as payrollUserId
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)

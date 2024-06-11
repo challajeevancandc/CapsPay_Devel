@@ -9,8 +9,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_States]
 [Created_On] [datetime] NULL CONSTRAINT [DF_Pr_Tax_States_Created_On] DEFAULT (getdate()),
 [Updated_On] [datetime] NULL CONSTRAINT [DF_Pr_Tax_States_Updated_On] DEFAULT (getdate()),
 [Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Nondiscretionary] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Nondiscretionary] DEFAULT((0)),
 [Is_Affects_MP_Rule] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Affects_MP_Rule] DEFAULT((0)),
 [Is_Affects_OT_Rule] [BIT] NOT NULL CONSTRAINT [DF_Pr_Tax_States_Is_Affects_OT_Rule] DEFAULT((0))
@@ -19,10 +19,10 @@ CONSTRAINT [PK_Pr_Tax_States] PRIMARY KEY CLUSTERED
 	[Pr_Tax_States_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_States])
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_States])
+--)
+--GO

@@ -17,3 +17,58 @@ CREATE TABLE [CapsPay].[Upload_File_Details]
 GO
 ALTER TABLE [CapsPay].[Upload_File_Details] ADD CONSTRAINT [PK_Upload_File_Details] PRIMARY KEY CLUSTERED ([Upload_File_Id]) WITH (FILLFACTOR=70) ON [PRIMARY]
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Upload_File_Details
+ON CapsPay.Upload_File_Details
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Upload_File_Details (Upload_File_Id,
+                                                                   Invoice_Group_Id,
+                                                                   Upload_File_Name,
+                                                                   File_Reference_Id,
+                                                                   File_Scan_Status,
+                                                                   Is_Deleted,
+                                                                   Created_On,
+                                                                   Created_By,
+                                                                   Updated_On,
+                                                                   Updated_By,
+                                                                   Blocked_Reason,
+                                                                   Blocked_Code,
+                                                                   Meta_Defender)
+    SELECT      dd.Upload_File_Id,
+                dd.Invoice_Group_Id,
+                dd.Upload_File_Name,
+                dd.File_Reference_Id,
+                dd.File_Scan_Status,
+                dd.Is_Deleted,
+                dd.Created_On,
+                dd.Created_By,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Blocked_Reason,
+                dd.Blocked_Code,
+                dd.Meta_Defender
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Upload_File_Id = dd.Upload_File_Id
+     WHERE      (   ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+               OR   ISNULL(id.Upload_File_Name, '') != ISNULL(dd.Upload_File_Name, '')
+               OR   ISNULL(id.File_Reference_Id, '') != ISNULL(dd.File_Reference_Id, '')
+               OR   ISNULL(id.File_Scan_Status, '') != ISNULL(dd.File_Scan_Status, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Blocked_Reason, '') != ISNULL(dd.Blocked_Reason, '')
+               OR   ISNULL(id.Blocked_Code, '') != ISNULL(dd.Blocked_Code, '')
+               OR   ISNULL(id.Meta_Defender, '') != ISNULL(dd.Meta_Defender, ''));
+END;
+
+GO
+

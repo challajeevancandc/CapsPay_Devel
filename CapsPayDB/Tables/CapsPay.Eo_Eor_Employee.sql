@@ -32,20 +32,20 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [LOI_Updated_By] [int] NULL,
 [LOI_Updated_On] [datetime] NULL,
 [Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Last_Payroll_Input_Id] [bigint] NULL
  CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Created_On] ON [CapsPay].[Eo_Eor_Employee] ([Created_On]) ON [PRIMARY]
@@ -87,6 +87,124 @@ GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp] FOREIGN KEY ([Eor_Loan_Out_Corp_Id]) REFERENCES [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Eor_Loan_Out_Corp_Id])
+GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee
+ON CapsPay.Eo_Eor_Employee
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee
+    (
+        Eor_Employee_Id,
+        Eor_Id,
+        Employee_Type_Id,
+        Eor_Loan_Out_Corp_Id,
+        Status,
+        Pay_Frequency,
+        Eor_Hire_Date,
+        Is_Pay_To_Agent,
+        Is_Direct_Deposit,
+        Is_Expense_On_Sep_Check,
+        Agent_Id,
+        Agent_Commission,
+        Term_Date,
+        Warning_Message,
+        Check_Memo,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Nra_Expiry_Date,
+        Eor_Employee_Master_Id,
+        Source,
+        Is_Completed_I9_Received,
+        Is_W9_Received,
+        Last_W9_Verified_Date,
+        Is_LOI_Received,
+        LOI_Received_Date,
+        LOI_Expiry_Date,
+        LOI_Updated_By,
+        LOI_Updated_On,
+        Corporation_Type_Id,
+        Last_Payroll_Input_Id
+    )
+    SELECT dd.Eor_Employee_Id,
+           dd.Eor_Id,
+           dd.Employee_Type_Id,
+           dd.Eor_Loan_Out_Corp_Id,
+           dd.Status,
+           dd.Pay_Frequency,
+           dd.Eor_Hire_Date,
+           dd.Is_Pay_To_Agent,
+           dd.Is_Direct_Deposit,
+           dd.Is_Expense_On_Sep_Check,
+           dd.Agent_Id,
+           dd.Agent_Commission,
+           dd.Term_Date,
+           dd.Warning_Message,
+           dd.Check_Memo,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Nra_Expiry_Date,
+           dd.Eor_Employee_Master_Id,
+           dd.Source,
+           dd.Is_Completed_I9_Received,
+           dd.Is_W9_Received,
+           dd.Last_W9_Verified_Date,
+           dd.Is_LOI_Received,
+           dd.LOI_Received_Date,
+           dd.LOI_Expiry_Date,
+           dd.LOI_Updated_By,
+           dd.LOI_Updated_On,
+           dd.Corporation_Type_Id,
+           dd.Last_Payroll_Input_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Id = dd.Eor_Employee_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Employee_Type_Id, 0) != ISNULL(dd.Employee_Type_Id, 0)
+              OR ISNULL(id.Eor_Loan_Out_Corp_Id, 0) != ISNULL(dd.Eor_Loan_Out_Corp_Id, 0)
+              OR ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+              OR ISNULL(id.Pay_Frequency, '') != ISNULL(dd.Pay_Frequency, '')
+              OR ISNULL(id.Eor_Hire_Date, '') != ISNULL(dd.Eor_Hire_Date, '')
+              OR ISNULL(id.Is_Pay_To_Agent, 0) != ISNULL(dd.Is_Pay_To_Agent, 0)
+              OR ISNULL(id.Is_Direct_Deposit, 0) != ISNULL(dd.Is_Direct_Deposit, 0)
+              OR ISNULL(id.Is_Expense_On_Sep_Check, 0) != ISNULL(dd.Is_Expense_On_Sep_Check, 0)
+              OR ISNULL(id.Agent_Id, 0) != ISNULL(dd.Agent_Id, 0)
+              OR ISNULL(id.Agent_Commission, 0) != ISNULL(dd.Agent_Commission, 0)
+              OR ISNULL(id.Term_Date, '') != ISNULL(dd.Term_Date, '')
+              OR ISNULL(id.Warning_Message, '') != ISNULL(dd.Warning_Message, '')
+              OR ISNULL(id.Check_Memo, '') != ISNULL(dd.Check_Memo, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Nra_Expiry_Date, '') != ISNULL(dd.Nra_Expiry_Date, '')
+              OR ISNULL(id.Eor_Employee_Master_Id, 0) != ISNULL(dd.Eor_Employee_Master_Id, 0)
+              OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
+              OR ISNULL(id.Is_Completed_I9_Received, 0) != ISNULL(dd.Is_Completed_I9_Received, 0)
+              OR ISNULL(id.Is_W9_Received, 0) != ISNULL(dd.Is_W9_Received, 0)
+              OR ISNULL(id.Last_W9_Verified_Date, '') != ISNULL(dd.Last_W9_Verified_Date, '')
+              OR ISNULL(id.Is_LOI_Received, 0) != ISNULL(dd.Is_LOI_Received, 0)
+              OR ISNULL(id.LOI_Received_Date, '') != ISNULL(dd.LOI_Received_Date, '')
+              OR ISNULL(id.LOI_Expiry_Date, '') != ISNULL(dd.LOI_Expiry_Date, '')
+              OR ISNULL(id.LOI_Updated_By, 0) != ISNULL(dd.LOI_Updated_By, 0)
+              OR ISNULL(id.LOI_Updated_On, '') != ISNULL(dd.LOI_Updated_On, '')
+              OR ISNULL(id.Corporation_Type_Id, '') != ISNULL(dd.Corporation_Type_Id, '')
+              OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+          );
+END;
+
 GO
 
 

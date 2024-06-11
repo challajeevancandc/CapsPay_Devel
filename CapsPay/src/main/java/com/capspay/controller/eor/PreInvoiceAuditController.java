@@ -2,13 +2,13 @@ package com.capspay.controller.eor;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +38,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+
+	@Autowired
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -69,7 +72,19 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process, boolean isAdmin) throws Exception {
 		logger.info("PreInvoiceAuditController -> unconsolidateInvoiceGroup " + invoiceGroupId);
 		process = escapeHtml(process);
-		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process, isAdmin);
+		PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
+		preInvoiceAuditDto = preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process, isAdmin);
+		Map<String, Object> input = new HashMap<String, Object>();
+		input.put("invoiceGroupId", invoiceGroupId);
+		input.put("action", "Update");
+		CompletableFuture.runAsync(() -> {
+			try {
+				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+			} catch (Exception e) {
+				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			}
+		});
+		return preInvoiceAuditDto;
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET,headers = "Accept=application/json")

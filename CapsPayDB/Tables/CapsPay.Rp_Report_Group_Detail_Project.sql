@@ -12,21 +12,21 @@ CREATE TABLE [CapsPay].[Rp_Report_Group_Detail_Project]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Rp_Report_Group_Detail_Project_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Rp_Report_Group_Detail_Project_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Rp_Report_Group_Project] PRIMARY KEY CLUSTERED
 
 ([Report_Group_Detail_Project_Id] ASC)
 
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report_Group_Detail_Project] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report_Group_Detail_Project] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] ADD CONSTRAINT [PK_Rp_Report_Group_Detail_Project] PRIMARY KEY CLUSTERED  ([Report_Group_Detail_Project_Id]) ON [PRIMARY]
 --GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Group_Detail_Project_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])

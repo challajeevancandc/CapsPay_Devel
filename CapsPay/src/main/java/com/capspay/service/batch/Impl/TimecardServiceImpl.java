@@ -655,15 +655,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
 			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
 				// Total 401K deduction amount
-				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
 				BigDecimal calcRate = BigDecimal.ZERO;
-				List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-				total401KValues = crewTimecardService.getTotal401kDeductionAmount(timecardHeaderId, newEorEmployeeId);
-				if(total401KValues != null && total401KValues.size() == 2){
-					totalDeductionAmount = total401KValues.get(0);
-					calcRate = total401KValues.get(1);
-				}
-				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, totalDeductionAmount, calcRate);
+				calcRate = crewTimecardService.getTotal401kDeductionAmount(timecardHeaderId, newEorEmployeeId);
+				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, calcRate);
 				timecardIoService.updatePayCodes(timecardHeaderId, batchId);
 			}
 		} catch (Exception e) {
@@ -1278,7 +1272,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
 	}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-		throw e;
+		throw new Exception("methodName : "+methodName+" - Exception occured in retrieving batchType");
 		}
 	}
 	@Override

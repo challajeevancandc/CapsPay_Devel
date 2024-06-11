@@ -9,21 +9,21 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit]
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Updated_By] [int] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Eo_Eor_Employee_Minor_Trust_Fund_Credit] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Minor_Trust_Fund_Credit_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] )
-)
-GO
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] )
+--)
+--GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] ADD CONSTRAINT [PK_Eo_Eor_Employee_Minor_Trust_Fund_Credit] PRIMARY KEY CLUSTERED  ([Eor_Employee_Minor_Trust_Fund_Credit_Id]) ON [PRIMARY]
 --GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Eor_Employee_Minor_Trust_Fund_Id_Eo_Eor_Employee_Minor_Trust_Fund] FOREIGN KEY ([Eor_Employee_Minor_Trust_Fund_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ([Eor_Employee_Minor_Trust_Fund_Id])
@@ -31,4 +31,53 @@ GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Timecard_Deduction_Id_Tc_Timecard_Deduction] FOREIGN KEY ([Timecard_Deduction_Id]) REFERENCES [CapsPay].[Tc_Timecard_Deduction] ([Timecard_Deduction_Id])
+GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Minor_Trust_Fund_Credit
+ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+    (
+        Eor_Employee_Minor_Trust_Fund_Credit_Id,
+        Eor_Employee_Minor_Trust_Fund_Id,
+        Invoice_Group_Id,
+        Timecard_Deduction_Id,
+        Amount,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Eor_Employee_Minor_Trust_Fund_Credit_Id,
+           dd.Eor_Employee_Minor_Trust_Fund_Id,
+           dd.Invoice_Group_Id,
+           dd.Timecard_Deduction_Id,
+           dd.Amount,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Eor_Employee_Minor_Trust_Fund_Credit_Id = dd.Eor_Employee_Minor_Trust_Fund_Credit_Id
+    WHERE (
+              ISNULL(id.Eor_Employee_Minor_Trust_Fund_Id, 0) != ISNULL(dd.Eor_Employee_Minor_Trust_Fund_Id, 0)
+              OR ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Timecard_Deduction_Id, 0) != ISNULL(dd.Timecard_Deduction_Id, 0)
+              OR ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
 GO

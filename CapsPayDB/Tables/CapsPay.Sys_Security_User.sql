@@ -33,8 +33,8 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Security_Answer_3_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Forgot_Pwd_Link_Expired] [bit] NULL,
 [Phone] [varchar] (15) NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_External_For_All_Clients] BIT NULL DEFAULT((0)),
 [Last_Login_Time] [datetime] NULL
 CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED
@@ -42,12 +42,132 @@ CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED
 	[Security_User_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Security_User] )
-)
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Security_User] )
+--)
+--GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sys_Security_User
+ON CapsPay.Sys_Security_User
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_User (Security_User_Id,
+                                                                 Office_Id,
+                                                                 Client_Id,
+                                                                 Project_Id,
+                                                                 User_Id,
+                                                                 First_Name,
+                                                                 Last_Name,
+                                                                 Email,
+                                                                 Is_Supervisor_Flag,
+                                                                 Is_Client_Coordinator,
+                                                                 Supervisor_User_Key,
+                                                                 Is_Active,
+                                                                 Is_Deleted,
+                                                                 Update_Count,
+                                                                 Updated_On,
+                                                                 Updated_By,
+                                                                 Is_Enforce_Password_Expire,
+                                                                 Is_Internal_Ops,
+                                                                 Is_Locked,
+                                                                 Last_Pwd_Updated_Date,
+                                                                 Num_Of_Failed_Attempts,
+                                                                 Password_Expiry_Date,
+                                                                 Salt,
+                                                                 Password_Hash,
+                                                                 Security_Question_1_Id,
+                                                                 Security_Question_2_Id,
+                                                                 Security_Question_3_Id,
+                                                                 Security_Answer_Salt,
+                                                                 Security_Answer_1_Hash,
+                                                                 Security_Answer_2_Hash,
+                                                                 Security_Answer_3_Hash,
+                                                                 Is_Forgot_Pwd_Link_Expired,
+                                                                 Phone,
+                                                                 Is_External_For_All_Clients,
+                                                                 Last_Login_Time)
+    SELECT      dd.Security_User_Id,
+                dd.Office_Id,
+                dd.Client_Id,
+                dd.Project_Id,
+                dd.User_Id,
+                dd.First_Name,
+                dd.Last_Name,
+                dd.Email,
+                dd.Is_Supervisor_Flag,
+                dd.Is_Client_Coordinator,
+                dd.Supervisor_User_Key,
+                dd.Is_Active,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Is_Enforce_Password_Expire,
+                dd.Is_Internal_Ops,
+                dd.Is_Locked,
+                dd.Last_Pwd_Updated_Date,
+                dd.Num_Of_Failed_Attempts,
+                dd.Password_Expiry_Date,
+                dd.Salt,
+                dd.Password_Hash,
+                dd.Security_Question_1_Id,
+                dd.Security_Question_2_Id,
+                dd.Security_Question_3_Id,
+                dd.Security_Answer_Salt,
+                dd.Security_Answer_1_Hash,
+                dd.Security_Answer_2_Hash,
+                dd.Security_Answer_3_Hash,
+                dd.Is_Forgot_Pwd_Link_Expired,
+                dd.Phone,
+                dd.Is_External_For_All_Clients,
+                dd.Last_Login_Time
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Security_User_Id = dd.Security_User_Id
+     WHERE      (   ISNULL(id.Office_Id, 0) != ISNULL(dd.Office_Id, 0)
+               OR   ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+               OR   ISNULL(id.Project_Id, 0) != ISNULL(dd.Project_Id, 0)
+               OR   ISNULL(id.User_Id, '') != ISNULL(dd.User_Id, '')
+               OR   ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+               OR   ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+               OR   ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+               OR   ISNULL(id.Is_Supervisor_Flag, 0) != ISNULL(dd.Is_Supervisor_Flag, 0)
+               OR   ISNULL(id.Is_Client_Coordinator, 0) != ISNULL(dd.Is_Client_Coordinator, 0)
+               OR   ISNULL(id.Supervisor_User_Key, 0) != ISNULL(dd.Supervisor_User_Key, 0)
+               OR   ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Is_Enforce_Password_Expire, 0) != ISNULL(dd.Is_Enforce_Password_Expire, 0)
+               OR   ISNULL(id.Is_Internal_Ops, 0) != ISNULL(dd.Is_Internal_Ops, 0)
+               OR   ISNULL(id.Is_Locked, 0) != ISNULL(dd.Is_Locked, 0)
+               OR   ISNULL(id.Last_Pwd_Updated_Date, '') != ISNULL(dd.Last_Pwd_Updated_Date, '')
+               OR   ISNULL(id.Num_Of_Failed_Attempts, 0) != ISNULL(dd.Num_Of_Failed_Attempts, 0)
+               OR   ISNULL(id.Password_Expiry_Date, '') != ISNULL(dd.Password_Expiry_Date, '')
+               OR   ISNULL(id.Salt, '') != ISNULL(dd.Salt, '')
+               OR   ISNULL(id.Password_Hash, '') != ISNULL(dd.Password_Hash, '')
+               OR   ISNULL(id.Security_Question_1_Id, 0) != ISNULL(dd.Security_Question_1_Id, 0)
+               OR   ISNULL(id.Security_Question_2_Id, 0) != ISNULL(dd.Security_Question_2_Id, 0)
+               OR   ISNULL(id.Security_Question_3_Id, 0) != ISNULL(dd.Security_Question_3_Id, 0)
+               OR   ISNULL(id.Security_Answer_Salt, '') != ISNULL(dd.Security_Answer_Salt, '')
+               OR   ISNULL(id.Security_Answer_1_Hash, '') != ISNULL(dd.Security_Answer_1_Hash, '')
+               OR   ISNULL(id.Security_Answer_2_Hash, '') != ISNULL(dd.Security_Answer_2_Hash, '')
+               OR   ISNULL(id.Security_Answer_3_Hash, '') != ISNULL(dd.Security_Answer_3_Hash, '')
+               OR   ISNULL(id.Is_Forgot_Pwd_Link_Expired, 0) != ISNULL(dd.Is_Forgot_Pwd_Link_Expired, 0)
+               OR   ISNULL(id.Phone, '') != ISNULL(dd.Phone, '')
+               OR   ISNULL(id.Is_External_For_All_Clients, 0) != ISNULL(dd.Is_External_For_All_Clients, 0)
+               OR   ISNULL(id.Last_Login_Time, '') != ISNULL(dd.Last_Login_Time, ''));
+END;
+
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Active], [Is_Deleted]) INCLUDE ([Email], [User_Id]) ON [PRIMARY]
 GO
