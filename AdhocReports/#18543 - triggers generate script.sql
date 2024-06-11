@@ -5,9 +5,12 @@ DECLARE @sql1 VARCHAR(MAX),
        @sql2 VARCHAR(MAX),
 	   @sql3 VARCHAR(MAX),
 	   @sql4 VARCHAR(MAX),
+	   @sql5 VARCHAR(MAX),
+	   @sql6 VARCHAR(MAX),
+	   @sql7 VARCHAR(MAX),
         @tablecount INT,
         @i INT = 1,
-        @tablename VARCHAR(1000)='Aa_Bank_Info',
+        @tablename VARCHAR(1000),
 		@triggername VARCHAR(4000);
 DROP TABLE IF EXISTS #pk;
 SELECT tc.CONSTRAINT_TYPE,
@@ -66,13 +69,12 @@ FROM
     FROM sys.tables
 	WHERE type='U'	
 	--AND name ='Tc_Timecard_Day'
-	AND name =@tablename
+	AND (@tablename IS NULL OR name =@tablename)
  
 ) AS a;
  
 SELECT @tablecount = COUNT(*)
-FROM #tables;
- 
+FROM #tables; 
  
 WHILE (@i <= @tablecount)
 BEGIN
@@ -88,17 +90,19 @@ BEGIN
           + c.TABLE_NAME + CHAR(10) + N' AFTER UPDATE ' + CHAR(10) + N'AS ' + CHAR(10) + N'BEGIN ' + CHAR(10)
           + N' INSERT into Caps_Pay_Payroll_History.HIST.' + c.TABLE_NAME + N'(' +
     (
-        STUFF((SELECT DISTINCT ','+ic.COLUMN_NAME
+        STUFF((SELECT  ','+ic.COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS ic
         WHERE ic.TABLE_NAME = c.TABLE_NAME
               AND ic.TABLE_SCHEMA = c.TABLE_SCHEMA
+			  ORDER BY ic.ORDINAL_POSITION
     FOR XML PATH('')
 	),1,1,''))     + N')' + CHAR(10) +
     ('SELECT ' + 
-        STUFF((SELECT  DISTINCT ', dd.' + ic.COLUMN_NAME
+        STUFF((SELECT   ', dd.' + ic.COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS ic
         WHERE ic.TABLE_NAME = c.TABLE_NAME
               AND ic.TABLE_SCHEMA = c.TABLE_SCHEMA
+			  ORDER BY ic.ORDINAL_POSITION
 		FOR XML	PATH('')
 	),1,1,'') )    + CHAR(10) + N'FROM Inserted id ' + CHAR(10) + N' INNER JOIN Deleted dd ON id.' +
     (
@@ -129,13 +133,14 @@ SELECT @sql2 = (
             FROM INFORMATION_SCHEMA.COLUMNS c
             WHERE c.TABLE_NAME = @tablename
                   AND c.TABLE_SCHEMA != 'HIST'
-				  AND c.ORDINAL_POSITION<100
+				  AND c.ORDINAL_POSITION<50
                   AND NOT EXISTS (
                       SELECT 1
                       FROM #pk pk
                       WHERE pk.TABLE_NAME = c.TABLE_NAME
                             AND pk.COLUMN_NAME = c.COLUMN_NAME
                   )
+				  ORDER BY c.ORDINAL_POSITION
             FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
     )
 	    FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
@@ -158,14 +163,15 @@ SELECT @sql2 = (
             FROM INFORMATION_SCHEMA.COLUMNS c
             WHERE c.TABLE_NAME = @tablename
                   AND c.TABLE_SCHEMA != 'HIST'
-				  AND c.ORDINAL_POSITION>=100
-				  and c.ORDINAL_POSITION<200
+				  AND c.ORDINAL_POSITION>=50
+				  and c.ORDINAL_POSITION<100
                   AND NOT EXISTS (
                       SELECT 1
                       FROM #pk pk
                       WHERE pk.TABLE_NAME = c.TABLE_NAME
                             AND pk.COLUMN_NAME = c.COLUMN_NAME
                   )
+				  ORDER BY c.ORDINAL_POSITION
             FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
     )
     FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
@@ -187,6 +193,66 @@ SELECT @sql2 = (
             FROM INFORMATION_SCHEMA.COLUMNS c
             WHERE c.TABLE_NAME = @tablename
                   AND c.TABLE_SCHEMA != 'HIST'
+				  AND c.ORDINAL_POSITION>=100
+				  and c.ORDINAL_POSITION<150
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM #pk pk
+                      WHERE pk.TABLE_NAME = c.TABLE_NAME
+                            AND pk.COLUMN_NAME = c.COLUMN_NAME
+                  )
+				  ORDER BY c.ORDINAL_POSITION
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
+    )
+    FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+    WHERE CONSTRAINT_TYPE = 'Primary Key'
+          AND c.TABLE_NAME = @tablename
+
+		SELECT @sql5=
+	' OR '+(
+        SELECT STUFF((
+            SELECT ' OR ISNULL(id.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ')!=ISNULL(dd.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ') '
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            WHERE c.TABLE_NAME = @tablename
+                  AND c.TABLE_SCHEMA != 'HIST'
+				  AND c.ORDINAL_POSITION>=150
+				  and c.ORDINAL_POSITION<200
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM #pk pk
+                      WHERE pk.TABLE_NAME = c.TABLE_NAME
+                            AND pk.COLUMN_NAME = c.COLUMN_NAME
+                  )
+				  ORDER BY c.ORDINAL_POSITION
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
+    )
+    FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+    WHERE CONSTRAINT_TYPE = 'Primary Key'
+          AND c.TABLE_NAME = @tablename
+
+	SELECT @sql6=
+	' OR '+(
+        SELECT STUFF((
+            SELECT ' OR ISNULL(id.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ')!=ISNULL(dd.' + c.COLUMN_NAME + ', ' +
+                   IIF(
+                       c.DATA_TYPE IN ('char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time', 'varchar'),
+                           '''''',
+                           '0') + ') '
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            WHERE c.TABLE_NAME = @tablename
+                  AND c.TABLE_SCHEMA != 'HIST'
 				  AND c.ORDINAL_POSITION>=200
                   AND NOT EXISTS (
                       SELECT 1
@@ -194,62 +260,16 @@ SELECT @sql2 = (
                       WHERE pk.TABLE_NAME = c.TABLE_NAME
                             AND pk.COLUMN_NAME = c.COLUMN_NAME
                   )
+				  ORDER BY c.ORDINAL_POSITION
             FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 4, '')
     )
-	+ N')' + CHAR(10) + N'END'
     FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
     WHERE CONSTRAINT_TYPE = 'Primary Key'
           AND c.TABLE_NAME = @tablename
 
- 
--- Print the result for debugging
- 
- 
-		--PRINT @sql3;
- 
-	--DECLARE @sql2 NVARCHAR(MAX)
-    --SELECT @sql2
-    --    =
-    --(
-    --    SELECT ' WHERE (' + CHAR(10)
-    --           +
-    --(
-    --    SELECT STRING_AGG(
-    --                         'ISNULL(id.' + c.COLUMN_NAME + ', '
-    --                         + IIF(
-    --                           c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
-    --                                            'varchar'
-    --                                          ),
-    --                               '''''',
-    --                               '0') + ') != ' + 'ISNULL(dd.' + c.COLUMN_NAME + ', '
-    --                         + IIF(
-    --                           c.DATA_TYPE IN ( 'char', 'date', 'datetime', 'datetime2', 'nvarchar', 'text', 'time',
-    --                                            'varchar'
-    --                                          ),
-    --                               '''''',
-    --                               '0') + ') ' + CHAR(10),
-    --                         ' OR '
-    --                     )
-    --    FROM INFORMATION_SCHEMA.COLUMNS c
-    --    WHERE c.TABLE_NAME = 'Tc_Timecard_Day'
-    --          AND c.TABLE_SCHEMA != 'HIST'
-    --          AND NOT EXISTS
-    --(
-    --    SELECT 1
-    --    FROM #pk pk
-    --    WHERE pk.TABLE_NAME = c.TABLE_NAME
-    --          AND pk.COLUMN_NAME = c.COLUMN_NAME
-    --)
-    --)
-    --) + N')' + CHAR(10) + N'END'
-    --FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
-    --WHERE CONSTRAINT_TYPE = 'Primary Key'
-    --      AND c.TABLE_NAME = @tablename
-    --ORDER BY TABLE_NAME;
- 
-    --SELECT @sql1
-    --PRINT @sql2
-	--PRINT CONVERT(VARCHAR(100),@i)+' ------ '+@triggername
+	SET @sql7=N')' + CHAR(10) + N'END'
+	
+	
     PRINT '-----------------------------' + @tablename + ' script start-----------------------------' + CHAR(10)
           + CHAR(10);
  
@@ -257,11 +277,16 @@ SELECT @sql2 = (
 	PRINT @sql2 
 	PRINT @sql3
 	PRINT @sql4
+	PRINT @sql5
+	PRINT @sql6
+	PRINT @sql7
 	PRINT CHAR(10) 
 	print'GO' 
 	PRINT CHAR(10);
  
     PRINT '-----------------------------' + @tablename + ' script end-----------------------------' + CHAR(10)
           + CHAR(10);
+
+		  
 SET @i = @i + 1;    
 END;
