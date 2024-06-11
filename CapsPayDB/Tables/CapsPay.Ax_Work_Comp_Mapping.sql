@@ -28,3 +28,46 @@ CREATE NONCLUSTERED INDEX [IX_Ax_Work_Comp_Mapping_State_Is_Deleted] ON [CapsPay
 GO
 ALTER TABLE [CapsPay].[Ax_Work_Comp_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Ax_Work_Comp_Def] FOREIGN KEY ([Ax_Work_Comp_Def_Id]) REFERENCES [CapsPay].[Ax_Work_Comp_Def] ([Ax_Work_Comp_Def_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ax_Work_Comp_Mapping
+ON CapsPay.Ax_Work_Comp_Mapping
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Work_Comp_Mapping
+    (
+        Ax_Work_Comp_Mapping_Id,
+        Ax_Work_Comp_Def_Id,
+        State,
+        Am_Wcomp_Code,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Ax_Work_Comp_Mapping_Id,
+           dd.Ax_Work_Comp_Def_Id,
+           dd.State,
+           dd.Am_Wcomp_Code,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Ax_Work_Comp_Mapping_Id = dd.Ax_Work_Comp_Mapping_Id
+    WHERE (
+              ISNULL(id.Ax_Work_Comp_Def_Id, 0) != ISNULL(dd.Ax_Work_Comp_Def_Id, 0)
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Am_Wcomp_Code, '') != ISNULL(dd.Am_Wcomp_Code, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+             
+          );
+END;
+GO

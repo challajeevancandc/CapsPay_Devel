@@ -21,3 +21,43 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Ax_Disk_Format] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ax_Disk_Format
+ON CapsPay.Ax_Disk_Format
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Disk_Format
+    (
+        Disk_Format_Id,
+        Disk_Format,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Am_Customer_Num
+    )
+    SELECT dd.Disk_Format_Id,
+           dd.Disk_Format,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Am_Customer_Num
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Disk_Format_Id = dd.Disk_Format_Id
+    WHERE (
+              ISNULL(id.Disk_Format, '') != ISNULL(dd.Disk_Format, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Am_Customer_Num, '') != ISNULL(dd.Am_Customer_Num, '')
+             
+          );
+END;
+GO

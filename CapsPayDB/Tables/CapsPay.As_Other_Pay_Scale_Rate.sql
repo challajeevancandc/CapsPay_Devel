@@ -28,3 +28,52 @@ ALTER TABLE [CapsPay].[As_Other_Pay_Scale_Rate] WITH NOCHECK ADD CONSTRAINT [FK_
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Scale_Rate] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Scale_Rate_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_As_Other_Pay_Scale_Rate
+ON CapsPay.As_Other_Pay_Scale_Rate
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.As_Other_Pay_Scale_Rate
+    (
+        Other_Pay_Scale_Rate_Id,
+        Other_Pay_Definition_Id,
+        Contract_Id,
+        Scale_Rate,
+        Is_Affects_Ot_Rate,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        is_affects_night_premium
+    )
+    SELECT dd.Other_Pay_Scale_Rate_Id,
+           dd.Other_Pay_Definition_Id,
+           dd.Contract_Id,
+           dd.Scale_Rate,
+           dd.Is_Affects_Ot_Rate,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.is_affects_night_premium
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Other_Pay_Scale_Rate_Id = dd.Other_Pay_Scale_Rate_Id
+    WHERE (
+              ISNULL(id.Other_Pay_Definition_Id, 0) != ISNULL(dd.Other_Pay_Definition_Id, 0)
+              OR ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+              OR ISNULL(id.Scale_Rate, 0) != ISNULL(dd.Scale_Rate, 0)
+              OR ISNULL(id.Is_Affects_Ot_Rate, 0) != ISNULL(dd.Is_Affects_Ot_Rate, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.is_affects_night_premium, 0) != ISNULL(dd.is_affects_night_premium, 0)
+              
+          );
+END;
+GO

@@ -33,3 +33,79 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Ax_Agent] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ax_Agent
+ON CapsPay.Ax_Agent
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Agent
+    (
+        Agent_Id,
+        Agent_Num,
+        Agent_Name,
+        Addr_Line_1,
+        Addr_Line_2,
+        City,
+        State,
+        Zip,
+        Country,
+        Phone1,
+        Phone2,
+        Fax,
+        Email,
+        Is_Active,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Agent_Id,
+           dd.Agent_Num,
+           dd.Agent_Name,
+           dd.Addr_Line_1,
+           dd.Addr_Line_2,
+           dd.City,
+           dd.State,
+           dd.Zip,
+           dd.Country,
+           dd.Phone1,
+           dd.Phone2,
+           dd.Fax,
+           dd.Email,
+           dd.Is_Active,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Agent_Id = dd.Agent_Id
+    WHERE (
+              ISNULL(id.Agent_Num, '') != ISNULL(dd.Agent_Num, '')
+              OR ISNULL(id.Agent_Name, '') != ISNULL(dd.Agent_Name, '')
+              OR ISNULL(id.Addr_Line_1, '') != ISNULL(dd.Addr_Line_1, '')
+              OR ISNULL(id.Addr_Line_2, '') != ISNULL(dd.Addr_Line_2, '')
+              OR ISNULL(id.City, '') != ISNULL(dd.City, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+              OR ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+              OR ISNULL(id.Phone1, '') != ISNULL(dd.Phone1, '')
+              OR ISNULL(id.Phone2, '') != ISNULL(dd.Phone2, '')
+              OR ISNULL(id.Fax, '') != ISNULL(dd.Fax, '')
+              OR ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+             
+          );
+END;
+GO
