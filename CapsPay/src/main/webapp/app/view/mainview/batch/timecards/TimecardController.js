@@ -4357,40 +4357,34 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 
 	checkTimecardsProcessed : function(timecardListStore) {
 		var me = this;
-		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		var isShowFlagged = me.lookupReference('cbFlagged').getValue();
-		var isShowErrored = me.lookupReference('cbErrors').getValue();
-		var isShowNotes = me.lookupReference('cbNotes').getValue();
-
 		var timecardHeaderList = "";
 		if(timecardListStore) {
 			if (timecardListStore.items != undefined && timecardListStore.items.length > 0) {
 				var checkIfBatchDefault = 0;
 				for (var i = 0; i < timecardListStore.items.length; i++) {
 					var timecardStatus = timecardListStore.items[i].data.timecardStatus;
-					//if (timecardStatus != null && timecardStatus != '' && timecardStatus != undefined) {
-						//if (timecardStatus.toUpperCase().indexOf("RUNNING") !== -1 || timecardStatus.toUpperCase() == 'RUNNING' || timecardStatus.toUpperCase() == 'QUEUE' || timecardStatus.toUpperCase() == 'ERRORED') {
-							if (timecardHeaderList == "")
-								timecardHeaderList = timecardHeaderList + timecardListStore.items[i].data.timecardHeaderId;
-							else
-								timecardHeaderList = timecardHeaderList + "," + timecardListStore.items[i].data.timecardHeaderId;
-						//}
-					//}
+					if (timecardHeaderList == "")
+							timecardHeaderList = timecardHeaderList + timecardListStore.items[i].data.timecardHeaderId;
+						else
+							timecardHeaderList = timecardHeaderList + "," + timecardListStore.items[i].data.timecardHeaderId;
 				}
 			}
 		}
-
+		var isAllProcessed = 0;
 		if(timecardHeaderList && timecardHeaderList.length > 0) {
 			var data = Helper.getTimeCardHeaderStatus(timecardHeaderList);
 			var store = me.getStore('timecardList');
 			for(var j=0; j < data.length; j++) {
-				var timecardStatus = data[j].status;
+				if (data[j].timecardStatus != null || data[j].timecardStatus == "QUEUE" || data[j].timecardStatus == "RUNNING")
+					isAllProcessed = 1;
+
+				var timecardStatus = data[j].timecardStatus;
 				var timecardHeaderId = data[j].timecardHeaderId;
 				var paidgross = data[j].paidGross;
 				var totalGross = data[j].totalGross;
 				var index = store.findExact('timecardHeaderId', timecardHeaderId);
 				if(index >= 0) {
-					store.getAt(index).set('status', timecardStatus);
+					//store.getAt(index).set('status', timecardStatus);
 					store.getAt(index).set('paidGross', paidgross);
 					store.getAt(index).set('totalGross', totalGross);
 					store.getAt(index).commit();
@@ -4398,8 +4392,8 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			}
 		}
 		setTimeout(function() {
-			me.checkTimecardsProcessed(timecardListStore);
+			if (isAllProcessed == 1)
+				me.checkTimecardsProcessed(timecardListStore);
 		}, 20000);
 	}
-
 });
